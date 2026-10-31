@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Planeación del proyecto · Oficina AI Engineer y Torre DevMinus · v1.9</title>
+<meta name="version" content="1.9">
+<meta name="date" content="2026-10-30">
+<style>
+:root{
+  --bg:#f6f7f9; --card:#ffffff; --ink:#1c2230; --muted:#5d667a;
+  --accent:#2f5bea; --accent-soft:#e8eefc; --line:#e3e6ec;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#12151c; --card:#1a1f2a; --ink:#e8ebf2; --muted:#98a1b5;
+         --accent:#7a9bff; --accent-soft:#222b45; --line:#2a3142; }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:32px 20px 96px}
+header.doc{background:var(--card);border:1px solid var(--line);border-radius:16px;
+  padding:32px;margin-bottom:24px}
+header.doc h1{margin:0 0 6px;font-size:2rem;line-height:1.2}
+header.doc .subtitle{margin:0 0 18px;color:var(--muted);font-size:1.1rem}
+.meta{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--accent-soft);color:var(--accent);border-radius:999px;
+  padding:4px 12px;font-size:.85rem;font-weight:600}
+nav#indice{background:var(--card);border:1px solid var(--line);border-radius:16px;
+  padding:24px 32px;margin-bottom:24px;scroll-margin-top:16px}
+nav#indice h2{margin:0 0 12px;font-size:1.2rem}
+nav#indice ol{margin:0;padding-left:0;list-style:none}
+nav#indice li{margin:4px 0}
+nav#indice a{color:var(--ink);text-decoration:none}
+nav#indice a:hover{color:var(--accent);text-decoration:underline}
+nav#indice .l1>a{font-weight:600}
+nav#indice ol ol{margin:2px 0 8px 22px}
+nav#indice .l2 a{color:var(--muted);font-size:.95rem}
+section.sec{background:var(--card);border:1px solid var(--line);border-radius:16px;
+  padding:28px 32px;margin-bottom:20px;scroll-margin-top:16px}
+section.sec h2{margin:0 0 12px;font-size:1.5rem;
+  border-bottom:2px solid var(--accent-soft);padding-bottom:8px}
+section.sec h3{margin:24px 0 8px;font-size:1.15rem;color:var(--accent);scroll-margin-top:16px}
+section.sec.big{border:2px solid var(--accent);padding:36px 32px}
+section.sec.big>h2{font-size:2.1rem;line-height:1.2;border-bottom:3px solid var(--accent);padding-bottom:12px;margin-bottom:8px}
+section.sec.big .tagnew{display:inline-block;margin-bottom:10px;background:var(--accent);color:#fff;border-radius:999px;padding:3px 12px;font-size:.8rem;font-weight:700;letter-spacing:.04em}
+section.sec.big .lead{color:var(--muted);font-size:1.05rem;margin:0 0 8px}
+.num{color:var(--accent);margin-right:8px}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:.95rem}
+th,td{border:1px solid var(--line);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--accent-soft)}
+code{background:var(--accent-soft);padding:2px 6px;border-radius:6px;font-size:.9em}
+pre{background:var(--accent-soft);padding:14px;border-radius:10px;overflow:auto}
+pre code{background:none;padding:0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:4px solid var(--accent);
+  color:var(--muted);background:var(--accent-soft);border-radius:0 8px 8px 0}
+.note{margin:12px 0;padding:10px 16px;border-left:4px solid var(--accent);background:var(--accent-soft);border-radius:0 8px 8px 0}
+ol.flow{padding-left:0;list-style:none;counter-reset:f;margin:12px 0}
+ol.flow li{counter-increment:f;display:grid;grid-template-columns:34px 1fr;gap:12px;margin:8px 0;padding:10px 14px;border:1px solid var(--line);border-radius:12px}
+ol.flow li::before{content:counter(f);display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;font-size:.85rem}
+ol.flow li span{display:block;color:var(--muted);font-size:.93rem}
+.back{display:inline-block;margin-top:12px;font-size:.85rem;color:var(--muted);text-decoration:none}
+.back:hover{color:var(--accent)}
+footer{color:var(--muted);font-size:.85rem;text-align:center;margin-top:32px}
+a.to-index{position:fixed;right:20px;bottom:20px;z-index:50;background:var(--accent);
+  color:#fff;text-decoration:none;font-weight:700;padding:12px 18px;border-radius:999px;
+  box-shadow:0 6px 20px rgba(0,0,0,.25)}
+a.to-index:hover{filter:brightness(1.1)}
+@media (max-width:600px){
+  header.doc,nav#indice,section.sec{padding:20px}
+  header.doc h1{font-size:1.6rem}
+  section.sec.big>h2{font-size:1.6rem}
+}
+@media print{
+  a.to-index,.back{display:none}
+  body{background:#fff;color:#000}
+  header.doc,nav#indice,section.sec{border:none;padding:0;break-inside:avoid-page}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="doc">
+<h1>Planeación del proyecto · Oficina AI Engineer y Torre DevMinus</h1>
+<p class="subtitle">Índice de los artefactos publicados para planear la oficina virtual de agentes y la torre DevMinus de Dubái, con el enlace y la descripción de cada uno. La versión 1.9 agrega el departamento de Costos y eficiencia de agentes, con sus nueve agentes, y el panel de costos del cuarto de máquinas.</p>
+<div class="meta"><span class="chip">Versión 1.9</span><span class="chip">2026-10-30</span></div>
+</header>
+<nav id="indice" aria-label="Índice">
+<h2>Índice</h2>
+<ol><li class="l1"><a href="#s1">1. Resumen del proyecto</a><ol><li class="l2"><a href="#s1-1">1.1 Alcance de este documento</a></li></ol></li><li class="l1"><a href="#s2">2. Mapa de los artefactos</a></li><li class="l1"><a href="#s3">3. Detalle de cada artefacto</a><ol><li class="l2"><a href="#s3-1">3.1 1. Oficina AI Engineering</a></li><li class="l2"><a href="#s3-2">3.2 2. Torre DevMinus Dubái</a></li><li class="l2"><a href="#s3-3">3.3 3. DEVMINUS Tower 3D</a></li><li class="l2"><a href="#s3-4">3.4 4. DEVMINUS por Dentro</a></li><li class="l2"><a href="#s3-5">3.5 5. DEVMINUS al Atardecer</a></li><li class="l2"><a href="#s3-6">3.6 6. Comparador de diseño DevMinus</a></li></ol></li><li class="l1"><a href="#s4">4. Cómo se relacionan</a><ol><li class="l2"><a href="#s4-1">4.1 Diferencias que conviene decidir</a></li></ol></li><li class="l1"><a href="#s5">5. Otros materiales en el proyecto</a></li><li class="l1"><a href="#s6">6. Planeación del prompt principal y estructura visual</a><ol><li class="l2"><a href="#s6-1">6.1 Objetivo principal del proyecto</a></li><li class="l2"><a href="#s6-2">6.2 Reglas de operación decididas</a></li><li class="l2"><a href="#s6-3">6.3 Recorrido de un repositorio, paso a paso</a></li><li class="l2"><a href="#s6-4">6.4 Estructura visual decidida</a></li><li class="l2"><a href="#s6-5">6.5 Detalles visuales por definir</a></li><li class="l2"><a href="#s6-6">6.6 Eventos que la capa visual debe mostrar</a></li><li class="l2"><a href="#s6-7">6.7 Reglas para conectar sin reprocesos</a></li><li class="l2"><a href="#s6-8">6.8 Plan paso a paso hasta el prompt</a></li><li class="l2"><a href="#s6-9">6.9 Elección de diseño del edificio</a></li><li class="l2"><a href="#s6-10">6.10 Reparto de trabajo: Gemini y Claude</a></li><li class="l2"><a href="#s6-11">6.11 Propuesta de pisos para un proyecto Full Stack</a></li></ol></li><li class="l1"><a href="#s7">7. Departamentos agentizados</a><ol><li class="l2"><a href="#s7-1">7.1 Qué significa agentizado</a></li><li class="l2"><a href="#s7-2">7.2 Regla general: preguntar el stack tecnológico</a></li><li class="l2"><a href="#s7-3">7.3 Departamento 1: Frontend y UX</a></li><li class="l2"><a href="#s7-4">7.4 Departamento 2: DevOps y nube (deploy)</a></li><li class="l2"><a href="#s7-5">7.5 Departamento 3: Backend y APIs</a></li><li class="l2"><a href="#s7-6">7.6 Departamento 4: Datos y SQL</a></li><li class="l2"><a href="#s7-7">7.7 Departamento 5: AI Engineering</a></li><li class="l2"><a href="#s7-8">7.8 Departamento 6: Costos y eficiencia de agentes</a></li><li class="l2"><a href="#s7-9">7.9 Por qué importa cada agente</a></li><li class="l2"><a href="#s7-10">7.10 Plantilla para los demás departamentos</a></li><li class="l2"><a href="#s7-11">7.11 Decisiones abiertas</a></li></ol></li><li class="l1"><a href="#s8">8. Pisos de cuartos de herramientas</a><ol><li class="l2"><a href="#s8-1">8.1 Qué son estos pisos</a></li><li class="l2"><a href="#s8-2">8.2 Cuadro de los pisos</a></li><li class="l2"><a href="#s8-3">8.3 Cuarto de máquinas: arnés, loop y grafo</a></li><li class="l2"><a href="#s8-4">8.4 Cuarto de herramientas: bases de datos y nube</a></li><li class="l2"><a href="#s8-5">8.5 Cómo se conectan con el resto</a></li><li class="l2"><a href="#s8-6">8.6 Decisiones abiertas</a></li></ol></li></ol>
+</nav>
+<section class="sec" id="s1">
+<h2><span class="num">1.</span>Resumen del proyecto</h2>
+<p>El proyecto <strong>OFICINA AI ENGINEER</strong> construye desde cero una oficina virtual con varios departamentos, a la que se le inyectan repositorios para mejorarlos por área. El primer departamento es <strong>AI Engineer</strong>, con ingenieros que tienen un foco cada uno (pruebas con Jest, LLM, RAG, agentes, backend y datos).</p><p>El proyecto crece hacia <strong>DevMinus</strong>, un rascacielos en Dubái que reúne todos los departamentos. El estilo visual elegido para la oficina es 3D con aspecto <em>low-poly</em> y un HUD de vidrio.</p><p>La oficina que ya existe en el repositorio <code>IA-Engineer-stack</code> es solo material de referencia para analizar: no se modifica.</p>
+<h3 id="s1-1"><span class="num">1.1</span>Alcance de este documento</h3>
+<p>Incluye los <strong>6 artefactos</strong> de planeación de la oficina y la torre, todos actualizados el 2026-10-30. Los demás artefactos de la cuenta son de otros temas y no se listan aquí.</p><p>Todos los artefactos usan <strong>datos simulados</strong>: sirven para decidir cómo se ve y cómo se organiza, no muestran métricas reales.</p>
+<a class="back" href="#indice">↑ Volver al índice</a></section>
+<section class="sec" id="s2">
+<h2><span class="num">2.</span>Mapa de los artefactos</h2>
+<table><thead><tr><th>#</th><th>Artefacto</th><th>Qué es</th><th>Enlace</th></tr></thead><tbody><tr><td>1</td><td><strong>Oficina AI Engineering</strong></td><td>La oficina 3D del departamento AI Engineer, con seis ingenieros trabajando.</td><td><a href='https://claude.ai/artifact/58itvJyTqFGtiZUzzY75ZB'>Abrir</a></td></tr><tr><td>2</td><td><strong>Torre DevMinus Dubái</strong></td><td>Primer boceto de la torre, con cuatro prototipos de forma.</td><td><a href='https://claude.ai/artifact/NjR3FmwwmMfARCfExmheer'>Abrir</a></td></tr><tr><td>3</td><td><strong>DEVMINUS Tower 3D</strong></td><td>Torre de 60 pisos en Dubái, con directorio de departamentos y equipo por piso.</td><td><a href='https://claude.ai/artifact/RLNx8sqh6y9Sa7i7htztzR'>Abrir</a></td></tr><tr><td>4</td><td><strong>DEVMINUS por Dentro</strong></td><td>Corte de la torre en forma de página: se baja y se sube como en un ascensor.</td><td><a href='https://claude.ai/artifact/BoXxUucpzKMseu7M42jL32'>Abrir</a></td></tr><tr><td>5</td><td><strong>DEVMINUS al Atardecer</strong></td><td>Ilustración panorámica de Dubái con control de la hora del día.</td><td><a href='https://claude.ai/artifact/F3Cz3LVLFy5m3ziiCuhErg'>Abrir</a></td></tr><tr><td>6</td><td><strong>Comparador de diseño DevMinus</strong><br><em>★ El que se va a construir</em></td><td>Boceto de baja calidad para elegir forma de la torre, posición del letrero y luz, con parqueaderos, helicóptero y los dos edificios de referencia.</td><td><a href='https://claude.ai/artifact/JRnoGb2WQv7ZZM6kVwMcUa'>Abrir</a></td></tr></tbody></table><p class="note"><strong>Cuál se construye:</strong> los artefactos 1 a 5 son exploración y referencia. El <strong>último, el 6</strong>, es el que se va a construir: el diseño elegido en él (Espiral del Desierto, con letrero en fachada y entrada, mediodía y las demás decisiones de la sección 6.9) es la base de la construcción.</p><p>Los enlaces abren con tu sesión de Claude. Solo la <em>Torre DevMinus Dubái</em> está compartida por enlace; los otros cinco son privados.</p>
+<a class="back" href="#indice">↑ Volver al índice</a></section>
+<section class="sec" id="s3">
+<h2><span class="num">3.</span>Detalle de cada artefacto</h2>
+<p>Cada ficha dice qué es, qué muestra y para qué sirve en la planeación.</p>
+<h3 id="s3-1"><span class="num">3.1</span>1. Oficina AI Engineering</h3>
+<p><strong>Qué es:</strong> la oficina del departamento AI Engineer en 3D, con un panel de vidrio encima. Es el artefacto del departamento «semilla» del proyecto.</p><p><strong>Qué muestra:</strong></p><ul><li>Seis ingenieros robot en sus escritorios, cada uno con un color y un foco: <strong>Nova</strong> (pruebas con Jest), <strong>Lumen</strong> (LLM), <strong>Atlas</strong> (RAG), <strong>Orbit</strong> (agentes y MCP), <strong>Forge</strong> (backend con FastAPI) y <strong>Delta</strong> (datos y SQL).</li><li>Cada monitor dibuja su propia pantalla: suites de pruebas, tokens, índice de RAG, servidores MCP, latencia de la API y una consola SQL.</li><li>Los ingenieros trabajan, se levantan a tomar café y vuelven; una pantalla grande de pared resume las tareas del día.</li><li>Lista del equipo, ficha del ingeniero elegido con sus métricas, bitácora de actividad y botones para girar la cámara o volver a la vista general.</li></ul><p><strong>Para qué sirve:</strong> definir cómo se ve el equipo de ingenieros y qué métricas mostraría cada uno cuando se conecte a datos reales.</p>
+<h3 id="s3-2"><span class="num">3.2</span>2. Torre DevMinus Dubái</h3>
+<p><strong>Qué es:</strong> el primer boceto de la torre, marcado como «primer boceto» en su propia pantalla. Compara cuatro formas posibles del edificio.</p><p><strong>Los cuatro prototipos:</strong></p><ol><li><strong>Espiral del Desierto:</strong> planta en Y de tres lóbulos, con siete escalonamientos que giran 12° cada uno.</li><li><strong>Torre Torsión:</strong> prisma cuadrado que gira 90° de la base a la corona y se afina.</li><li><strong>Gemelas DevMinus:</strong> dos torres elípticas unidas por un puente de dos pisos donde vive la suite presidencial.</li><li><strong>Torre Cristal:</strong> prisma facetado que alterna giros de 0° y 45°.</li></ol><p><strong>Qué muestra:</strong> cada prototipo con helipuerto, letrero DEVMINUS, suite presidencial, helicóptero que llega y despega, y tres horas del día (día, atardecer, noche). El panel lista los departamentos por piso y resalta el que elijas.</p><p><strong>Departamentos en este boceto:</strong> lobby, AI Engineering, Marketing Digital, Blockchain, Data y Analítica, Producto y Diseño, Ciberseguridad, Ventas y Alianzas, pisos de expansión, Sky Lounge, sala de inversionistas y suite presidencial. Desde el departamento AI Engineering hay un enlace para entrar a la Oficina AI Engineering.</p><p><strong>Para qué sirve:</strong> elegir la forma del edificio y fijar la lista inicial de departamentos.</p>
+<h3 id="s3-3"><span class="num">3.3</span>3. DEVMINUS Tower 3D</h3>
+<p><strong>Qué es:</strong> la torre de 60 pisos construida junto a dos edificios de referencia de Dubái, con un directorio para navegar por departamento.</p><p><strong>Qué muestra:</strong></p><ul><li>La torre DEVMINUS en la costa de Jumeirah, el Burj Al Arab sobre su isla y el Burj Khalifa al fondo, de noche, con luces de ciudad y tráfico en la carretera.</li><li>Cuatro vistas de cámara: general, Burj Al Arab, Burj Khalifa y corona DEVMINUS.</li><li>Directorio de nueve departamentos. Al elegir uno, la cámara sube a sus pisos y abre una ficha con estadísticas y el equipo, con su estado: activo, en cola o en espera.</li></ul><p><strong>Departamentos:</strong> Lobby y Recepción de repos, Operaciones y Clientes, Growth y Ventas, Diseño y Producto, Seguridad, DevOps e Infraestructura, Backend y Datos, AI Engineering y Dirección (penthouse y sala de juntas).</p><p><strong>Para qué sirve:</strong> ver el edificio completo y definir qué hace cada departamento y qué agentes lo integran.</p>
+<h3 id="s3-4"><span class="num">3.4</span>4. DEVMINUS por Dentro</h3>
+<p><strong>Qué es:</strong> la torre en corte, como una página que se recorre con el scroll. Bajar o subir por la página es subir o bajar en el ascensor.</p><p><strong>Qué muestra:</strong></p><ul><li>Un piso por departamento, con los escritorios de sus agentes, cada uno con su robot y un monitor con código en movimiento, y una luz de estado.</li><li>Un panel de ascensor que muestra el piso y la altura en metros, y compara la altura con la del Burj Al Arab (321 m) y el Burj Khalifa (828 m).</li><li>Un tubo neumático por el que bajan cápsulas con el nombre de un repositorio desde el lobby hasta el departamento que le toca.</li><li>Un registro de ejemplo del agente al tocar su escritorio.</li></ul><p><strong>Para qué sirve:</strong> mostrar cómo viaja un repositorio desde que llega al lobby hasta el departamento que lo trabaja, que es la idea central del proyecto.</p>
+<h3 id="s3-5"><span class="num">3.5</span>5. DEVMINUS al Atardecer</h3>
+<p><strong>Qué es:</strong> una ilustración panorámica de Dubái con la torre DEVMINUS en primer plano, el Burj Al Arab en el mar y el Burj Khalifa al fondo.</p><p><strong>Qué muestra:</strong></p><ul><li>Un control de hora que va de la tarde a la noche, con las fases tarde, hora dorada, atardecer, hora azul y noche. Se puede pausar o mover a mano.</li><li>Anotaciones de los nueve departamentos junto a la torre; al elegir una se resalta su banda de pisos y se abre la ficha con el equipo.</li><li>Reflejos en el agua, un barco, aves de día y luces que se encienden de noche.</li></ul><p><strong>Para qué sirve:</strong> es la versión de presentación del edificio, pensada para mostrarla como imagen principal del proyecto.</p>
+<h3 id="s3-6"><span class="num">3.6</span>6. Comparador de diseño DevMinus</h3>
+<p><strong>Qué es:</strong> un boceto de baja calidad hecho a propósito para decidir el diseño, antes de pulir nada. <strong>Es el artefacto que se va a construir.</strong></p><p><strong>Qué muestra:</strong></p><ul><li>Las cuatro formas de la torre (Espiral, Torsión, Gemelas y Cristal) y cuatro posiciones del letrero (corona, fachada, entrada, corona y entrada), que se pueden combinar.</li><li>Luz de hora dorada o de mediodía.</li><li>El Burj Khalifa al fondo, el Burj Al Arab en el mar, un helicóptero negro con detalles dorados en el helipuerto y dos parqueaderos: uno pequeño para el dueño y socios y uno grande para los agentes.</li><li>Un botón para copiar la elección hecha.</li></ul><p><strong>Para qué sirve:</strong> fijar la elección de diseño que va en el prompt principal (sección 6.9).</p>
+<a class="back" href="#indice">↑ Volver al índice</a></section>
+<section class="sec" id="s4">
+<h2><span class="num">4.</span>Cómo se relacionan</h2>
+<ul><li>La <strong>Oficina AI Engineering</strong> es el interior de un solo departamento. La <strong>Torre DevMinus Dubái</strong> enlaza a ella desde su departamento AI Engineering.</li><li>La <strong>Torre DevMinus Dubái</strong> es el boceto y explora la forma. <strong>Tower 3D</strong>, <strong>por Dentro</strong> y <strong>al Atardecer</strong> usan la misma torre de 60 pisos y los mismos nueve departamentos, vista de tres maneras: en 3D, en corte y como ilustración.</li><li>Todos usan datos de ejemplo. Ninguno está conectado todavía a repositorios ni a agentes reales.</li></ul>
+<h3 id="s4-1"><span class="num">4.1</span>Diferencias que conviene decidir</h3>
+<p>Al compararlos aparecen diferencias entre el boceto y las versiones posteriores:</p><table><thead><tr><th>Tema</th><th>Torre DevMinus Dubái (boceto)</th><th>Tower 3D, por Dentro y al Atardecer</th></tr></thead><tbody><tr><td>Departamentos</td><td>Incluye Marketing Digital y Blockchain, además de Data, Ciberseguridad y Ventas y Alianzas.</td><td>No incluyen Marketing Digital ni Blockchain; añaden Operaciones, Growth y Ventas, DevOps y Dirección.</td></tr><tr><td>Helipuerto y suite presidencial</td><td>Sí, en los cuatro prototipos.</td><td>No aparecen en la torre DEVMINUS; hay un penthouse llamado Dirección.</td></tr><tr><td>Forma del edificio</td><td>Cuatro formas distintas para comparar.</td><td>Una sola torre de 60 pisos.</td></tr></tbody></table><p>Decisión pendiente: confirmar qué departamentos van en la versión final y si el helipuerto y la suite presidencial se llevan a la torre de 60 pisos.</p>
+<a class="back" href="#indice">↑ Volver al índice</a></section>
+<section class="sec" id="s5">
+<h2><span class="num">5.</span>Otros materiales en el proyecto</h2>
+<p>Aparte de los artefactos, el proyecto de Claude guarda estos documentos de apoyo:</p><ul><li><code>IA-Engineer-stack/</code>: copia de lectura del repositorio de referencia del 2026-10-21, con un índice en <code>00-INDICE.md</code>.</li><li><code>versiones/analisis-de-los-agentes_2026-10-21.html</code> y <code>versiones/oficina-de-agentes-mapa_2026-10-21.html</code>: dos análisis visuales de los agentes del repositorio de referencia.</li></ul>
+<a class="back" href="#indice">↑ Volver al índice</a></section>
+
+<section class="sec big" id="s6">
+<span class="tagnew">ACTUALIZADO EN LA VERSIÓN 1.9</span>
+<h2>6. Planeación del prompt principal y estructura visual</h2>
+<p class="lead">Qué se quiere construir, qué ya está decidido y cómo se lleva a un prompt para Gemini. Todo lo de esta sección se habló el 2026-10-30.</p>
+
+<h3 id="s6-1"><span class="num">6.1</span>Objetivo principal del proyecto</h3>
+<p>Conectar un <strong>repositorio</strong> a la torre. Al conectarlo, el <strong>CEO</strong>, que es un avatar de Juanse, lleva el repositorio al <strong>departamento que corresponde</strong>. Ese departamento construye un objetivo acorde a lo que hace, o mejora lo que ya esté hecho dentro del repositorio.</p>
+<p>Dentro del departamento hay uno o varios <strong>loops de agentes</strong>, es decir, orquestaciones que trabajan el repositorio. Pueden surgir más objetivos a medida que aparezcan nuevas ideas.</p>
+<p><strong>Quién lo usa:</strong> solo Juanse. Por eso no se necesitan cuentas ni permisos de equipo.</p>
+
+<h3 id="s6-2"><span class="num">6.2</span>Reglas de operación decididas</h3>
+<table><thead><tr><th>Tema</th><th>Decisión</th></tr></thead><tbody>
+<tr><td>Quién lleva el repositorio</td><td>El CEO, avatar de Juanse. Detrás del CEO está Juanse para confirmar.</td></tr>
+<tr><td>Simulación o lógica real</td><td>Primero se hace la simulación visual y se conecta a la lógica real a medida que se construya la orquestación de los loops.</td></tr>
+<tr><td>Repositorios a la vez</td><td>Máximo tres. Si dos caen en el mismo departamento, el segundo espera en cola hasta que termine el primero.</td></tr>
+<tr><td>Cambios</td><td>Juanse aprueba cada cambio antes de que se aplique.</td></tr>
+<tr><td>Stack tecnológico</td><td>Si el repositorio no define algo (por ejemplo, el framework), el agente encargado pregunta y Juanse da el nombre manualmente. Ver sección 7.2.</td></tr>
+</tbody></table>
+<p class="note"><strong>Alcance de esta fase:</strong> la lógica operativa (cómo se orquestan los loops) todavía no está diseñada. Por ahora solo se define la parte visual del artefacto.</p>
+
+<h3 id="s6-3"><span class="num">6.3</span>Recorrido de un repositorio, paso a paso</h3>
+<ol class="flow">
+<li><div><strong>Llega por el helipuerto</strong><span>El repositorio aparece como un paquete que trae un helicóptero al techo de la torre.</span></div></li>
+<li><div><strong>El CEO lo recibe</strong><span>El avatar de Juanse toma el paquete, con Juanse detrás para confirmar.</span></div></li>
+<li><div><strong>Se asigna al departamento</strong><span>El CEO lo lleva al piso del departamento que corresponde según lo que hace.</span></div></li>
+<li><div><strong>Si hay cola, espera</strong><span>Con tres repositorios como máximo a la vez, el que cae en un departamento ocupado espera turno.</span></div></li>
+<li><div><strong>El departamento define el objetivo</strong><span>Construye un objetivo acorde a su función o mejora lo que ya existe en el repositorio.</span></div></li>
+<li><div><strong>Los agentes trabajan en loop</strong><span>Se ve la secuencia: quién le pasa el trabajo a quién, y la orquestación cuando hay varios agentes.</span></div></li>
+<li><div><strong>El cambio espera aprobación</strong><span>Aparece en la pantalla de aprobación con las opciones de aprobar o rechazar.</span></div></li>
+<li><div><strong>Juanse decide</strong><span>Solo con su visto bueno el cambio se aplica y el trabajo se da por terminado. El resultado pasa a la sala de resultados.</span></div></li>
+</ol>
+
+<h3 id="s6-4"><span class="num">6.4</span>Estructura visual decidida</h3>
+<table><thead><tr><th>Elemento</th><th>Decisión</th></tr></thead><tbody>
+<tr><td>Torre</td><td>Espiral del Desierto: planta en Y de tres lóbulos y siete escalonamientos que giran 12° cada uno, de 770 m.</td></tr>
+<tr><td>Fachada</td><td>Vidrio azul plateado con líneas verticales.</td></tr>
+<tr><td>Letrero DEVMINUS</td><td>En la fachada y en la entrada.</td></tr>
+<tr><td>Luz principal</td><td>Mediodía. La hora dorada puede quedar como segunda toma.</td></tr>
+<tr><td>Escena</td><td>La torre DevMinus es la protagonista, con el Burj Khalifa de fondo y el Burj Al Arab en el mar a un lado. Ambiente de Dubái.</td></tr>
+<tr><td>Helipuerto y helicóptero</td><td>Helicóptero ejecutivo negro con detalles dorados.</td></tr>
+<tr><td>Parqueadero</td><td>Plaza enorme con filas ordenadas. Una zona pequeña para el dueño y los socios, con carros de lujo (Lamborghini, Maserati, Mercedes y BMW de alta gama), y una zona más grande al lado para los carros de los agentes.</td></tr>
+<tr><td>Vista inicial</td><td>El edificio completo, con los pisos iluminados. Al elegir un piso, la cámara se acerca.</td></tr>
+<tr><td>Cámara</td><td>Giro lento hasta que el usuario hace clic.</td></tr>
+<tr><td>Movimiento</td><td>Los agentes se mueven mientras trabajan. Si están en loop o en orquestación, se ve la secuencia.</td></tr>
+<tr><td>Loop</td><td>Pantallas que se encienden en orden.</td></tr>
+<tr><td>Agentes</td><td>Humanos, hombres y mujeres, con sastrería italiana elegante. La ropa se va iterando. Se mencionaron Louis Vuitton, Gucci y Versace como referencia.</td></tr>
+<tr><td>CEO</td><td>Avatar de Juanse.</td></tr>
+<tr><td>Paquete del repositorio</td><td>Un maletín de lujo de Louis Vuitton, que llega por el helipuerto.</td></tr>
+<tr><td>Espacios</td><td>Oficinas amplias.</td></tr>
+<tr><td>Interiores</td><td>Base común de lujo (blanco, madera y piedra) con un color de acento propio para cada departamento.</td></tr>
+<tr><td>Dentro de cada piso</td><td>El loop de agentes, el objetivo del departamento, la cola de repositorios y la pantalla de aprobación.</td></tr>
+<tr><td>Sala de resultados</td><td>Un laboratorio con una maqueta holográfica del sistema construido o mejorado. Permite ver, por separado para cada proceso, qué se hizo y cómo (por ejemplo, un sistema RAG de punta a punta).</td></tr>
+<tr><td>Estilo</td><td>Realista de lujo.</td></tr>
+</tbody></table>
+<p class="note"><strong>Sobre las marcas de ropa:</strong> los nombres y logos de marcas pueden dar problemas en los generadores de imágenes. Lo más seguro es pedir un estilo inspirado en alta moda, sin logos, y probar la marca específica al iterar. Lo mismo vale para el maletín y los carros: pedir «maletín de cuero con monograma, estilo alta marca» y «superdeportivo italiano», y probar la marca exacta al iterar.</p>
+
+<h3 id="s6-5"><span class="num">6.5</span>Detalles visuales por definir</h3>
+<p>Estos puntos siguen pendientes antes de construir el artefacto de diseño completo:</p>
+<ul>
+<li><strong>El avatar del CEO:</strong> falta la foto de referencia y confirmar el nombre del avatar. También dónde está su oficina.</li>
+<li><strong>Pantalla de aprobación y tablero del objetivo:</strong> propuesta pendiente de confirmar: resumen del cambio, antes y después, y botones de aprobar o rechazar.</li>
+<li><strong>Color de acento de cada departamento:</strong> se diseña piso por piso.</li>
+<li><strong>Ropa de cada agente:</strong> se define uno por uno al iterar.</li>
+<li><strong>Cuáles pisos van y cuántos ingenieros por piso:</strong> hay una propuesta en la sección 6.11, por confirmar. En AI Engineering faltan el número y los focos.</li>
+<li><strong>Departamentos finales:</strong> cerrar la decisión pendiente de la sección 4.1.</li>
+<li><strong>Cómo se entra a la sala de resultados</strong> y qué piso ocupa.</li>
+<li><strong>Sonido y música:</strong> si se quiere o no.</li>
+</ul>
+<p class="note"><strong>Ya definido desde la versión 1.1:</strong> ropa en sastrería italiana, loop con pantallas, maletín de lujo, parqueadero con carros de lujo, interiores con color por piso, sala de resultados con maqueta holográfica y cámara con giro lento.</p>
+
+<h3 id="s6-6"><span class="num">6.6</span>Eventos que la capa visual debe mostrar</h3>
+<p>Borrador de los avisos que la parte lógica enviará a la visual. Se ajusta cuando se diseñe la lógica.</p>
+<table><thead><tr><th>Evento</th><th>Qué se ve</th></tr></thead><tbody>
+<tr><td>Repositorio conectado</td><td>El paquete llega al helipuerto.</td></tr>
+<tr><td>Asignado a un departamento</td><td>El CEO camina con el paquete hacia ese piso.</td></tr>
+<tr><td>En cola</td><td>El repositorio aparece en la fila del piso, esperando turno.</td></tr>
+<tr><td>Pregunta pendiente</td><td>Aparece una burbuja de pregunta sobre la pantalla del agente. La parte del loop que depende de la respuesta se pausa.</td></tr>
+<tr><td>Respuesta recibida</td><td>La burbuja desaparece y el loop continúa con el dato que dio Juanse.</td></tr>
+<tr><td>Herramienta no disponible</td><td>Una máquina vacía del cuarto de herramientas se marca y el agente avisa que ese repositorio necesita algo que no está en el catálogo.</td></tr>
+<tr><td>Solicitud de herramienta registrada</td><td>Aparece en el tablero de solicitudes del cuarto de herramientas, con su contador de frecuencia.</td></tr>
+<tr><td>Consumo registrado</td><td>El panel de costos del cuarto de máquinas se actualiza con los tokens y el costo de cada llamada.</td></tr>
+<tr><td>Tope de costo alcanzado</td><td>El trabajo se pausa, la luz del piso cambia y el Líder avisa a Juanse.</td></tr>
+<tr><td>Objetivo creado</td><td>El tablero del piso muestra el objetivo y su progreso.</td></tr>
+<tr><td>Vuelta del loop</td><td>Se ve el trabajo pasar de un agente a otro.</td></tr>
+<tr><td>Cambio propuesto</td><td>Se abre la pantalla de aprobación.</td></tr>
+<tr><td>Aprobado o rechazado</td><td>El cambio se aplica o se descarta, y el piso queda libre.</td></tr>
+<tr><td>Trabajo terminado</td><td>El repositorio sale del piso, el turno pasa al siguiente en cola y el detalle de lo hecho aparece en la sala de resultados.</td></tr>
+</tbody></table>
+
+<h3 id="s6-7"><span class="num">6.7</span>Reglas para conectar sin reprocesos</h3>
+<p>Para que la parte visual que haga Gemini se pueda sincronizar después con los agentes, el prompt debe pedir:</p>
+<ul>
+<li><strong>Estructura desde un archivo de datos:</strong> los pisos y departamentos salen de una lista, no están escritos a mano en el dibujo.</li>
+<li><strong>Identificadores por función, no por número:</strong> por ejemplo <code>ai-engineering</code> y no <code>piso-03</code>, para poder insertar pisos en medio sin romper nada.</li>
+<li><strong>Pisos de reserva:</strong> espacios libres para sumar departamentos nuevos.</li>
+<li><strong>Puestos con nombre único:</strong> cada puesto de trabajo con un identificador fijo.</li>
+<li><strong>Capa visual separada del backend:</strong> que solo reciba datos y los dibuje.</li>
+<li><strong>Formato fijo para los eventos de la sección 6.6.</strong></li>
+<li><strong>Módulos separados:</strong> la torre, el entorno y cada piso en partes distintas.</li>
+<li><strong>Datos de ejemplo incluidos:</strong> que funcione desde el primer momento con información de prueba.</li>
+</ul>
+<p><strong>Buenas prácticas al trabajar con Gemini:</strong> probar primero con un solo piso, guardar cada versión que guste y comprobar que no se pierdan estas reglas cuando se pidan ajustes visuales.</p>
+<p><strong>Si cambia la estructura:</strong> agregar o mover pisos y departamentos solo cambia el archivo de datos. Cambiar la forma de la torre sí obliga a rehacer la capa visual, pero no la lógica de los agentes.</p>
+
+<h3 id="s6-8"><span class="num">6.8</span>Plan paso a paso hasta el prompt</h3>
+<ol class="flow">
+<li><div><strong>Completar los detalles visuales</strong><span>Responder los puntos de la sección 6.5, con la foto del avatar del CEO como primero. También cerrar la decisión pendiente de la sección 4.1 sobre qué departamentos van.</span></div></li>
+<li><div><strong>Construir el artefacto de diseño</strong><span>Un artefacto nuevo con todos los pisos y datos simulados, que muestre la experiencia completa.</span></div></li>
+<li><div><strong>Revisar y ajustar</strong><span>Juanse lo prueba y se corrige hasta que quede como lo imagina.</span></div></li>
+<li><div><strong>Escribir el prompt principal</strong><span>A partir del artefacto aprobado, con la estructura, el recorrido del repositorio y las reglas de la sección 6.7.</span></div></li>
+<li><div><strong>Generar la arquitectura en Gemini</strong><span>Con el prompt, Gemini construye la capa visual de alta calidad.</span></div></li>
+<li><div><strong>Volver a Claude y conectar los agentes</strong><span>Se sincroniza la lógica de los loops con la capa visual usando los eventos de la sección 6.6.</span></div></li>
+</ol>
+
+<h3 id="s6-9"><span class="num">6.9</span>Elección de diseño del edificio</h3>
+<p>Elegida con el <a href="https://claude.ai/artifact/JRnoGb2WQv7ZZM6kVwMcUa">comparador de diseño</a> el 2026-10-30. Es la base del prompt principal.</p>
+<blockquote>Mi elección de diseño DevMinus — Forma: Espiral del Desierto | Letrero: fachada y entrada | Luz: Mediodía | Fachada: vidrio azul plateado con líneas verticales | Helicóptero: ejecutivo negro con detalles dorados | Parqueaderos: plaza con filas ordenadas, pocos carros para dueño y socios y más al lado para los agentes.</blockquote>
+<table><thead><tr><th>Decisión</th><th>Valor</th></tr></thead><tbody>
+<tr><td>Forma</td><td>Espiral del Desierto</td></tr>
+<tr><td>Letrero</td><td>Fachada y entrada</td></tr>
+<tr><td>Luz</td><td>Mediodía</td></tr>
+<tr><td>Fachada</td><td>Vidrio azul plateado con líneas verticales</td></tr>
+<tr><td>Helicóptero</td><td>Ejecutivo negro con detalles dorados</td></tr>
+<tr><td>Parqueaderos</td><td>Plaza con filas ordenadas; pocos carros para el dueño y los socios y más al lado para los agentes</td></tr>
+</tbody></table>
+<p class="note"><strong>Nota:</strong> el comparador no traía la combinación «fachada y entrada» como opción. En el prompt se pide el letrero en esos dos lugares.</p>
+<h3 id="s6-10"><span class="num">6.10</span>Reparto de trabajo: Gemini y Claude</h3>
+<p>La parte visual se construye en <strong>Gemini</strong>. El código se hace en <strong>Claude</strong>, para que se sincronice con lo visual y no se rompa.</p>
+<table><thead><tr><th>Parte</th><th>Dónde se hace</th><th>Qué entrega</th></tr></thead><tbody>
+<tr><td>Capa visual: torre, entorno, pisos, agentes, CEO y animaciones</td><td>Gemini</td><td>Una carpeta visual que solo recibe datos y los dibuja.</td></tr>
+<tr><td>Datos de la estructura: pisos, departamentos y puestos</td><td>Se define aquí, antes del prompt</td><td>Un archivo de datos que usan las dos partes.</td></tr>
+<tr><td>Contrato de eventos (sección 6.6)</td><td>Se define aquí, antes del prompt</td><td>El formato fijo de los avisos entre lógica y visual.</td></tr>
+<tr><td>Lógica: orquestación de loops, cola, aprobación y conexión con los repositorios</td><td>Claude</td><td>El código que emite los eventos y recibe los clics.</td></tr>
+</tbody></table>
+<h3 style="margin-top:18px;font-size:1.05rem">Reglas para que no se rompa</h3>
+<ul>
+<li>Gemini no toca la lógica, y Claude no reescribe la capa visual si no se le pide.</li>
+<li>Los identificadores de pisos, departamentos y puestos se fijan antes de generar y no cambian.</li>
+<li>Cada entrega de Gemini se guarda como una versión, con una copia del original antes de reemplazar.</li>
+<li>Se prueba primero con un solo piso y datos de ejemplo.</li>
+<li>Al volver a Claude se trae la carpeta visual, el archivo de datos y la lista de identificadores.</li>
+</ul>
+<h3 style="margin-top:18px;font-size:1.05rem">Cómo se sincroniza, paso a paso</h3>
+<ol class="flow">
+<li><div><strong>Se fija el contrato</strong><span>Archivo de datos y formato de eventos, escritos y aprobados antes de generar.</span></div></li>
+<li><div><strong>Gemini construye lo visual</strong><span>Con el prompt principal, respetando el contrato y usando datos de ejemplo.</span></div></li>
+<li><div><strong>Se revisa que cumpla el contrato</strong><span>Que los pisos salgan del archivo de datos y que los eventos de ejemplo muevan lo que deben mover.</span></div></li>
+<li><div><strong>Claude escribe la lógica</strong><span>Emite los eventos reales de la sección 6.6 y responde a lo que el usuario toca en lo visual.</span></div></li>
+<li><div><strong>Se prueba junto, piso por piso</strong><span>Un repositorio de prueba recorre el camino completo antes de pasar al siguiente piso.</span></div></li>
+</ol>
+
+<h3 id="s6-11"><span class="num">6.11</span>Propuesta de pisos para un proyecto Full Stack</h3>
+<p class="note"><strong>Es una propuesta y queda por confirmar.</strong> Los identificadores van por función, como se acordó, para poder insertar pisos sin romper nada. De abajo hacia arriba:</p>
+<table><thead><tr><th>#</th><th>Piso (identificador)</th><th>Qué hace</th><th>Repositorios que recibe</th></tr></thead><tbody>
+<tr><td>1</td><td><strong>Recepción y triaje</strong><br><code>recepcion-triaje</code></td><td>El CEO recibe el repositorio, lo clasifica y lo asigna.</td><td>Todos, al llegar.</td></tr>
+<tr><td>2</td><td><strong>Frontend y UX</strong><br><code>frontend-ux</code></td><td>Interfaces, componentes, accesibilidad y rendimiento web.</td><td>React, Vue, HTML y CSS, aplicaciones móviles.</td></tr>
+<tr><td>3</td><td><strong>Backend y APIs</strong><br><code>backend-apis</code></td><td>Servicios, endpoints, autenticación y lógica de negocio.</td><td>FastAPI, Node, servicios y APIs.</td></tr>
+<tr><td>4</td><td><strong>Datos y SQL</strong><br><code>datos-sql</code></td><td>Esquemas, migraciones, consultas y procesos de datos.</td><td>Bases de datos, scripts SQL, ETL.</td></tr>
+<tr><td>5</td><td><strong>QA y pruebas</strong><br><code>qa-pruebas</code></td><td>Pruebas unitarias, de integración y de extremo a extremo.</td><td>Cualquier repositorio sin pruebas o con pocas.</td></tr>
+<tr><td>6</td><td><strong>DevOps y nube</strong><br><code>devops-cloud</code></td><td>Integración continua, contenedores, despliegue y monitoreo.</td><td>Repositorios con despliegue manual o sin automatizar.</td></tr>
+<tr><td>7</td><td><strong>Seguridad</strong><br><code>seguridad</code></td><td>Secretos expuestos, dependencias vulnerables y permisos.</td><td>Revisión previa a publicar o desplegar.</td></tr>
+<tr><td>8</td><td><strong>Arquitectura y calidad</strong><br><code>arquitectura-calidad</code></td><td>Revisión de código, refactorización y deuda técnica.</td><td>Repositorios grandes o desordenados.</td></tr>
+<tr><td>9</td><td><strong>Documentación y producto</strong><br><code>documentacion-producto</code></td><td>README, documentación técnica, decisiones de arquitectura y hoja de ruta.</td><td>Repositorios sin documentación clara.</td></tr>
+<tr><td>10</td><td><strong>AI Engineering</strong><br><code>ai-engineering</code></td><td>LLM, RAG, agentes y MCP, con un ingeniero por foco.</td><td>Repositorios que usan o necesitan IA.</td></tr>
+<tr><td>11</td><td><strong>Marketing Digital</strong><br><code>marketing-digital</code></td><td>Páginas de aterrizaje, SEO, analítica y contenido.</td><td>Sitios web y páginas de producto.</td></tr>
+<tr><td>12</td><td><strong>Blockchain</strong><br><code>blockchain</code></td><td>Contratos inteligentes, nodos y auditoría.</td><td>Repositorios con contratos o integraciones cripto.</td></tr>
+<tr><td>13</td><td><strong>Sala de resultados</strong><br><code>sala-resultados</code></td><td>Laboratorio con maqueta holográfica de lo construido o mejorado en cada proceso.</td><td>Ninguno: recibe los trabajos terminados.</td></tr>
+<tr><td>14</td><td><strong>Dirección</strong><br><code>direccion-ceo</code></td><td>Oficina del CEO, suite presidencial y sala de inversionistas. El helipuerto está en la corona.</td><td>Ninguno.</td></tr>
+</tbody></table>
+<p>Se mantienen <strong>pisos de reserva</strong> para sumar departamentos nuevos.</p>
+<p class="note"><strong>Pisos de herramientas:</strong> además de estos 14 pisos hay pisos técnicos que no reciben repositorios para trabajarlos: el cuarto de máquinas del arnés y el cuarto de herramientas. Están en la sección 8. Aparte, el departamento de Costos y eficiencia de agentes (sección 7.8) tiene su propio piso: no recibe repositorios, trabaja sobre el consumo de los agentes del edificio.</p>
+<h3 style="margin-top:18px;font-size:1.05rem">Decisiones que quedan abiertas</h3>
+<ul>
+<li><strong>Jest y las pruebas:</strong> hoy el ingeniero de Jest está dentro de AI Engineering. Con un proyecto Full Stack tiene sentido un piso de QA propio, y dejar en AI Engineering solo LLM, RAG y agentes. Hay que elegir una de las dos.</li>
+<li><strong>Un repositorio, ¿pasa por un piso o por varios?</strong> Un proyecto Full Stack toca frontend, backend, datos y seguridad. Hay que decidir si el CEO lo manda a un solo piso, o si lo hace pasar por varios en secuencia. Con la regla de la cola, esto cambia cómo se ve el recorrido.</li>
+<li><strong>Qué pisos entran o salen:</strong> Marketing Digital y Blockchain venían de la idea inicial; se pueden mantener, mover o dejar como reserva.</li>
+<li><strong>Cuántos ingenieros por piso</strong> y con qué focos, empezando por AI Engineering.</li>
+</ul>
+
+<a class="back" href="#indice">↑ Volver al índice</a></section>
+
+<section class="sec big" id="s7">
+<span class="tagnew">ACTUALIZADO EN LA VERSIÓN 1.9</span>
+<h2>7. Departamentos agentizados</h2>
+<p class="lead">Cómo se organiza cada departamento como un equipo de agentes con un orquestador, loops de trabajo, reglas y preguntas al dueño. Es una propuesta que se fue armando en la conversación del 2026-10-30; los puntos abiertos están en la sección 7.11.</p>
+
+<h3 id="s7-1"><span class="num">7.1</span>Qué significa agentizado</h3>
+<p>Un departamento agentizado es un piso que trabaja con un <strong>equipo de agentes</strong> en lugar de uno solo que lo hace todo. Cada departamento tiene:</p>
+<ul>
+<li><strong>Un líder orquestador:</strong> recibe el repositorio, define el objetivo, reparte el trabajo y decide cuándo algo está listo para la aprobación de Juanse. No escribe código.</li>
+<li><strong>Especialistas con un solo foco:</strong> cada uno hace una parte del trabajo y entrega un resultado claro.</li>
+<li><strong>Permisos separados:</strong> quien escribe nunca es quien revisa. Los agentes que solo revisan, solo leen.</li>
+<li><strong>Un loop principal:</strong> la secuencia en la que se pasan el trabajo.</li>
+<li><strong>Loops de corrección:</strong> vueltas hacia atrás cuando algo falla, con un máximo de vueltas.</li>
+<li><strong>Preguntas al dueño:</strong> cuando falta un dato clave, el agente pregunta (sección 7.2).</li>
+</ul>
+<p class="note"><strong>Alcance:</strong> esto define la organización y las reglas de cada departamento. La lógica técnica de cómo se orquesta cada loop todavía no está diseñada.</p>
+
+<h3 id="s7-2"><span class="num">7.2</span>Regla general: preguntar el stack tecnológico</h3>
+<p class="note"><strong>Regla para todos los departamentos:</strong> cuando el repositorio no define algo, por ejemplo un framework, el agente encargado <strong>no lo asume ni lo elige solo</strong>. Se lo pregunta a Juanse, y Juanse da el nombre de manera manual. El stack tecnológico siempre se pregunta cuando falta.</p>
+<h3 style="margin-top:18px;font-size:1.05rem">Cómo funciona</h3>
+<ol class="flow">
+<li><div><strong>El agente revisa el repositorio</strong><span>Busca lo que ya está definido: framework, plataforma de publicación, base de datos, librería de pruebas y similares.</span></div></li>
+<li><div><strong>Si está claro, lo confirma</strong><span>Solo lo anota como decisión del proyecto y sigue.</span></div></li>
+<li><div><strong>Si falta, pausa y pregunta</strong><span>Se detiene la parte del trabajo que depende de ese dato y se levanta una pregunta.</span></div></li>
+<li><div><strong>Juanse responde con el nombre</strong><span>Puede elegir una de las opciones sugeridas o escribir el nombre que quiera.</span></div></li>
+<li><div><strong>La respuesta se guarda</strong><span>Queda como decisión del proyecto, visible para todos los pisos, y no se vuelve a preguntar.</span></div></li>
+<li><div><strong>El loop continúa</strong><span>El agente retoma el trabajo con el dato dado.</span></div></li>
+</ol>
+<h3 style="margin-top:18px;font-size:1.05rem">Cómo es una pregunta</h3>
+<ul>
+<li>Qué dato falta y por qué importa para el resultado.</li>
+<li>Opciones sugeridas, con una recomendación.</li>
+<li>Un espacio para escribir otro nombre.</li>
+<li>Quién pregunta, o sea el agente y su piso.</li>
+</ul>
+<p>Solo se pregunta lo que de verdad cambia el resultado, para no llenar a Juanse de preguntas.</p>
+<h3 style="margin-top:18px;font-size:1.05rem">Ejemplos por departamento</h3>
+<table><thead><tr><th>Departamento</th><th>Preguntas típicas cuando falta el dato</th></tr></thead><tbody>
+<tr><td>Frontend y UX</td><td>Framework o librería (por ejemplo React, Vue o la que Juanse indique), herramienta de construcción, dónde se publica, guía de marca y navegadores o dispositivos a soportar.</td></tr>
+<tr><td>Backend y APIs</td><td>Lenguaje y framework, base de datos (por ejemplo Supabase, PostgreSQL u otra), cómo se autentica a los usuarios, servicios externos y dónde corre. Cada pregunta la hace el agente que necesita el dato (sección 7.5).</td></tr>
+<tr><td>Costos y eficiencia de agentes</td><td>Presupuesto máximo y prioridad (ahorrar o cuidar la calidad), dónde se guardan los registros de consumo y qué modelos están permitidos (sección 7.8).</td></tr>
+<tr><td>AI Engineering</td><td>Proveedor y modelo, base de vectores y modelo de embeddings, framework de agentes, herramientas y servidores a conectar, y qué datos pueden enviarse fuera (sección 7.7).</td></tr>
+<tr><td>Datos y SQL</td><td>Motor de base de datos, dónde está alojada, cuánto pesa y de qué sistema vienen los datos (sección 7.6).</td></tr>
+<tr><td>DevOps y nube</td><td>Plataforma de publicación (por ejemplo Vercel u otra), dominio, entorno de pruebas, variables de entorno y proveedor de nube.</td></tr>
+</tbody></table>
+<p><strong>En lo visual:</strong> una burbuja de pregunta aparece sobre la pantalla del agente que tiene la duda. Los eventos «pregunta pendiente» y «respuesta recibida» están en la sección 6.6.</p>
+
+<h3 id="s7-3"><span class="num">7.3</span>Departamento 1: Frontend y UX</h3>
+<p>Identificador: <code>frontend-ux</code>. Recibe repositorios con interfaces web o móviles. Equipo de <strong>siete agentes</strong>: un líder y seis especialistas.</p>
+<table><thead><tr><th>Agente</th><th>Qué hace</th><th>Permisos</th><th>Entrega</th></tr></thead><tbody>
+<tr><td><strong>Líder Frontend</strong><br>(orquestador)</td><td>Recibe el repositorio del CEO, define el objetivo, reparte tareas, hace las preguntas a Juanse y decide cuándo está listo para aprobación.</td><td>Solo coordina; no escribe código.</td><td>Plan y resumen para la pantalla de aprobación.</td></tr>
+<tr><td><strong>Analista de interfaz</strong></td><td>Diagnostica el repositorio: tecnologías, páginas, componentes y problemas. Detecta el stack que ya existe.</td><td>Solo lee.</td><td>Informe de diagnóstico.</td></tr>
+<tr><td><strong>Diseñador UX/UI</strong></td><td>Propone colores, tipografía, espaciado y flujo de pantallas.</td><td>Escribe solo documentos de diseño.</td><td>Maqueta de referencia.</td></tr>
+<tr><td><strong>Ingeniero de componentes</strong></td><td>Construye las pantallas y los componentes según la maqueta.</td><td>Escribe código.</td><td>Componentes y pantallas.</td></tr>
+<tr><td><strong>Ingeniero de estado y datos</strong></td><td>Formularios, validaciones, llamadas a la API y manejo de datos en pantalla.</td><td>Escribe código.</td><td>Lógica de datos del frontend.</td></tr>
+<tr><td><strong>Tester Frontend</strong></td><td>Escribe y corre pruebas de componentes y de recorridos completos.</td><td>Escribe y ejecuta pruebas.</td><td>Reporte de pruebas.</td></tr>
+<tr><td><strong>Revisor de calidad</strong></td><td>Revisa el código, la accesibilidad (teclado y contraste) y el rendimiento (velocidad de carga).</td><td>Solo lee.</td><td>Reporte de revisión.</td></tr>
+</tbody></table>
+<h3 style="margin-top:18px;font-size:1.05rem">Loop principal</h3>
+<ol class="flow">
+<li><div><strong>Diagnóstico</strong><span>El Líder le pide al Analista que revise el repositorio. Si falta algo del stack, el Líder pregunta a Juanse (sección 7.2).</span></div></li>
+<li><div><strong>Plan y objetivo</strong><span>Con el diagnóstico, el Líder arma el plan y el objetivo del departamento para ese repositorio.</span></div></li>
+<li><div><strong>Maqueta</strong><span>El Diseñador crea la maqueta de referencia.</span></div></li>
+<li><div><strong>Construcción en paralelo</strong><span>El Ingeniero de componentes y el Ingeniero de estado y datos trabajan al mismo tiempo.</span></div></li>
+<li><div><strong>Revisión en paralelo</strong><span>El Tester y el Revisor de calidad revisan al mismo tiempo.</span></div></li>
+<li><div><strong>Aprobación</strong><span>Si todo pasa, el Líder junta el resultado y lo manda a la pantalla de aprobación de Juanse.</span></div></li>
+</ol>
+<h3 style="margin-top:18px;font-size:1.05rem">Loops de corrección</h3>
+<ul>
+<li><strong>Loop de calidad:</strong> si el Tester o el Revisor encuentran fallas, el reporte vuelve solo al ingeniero responsable. Máximo 3 vueltas. Si no se resuelve, el Líder escala el problema a Juanse con la explicación.</li>
+<li><strong>Loop de diseño:</strong> el Ingeniero de componentes compara su pantalla con la maqueta y el Diseñador aprueba o pide ajustes, hasta que coincidan.</li>
+</ul>
+<h3 style="margin-top:18px;font-size:1.05rem">Reglas del piso</h3>
+<ul>
+<li>Cada agente tiene solo los permisos de su rol. El Analista y el Revisor solo leen.</li>
+<li>Todo queda en documentos compartidos del piso: diagnóstico, plan, maqueta y reportes. Cada vuelta del loop deja rastro.</li>
+<li>Hay un límite de vueltas para que el loop no gire sin fin.</li>
+<li>La aprobación de Juanse va siempre al final.</li>
+</ul>
+<p><strong>En la torre:</strong> las pantallas del piso se encienden en el orden del loop: primero la del Analista, luego el Diseñador, luego los dos ingenieros a la vez, y después las de revisión. Si algo falla, se vuelve a encender la pantalla del ingeniero responsable.</p>
+<p><strong>Ejemplo:</strong> llega una aplicación lenta y sin pruebas. El Analista encuentra imágenes pesadas y ninguna prueba. El Líder define el objetivo de bajar el tiempo de carga a la mitad y cubrir los flujos principales con pruebas. Los ingenieros corrigen, el Tester escribe las pruebas y el Revisor mide la velocidad. Juanse aprueba y el resultado pasa a la sala de resultados.</p>
+
+<h3 id="s7-4"><span class="num">7.4</span>Departamento 2: DevOps y nube (deploy)</h3>
+<p>Identificador: <code>devops-cloud</code>. Se encarga de integración continua (CI/CD), despliegue y producción. Frontend construye y revisa la interfaz; llevarla a producción lo hace este equipo. Equipo de <strong>seis agentes</strong>.</p>
+<table><thead><tr><th>Agente</th><th>Qué hace</th><th>Permisos</th><th>Entrega</th></tr></thead><tbody>
+<tr><td><strong>Líder DevOps</strong><br>(orquestador)</td><td>Recibe el repositorio aprobado, coordina el recorrido hasta producción, hace las preguntas a Juanse y pide las aprobaciones.</td><td>Solo coordina.</td><td>Plan de despliegue y resumen para aprobación.</td></tr>
+<tr><td><strong>Ingeniero de CI/CD</strong></td><td>Arma y mantiene las tuberías que prueban y empaquetan el código con cada cambio.</td><td>Escribe configuración de tuberías.</td><td>Tubería funcionando.</td></tr>
+<tr><td><strong>Ingeniero de despliegue</strong></td><td>Publica la versión primero en el entorno de pruebas y luego en producción.</td><td>Ejecuta despliegues, solo con aprobación.</td><td>Versión publicada.</td></tr>
+<tr><td><strong>Ingeniero de infraestructura</strong></td><td>Servidores, contenedores y nube.</td><td>Escribe configuración de infraestructura.</td><td>Infraestructura lista.</td></tr>
+<tr><td><strong>Monitoreo</strong></td><td>Vigila que todo funcione después de publicar y avisa si algo falla.</td><td>Solo lee.</td><td>Reporte de salud y alertas.</td></tr>
+<tr><td><strong>Revisor de despliegue</strong></td><td>Verifica secretos, permisos y que exista una forma rápida de volver atrás.</td><td>Solo lee.</td><td>Reporte previo al despliegue.</td></tr>
+</tbody></table>
+<h3 style="margin-top:18px;font-size:1.05rem">Recorrido hasta producción</h3>
+<ol class="flow">
+<li><div><strong>Entra el repositorio aprobado</strong><span>Llega desde el piso de origen (por ejemplo, Frontend) después de que Juanse aprobó el cambio.</span></div></li>
+<li><div><strong>Se confirma el stack de despliegue</strong><span>Si falta algo, como la plataforma de publicación, el Líder pregunta a Juanse (sección 7.2).</span></div></li>
+<li><div><strong>CI/CD corre las pruebas</strong><span>Se corren de forma automática y se empaqueta la versión.</span></div></li>
+<li><div><strong>Revisión previa</strong><span>El Revisor de despliegue verifica secretos, permisos y la ruta de reversión.</span></div></li>
+<li><div><strong>Entorno de pruebas</strong><span>Se publica primero allí y se comprueba que funcione.</span></div></li>
+<li><div><strong>Aprobación de producción</strong><span>Se le pide a Juanse una aprobación propia, aparte de la del cambio de código.</span></div></li>
+<li><div><strong>Producción y monitoreo</strong><span>Se publica y el equipo de Monitoreo vigila. Si algo falla, se vuelve a la versión anterior.</span></div></li>
+</ol>
+<h3 style="margin-top:18px;font-size:1.05rem">Reglas del piso</h3>
+<ul>
+<li><strong>Producción tiene su propia aprobación de Juanse.</strong> Aprobar un cambio de código y publicarlo para usuarios reales son dos decisiones distintas.</li>
+<li>Siempre debe existir una forma rápida de volver a la versión anterior.</li>
+<li>Si falla CI/CD o el entorno de pruebas, el reporte vuelve al piso de origen con la explicación, con un máximo de 3 vueltas antes de escalar a Juanse.</li>
+<li>Los secretos y las llaves nunca se escriben en documentos compartidos ni en la pantalla.</li>
+</ul>
+
+<h3 id="s7-5"><span class="num">7.5</span>Departamento 3: Backend y APIs</h3>
+<p>Identificador: <code>backend-apis</code>. Recibe repositorios con servicios, endpoints, autenticación y lógica de negocio. Equipo de <strong>ocho agentes</strong>: un líder y siete especialistas. El equipo de ocho quedó decidido en la conversación del 2026-10-30.</p>
+<table><thead><tr><th>Agente</th><th>Qué hace</th><th>Permisos</th><th>Entrega</th></tr></thead><tbody>
+<tr><td><strong>Líder Backend</strong><br>(orquestador)</td><td>Recibe el repositorio del CEO, define el objetivo, reparte tareas, junta las preguntas repetidas para no preguntarle dos veces lo mismo a Juanse y decide cuándo está listo para aprobación.</td><td>Solo coordina; no escribe código.</td><td>Plan y resumen para la pantalla de aprobación.</td></tr>
+<tr><td><strong>Analista de backend</strong></td><td>Mapea servicios, endpoints, base de datos, dependencias y problemas.</td><td>Solo lee.</td><td>Informe de diagnóstico.</td></tr>
+<tr><td><strong>Arquitecto de API</strong></td><td>Diseña el contrato antes de construir: qué endpoints hay, qué reciben, qué devuelven, cómo se manejan los errores y qué versión tiene la API.</td><td>Escribe solo documentos del contrato.</td><td>Contrato de API.</td></tr>
+<tr><td><strong>Ingeniero de servicios</strong></td><td>Escribe la lógica de negocio y los endpoints.</td><td>Escribe código.</td><td>Servicios y endpoints.</td></tr>
+<tr><td><strong>Ingeniero de persistencia</strong></td><td>Modelos, consultas y migraciones de la base de datos de la aplicación.</td><td>Escribe código y migraciones.</td><td>Modelos y migraciones.</td></tr>
+<tr><td><strong>Tester Backend</strong></td><td>Pruebas unitarias, de integración y de contrato, es decir, que la API cumpla lo que definió el Arquitecto.</td><td>Escribe y ejecuta pruebas.</td><td>Reporte de pruebas.</td></tr>
+<tr><td><strong>Revisor de seguridad y rendimiento</strong></td><td>Revisa autenticación, permisos, validación de datos de entrada, secretos, consultas lentas y manejo de errores.</td><td>Solo lee.</td><td>Reporte de revisión.</td></tr>
+<tr><td><strong>Ingeniero de integraciones</strong></td><td>Servicios externos: pagos, correo, mensajería, webhooks y colas de tareas.</td><td>Escribe código de integración.</td><td>Integraciones funcionando.</td></tr>
+</tbody></table>
+<h3 style="margin-top:18px;font-size:1.05rem">Loop principal</h3>
+<ol class="flow">
+<li><div><strong>Diagnóstico</strong><span>El Analista revisa el repositorio. Si falta algo del stack, el agente que necesita el dato pregunta a Juanse (sección 7.2). Antes de usar una herramienta se verifica que esté en el catálogo del cuarto de herramientas.</span></div></li>
+<li><div><strong>Plan y objetivo</strong><span>El Líder arma el plan y el objetivo del departamento para ese repositorio.</span></div></li>
+<li><div><strong>Contrato de API</strong><span>El Arquitecto lo define antes de que alguien escriba código.</span></div></li>
+<li><div><strong>Construcción en paralelo</strong><span>El Ingeniero de servicios, el de persistencia y, si hace falta, el de integraciones trabajan al mismo tiempo, cada uno en su parte del contrato.</span></div></li>
+<li><div><strong>Revisión en paralelo</strong><span>El Tester y el Revisor de seguridad y rendimiento revisan al mismo tiempo.</span></div></li>
+<li><div><strong>Aprobación</strong><span>Si todo pasa, el Líder junta el resultado y lo manda a la pantalla de aprobación de Juanse.</span></div></li>
+</ol>
+<h3 style="margin-top:18px;font-size:1.05rem">Loops de corrección</h3>
+<ul>
+<li><strong>Calidad:</strong> si fallan las pruebas o la revisión, el reporte vuelve al ingeniero responsable. Máximo 3 vueltas antes de escalar el problema a Juanse.</li>
+<li><strong>Contrato:</strong> si el código no cumple el contrato, el Arquitecto decide si se corrige el código o se ajusta el contrato. Si el ajuste afecta al Frontend, se avisa a ese piso.</li>
+<li><strong>Migraciones:</strong> cada migración se prueba primero en una copia de los datos y debe poder revertirse. Las que borran o cambian datos piden una aprobación aparte de Juanse.</li>
+</ul>
+<h3 style="margin-top:18px;font-size:1.05rem">Detalles a tener en cuenta</h3>
+<table><thead><tr><th>Tema</th><th>Qué se cuida</th></tr></thead><tbody>
+<tr><td>Contrato de API</td><td>Es el punto de unión con Frontend. Cambiarlo sin aviso rompe el otro piso, así que se versiona y se comparte.</td></tr>
+<tr><td>No romper lo que funciona</td><td>En un repositorio existente, los endpoints actuales se mantienen compatibles salvo que Juanse apruebe el cambio.</td></tr>
+<tr><td>Datos reales</td><td>Las pruebas nunca usan datos reales de producción ni de clientes. Los agentes no tocan producción sin aprobación.</td></tr>
+<tr><td>Secretos y entornos</td><td>Las llaves van en variables de entorno, nunca en el código, con entornos separados de desarrollo, pruebas y producción.</td></tr>
+<tr><td>Rendimiento</td><td>Revisar consultas lentas, usar caché donde sirva y mandar a colas las tareas largas.</td></tr>
+<tr><td>Registros y errores</td><td>Dejar trazas claras que luego use el equipo de Monitoreo del piso de DevOps.</td></tr>
+<tr><td>Herramientas</td><td>Solo las del catálogo del cuarto de herramientas (sección 8.4).</td></tr>
+</tbody></table>
+<h3 style="margin-top:18px;font-size:1.05rem">Frontera con el piso de Datos y SQL</h3>
+<p>Quedó acordada así en la conversación del 2026-10-30:</p>
+<ul>
+<li><strong>Backend y APIs:</strong> la base de datos que usa la aplicación: modelos, consultas y migraciones del día a día.</li>
+<li><strong>Datos y SQL:</strong> el diseño grande de esquemas, la analítica y los procesos de datos (ETL).</li>
+</ul>
+<h3 style="margin-top:18px;font-size:1.05rem">Quién pregunta qué cuando falta un dato</h3>
+<p class="note"><strong>Regla:</strong> si hay una tecnología asociada que no está clara, por ejemplo la base de datos, el agente correspondiente es quien pregunta (regla de la sección 7.2).</p>
+<table><thead><tr><th>Agente</th><th>Qué pregunta cuando falta el dato</th></tr></thead><tbody>
+<tr><td>Líder Backend</td><td>Proveedor de nube o dónde corre, y el alcance del trabajo. Junta las preguntas repetidas.</td></tr>
+<tr><td>Analista de backend</td><td>Lenguaje y framework, y cómo se ejecuta la aplicación.</td></tr>
+<tr><td>Arquitecto de API</td><td>Estilo de API (por ejemplo REST u otro), cómo se versiona y cómo se documenta.</td></tr>
+<tr><td>Ingeniero de servicios</td><td>Librerías clave y herramienta de tareas en segundo plano.</td></tr>
+<tr><td>Ingeniero de persistencia</td><td><strong>La base de datos</strong> (por ejemplo Supabase, PostgreSQL u otra), dónde está alojada y qué herramienta se usa para migraciones.</td></tr>
+<tr><td>Tester Backend</td><td>Librería de pruebas y qué base usar para probar.</td></tr>
+<tr><td>Revisor de seguridad y rendimiento</td><td>Cómo se autentica a los usuarios (propio o con un servicio externo) y dónde se guardan los secretos.</td></tr>
+<tr><td>Ingeniero de integraciones</td><td>Qué servicios externos usa: pagos, correo, mensajería y similares.</td></tr>
+</tbody></table>
+<ol class="flow">
+<li><div><strong>El agente detecta que falta el dato</strong><span>Lo busca en el repositorio y, si no está claro, levanta la pregunta.</span></div></li>
+<li><div><strong>Pausa solo su parte</strong><span>Muestra la pregunta a Juanse con opciones y una recomendación, y deja escribir el nombre a mano.</span></div></li>
+<li><div><strong>Se revisa el catálogo</strong><span>Si la herramienta está en el catálogo del cuarto de herramientas, el trabajo continúa. Si no está, se registra la solicitud y se avisa que no está disponible; Juanse decide si sigue con una alternativa del catálogo, espera la evaluación o lo deja pendiente.</span></div></li>
+<li><div><strong>La respuesta se guarda</strong><span>Queda como decisión del proyecto y no se vuelve a preguntar en este piso ni en otros.</span></div></li>
+<li><div><strong>El Líder avisa a los demás</strong><span>Si la respuesta cambia lo que otro agente ya había preguntado (por ejemplo, la base de datos afecta a las migraciones y a las pruebas), el Líder se lo comunica en vez de volver a preguntarle a Juanse.</span></div></li>
+</ol>
+<p><strong>Orden de las preguntas:</strong> conviene preguntar la base de datos primero, porque ordena casi todo lo demás.</p>
+<p><strong>En la torre:</strong> las pantallas se encienden en el orden del loop: primero la del Analista, luego el Arquitecto de API, después las de construcción a la vez y finalmente las de revisión. La burbuja de pregunta aparece sobre la pantalla del agente que tiene la duda.</p>
+
+<h3 id="s7-6"><span class="num">7.6</span>Departamento 4: Datos y SQL</h3>
+<p>Identificador: <code>datos-sql</code>. Se ocupa de los cambios grandes sobre los datos: diseñar y reorganizar el modelo, mover y transformar datos, cuidar su calidad, su rendimiento y su seguridad, y preparar reportes. Arranca con un <strong>equipo inicial de cinco agentes</strong>, que crece a siete si el trabajo lo pide.</p>
+<table><thead><tr><th>Agente</th><th>Qué hace</th><th>Permisos</th><th>Entrega</th></tr></thead><tbody>
+<tr><td><strong>Líder de datos</strong><br>(orquestador)</td><td>Recibe el repositorio, define el objetivo, ordena el trabajo, hace las preguntas a Juanse y decide cuándo está listo para aprobación.</td><td>Solo coordina.</td><td>Plan y resumen para la pantalla de aprobación.</td></tr>
+<tr><td><strong>Analista de datos</strong></td><td>Revisa qué hay en las tablas, cuánto pesan, cómo se relacionan y qué está mal.</td><td>Solo lee.</td><td>Informe de diagnóstico de datos.</td></tr>
+<tr><td><strong>Arquitecto de datos</strong></td><td>Diseña cómo deben organizarse los datos y cómo se pasa del modelo actual al nuevo.</td><td>Escribe solo documentos de diseño.</td><td>Modelo de datos y plan de cambio.</td></tr>
+<tr><td><strong>Ingeniero de migración de datos</strong></td><td>Mueve y transforma los datos, con copia previa y marcha atrás.</td><td>Escribe scripts de migración; los ejecuta solo con aprobación.</td><td>Datos migrados y verificados.</td></tr>
+<tr><td><strong>Revisor de rendimiento y seguridad de datos</strong></td><td>Revisa que la base sea rápida, tenga respaldos y proteja los datos sensibles.</td><td>Solo lee.</td><td>Reporte de revisión.</td></tr>
+</tbody></table>
+<h3 style="margin-top:18px;font-size:1.05rem">Agentes que se suman después</h3>
+<table><thead><tr><th>Agente</th><th>Qué haría</th><th>Cuándo se suma</th></tr></thead><tbody>
+<tr><td>Ingeniero de ETL</td><td>Construye los procesos que mueven y transforman datos de forma continua, no una sola vez.</td><td>Cuando lleguen seguido repositorios que lo necesiten.</td></tr>
+<tr><td>Analista de calidad de datos</td><td>Busca duplicados, datos faltantes, formatos inconsistentes y errores de consistencia.</td><td>Cuando la limpieza de datos se pida con frecuencia.</td></tr>
+</tbody></table>
+<p>La regla es la misma que la del catálogo de herramientas: la frecuencia con que se necesite decide si se suma.</p>
+<h3 style="margin-top:18px;font-size:1.05rem">Loop principal</h3>
+<ol class="flow">
+<li><div><strong>Diagnóstico</strong><span>El Analista revisa los datos. Si falta algo del stack, el agente que necesita el dato pregunta a Juanse (sección 7.2).</span></div></li>
+<li><div><strong>Diseño</strong><span>El Arquitecto define el modelo y el plan de cambio.</span></div></li>
+<li><div><strong>Prueba en una copia</strong><span>Se hace un respaldo y se prueba todo primero sobre una copia, nunca sobre los datos originales.</span></div></li>
+<li><div><strong>Migración</strong><span>El Ingeniero de migración mueve y transforma los datos, solo con aprobación.</span></div></li>
+<li><div><strong>Revisión</strong><span>El Revisor comprueba rendimiento, respaldos y datos sensibles, y se verifica que no se perdió información.</span></div></li>
+<li><div><strong>Aprobación</strong><span>El Líder presenta el resultado a Juanse.</span></div></li>
+</ol>
+<h3 style="margin-top:18px;font-size:1.05rem">Reglas del piso</h3>
+<ul>
+<li>Antes de tocar datos siempre hay un respaldo, y todo cambio debe poder deshacerse.</li>
+<li><strong>Borrar o cambiar datos pide una aprobación aparte de Juanse</strong>, además de la del cambio general.</li>
+<li>Las pruebas se hacen sobre copias, nunca sobre los datos originales.</li>
+<li>Si una migración falla en la copia, el reporte vuelve al agente responsable, con un máximo de 3 vueltas antes de escalar a Juanse.</li>
+<li>Las llaves y contraseñas nunca se escriben en documentos compartidos ni en pantalla.</li>
+</ul>
+<h3 style="margin-top:18px;font-size:1.05rem">Frontera con Backend</h3>
+<p>Se reparte por tamaño e impacto del cambio:</p>
+<table><thead><tr><th>Caso</th><th>Quién lo hace</th><th>Ejemplo</th></tr></thead><tbody>
+<tr><td>Cambio pequeño atado a una función</td><td><strong>Backend</strong></td><td>Agregar la columna «teléfono» al cliente para una pantalla nueva.</td></tr>
+<tr><td>Cambio grande, sobre datos existentes o usado por varias aplicaciones</td><td><strong>Datos y SQL</strong></td><td>Unificar tres tablas de clientes duplicados en una y corregir cientos de miles de registros.</td></tr>
+<tr><td>Mover datos entre sistemas o bases</td><td><strong>Datos y SQL</strong></td><td>Pasar la información de un sistema antiguo a la base nueva.</td></tr>
+<tr><td>Crear reportes o tableros de datos</td><td><strong>Datos y SQL</strong></td><td>Una vista con las ventas por mes.</td></tr>
+</tbody></table>
+<p>Si Backend se encuentra con una migración grande, la pasa por su Líder al Líder de datos en lugar de hacerla él. Se distinguen dos tipos de migración: la de <strong>estructura</strong> (tablas y columnas) y la de <strong>datos</strong> (mover o transformar la información que ya existe).</p>
+<h3 style="margin-top:18px;font-size:1.05rem">Quién pregunta qué cuando falta un dato</h3>
+<table><thead><tr><th>Agente</th><th>Qué pregunta</th></tr></thead><tbody>
+<tr><td>Líder de datos</td><td>El alcance del trabajo y de qué sistema vienen los datos.</td></tr>
+<tr><td>Analista de datos</td><td>El motor de base de datos y cuánto pesa.</td></tr>
+<tr><td>Arquitecto de datos</td><td>Las convenciones que ya usa el proyecto para organizar los datos.</td></tr>
+<tr><td>Ingeniero de migración de datos</td><td>De dónde vienen los datos y qué herramienta se usa para migrar.</td></tr>
+<tr><td>Revisor de rendimiento y seguridad de datos</td><td>Dónde se guardan los respaldos y qué datos son sensibles.</td></tr>
+</tbody></table>
+<p>Antes de usar cualquier herramienta se revisa que esté en el catálogo del cuarto de herramientas (sección 8.4), como en los demás pisos.</p>
+<h3 style="margin-top:18px;font-size:1.05rem">Qué pasa si este departamento no se crea</h3>
+<p>Un proyecto Full Stack sencillo y nuevo funciona sin él, porque Backend cubre los cambios pequeños. Pero quedarían sin dueño las reorganizaciones grandes, mover datos de un sistema antiguo, limpiar datos duplicados, los procesos de ETL y los reportes. Si Backend lo absorbe todo, el mismo agente que diseña y migra también revisaría su propio trabajo, lo que rompe la regla de que quien escribe nunca revisa. El hueco se nota sobre todo en proyectos que ya tienen datos o vienen de otro sistema.</p>
+
+<h3 id="s7-7"><span class="num">7.7</span>Departamento 5: AI Engineering</h3>
+<p>Identificador: <code>ai-engineering</code>. Recibe repositorios que usan o necesitan inteligencia artificial: modelos de lenguaje, búsqueda sobre documentos (RAG), agentes, automatización de sistemas y lectura de documentos. Es el piso central del proyecto. Equipo de <strong>once agentes</strong>: un líder y diez especialistas. Los dos últimos que se sumaron, Automatización y Documentos y multimodal, trabajan solo cuando el repositorio los necesita.</p>
+<table><thead><tr><th>Agente</th><th>Qué hace</th><th>Permisos</th><th>Entrega</th></tr></thead><tbody>
+<tr><td><strong>Líder AI Engineering</strong><br>(orquestador)</td><td>Reparte el trabajo, hace las preguntas del stack, junta las preguntas repetidas y decide cuándo está listo para aprobación.</td><td>Solo coordina.</td><td>Plan y resumen para la pantalla de aprobación, con el antes y el después.</td></tr>
+<tr><td><strong>Analista de IA</strong></td><td>Revisa qué usa hoy el repositorio: modelos, prompts, bases de vectores, agentes y costos.</td><td>Solo lee.</td><td>Informe de diagnóstico.</td></tr>
+<tr><td><strong>Arquitecto de soluciones de IA</strong></td><td>Decide qué se resuelve con un modelo, con RAG, con un agente o con código normal, y define de antemano cómo se medirá el éxito.</td><td>Escribe solo documentos de diseño.</td><td>Diseño de la solución y criterios de medición.</td></tr>
+<tr><td><strong>Ingeniero de LLM y prompts</strong></td><td>Elige el modelo, escribe y ajusta los prompts, y controla el contexto y el costo.</td><td>Escribe código y prompts.</td><td>Prompts y configuración del modelo, con versión.</td></tr>
+<tr><td><strong>Ingeniero de RAG</strong></td><td>Prepara los documentos, los parte en trozos, arma el buscador y las citas.</td><td>Escribe código.</td><td>Índice y buscador funcionando.</td></tr>
+<tr><td><strong>Ingeniero de agentes y MCP</strong></td><td>Construye los agentes, sus herramientas y cómo se coordinan.</td><td>Escribe código; usa solo herramientas y servidores del catálogo.</td><td>Agentes y herramientas funcionando.</td></tr>
+<tr><td><strong>Ingeniero de automatización</strong><br>(RPA y uso de computador)</td><td>Crea agentes que operan sistemas sin API, como las pantallas de un ERP, haciendo clics y llenando formularios.</td><td>Escribe código de automatización; lo corre en un entorno aislado y con aprobación.</td><td>Automatizaciones funcionando.</td></tr>
+<tr><td><strong>Ingeniero de documentos y multimodal</strong></td><td>Lee PDFs escaneados, planos, imágenes y audio, y los convierte en datos utilizables.</td><td>Escribe código.</td><td>Procesos de lectura de documentos.</td></tr>
+<tr><td><strong>Evaluador de IA</strong></td><td>Arma pruebas de calidad y mide aciertos, errores inventados, velocidad y costo.</td><td>Escribe y ejecuta evaluaciones; no escribe la solución.</td><td>Reporte de evaluación y comparación con la línea base.</td></tr>
+<tr><td><strong>Revisor de seguridad y costos de IA</strong></td><td>Busca instrucciones escondidas en datos o documentos, fugas de información y gastos de más.</td><td>Solo lee.</td><td>Reporte de revisión.</td></tr>
+<tr><td><strong>Ingeniero de observabilidad de IA</strong><br>(LLMOps)</td><td>Vigila la IA en producción: calidad de las respuestas con el tiempo, costo por conversación, errores y registro de cada llamada al modelo.</td><td>Escribe configuración de registro y alertas; no toca la lógica de la solución.</td><td>Panel de calidad y costo, y alertas.</td></tr>
+</tbody></table>
+<h3 style="margin-top:18px;font-size:1.05rem">Loop principal</h3>
+<ol class="flow">
+<li><div><strong>Diagnóstico</strong><span>El Analista revisa el repositorio. Si falta algo del stack, el agente que necesita el dato pregunta a Juanse (sección 7.2). El Analista también detecta si hace falta Automatización o Documentos y multimodal.</span></div></li>
+<li><div><strong>Diseño</strong><span>El Arquitecto define el enfoque y cómo se medirá el éxito.</span></div></li>
+<li><div><strong>Línea base</strong><span>El Evaluador mide cómo está la solución hoy, para poder comparar al final.</span></div></li>
+<li><div><strong>Construcción en paralelo</strong><span>Los ingenieros de LLM, RAG y agentes trabajan al mismo tiempo según lo que toque. Automatización y Documentos y multimodal se suman solo si el repositorio los necesita.</span></div></li>
+<li><div><strong>Revisión en paralelo</strong><span>El Evaluador compara con la línea base y el Revisor mira seguridad y costo.</span></div></li>
+<li><div><strong>Aprobación</strong><span>El Líder presenta a Juanse el antes y el después con números.</span></div></li>
+<li><div><strong>Vigilancia en producción</strong><span>Cuando DevOps publica, el Ingeniero de observabilidad vigila la calidad y el costo de la IA.</span></div></li>
+</ol>
+<h3 style="margin-top:18px;font-size:1.05rem">Loops de corrección</h3>
+<p>Máximo 3 vueltas en cada uno; si no se resuelve, el Líder escala el problema a Juanse.</p>
+<ul>
+<li><strong>Calidad:</strong> si la evaluación no mejora frente a la línea base, vuelve al ingeniero responsable.</li>
+<li><strong>Costo:</strong> si el gasto pasa el tope, el Ingeniero de LLM lo optimiza.</li>
+<li><strong>Seguridad:</strong> si el Revisor encuentra un riesgo, se corrige antes de pedir la aprobación.</li>
+</ul>
+<h3 style="margin-top:18px;font-size:1.05rem">Detalles a tener en cuenta</h3>
+<table><thead><tr><th>Tema</th><th>Qué se cuida</th></tr></thead><tbody>
+<tr><td>Medir antes y después</td><td>Siempre con la misma prueba. Sin medir, «mejoró» es solo una opinión.</td></tr>
+<tr><td>Versiones fijas</td><td>El modelo y los prompts llevan versión, para poder volver atrás.</td></tr>
+<tr><td>Datos sensibles</td><td>Se decide qué información se puede enviar a un modelo externo, y se pregunta si no está claro.</td></tr>
+<tr><td>Permisos mínimos</td><td>Las herramientas de los agentes tienen solo los permisos necesarios, y solo se usan servidores MCP del catálogo (sección 8.4).</td></tr>
+<tr><td>Contenido no confiable</td><td>Documentos y repositorios pueden traer instrucciones escondidas; se tratan como datos, nunca como órdenes.</td></tr>
+<tr><td>Tope de costo</td><td>Cada trabajo tiene un tope de costo, que aplica el arnés.</td></tr>
+<tr><td>Automatización aislada</td><td>Los agentes que operan sistemas ajenos corren en un entorno aislado, con aprobación de Juanse.</td></tr>
+<tr><td>Producción</td><td>La calidad de la IA puede empeorar sin avisar, por eso la vigila el Ingeniero de observabilidad.</td></tr>
+</tbody></table>
+<h3 style="margin-top:18px;font-size:1.05rem">Quién pregunta qué cuando falta un dato</h3>
+<table><thead><tr><th>Agente</th><th>Qué pregunta</th></tr></thead><tbody>
+<tr><td>Líder AI Engineering</td><td>El alcance del trabajo y el proveedor de nube. Junta las preguntas repetidas.</td></tr>
+<tr><td>Analista de IA</td><td>Qué modelos o proveedores se usan hoy.</td></tr>
+<tr><td>Arquitecto de soluciones de IA</td><td>Qué framework de agentes usar.</td></tr>
+<tr><td>Ingeniero de LLM y prompts</td><td>Proveedor y modelo.</td></tr>
+<tr><td>Ingeniero de RAG</td><td>La base de vectores y el modelo de embeddings.</td></tr>
+<tr><td>Ingeniero de agentes y MCP</td><td>Qué herramientas y servidores conectar.</td></tr>
+<tr><td>Ingeniero de automatización</td><td>Qué sistema se va a operar y cómo se accede a él.</td></tr>
+<tr><td>Ingeniero de documentos y multimodal</td><td>Qué formatos de documentos hay y si se pueden enviar a un modelo externo.</td></tr>
+<tr><td>Evaluador de IA</td><td>Si ya existe un conjunto de pruebas de calidad.</td></tr>
+<tr><td>Revisor de seguridad y costos de IA</td><td>Qué datos pueden salir del entorno.</td></tr>
+<tr><td>Ingeniero de observabilidad de IA</td><td>Dónde se guardan los registros y qué herramienta de monitoreo se usa.</td></tr>
+</tbody></table>
+<p>Antes de usar cualquier herramienta se revisa que esté en el catálogo del cuarto de herramientas (sección 8.4).</p>
+<h3 style="margin-top:18px;font-size:1.05rem">Cómo se separa de otros pisos</h3>
+<table><thead><tr><th>Piso</th><th>Reparto</th></tr></thead><tbody>
+<tr><td>QA y pruebas</td><td>Las pruebas de código (como Jest) van allá. Aquí solo van las evaluaciones propias de IA. Es una propuesta por confirmar.</td></tr>
+<tr><td>Datos y SQL</td><td>Prepara los datos que alimentan al RAG.</td></tr>
+<tr><td>Backend y APIs</td><td>Expone la IA como servicio.</td></tr>
+<tr><td>DevOps y nube</td><td>Despliega y vigila servidores y costos de infraestructura. El Ingeniero de observabilidad de IA vigila la calidad de las respuestas.</td></tr>
+<tr><td>Cuarto de máquinas</td><td>El arnés y el grafo del edificio viven allí (sección 8.3), no en este piso. AI Engineering los usa como los demás departamentos.</td></tr>
+</tbody></table>
+<p class="note"><strong>Dos cosas distintas:</strong> el arnés y el grafo del edificio hacen funcionar a los agentes de DevMinus. Los agentes que AI Engineering construye dentro de los repositorios son parte del código de cada repositorio; si usan un framework de agentes con su propio grafo, el Ingeniero de agentes y MCP pregunta cuál usar.</p>
+<p><strong>Sobre la oficina de ejemplo:</strong> el primer artefacto tenía seis ingenieros (pruebas, LLM, RAG, agentes, backend y datos). Con esta organización, los de LLM, RAG y agentes se quedan en este piso, y los de pruebas, backend y datos pasan a sus propios pisos.</p>
+
+<h3 id="s7-8"><span class="num">7.8</span>Departamento 6: Costos y eficiencia de agentes</h3>
+<p>Identificador: <code>costos-eficiencia</code>. Mide cuánto gastan los agentes del edificio en tokens, contexto y herramientas, y busca reducir ese gasto por todos los frentes sin bajar la calidad. No recibe repositorios para trabajarlos: trabaja sobre el consumo de los agentes y propone mejoras. Equipo de <strong>nueve agentes</strong>.</p>
+<h3 style="margin-top:18px;font-size:1.05rem">Por qué existe</h3>
+<table><thead><tr><th>Costo</th><th>Quién lo vigila</th></tr></thead><tbody>
+<tr><td>La IA dentro de los repositorios de clientes</td><td>AI Engineering: el Ingeniero de observabilidad de IA y el Revisor de seguridad y costos de IA.</td></tr>
+<tr><td><strong>Los agentes del edificio</strong>, los que trabajan sobre los repositorios</td><td><strong>Este departamento.</strong> Antes no lo vigilaba nadie.</td></tr>
+</tbody></table>
+<p>Qué mide: tokens de entrada y de salida por agente, por vuelta de loop, por departamento y por repositorio; el tamaño del contexto; las llamadas a herramientas y cuánto devuelven; los reintentos y las vueltas de corrección; el uso de caché; y el costo por trabajo terminado.</p>
+<h3 style="margin-top:18px;font-size:1.05rem">Equipo</h3>
+<table><thead><tr><th>Agente</th><th>Qué hace</th><th>Permisos</th><th>Entrega</th></tr></thead><tbody>
+<tr><td><strong>Líder de costos</strong><br>(orquestador, con perfil técnico de AI Engineer)</td><td>Coordina el departamento, decide qué frente de gasto atacar primero y presenta los hallazgos a Juanse.</td><td>Solo coordina; no cambia la configuración de otros agentes.</td><td>Informe de costos y plan de ahorro para aprobación.</td></tr>
+<tr><td><strong>Analista de consumo</strong></td><td>Mide los tokens y el costo por agente, loop, piso y repositorio, y detecta dónde se va el dinero.</td><td>Solo lee.</td><td>Informe de consumo.</td></tr>
+<tr><td><strong>Auditor de presupuesto</strong></td><td>Propone los topes por trabajo y por piso y avisa cuando se pasan.</td><td>Solo lee.</td><td>Topes propuestos y alertas.</td></tr>
+<tr><td><strong>Optimizador de contexto</strong></td><td>Reduce lo que se envía en cada paso: instrucciones largas y entregas pesadas entre agentes, que pasan a ser entregas compactas.</td><td>Escribe propuestas de cambio; no las aplica.</td><td>Propuesta de ajuste de contexto.</td></tr>
+<tr><td><strong>Optimizador de modelos</strong></td><td>Usa el modelo más barato que alcance para cada tarea y procesa por lotes lo que no es urgente.</td><td>Escribe propuestas de cambio; no las aplica.</td><td>Propuesta de modelo por tarea.</td></tr>
+<tr><td><strong>Optimizador de herramientas</strong></td><td>Quita herramientas cargadas que no se usan, resultados enormes y llamadas repetidas.</td><td>Escribe propuestas de cambio; no las aplica.</td><td>Propuesta de ajuste de herramientas.</td></tr>
+<tr><td><strong>Especialista en caché</strong></td><td>Evita volver a pagar por lo que ya se calculó o se analizó antes.</td><td>Escribe propuestas de cambio; no las aplica.</td><td>Propuesta de caché y reutilización.</td></tr>
+<tr><td><strong>Optimizador de orquestación</strong></td><td>Reduce vueltas de loop de más, agentes que no aportan en una tarea y entregas pesadas entre pisos.</td><td>Escribe propuestas de cambio; no las aplica.</td><td>Propuesta de ajuste de loops.</td></tr>
+<tr><td><strong>Verificador de calidad</strong></td><td>Compara costo y calidad antes y después de cada cambio, para comprobar que el ahorro no empeoró el resultado.</td><td>Solo lee y ejecuta comparaciones.</td><td>Reporte de costo contra calidad.</td></tr>
+</tbody></table>
+<h3 style="margin-top:18px;font-size:1.05rem">Los frentes de gasto y quién los cubre</h3>
+<table><thead><tr><th>Frente</th><th>Qué se ataca</th><th>Agente</th></tr></thead><tbody>
+<tr><td>Medición</td><td>Saber dónde se va cada token.</td><td>Analista de consumo</td></tr>
+<tr><td>Presupuesto</td><td>Topes por trabajo y por piso, y alertas.</td><td>Auditor de presupuesto</td></tr>
+<tr><td>Contexto e instrucciones</td><td>Lo que se envía en cada paso y las instrucciones largas de cada agente.</td><td>Optimizador de contexto</td></tr>
+<tr><td>Modelos</td><td>El modelo más barato que alcance para cada tarea.</td><td>Optimizador de modelos</td></tr>
+<tr><td>Herramientas</td><td>Herramientas cargadas que no se usan, resultados enormes y llamadas repetidas.</td><td>Optimizador de herramientas</td></tr>
+<tr><td>Caché y reutilización</td><td>No pagar dos veces por lo ya calculado.</td><td>Especialista en caché</td></tr>
+<tr><td>Orquestación</td><td>Vueltas de más, agentes que no aportan y entregas pesadas.</td><td>Optimizador de orquestación</td></tr>
+<tr><td>Calidad</td><td>Que cada ahorro no empeore el resultado.</td><td>Verificador de calidad</td></tr>
+</tbody></table>
+<h3 style="margin-top:18px;font-size:1.05rem">Loop principal</h3>
+<ol class="flow">
+<li><div><strong>Medir</strong><span>El Analista reúne el consumo y encuentra dónde se gasta más.</span></div></li>
+<li><div><strong>Priorizar</strong><span>El Líder elige el frente con más gasto y define el objetivo de ahorro.</span></div></li>
+<li><div><strong>Proponer</strong><span>El optimizador que corresponde propone un cambio.</span></div></li>
+<li><div><strong>Probar</strong><span>El cambio se prueba en un solo piso y el Verificador compara costo y calidad.</span></div></li>
+<li><div><strong>Aprobación</strong><span>Juanse ve el ahorro y el efecto sobre la calidad y decide.</span></div></li>
+<li><div><strong>Aplicar y volver a medir</strong><span>Se aplica con una versión nueva del arnés y el Analista mide de nuevo para confirmar el ahorro.</span></div></li>
+</ol>
+<h3 style="margin-top:18px;font-size:1.05rem">Reglas del piso</h3>
+<ul>
+<li><strong>Proponen, no modifican.</strong> Ningún agente de este piso cambia la configuración de otros por su cuenta: las mejoras pasan por la política de versiones del arnés y por la aprobación de Juanse.</li>
+<li>Cada ahorro se prueba antes con el Verificador de calidad; un ahorro que empeora el resultado no se aplica.</li>
+<li>El registro de consumo guarda cantidades y nombres, nunca el contenido de las conversaciones ni secretos.</li>
+<li>Los topes los propone el Auditor y los aprueba Juanse; los aplica el arnés.</li>
+</ul>
+<h3 style="margin-top:18px;font-size:1.05rem">Por qué el Líder de costos tiene perfil de AI Engineer</h3>
+<ul>
+<li>El gasto de los agentes viene de decisiones técnicas: tamaño del contexto, modelo elegido, caché y número de vueltas. Un líder que solo vea números sabe cuánto se gasta, pero no por qué.</li>
+<li>Con ese conocimiento puede priorizar ahorros reales y evitar recortes que bajen la calidad.</li>
+<li>Se mantiene en su propio departamento y no dentro de AI Engineering, por independencia: AI Engineering construye agentes y gasta tokens, y no debería decidir sus propios recortes. Además, el Líder de costos mira a todos los pisos, no solo a uno.</li>
+</ul>
+<h3 style="margin-top:18px;font-size:1.05rem">Qué necesita del arnés</h3>
+<ul>
+<li>Registrar el consumo de cada llamada: tokens de entrada y salida, modelo, herramienta, agente, loop, piso y repositorio.</li>
+<li>Emitir los eventos «consumo registrado» y «tope de costo alcanzado» (sección 6.6).</li>
+<li>Aplicar los topes aprobados por trabajo y por piso.</li>
+</ul>
+<h3 style="margin-top:18px;font-size:1.05rem">Dónde se ve</h3>
+<p>El departamento tiene su propio piso y muestra sus informes. Además, el cuarto de máquinas tiene un panel de costos de solo lectura (sección 8.3), con el consumo por agente, loop, piso y repositorio.</p>
+<h3 style="margin-top:18px;font-size:1.05rem">Qué queda fuera de este piso</h3>
+<p>El gasto en servidores, base de datos y nube no es gasto de agentes y se mantiene en DevOps. Si se quiere cubrir con este departamento, se puede sumar un décimo agente (decisión abierta en la sección 7.11).</p>
+<h3 style="margin-top:18px;font-size:1.05rem">Quién pregunta qué cuando falta un dato</h3>
+<table><thead><tr><th>Agente</th><th>Qué pregunta</th></tr></thead><tbody>
+<tr><td>Líder de costos</td><td>El presupuesto máximo y la prioridad: ahorrar o cuidar la calidad.</td></tr>
+<tr><td>Analista de consumo</td><td>Dónde se guardan los registros de consumo y qué proveedores se usan.</td></tr>
+<tr><td>Auditor de presupuesto</td><td>El tope por trabajo, por piso y por mes.</td></tr>
+<tr><td>Optimizador de modelos</td><td>Qué modelos están permitidos y cuáles son sus precios.</td></tr>
+<tr><td>Optimizador de herramientas</td><td>Qué herramientas del catálogo se pueden quitar o limitar.</td></tr>
+<tr><td>Especialista en caché</td><td>Dónde se puede guardar la caché y por cuánto tiempo.</td></tr>
+<tr><td>Optimizador de contexto y de orquestación</td><td>Qué partes del trabajo no se pueden recortar.</td></tr>
+<tr><td>Verificador de calidad</td><td>Qué nivel de calidad es el mínimo aceptable.</td></tr>
+</tbody></table>
+<p>Antes de usar cualquier herramienta se revisa que esté en el catálogo del cuarto de herramientas (sección 8.4).</p>
+
+<h3 id="s7-9"><span class="num">7.9</span>Por qué importa cada agente</h3>
+<p>En palabras simples: qué hace cada agente de los departamentos agentizados y por qué es importante en esa parte del proceso.</p>
+<h3 style="margin-top:18px;font-size:1.05rem">Frontend y UX</h3>
+<table><thead><tr><th>Agente</th><th>Qué hace</th><th>Por qué importa</th></tr></thead><tbody>
+<tr><td><strong>Líder Frontend</strong></td><td>Reparte el trabajo, pregunta lo que falta y junta el resultado.</td><td>Sin él, seis agentes trabajarían sin orden.</td></tr>
+<tr><td><strong>Analista de interfaz</strong></td><td>Lee el proyecto y dice qué tiene y qué falla.</td><td>Evita construir encima de algo mal entendido.</td></tr>
+<tr><td><strong>Diseñador UX/UI</strong></td><td>Decide cómo se ve y cómo se recorre.</td><td>Define el rumbo antes del código y evita rehacer pantallas.</td></tr>
+<tr><td><strong>Ingeniero de componentes</strong></td><td>Construye las pantallas y sus piezas.</td><td>Convierte el diseño en algo real.</td></tr>
+<tr><td><strong>Ingeniero de estado y datos</strong></td><td>Hace que las pantallas muestren y envíen datos bien.</td><td>Una pantalla bonita con datos incorrectos no sirve.</td></tr>
+<tr><td><strong>Tester Frontend</strong></td><td>Prueba que todo funcione como lo usará una persona.</td><td>Encuentra las fallas antes que el usuario.</td></tr>
+<tr><td><strong>Revisor de calidad</strong></td><td>Revisa el código, la accesibilidad y la velocidad.</td><td>Es un segundo par de ojos distinto del que escribió.</td></tr>
+</tbody></table>
+<h3 style="margin-top:18px;font-size:1.05rem">Backend y APIs</h3>
+<table><thead><tr><th>Agente</th><th>Qué hace</th><th>Por qué importa</th></tr></thead><tbody>
+<tr><td><strong>Líder Backend</strong></td><td>Coordina y junta las preguntas repetidas.</td><td>Evita preguntarle a Juanse lo mismo dos veces.</td></tr>
+<tr><td><strong>Analista de backend</strong></td><td>Mapea servicios, base de datos y dependencias.</td><td>Primero hay que entender cómo está armado.</td></tr>
+<tr><td><strong>Arquitecto de API</strong></td><td>Define qué pide y qué responde cada endpoint antes de construir.</td><td>Es lo que conecta con Frontend; sin él se rompen entre sí.</td></tr>
+<tr><td><strong>Ingeniero de servicios</strong></td><td>Escribe la lógica y los endpoints.</td><td>Es el cerebro de la aplicación.</td></tr>
+<tr><td><strong>Ingeniero de persistencia</strong></td><td>Maneja cómo se guardan los datos de la aplicación.</td><td>Datos mal guardados dañan todo lo demás.</td></tr>
+<tr><td><strong>Tester Backend</strong></td><td>Prueba que la lógica funcione y que la API cumpla lo acordado.</td><td>Detecta lo que se rompe sin que se note.</td></tr>
+<tr><td><strong>Revisor de seguridad y rendimiento</strong></td><td>Revisa accesos, secretos y lentitud.</td><td>Una falla de seguridad en el backend es la más cara.</td></tr>
+<tr><td><strong>Ingeniero de integraciones</strong></td><td>Conecta con pagos, correo y otros servicios.</td><td>Casi toda aplicación depende de servicios externos, que fallan a su manera.</td></tr>
+</tbody></table>
+<h3 style="margin-top:18px;font-size:1.05rem">DevOps y nube</h3>
+<table><thead><tr><th>Agente</th><th>Qué hace</th><th>Por qué importa</th></tr></thead><tbody>
+<tr><td><strong>Líder DevOps</strong></td><td>Coordina el camino a producción y pide las aprobaciones de Juanse.</td><td>Publicar es lo más riesgoso y alguien debe cuidar el orden.</td></tr>
+<tr><td><strong>Ingeniero de CI/CD</strong></td><td>Arma el proceso automático que prueba y empaqueta cada cambio.</td><td>Así nadie se salta las pruebas por prisa.</td></tr>
+<tr><td><strong>Ingeniero de despliegue</strong></td><td>Sube la versión a pruebas y luego a producción, solo con aprobación.</td><td>Es el único que toca lo que usan los clientes.</td></tr>
+<tr><td><strong>Ingeniero de infraestructura</strong></td><td>Prepara servidores y nube.</td><td>Sin una base sólida, lo mejor construido falla.</td></tr>
+<tr><td><strong>Monitoreo</strong></td><td>Vigila después de publicar y avisa si algo falla.</td><td>Los problemas reales aparecen cuando hay usuarios.</td></tr>
+<tr><td><strong>Revisor de despliegue</strong></td><td>Revisa secretos, permisos y que se pueda volver atrás antes de publicar.</td><td>Es la última revisión antes de que algo salga al mundo.</td></tr>
+</tbody></table>
+<h3 style="margin-top:18px;font-size:1.05rem">Datos y SQL</h3>
+<table><thead><tr><th>Agente</th><th>Qué hace</th><th>Por qué importa</th></tr></thead><tbody>
+<tr><td><strong>Líder de datos</strong></td><td>Ordena el trabajo y pregunta lo que falta.</td><td>Sin él, cada agente tocaría los datos por su lado.</td></tr>
+<tr><td><strong>Analista de datos</strong></td><td>Mira qué hay en las tablas y qué está mal, sin cambiar nada.</td><td>No se debe tocar lo que no se entiende.</td></tr>
+<tr><td><strong>Arquitecto de datos</strong></td><td>Diseña cómo deben organizarse los datos.</td><td>Un mal diseño se paga durante años.</td></tr>
+<tr><td><strong>Ingeniero de migración de datos</strong></td><td>Mueve y transforma los datos, con copia y marcha atrás.</td><td>Es el paso donde un error puede perder información.</td></tr>
+<tr><td><strong>Revisor de rendimiento y seguridad de datos</strong></td><td>Revisa que la base sea rápida, tenga respaldos y proteja datos sensibles.</td><td>Encuentra el problema antes de que lo vea un usuario.</td></tr>
+</tbody></table>
+
+<h3 style="margin-top:18px;font-size:1.05rem">AI Engineering</h3>
+<table><thead><tr><th>Agente</th><th>Qué hace</th><th>Por qué importa</th></tr></thead><tbody>
+<tr><td><strong>Líder AI Engineering</strong></td><td>Reparte el trabajo, pregunta lo que falta y presenta el resultado.</td><td>Sin él, los constructores de IA trabajarían cada uno por su lado.</td></tr>
+<tr><td><strong>Analista de IA</strong></td><td>Revisa qué usa hoy el repositorio: modelos, prompts y costos.</td><td>No se mejora lo que no se entiende.</td></tr>
+<tr><td><strong>Arquitecto de soluciones de IA</strong></td><td>Decide si el problema se resuelve con un modelo, con RAG, con un agente o con código normal, y cómo se medirá.</td><td>Evita meter IA donde no hace falta, que es lo que más encarece.</td></tr>
+<tr><td><strong>Ingeniero de LLM y prompts</strong></td><td>Elige el modelo y escribe los prompts.</td><td>De él depende la calidad de cada respuesta.</td></tr>
+<tr><td><strong>Ingeniero de RAG</strong></td><td>Prepara los documentos y arma el buscador.</td><td>Si busca mal, el modelo responde bien sobre datos equivocados.</td></tr>
+<tr><td><strong>Ingeniero de agentes y MCP</strong></td><td>Construye los agentes y sus herramientas.</td><td>Le da manos al modelo, y por eso es quien más permisos necesita vigilar.</td></tr>
+<tr><td><strong>Ingeniero de automatización</strong></td><td>Opera pantallas de sistemas que no tienen API.</td><td>Muchos sistemas empresariales no tienen API; sin él esos procesos seguirían manuales.</td></tr>
+<tr><td><strong>Ingeniero de documentos y multimodal</strong></td><td>Lee PDFs, planos, imágenes y audio y los vuelve datos.</td><td>Gran parte de la información de una empresa está en documentos e imágenes.</td></tr>
+<tr><td><strong>Evaluador de IA</strong></td><td>Mide aciertos, errores inventados, velocidad y costo.</td><td>Sin medir, «mejoró» es solo una opinión.</td></tr>
+<tr><td><strong>Revisor de seguridad y costos de IA</strong></td><td>Busca instrucciones escondidas, fugas de información y gastos de más.</td><td>En IA, un documento o un repositorio puede intentar engañar al agente.</td></tr>
+<tr><td><strong>Ingeniero de observabilidad de IA</strong></td><td>Vigila la calidad y el costo de la IA ya publicada.</td><td>La calidad se degrada sin avisar, y alguien tiene que notar cuándo.</td></tr>
+</tbody></table>
+
+<h3 style="margin-top:18px;font-size:1.05rem">Costos y eficiencia de agentes</h3>
+<table><thead><tr><th>Agente</th><th>Qué hace</th><th>Por qué importa</th></tr></thead><tbody>
+<tr><td><strong>Líder de costos</strong></td><td>Decide qué gasto atacar primero y presenta los hallazgos.</td><td>Sin él, cada optimizador recortaría por su lado, sin priorizar.</td></tr>
+<tr><td><strong>Analista de consumo</strong></td><td>Mide dónde se va cada token.</td><td>No se puede ahorrar lo que no se mide.</td></tr>
+<tr><td><strong>Auditor de presupuesto</strong></td><td>Propone topes y avisa cuando se pasan.</td><td>Evita que un solo trabajo gaste de más sin que nadie se entere.</td></tr>
+<tr><td><strong>Optimizador de contexto</strong></td><td>Reduce lo que se envía en cada paso.</td><td>Cada palabra enviada se paga cada vez que se repite.</td></tr>
+<tr><td><strong>Optimizador de modelos</strong></td><td>Usa el modelo más barato que alcance para cada tarea.</td><td>Un modelo potente para una tarea simple es dinero perdido.</td></tr>
+<tr><td><strong>Optimizador de herramientas</strong></td><td>Quita herramientas que no se usan y respuestas enormes.</td><td>Cada herramienta cargada ocupa espacio y se paga aunque no se use.</td></tr>
+<tr><td><strong>Especialista en caché</strong></td><td>Evita pagar dos veces por lo ya calculado.</td><td>Muchos repositorios repiten análisis parecidos.</td></tr>
+<tr><td><strong>Optimizador de orquestación</strong></td><td>Reduce vueltas de más y agentes que no aportan.</td><td>Muchas veces el mayor ahorro está en dar menos vueltas, no en recortar prompts.</td></tr>
+<tr><td><strong>Verificador de calidad</strong></td><td>Compara costo y calidad antes y después de cada cambio.</td><td>Sin él, el departamento podría «ahorrar» entregando peor trabajo.</td></tr>
+</tbody></table>
+
+<h3 id="s7-10"><span class="num">7.10</span>Plantilla para los demás departamentos</h3>
+<p>Para agentizar los otros pisos de la propuesta (sección 6.11) se repite esta estructura:</p>
+<table><thead><tr><th>Parte</th><th>Qué se define</th></tr></thead><tbody>
+<tr><td>Líder orquestador</td><td>Quién recibe, reparte y pide la aprobación. No escribe código.</td></tr>
+<tr><td>Especialistas</td><td>Un foco por agente, con permisos de lectura o escritura según el rol.</td></tr>
+<tr><td>Loop principal</td><td>La secuencia de trabajo, indicando qué pasos van en paralelo.</td></tr>
+<tr><td>Loops de corrección</td><td>Quién devuelve trabajo a quién, y el máximo de vueltas.</td></tr>
+<tr><td>Preguntas al dueño</td><td>Qué datos del stack deben preguntarse cuando falten.</td></tr>
+<tr><td>Documentos compartidos</td><td>Qué deja cada agente para que el siguiente continúe.</td></tr>
+<tr><td>Cómo se ve en la torre</td><td>En qué orden se encienden las pantallas del piso.</td></tr>
+</tbody></table>
+<p><strong>Departamentos pendientes de agentizar:</strong> QA y pruebas, seguridad, arquitectura y calidad, documentación y producto, Marketing Digital y Blockchain.</p>
+
+<h3 id="s7-11"><span class="num">7.11</span>Decisiones abiertas</h3>
+<ul>
+<li><strong>Cuántos agentes por piso:</strong> en Frontend se propuso un equipo de siete. Falta confirmar si se mantiene o se empieza con uno más pequeño.</li>
+<li><strong>Pruebas:</strong> en Frontend el Tester vive dentro del piso. Falta decidir si además existe un piso de QA propio y cómo se reparte el trabajo con él (sección 6.11).</li>
+<li><strong>Un repositorio, varios pisos:</strong> con DevOps queda más claro que un repositorio pasa por más de un piso. Falta decidir cómo se ve ese recorrido y cómo funciona la cola cuando pasa por varios.</li>
+<li><strong>Límite de vueltas:</strong> se propuso un máximo de 3 vueltas por loop de corrección. Falta confirmarlo.</li>
+<li><strong>Backend y Datos y SQL:</strong> la frontera quedó acordada por tamaño e impacto (secciones 7.5 y 7.6). Falta definir cómo se avisan los dos pisos cuando una migración pasa de uno al otro.</li>
+<li><strong>Costos, presupuesto y topes:</strong> falta definir los montos concretos por trabajo, por piso y por mes, y cuántos ahorros necesitan tu aprobación uno por uno.</li>
+<li><strong>Costos, gasto de infraestructura:</strong> el gasto de servidores, base de datos y nube se dejó en DevOps. Falta decidir si se suma un décimo agente a Costos para ese frente.</li>
+<li><strong>AI Engineering, pruebas de código y evaluaciones de IA:</strong> se propuso que las pruebas de código (como Jest) vivan en QA y pruebas y que aquí solo estén las evaluaciones de IA (secciones 6.11 y 7.7). Falta confirmarlo.</li>
+<li><strong>AI Engineering, cuándo se activan Automatización y Documentos y multimodal:</strong> la propuesta es que trabajen solo cuando el Analista detecte que el repositorio los necesita. Falta confirmarlo.</li>
+<li><strong>Datos y SQL:</strong> arranca con cinco agentes. Falta definir cuántas solicitudes de ETL o de calidad de datos hacen falta para sumar esos dos agentes.</li>
+<li><strong>Migraciones con aprobación aparte:</strong> falta precisar qué tipos de migración la requieren, además de las que borran o cambian datos.</li>
+<li><strong>Dónde se guardan las decisiones del proyecto:</strong> falta definir en qué lugar quedan las respuestas a las preguntas del stack y cómo se consultan.</li>
+</ul>
+<a class="back" href="#indice">↑ Volver al índice</a></section>
+
+<section class="sec big" id="s8">
+<span class="tagnew">ACTUALIZADO EN LA VERSIÓN 1.9</span>
+<h2>8. Pisos de cuartos de herramientas</h2>
+<p class="lead">Pisos aparte del de AI Engineering y del resto de los departamentos, donde vive la maquinaria que hace funcionar a todos los agentes. Cada cuarto es un piso. Propuesta armada en la conversación del 2026-10-30; los puntos abiertos están en la sección 8.6.</p>
+
+<h3 id="s8-1"><span class="num">8.1</span>Qué son estos pisos</h3>
+<p>Los pisos de departamentos (sección 6.11 y 7) trabajan los repositorios. Estos pisos son distintos: son <strong>cuartos de máquinas</strong>, donde se ve y se controla la maquinaria que usan todos los departamentos.</p>
+<ul>
+<li>No reciben repositorios para trabajarlos; sirven a los demás pisos.</li>
+<li>Cada cuarto es un piso propio, separado del piso de AI Engineering.</li>
+<li>Muestran cómo está configurado y funcionando lo que está debajo del trabajo diario.</li>
+</ul>
+<p class="note"><strong>Aclaración de Juanse sobre la palabra «edificio»:</strong> cuando se habla del edificio en estos pisos, se refiere al edificio del repositorio, el que se trabaja actualmente, y no a la torre completa.</p>
+
+<h3 id="s8-2"><span class="num">8.2</span>Cuadro de los pisos</h3>
+<table><thead><tr><th>Piso</th><th>Identificador</th><th>Qué es</th><th>Qué muestra</th></tr></thead><tbody>
+<tr><td><strong>Cuarto de máquinas: arnés, loop y grafo</strong></td><td><code>cuarto-maquinas-arnes</code></td><td>La sala técnica donde está la máquina del arnés y su configuración para los agentes.</td><td>Versión del arnés, perfiles, permisos, topes, loops en marcha, grafo de agentes, cola e interruptor de emergencia.</td></tr>
+<tr><td><strong>Cuarto de herramientas: bases de datos y nube</strong></td><td><code>cuarto-herramientas</code></td><td>El lugar único donde están las herramientas que los repositorios pueden usar.</td><td>Una máquina por herramienta (disponible o en evaluación), y el tablero de solicitudes con su frecuencia.</td></tr>
+</tbody></table>
+
+<h3 id="s8-3"><span class="num">8.3</span>Cuarto de máquinas: arnés, loop y grafo</h3>
+<p>Identificador: <code>cuarto-maquinas-arnes</code>. Aquí está la <strong>máquina del arnés</strong> y cómo está configurada para todos los agentes que operan sobre el repositorio que se trabaja actualmente. El nombre agrupa tres cosas: el arnés, los loops y el grafo.</p>
+<table><thead><tr><th>Qué se ve</th><th>Qué contiene</th></tr></thead><tbody>
+<tr><td>Arnés base</td><td>La versión vigente, su estado y el registro de cambios.</td></tr>
+<tr><td>Perfiles por departamento</td><td>Qué agentes tiene cada piso y cuál es su líder.</td></tr>
+<tr><td>Permisos por rol</td><td>Qué herramientas puede usar cada rol, según la sección 4 del documento del arnés.</td></tr>
+<tr><td>Topes</td><td>El máximo de vueltas, de tiempo y de costo por trabajo.</td></tr>
+<tr><td>Loops en marcha</td><td>Cuáles están corriendo, en qué piso y en qué vuelta van.</td></tr>
+<tr><td>Grafo</td><td>El mapa de cómo se pasan el trabajo los agentes en el repositorio actual: quién le entrega a quién y en qué orden.</td></tr>
+<tr><td>Costos y consumo</td><td>Un panel de solo lectura con los tokens y el costo por agente, loop, piso y repositorio. Lo alimenta el departamento de Costos y eficiencia de agentes (sección 7.8).</td></tr>
+<tr><td>Cola de repositorios</td><td>Los repositorios en trabajo y los que esperan turno (máximo tres a la vez).</td></tr>
+<tr><td>Interruptor de emergencia</td><td>Pausar un piso, o todos, y volver a la versión anterior del arnés.</td></tr>
+</tbody></table>
+<h3 style="margin-top:18px;font-size:1.05rem">Cómo se ve</h3>
+<ul>
+<li>Una sala de máquinas con paneles y luces de estado, en el mismo estilo realista de lujo de la torre.</li>
+<li>El grafo ocupa una pared grande: cada agente es un punto y cada entrega de trabajo es una línea de luz que se enciende cuando ocurre.</li>
+<li>Los loops en marcha se ven como luces que recorren el grafo; si un loop se pausa para preguntar a Juanse, su luz cambia.</li>
+<li>Un tablero con la versión del arnés y los topes, y el interruptor de emergencia bien visible.</li>
+</ul>
+<h3 style="margin-top:18px;font-size:1.05rem">Reglas</h3>
+<ul>
+<li>La configuración que se muestra es la que rige al repositorio que se trabaja actualmente.</li>
+<li>Cambiar la configuración sigue la política de versiones del documento del arnés: se prueba en un solo piso y se reparte piso por piso.</li>
+<li>Los agentes no modifican su propia configuración, y los cambios necesitan la aprobación de Juanse.</li>
+</ul>
+<p>El detalle de qué se comparte y qué cambia por departamento está en el documento <strong>Arnés compartido de agentes</strong> (versión 1.0).</p>
+
+<h3 id="s8-4"><span class="num">8.4</span>Cuarto de herramientas: bases de datos y nube</h3>
+<p>Identificador: <code>cuarto-herramientas</code>. Aquí queda <strong>en un solo lugar el catálogo de las herramientas</strong> que se pueden usar con los repositorios: por ejemplo, las bases de datos y los servicios de nube, como Supabase o AWS. Cada herramienta disponible es una máquina del piso.</p>
+<p class="note"><strong>Regla central:</strong> si una herramienta no está en el catálogo, no se puede usar. Entonces se evalúa si se añade, según la frecuencia con la que lleguen proyectos con esa herramienta.</p>
+<h3 style="margin-top:18px;font-size:1.05rem">Qué guarda el catálogo de cada herramienta</h3>
+<table><thead><tr><th>Dato</th><th>Qué es</th></tr></thead><tbody>
+<tr><td>Nombre y tipo</td><td>Por ejemplo una base de datos o un servicio de nube.</td></tr>
+<tr><td>Qué permite hacer</td><td>Las acciones habilitadas con esa herramienta.</td></tr>
+<tr><td>Quién puede usarla</td><td>Los roles con permiso, según el arnés.</td></tr>
+<tr><td>Cómo se accede</td><td>La forma de conectarse, sin mostrar nunca los secretos ni las llaves.</td></tr>
+<tr><td>Estado</td><td>Disponible, en evaluación o no disponible.</td></tr>
+<tr><td>Frecuencia de solicitudes</td><td>Cuántas veces ha llegado un proyecto que la necesitaba.</td></tr>
+</tbody></table>
+<h3 style="margin-top:18px;font-size:1.05rem">Reglas del catálogo</h3>
+<ol class="flow">
+<li><div><strong>Un solo lugar</strong><span>Todas las herramientas que los repositorios pueden usar están en este catálogo.</span></div></li>
+<li><div><strong>Si no está, no se usa</strong><span>El agente no usa una herramienta fuera del catálogo ni la cambia por otra por su cuenta.</span></div></li>
+<li><div><strong>Se registra la solicitud</strong><span>Si un repositorio necesita algo que no está, el agente avisa y queda una solicitud con ese nombre.</span></div></li>
+<li><div><strong>La frecuencia decide</strong><span>Se cuenta cuántas veces llegan proyectos con esa herramienta. Cuando se repite lo suficiente, se evalúa añadirla.</span></div></li>
+<li><div><strong>Se evalúa antes de añadir</strong><span>Se revisa el esfuerzo de integrarla, la seguridad, el costo y el mantenimiento.</span></div></li>
+<li><div><strong>Añadir requiere aprobación de Juanse</strong><span>Solo con su visto bueno la herramienta pasa a estar disponible en el catálogo.</span></div></li>
+</ol>
+<h3 style="margin-top:18px;font-size:1.05rem">Relación con la regla del stack</h3>
+<p>Cuando un agente pregunta el stack tecnológico (sección 7.2) y la respuesta es una herramienta que no está en el catálogo, se registra la solicitud y se informa que esa herramienta todavía no está disponible. Si ya está en el catálogo, se usa sin más preguntas.</p>
+<h3 style="margin-top:18px;font-size:1.05rem">Cómo se ve</h3>
+<ul>
+<li>Una sala con una máquina por cada herramienta disponible, encendida y con su nombre.</li>
+<li>Máquinas separadas por tipo: una zona para bases de datos y otra para nube.</li>
+<li>Un tablero de solicitudes con las herramientas que se han pedido y su contador de frecuencia.</li>
+<li>Una máquina vacía y apagada para cada herramienta pedida que aún no se añade.</li>
+</ul>
+<p><strong>Contenido inicial del catálogo:</strong> por definir. Supabase y AWS son ejemplos del tipo de herramientas que irían aquí.</p>
+
+<h3 id="s8-5"><span class="num">8.5</span>Cómo se conectan con el resto</h3>
+<table><thead><tr><th>Tema</th><th>Cómo se conecta</th></tr></thead><tbody>
+<tr><td>Arnés compartido</td><td>El cuarto de máquinas muestra la configuración del arnés; el catálogo del cuarto de herramientas alimenta los permisos por rol.</td></tr>
+<tr><td>Departamentos agentizados (sección 7)</td><td>Los agentes de cada piso consultan el catálogo antes de usar una herramienta, y preguntan el stack cuando falta un dato.</td></tr>
+<tr><td>Eventos visuales (sección 6.6)</td><td>Se suman «herramienta no disponible» y «solicitud de herramienta registrada».</td></tr>
+<tr><td>Reparto Gemini y Claude (sección 6.10)</td><td>La parte visual de ambos cuartos la construye Gemini; la lógica del arnés y del catálogo se construye en Claude.</td></tr>
+<tr><td>Departamentos de la propuesta (sección 6.11)</td><td>Los pisos técnicos se suman a los 14 pisos propuestos.</td></tr>
+</tbody></table>
+
+<h3 id="s8-6"><span class="num">8.6</span>Decisiones abiertas</h3>
+<ul>
+<li><strong>Contenido inicial del catálogo:</strong> qué herramientas entran desde el primer día.</li>
+<li><strong>Frecuencia para añadir una herramienta:</strong> cuántas solicitudes hacen falta antes de evaluarla.</li>
+<li><strong>Dónde van estos pisos en la torre:</strong> por ejemplo, juntos como pisos técnicos, y si el cuarto de máquinas queda cerca del piso de AI Engineering.</li>
+<li><strong>Quién opera cada cuarto:</strong> si solo muestran paneles o si cada uno tiene su propio equipo de agentes, por ejemplo uno que mantenga el catálogo.</li>
+<li><strong>Cómo se guardan los accesos</strong> a las herramientas sin exponer secretos.</li>
+<li><strong>Qué datos exactos muestra</strong> cada panel del cuarto de máquinas.</li>
+</ul>
+<a class="back" href="#indice">↑ Volver al índice</a></section>
+
+<footer>Planeación del proyecto · Oficina AI Engineer y Torre DevMinus · Versión 1.9 · 2026-10-30</footer>
+</div>
+<a class="to-index" href="#indice" aria-label="Ir al índice">↑ Índice</a>
+</body>
+</html>

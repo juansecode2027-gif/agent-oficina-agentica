@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arnés compartido de agentes · Oficina AI Engineer y Torre DevMinus · v1.0</title>
+<meta name="version" content="1.0">
+<meta name="date" content="2026-10-30">
+<style>
+:root{
+  --bg:#f6f7f9; --card:#ffffff; --ink:#1c2230; --muted:#5d667a;
+  --accent:#2f5bea; --accent-soft:#e8eefc; --line:#e3e6ec;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#12151c; --card:#1a1f2a; --ink:#e8ebf2; --muted:#98a1b5;
+         --accent:#7a9bff; --accent-soft:#222b45; --line:#2a3142; }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:32px 20px 96px}
+header.doc{background:var(--card);border:1px solid var(--line);border-radius:16px;
+  padding:32px;margin-bottom:24px}
+header.doc h1{margin:0 0 6px;font-size:2rem;line-height:1.2}
+header.doc .subtitle{margin:0 0 18px;color:var(--muted);font-size:1.1rem}
+.meta{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--accent-soft);color:var(--accent);border-radius:999px;
+  padding:4px 12px;font-size:.85rem;font-weight:600}
+nav#indice{background:var(--card);border:1px solid var(--line);border-radius:16px;
+  padding:24px 32px;margin-bottom:24px;scroll-margin-top:16px}
+nav#indice h2{margin:0 0 12px;font-size:1.2rem}
+nav#indice ol{margin:0;padding-left:0;list-style:none}
+nav#indice li{margin:4px 0}
+nav#indice a{color:var(--ink);text-decoration:none}
+nav#indice a:hover{color:var(--accent);text-decoration:underline}
+nav#indice .l1>a{font-weight:600}
+nav#indice ol ol{margin:2px 0 8px 22px}
+nav#indice .l2 a{color:var(--muted);font-size:.95rem}
+section.sec{background:var(--card);border:1px solid var(--line);border-radius:16px;
+  padding:28px 32px;margin-bottom:20px;scroll-margin-top:16px}
+section.sec h2{margin:0 0 12px;font-size:1.5rem;
+  border-bottom:2px solid var(--accent-soft);padding-bottom:8px}
+section.sec h3{margin:24px 0 8px;font-size:1.15rem;color:var(--accent);scroll-margin-top:16px}
+.num{color:var(--accent);margin-right:8px}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:.95rem}
+th,td{border:1px solid var(--line);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--accent-soft)}
+code{background:var(--accent-soft);padding:2px 6px;border-radius:6px;font-size:.9em}
+.note{margin:12px 0;padding:10px 16px;border-left:4px solid var(--accent);background:var(--accent-soft);border-radius:0 8px 8px 0}
+.tag{display:inline-block;border-radius:999px;padding:1px 10px;font-size:.78rem;font-weight:700;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+ol.flow{padding-left:0;list-style:none;counter-reset:f;margin:12px 0}
+ol.flow li{counter-increment:f;display:grid;grid-template-columns:34px 1fr;gap:12px;margin:8px 0;padding:10px 14px;border:1px solid var(--line);border-radius:12px}
+ol.flow li::before{content:counter(f);display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;font-size:.85rem}
+ol.flow li span{display:block;color:var(--muted);font-size:.93rem}
+.back{display:inline-block;margin-top:12px;font-size:.85rem;color:var(--muted);text-decoration:none}
+.back:hover{color:var(--accent)}
+footer{color:var(--muted);font-size:.85rem;text-align:center;margin-top:32px}
+a.to-index{position:fixed;right:20px;bottom:20px;z-index:50;background:var(--accent);
+  color:#fff;text-decoration:none;font-weight:700;padding:12px 18px;border-radius:999px;
+  box-shadow:0 6px 20px rgba(0,0,0,.25)}
+a.to-index:hover{filter:brightness(1.1)}
+a.to-index:focus-visible,.back:focus-visible,nav#indice a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (max-width:600px){
+  header.doc,nav#indice,section.sec{padding:20px}
+  header.doc h1{font-size:1.6rem}
+}
+@media print{
+  a.to-index,.back{display:none}
+  body{background:#fff;color:#000}
+  header.doc,nav#indice,section.sec{border:none;padding:0;break-inside:avoid-page}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="doc">
+<h1>Arnés compartido de agentes</h1>
+<p class="subtitle">Cómo se organiza un solo arnés para todos los departamentos de la Oficina AI Engineer y la Torre DevMinus: qué se comparte, qué cambia por piso, cómo se protege y cómo se mejora sin romper nada.</p>
+<div class="meta"><span class="chip">Versión 1.0</span><span class="chip">2026-10-30</span><span class="chip">Propuesta por confirmar</span></div>
+</header>
+
+<nav id="indice" aria-label="Índice">
+<h2>Índice</h2>
+<ol>
+<li class="l1"><a href="#s1">1. Resumen</a></li>
+<li class="l1"><a href="#s2">2. Qué es el arnés</a></li>
+<li class="l1"><a href="#s3">3. Qué se comparte y qué cambia por departamento</a>
+  <ol><li class="l2"><a href="#s3-1">3.1 Lo que se comparte: el arnés base</a></li><li class="l2"><a href="#s3-2">3.2 Lo que cambia: el perfil de cada departamento</a></li></ol></li>
+<li class="l1"><a href="#s4">4. Herramientas y permisos por rol</a></li>
+<li class="l1"><a href="#s5">5. Por qué podría fallar y cómo evitarlo</a></li>
+<li class="l1"><a href="#s6">6. Política de versiones y cambios</a></li>
+<li class="l1"><a href="#s7">7. Seguridad</a></li>
+<li class="l1"><a href="#s8">8. Relación con el resto de la planeación</a></li>
+<li class="l1"><a href="#s9">9. Decisiones abiertas</a></li>
+</ol>
+</nav>
+
+<section class="sec" id="s1">
+<h2><span class="num">1.</span>Resumen</h2>
+<p><strong>La propuesta es un arnés base compartido por todos los departamentos, con una configuración propia para cada uno.</strong> No es un único bloque donde todos los agentes son iguales.</p>
+<ul>
+<li><strong>Ventaja:</strong> si el arnés se mejora, se mejora para todos los pisos a la vez.</li>
+<li><strong>Riesgo:</strong> si el arnés falla, puede fallar para todos. Por eso los cambios se hacen despacio, con versiones fijas, probando primero en un solo piso (sección 6).</li>
+<li><strong>Regla central:</strong> las herramientas se dan por rol. Compartir el arnés no significa que todos los agentes puedan hacer todo.</li>
+</ul>
+<p class="note"><strong>Estado:</strong> es una propuesta que se armó en la conversación del 2026-10-30. Las reglas de operación que ya estaban decididas (máximo de tres repositorios a la vez, aprobación de Juanse en cada cambio, preguntar el stack tecnológico cuando falta) se mantienen y el arnés las aplica.</p>
+<a class="back" href="#indice">↑ Volver al índice</a></section>
+
+<section class="sec" id="s2">
+<h2><span class="num">2.</span>Qué es el arnés</h2>
+<p>El arnés es la estructura que hace funcionar a los agentes. No es un agente ni un departamento: es lo que los rodea y los controla. Se encarga de:</p>
+<ul>
+<li>Pasar el trabajo de un agente al siguiente, en el orden del loop.</li>
+<li>Decidir qué herramientas puede usar cada agente.</li>
+<li>Pausar para preguntarle a Juanse y pedir sus aprobaciones.</li>
+<li>Llevar la cola de repositorios.</li>
+<li>Poner topes para que nada gire sin fin.</li>
+<li>Registrar lo que pasa, para que la parte visual lo muestre y para poder revisar qué hizo cada agente.</li>
+</ul>
+<a class="back" href="#indice">↑ Volver al índice</a></section>
+
+<section class="sec" id="s3">
+<h2><span class="num">3.</span>Qué se comparte y qué cambia por departamento</h2>
+<p>La idea es separar dos capas: el arnés base, igual para todos, y el perfil de cada departamento.</p>
+
+<h3 id="s3-1"><span class="num">3.1</span>Lo que se comparte: el arnés base</h3>
+<table><thead><tr><th>Parte</th><th>Qué hace</th></tr></thead><tbody>
+<tr><td>Motor de loops</td><td>Turnos, trabajo en paralelo, reintentos y límite de vueltas.</td></tr>
+<tr><td>Cola de repositorios</td><td>Máximo tres a la vez; si dos caen en el mismo departamento, el segundo espera.</td></tr>
+<tr><td>Aprobaciones</td><td>La aprobación de Juanse en cada cambio, y la aprobación propia de producción.</td></tr>
+<tr><td>Preguntas y decisiones</td><td>El mecanismo para preguntar el stack tecnológico y la memoria de decisiones del proyecto, para no repetir preguntas.</td></tr>
+<tr><td>Registro de eventos</td><td>Los avisos que alimentan la parte visual y el historial de qué hizo cada agente.</td></tr>
+<tr><td>Permisos</td><td>Quién puede usar qué herramienta, según su rol.</td></tr>
+<tr><td>Topes</td><td>Máximo de vueltas, de tiempo y de costo por trabajo.</td></tr>
+</tbody></table>
+
+<h3 id="s3-2"><span class="num">3.2</span>Lo que cambia: el perfil de cada departamento</h3>
+<table><thead><tr><th>Parte</th><th>Qué define</th></tr></thead><tbody>
+<tr><td>Equipo</td><td>Qué agentes tiene el piso y quién es el líder orquestador.</td></tr>
+<tr><td>Herramientas por rol</td><td>Qué puede usar cada agente de ese departamento, dentro de los permisos del arnés.</td></tr>
+<tr><td>Instrucciones de cada agente</td><td>Su foco, lo que entrega y lo que no debe hacer.</td></tr>
+<tr><td>Preguntas del stack</td><td>Qué datos debe preguntar el departamento cuando falten.</td></tr>
+<tr><td>Documentos compartidos del piso</td><td>Lo que deja cada agente para que el siguiente continúe.</td></tr>
+<tr><td>Orden de pantallas</td><td>En qué orden se encienden las pantallas del piso en la torre.</td></tr>
+</tbody></table>
+<p>Agregar un departamento nuevo consiste en escribir un perfil nuevo, no en construir otro sistema.</p>
+<a class="back" href="#indice">↑ Volver al índice</a></section>
+
+<section class="sec" id="s4">
+<h2><span class="num">4.</span>Herramientas y permisos por rol</h2>
+<p>Las herramientas se asignan según el rol, no según el departamento. Principio: <strong>quien escribe nunca es quien revisa.</strong></p>
+<table><thead><tr><th>Rol</th><th>Ejemplos</th><th>Puede</th><th>No puede</th></tr></thead><tbody>
+<tr><td>Líder orquestador</td><td>Líder Frontend, Líder DevOps</td><td>Coordinar, repartir tareas y preguntar a Juanse.</td><td>Escribir código ni ejecutar despliegues.</td></tr>
+<tr><td>Solo lectura</td><td>Analista de interfaz, Revisor de calidad, Monitoreo, Revisor de despliegue</td><td>Leer y reportar.</td><td>Modificar nada.</td></tr>
+<tr><td>Diseño</td><td>Diseñador UX/UI</td><td>Escribir documentos de diseño.</td><td>Escribir código de producción.</td></tr>
+<tr><td>Escritura de código</td><td>Ingeniero de componentes, Ingeniero de estado y datos</td><td>Escribir código en el repositorio de trabajo.</td><td>Revisar su propio trabajo ni aprobarlo.</td></tr>
+<tr><td>Pruebas</td><td>Tester Frontend</td><td>Escribir y ejecutar pruebas.</td><td>Cambiar el código de la aplicación.</td></tr>
+<tr><td>Configuración</td><td>Ingeniero de CI/CD, Ingeniero de infraestructura</td><td>Escribir configuración de tuberías e infraestructura.</td><td>Publicar en producción sin aprobación.</td></tr>
+<tr><td>Despliegue</td><td>Ingeniero de despliegue</td><td>Ejecutar despliegues, solo con aprobación de Juanse.</td><td>Desplegar a producción sin su aprobación propia.</td></tr>
+</tbody></table>
+<p class="note">Los agentes mencionados son los propuestos en los departamentos de Frontend y DevOps de la planeación (sección 7). El arnés aplica estos permisos igual para todos los pisos.</p>
+<a class="back" href="#indice">↑ Volver al índice</a></section>
+
+<section class="sec" id="s5">
+<h2><span class="num">5.</span>Por qué podría fallar y cómo evitarlo</h2>
+<p>El riesgo de compartir el arnés es que una falla se extienda a todos los pisos. Estas son las causas más probables y su protección:</p>
+<table><thead><tr><th>Causa</th><th>Qué pasa</th><th>Cómo se evita</th></tr></thead><tbody>
+<tr><td>Un cambio con un error en el motor</td><td>Un piso, o todos, dejan de trabajar.</td><td>Versiones fijas por piso, prueba previa en un solo piso y vuelta a la versión anterior.</td></tr>
+<tr><td>Estado compartido dañado</td><td>Se pierden o se mezclan repositorios y respuestas a preguntas.</td><td>Estado separado por piso, copias de respaldo y solo el arnés maneja la cola.</td></tr>
+<tr><td>Recursos agotados</td><td>Se topan los límites de uso o de costo y los trabajos se frenan.</td><td>Topes de costo y tiempo por trabajo, y máximo de tres repositorios a la vez.</td></tr>
+<tr><td>Loop sin fin</td><td>Un agente da vueltas y consume sin dar resultado.</td><td>Máximo de vueltas (propuesto: 3), tiempo máximo y escalar a Juanse.</td></tr>
+<tr><td>Permisos mal dados</td><td>Una herramienta peligrosa queda disponible en un rol equivocado.</td><td>Permisos por rol, revisión de la lista y separación entre quien escribe y quien revisa.</td></tr>
+<tr><td>Repositorio con instrucciones escondidas</td><td>Un agente puede ser engañado para hacer algo que nadie pidió.</td><td>Tratar todo repositorio como no confiable, correrlo en un entorno aislado y exigir la aprobación de Juanse antes de aplicar cambios.</td></tr>
+<tr><td>Dependencias que cambian</td><td>Algo se rompe sin que nadie haya tocado el código.</td><td>Versiones fijas de las dependencias y pruebas del contrato antes de actualizar.</td></tr>
+<tr><td>Secretos expuestos</td><td>Llaves o contraseñas aparecen en documentos o en pantalla.</td><td>Los secretos nunca se escriben en documentos compartidos ni se muestran; cada rol accede solo a lo que necesita.</td></tr>
+</tbody></table>
+<a class="back" href="#indice">↑ Volver al índice</a></section>
+
+<section class="sec" id="s6">
+<h2><span class="num">6.</span>Política de versiones y cambios</h2>
+<p>La regla es mejorar el arnés despacio: una mejora llega a todos, pero no a todos a la vez.</p>
+<ol class="flow">
+<li><div><strong>Se propone el cambio</strong><span>Se escribe qué cambia y por qué, y se anota en el registro de cambios.</span></div></li>
+<li><div><strong>Se prueba</strong><span>Con las pruebas del contrato de eventos y con datos de ejemplo.</span></div></li>
+<li><div><strong>Se activa en un solo piso</strong><span>Un piso de prueba usa la versión nueva mientras los demás siguen con la anterior.</span></div></li>
+<li><div><strong>Se observa un tiempo</strong><span>Se revisa que los loops, las preguntas y las aprobaciones funcionen igual.</span></div></li>
+<li><div><strong>Se reparte piso por piso</strong><span>Cada departamento pasa a la versión nueva de manera independiente.</span></div></li>
+<li><div><strong>Si algo falla, se vuelve atrás</strong><span>Con un interruptor para pausar un piso, o todos, y regresar a la versión anterior.</span></div></li>
+</ol>
+<h3 style="margin-top:18px;font-size:1.05rem">Reglas</h3>
+<ul>
+<li>Cada piso declara con qué versión del arnés trabaja.</li>
+<li>La versión vigente se puede ver en el panel de la torre.</li>
+<li>Hay una copia de la versión anterior antes de cada cambio.</li>
+<li>Gemini no toca el arnés: es parte de la lógica y se construye en Claude (sección 8).</li>
+</ul>
+<a class="back" href="#indice">↑ Volver al índice</a></section>
+
+<section class="sec" id="s7">
+<h2><span class="num">7.</span>Seguridad</h2>
+<ul>
+<li><strong>Repositorios no confiables:</strong> el contenido de un repositorio puede traer instrucciones pensadas para engañar a un agente. El arnés lo trata como datos, nunca como órdenes.</li>
+<li><strong>Entorno aislado:</strong> el código de un repositorio no se ejecuta en un lugar con acceso a otras cosas de Juanse.</li>
+<li><strong>Aprobación antes de aplicar:</strong> ningún cambio se aplica sin el visto bueno de Juanse, y producción tiene una aprobación aparte.</li>
+<li><strong>Secretos:</strong> nunca en documentos compartidos, en el registro ni en pantalla.</li>
+<li><strong>Registro completo:</strong> cada acción queda anotada con el agente que la hizo, para poder revisarla después.</li>
+<li><strong>Topes y pausa:</strong> límites de vueltas, tiempo y costo, y un interruptor de emergencia.</li>
+</ul>
+<a class="back" href="#indice">↑ Volver al índice</a></section>
+
+<section class="sec" id="s8">
+<h2><span class="num">8.</span>Relación con el resto de la planeación</h2>
+<p>Este documento complementa la <strong>Planeación del proyecto · Oficina AI Engineer y Torre DevMinus</strong> (versión 1.4). Los puntos donde se conecta:</p>
+<table><thead><tr><th>Tema</th><th>Dónde está en la planeación</th><th>Cómo lo usa el arnés</th></tr></thead><tbody>
+<tr><td>Reglas de operación</td><td>Sección 6.2</td><td>El arnés aplica el máximo de tres repositorios, la cola y la aprobación de cambios.</td></tr>
+<tr><td>Eventos para la parte visual</td><td>Sección 6.6</td><td>El arnés emite esos eventos, entre ellos «pregunta pendiente» y «respuesta recibida».</td></tr>
+<tr><td>Reparto entre Gemini y Claude</td><td>Sección 6.10</td><td>El arnés es parte de la lógica y se construye en Claude.</td></tr>
+<tr><td>Departamentos agentizados</td><td>Sección 7</td><td>Cada departamento es un perfil que se carga sobre el arnés base.</td></tr>
+<tr><td>Regla del stack tecnológico</td><td>Sección 7.2</td><td>El arnés pausa el loop, muestra la pregunta y guarda la respuesta como decisión del proyecto.</td></tr>
+</tbody></table>
+<a class="back" href="#indice">↑ Volver al índice</a></section>
+
+<section class="sec" id="s9">
+<h2><span class="num">9.</span>Decisiones abiertas</h2>
+<ul>
+<li><strong>Confirmar el modelo:</strong> arnés base compartido más un perfil por departamento.</li>
+<li><strong>Los topes concretos:</strong> se propuso un máximo de 3 vueltas. Faltan definir el tiempo máximo y el costo máximo por trabajo.</li>
+<li><strong>Dónde se guardan</strong> el estado de cada piso y las decisiones del proyecto, y cómo se consultan.</li>
+<li><strong>Cómo se aísla</strong> la ejecución del código de los repositorios.</li>
+<li><strong>Qué piso sirve de prueba</strong> para estrenar cada mejora del arnés.</li>
+<li><strong>Qué se ve en la torre</strong> del estado del arnés: la versión, una pausa o un piso detenido.</li>
+</ul>
+<a class="back" href="#indice">↑ Volver al índice</a></section>
+
+<footer>Arnés compartido de agentes · Oficina AI Engineer y Torre DevMinus · Versión 1.0 · 2026-10-30</footer>
+</div>
+<a class="to-index" href="#indice" aria-label="Ir al índice">↑ Índice</a>
+</body>
+</html>
