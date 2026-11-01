@@ -1,0 +1,50 @@
+# Decisiones del proyecto
+
+Registro de qué se aceptó, qué se rechazó y qué quedó aplazado, cada una con su motivo y su condición de activación. Una carpeta vacía no es un error: casi siempre está aquí.
+
+## Aceptadas
+
+| # | Decisión | Fecha | Motivo |
+|---|---|---|---|
+| A1 | Tres zonas por herramienta: `1-gemini/`, `2-contrato/`, `3-claude/` | 2026-11-01 | El dueño quiere saber a simple vista qué hizo cada herramienta. La numeración las ordena siempre igual en el explorador |
+| A2 | `agentes-sdk/` va dentro de `3-claude/`; `scripts/` se queda en la raíz | 2026-11-01 | `agentes-sdk/` usa el SDK de Claude, así que es de Claude. `scripts/` es neutral y lo usan las dos herramientas y los candados. Rompe la plantilla del laboratorio solo para `agentes-sdk/` |
+| A3 | Un solo repositorio, con separación visible y candados automáticos | 2026-11-01 | Gemini y Claude trabajan en el mismo proyecto. Un chequeo rechaza los cambios fuera de zona, porque las instrucciones solas no son un candado |
+| A4 | Las dependencias van en una sola dirección: lo visual y la lógica solo conocen al contrato | 2026-11-01 | Un cambio de un lado no rompe al otro mientras el contrato no cambie |
+| A5 | Una sola fuente de datos (Minus) y un solo endpoint con muchas rutas; las oficinas no guardan datos propios | 2026-10-31 | Evita la desincronización entre la oficina de cada socio. Cada repo es una fila del registro, no un endpoint aparte |
+| A6 | Los repos de DevMinus pertenecen a la empresa (50/50) y los de clientes solo se acceden | 2026-10-31 | Ver `Documentación/Legal devMinus/`. El texto legal lo redacta un abogado |
+| A7 | Toda la documentación va dentro de una sola carpeta, `Documentación/` | 2026-11-01 | Las cinco carpetas de documentación se mezclaban con las tres zonas en la raíz. Agrupadas, la raíz queda con lo esencial |
+
+## Aceptadas por recomendación (confirmar con el dueño)
+
+Se tomaron por defecto para poder arrancar, sin una respuesta explícita:
+
+| # | Decisión | Si cambia |
+|---|---|---|
+| R1 | Se prepara el esqueleto de seis pisos (frontend-ux, backend-apis, datos-sql, devops-cloud, ai-engineering, costos-eficiencia); el resto va en `_pendientes/` | Agregar o quitar carpetas en `estructura.yaml` y correr `python scripts/estructura.py crear` |
+| R2 | Marcadores `_VACIA.md` en las carpetas vacías | Quitar los marcadores y usar otra forma de mantenerlas en Git |
+| R3 | `3-claude/db/` queda vacía hasta decidir dónde se guarda el estado | Definir motor y alojamiento (Supabase es solo un ejemplo del plan) |
+| R4 | La parte visual no lleva `package.json` todavía | Decidir stack cuando Gemini entregue la primera versión |
+| R6 | Los prompts para Gemini viven en `2-contrato/prompts-gemini/`, no dentro de `1-gemini/` | Si se prefiere dentro de `1-gemini/`, Claude pierde la posibilidad de escribirlos |
+
+## Aplazadas
+
+| # | Candidato | Condición de activación | De dónde salió |
+|---|---|---|---|
+| P1 | Agentes de Gemini (`1-gemini/agentes-gemini/`) | Cuando haya una tarea que Gemini resuelva mejor que Claude. Al activarla, evaluar sacar el arnés a una zona neutral (`nucleo/`) | Conversación del 2026-11-01 |
+| P2 | Pisos pendientes: QA y pruebas, seguridad, arquitectura y calidad, documentación y producto, marketing digital, blockchain | Cuando lleguen repos con frecuencia suficiente que los necesiten | Planeación v1.9, secciones 6.11 y 7.10 |
+| P3 | Agentes extra de Datos y SQL: ETL y calidad de datos | Cuando lleguen seguido repos que lo necesiten | Planeación v1.9, sección 7.6 |
+| P4 | Décimo agente de Costos para el gasto de infraestructura | Si se decide que Costos cubra nube y servidores | Planeación v1.9, sección 7.11 |
+
+## Rechazadas
+
+Ninguna todavía.
+
+## Pendientes por decidir
+
+- ¿Quién aprueba los cambios con dos socios: cualquiera, los dos para lo crítico, o solo uno?
+- ¿Hay algo privado de cada oficina?
+- Nombre de la oficina del socio y dominio.
+- ¿Un solo repositorio o repos separados por rol (cuando exista la organización de GitHub)?
+- ¿Gemini construye también la oficina del socio, o él usa otras herramientas?
+- Cómo se definen las reglas por carpeta en Antigravity (confirmar en su documentación antes de escribir el archivo de reglas para Gemini).
+- Preguntas legales de `Documentación/Legal devMinus/`, sección 9.

@@ -1,0 +1,20 @@
+{
+  "permissions": {
+    "deny": [
+      "Edit(1-gemini/**)",
+      "Write(1-gemini/**)"
+    ],
+    "ask": [
+      "Edit(2-contrato/**)",
+      "Write(2-contrato/**)",
+      "Edit(reglas/**)",
+      "Write(reglas/**)",
+      "Edit(scripts/**)",
+      "Write(scripts/**)",
+      "Edit(.github/**)",
+      "Write(.github/**)",
+      "Edit(.githooks/**)",
+      "Write(.githooks/**)"
+    ]
+  }
+}

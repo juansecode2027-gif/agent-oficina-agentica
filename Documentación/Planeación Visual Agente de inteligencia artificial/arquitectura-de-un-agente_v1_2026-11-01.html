@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arquitectura de un agente (v1 · 2026-11-01)</title>
+<style>
+  :root {
+    --bg: #f7f7f4; --card: #ffffff; --text: #1d232a; --muted: #5b6470;
+    --accent: #2f5fd0; --accent-soft: #e8eefc; --border: #e1e4e8;
+    --in: #2f5fd0; --in-soft: #e8eefc; --out: #b06a00; --out-soft: #fdf1df;
+    --ok: #1d7a46; --ok-soft: #e4f4ea; --bad: #b42525; --bad-soft: #fbe7e7; --mix: #6b4bc4; --mix-soft: #efeafb;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #13161b; --card: #1b2027; --text: #e6e8eb; --muted: #9aa3ae; --border: #2d333c;
+      --accent: #7ba2ff; --accent-soft: #232c44;
+      --in: #7ba2ff; --in-soft: #1f2a44; --out: #f0a94e; --out-soft: #33281a;
+      --ok: #5fcf92; --ok-soft: #1b2e24; --bad: #ff8585; --bad-soft: #3a1c1c; --mix: #b59cff; --mix-soft: #2a2340;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; line-height: 1.65; font-size: 16px; }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 32px 18px 96px; }
+  header { margin-bottom: 26px; }
+  .tag { display: inline-block; font-size: 12px; letter-spacing: .08em; text-transform: uppercase;
+    color: var(--accent); background: var(--accent-soft); padding: 4px 10px; border-radius: 999px; }
+  .vtag { display: inline-block; margin-left: 6px; font-size: 12px; color: var(--muted);
+    border: 1px solid var(--border); padding: 3px 10px; border-radius: 999px; }
+  h1 { font-size: 2.1rem; margin: 12px 0 6px; line-height: 1.15; }
+  header p { color: var(--muted); margin: 0; }
+  h2 { font-size: 1.4rem; margin: 0 0 12px; line-height: 1.3; }
+  h3 { font-size: 1.05rem; margin: 20px 0 8px; color: var(--accent); }
+  section { background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    padding: 22px; margin: 18px 0; scroll-margin-top: 16px; }
+  section.destacada { border: 2px solid var(--accent); }
+  section.destacada > h2 { color: var(--accent); }
+  .num { display: inline-block; min-width: 28px; height: 28px; line-height: 28px; text-align: center;
+    background: var(--accent); color: #fff; border-radius: 8px; font-size: 14px; margin-right: 8px; vertical-align: middle; }
+  nav#indice { border-left: 4px solid var(--accent); background: var(--card); border-radius: 14px; padding: 18px 20px; border-top: 1px solid var(--border); border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); scroll-margin-top: 16px; }
+  nav#indice ol { margin: 8px 0 0; padding-left: 0; list-style: none; counter-reset: i; }
+  nav#indice li { counter-increment: i; }
+  nav#indice a { display: block; padding: 7px 10px; border-radius: 8px; color: var(--text); text-decoration: none; }
+  nav#indice a::before { content: counter(i) ". "; color: var(--accent); font-weight: 600; }
+  nav#indice a:hover { background: var(--accent-soft); }
+  ul, ol { padding-left: 22px; } li { margin: 4px 0; }
+  .table-scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 15px; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { background: var(--accent-soft); font-weight: 600; }
+  .callout { border-radius: 10px; padding: 14px 16px; margin: 14px 0; }
+  .callout strong:first-child { display: block; margin-bottom: 4px; }
+  .callout.info { background: var(--accent-soft); } .callout.ok { background: var(--ok-soft); } .callout.warn { background: var(--bad-soft); }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 640px) { .cols { grid-template-columns: 1fr; } h1 { font-size: 1.7rem; } }
+  .col { border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+  .col h3 { margin-top: 0; }
+  code { background: var(--accent-soft); padding: 1px 6px; border-radius: 5px; font-size: .92em; }
+
+  /* diagrama dentro / fuera */
+  .arch { border: 2px dashed var(--out); background: var(--out-soft); border-radius: 16px; padding: 14px; margin: 14px 0; }
+  .arch-t { font-weight: 700; color: var(--out); font-size: 14px; letter-spacing: .04em; text-transform: uppercase; margin-bottom: 10px; }
+  .arch-core { border: 2px solid var(--in); background: var(--in-soft); border-radius: 12px; padding: 14px; margin: 10px 0; }
+  .arch-core .arch-t { color: var(--in); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { background: var(--card); border: 1px solid var(--border); border-radius: 999px; padding: 5px 12px; font-size: 14px; }
+  .arch-note { font-size: 14px; color: var(--muted); margin: 8px 0 0; }
+
+  .flow { list-style: none; padding: 0; margin: 12px 0; counter-reset: f; }
+  .flow li { counter-increment: f; position: relative; padding: 8px 0 8px 44px; margin: 0; border-left: 2px solid var(--border); margin-left: 15px; }
+  .flow li::before { content: counter(f); position: absolute; left: -16px; top: 6px; width: 30px; height: 30px; line-height: 30px;
+    text-align: center; border-radius: 50%; background: var(--accent); color: #fff; font-weight: 700; font-size: 14px; }
+  .who { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; padding: 1px 8px; border-radius: 999px; margin-right: 6px; }
+  .who.a { background: var(--in-soft); color: var(--in); } .who.h { background: var(--out-soft); color: var(--out); }
+
+  .rank { list-style: none; padding: 0; margin: 12px 0; display: grid; gap: 10px; }
+  .rank li { display: grid; grid-template-columns: 40px 1fr; gap: 12px; border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; margin: 0; }
+  .rank .r { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; font-weight: 800; font-size: 18px; background: var(--text); color: var(--card); }
+  .rank b { display: block; }
+  .rank span { color: var(--muted); font-size: 15px; }
+
+  .imp { display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 9px; border-radius: 999px; white-space: nowrap; }
+  .imp.neg { background: var(--bad-soft); color: var(--bad); }
+  .imp.pos { background: var(--ok-soft); color: var(--ok); }
+  .imp.mix { background: var(--mix-soft); color: var(--mix); }
+
+  .bars { display: grid; gap: 6px; margin: 12px 0; }
+  .bar-row { display: grid; grid-template-columns: 70px 1fr 70px; gap: 10px; align-items: center; font-size: 14px; }
+  .bar { height: 14px; background: var(--accent); border-radius: 4px; }
+  .bar-row .v { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
+  .formula { font-family: ui-monospace, Menlo, monospace; background: var(--accent-soft); padding: 12px 14px; border-radius: 10px; font-size: 14px; overflow-x: auto; }
+
+  .to-index { position: fixed; right: 18px; bottom: 18px; z-index: 50; background: var(--accent); color: #fff;
+    text-decoration: none; font-weight: 600; padding: 12px 18px; border-radius: 999px; box-shadow: 0 4px 14px rgba(0,0,0,.25); font-size: 15px; }
+  .to-index:hover { filter: brightness(1.1); }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  footer { color: var(--muted); font-size: 14px; text-align: center; margin-top: 30px; }
+</style>
+</head>
+<body>
+<a class="to-index" href="#indice" aria-label="Volver al índice">↑ Índice</a>
+
+<div class="wrap">
+  <header>
+    <span class="tag">Agentes de IA · Harness</span><span class="vtag">Versión 1 · 1 de noviembre de 2026</span>
+    <h1>Arquitectura de un agente</h1>
+    <p>Qué hay dentro del agente, qué hay fuera, a qué prestarle más atención y cómo afecta cada pieza a los costos.</p>
+  </header>
+
+  <nav id="indice" aria-label="Índice">
+    <h2>Índice</h2>
+    <ol>
+      <li><a href="#que-es">Qué es un agente</a></li>
+      <li><a href="#mapa">Mapa general: dentro y fuera</a></li>
+      <li><a href="#dentro">Dentro del agente</a></li>
+      <li><a href="#fuera">Fuera del agente: el harness</a></li>
+      <li><a href="#reparto">Cómo se reparten el trabajo</a></li>
+      <li><a href="#atencion">A qué prestarle más atención</a></li>
+      <li><a href="#como-cuesta">Cómo se forma el costo</a></li>
+      <li><a href="#impacto">Impacto de cada pieza en los costos</a></li>
+      <li><a href="#practicas">Buenas prácticas para controlar costos</a></li>
+      <li><a href="#minus">Aplicación en Minus</a></li>
+      <li><a href="#versiones">Historial de versiones</a></li>
+    </ol>
+  </nav>
+
+  <section id="que-es">
+    <h2><span class="num">1</span>Qué es un agente</h2>
+    <p>Un agente es una IA que resuelve una tarea que no se puede hacer con un paso fijo: entiende la petición, decide qué hacer, usa herramientas, mira el resultado y repite hasta terminar.</p>
+    <div class="cols">
+      <div class="col">
+        <h3>El agente es el cerebro</h3>
+        <p>Piensa y decide. Su trabajo es la <strong>inteligencia</strong>.</p>
+      </div>
+      <div class="col">
+        <h3>El harness es el cuerpo y las reglas</h3>
+        <p>Ejecuta y controla. Su trabajo es el <strong>control</strong>.</p>
+      </div>
+    </div>
+    <h3>Objetivo del agente</h3>
+    <ul>
+      <li><strong>Entender</strong> qué le piden, aunque venga mal escrito o incompleto.</li>
+      <li><strong>Planear</strong> qué necesita para responder.</li>
+      <li><strong>Elegir</strong> qué herramienta usar y con qué datos.</li>
+      <li><strong>Interpretar</strong> lo que devuelve el sistema.</li>
+      <li><strong>Decidir</strong> si ya terminó o necesita otro paso.</li>
+      <li><strong>Redactar</strong> la respuesta final.</li>
+    </ul>
+    <div class="callout info">
+      <strong>Idea clave</strong>
+      Un agente sin harness es una IA que habla, pero no puede actuar con seguridad. Un harness sin agente es un sistema rígido que no entiende lenguaje natural. Se necesitan los dos.
+    </div>
+  </section>
+
+  <section id="mapa">
+    <h2><span class="num">2</span>Mapa general: dentro y fuera</h2>
+    <div class="arch">
+      <div class="arch-t">Fuera del agente · Harness</div>
+      <div class="chips">
+        <span class="chip">Loop</span><span class="chip">Ejecución de herramientas</span><span class="chip">Guardrails</span>
+        <span class="chip">Límites (pasos, tiempo, tokens)</span><span class="chip">Registro y trazas</span>
+      </div>
+      <div class="arch-core">
+        <div class="arch-t">Dentro del agente</div>
+        <div class="chips">
+          <span class="chip">Modelo (LLM)</span><span class="chip">Instrucciones (system prompt)</span>
+          <span class="chip">Herramientas (definición)</span><span class="chip">Contexto (historial, resultados, RAG)</span>
+        </div>
+      </div>
+      <p class="arch-note">El agente queda envuelto por el harness: todo lo que pide pasa primero por él.</p>
+    </div>
+  </section>
+
+  <section id="dentro">
+    <h2><span class="num">3</span>Dentro del agente</h2>
+    <div class="table-scroll">
+      <table>
+        <tr><th>Pieza</th><th>Qué es</th><th>Ejemplo en Minus</th></tr>
+        <tr><td><strong>Modelo (LLM)</strong></td><td>El motor que razona y genera texto</td><td>Claude u otro modelo, según la tarea</td></tr>
+        <tr><td><strong>Instrucciones (system prompt)</strong></td><td>Su rol, objetivo y reglas de comportamiento</td><td>"Eres el asistente de cartera de la empresa X"</td></tr>
+        <tr><td><strong>Herramientas (tools)</strong></td><td>Lo que puede pedir hacer, con su nombre, descripción y parámetros</td><td><code>consultar_cartera</code>, <code>generar_reporte</code></td></tr>
+        <tr><td><strong>Contexto</strong></td><td>Lo que sabe en este momento: conversación, resultados de herramientas, documentos recuperados (RAG)</td><td>Historial del chat, datos traídos del ERP</td></tr>
+      </table>
+    </div>
+    <div class="callout info">
+      <strong>Importante</strong>
+      El agente no ejecuta las herramientas: solo las <strong>pide</strong> con un <code>tool_call</code>. Quien las ejecuta es el harness.
+    </div>
+  </section>
+
+  <section id="fuera">
+    <h2><span class="num">4</span>Fuera del agente: el harness</h2>
+    <div class="table-scroll">
+      <table>
+        <tr><th>Pieza</th><th>Qué hace</th></tr>
+        <tr><td><strong>Loop</strong></td><td>Hace que el agente dé vueltas: pensar, pedir herramienta, recibir resultado, volver a pensar.</td></tr>
+        <tr><td><strong>Ejecución de herramientas</strong></td><td>Recibe el <code>tool_call</code>, lo ejecuta contra el ERP, CRM o API, y devuelve el resultado.</td></tr>
+        <tr><td><strong>Guardrails</strong></td><td>Revisan la entrada, cada acción y la salida. Permiten, bloquean, corrigen o escalan.</td></tr>
+        <tr><td><strong>Límites</strong></td><td>Máximo de pasos, tiempo y tokens. Cortan el loop si se pasa.</td></tr>
+        <tr><td><strong>Registro y trazas</strong></td><td>Guardan cada decisión para auditar, depurar y alimentar los evals.</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <section id="reparto">
+    <h2><span class="num">5</span>Cómo se reparten el trabajo</h2>
+    <ol class="flow">
+      <li><span class="who a">Agente</span>Decide y genera un <code>tool_call</code>: "quiero consultar la cartera de este cliente".</li>
+      <li><span class="who h">Harness</span>Intercepta antes de ejecutar (hook <code>PreToolUse</code>).</li>
+      <li><span class="who h">Harness</span>El guardrail decide: permitir, bloquear o pedir aprobación humana.</li>
+      <li><span class="who h">Harness</span>Si se permite, ejecuta la herramienta contra el sistema real.</li>
+      <li><span class="who h">Harness</span>Devuelve el resultado; opcionalmente lo revisa antes (<code>PostToolUse</code>).</li>
+      <li><span class="who a">Agente</span>Lee el resultado y vuelve a pensar: pide otra herramienta o responde.</li>
+      <li><span class="who h">Harness</span>Al terminar (<code>Stop</code>), el guardrail de salida revisa la respuesta antes de entregarla.</li>
+    </ol>
+    <div class="callout ok">
+      <strong>Por qué esto es seguro</strong>
+      El agente ni siquiera sabe que existen los guardias. Solo pide cosas, y el harness decide si se hacen.
+    </div>
+  </section>
+
+  <section id="atencion" class="destacada">
+    <h2><span class="num">6</span>A qué prestarle más atención</h2>
+    <p>Ordenado por cuánto afecta a la calidad, la seguridad y el costo a la vez.</p>
+    <ol class="rank">
+      <li><div class="r">1</div><div><b>El contexto</b><span>Crece con cada vuelta del loop y se reenvía completo en cada paso. Es la fuente de costo que más se escapa sin que nadie lo note.</span></div></li>
+      <li><div class="r">2</div><div><b>El número de pasos del loop</b><span>Cada paso es una llamada al modelo. Un agente que da vueltas de más multiplica el costo y la latencia.</span></div></li>
+      <li><div class="r">3</div><div><b>El modelo elegido</b><span>Define el precio por token. Usar el más grande para todo es el error más caro; usar uno muy pequeño para tareas difíciles genera errores y reintentos.</span></div></li>
+      <li><div class="r">4</div><div><b>Las herramientas y lo que devuelven</b><span>Una herramienta que trae 500 filas del ERP cuando bastaban 5 llena el contexto. Herramientas claras evitan pasos inútiles.</span></div></li>
+      <li><div class="r">5</div><div><b>Los guardrails</b><span>Protegen y pueden ahorrar dinero (bloquear temprano), pero los que usan otra IA añaden una llamada extra por respuesta.</span></div></li>
+      <li><div class="r">6</div><div><b>Las instrucciones</b><span>Viajan en cada llamada. Un prompt largo y repetitivo se paga una y otra vez.</span></div></li>
+    </ol>
+  </section>
+
+  <section id="como-cuesta">
+    <h2><span class="num">7</span>Cómo se forma el costo</h2>
+    <p>Los modelos cobran por <strong>tokens</strong> (pedazos de texto). Se cobran por separado los tokens que <strong>entran</strong> al modelo y los que <strong>salen</strong>; en general los de salida son más caros.</p>
+    <div class="formula">Costo de una tarea = Σ por cada paso del loop ( tokens de entrada × precio de entrada + tokens de salida × precio de salida ) + guardrails con IA + herramientas externas de pago</div>
+    <h3>Por qué el costo crece rápido</h3>
+    <p>En cada paso, el modelo vuelve a recibir todo: instrucciones + definición de herramientas + historial + resultados anteriores. Por eso cada paso es más caro que el anterior.</p>
+    <p><strong>Ejemplo ilustrativo</strong> (cifras inventadas para mostrar la lógica): instrucciones + herramientas = 3.500 tokens, y cada paso agrega 800 tokens de resultados.</p>
+    <div class="bars" aria-label="Tokens de entrada por paso">
+      <div class="bar-row"><span>Paso 1</span><div class="bar" style="width:52%"></div><span class="v">3.550</span></div>
+      <div class="bar-row"><span>Paso 2</span><div class="bar" style="width:64%"></div><span class="v">4.350</span></div>
+      <div class="bar-row"><span>Paso 3</span><div class="bar" style="width:76%"></div><span class="v">5.150</span></div>
+      <div class="bar-row"><span>Paso 4</span><div class="bar" style="width:88%"></div><span class="v">5.950</span></div>
+      <div class="bar-row"><span>Paso 5</span><div class="bar" style="width:100%"></div><span class="v">6.750</span></div>
+    </div>
+    <div class="callout info">
+      <strong>Lectura</strong>
+      Con 2 pasos se envían 7.900 tokens de entrada; con 5 pasos, 25.750. Más del triple, por solo tres pasos adicionales. Por eso el contexto y el número de pasos son lo primero que hay que vigilar.
+    </div>
+  </section>
+
+  <section id="impacto" class="destacada">
+    <h2><span class="num">8</span>Impacto de cada pieza en los costos</h2>
+    <div class="table-scroll">
+      <table>
+        <tr><th>Pieza</th><th>Dónde está</th><th>Impacto</th><th>Por qué</th></tr>
+        <tr><td><strong>Modelo</strong></td><td>Dentro</td><td><span class="imp mix">Positivo o negativo</span></td><td>Negativo si es más grande de lo necesario. Positivo si se ajusta a la tarea o se combina (modelo pequeño para lo simple, grande para lo complejo).</td></tr>
+        <tr><td><strong>Instrucciones</strong></td><td>Dentro</td><td><span class="imp neg">Negativo si son largas</span></td><td>Se envían en cada llamada. Muchos proveedores ofrecen caché de prompts, que abarata la parte que se repite.</td></tr>
+        <tr><td><strong>Definición de herramientas</strong></td><td>Dentro</td><td><span class="imp neg">Negativo si son muchas</span></td><td>Cada herramienta disponible ocupa tokens en cada llamada y, si son demasiadas, el agente se confunde y da más vueltas.</td></tr>
+        <tr><td><strong>Resultados de herramientas</strong></td><td>Dentro (contexto)</td><td><span class="imp neg">Muy negativo si son grandes</span></td><td>Todo lo que devuelve el ERP entra al contexto y se reenvía en los pasos siguientes.</td></tr>
+        <tr><td><strong>Contexto / historial</strong></td><td>Dentro</td><td><span class="imp neg">El más negativo</span></td><td>Crece en cada paso y se paga de nuevo en cada llamada.</td></tr>
+        <tr><td><strong>RAG</strong></td><td>Dentro (contexto)</td><td><span class="imp mix">Positivo o negativo</span></td><td>Positivo: trae solo lo relevante en vez de meter documentos enteros. Negativo: si recupera demasiados fragmentos.</td></tr>
+        <tr><td><strong>Loop</strong></td><td>Fuera</td><td><span class="imp neg">Negativo sin límite</span></td><td>Cada vuelta es una llamada más al modelo con todo el contexto.</td></tr>
+        <tr><td><strong>Límites de pasos y tokens</strong></td><td>Fuera</td><td><span class="imp pos">Positivo</span></td><td>Ponen techo al gasto por tarea y cortan los bucles.</td></tr>
+        <tr><td><strong>Guardrails determinísticos</strong></td><td>Fuera</td><td><span class="imp pos">Positivo</span></td><td>Cuestan casi nada y evitan errores caros (reintentos, acciones indebidas, reprocesos).</td></tr>
+        <tr><td><strong>Guardrail de entrada</strong></td><td>Fuera</td><td><span class="imp pos">Positivo</span></td><td>Si bloquea al inicio, el agente ni se ejecuta: cero tokens gastados.</td></tr>
+        <tr><td><strong>Guardrails con IA (LLM-juez)</strong></td><td>Fuera</td><td><span class="imp mix">Positivo o negativo</span></td><td>Añaden una llamada por respuesta. Valen la pena donde el error cuesta más que la revisión.</td></tr>
+        <tr><td><strong>Reintentos y fallbacks</strong></td><td>Fuera</td><td><span class="imp neg">Negativo sin control</span></td><td>Cada reintento repite el costo. Con límite y escalamiento a humano, se controla.</td></tr>
+        <tr><td><strong>Registro y trazas</strong></td><td>Fuera</td><td><span class="imp pos">Positivo</span></td><td>Su costo es bajo y muestran dónde se va el dinero, lo que permite optimizar.</td></tr>
+      </table>
+    </div>
+    <div class="callout warn">
+      <strong>Los que más dinero hacen perder</strong>
+      Contexto que crece sin control, loops sin límite y resultados de herramientas enormes.
+    </div>
+    <div class="callout ok">
+      <strong>Los que más dinero hacen ahorrar</strong>
+      Límites del loop, guardrail de entrada, modelo ajustado a la tarea, herramientas que devuelven solo lo necesario y caché de prompts.
+    </div>
+  </section>
+
+  <section id="practicas">
+    <h2><span class="num">9</span>Buenas prácticas para controlar costos</h2>
+    <div class="cols">
+      <div class="col">
+        <h3>Dentro del agente</h3>
+        <ul>
+          <li>Elegir el modelo por tarea, no "el mejor para todo".</li>
+          <li>Instrucciones cortas, claras y sin repeticiones.</li>
+          <li>Darle solo las herramientas que necesita.</li>
+          <li>Herramientas que filtren y resuman (pocas filas, solo los campos útiles).</li>
+          <li>Resumir o recortar el historial en conversaciones largas.</li>
+          <li>En RAG, recuperar pocos fragmentos y relevantes.</li>
+        </ul>
+      </div>
+      <div class="col">
+        <h3>En el harness</h3>
+        <ul>
+          <li>Límite de pasos y de tokens por tarea.</li>
+          <li>Guardrails baratos primero; IA-juez solo donde se justifica.</li>
+          <li>Bloquear temprano lo que no corresponde.</li>
+          <li>Reintentos con tope y escalamiento a humano.</li>
+          <li>Activar caché de prompts si el proveedor lo ofrece.</li>
+          <li>Medir el costo por tarea en las trazas y revisarlo con los evals.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="minus">
+    <h2><span class="num">10</span>Aplicación en Minus</h2>
+    <div class="cols">
+      <div class="col">
+        <h3>Cambia por cliente (el agente)</h3>
+        <ul>
+          <li>Instrucciones: rol y reglas de su negocio.</li>
+          <li>Herramientas: conexiones a su ERP (SAP, Siesa) o CRM.</li>
+          <li>Modelo: según la complejidad de sus tareas.</li>
+        </ul>
+      </div>
+      <div class="col">
+        <h3>Se mantiene estándar (el harness)</h3>
+        <ul>
+          <li>Loop, ejecución de herramientas y registro.</li>
+          <li>Guardrails base y límites de costo.</li>
+          <li>Medición de costo por tarea.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="callout info">
+      <strong>Ventaja</strong>
+      El control de costos se construye una vez en el harness y protege a todos los clientes. Por cliente solo se ajustan el agente y los umbrales.
+    </div>
+  </section>
+
+  <section id="versiones">
+    <h2><span class="num">11</span>Historial de versiones</h2>
+    <div class="table-scroll">
+      <table>
+        <tr><th>Versión</th><th>Fecha</th><th>Cambios</th></tr>
+        <tr><td>v1</td><td>01/11/2026</td><td>Primera versión: dentro y fuera del agente, prioridades de atención e impacto en costos.</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <footer>Arquitectura de un agente · Notas del curso · v1 · 2026-11-01</footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,21 @@
+name: zonas
+
+# Cada herramienta (Gemini, Claude) se queda en su carpeta. Ver LEEME.md.
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  zonas:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verificar zonas
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+          BASE_REF: ${{ github.base_ref }}
+        run: python3 scripts/verificar-zonas.py --base "origin/${BASE_REF}"

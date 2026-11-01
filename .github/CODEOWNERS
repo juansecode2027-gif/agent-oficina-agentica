@@ -1,0 +1,8 @@
+# Zonas protegidas: cambian solo con revisión del dueño.
+# Nota: en un repositorio privado del plan gratuito de GitHub, la revisión
+# obligatoria no se aplica; este archivo queda como declaración de intención.
+/2-contrato/   @juansecode2026-byte
+/scripts/      @juansecode2026-byte
+/reglas/       @juansecode2026-byte
+/.github/      @juansecode2026-byte
+/.githooks/    @juansecode2026-byte

@@ -1,0 +1,3 @@
+#!/bin/sh
+# Candado local: cada herramienta se queda en su zona. Ver LEEME.md.
+exec python scripts/verificar-zonas.py --staged

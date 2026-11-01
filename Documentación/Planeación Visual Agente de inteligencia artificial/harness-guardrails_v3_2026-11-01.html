@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Harness – Guardrails (v3 · 2026-11-01)</title>
+<style>
+  :root {
+    --bg: #fafaf8; --card: #ffffff; --text: #1f2328; --muted: #5b6470;
+    --accent: #2f5fd0; --accent-soft: #e8eefc; --border: #e2e4e8;
+    --ok: #1d7a46; --ok-soft: #e4f4EA; --warn: #b4540a; --warn-soft: #fdf0e3;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #14171c; --card: #1c2027; --text: #e6e8eb; --muted: #9aa3ae;
+      --accent: #7ba2ff; --accent-soft: #232c44; --border: #2d333c;
+      --ok: #5fcf92; --ok-soft: #1b2e24; --warn: #f0a15e; --warn-soft: #33261a;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.65; font-size: 16px;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 32px 20px 96px; }
+  header { margin-bottom: 28px; }
+  header .tag {
+    display: inline-block; font-size: 12px; letter-spacing: .08em; text-transform: uppercase;
+    color: var(--accent); background: var(--accent-soft); padding: 4px 10px; border-radius: 999px;
+  }
+  h1 { font-size: 2rem; margin: 12px 0 6px; line-height: 1.2; }
+  header p { color: var(--muted); margin: 0; }
+  h2 { font-size: 1.45rem; margin: 0 0 12px; line-height: 1.3; }
+  h3 { font-size: 1.05rem; margin: 20px 0 8px; color: var(--accent); }
+  section {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    padding: 24px; margin: 20px 0; scroll-margin-top: 16px;
+  }
+  .num {
+    display: inline-block; min-width: 28px; height: 28px; line-height: 28px; text-align: center;
+    background: var(--accent); color: #fff; border-radius: 8px; font-size: 14px; margin-right: 8px;
+    vertical-align: middle;
+  }
+  nav#indice { border-left: 4px solid var(--accent); }
+  nav#indice ol { margin: 8px 0 0; padding-left: 0; list-style: none; counter-reset: i; }
+  nav#indice li { counter-increment: i; margin: 2px 0; }
+  nav#indice a {
+    display: block; padding: 8px 10px; border-radius: 8px; color: var(--text); text-decoration: none;
+  }
+  nav#indice a::before { content: counter(i) ". "; color: var(--accent); font-weight: 600; }
+  nav#indice a:hover { background: var(--accent-soft); }
+  ul, ol { padding-left: 22px; }
+  li { margin: 4px 0; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 15px; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { background: var(--accent-soft); font-weight: 600; }
+  .table-scroll { overflow-x: auto; }
+  .callout { border-radius: 10px; padding: 14px 16px; margin: 14px 0; }
+  .callout.info { background: var(--accent-soft); }
+  .callout.ok { background: var(--ok-soft); }
+  .callout.warn { background: var(--warn-soft); }
+  .callout strong:first-child { display: block; margin-bottom: 4px; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 640px) { .cols { grid-template-columns: 1fr; } h1 { font-size: 1.6rem; } }
+  .col { border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+  .col h3 { margin-top: 0; }
+  code { background: var(--accent-soft); padding: 1px 6px; border-radius: 5px; font-size: .92em; }
+  .to-index {
+    position: fixed; right: 18px; bottom: 18px; z-index: 50;
+    background: var(--accent); color: #fff; text-decoration: none; font-weight: 600;
+    padding: 12px 18px; border-radius: 999px; box-shadow: 0 4px 14px rgba(0,0,0,.25);
+    font-size: 15px;
+  }
+  .to-index:hover { filter: brightness(1.1); }
+  footer { color: var(--muted); font-size: 14px; text-align: center; margin-top: 32px; }
+
+  section.destacada { border: 2px solid var(--accent); }
+  section.destacada > h2 { color: var(--accent); }
+  .cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin: 12px 0 18px; }
+  @media (max-width: 640px) { .cards { grid-template-columns: 1fr; } }
+  .card-t { border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; background: var(--bg); }
+  .card-t h4 { margin: 6px 0 8px; font-size: 1.05rem; }
+  .card-t p { margin: 4px 0; font-size: 15px; }
+  .badge { display: inline-block; font-size: 11px; letter-spacing: .08em; text-transform: uppercase;
+    background: var(--accent); color: #fff; padding: 3px 9px; border-radius: 999px; }
+  ol.etapas { list-style: none; padding: 0; margin: 12px 0; counter-reset: e; border-left: 3px solid var(--accent-soft); }
+  ol.etapas li { counter-increment: e; position: relative; padding: 4px 0 14px 28px; margin: 0; }
+  ol.etapas li::before { content: counter(e); position: absolute; left: -15px; top: 2px; width: 26px; height: 26px;
+    line-height: 26px; text-align: center; background: var(--accent); color: #fff; border-radius: 50%; font-size: 13px; font-weight: 600; }
+  ol.etapas li span { display: block; color: var(--muted); }
+
+  .step { border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; margin: 14px 0; background: var(--bg); }
+  .step-head { display: flex; align-items: center; gap: 10px; }
+  .step-head h3 { margin: 0; color: var(--text); }
+  .step-n { flex: none; width: 30px; height: 30px; line-height: 30px; text-align: center; background: var(--accent);
+    color: #fff; border-radius: 50%; font-weight: 700; }
+  .step dl { margin: 10px 0 0; display: grid; grid-template-columns: 110px 1fr; gap: 6px 12px; }
+  .step dt { font-weight: 600; color: var(--accent); font-size: 14px; }
+  .step dd { margin: 0; }
+  @media (max-width: 640px) { .step dl { grid-template-columns: 1fr; gap: 0; } .step dd { margin-bottom: 8px; } }
+  pre { background: #12161c; color: #e6e8eb; padding: 14px 16px; border-radius: 10px; overflow-x: auto; font-size: 13.5px; line-height: 1.5; }
+  pre code { background: none; padding: 0; color: inherit; }
+  .vtag { display: inline-block; margin-left: 6px; font-size: 12px; letter-spacing: .06em; color: var(--muted);
+    border: 1px solid var(--border); padding: 3px 10px; border-radius: 999px; }
+</style>
+</head>
+<body>
+<a class="to-index" href="#indice" aria-label="Volver al índice">↑ Índice</a>
+
+<div class="wrap">
+  <header>
+    <span class="tag">Harness · Agentes de IA</span><span class="vtag">Versión 3 · 1 de noviembre de 2026</span>
+    <h1>Guardrails en el Harness</h1>
+    <p>Qué son, a qué parte del agente pertenecen, cómo se configuran y qué pasa si no los usas.</p>
+  </header>
+
+  <nav id="indice" aria-label="Índice">
+    <section style="margin:0;border:none;padding:0 0 0 16px;background:transparent;">
+      <h2>Índice</h2>
+      <ol>
+        <li><a href="#que-es">¿Qué es un guardrail de fin de loop?</a></li>
+        <li><a href="#pertenencia">¿Al loop o al harness? El concepto</a></li>
+        <li><a href="#puntos">Puntos de enganche de los guardrails</a></li>
+        <li><a href="#tipos">Tipos de guardrail</a></li>
+        <li><a href="#cuando">Cuándo configurarlos</a></li>
+        <li><a href="#considerar">Qué tener en cuenta al configurarlos</a></li>
+        <li><a href="#paso-a-paso">Paso a paso cronológico: cómo crear un guardrail</a></li>
+        <li><a href="#herramientas">Herramientas según el tipo de guardrail</a></li>
+        <li><a href="#ejemplo">Ejemplo mínimo: guardrail de herramienta con hooks</a></li>
+        <li><a href="#para-que">Para qué se usan y qué se obtiene</a></li>
+        <li><a href="#indispensable">Cuándo son indispensables</a></li>
+        <li><a href="#sin-guardrails">Qué pasa si no los usas</a></li>
+        <li><a href="#defecto">¿Vienen por defecto o los configuro yo?</a></li>
+        <li><a href="#parametros">Qué configurar: parámetros</a></li>
+        <li><a href="#estandar">Estándar vs. por agente</a></li>
+        <li><a href="#evals">Guardrails vs. Evals</a></li>
+        <li><a href="#consejos">Consejos de implementación</a></li>
+        <li><a href="#versiones">Historial de versiones</a></li>
+      </ol>
+    </section>
+  </nav>
+
+  <section id="que-es">
+    <h2><span class="num">1</span>¿Qué es un guardrail de fin de loop?</h2>
+    <p>Es una verificación que se ejecuta cuando el agente ya terminó su razonamiento y sus herramientas, justo <strong>antes de entregar la respuesta final</strong> al usuario o a otro sistema. También se le llama <em>output guardrail</em>.</p>
+    <p>Si la verificación falla, la respuesta se <strong>bloquea</strong>, se <strong>corrige</strong> o se <strong>reintenta</strong>.</p>
+  </section>
+
+  <section id="pertenencia">
+    <h2><span class="num">2</span>¿Al loop o al harness? El concepto</h2>
+    <div class="cols">
+      <div class="col">
+        <h3>El loop</h3>
+        <p>Es solo el mecanismo: el modelo razona, llama una herramienta, recibe el resultado y repite hasta terminar. No sabe de reglas.</p>
+      </div>
+      <div class="col">
+        <h3>El harness</h3>
+        <p>Es todo lo que rodea al modelo: el loop, las herramientas, la gestión de contexto, los permisos, la memoria y los guardrails.</p>
+      </div>
+    </div>
+    <div class="callout info">
+      <strong>Concepto</strong>
+      Los guardrails son la <strong>capa de control y seguridad del harness</strong>. No son parte del loop: se enganchan a él en puntos concretos, normalmente como <em>hooks</em> o <em>middleware</em>. El concepto clave es <strong>enforcement en tiempo de ejecución</strong>: reglas que se aplican en vivo sin depender de que el modelo se porte bien.
+    </div>
+  </section>
+
+  <section id="puntos">
+    <h2><span class="num">3</span>Puntos de enganche de los guardrails</h2>
+    <div class="table-scroll">
+      <table>
+        <tr><th>Punto</th><th>Guardrail</th><th>Ejemplo</th></tr>
+        <tr><td>Antes del loop</td><td>Input guardrail</td><td>Detectar prompt injection, temas fuera de alcance</td></tr>
+        <tr><td>Dentro del loop (antes y después de cada tool)</td><td>Tool guardrail y permisos</td><td>Validar parámetros, bloquear acciones destructivas</td></tr>
+        <tr><td>Al final del loop</td><td>Output guardrail</td><td>Validar formato, PII, groundedness</td></tr>
+        <tr><td>Condiciones de parada</td><td>Control del loop</td><td>Máximo de iteraciones, presupuesto, timeout</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <section id="tipos" class="destacada">
+    <h2><span class="num">4</span>Tipos de guardrail</h2>
+    <p>Este es el mapa central: cada tipo protege una parte distinta del agente. Un harness maduro combina varios.</p>
+
+    <h3>Por lo que protegen</h3>
+    <div class="cards">
+      <div class="card-t">
+        <div class="badge">Entrada</div>
+        <h4>Input</h4>
+        <p><strong>Protege:</strong> lo que entra al agente.</p>
+        <p><strong>Ejemplos:</strong> prompt injection, temas fuera de alcance, mensajes maliciosos.</p>
+      </div>
+      <div class="card-t">
+        <div class="badge">Acción</div>
+        <h4>Tool / acción</h4>
+        <p><strong>Protege:</strong> lo que el agente hace.</p>
+        <p><strong>Ejemplos:</strong> permisos, validar parámetros, aprobación humana antes de escribir o borrar.</p>
+      </div>
+      <div class="card-t">
+        <div class="badge">Salida</div>
+        <h4>Output</h4>
+        <p><strong>Protege:</strong> lo que sale hacia el usuario o sistema.</p>
+        <p><strong>Ejemplos:</strong> formato válido, PII, groundedness (citas a fuentes).</p>
+      </div>
+      <div class="card-t">
+        <div class="badge">Recursos</div>
+        <h4>Control del loop</h4>
+        <p><strong>Protege:</strong> tiempo y costo.</p>
+        <p><strong>Ejemplos:</strong> máximo de pasos, presupuesto de tokens, timeout, reintentos.</p>
+      </div>
+      <div class="card-t">
+        <div class="badge">Política</div>
+        <h4>Contenido / política</h4>
+        <p><strong>Protege:</strong> tono y legalidad.</p>
+        <p><strong>Ejemplos:</strong> temas prohibidos, lenguaje inapropiado, límites legales.</p>
+      </div>
+      <div class="card-t">
+        <div class="badge">Datos</div>
+        <h4>Datos / acceso</h4>
+        <p><strong>Protege:</strong> quién ve qué.</p>
+        <p><strong>Ejemplos:</strong> aislar la información entre clientes o usuarios.</p>
+      </div>
+    </div>
+
+    <h3>Por cómo se implementan</h3>
+    <div class="table-scroll">
+      <table>
+        <tr><th>Método</th><th>Qué es</th><th>Ventajas</th><th>Desventajas</th></tr>
+        <tr><td><strong>Determinísticos</strong></td><td>Regex, esquemas, listas de bloqueo</td><td>Rápidos, baratos, predecibles</td><td>Rígidos: no entienden contexto</td></tr>
+        <tr><td><strong>Basados en modelo</strong></td><td>LLM-juez o clasificador</td><td>Flexibles, entienden matices</td><td>Más lentos y costosos, pueden fallar</td></tr>
+        <tr><td><strong>Humanos (human-in-the-loop)</strong></td><td>Una persona aprueba antes de ejecutar</td><td>Máxima seguridad en lo crítico</td><td>Lentos, no escalan</td></tr>
+      </table>
+    </div>
+
+    <div class="callout ok">
+      <strong>Los que más pesan en agentes sobre ERP</strong>
+      <ul>
+        <li><strong>Tool / acción:</strong> qué puede escribir el agente.</li>
+        <li><strong>Datos / acceso:</strong> no mezclar información de clientes.</li>
+        <li><strong>Output:</strong> no inventar cifras.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="cuando" class="destacada">
+    <h2><span class="num">5</span>Cuándo configurarlos</h2>
+    <p>No al final del proyecto. Se van sumando por etapas:</p>
+    <ol class="etapas">
+      <li><strong>Diseño</strong><span>Antes de escribir el agente, define qué es un error grave: lo que no puede pasar jamás.</span></li>
+      <li><strong>Prototipo</strong><span>Solo lo básico: límites del loop y permisos de herramientas.</span></li>
+      <li><strong>Antes de dar acceso a datos o sistemas reales</strong><span>Aquí entran los guardrails de input, tools y output.</span></li>
+      <li><strong>Antes de producción</strong><span>Calibra los umbrales con tus evals.</span></li>
+      <li><strong>En producción</strong><span>Ajusta con los bloqueos reales que vayas registrando.</span></li>
+    </ol>
+    <div class="callout warn">
+      <strong>Regla de oro</strong>
+      El guardrail debe existir <strong>antes</strong> que el permiso que protege. Si el agente ya puede escribir en el ERP, el guardrail de escritura ya debió estar puesto.
+    </div>
+  </section>
+
+  <section id="considerar">
+    <h2><span class="num">6</span>Qué tener en cuenta al configurarlos</h2>
+    <div class="table-scroll">
+      <table>
+        <tr><th>Factor</th><th>Pregunta clave</th></tr>
+        <tr><td><strong>Costo del error</strong></td><td>¿Cuánto duele equivocarse? Define qué tan estricto es cada guardrail.</td></tr>
+        <tr><td><strong>Latencia</strong></td><td>Cada verificación suma tiempo; un LLM-juez suma bastante.</td></tr>
+        <tr><td><strong>Costo</strong></td><td>Un juez por cada respuesta puede duplicar el gasto de tokens.</td></tr>
+        <tr><td><strong>Falsos positivos</strong></td><td>¿Estoy bloqueando respuestas buenas y frustrando al usuario?</td></tr>
+        <tr><td><strong>Falsos negativos</strong></td><td>¿Estoy dejando pasar lo malo?</td></tr>
+        <tr><td><strong>Fallback</strong></td><td>¿Qué responde el agente al bloquearse: reintentar, pedir aclaración o escalar a un humano?</td></tr>
+        <tr><td><strong>Reversibilidad</strong></td><td>Las acciones que no se pueden deshacer necesitan aprobación humana.</td></tr>
+        <tr><td><strong>Datos del cliente</strong></td><td>¿Qué es sensible según su industria y normativa (en Colombia, la ley de protección de datos)?</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <section id="paso-a-paso" class="destacada">
+    <h2><span class="num">7</span>Paso a paso cronológico: cómo crear un guardrail</h2>
+    <p>Sigue este orden. Cada paso indica qué haces, con qué herramienta y qué debes tener al terminar.</p>
+
+    <div class="step">
+      <div class="step-head"><span class="step-n">1</span><h3>Definir los riesgos y las líneas rojas</h3></div>
+      <dl>
+        <dt>Qué haces</dt><dd>Lista qué no puede pasar jamás (borrar datos, filtrar PII, inventar cifras, mezclar clientes) y ordénalo por costo del error.</dd>
+        <dt>Herramienta</dt><dd>Matriz de riesgos en una hoja de cálculo o documento; reunión con el cliente y su equipo legal o de TI.</dd>
+        <dt>Entregable</dt><dd>Lista priorizada de riesgos, cada uno con su gravedad.</dd>
+      </dl>
+    </div>
+
+    <div class="step">
+      <div class="step-head"><span class="step-n">2</span><h3>Mapear el flujo y los puntos de enganche</h3></div>
+      <dl>
+        <dt>Qué haces</dt><dd>Dibuja el recorrido del agente (entrada, loop, herramientas, salida) y revisa qué hooks o puntos de intercepción ofrece tu harness.</dd>
+        <dt>Herramienta</dt><dd>Diagrama (pizarra, Mermaid) y la documentación de hooks de tu framework.</dd>
+        <dt>Entregable</dt><dd>Mapa con los puntos donde se puede interceptar: input, antes y después de cada tool, output y parada.</dd>
+      </dl>
+    </div>
+
+    <div class="step">
+      <div class="step-head"><span class="step-n">3</span><h3>Asignar un tipo de guardrail a cada riesgo</h3></div>
+      <dl>
+        <dt>Qué haces</dt><dd>Para cada riesgo del paso 1, elige el tipo que lo cubre (input, tool/acción, output, control del loop, política o datos/acceso).</dd>
+        <dt>Herramienta</dt><dd>La tabla de tipos de la sección 4.</dd>
+        <dt>Entregable</dt><dd>Tabla "riesgo → tipo de guardrail → punto de enganche".</dd>
+      </dl>
+    </div>
+
+    <div class="step">
+      <div class="step-head"><span class="step-n">4</span><h3>Elegir el método: de lo barato a lo caro</h3></div>
+      <dl>
+        <dt>Qué haces</dt><dd>Empieza con reglas determinísticas; usa un modelo solo donde las reglas no alcanzan; reserva al humano para lo crítico o irreversible.</dd>
+        <dt>Herramienta</dt><dd>Regex y listas de bloqueo; JSON Schema o Pydantic para validar formato; Microsoft Presidio para PII; LLM-juez o Llama Guard para contenido y matices; aprobación humana para acciones críticas.</dd>
+        <dt>Entregable</dt><dd>Decisión por guardrail: método, umbral y qué pasa al fallar.</dd>
+      </dl>
+    </div>
+
+    <div class="step">
+      <div class="step-head"><span class="step-n">5</span><h3>Implementar el guardrail en el harness</h3></div>
+      <dl>
+        <dt>Qué haces</dt><dd>Escribe la función de verificación y engánchala en el punto elegido (hook, middleware o decorador).</dd>
+        <dt>Herramienta</dt><dd>Según tu stack: hooks del Claude Agent SDK, guardrails del OpenAI Agents SDK, NeMo Guardrails, Guardrails AI o LLM Guard (ver sección 8).</dd>
+        <dt>Entregable</dt><dd>Guardrail funcionando en local, con un ejemplo que se bloquea y otro que pasa (ver el ejemplo de la sección 9).</dd>
+      </dl>
+    </div>
+
+    <div class="step">
+      <div class="step-head"><span class="step-n">6</span><h3>Definir el fallback</h3></div>
+      <dl>
+        <dt>Qué haces</dt><dd>Decide qué ocurre al bloquear: devolver un mensaje claro al agente para que corrija, reintentar con límite, o escalar a un humano.</dd>
+        <dt>Herramienta</dt><dd>La lógica de respuesta de tu hook (por ejemplo, deny con motivo) y un canal de escalamiento (correo, Slack, cola de revisión).</dd>
+        <dt>Entregable</dt><dd>Comportamiento definido para cada tipo de fallo; nunca un bloqueo silencioso.</dd>
+      </dl>
+    </div>
+
+    <div class="step">
+      <div class="step-head"><span class="step-n">7</span><h3>Probar con casos buenos y malos</h3></div>
+      <dl>
+        <dt>Qué haces</dt><dd>Arma un conjunto de casos que deben pasar y casos que deben bloquearse (incluidos ataques). Mide falsos positivos y falsos negativos.</dd>
+        <dt>Herramienta</dt><dd>Tu dataset de evals y un corredor de pruebas (por ejemplo pytest).</dd>
+        <dt>Entregable</dt><dd>Tasas de falsos positivos y negativos, y umbrales ajustados.</dd>
+      </dl>
+    </div>
+
+    <div class="step">
+      <div class="step-head"><span class="step-n">8</span><h3>Desplegar con registro y trazabilidad</h3></div>
+      <dl>
+        <dt>Qué haces</dt><dd>Registra cada decisión del guardrail: qué se evaluó, qué se decidió y por qué.</dd>
+        <dt>Herramienta</dt><dd>Logs estructurados y trazas (por ejemplo OpenTelemetry o la herramienta de observabilidad de tu stack).</dd>
+        <dt>Entregable</dt><dd>Un registro consultable de todos los bloqueos y aprobaciones.</dd>
+      </dl>
+    </div>
+
+    <div class="step">
+      <div class="step-head"><span class="step-n">9</span><h3>Monitorear y ajustar</h3></div>
+      <dl>
+        <dt>Qué haces</dt><dd>Revisa los bloqueos reales cada cierto tiempo, pasa los casos nuevos a tus evals y afloja o endurece umbrales con evidencia.</dd>
+        <dt>Herramienta</dt><dd>Dashboard o revisión periódica de los logs del paso 8.</dd>
+        <dt>Entregable</dt><dd>Guardrails que mejoran con el uso y un dataset de evals que crece.</dd>
+      </dl>
+    </div>
+
+    <div class="callout warn">
+      <strong>Ojo con acumular guardrails</strong>
+      Cada guardrail adicional suma latencia y también falsos positivos. Usa el conjunto mínimo que cubra tu lista de riesgos real. En la práctica, las reglas determinísticas responden en milisegundos, mientras que las verificaciones con LLM pueden tardar de medio segundo a varios segundos.
+    </div>
+  </section>
+
+  <section id="herramientas">
+    <h2><span class="num">8</span>Herramientas según el tipo de guardrail</h2>
+    <div class="table-scroll">
+      <table>
+        <tr><th>Necesidad</th><th>Herramienta</th><th>Para qué sirve</th></tr>
+        <tr><td><strong>Hooks en el harness (Claude)</strong></td><td>Claude Agent SDK: <code>PreToolUse</code>, <code>PostToolUse</code>, <code>UserPromptSubmit</code>, <code>Stop</code></td><td>Permitir, bloquear o modificar acciones; validar el prompt; controlar la parada del agente</td></tr>
+        <tr><td><strong>Guardrails integrados (OpenAI)</strong></td><td>OpenAI Agents SDK: guardrails de input, output y herramientas; librería OpenAI Guardrails</td><td>Verificaciones con "tripwire" que detienen la ejecución al dispararse</td></tr>
+        <tr><td><strong>Reglas programables</strong></td><td>NVIDIA NeMo Guardrails</td><td>Rails de input, retrieval, diálogo, ejecución y output; validación de tool calls</td></tr>
+        <tr><td><strong>Validación de salida</strong></td><td>Guardrails AI; Pydantic; JSON Schema</td><td>Validar estructura y formato, con acción al fallar (corregir, excepción, solo registrar)</td></tr>
+        <tr><td><strong>Escáneres de input y output</strong></td><td>LLM Guard (Protect AI)</td><td>Detección de prompt injection, anonimización y otros escáneres</td></tr>
+        <tr><td><strong>Datos personales (PII)</strong></td><td>Microsoft Presidio</td><td>Detectar nombres, correos, teléfonos, documentos de identidad, y bloquearlos o enmascararlos</td></tr>
+        <tr><td><strong>Contenido dañino</strong></td><td>Llama Guard u otros modelos de seguridad</td><td>Clasificar contenido inapropiado en entrada y salida</td></tr>
+        <tr><td><strong>Aprobación humana</strong></td><td>Flag de aprobación de tu framework, cola de revisión, Slack o correo</td><td>Pausar acciones críticas hasta que una persona las autorice</td></tr>
+        <tr><td><strong>Pruebas y trazabilidad</strong></td><td>Tu dataset de evals, pytest, OpenTelemetry</td><td>Medir falsos positivos y negativos; registrar cada decisión</td></tr>
+      </table>
+    </div>
+    <div class="callout info">
+      <strong>Cómo elegir</strong>
+      Parte del harness que ya usas: si es Claude, empieza por sus hooks; si es OpenAI, por sus guardrails nativos. Suma librerías externas (Presidio, Guardrails AI, NeMo) solo para lo que el framework no cubre.
+    </div>
+    <h3>Documentación oficial</h3>
+    <ul>
+      <li><a href="https://platform.claude.com/en/docs/agent-sdk/hooks" target="_blank" rel="noopener">Claude Agent SDK: hooks</a></li>
+      <li><a href="https://openai.github.io/openai-guardrails-python/agents_sdk_integration/" target="_blank" rel="noopener">OpenAI Guardrails con Agents SDK</a></li>
+      <li><a href="https://docs.nvidia.com/nemo/guardrails/latest/introduction.html" target="_blank" rel="noopener">NVIDIA NeMo Guardrails</a></li>
+    </ul>
+  </section>
+
+  <section id="ejemplo">
+    <h2><span class="num">9</span>Ejemplo mínimo: guardrail de herramienta con hooks</h2>
+    <p>Un guardrail de tipo <strong>tool/acción</strong> con el Claude Agent SDK (Python): bloquea que el agente modifique archivos <code>.env</code> antes de ejecutar la herramienta.</p>
+<pre><code>from claude_agent_sdk import query, ClaudeAgentOptions, HookMatcher
+
+async def proteger_env(input_data, tool_use_id, context):
+    ruta = input_data["tool_input"].get("file_path", "")
+    if ruta.endswith(".env"):
+        return {
+            "hookSpecificOutput": {
+                "hookEventName": "PreToolUse",
+                "permissionDecision": "deny",
+                "permissionDecisionReason": "No se permite modificar archivos .env",
+            }
+        }
+    return {}
+
+options = ClaudeAgentOptions(
+    hooks={"PreToolUse": [HookMatcher(matcher="Write|Edit", hooks=[proteger_env])]}
+)</code></pre>
+    <ul>
+      <li><strong>Dónde se engancha:</strong> evento <code>PreToolUse</code>, antes de cada Write o Edit.</li>
+      <li><strong>Método:</strong> regla determinística (comprueba la ruta).</li>
+      <li><strong>Fallback:</strong> el motivo del bloqueo vuelve al agente para que corrija su plan.</li>
+    </ul>
+    <div class="callout info">
+      <strong>Para el guardrail de fin de loop</strong>
+      El evento <code>Stop</code> se dispara cuando el agente va a terminar, y es el punto natural para verificar la respuesta final. Revisa en la documentación de tu SDK cómo bloquear el cierre y pedir una corrección.
+    </div>
+  </section>
+
+  <section id="para-que">
+    <h2><span class="num">10</span>Para qué se usan y qué se obtiene</h2>
+    <h3>Usos</h3>
+    <ul>
+      <li><strong>Evitar alucinaciones:</strong> comprobar que la respuesta esté respaldada por las fuentes (en RAG, <em>groundedness</em>).</li>
+      <li><strong>Filtrar datos sensibles:</strong> PII, credenciales, información de otro cliente.</li>
+      <li><strong>Validar formato:</strong> JSON válido, esquema correcto, campos obligatorios.</li>
+      <li><strong>Cumplir políticas:</strong> tono, temas prohibidos, límites legales.</li>
+      <li><strong>Detener loops mal terminados:</strong> respuestas vacías, a medias o que no cumplen el objetivo.</li>
+    </ul>
+    <h3>Qué obtienes</h3>
+    <ul>
+      <li>Menos errores llegando al usuario final.</li>
+      <li>Seguridad y cumplimiento.</li>
+      <li>Trazabilidad: cada bloqueo queda registrado y se vuelve un caso para tus evals.</li>
+      <li>Confianza para poner el agente en producción.</li>
+    </ul>
+    <h3>Cómo se implementan</h3>
+    <ul>
+      <li><strong>Reglas determinísticas:</strong> regex, validación de esquema, listas de bloqueo. Rápidas y baratas.</li>
+      <li><strong>LLM como juez:</strong> un modelo pequeño revisa la respuesta contra criterios.</li>
+      <li><strong>Verificación contra fuentes:</strong> en RAG, comprobar que cada afirmación tenga cita.</li>
+    </ul>
+    <div class="callout ok">
+      <strong>Buen diseño</strong>
+      Empezar con reglas baratas y dejar al LLM-juez solo para lo que no se puede reglar.
+    </div>
+  </section>
+
+  <section id="indispensable">
+    <h2><span class="num">11</span>Cuándo son indispensables</h2>
+    <ul>
+      <li>El agente habla directamente con clientes.</li>
+      <li>Escribe en sistemas reales (ERP, CRM, correos, pagos).</li>
+      <li>Maneja datos sensibles o regulados.</li>
+      <li>Su salida alimenta otro sistema automático.</li>
+    </ul>
+    <div class="callout info">
+      <strong>Cuándo son opcionales</strong>
+      En un prototipo interno o cuando un humano revisa todo. Para clientes enterprise (por ejemplo, integraciones con SAP o Siesa) casi siempre se necesitan.
+    </div>
+  </section>
+
+  <section id="sin-guardrails">
+    <h2><span class="num">12</span>Qué pasa si no los usas</h2>
+    <div class="callout warn">
+      <strong>Riesgos</strong>
+      <ul>
+        <li>Errores y alucinaciones llegan directo al usuario.</li>
+        <li>Riesgo de fuga de datos (PII, información de otro cliente).</li>
+        <li>Un prompt injection puede hacer que el agente ejecute acciones no deseadas.</li>
+        <li>Loops infinitos o costos de tokens descontrolados.</li>
+        <li>Acciones irreversibles en sistemas reales (borrar registros, enviar correos, pagos).</li>
+        <li>Cero trazabilidad: no sabes qué falló ni por qué.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="defecto">
+    <h2><span class="num">13</span>¿Vienen por defecto o los configuro yo?</h2>
+    <p><strong>Parcialmente.</strong> Depende del harness.</p>
+    <ul>
+      <li><strong>Vienen incluidos:</strong> límites básicos (máximo de iteraciones, timeouts) y, según el framework, un sistema de permisos para herramientas. Claude Code, por ejemplo, pide aprobación antes de ciertas acciones.</li>
+      <li><strong>Los defines tú:</strong> todo lo específico de tu negocio (qué datos son sensibles, qué formato es válido, qué temas están prohibidos). Ningún framework sabe eso por ti.</li>
+      <li><strong>Los modelos</strong> traen seguridad general, pero no reemplaza tus reglas de negocio.</li>
+    </ul>
+    <div class="callout info">
+      <strong>Regla práctica</strong>
+      Lo genérico viene dado; lo de dominio lo configuras tú.
+    </div>
+  </section>
+
+  <section id="parametros">
+    <h2><span class="num">14</span>Qué configurar: parámetros</h2>
+    <div class="cols">
+      <div class="col">
+        <h3>Control del loop</h3>
+        <ul>
+          <li>Máximo de iteraciones o pasos</li>
+          <li>Presupuesto de tokens y costo por ejecución</li>
+          <li>Timeout total y por herramienta</li>
+          <li>Máximo de reintentos</li>
+        </ul>
+      </div>
+      <div class="col">
+        <h3>Herramientas</h3>
+        <ul>
+          <li>Lista de herramientas permitidas (mínimo privilegio)</li>
+          <li>Solo lectura vs. escritura</li>
+          <li>Aprobación humana en acciones destructivas</li>
+          <li>Validación de parámetros antes de ejecutar</li>
+        </ul>
+      </div>
+      <div class="col">
+        <h3>Input</h3>
+        <ul>
+          <li>Detección de prompt injection</li>
+          <li>Filtro de temas fuera de alcance</li>
+        </ul>
+      </div>
+      <div class="col">
+        <h3>Output</h3>
+        <ul>
+          <li>Validación de esquema o formato</li>
+          <li>Detección y enmascarado de PII</li>
+          <li>Groundedness (citas a fuentes en RAG)</li>
+          <li>Qué hacer al fallar: bloquear, reintentar o escalar a humano</li>
+        </ul>
+      </div>
+    </div>
+    <h3>Observabilidad</h3>
+    <ul>
+      <li>Log de cada bloqueo, para convertirlo en casos de tus evals.</li>
+    </ul>
+  </section>
+
+  <section id="estandar">
+    <h2><span class="num">15</span>Estándar vs. por agente</h2>
+    <p>Una parte importante se puede dejar estándar en el harness y reutilizar en todos los agentes. Lo que cambia es la configuración de cada uno.</p>
+    <div class="cols">
+      <div class="col">
+        <h3>Estándar (se construye una vez)</h3>
+        <ul>
+          <li>Control del loop: iteraciones, timeouts, presupuesto, reintentos</li>
+          <li>Infraestructura de hooks: entrada, herramienta y salida</li>
+          <li>Detección de PII y de prompt injection</li>
+          <li>Mecanismo de validación de esquema</li>
+          <li>Logging de bloqueos hacia los evals</li>
+          <li>Flujo de aprobación humana y fallback</li>
+        </ul>
+      </div>
+      <div class="col">
+        <h3>Por agente (se configura)</h3>
+        <ul>
+          <li>Herramientas y permisos</li>
+          <li>Formato de salida válido</li>
+          <li>Temas prohibidos o permitidos</li>
+          <li>Umbrales de riesgo según el costo del error</li>
+          <li>Reglas de negocio (ej.: un agente de ERP no puede borrar facturas)</li>
+        </ul>
+      </div>
+    </div>
+    <div class="callout ok">
+      <strong>Patrón recomendado</strong>
+      Un harness base con políticas por defecto y un archivo de configuración o "perfil" por agente que sobrescribe lo necesario. Un agente de solo consulta hereda todo y restringe herramientas a lectura; uno que escribe en SAP añade aprobación humana obligatoria.
+    </div>
+    <div class="callout info">
+      <strong>Ventaja comercial</strong>
+      Se construye el harness una vez y cada cliente nuevo es solo un perfil de configuración, no un desarrollo desde cero.
+    </div>
+    <div class="callout warn">
+      <strong>Cuidado</strong>
+      Estándar no significa fijo. Revisa los umbrales con los datos de tus evals: lo que sirve para un cliente puede ser demasiado estricto o laxo para otro.
+    </div>
+  </section>
+
+  <section id="evals">
+    <h2><span class="num">16</span>Guardrails vs. Evals</h2>
+    <div class="table-scroll">
+      <table>
+        <tr><th></th><th>Guardrails</th><th>Evals</th></tr>
+        <tr><td>Momento</td><td>Online (en producción)</td><td>Offline (antes o después)</td></tr>
+        <tr><td>Acción</td><td>Bloquean o corrigen en el momento</td><td>Miden, no bloquean</td></tr>
+        <tr><td>Objetivo</td><td>Proteger al usuario</td><td>Saber si el agente mejora o empeora</td></tr>
+      </table>
+    </div>
+    <div class="callout info">
+      <strong>Conexión</strong>
+      Cada bloqueo de un guardrail en producción se convierte en un caso nuevo para tu dataset de evals.
+    </div>
+  </section>
+
+  <section id="consejos">
+    <h2><span class="num">17</span>Consejos de implementación</h2>
+    <ul>
+      <li><strong>Empieza estricto</strong> y afloja con evidencia, no al revés.</li>
+      <li><strong>Calibra el umbral:</strong> demasiado estricto genera falsos positivos y frustra al usuario; demasiado laxo no protege.</li>
+      <li><strong>Prioriza por riesgo:</strong> más control donde el error cuesta más.</li>
+      <li><strong>Define siempre el fallback:</strong> qué responde el agente cuando algo se bloquea.</li>
+    </ul>
+  </section>
+
+  <section id="versiones">
+    <h2><span class="num">18</span>Historial de versiones</h2>
+    <div class="table-scroll">
+      <table>
+        <tr><th>Versión</th><th>Fecha</th><th>Cambios</th></tr>
+        <tr><td>v1</td><td>01/11/2026</td><td>Primera versión: concepto, harness vs. loop, usos, parámetros, estándar vs. por agente, evals y consejos.</td></tr>
+        <tr><td>v2</td><td>01/11/2026</td><td>Se añaden tipos de guardrail, cuándo configurarlos y qué tener en cuenta.</td></tr>
+        <tr><td>v3</td><td>01/11/2026</td><td>Se añaden el paso a paso cronológico, las herramientas por tipo, un ejemplo de código y este historial.</td></tr>
+      </table>
+    </div>
+    <p>Las versiones anteriores se conservan en la carpeta <code>versiones/</code> con la fecha en el nombre del archivo.</p>
+  </section>
+
+  <footer>Harness · Guardrails — Notas del curso · v3 · 2026-11-01</footer>
+</div>
+</body>
+</html>

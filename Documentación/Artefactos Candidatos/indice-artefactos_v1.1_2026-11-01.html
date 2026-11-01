@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Índice de artefactos · Harness, Loop, Eval, RAG</title>
+<style>
+  :root{
+    --bg:#f7f6f3; --card:#ffffff; --ink:#1f2328; --muted:#6b7280;
+    --line:#e5e3dd; --accent:#c2410c; --accent-soft:#fff1e8;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#16171a; --card:#1e2024; --ink:#ececec; --muted:#9aa0a8; --line:#2d3036; --accent:#fb923c; --accent-soft:#2a1f17; }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  .wrap{max-width:820px;margin:0 auto;padding:40px 20px 120px}
+  header h1{font-size:1.9rem;line-height:1.2;margin:0 0 6px}
+  header p{margin:0;color:var(--muted)}
+  .meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+  .badge{font-size:.8rem;padding:4px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-weight:600}
+  .badge.plain{background:var(--card);color:var(--muted);border:1px solid var(--line);font-weight:500}
+  h2{font-size:1.15rem;margin:40px 0 14px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+  nav.toc ol{margin:0;padding:0;list-style:none;counter-reset:n}
+  nav.toc li{counter-increment:n;border:1px solid var(--line);background:var(--card);border-radius:10px;margin-bottom:8px}
+  nav.toc a{display:flex;gap:12px;align-items:center;padding:12px 14px;color:var(--ink);text-decoration:none}
+  nav.toc a:hover{border-color:var(--accent)}
+  nav.toc a::before{content:counter(n);flex:none;width:28px;height:28px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-weight:700;display:grid;place-items:center;font-size:.9rem}
+  .empty{border:1px dashed var(--line);border-radius:12px;padding:28px;text-align:center;color:var(--muted);background:var(--card)}
+  article{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin-bottom:16px;scroll-margin-top:16px}
+  article .num{font-size:.8rem;font-weight:700;color:var(--accent);letter-spacing:.04em}
+  article h3{margin:2px 0 8px;font-size:1.2rem}
+  article p{margin:0 0 12px}
+  article ul{margin:0 0 14px;padding-left:20px;color:var(--muted)}
+  .actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .btn{display:inline-block;padding:9px 16px;border-radius:9px;background:var(--accent);color:#fff;text-decoration:none;font-weight:600;font-size:.92rem;border:0;cursor:pointer}
+  .btn:hover{opacity:.9}
+  .tag{font-size:.78rem;color:var(--muted)}
+  table{width:100%;border-collapse:collapse;font-size:.92rem;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}
+  th{color:var(--muted);font-weight:600;font-size:.8rem;text-transform:uppercase;letter-spacing:.04em}
+  tr:last-child td{border-bottom:0}
+  .to-top{position:fixed;right:18px;bottom:18px;box-shadow:0 4px 14px rgba(0,0,0,.2);z-index:10}
+  footer{margin-top:48px;color:var(--muted);font-size:.85rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header id="inicio">
+    <h1>Índice de artefactos</h1>
+    <p>Proyecto: Cursos Sean · Harness, Loop, Eval, RAG</p>
+    <div class="meta">
+      <span class="badge" id="ver-badge"></span>
+      <span class="badge plain" id="date-badge"></span>
+      <span class="badge plain" id="count-badge"></span>
+    </div>
+  </header>
+
+  <nav class="toc" id="indice" aria-label="Índice">
+    <h2>Índice</h2>
+    <div id="toc"></div>
+  </nav>
+
+  <section id="artefactos">
+    <h2>Artefactos</h2>
+    <div id="list"></div>
+  </section>
+
+  <section id="versiones">
+    <h2>Historial de versiones</h2>
+    <table>
+      <thead><tr><th>Versión</th><th>Fecha</th><th>Cambios</th></tr></thead>
+      <tbody id="changelog"></tbody>
+    </table>
+  </section>
+
+  <footer>
+    Para agregar un artefacto: añade un objeto al arreglo <code>ARTEFACTOS</code> (al final de este archivo),
+    sube la versión en <code>VERSION</code>, y registra el cambio en <code>HISTORIAL</code>.
+  </footer>
+</div>
+
+<a href="#indice" class="btn to-top" aria-label="Volver al índice">↑ Índice</a>
+
+<script>
+/* ============ EDITAR AQUÍ ============ */
+
+const VERSION = "1.1";
+const FECHA   = "2026-11-01";
+
+/* Cada artefacto:
+   {
+     titulo: "Nombre del artefacto",
+     url: "https://claude.ai/...",
+     intro: "Qué es y para qué sirve, en 1-2 frases.",
+     usos: ["Se puede hacer X", "Se puede hacer Y"],   // opcional
+     etiqueta: "Curso / Tema"                            // opcional
+   }
+*/
+const ARTEFACTOS = [
+  {
+    titulo: "Nudo de memoria",
+    url: "https://claude.ai/artifact/Pyx1HnFs2EGBWqKz4soGfb",
+    intro: "Página de referencia sobre la memoria persistente de un agente: qué es, de qué tipos hay, dónde se guarda y cómo entra y sale del contexto en cada respuesta.",
+    usos: [
+      "Entender que la memoria es externa al modelo (no es entrenamiento) y la maneja el arnés",
+      "Comparar la memoria procedural, semántica y episódica: dónde vive cada una y cómo se busca",
+      "Seguir los dos diagramas: camino de lectura (pasos 1 a 7) y de escritura (pasos 8 y 9)",
+      "Ver los 9 pasos con “En simple”, “Técnico” y un ejemplo inmobiliario",
+      "Tomar como base las tablas y el SQL de Supabase con pgvector, y los 7 pasos para implementarlo"
+    ],
+    etiqueta: "Memoria · Arnés · RAG"
+  },
+  {
+    titulo: "Guardrail en vivo",
+    url: "https://claude.ai/artifact/Ak8b4YdfGDVmm6r625Mkub",
+    intro: "Simulación interactiva que muestra cómo viaja una solicitud por los guardrails de un agente de IA, con cada proceso numerado en orden y explicado en términos técnicos y en palabras simples.",
+    usos: [
+      "Probar cinco casos: consulta normal, intento de manipulación, acción peligrosa, datos privados y agente en bucle",
+      "Ver qué guardia actúa en cada paso (entrada, herramientas, salida y control del loop) y qué mensaje revisa",
+      "Tocar cada número para leer la explicación técnica junto a su equivalente en lenguaje cotidiano",
+      "Usarlo para explicar guardrails a clientes sin tecnicismos"
+    ],
+    etiqueta: "Guardrails · Harness · Loop"
+  }
+];
+
+const HISTORIAL = [
+  { version: "1.1", fecha: "2026-11-01", cambios: "Se agregan los artefactos de las sesiones del proyecto: Nudo de memoria y Guardrail en vivo." },
+  { version: "1.0", fecha: "2026-11-01", cambios: "Creación del índice (sin artefactos todavía)." }
+];
+
+/* ============ RENDER ============ */
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+$("ver-badge").textContent = "Versión " + VERSION;
+$("date-badge").textContent = "Actualizado: " + FECHA;
+$("count-badge").textContent = ARTEFACTOS.length + (ARTEFACTOS.length === 1 ? " artefacto" : " artefactos");
+
+if (!ARTEFACTOS.length) {
+  const msg = '<div class="empty">Aún no hay artefactos en este proyecto.</div>';
+  $("toc").innerHTML = msg;
+  $("list").innerHTML = msg;
+} else {
+  $("toc").innerHTML = "<ol>" + ARTEFACTOS.map((a, i) =>
+    `<li><a href="#a${i+1}">${esc(a.titulo)}</a></li>`).join("") + "</ol>";
+
+  $("list").innerHTML = ARTEFACTOS.map((a, i) => `
+    <article id="a${i+1}">
+      <div class="num">ARTEFACTO ${i+1}</div>
+      <h3>${esc(a.titulo)}</h3>
+      <p>${esc(a.intro || "")}</p>
+      ${a.usos && a.usos.length ? "<ul>" + a.usos.map(u => `<li>${esc(u)}</li>`).join("") + "</ul>" : ""}
+      <div class="actions">
+        <a class="btn" href="${esc(a.url)}" target="_blank" rel="noopener">Abrir artefacto →</a>
+        ${a.etiqueta ? `<span class="tag">${esc(a.etiqueta)}</span>` : ""}
+        <a class="tag" href="#indice">↑ volver al índice</a>
+      </div>
+    </article>`).join("");
+}
+
+$("changelog").innerHTML = HISTORIAL.map(h =>
+  `<tr><td><strong>v${esc(h.version)}</strong></td><td>${esc(h.fecha)}</td><td>${esc(h.cambios)}</td></tr>`).join("");
+
+document.title = `Índice de artefactos · v${VERSION} · ${FECHA}`;
+</script>
+</body>
+</html>

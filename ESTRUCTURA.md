@@ -1,0 +1,69 @@
+# Estructura del proyecto — Oficina agéntica DevMinus Dubái
+
+**Avance:** 1 de 54 carpetas con contenido.
+
+Generado por `scripts/estructura.py`. No editar a mano: se sobrescribe.
+
+| | Carpeta | Para |
+|---|---|---|
+| ⬜ | `1-gemini/` | TODO lo que se hace desde Gemini (Antigravity). Claude no edita aquí |
+| ⬜ | `1-gemini/visual/` | Capa visual 3D: solo recibe datos del contrato y los dibuja, sin lógica de agentes |
+| ⬜ | `1-gemini/visual/torre/` | Torre Espiral del Desierto (770 m), fachada de vidrio azul plateado con líneas verticales, letrero en fachada y entrada |
+| ⬜ | `1-gemini/visual/entorno/` | Burj Khalifa de fondo, Burj Al Arab en el mar, helipuerto, plaza y parqueaderos (dueño y socios, y agentes) |
+| ⬜ | `1-gemini/visual/pisos/` | Un módulo por piso; la lista de pisos sale de 2-contrato/estructura-edificio.json, nunca escrita a mano |
+| ⬜ | `1-gemini/visual/personajes/` | Agentes con sastrería italiana, avatar del CEO y maletín del repositorio |
+| ⬜ | `1-gemini/visual/ui/` | HUD de vidrio, pantalla de aprobación, burbujas de pregunta y paneles de los cuartos técnicos |
+| ⬜ | `1-gemini/visual/versiones/` | Cada entrega de Gemini guardada como versión, con copia del original antes de reemplazar |
+| ⬜ | `2-contrato/` | Único punto de encuentro entre Gemini y Claude. Cambia solo con aprobación de los dueños |
+| ⬜ | `2-contrato/cliente/` | Librería cliente con dos versiones: simulada (eventos de ejemplo) y real (endpoint de Minus) |
+| ⬜ | `2-contrato/datos-ejemplo/` | Eventos y datos simulados para que la parte visual funcione sola desde el primer día |
+| ⬜ | `2-contrato/prompts-gemini/` | Prompts para Gemini escritos por Claude y aprobados por el dueño; Gemini solo los lee |
+| ⬜ | `3-claude/` | TODO lo que se hace desde Claude. Gemini no edita aquí |
+| ⬜ | `3-claude/backend/` | Lógica de Minus: orquestación, cola, eventos, aprobaciones y conexión con repos |
+| ⬜ | `3-claude/backend/orquestador/` | Cola de repositorios (máximo 3 a la vez), asignación a pisos y estado de cada trabajo |
+| ⬜ | `3-claude/backend/eventos/` | Emisor de eventos hacia las oficinas, según el formato fijo de 2-contrato |
+| ⬜ | `3-claude/backend/aprobacion/` | Recibe aprobar o rechazar (cambio, producción, migraciones) y aplica la regla de quién aprueba |
+| ⬜ | `3-claude/backend/repos/` | Registro de repos y conexión con GitHub (una sola aplicación instalada en la organización) |
+| ⬜ | `3-claude/backend/preguntas-stack/` | Preguntas al dueño cuando falta el stack y memoria de las respuestas como decisiones del proyecto |
+| ⬜ | `3-claude/backend/costos/` | Registro de consumo por agente, loop, piso y repositorio, y aplicación de topes |
+| ⬜ | `3-claude/arnes/` | Arnés compartido: lo que hace funcionar a todos los agentes (no debe depender del modelo) |
+| ⬜ | `3-claude/arnes/versiones/` | Versión vigente del arnés, copia de la anterior y registro de cambios |
+| ⬜ | `3-claude/arnes/perfiles/` | Perfil de cada departamento: equipo, líder, herramientas por rol y orden de pantallas |
+| ⬜ | `3-claude/arnes/permisos-por-rol/` | Qué herramienta puede usar cada rol; quien escribe nunca revisa |
+| ⬜ | `3-claude/arnes/topes/` | Máximo de vueltas, de tiempo y de costo por trabajo |
+| ⬜ | `3-claude/arnes/grafo/` | Mapa de quién le entrega trabajo a quién en cada loop |
+| ⬜ | `3-claude/catalogo-herramientas/` | Catálogo único de herramientas que los repos pueden usar; si no está, no se usa |
+| ⬜ | `3-claude/catalogo-herramientas/herramientas/` | Una ficha por herramienta: tipo, qué permite, quién la usa, cómo se accede (sin secretos) y estado |
+| ⬜ | `3-claude/catalogo-herramientas/solicitudes/` | Herramientas pedidas que no están en el catálogo, con contador de frecuencia |
+| ⬜ | `3-claude/departamentos/` | Un equipo de agentes por piso; el identificador es la función, no el número |
+| ⬜ | `3-claude/departamentos/_plantilla/` | Estructura base para agentizar un piso nuevo: lider.md, loops.md, preguntas-stack.md, agentes/ y compartidos/ |
+| ⬜ | `3-claude/departamentos/frontend-ux/` | Piso frontend-ux: 7 agentes: interfaces, componentes, accesibilidad y rendimiento web. Lleva lider.md, loops.md, preguntas-stack.md, agentes/ y compartidos/ |
+| ⬜ | `3-claude/departamentos/frontend-ux/agentes/` | Un archivo por agente del piso frontend-ux: foco, permisos y entrega |
+| ⬜ | `3-claude/departamentos/frontend-ux/compartidos/` | Documentos que cada agente del piso frontend-ux deja para que el siguiente continúe |
+| ⬜ | `3-claude/departamentos/backend-apis/` | Piso backend-apis: 8 agentes: servicios, endpoints, autenticación y lógica de negocio. Lleva lider.md, loops.md, preguntas-stack.md, agentes/ y compartidos/ |
+| ⬜ | `3-claude/departamentos/backend-apis/agentes/` | Un archivo por agente del piso backend-apis: foco, permisos y entrega |
+| ⬜ | `3-claude/departamentos/backend-apis/compartidos/` | Documentos que cada agente del piso backend-apis deja para que el siguiente continúe |
+| ⬜ | `3-claude/departamentos/datos-sql/` | Piso datos-sql: 5 agentes (crece a 7): esquemas, migraciones grandes, ETL y reportes. Lleva lider.md, loops.md, preguntas-stack.md, agentes/ y compartidos/ |
+| ⬜ | `3-claude/departamentos/datos-sql/agentes/` | Un archivo por agente del piso datos-sql: foco, permisos y entrega |
+| ⬜ | `3-claude/departamentos/datos-sql/compartidos/` | Documentos que cada agente del piso datos-sql deja para que el siguiente continúe |
+| ⬜ | `3-claude/departamentos/devops-cloud/` | Piso devops-cloud: 6 agentes: CI/CD, despliegue, infraestructura y monitoreo. Lleva lider.md, loops.md, preguntas-stack.md, agentes/ y compartidos/ |
+| ⬜ | `3-claude/departamentos/devops-cloud/agentes/` | Un archivo por agente del piso devops-cloud: foco, permisos y entrega |
+| ⬜ | `3-claude/departamentos/devops-cloud/compartidos/` | Documentos que cada agente del piso devops-cloud deja para que el siguiente continúe |
+| ⬜ | `3-claude/departamentos/ai-engineering/` | Piso ai-engineering: 11 agentes: LLM, RAG, agentes, MCP, evaluación y observabilidad de IA. Lleva lider.md, loops.md, preguntas-stack.md, agentes/ y compartidos/ |
+| ⬜ | `3-claude/departamentos/ai-engineering/agentes/` | Un archivo por agente del piso ai-engineering: foco, permisos y entrega |
+| ⬜ | `3-claude/departamentos/ai-engineering/compartidos/` | Documentos que cada agente del piso ai-engineering deja para que el siguiente continúe |
+| ⬜ | `3-claude/departamentos/costos-eficiencia/` | Piso costos-eficiencia: 9 agentes: mide y reduce el gasto de los agentes del edificio. Lleva lider.md, loops.md, preguntas-stack.md, agentes/ y compartidos/ |
+| ⬜ | `3-claude/departamentos/costos-eficiencia/agentes/` | Un archivo por agente del piso costos-eficiencia: foco, permisos y entrega |
+| ⬜ | `3-claude/departamentos/costos-eficiencia/compartidos/` | Documentos que cada agente del piso costos-eficiencia deja para que el siguiente continúe |
+| ⬜ | `3-claude/departamentos/_pendientes/` | Pisos por agentizar: QA y pruebas, seguridad, arquitectura y calidad, documentación y producto, marketing digital y blockchain |
+| ⬜ | `3-claude/db/` | Base de datos del sistema (estado de cada piso, cola, decisiones, consumo) |
+| ⬜ | `3-claude/db/migrations/` | Migraciones incrementales del esquema, en orden cronológico. Vacía hasta decidir dónde se guarda el estado |
+| ⬜ | `3-claude/agentes-sdk/` | Scripts Python con claude_agent_sdk: loops y agentes de Claude que corren localmente (excepción a la plantilla, ver CLAUDE.md) |
+| ✅ | `reglas/` | PROTEGIDA: reglas de cada herramienta. Ninguna herramienta edita sus propias reglas |
+
+✅ con contenido · ⬜ vacía, pendiente · ❌ no existe en disco
+
+Las carpetas vacías se dejan a propósito: sostienen la estructura completa
+del full stack. Cada una lleva un `_VACIA.md` que la mantiene visible en el
+explorador y versionada en Git. El marcador desaparece solo al agregar el
+primer archivo real y volver a correr el script.

@@ -1,0 +1,5 @@
+# El hook y los scripts deben quedar con saltos de línea LF en cualquier sistema.
+.githooks/* text eol=lf
+*.py text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
