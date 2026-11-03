@@ -6,26 +6,7 @@
  * con dunas de arena dorada/terracota esculpidas por el viento, autopista
  * desértica de 8 carriles (Sheikh Mohammed Bin Zayed Rd), granjas solares y
  * el skyline real de Dubái (Burj Khalifa + Costa del Burj Al Arab).
- *
- * Distancias ampliadas dramáticamente (Parcelas individuales con >220m–350m
- * de separación entre naves y la Torre DevMinus a gran
- * distancia sobre su propio Oasis/Plaza Ejecutiva).
- *
- * Calibrado al 55% de uso de recursos en ASUS TUF Gaming A15 (Ryzen 7 + RTX 3050):
- * - Sombras Ultra-HD 4096x4096 PCFSoft
- * - Post-Procesamiento Cinematográfico (UnrealBloomPass + ACESFilmic)
- * - Iluminación Atmosférica Physically-Based Sky & Sun de Dubái
  */
-
-export const HARDWARE_PROFILE = {
-  targetSystem: 'ASUS TUF Gaming A15 (AMD Ryzen 7 + NVIDIA RTX 3050)',
-  maxGpuBudgetPercent: 55,
-  targetGpuLoadRange: [51, 56],
-  maxPixelRatio: 1.5,
-  shadowMapSize: 4096,
-  bloomEnabled: true,
-  targetFps: 60
-};
 
 export const PIPELINE_STAGES = [
   {
@@ -41,12 +22,6 @@ export const PIPELINE_STAGES = [
     dimensions: { width: 115, height: 34, depth: 135 },
     cameraOffset: { x: -720, y: 68, z: -5 },
     interiorCameraOffset: { x: -720, y: 22, z: -115 },
-    metrics: {
-      throughput: '2,840 commits/h',
-      capacity: '120,000 Contenedores Git',
-      latency: '3.1 ms Fibra Desértica',
-      activeWorkers: '24 Grúas Puente + 40 AGVs'
-    },
     architectureSpec: 'Hangar logístico colosal de 115m x 135m con cimentación profunda sobre el desierto de Dubái, fachada termo-aislante contra tormentas de arena, muelles de carga para convoyes de datos y pórticos de acero estructural de 34 metros de altura.',
     machinery: [
       '16 Racks Automatizados AS/RS de gran altura con contenedores iluminados por rama Git (main, staging, prod)',
@@ -59,7 +34,7 @@ export const PIPELINE_STAGES = [
     step: 2,
     id: 'bodega-supabase',
     code: 'SECTOR-02 // SUPABASE REFINERY',
-    name: 'Complejo & Bodega Supabase (Data Silos)',
+    name: 'Complejo & Bodega Supabase',
     subtitle: 'Refinería de Datos PostgreSQL, Auth, Row-Level Security & Realtime Clusters',
     category: 'Bases de Datos & Persistencia',
     color: '#3ecf8e',
@@ -68,17 +43,11 @@ export const PIPELINE_STAGES = [
     dimensions: { width: 105, height: 30, depth: 96 },
     cameraOffset: { x: -460, y: 62, z: -155 },
     interiorCameraOffset: { x: -460, y: 20, z: -255 },
-    metrics: {
-      throughput: '145,000 QPS PostgreSQL',
-      capacity: '32 Silos Presurizados PB',
-      latency: '1.4 ms (Supavisor Pool)',
-      activeWorkers: '128 Réplicas + pgvector'
-    },
-    architectureSpec: 'Complejo tipo refinería criogénica en el sector Norte del desierto, compuesto por una nave blindada y 12 silos cilíndricos monumentales con anillos de enfriamiento líquido verde esmeralda (#3ECF8E) y torres de disipación térmica.',
+    architectureSpec: 'Complejo tipo refinería criogénica en el sector Norte del desierto, compuesto por una nave blindada y 12 bóvedas cilíndricas monumentales con anillos de enfriamiento líquido verde esmeralda (#3ECF8E) y torres de disipación térmica.',
     machinery: [
-      '12 Silos Cilíndricos Presurizados PostgreSQL de alta disponibilidad con telemetría LED',
+      '12 Bóvedas Cilíndricas PostgreSQL de alta disponibilidad con telemetría LED',
       'Reactor Central de Autenticación JWT y Firewall físico de políticas RLS (Row-Level Security)',
-      'Acueducto Óptico pgvector de ultra-baja latencia que cruza la autopista hacia la Bodega RAG'
+      'Acueducto Óptico pgvector que cruza la autopista hacia la Bodega RAG'
     ],
     pipelineRole: 'Almacena y gobierna todo el estado relacional, usuarios, permisos y vectores persistentes del ecosistema Full-Stack.'
   },
@@ -95,12 +64,6 @@ export const PIPELINE_STAGES = [
     dimensions: { width: 105, height: 30, depth: 96 },
     cameraOffset: { x: -460, y: 62, z: 395 },
     interiorCameraOffset: { x: -460, y: 20, z: 295 },
-    metrics: {
-      throughput: '28,000 Docs/min',
-      capacity: '3072-dim Vector Space',
-      latency: '4.8 ms HNSW Cosine',
-      activeWorkers: '16 Aceleradores Tensoriales'
-    },
     architectureSpec: 'Planta de alta energía en el sector Sur de las dunas, equipada con cámaras de fraccionamiento documental, anillos ciclotrónicos de Embeddings y un domo central que aloja la matriz vectorial tridimensional.',
     machinery: [
       'Molinos Industriales de Chunking Semántico con bandas transportadoras de alta velocidad',
@@ -122,12 +85,6 @@ export const PIPELINE_STAGES = [
     dimensions: { width: 105, height: 30, depth: 96 },
     cameraOffset: { x: -160, y: 62, z: -155 },
     interiorCameraOffset: { x: -160, y: 20, z: -255 },
-    metrics: {
-      throughput: '6,400 Tool Calls/min',
-      capacity: '250 Servidores MCP',
-      latency: '8.5 ms RPC Dispatch',
-      activeWorkers: '12 Brazos Robóticos Pesados'
-    },
     architectureSpec: 'Factoría mecatrónica de precisión con grandes ventanales industriales, grúas pórtico y 8 celdas de manufactura robotizada donde se forjan y calibran herramientas bajo el protocolo MCP (Model Context Protocol).',
     machinery: [
       '8 Brazos Robóticos Articulados CAD/CAM de 6 ejes en amarillo industrial ensamblando conectores API',
@@ -149,19 +106,13 @@ export const PIPELINE_STAGES = [
     dimensions: { width: 112, height: 32, depth: 100 },
     cameraOffset: { x: -160, y: 65, z: 400 },
     interiorCameraOffset: { x: -160, y: 21, z: 298 },
-    metrics: {
-      throughput: '24,000 Traces/min',
-      capacity: '96 Grafos Multi-Agente',
-      latency: '1.6 ms Trace Overhead',
-      activeWorkers: '100% Observabilidad En Vivo'
-    },
     architectureSpec: 'Pabellón tecnológico de doble nave: el Ala Oeste ensambla cadenas y grafos de estado (LangChain / LangGraph), mientras que el Ala Este es un Observatorio Geodésico acristalado para auditoría, evaluación y debugging en tiempo real (LangSmith).',
     machinery: [
       'Planetario de Grafos Dirigidos (LangGraph) con nodos de estado, memoria y enrutamiento condicional',
-      'Domo Hemisférico LangSmith que registra cada token, latencia, árbol de llamadas y evaluación de calidad',
+      'Domo Hemisférico LangSmith que registra cada token, árbol de ejecución y evaluación de calidad',
       'Sincronizador de Orquestación Multi-Agente (Supervisor / Subagents Architecture)'
     ],
-    pipelineRole: 'Diseña el cerebro organizacional de los agentes (LangChain/LangGraph) y monitorea cada milisegundo de su pensamiento (LangSmith).'
+    pipelineRole: 'Diseña el cerebro organizacional de los agentes (LangChain/LangGraph) y monitorea su razonamiento (LangSmith).'
   },
   {
     step: 6,
@@ -176,12 +127,6 @@ export const PIPELINE_STAGES = [
     dimensions: { width: 108, height: 32, depth: 96 },
     cameraOffset: { x: 140, y: 64, z: -155 },
     interiorCameraOffset: { x: 140, y: 21, z: -255 },
-    metrics: {
-      throughput: '1,200 Agentes Activos',
-      capacity: '2M+ Context Management',
-      latency: '14 ms Loop Step',
-      activeWorkers: '6 Giroscopios de Runtime'
-    },
     architectureSpec: 'Instalación blindada tipo banco de pruebas de turbinas de aviación en el sector Noreste, diseñada para someter a los agentes a cargas extremas dentro de su chasis de ejecución (Agent Harness).',
     machinery: [
       '6 Giroscopios Industriales de Tres Ejes donde rota el núcleo del Agente (Percepción → Razonamiento → Acción)',
@@ -203,12 +148,6 @@ export const PIPELINE_STAGES = [
     dimensions: { width: 108, height: 32, depth: 96 },
     cameraOffset: { x: 140, y: 64, z: 398 },
     interiorCameraOffset: { x: 140, y: 21, z: 298 },
-    metrics: {
-      throughput: '100% Inspección Total',
-      capacity: '0.00% Fugas / Violaciones',
-      latency: '2.9 ms Escaneo Láser',
-      activeWorkers: '36 Pórticos de Contención'
-    },
     architectureSpec: 'Búnker de hormigón armado y acero corten con esclusas de seguridad y pórticos láser de alta potencia que escanean cada paquete antes de cruzar hacia la Megaplanta de Producción.',
     machinery: [
       '7 Pórticos de Barrido Láser Volumétrico Rojo/Ámbar para detección de alucinaciones y toxicidad',
@@ -230,12 +169,6 @@ export const PIPELINE_STAGES = [
     dimensions: { width: 155, height: 40, depth: 175 },
     cameraOffset: { x: 430, y: 88, z: 165 },
     interiorCameraOffset: { x: 430, y: 26, z: 45 },
-    metrics: {
-      throughput: '480 Releases Full-Stack/h',
-      capacity: '4 Líneas Gigantes (FE/BE/DB/AI)',
-      latency: 'Zero-Downtime CI/CD',
-      activeWorkers: '64 Celdas de Integración'
-    },
     architectureSpec: 'La estructura industrial más extensa del desierto (155m x 175m) con cubierta en diente de sierra (Sawtooth Roof) revestida de paneles fotovoltaicos. Aquí convergen todos los monorrieles de las bodegas anteriores.',
     machinery: [
       'Línea Maestra 1 (Frontend): Ensamblaje de interfaces WebGL/3D, React y sistemas de diseño',
@@ -260,12 +193,6 @@ export const PIPELINE_STAGES = [
     dimensions: { width: 78, height: 285, depth: 78 },
     cameraOffset: { x: 960, y: 245, z: 155 },
     interiorCameraOffset: { x: 878, y: 292, z: 32 },
-    metrics: {
-      throughput: '99.999% Global Uptime',
-      capacity: '770 m total (590 m cuerpo) + Helipuerto (547 m)',
-      latency: '9 ms Global Edge Network',
-      activeWorkers: 'Helicóptero Biturbina Activo'
-    },
     architectureSpec: 'Erigida a 390 metros de distancia de la Planta de Producción sobre su propia plaza-oasis con palmeras y espejos de agua en medio del desierto de Dubái. Torre DevMinus de 770 m en total (590 m de cuerpo y una aguja hasta los 770 m) con fachada de cristal solar, exoesqueleto diagrid champán/titanio y Helipuerto H1 a 547 m.',
     machinery: [
       'Centro de Control de Misión (NOC) en los pisos superiores con vista directa al Burj Khalifa y al desierto',

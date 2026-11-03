@@ -871,7 +871,7 @@ export class MegafactoryBuilder {
       }
 
       case 'bodega-supabase': {
-        // 12 Silos cilíndricos gigantes PostgreSQL (#3ECF8E)
+        // 12 Bóvedas cilíndricas gigantes PostgreSQL (#3ECF8E)
         for (let sx = -33; sx <= 33; sx += 22) {
           for (let sz = -24; sz <= 24; sz += 24) {
             const silo = new THREE.Mesh(
@@ -1394,11 +1394,11 @@ export class MegafactoryBuilder {
       } else if (hs.mode === 'cruise') {
         hs.timer += delta * 0.45;
         const ang = hs.timer;
-        hGroup.position.x = 480 + Math.cos(ang) * 340;
+        hGroup.position.x = 480 + Math.cos(ang) * 345;
         hGroup.position.z = -35 + Math.sin(ang * 2) * 190;
         hGroup.position.y = hs.basePosition.y + 65 + Math.sin(ang * 3) * 10;
 
-        const dx = -Math.sin(ang) * 340;
+        const dx = -Math.sin(ang) * 345;
         const dz = Math.cos(ang * 2) * 380;
         hGroup.rotation.y = Math.atan2(-dz, dx);
         hGroup.rotation.z = -0.15;

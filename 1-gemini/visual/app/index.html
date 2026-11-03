@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dubai Agentic Megafactory 3D — Robot Gigante IA (LLMs) & Hangar HARNESS</title>
+  <title>DEVMINUS · Sovereign Cyber-Foundry 3D</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Unbounded:wght@500;600;700&display=swap" rel="stylesheet" />
@@ -47,27 +47,62 @@
       position: absolute;
       top: 0;
       left: 0;
-      will-change: transform;
+      will-change: transform, opacity;
+      transition: opacity 0.18s ease;
+    }
+    @keyframes minimapBlink {
+      0%, 100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+      50% {
+        opacity: 0.22;
+        transform: scale(1.45);
+      }
+    }
+    @keyframes minimapDotBlink {
+      0%, 100% {
+        opacity: 1;
+      }
+      50% {
+        opacity: 0.35;
+      }
+    }
+    .minimap-point.is-selected .mm-halo {
+      transform-box: fill-box;
+      transform-origin: center;
+      fill-opacity: 0.65;
+      animation: minimapBlink 1.1s ease-in-out infinite;
+    }
+    .minimap-point.is-selected .mm-dot {
+      animation: minimapDotBlink 1.1s ease-in-out infinite;
     }
     .hud-glass {
-      background: rgba(9, 13, 24, 0.68);
+      background: rgba(9, 13, 24, 0.6);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
       border: 1px solid rgba(255, 255, 255, 0.12);
     }
-    .croquis-blueprint-bg {
-      background-color: rgba(9, 13, 24, 0.55);
-      background-image:
-        linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
-      background-size: 16px 16px;
-      border: 1px solid rgba(255, 255, 255, 0.12);
+    .hud-glass-strong {
+      background: rgba(9, 13, 24, 0.78);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    #minimap-widget {
+      width: 220px;
+      height: 220px;
+      transition: width 0.25s cubic-bezier(0.22, 1, 0.36, 1), height 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #minimap-widget.minimap-expanded {
+      width: 330px;
+      height: 330px;
     }
     ::-webkit-scrollbar {
       width: 5px;
     }
     ::-webkit-scrollbar-track {
-      background: rgba(9, 13, 24, 0.4);
+      background: rgba(9, 13, 24, 0.3);
     }
     ::-webkit-scrollbar-thumb {
       background: rgba(217, 165, 33, 0.45);
@@ -80,235 +115,423 @@
   <!-- LIENZO 3D WEBGL2 (THREE.JS) -->
   <canvas id="cad-viewport"></canvas>
 
-  <!-- ETIQUETAS 3D FLOTANTES (DESPLEGABLES / OCULTABLES) -->
+  <!-- ETIQUETAS 3D FLOTANTES -->
   <div id="floating-labels-container"></div>
 
-  <!-- BOTÓN FLOTANTE PARA SALIR DEL MODO CINEMÁTICO -->
-  <button id="btn-exit-cinematic" class="hidden fixed top-4 right-4 z-50 px-4 py-2 rounded-2xl hud-glass text-xs font-bold text-amber-300 hover:bg-white/10 shadow-2xl transition flex items-center gap-2">
-    <span>✕</span>
-    <span>Salir de Modo Cinemático</span>
+  <!-- FLECHA INDICADORA EN EL BORDE CUANDO EL EDIFICIO ELEGIDO QUEDA FUERA DE PANTALLA -->
+  <button
+    id="offscreen-building-indicator"
+    class="hidden fixed top-0 left-0 z-20 px-3 py-1.5 rounded-full hud-glass-strong shadow-2xl items-center gap-2 text-xs font-medium text-white pointer-events-auto cursor-pointer transition-opacity"
+    title="Volar al edificio seleccionado"
+  >
+    <span id="offscreen-arrow-icon" class="inline-flex items-center justify-center w-4 h-4 font-bold text-sm leading-none">➤</span>
+    <span id="offscreen-stage-num" class="font-mono text-[11px] font-bold">09</span>
+    <span id="offscreen-stage-name" class="text-xs font-semibold whitespace-nowrap">TORRE DEVMINUS</span>
   </button>
 
-  <!-- BARRA SUPERIOR DE COMANDO CAD/CAM & SELECTOR DE CONCEPTOS -->
-  <header id="hud-main-header" class="fixed top-3 left-3 right-3 z-20 flex flex-col gap-2.5 pointer-events-none transition-opacity duration-300">
-    
-    <!-- Fila 1: Selector de Conceptos + Opciones de Visualización -->
-    <div class="flex flex-wrap items-center justify-between gap-3">
-      
-      <!-- Selector de Conceptos -->
-      <div class="hud-glass rounded-2xl px-3.5 py-2 shadow-2xl pointer-events-auto flex items-center gap-2">
-        <span class="text-xs font-mono font-semibold text-amber-300 uppercase tracking-wider px-2 py-0.5 rounded-lg bg-white/5 border border-white/10">
-          CONCEPTOS DUBÁI
-        </span>
-        <button id="btn-concept2" class="px-3 py-1.5 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 text-xs font-medium text-slate-200 transition">
-          01. Desierto Real (1.5km)
-        </button>
-        <button id="btn-concept3" class="px-3 py-1.5 rounded-xl border border-amber-400/60 bg-amber-500/20 hover:bg-amber-500/30 text-xs font-semibold text-amber-200 transition">
-          02. Sovereign Supertall + Robot IA (LLMs)
-        </button>
+  <!-- BOTÓN DISCRETO PARA SALIR DEL MODO PRESENTACIÓN (TAMBIÉN CON TECLA H O ESC) -->
+  <button
+    id="btn-exit-cinematic"
+    class="hidden fixed top-3 right-3 z-50 px-3.5 py-2 rounded-2xl hud-glass text-xs font-medium text-amber-200 hover:bg-white/10 shadow-2xl transition flex items-center gap-2"
+  >
+    <span>✕</span>
+    <span>Salir de presentación</span>
+    <span class="font-mono text-[11px] text-slate-300">(H / Esc)</span>
+  </button>
+
+  <!-- 1. UNA SOLA BARRA SUPERIOR -->
+  <header
+    id="hud-top-bar"
+    class="fixed top-3 left-3 right-3 z-30 h-12 px-3.5 rounded-2xl hud-glass shadow-2xl flex items-center justify-between gap-2 pointer-events-auto"
+  >
+    <!-- Izquierda: Marca "DM · DEVMINUS" y nombre de la escena "Sovereign Cyber-Foundry" -->
+    <div class="flex items-center gap-2.5 min-w-0 shrink-0">
+      <div class="px-2.5 py-1 rounded-xl bg-white/5 border border-white/10 font-title text-xs font-bold tracking-wider flex items-center shrink-0">
+        <span class="text-white">DM&nbsp;·&nbsp;DEV</span><span style="color:#F26B21">MINUS</span>
       </div>
+      <span class="font-title text-xs sm:text-sm font-semibold text-white whitespace-nowrap">
+        Sovereign Cyber-Foundry
+      </span>
+    </div>
 
-      <!-- Opciones de Visualización Limpia + Monitor de Fotogramas -->
-      <div class="flex items-center gap-2 pointer-events-auto">
-        
-        <button id="btn-toggle-labels" class="hud-glass hover:bg-white/10 px-3 py-2 rounded-2xl text-xs font-medium text-slate-100 transition flex items-center gap-1.5">
-          <span>👁️</span>
-          <span id="labels-btn-label">Ocultar Letras 3D</span>
+    <!-- Centro: Menú desplegable "Vistas" -->
+    <div class="relative shrink-0" id="views-dropdown-container">
+      <button
+        id="views-dropdown-btn"
+        class="px-3.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-medium text-white transition flex items-center gap-2"
+      >
+        <span>🎥</span>
+        <span>Vistas: <strong id="current-view-label" class="font-semibold text-amber-300">General</strong></span>
+        <span class="text-[10px] text-slate-300">▾</span>
+      </button>
+
+      <div
+        id="views-dropdown-menu"
+        class="hidden absolute left-1/2 -translate-x-1/2 mt-2 w-48 rounded-2xl hud-glass-strong p-1.5 shadow-2xl z-50 flex flex-col gap-0.5"
+      >
+        <button data-view-preset="general" class="view-option-btn w-full text-left px-3 py-2 rounded-xl hover:bg-white/10 text-xs font-medium text-white flex items-center justify-between transition">
+          <span>General</span>
+          <span class="font-mono text-[10px] text-amber-300">Sur</span>
         </button>
-
-        <button id="btn-toggle-cinematic" class="hud-glass hover:bg-white/10 px-3 py-2 rounded-2xl text-xs font-medium text-slate-100 transition flex items-center gap-1.5">
-          <span>🎬</span>
-          <span>Modo Cinemático</span>
+        <button data-view-preset="tower" class="view-option-btn w-full text-left px-3 py-2 rounded-xl hover:bg-white/10 text-xs font-medium text-white flex items-center justify-between transition">
+          <span>Torre</span>
+          <span class="font-mono text-[10px] text-slate-400">770 m</span>
         </button>
-
-        <button id="btn-screenshot-hd" class="hud-glass hover:bg-white/10 px-3 py-2 rounded-2xl text-xs font-medium text-slate-100 transition flex items-center gap-1.5 shadow-lg">
-          <span>📸</span>
-          <span>Captura HD</span>
+        <button data-view-preset="helipad" class="view-option-btn w-full text-left px-3 py-2 rounded-xl hover:bg-white/10 text-xs font-medium text-white flex items-center justify-between transition">
+          <span>Helipuerto</span>
+          <span class="font-mono text-[10px] text-slate-400">547 m</span>
         </button>
-
-        <div class="hud-glass rounded-2xl px-3.5 py-2 shadow-2xl flex items-center gap-3 font-mono">
-          <div id="hud-fps" class="text-xs font-semibold text-emerald-300">60 FPS</div>
-        </div>
-
+        <button data-view-preset="plaza" class="view-option-btn w-full text-left px-3 py-2 rounded-xl hover:bg-white/10 text-xs font-medium text-white flex items-center justify-between transition">
+          <span>Plaza</span>
+          <span class="font-mono text-[10px] text-slate-400">300 m</span>
+        </button>
+        <button data-view-preset="harness-robot" class="view-option-btn w-full text-left px-3 py-2 rounded-xl hover:bg-white/10 text-xs font-medium text-white flex items-center justify-between transition">
+          <span>HARNESS y robot</span>
+          <span class="font-mono text-[10px] text-purple-300">06</span>
+        </button>
+        <button data-view-preset="topdown" class="view-option-btn w-full text-left px-3 py-2 rounded-xl hover:bg-white/10 text-xs font-medium text-white flex items-center justify-between transition">
+          <span>Desde arriba</span>
+          <span class="font-mono text-[10px] text-slate-400">90°</span>
+        </button>
       </div>
     </div>
 
-    <!-- Fila 2: Título del Concepto Activo y Barra de Herramientas -->
-    <div class="flex flex-wrap items-center justify-between gap-3">
-      <div class="hud-glass rounded-2xl px-4 py-2 shadow-2xl pointer-events-auto flex items-center gap-3">
-        <span id="concept-active-badge" class="px-2.5 py-0.5 text-xs font-mono rounded-lg bg-amber-500/20 text-amber-300 border border-amber-400/30 font-semibold">
-          CONCEPTO 03 // ROBOT GIGANTE IA (LLMs) & HANGAR HARNESS
-        </span>
-        <h1 id="concept-title-text" class="text-xs md:text-sm font-semibold text-white tracking-tight">
-          Concepto 3: Sovereign Cyber-Foundry + Robot Gigante IA & Cerebro LLMs
-        </h1>
+    <!-- Derecha: Luz (Mediodía, Atardecer dorado, Noche), X-Ray, Ocultar letras, Modo cinemático, Captura HD y menú "Más" responsivo -->
+    <div class="flex items-center gap-1.5 shrink-0">
+      <!-- Selector de Luz (visible en pantallas medianas y grandes) -->
+      <div class="hidden lg:inline-flex items-center rounded-xl border border-white/15 bg-white/5 p-0.5 gap-0.5">
+        <button data-time-preset="noon" class="time-preset-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-amber-500/25 text-amber-100 border border-amber-400/50 transition whitespace-nowrap">
+          Mediodía
+        </button>
+        <button data-time-preset="sunset" class="time-preset-btn px-2.5 py-1 rounded-lg text-xs font-medium text-slate-300 hover:text-white border border-transparent transition whitespace-nowrap">
+          Atardecer dorado
+        </button>
+        <button data-time-preset="night" class="time-preset-btn px-2.5 py-1 rounded-lg text-xs font-medium text-slate-300 hover:text-white border border-transparent transition whitespace-nowrap">
+          Noche
+        </button>
       </div>
 
-      <div class="hud-glass rounded-2xl px-3 py-2 shadow-2xl pointer-events-auto flex flex-wrap items-center gap-2">
-        <button id="btn-overview" class="px-3 py-1.5 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 text-xs font-medium text-slate-100 transition">
-          Vista Maestra General
+      <!-- Interruptores directos en pantallas anchas (xl) -->
+      <div class="hidden xl:flex items-center gap-1.5">
+        <button
+          id="btn-toggle-xray"
+          class="px-2.5 py-1.5 rounded-xl border border-white/12 bg-white/5 hover:bg-white/10 text-xs font-medium text-slate-100 transition whitespace-nowrap"
+        >
+          Techos retráctiles (X-Ray)
         </button>
-        <button id="btn-auto-rotate" class="px-3 py-1.5 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 text-xs font-medium text-slate-100 transition">
-          Girar alrededor
+        <button
+          id="btn-toggle-labels"
+          class="px-2.5 py-1.5 rounded-xl border border-white/12 bg-white/5 hover:bg-white/10 text-xs font-medium text-slate-100 transition whitespace-nowrap"
+        >
+          <span id="labels-btn-label">Ocultar letras</span>
         </button>
-        <button id="btn-focus-robot-harness" class="px-3 py-1.5 rounded-xl border border-amber-400/50 bg-amber-500/20 hover:bg-amber-500/30 text-xs font-semibold text-amber-200 transition flex items-center gap-1.5">
-          <span>🤖</span>
-          <span>Ver Robot IA (LLMs) + HARNESS</span>
+        <button
+          id="btn-toggle-cinematic"
+          title="Modo presentación (Tecla H)"
+          class="px-2.5 py-1.5 rounded-xl border border-white/12 bg-white/5 hover:bg-white/10 text-xs font-medium text-slate-100 transition whitespace-nowrap"
+        >
+          Modo cinemático
         </button>
-        <button id="btn-toggle-xray" class="px-3 py-1.5 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 text-xs font-medium text-slate-100 transition">
-          Techos Retráctiles (X-Ray)
+        <button
+          id="btn-screenshot-hd"
+          class="px-2.5 py-1.5 rounded-xl border border-white/12 bg-white/5 hover:bg-white/10 text-xs font-medium text-slate-100 transition whitespace-nowrap"
+        >
+          Captura HD
         </button>
-        <button id="btn-launch-heli" class="px-3 py-1.5 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 text-xs font-medium text-slate-100 transition flex items-center gap-1.5">
-          <span>🚁</span>
-          <span>Despegar helicóptero</span>
+      </div>
+
+      <!-- Menú "Más" cuando la pantalla no tiene ancho suficiente para todos los interruptores (< xl) -->
+      <div class="relative xl:hidden" id="more-dropdown-container">
+        <button
+          id="more-dropdown-btn"
+          class="px-3 py-1.5 rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 text-xs font-medium text-white transition flex items-center gap-1.5"
+        >
+          <span>Más</span>
+          <span class="text-[10px] text-slate-300">▾</span>
         </button>
-        <div id="btn-lighting-preset" class=" inline-flex items-center rounded-xl border border-white/15 bg-white/5 p-0.5 gap-0.5">
-          <button id="btn-time-noon" data-time-preset="noon" class="time-preset-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-amber-500/25 text-amber-100 border border-amber-400/50 transition">
-            <span id="lighting-label">Mediodía</span>
+
+        <div
+          id="more-dropdown-menu"
+          class="hidden absolute right-0 mt-2 w-60 rounded-2xl hud-glass-strong p-2 shadow-2xl z-50 space-y-1.5"
+        >
+          <div class="lg:hidden pb-1.5 border-b border-white/10 space-y-1">
+            <div class="px-2 text-[11px] font-mono text-slate-400 uppercase">Luz del cielo</div>
+            <div class="grid grid-cols-3 gap-1">
+              <button data-time-preset="noon" class="time-preset-btn px-2 py-1.5 rounded-lg text-[11px] font-medium bg-amber-500/25 text-amber-100 border border-amber-400/50 transition">
+                Mediodía
+              </button>
+              <button data-time-preset="sunset" class="time-preset-btn px-2 py-1.5 rounded-lg text-[11px] font-medium text-slate-300 border border-transparent transition">
+                Atardecer
+              </button>
+              <button data-time-preset="night" class="time-preset-btn px-2 py-1.5 rounded-lg text-[11px] font-medium text-slate-300 border border-transparent transition">
+                Noche
+              </button>
+            </div>
+          </div>
+
+          <button
+            id="btn-toggle-xray-more"
+            class="w-full text-left px-3 py-2 rounded-xl hover:bg-white/10 text-xs font-medium text-slate-100 transition flex items-center justify-between"
+          >
+            <span>Techos retráctiles (X-Ray)</span>
+            <span id="xray-more-indicator" class="font-mono text-[10px] text-slate-400">OFF</span>
           </button>
-          <button id="btn-time-sunset" data-time-preset="sunset" class="time-preset-btn px-2.5 py-1 rounded-lg text-xs font-medium text-slate-300 hover:text-white border border-transparent transition">
-            Atardecer dorado
+          <button
+            id="btn-toggle-labels-more"
+            class="w-full text-left px-3 py-2 rounded-xl hover:bg-white/10 text-xs font-medium text-slate-100 transition flex items-center justify-between"
+          >
+            <span id="labels-btn-label-more">Ocultar letras</span>
+            <span class="font-mono text-[10px] text-slate-400">3D</span>
           </button>
-          <button id="btn-time-night" data-time-preset="night" class="time-preset-btn px-2.5 py-1 rounded-lg text-xs font-medium text-slate-300 hover:text-white border border-transparent transition">
-            Noche
+          <button
+            id="btn-toggle-cinematic-more"
+            class="w-full text-left px-3 py-2 rounded-xl hover:bg-white/10 text-xs font-medium text-slate-100 transition flex items-center justify-between"
+          >
+            <span>Modo cinemático</span>
+            <span class="font-mono text-[10px] text-slate-400">Tecla H</span>
+          </button>
+          <button
+            id="btn-screenshot-hd-more"
+            class="w-full text-left px-3 py-2 rounded-xl hover:bg-white/10 text-xs font-medium text-slate-100 transition flex items-center justify-between"
+          >
+            <span>Captura HD</span>
+            <span class="font-mono text-[10px] text-slate-400">PNG</span>
           </button>
         </div>
+      </div>
+
+      <!-- Recuadro del equipo (oculto por defecto; solo aparece con ?debug en la URL) -->
+      <div id="hud-debug-box" class="hidden px-2.5 py-1 rounded-xl bg-white/5 border border-white/10 font-mono text-[11px] font-semibold text-emerald-300 shrink-0">
+        60 FPS
       </div>
     </div>
   </header>
 
-  <!-- PANEL LATERAL IZQUIERDO: ESTACIONES DEL PIPELINE -->
-  <aside id="panel-left-nav" class="fixed top-28 left-3 bottom-3 w-64 z-20 hud-glass rounded-2xl p-3.5 shadow-2xl flex flex-col pointer-events-auto transition-transform duration-300">
-    <div class="pb-2.5 mb-2.5 border-b border-white/10">
-      <div class="text-xs font-title uppercase tracking-wider text-amber-300 font-semibold">
-        SECTORES & AGENTE IA
+  <!-- 2. LISTA DE SECTORES COMO RIEL DELGADO (56 PX) EN ESCRITORIO Y BOTÓN EN MÓVIL -->
+  <!-- Botón en pantallas estrechas (< md) -->
+  <button
+    id="btn-mobile-sectors"
+    class="md:hidden fixed top-16 left-3 z-20 px-3.5 py-2 rounded-2xl hud-glass shadow-xl text-xs font-medium text-white flex items-center gap-2 pointer-events-auto"
+  >
+    <span>☰</span>
+    <span>Sectores</span>
+    <span class="font-mono text-[11px] text-amber-300">09</span>
+  </button>
+
+  <!-- Riel delgado de 56 px a la izquierda (md+) -->
+  <aside
+    id="sector-rail-wrapper"
+    class="hidden md:flex fixed top-16 left-3 bottom-3 w-14 z-20 rounded-2xl hud-glass shadow-2xl flex-col items-center py-2.5 gap-1.5 pointer-events-auto cursor-pointer"
+    title="Toca el riel para desplegar la lista completa de sectores"
+  >
+    <button
+      id="btn-expand-rail"
+      class="w-10 h-8 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 flex items-center justify-center text-xs text-amber-300 transition shrink-0"
+      title="Desplegar lista de sectores"
+    >
+      ☰
+    </button>
+    <div id="sector-rail-icons" class="flex-1 w-full overflow-y-auto flex flex-col items-center gap-1.5 px-1 py-0.5">
+      <!-- Íconos y números 01..09 generados en src/main.js -->
+    </div>
+  </aside>
+
+  <!-- Panel desplegable con la lista completa de sectores (se abre al tocar el riel y se cierra solo al elegir un sector) -->
+  <aside
+    id="sector-drawer"
+    class="hidden fixed top-16 left-3 bottom-3 w-80 max-w-[calc(100vw-24px)] z-30 rounded-2xl hud-glass-strong p-3.5 shadow-2xl flex-col pointer-events-auto"
+  >
+    <div class="flex items-center justify-between pb-2.5 mb-2.5 border-b border-white/10">
+      <div>
+        <div class="font-title text-xs font-semibold uppercase tracking-wider text-white">
+          Sectores del Complejo
+        </div>
+        <div class="text-[11px] text-slate-300 mt-0.5">
+          Elige un edificio para volar hacia él
+        </div>
       </div>
-      <p class="text-xs text-slate-300 mt-0.5">
-        Selecciona cualquier nave para volar hacia su fachada.
+      <button
+        id="btn-close-sector-drawer"
+        class="w-7 h-7 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 flex items-center justify-center text-xs text-slate-300 hover:text-white transition"
+        title="Cerrar lista"
+      >
+        ✕
+      </button>
+    </div>
+
+    <!-- Leyenda de colores de los 3 grupos + Torre -->
+    <div class="grid grid-cols-2 gap-1.5 pb-2.5 mb-2 border-b border-white/10 text-[11px] font-mono text-slate-200">
+      <span class="flex items-center gap-1.5"><i class="w-2 h-2 rounded-full shrink-0" style="background:#f59e0b"></i>Operación</span>
+      <span class="flex items-center gap-1.5"><i class="w-2 h-2 rounded-full shrink-0" style="background:#06b6d4"></i>Datos</span>
+      <span class="flex items-center gap-1.5"><i class="w-2 h-2 rounded-full shrink-0" style="background:#a855f7"></i>Inteligencia</span>
+      <span class="flex items-center gap-1.5"><i class="w-2 h-2 rounded-full shrink-0" style="background:#d9a521"></i>Torre</span>
+    </div>
+
+    <!-- Lista de sectores sin truncar nombres -->
+    <div id="warehouse-nav-list" class="flex-1 overflow-y-auto space-y-1.5 pr-1"></div>
+  </aside>
+
+  <!-- 3. FICHA CONTEXTUAL (OCULTA POR DEFECTO; APARECE SOLO AL ELEGIR UN EDIFICIO; EN MÓVIL SUBE DESDE ABAJO) -->
+  <aside
+    id="context-card"
+    class="hidden fixed left-3 right-3 bottom-3 md:left-auto md:top-16 md:right-3 md:bottom-auto md:w-96 max-h-[68vh] md:max-h-[calc(100vh-310px)] z-30 rounded-2xl hud-glass p-4 shadow-2xl flex-col gap-3 overflow-y-auto pointer-events-auto"
+  >
+    <div class="flex items-start justify-between gap-2">
+      <div class="flex items-center gap-2 flex-wrap">
+        <span
+          id="card-stage-number"
+          class="px-2 py-0.5 rounded-lg font-mono text-xs font-bold bg-white/10 text-white border border-white/15"
+        >
+          09
+        </span>
+        <span
+          id="card-stage-group"
+          class="px-2.5 py-0.5 rounded-lg font-mono text-xs font-semibold border"
+        >
+          Torre
+        </span>
+      </div>
+      <button
+        id="btn-close-card"
+        class="w-7 h-7 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 flex items-center justify-center text-xs text-slate-300 hover:text-white transition shrink-0"
+        title="Cerrar ficha (Esc)"
+      >
+        ✕
+      </button>
+    </div>
+
+    <div>
+      <h2 id="card-stage-title" class="font-title text-sm font-semibold text-white leading-snug">
+        Torre DevMinus
+      </h2>
+      <p id="card-stage-role" class="text-xs text-slate-200 mt-1.5 leading-relaxed">
+        Actor principal y telón de fondo de todas las vistas desde la entrada sur.
       </p>
     </div>
 
-    <div id="warehouse-nav-list" class="flex-1 overflow-y-auto space-y-1.5 pr-1"></div>
+    <div class="p-3 rounded-xl bg-white/5 border border-white/10 space-y-1.5">
+      <div class="font-title text-[11px] uppercase tracking-wider text-slate-300 font-semibold">
+        Contenido del edificio
+      </div>
+      <ul id="card-stage-contents" class="space-y-1.5 text-xs text-slate-200 leading-relaxed"></ul>
+    </div>
 
-    <div class="pt-2.5 mt-2 border-t border-white/10 text-xs text-slate-300 space-y-1">
-      <div class="flex items-center justify-between">
-        <span>Horizonte Noreste:</span>
-        <span class="font-mono text-white">Burj Khalifa (828m)</span>
-      </div>
-      <div class="flex items-center justify-between">
-        <span>Horizonte Suroeste:</span>
-        <span class="font-mono text-white">Burj Al Arab (321m)</span>
-      </div>
+    <div class="grid grid-cols-2 gap-2 pt-0.5">
+      <button
+        id="btn-look-front-sign"
+        class="py-2 px-3 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-xs font-semibold text-amber-200 transition flex items-center justify-center gap-1.5"
+      >
+        <span>🪧</span>
+        <span>Ver letrero de frente</span>
+      </button>
+      <button
+        id="btn-toggle-interior"
+        class="py-2 px-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-semibold text-slate-100 transition flex items-center justify-center gap-1.5"
+      >
+        <span>🔍</span>
+        <span id="interior-btn-label">Ver interior (X-Ray)</span>
+      </button>
     </div>
   </aside>
 
-  <!-- PANEL LATERAL DERECHO: CROQUIS SUPERIOR INTERACTIVO + ÁNGULOS DE CÁMARA + INSPECTOR -->
-  <aside id="panel-right-inspector" class="fixed top-28 right-3 bottom-3 w-96 z-20 hud-glass rounded-2xl p-4 shadow-2xl flex flex-col justify-between pointer-events-auto overflow-y-auto transition-transform duration-300">
-    <div class="space-y-3.5">
-
-      <!-- SECCIÓN 1: CROQUIS ARQUITECTÓNICO VISTO DESDE ARRIBA + BOTONES DE ÁNGULOS -->
-      <div class="p-3 rounded-2xl croquis-blueprint-bg space-y-2.5">
-        <div class="flex items-center justify-between border-b border-white/10 pb-2">
-          <div>
-            <div class="text-xs font-title font-semibold text-amber-300 uppercase tracking-wider">
-              CROQUIS PLANTA 2D
-            </div>
-            <div class="text-xs text-slate-300 mt-0.5">
-              Haz clic en cualquier nave para ir de frente a su letrero 3D
-            </div>
-          </div>
-          <span class="px-2 py-0.5 text-xs font-mono rounded-md bg-white/10 text-slate-200 border border-white/15">
-            TOP-DOWN
-          </span>
-        </div>
-
-        <!-- BARRA DE ÁNGULOS DE CÁMARA 3D -->
-        <div class="space-y-1.5 pt-0.5">
-          <div class="text-xs font-mono text-slate-300 font-medium">
-            Ángulos de Cámara del Proyecto:
-          </div>
-          <div class="grid grid-cols-2 gap-1.5">
-            <button id="btn-cam-topdown" class="px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-slate-100 transition flex items-center justify-center gap-1.5">
-              <span>⬇️</span>
-              <span>Desde Arriba (90°)</span>
-            </button>
-            <button id="btn-cam-diagonal" class="px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-slate-100 transition flex items-center justify-center gap-1.5">
-              <span>↗️</span>
-              <span>Vista Diagonal (45°)</span>
-            </button>
-            <button id="btn-cam-frontal" class="px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-slate-100 transition flex items-center justify-center gap-1.5">
-              <span>⬆️</span>
-              <span>Eje Central</span>
-            </button>
-            <button id="btn-cam-from-tower" class="px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-slate-100 transition flex items-center justify-center gap-1.5">
-              <span>🏙️</span>
-              <span>Desde la torre</span>
-            </button>
-          </div>
-
-          <!-- BOTÓN DIRECTO AL ROBOT GIGANTE IA (LLMs) + HANGAR HARNESS -->
-          <button
-            id="btn-cam-giant-robot"
-            class="w-full mt-1.5 py-2 px-3 rounded-xl bg-white/10 hover:bg-white/15 border border-amber-400/50 text-xs font-semibold text-white shadow-lg transition flex items-center justify-center gap-2"
-          >
-            <span>🧠</span>
-            <span>Enfocar Robot Gigante IA (LLMs) + Hangar HARNESS</span>
-          </button>
-        </div>
-
-        <!-- Contenedor del Croquis Esquemático con la Espina Central y los 9 Sectores -->
-        <div id="croquis-map-container" class="relative py-2 px-1 select-none border-t border-white/10">
-          <!-- Generado dinámicamente en src/main.js -->
-        </div>
-      </div>
-
-      <!-- SECCIÓN 2: DETALLE ARQUITECTÓNICO DEL SECTOR SELECCIONADO (SIN CIFRAS INVENTADAS) -->
-      <div class="flex items-center justify-between pt-1">
-        <span id="inspector-badge" class="px-2.5 py-0.5 text-xs font-mono font-semibold rounded-md border border-amber-400/50 text-amber-300 bg-amber-500/10">
-          MAQUETA ARQUITECTÓNICA // DUBÁI
-        </span>
-      </div>
-
-      <div>
-        <h2 id="inspector-stage-title" class="text-sm font-title font-semibold text-white leading-snug">
-          Concepto 3: Sovereign Cyber-Foundry + Robot Gigante IA (LLMs)
-        </h2>
-        <p id="inspector-stage-subtitle" class="text-xs text-slate-300 mt-1 leading-relaxed">
-          Robot Gigante de IA coronado por el Cerebro 3D "LLMs" y conectado mediante un colosal Arnés al Hangar Central "HARNESS".
-        </p>
-      </div>
-
-      <!-- Botones de Acción Directa en el Hangar -->
-      <div class="grid grid-cols-2 gap-2">
-        <button id="btn-look-front-sign" class="py-2 px-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-xs font-semibold text-amber-200 transition flex items-center justify-center gap-1.5">
-          <span>🪧</span>
-          <span>Ver Letrero de Frente</span>
-        </button>
-        <button id="btn-toggle-interior" class="py-2 px-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-semibold text-slate-100 transition flex items-center justify-center gap-1.5">
-          <span>🔍</span>
-          <span id="interior-btn-label">Ver Interior (X-Ray)</span>
-        </button>
-      </div>
-
-      <!-- Especificación Arquitectónica -->
-      <div class="p-3 rounded-xl bg-white/5 border border-white/10 space-y-1">
-        <div class="text-xs font-title uppercase text-amber-300 font-semibold">
-          Descripción Arquitectónica
-        </div>
-        <p id="inspector-arch-spec" class="text-xs text-slate-200 leading-relaxed">
-          Catedral industrial imponente con letrero gigante "HARNESS", vinculada mediante un arnés mecatrónico dorsal al Robot Gigante de IA con Cerebro 3D detallado y letrero "LLMs".
-        </p>
-      </div>
+  <!-- 4. MINIMAPA DE 220 PX EN LA ESQUINA INFERIOR DERECHA (SE AGRANDA AL TOCARLO) -->
+  <div
+    id="minimap-widget"
+    class="fixed bottom-3 right-3 z-20 rounded-2xl hud-glass p-2.5 shadow-2xl flex flex-col justify-between pointer-events-auto cursor-pointer"
+    title="Toca el minimapa para agrandarlo o haz clic en un punto para volar al edificio"
+  >
+    <div class="flex items-center justify-between px-1 pb-1">
+      <span class="font-title text-[10px] uppercase tracking-wider text-slate-200 font-semibold">
+        Minimapa · Herradura U
+      </span>
+      <span id="minimap-zoom-hint" class="font-mono text-[10px] text-amber-300">
+        ⤢ Agrandar
+      </span>
     </div>
 
-    <div id="camera-help-label" class="hidden md:flex pt-3 mt-3 border-t border-white/10 text-xs text-slate-300 items-center justify-end text-right">
-      <span>Arrastra para girar · rueda o pellizco para acercar · clic derecho para mover</span>
-    </div>
-  </aside>
+    <div class="relative flex-1 w-full h-full overflow-hidden rounded-xl bg-slate-950/55 border border-white/10">
+      <svg
+        id="minimap-svg"
+        viewBox="0 0 220 220"
+        class="w-full h-full block"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <!-- Fondo sutil de cuadrícula -->
+        <defs>
+          <pattern id="mm-grid" width="22" height="22" patternUnits="userSpaceOnUse">
+            <path d="M 22 0 L 0 0 0 22" fill="none" stroke="rgba(255,255,255,0.04)" stroke-width="1" />
+          </pattern>
+        </defs>
+        <rect width="220" height="220" fill="url(#mm-grid)" />
 
-  <!-- ETIQUETA FLOTANTE DISCRETA DE AYUDA ABAJO A LA DERECHA (CUANDO EL PANEL ESTÁ OCULTO EN MODO CINEMÁTICO) -->
-  <div id="camera-help-floating" class="hidden fixed bottom-3 right-3 z-20 px-3.5 py-2 rounded-2xl hud-glass text-xs text-slate-200 pointer-events-none">
-    Arrastra para girar · rueda o pellizco para acercar · clic derecho para mover
+        <!-- Laguna turquesa de la Torre (0, -560) -> (110, 38), r=27 -->
+        <circle cx="110" cy="38" r="27" fill="rgba(23, 179, 182, 0.25)" stroke="rgba(23, 179, 182, 0.65)" stroke-width="1.2" />
+
+        <!-- Plaza central (0, 0) -> (110, 114), r=40.5 -->
+        <circle cx="110" cy="114" r="40.5" fill="rgba(236, 230, 218, 0.08)" stroke="rgba(217, 165, 33, 0.38)" stroke-width="1.2" stroke-dasharray="3 2" />
+
+        <!-- Eje ceremonial desde la entrada (110, 198) hasta la torre (110, 38) -->
+        <line x1="110" y1="198" x2="110" y2="38" stroke="rgba(217, 165, 33, 0.45)" stroke-width="2" />
+
+        <!-- Calle en U que recorre por dentro del 01 al 08 -->
+        <path
+          d="M 51 163 Q 47 125 51 88 Q 62 60 110 68 Q 158 60 154 92 Q 173 125 169 163"
+          fill="none"
+          stroke="rgba(255, 255, 255, 0.28)"
+          stroke-width="4.5"
+          stroke-linecap="round"
+        />
+        <path
+          d="M 51 163 Q 47 125 51 88 Q 62 60 110 68 Q 158 60 154 92 Q 173 125 169 163"
+          fill="none"
+          stroke="rgba(245, 158, 11, 0.75)"
+          stroke-width="1.5"
+          stroke-dasharray="4 3"
+          stroke-linecap="round"
+        />
+
+        <!-- Indicador de entrada sur (0, +620) -->
+        <rect x="96" y="194" width="28" height="6" rx="2" fill="rgba(242, 107, 33, 0.85)" />
+
+        <!-- Cono / Indicador de hacia dónde mira la cámara -->
+        <g id="minimap-camera-cone" transform="translate(110, 205) rotate(0)">
+          <path d="M 0 0 L -18 -34 A 38 38 0 0 1 18 -34 Z" fill="rgba(255, 255, 255, 0.18)" stroke="rgba(255, 255, 255, 0.45)" stroke-width="0.8" />
+          <circle cx="0" cy="0" r="3.2" fill="#ffffff" />
+        </g>
+
+        <!-- Puntos interactivos de los sectores (generados en src/main.js) -->
+        <g id="minimap-points-layer"></g>
+      </svg>
+    </div>
+
+    <div class="flex items-center justify-between pt-1 px-1 text-[10px] font-mono text-slate-300">
+      <span class="flex items-center gap-1"><i class="w-1.5 h-1.5 rounded-full inline-block" style="background:#f59e0b"></i>Op</span>
+      <span class="flex items-center gap-1"><i class="w-1.5 h-1.5 rounded-full inline-block" style="background:#06b6d4"></i>Datos</span>
+      <span class="flex items-center gap-1"><i class="w-1.5 h-1.5 rounded-full inline-block" style="background:#a855f7"></i>Intel</span>
+      <span class="flex items-center gap-1"><i class="w-1.5 h-1.5 rounded-full inline-block" style="background:#d9a521"></i>Torre</span>
+    </div>
+  </div>
+
+  <!-- 5. ACCIÓN PRINCIPAL ABAJO AL CENTRO: UN SOLO BOTÓN "DESPEGAR HELICÓPTERO" O BARRA CON LA FASE ACTUAL -->
+  <div
+    id="bottom-action-bar"
+    class="fixed bottom-3 left-1/2 -translate-x-1/2 z-20 pointer-events-auto"
+  >
+    <button
+      id="btn-launch-heli"
+      class="px-5 py-2.5 rounded-2xl hud-glass hover:bg-white/10 border border-amber-400/45 shadow-2xl text-xs font-title font-semibold text-white transition flex items-center gap-2.5"
+    >
+      <span>🚁</span>
+      <span>Despegar helicóptero</span>
+    </button>
+
+    <div
+      id="heli-status-bar"
+      class="hidden px-4 py-2 rounded-2xl hud-glass-strong border border-amber-400/50 shadow-2xl text-xs font-medium text-amber-200 flex items-center gap-2.5 whitespace-nowrap"
+    >
+      <span class="w-2 h-2 rounded-full bg-amber-400 animate-ping shrink-0"></span>
+      <span id="heli-phase-text" class="font-mono text-xs">Despegando desde helipuerto (547 m)...</span>
+    </div>
   </div>
 
   <script type="module" src="/src/main.js"></script>

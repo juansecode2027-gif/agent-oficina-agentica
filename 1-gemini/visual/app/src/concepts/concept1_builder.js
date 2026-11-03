@@ -12,8 +12,6 @@ import * as THREE from 'three';
  *    retráctiles X-Ray / Cutaway CAD y maquinaria interna animada en 3D)
  * 5. Rascacielos Corporativo de 70 pisos + Helipuerto en voladizo + Helicóptero
  *    biturbina animado que despega en los despliegues a Producción.
- *
- * Optimizado para ASUS TUF Gaming A15 (Ryzen 7 + RTX 3050 <= 50% GPU Load)
  */
 
 export class MegafactoryBuilder {
@@ -190,7 +188,7 @@ export class MegafactoryBuilder {
     this.scene.add(sea);
 
     // Escollera perimetral de arena y roca de Dubái
-    const islandBorderGeo = new THREE.BoxGeometry(490, 3.6, 250);
+    const islandBorderGeo = new THREE.BoxGeometry(488, 3.6, 250);
     const islandBorder = new THREE.Mesh(islandBorderGeo, this.materials.islandSandBorder);
     islandBorder.position.set(5, -1.8, 0);
     islandBorder.receiveShadow = true;
@@ -377,7 +375,7 @@ export class MegafactoryBuilder {
     for (let i = 0; i < skylineCount; i++) {
       const h = 45 + (i * 19) % 110;
       const w = 14 + (i * 7) % 12;
-      dummy.position.set(-180 + i * 24, h / 2 - 1, -340 - (i % 3) * 35);
+      dummy.position.set(-180 + i * 24, h / 2 - 1, -345 - (i % 3) * 35);
       dummy.scale.set(w, h, w);
       dummy.updateMatrix();
       instancedSkyline.setMatrixAt(i, dummy.matrix);
@@ -658,7 +656,7 @@ export class MegafactoryBuilder {
       }
 
       case 'bodega-supabase': {
-        // 8 Silos cilíndricos PostgreSQL iluminados en verde esmeralda (#3ECF8E)
+        // 8 Bóvedas cilíndricas PostgreSQL iluminadas en verde esmeralda (#3ECF8E)
         for (let sx = -12; sx <= 12; sx += 8) {
           for (let sz = -7; sz <= 7; sz += 14) {
             const silo = new THREE.Mesh(

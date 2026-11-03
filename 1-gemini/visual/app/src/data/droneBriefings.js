@@ -28,7 +28,7 @@ export const DRONE_BRIEFINGS = {
     whatYouFindSimple:
       'Es el edificio de mando donde trabajan los equipos directivos y de ingeniería avanzada que diseñan, supervisan y aprueban todos los proyectos antes de lanzarlos al mundo desde el helipuerto.',
     whatYouFindTechnical:
-      'Sede de 770 m en total (590 m de cuerpo y una aguja hasta los 770 m) con Network Operations Center (NOC), clústeres de dirección de arquitectura, paneles de telemetría global SLA 99.9999%, elevador magnético de releases y helipuerto H1 certificado a 547 m.',
+      'Sede de 770 m en total (590 m de cuerpo y una aguja hasta los 770 m) con Network Operations Center (NOC), clústeres de dirección de arquitectura, paneles de supervisión global, elevador magnético de releases y helipuerto H1 certificado a 547 m.',
     departmentsTitle: 'Departamentos Corporativos dentro de la Torre DevMinus (Enumerados)',
     departments: [
       {
@@ -292,18 +292,18 @@ export const DRONE_BRIEFINGS = {
 
   'bodega-supabase': {
     headerBadge: 'SECTOR 02 // BASES DE DATOS, AUTH & STORAGE EN TIEMPO REAL',
-    title: 'Bastión Independiente Supabase (Silos de Datos PostgreSQL)',
+    title: 'Bastión Independiente Supabase (Clústeres de Datos PostgreSQL)',
     subtitle: 'La Bóveda Central donde viven los Usuarios, las Tablas del Negocio y los Archivos',
     whatYouFindSimple:
       'Es la bóveda acorazada de información de toda la compañía. Aquí se guardan de forma ordenada y segura las cuentas de los usuarios, sus permisos de acceso, todas las tablas de ventas o inventarios, las conversaciones de los agentes y los archivos subidos.',
     whatYouFindTechnical:
       'Clúster empresarial PostgreSQL gestionado con extensión pgvector, motor de autenticación GoTrue (JWT/OAuth), seguridad a nivel de fila (Row-Level Security - RLS), replicación en tiempo real vía WebSockets y almacenamiento de objetos S3-compatible.',
-    departmentsTitle: 'Silos y Reactores del Bastión Supabase (Enumerados)',
+    departmentsTitle: 'Bóvedas y Reactores del Bastión Supabase (Enumerados)',
     departments: [
       {
         num: '01',
-        name: 'Silos Relacionales PostgreSQL de Alta Disponibilidad',
-        desc: 'Almacenan toda la información estructurada del negocio con respaldo automático y capacidad de miles de consultas por segundo.'
+        name: 'Bóvedas Relacionales PostgreSQL de Alta Disponibilidad',
+        desc: 'Almacenan toda la información estructurada del negocio con respaldo automático y replicación continua.'
       },
       {
         num: '02',

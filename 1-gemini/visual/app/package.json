@@ -1,7 +1,7 @@
 {
   "name": "dubai-agentic-megafactory-3d",
   "version": "1.0.0",
-  "description": "Complejo Industrial Agéntico 3D CAD/CAM en Dubái - Full Stack, Bases de Datos, Agentes IA (De Repo a Producción) optimizado para ASUS TUF A15 (Ryzen 7 + RTX 3050 <= 50% Load)",
+  "description": "Complejo Industrial Agéntico 3D CAD/CAM en Dubái — Torre DevMinus y Sovereign Cyber-Foundry",
   "type": "module",
   "scripts": {
     "dev": "vite --port 5173",
