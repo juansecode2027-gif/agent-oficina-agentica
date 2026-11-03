@@ -1,23 +1,24 @@
 # Estructura del proyecto — Oficina agéntica DevMinus Dubái
 
-**Avance:** 1 de 54 carpetas con contenido.
+**Avance:** 6 de 55 carpetas con contenido.
 
 Generado por `scripts/estructura.py`. No editar a mano: se sobrescribe.
 
 | | Carpeta | Para |
 |---|---|---|
-| ⬜ | `1-gemini/` | TODO lo que se hace desde Gemini (Antigravity). Claude no edita aquí |
-| ⬜ | `1-gemini/visual/` | Capa visual 3D: solo recibe datos del contrato y los dibuja, sin lógica de agentes |
+| ✅ | `1-gemini/` | TODO lo que se hace desde Gemini (Antigravity). Claude no edita aquí |
+| ✅ | `1-gemini/visual/` | Capa visual 3D: solo recibe datos del contrato y los dibuja, sin lógica de agentes |
 | ⬜ | `1-gemini/visual/torre/` | Torre Espiral del Desierto (770 m), fachada de vidrio azul plateado con líneas verticales, letrero en fachada y entrada |
 | ⬜ | `1-gemini/visual/entorno/` | Burj Khalifa de fondo, Burj Al Arab en el mar, helipuerto, plaza y parqueaderos (dueño y socios, y agentes) |
 | ⬜ | `1-gemini/visual/pisos/` | Un módulo por piso; la lista de pisos sale de 2-contrato/estructura-edificio.json, nunca escrita a mano |
 | ⬜ | `1-gemini/visual/personajes/` | Agentes con sastrería italiana, avatar del CEO y maletín del repositorio |
 | ⬜ | `1-gemini/visual/ui/` | HUD de vidrio, pantalla de aprobación, burbujas de pregunta y paneles de los cuartos técnicos |
 | ⬜ | `1-gemini/visual/versiones/` | Cada entrega de Gemini guardada como versión, con copia del original antes de reemplazar |
-| ⬜ | `2-contrato/` | Único punto de encuentro entre Gemini y Claude. Cambia solo con aprobación de los dueños |
+| ✅ | `1-gemini/visual/app/` | App visual de Gemini (Vite + Three.js), con su propio package.json. Se corre con npm run dev dentro de esta carpeta |
+| ✅ | `2-contrato/` | Único punto de encuentro entre Gemini y Claude. Cambia solo con aprobación de los dueños |
 | ⬜ | `2-contrato/cliente/` | Librería cliente con dos versiones: simulada (eventos de ejemplo) y real (endpoint de Minus) |
 | ⬜ | `2-contrato/datos-ejemplo/` | Eventos y datos simulados para que la parte visual funcione sola desde el primer día |
-| ⬜ | `2-contrato/prompts-gemini/` | Prompts para Gemini escritos por Claude y aprobados por el dueño; Gemini solo los lee |
+| ✅ | `2-contrato/prompts-gemini/` | Prompts para Gemini escritos por Claude y aprobados por el dueño; Gemini solo los lee |
 | ⬜ | `3-claude/` | TODO lo que se hace desde Claude. Gemini no edita aquí |
 | ⬜ | `3-claude/backend/` | Lógica de Minus: orquestación, cola, eventos, aprobaciones y conexión con repos |
 | ⬜ | `3-claude/backend/orquestador/` | Cola de repositorios (máximo 3 a la vez), asignación a pisos y estado de cada trabajo |

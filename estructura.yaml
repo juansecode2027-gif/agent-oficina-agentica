@@ -25,6 +25,9 @@ carpetas:
   - ruta: 1-gemini/visual/versiones
     para: Cada entrega de Gemini guardada como versión, con copia del original antes de reemplazar
 
+  - ruta: 1-gemini/visual/app
+    para: App visual de Gemini (Vite + Three.js), con su propio package.json. Se corre con npm run dev dentro de esta carpeta
+
   - ruta: 2-contrato
     para: Único punto de encuentro entre Gemini y Claude. Cambia solo con aprobación de los dueños
 

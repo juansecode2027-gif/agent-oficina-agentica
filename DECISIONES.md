@@ -23,7 +23,7 @@ Se tomaron por defecto para poder arrancar, sin una respuesta explícita:
 | R1 | Se prepara el esqueleto de seis pisos (frontend-ux, backend-apis, datos-sql, devops-cloud, ai-engineering, costos-eficiencia); el resto va en `_pendientes/` | Agregar o quitar carpetas en `estructura.yaml` y correr `python scripts/estructura.py crear` |
 | R2 | Marcadores `_VACIA.md` en las carpetas vacías | Quitar los marcadores y usar otra forma de mantenerlas en Git |
 | R3 | `3-claude/db/` queda vacía hasta decidir dónde se guarda el estado | Definir motor y alojamiento (Supabase es solo un ejemplo del plan) |
-| R4 | La parte visual no lleva `package.json` todavía | Decidir stack cuando Gemini entregue la primera versión |
+| R4 | La parte visual no lleva `package.json` todavía. **Reemplazada el 2026-11-02:** la app visual (Vite + Three.js) vive en `1-gemini/visual/app/` y lleva su propio `package.json`; `node_modules/` y `dist/` no se suben | Ya decidido: stack Vite + Three.js, entregado por Gemini |
 | R6 | Los prompts para Gemini viven en `2-contrato/prompts-gemini/`, no dentro de `1-gemini/` | Si se prefiere dentro de `1-gemini/`, Claude pierde la posibilidad de escribirlos |
 
 ## Aplazadas
