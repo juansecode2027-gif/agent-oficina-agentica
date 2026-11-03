@@ -13,6 +13,10 @@ Registro de qué se aceptó, qué se rechazó y qué quedó aplazado, cada una c
 | A5 | Una sola fuente de datos (Minus) y un solo endpoint con muchas rutas; las oficinas no guardan datos propios | 2026-10-31 | Evita la desincronización entre la oficina de cada socio. Cada repo es una fila del registro, no un endpoint aparte |
 | A6 | Los repos de DevMinus pertenecen a la empresa (50/50) y los de clientes solo se acceden | 2026-10-31 | Ver `Documentación/Legal devMinus/`. El texto legal lo redacta un abogado |
 | A7 | Toda la documentación va dentro de una sola carpeta, `Documentación/` | 2026-11-01 | Las cinco carpetas de documentación se mezclaban con las tres zonas en la raíz. Agrupadas, la raíz queda con lo esencial |
+| A8 | El arnés tiene tres niveles: proyecto (el del robot), orquestación (uno por departamento o célula) y agente (uno por agente). Se comparte solo lo que se puede compartir, cada pieza en el nivel más bajo donde tenga sentido | 2026-11-03 | Una regla se escribe una vez donde corresponde y una falla en un piso no arrastra a los demás. Ver `Documentación/Planeación del proyecto/v1.1_2026-11-03_arnes-compartido-oficina-devminus.md` |
+| A9 | Un departamento puede dividirse en células, con cuatro condiciones: loop propio, datos propios, avance en paralelo y al menos dos especialistas. Siempre hay un líder general y una sola aprobación. Una célula lleva el prefijo de su departamento y puede tener un piso contiguo | 2026-11-03 | El dueño pidió que un solo líder no lo haga todo y que se vea qué célula es de qué departamento. Los identificadores van por función y no cambian |
+| A10 | AI Engineering va completo, con células de LLM y prompts, RAG, y agentes y MCP: pasa de 11 a 17 agentes | 2026-11-03 | Sus procesos son de verdad distintos. Los 6 agentes nuevos son propuesta de Claude y falta confirmar sus focos |
+| A11 | Backend pasa de 8 a 11 agentes, con células de API y servicios y de persistencia | 2026-11-03 | Las migraciones tienen su propio loop y sus propios datos. Los 3 agentes nuevos son propuesta de Claude |
 
 ## Aceptadas por recomendación (confirmar con el dueño)
 
@@ -32,8 +36,11 @@ Se tomaron por defecto para poder arrancar, sin una respuesta explícita:
 |---|---|---|---|
 | P1 | Agentes de Gemini (`1-gemini/agentes-gemini/`) | Cuando haya una tarea que Gemini resuelva mejor que Claude. Al activarla, evaluar sacar el arnés a una zona neutral (`nucleo/`) | Conversación del 2026-11-01 |
 | P2 | Pisos pendientes: QA y pruebas, seguridad, arquitectura y calidad, documentación y producto, marketing digital, blockchain | Cuando lleguen repos con frecuencia suficiente que los necesiten | Planeación v1.9, secciones 6.11 y 7.10 |
-| P3 | Agentes extra de Datos y SQL: ETL y calidad de datos | Cuando lleguen seguido repos que lo necesiten | Planeación v1.9, sección 7.6 |
-| P4 | Décimo agente de Costos para el gasto de infraestructura | Si se decide que Costos cubra nube y servidores | Planeación v1.9, sección 7.11 |
+| P3 | Agentes extra de Datos y SQL: ETL y calidad de datos. Al sumarlos, Datos se divide en dos células (modelo y migración, y ETL y calidad) | Cuando lleguen seguido repos que lo necesiten | Planeación v1.9, sección 7.6, y arnés v1.1, sección 7 |
+| P4 | Décimo agente de Costos para el gasto de infraestructura. Con él, Costos puede dividirse en medición y presupuesto, y optimización | Si se decide que Costos cubra nube y servidores, o si se atacan dos frentes de gasto a la vez | Planeación v1.9, sección 7.11, y arnés v1.1, sección 7 |
+| P5 | Células de Frontend: construcción web y construcción móvil | Cuando lleguen seguido aplicaciones móviles además de web y haya que construirlas en paralelo | Conversación del 2026-11-03, arnés v1.1 sección 7 |
+| P6 | Célula de monitoreo en DevOps | Cuando Monitoreo necesite más de un agente | Conversación del 2026-11-03, arnés v1.1 sección 7 |
+| P7 | Célula de integraciones en Backend | Cuando haga falta un segundo especialista de integraciones | Conversación del 2026-11-03, arnés v1.1 sección 6 |
 
 ## Rechazadas
 
@@ -48,3 +55,7 @@ Ninguna todavía.
 - ¿Gemini construye también la oficina del socio, o él usa otras herramientas?
 - Cómo se definen las reglas por carpeta en Antigravity (confirmar en su documentación antes de escribir el archivo de reglas para Gemini).
 - Preguntas legales de `Documentación/Legal devMinus/`, sección 9.
+- Células: confirmar los 6 agentes nuevos de AI Engineering y los 3 de Backend, con sus focos.
+- Células: cuántos pisos ocupa cada una y cómo se calculan en el contrato.
+- Arnés: una ejecución del motor por departamento o célula, topes por defecto con ajuste por piso, y entregas entre pisos siempre por el nivel 3 (propuestas de Claude por confirmar).
+- Estructura de carpetas `celulas/` dentro de cada departamento: por aprobar antes de crearla.
