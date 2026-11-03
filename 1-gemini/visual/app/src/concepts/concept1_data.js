@@ -5,18 +5,7 @@
  * Eje Longitudinal Industrial de Alta Velocidad emplazado sobre una Isla
  * Logística Artificial en la costa de Dubái, flanqueado por el Burj Khalifa
  * (al Noreste) y el Burj Al Arab (al Suroeste sobre el Golfo Pérsico).
- *
- * Optimizado para ASUS TUF Gaming A15 (AMD Ryzen 7 + NVIDIA RTX 3050 <= 50% GPU)
  */
-
-export const HARDWARE_PROFILE = {
-  targetSystem: 'ASUS TUF Gaming A15 (AMD Ryzen 7 + RTX 3050)',
-  maxGpuBudgetPercent: 50,
-  targetGpuLoadRange: [34, 42],
-  maxPixelRatio: 1.25,
-  shadowMapSize: 2048,
-  targetFps: 60
-};
 
 export const PIPELINE_STAGES = [
   {
@@ -32,12 +21,6 @@ export const PIPELINE_STAGES = [
     dimensions: { width: 46, height: 18, depth: 58 },
     cameraOffset: { x: -165, y: 26, z: 54 },
     interiorCameraOffset: { x: -165, y: 12, z: 22 },
-    metrics: {
-      throughput: '1,420 commits/h',
-      capacity: '48,000 Contenedores Git',
-      latency: '4.2 ms',
-      activeWorkers: '12 Grúas Puente AGV'
-    },
     architectureSpec: 'Nave de gran luz con pórticos de acero estructural A36, racks automatizados de triple altura (16m) y transelevadores robóticos que clasifican ramas main, staging y paquetes npm/PyPI.',
     machinery: [
       'Racks Automatizados AS/RS de 6 niveles con contenedores codificados por rama Git',
@@ -51,7 +34,7 @@ export const PIPELINE_STAGES = [
     id: 'bodega-supabase',
     code: 'WH-02 // SUPABASE-DB',
     name: 'Bodega Supabase',
-    subtitle: 'Clusters PostgreSQL, Auth, RLS, Realtime & Storage Silos',
+    subtitle: 'Clusters PostgreSQL, Auth, RLS, Realtime & Storage',
     category: 'Bases de Datos & Persistencia',
     color: '#3ecf8e',
     accentHex: 0x3ecf8e,
@@ -59,15 +42,9 @@ export const PIPELINE_STAGES = [
     dimensions: { width: 42, height: 16, depth: 36 },
     cameraOffset: { x: -105, y: 24, z: -5 },
     interiorCameraOffset: { x: -105, y: 11, z: -28 },
-    metrics: {
-      throughput: '85,000 QPS (PostgreSQL)',
-      capacity: '16 Silos Presurizados PB',
-      latency: '1.8 ms (PgBouncer)',
-      activeWorkers: '64 Réplicas Read/Write'
-    },
-    architectureSpec: 'Nave climatizada de contención de datos con 8 silos cilíndricos verticales iluminados en verde esmeralda (#3ECF8E), colectores de replicación síncrona y bóveda de seguridad Row-Level Security (RLS).',
+    architectureSpec: 'Nave climatizada de contención de datos con 8 bóvedas cilíndricas verticales iluminadas en verde esmeralda (#3ECF8E), colectores de replicación síncrona y bóveda de seguridad Row-Level Security (RLS).',
     machinery: [
-      '8 Silos Cilíndricos PostgreSQL de alta densidad con anillos de enfriamiento líquido',
+      '8 Bóvedas Cilíndricas PostgreSQL de alta densidad con anillos de enfriamiento líquido',
       'Reactor Auth & JWT que firma credenciales criptográficas en tiempo real',
       'Buses ópticos pgvector conectados directamente con la Bodega RAG'
     ],
@@ -86,12 +63,6 @@ export const PIPELINE_STAGES = [
     dimensions: { width: 42, height: 16, depth: 36 },
     cameraOffset: { x: -105, y: 24, z: 92 },
     interiorCameraOffset: { x: -105, y: 11, z: 68 },
-    metrics: {
-      throughput: '12,500 Docs/min',
-      capacity: '1536-dim Vector Matrix',
-      latency: '6.4 ms ANN Search',
-      activeWorkers: '8 Turbinas de Embeddings'
-    },
     architectureSpec: 'Planta de procesamiento semántico con trituradoras mecánicas de documentos (Chunking), cámara de ionización vectorial y matriz cúbica holográfica HNSW de búsqueda por similitud coseno.',
     machinery: [
       'Molino de Fraccionamiento Semántico (Document Chunker) con banda de entrada',
@@ -113,12 +84,6 @@ export const PIPELINE_STAGES = [
     dimensions: { width: 42, height: 16, depth: 36 },
     cameraOffset: { x: -45, y: 24, z: -5 },
     interiorCameraOffset: { x: -45, y: 11, z: -28 },
-    metrics: {
-      throughput: '3,200 Tool Calls/min',
-      capacity: '140 Servidores MCP Activos',
-      latency: '11.0 ms RPC',
-      activeWorkers: '6 Brazos KUKA/CAD-CAM'
-    },
     architectureSpec: 'Taller mecatrónico de precisión con celdas robóticas articuladas de 6 ejes, bancos de acoplamiento Model Context Protocol (MCP) y bahías de salida para ejecución de código seguro.',
     machinery: [
       'Brazos Robóticos Articulados amarillos de 6 grados de libertad ensamblando conectores API',
@@ -140,16 +105,10 @@ export const PIPELINE_STAGES = [
     dimensions: { width: 44, height: 17, depth: 38 },
     cameraOffset: { x: -45, y: 25, z: 94 },
     interiorCameraOffset: { x: -45, y: 11, z: 68 },
-    metrics: {
-      throughput: '9,800 Traces/min (LangSmith)',
-      capacity: '48 Grafos Cíclicos Activos',
-      latency: '2.1 ms Overhead',
-      activeWorkers: '100% Trace Coverage'
-    },
     architectureSpec: 'Nave dual dividida en la Línea de Ensamblaje de Grafos (LangChain / LangGraph) y el Laboratorio Acristalado de Telemetría y Evaluación (LangSmith) con anillos de trazabilidad en vivo.',
     machinery: [
       'Mesa de Ensamblaje de Grafos Dirigidos (Nodos de Estado, Aristas Condicionales y Checkpointers)',
-      'Domo de Diagnóstico LangSmith que captura cada prompt, token, costo y latencia en tiempo real',
+      'Domo de Diagnóstico LangSmith que captura cada prompt y árbol de ejecución en tiempo real',
       'Puente de sincronización que une cadenas cognitivas con las herramientas de la Bodega Tools'
     ],
     pipelineRole: 'Estructura la lógica cognitiva de los agentes mediante grafos de estado (LangChain/LangGraph) y audita cada paso con trazabilidad total (LangSmith).'
@@ -167,12 +126,6 @@ export const PIPELINE_STAGES = [
     dimensions: { width: 44, height: 17, depth: 36 },
     cameraOffset: { x: 18, y: 24, z: -4 },
     interiorCameraOffset: { x: 18, y: 11, z: -28 },
-    metrics: {
-      throughput: '640 Agentes Concurrentes',
-      capacity: '2M Tokens Context Window',
-      latency: '18 ms Loop Tick',
-      activeWorkers: '16 Dinamómetros de Agentes'
-    },
     architectureSpec: 'Nave de pruebas de alto voltaje tipo banco de motores aeroespaciales, donde el modelo LLM, su memoria, sus tools y su grafo se montan dentro del chasis de ejecución (Agent Harness).',
     machinery: [
       '4 Giroscopios / Dinamómetros de Runtime donde se somete a prueba el bucle Percepción → Razonamiento → Acción',
@@ -194,12 +147,6 @@ export const PIPELINE_STAGES = [
     dimensions: { width: 44, height: 17, depth: 36 },
     cameraOffset: { x: 18, y: 24, z: 94 },
     interiorCameraOffset: { x: 18, y: 11, z: 68 },
-    metrics: {
-      throughput: '100% Inspección en Línea',
-      capacity: '0.00% Fuga de PII / Prompt Inj.',
-      latency: '3.5 ms Escaneo Láser',
-      activeWorkers: '24 Pórticos Ópticos'
-    },
     architectureSpec: 'Búnker blindado de control de calidad con pórticos de barrido láser rojo/ámbar, jaula de Faraday contra inyecciones de prompt y validadores deterministas de salida.',
     machinery: [
       'Túnel de Barrido Láser Volumétrico que inspecciona cada paquete saliente del Harness',
@@ -221,27 +168,23 @@ export const PIPELINE_STAGES = [
     dimensions: { width: 64, height: 22, depth: 76 },
     cameraOffset: { x: 88, y: 34, z: 72 },
     interiorCameraOffset: { x: 88, y: 14, z: 28 },
-    metrics: {
-      throughput: '240 Builds Full-Stack/h',
-      capacity: '4 Líneas Paralelas (FE/BE/DB/AI)',
-      latency: 'Zero-Downtime CI/CD',
-      activeWorkers: '32 Celdas de Integración'
-    },
     architectureSpec: 'Megaplanta industrial con cubierta en diente de sierra (Sawtooth Roof) y lucernarios solares. En su interior convergen las 4 líneas maestras: Frontend (React/Three.js/UI), Backend (Node/Python/Go), Bases de Datos (Supabase) y Enjambres de Agentes IA.',
     machinery: [
       'Línea 1 (Frontend): Ensambladora óptica de interfaces, shaders 3D y micro-frontends',
       'Línea 2 (Backend & DB): Turbinas de microservicios, APIs REST/GraphQL y conectores de datos',
       'Línea 3 (AI Agents): Integración de los agentes certificados por Guardrails dentro del producto',
-      'Empacadora Contenerizada Docker/Kubernetes que envía el release final por el puente aéreo hacia el Rascacielos'
+      'Empacadora Contenerizada Docker/Kubernetes que envía el release final por el puente aéreo hacia la Torre DevMinus'
     ],
     pipelineRole: 'Funde el Frontend, Backend, Base de Datos y Agentes IA en un único producto Full-Stack compilado, probado y empaquetado para producción.'
   },
   {
     step: 9,
     id: 'rascacielos-corporativo',
-    code: 'HQ-09 // CORP-TOWER & HELIPAD',
-    name: 'Rascacielos Corporativo + Helipuerto Ejecutivo',
-    subtitle: 'Torre Insignia de 70 Pisos, Centro de Mando Global & Despliegue Aéreo a Producción',
+    code: 'HQ-09 // TORRE DEVMINUS 770M',
+    shortName: '09. Torre DevMinus',
+    signTitle: 'DEVMINUS',
+    name: 'Torre DevMinus',
+    subtitle: 'Torre DevMinus (590 m de cuerpo, aguja hasta 770 m y helipuerto a 547 m), Centro de Mando Global & Despliegue Aéreo a Producción',
     category: 'Comando & Despliegue a Producción',
     color: '#22d3ee',
     accentHex: 0x22d3ee,
@@ -249,17 +192,11 @@ export const PIPELINE_STAGES = [
     dimensions: { width: 38, height: 145, depth: 38 },
     cameraOffset: { x: 228, y: 125, z: 85 },
     interiorCameraOffset: { x: 198, y: 148, z: 32 },
-    metrics: {
-      throughput: '99.999% Global Uptime',
-      capacity: '70 Pisos + Helipuerto H1 (145m)',
-      latency: '12 ms Global Edge CDN',
-      activeWorkers: 'Helicóptero Ejecutivo Activo'
-    },
-    architectureSpec: 'Rascacielos paramétrico de cristal reflectante curvo y exoesqueleto diagrid de acero blanco en el extremo oriental de la isla. Cuenta con pisos iluminados de Comando Ejecutivo y un Helipuerto estructural en voladizo a 145 metros de altura con helicóptero biturbina.',
+    architectureSpec: 'Torre DevMinus de 770 m en total (590 m de cuerpo y una aguja hasta los 770 m) en el extremo oriental de la isla. Cuenta con pisos iluminados de Comando Ejecutivo y un Helipuerto estructural a 547 m de altura con helicóptero biturbina.',
     machinery: [
       'Pisos de Comando Ejecutivo y NOC (Network Operations Center) con vista 360° a Dubái',
       'Ascensor Magnético Exterior de Alta Velocidad que sube el paquete de Release desde la Planta de Producción hasta la azotea',
-      'Helipuerto Certificado H1 con balizas LED perimetrales, H iluminada y Helicóptero Corporativo que despega hacia Producción Global'
+      'Helipuerto Certificado H1 a 547 m con balizas LED perimetrales, H iluminada y Helicóptero Corporativo que despega hacia Producción Global'
     ],
     pipelineRole: 'Culminación del flujo: recibe el build certificado de la Planta de Producción, lo valida en el Centro de Mando y despega el Helicóptero Ejecutivo simbolizando el paso a Producción Mundial.'
   }

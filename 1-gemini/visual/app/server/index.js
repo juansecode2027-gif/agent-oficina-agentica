@@ -1,13 +1,13 @@
 import http from 'node:http';
-import { PIPELINE_STAGES, HARDWARE_PROFILE, DUBAI_LANDMARKS } from '../src/data/complexLayout.js';
+import { PIPELINE_STAGES_3 } from '../src/concepts/concept3_data.js';
+import { DUBAI_LANDMARKS } from '../src/data/complexLayout.js';
 
 /**
  * ============================================================================
- * DUBAI AGENTIC MEGAFACTORY — BACKEND TELEMETRY & ORCHESTRATION SERVER
+ * DEVMINUS · SOVEREIGN CYBER-FOUNDRY — BACKEND SERVER
  * ============================================================================
- * Provee endpoints REST en tiempo real para el estado de las bodegas,
- * métricas de Supabase/RAG/LangSmith/Guardrails y despachos del Helicóptero
- * Ejecutivo hacia Producción.
+ * Provee endpoints REST con la estructura de los sectores del complejo
+ * y referencias geográficas de Dubái, sin métricas inventadas ni perfil de hardware.
  */
 
 const PORT = process.env.PORT || 4000;
@@ -21,8 +21,7 @@ const server = http.createServer((req, res) => {
     res.end(
       JSON.stringify({
         status: 'online',
-        complex: 'Dubai Agentic Megafactory 3D (Hybrid Concept A+B)',
-        hardwareProfile: HARDWARE_PROFILE,
+        complex: 'DevMinus · Sovereign Cyber-Foundry 3D',
         timestamp: new Date().toISOString()
       })
     );
@@ -33,9 +32,9 @@ const server = http.createServer((req, res) => {
     res.writeHead(200);
     res.end(
       JSON.stringify({
-        totalStages: PIPELINE_STAGES.length,
+        totalStages: PIPELINE_STAGES_3.length,
         landmarks: DUBAI_LANDMARKS,
-        stages: PIPELINE_STAGES
+        stages: PIPELINE_STAGES_3
       })
     );
     return;
@@ -46,6 +45,6 @@ const server = http.createServer((req, res) => {
 });
 
 server.listen(PORT, () => {
-  console.log(`[Dubai Megafactory API] Telemetry server running on http://localhost:${PORT}`);
+  console.log(`[DevMinus API] Server running on http://localhost:${PORT}`);
 });
 

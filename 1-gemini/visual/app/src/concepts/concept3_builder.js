@@ -1,17 +1,21 @@
 import * as THREE from 'three';
+import { GIANT_ROBOT_HEIGHT_M } from './concept3_data.js';
 
 /**
  * ============================================================================
- * CONCEPTO 3: MAQUETA ARQUITECTÓNICA LUMINOSA DE DUBÁI + ROBOT IA (LLMs) & HARNESS
+ * CONCEPTO 3: MAQUETA ARQUITECTÓNICA EN HERRADURA (U ABIERTA AL SUR)
+ *             TORRE DEVMINUS (770M), PLAZA CENTRAL (300M) Y ROBOT IA (LLMs)
  * ============================================================================
  * - Suelo general en arena clara mate (#cdb488)
- * - Plazas y lotes en travertino claro (#ece6da) con juntas finas de losas
- * - Laguna turquesa (#17b3b6) alrededor de la torre con ondas suaves animadas
- * - Mar al oeste (#0e6a86) con playa (#e6d3a8)
- * - Calles en asfalto (#2b2d33) con línea central clara
- * - Palmeras datileras con InstancedMesh (variación de escala e inclinación)
- * - Edificios en vidrio azul plateado con aletas blancas cada 3m, acero claro (#c4c9d0),
- *   metal oscuro (#22262e), acentos dorados (#d9a521) y letrero DEV (blanco) MINUS (#F26B21)
+ * - Plaza central abierta en (0, 0) de 300 m de radio en travertino claro (#ece6da)
+ * - Eje ceremonial recto desde la entrada sur (0, +620) con letrero DEVMINUS sobre dos postes
+ *   hasta la Torre DevMinus en (0, -560)
+ * - Calle interior en U que une los hangares del 01 al 08 con línea de color en el suelo
+ * - Tres grupos con color unificado en escena, lista y minimapa:
+ *   · Operación (01, 04, 08): ámbar #f59e0b
+ *   · Datos (02, 03): cian #06b6d4
+ *   · Inteligencia (05, 06, 07): violeta #a855f7
+ *   · Torre (09): dorado #d9a521
  */
 
 export class Concept3Builder {
@@ -21,6 +25,8 @@ export class Concept3Builder {
 
     this.buildingGroups = new Map();
     this.roofMeshes = new Map();
+    this.stageHighlightGroups = new Map();
+    this.selectedStageId = null;
     this.pickableMeshes = [];
     this.animatedObjects = [];
     this.spinePackets = [];
@@ -28,13 +34,15 @@ export class Concept3Builder {
     this.emissiveSignMaterials = [];
     this.aviationLightMaterials = [];
     this.waterNormalTexture = null;
+    this.workflowCurve = null;
 
     this.helicopter = null;
     this.helicopterState = {
       mode: 'idle',
       timer: 0,
-      basePosition: new THREE.Vector3(1500, 492.2, -30),
-      flightRadius: 360
+      // Helipuerto a 547 m en la cara sur de la Torre DevMinus (0, -560) -> (0, 547.2, -526)
+      basePosition: new THREE.Vector3(0, 547.2, -526),
+      flightRadius: 345
     };
 
     this.materials = this.createArchitecturalMaterials();
@@ -51,7 +59,7 @@ export class Concept3Builder {
       this.towerDiffuseTex = new THREE.CanvasTexture(this.towerDiffuseCanvas);
       this.towerDiffuseTex.wrapS = THREE.RepeatWrapping;
       this.towerDiffuseTex.wrapT = THREE.RepeatWrapping;
-      this.towerDiffuseTex.repeat.set(4, 24);
+      this.towerDiffuseTex.repeat.set(4, 28);
 
       this.towerEmissiveCanvas = document.createElement('canvas');
       this.towerEmissiveCanvas.width = 512;
@@ -59,7 +67,7 @@ export class Concept3Builder {
       this.towerEmissiveTex = new THREE.CanvasTexture(this.towerEmissiveCanvas);
       this.towerEmissiveTex.wrapS = THREE.RepeatWrapping;
       this.towerEmissiveTex.wrapT = THREE.RepeatWrapping;
-      this.towerEmissiveTex.repeat.set(4, 24);
+      this.towerEmissiveTex.repeat.set(4, 28);
     }
 
     const dCtx = this.towerDiffuseCanvas.getContext('2d');
@@ -81,18 +89,15 @@ export class Concept3Builder {
     for (let r = 0; r < rows; r++) {
       for (let c = 0; c < cols; c++) {
         const hash = ((r * 37 + c * 23 + (r ^ c) * 11) % 100) / 100;
-        // Variación sutil en reflexión de cada paño de vidrio
         dCtx.fillStyle = hash > 0.5 ? '#9bc0de' : '#82a7c9';
         dCtx.fillRect(c * cellW + 2, r * cellH + 2, cellW - 4, cellH - 4);
 
         if (preset === 'sunset') {
-          // 85% de ventanas encendidas al atardecer
           if (hash < 0.85) {
             eCtx.fillStyle = hash < 0.45 ? '#ffd494' : '#ffba66';
             eCtx.fillRect(c * cellW + 4, r * cellH + 4, cellW - 8, cellH - 8);
           }
         } else if (preset === 'night') {
-          // Ventanas encendidas en tonos cálidos y fríos de noche
           if (hash < 0.78) {
             eCtx.fillStyle = hash < 0.42 ? '#ffe0a3' : '#b8dcff';
             eCtx.fillRect(c * cellW + 4, r * cellH + 4, cellW - 8, cellH - 8);
@@ -138,14 +143,12 @@ export class Concept3Builder {
     tCtx.fillStyle = '#ece6da';
     tCtx.fillRect(0, 0, 256, 256);
 
-    // Sutil variación mineral de cada losa
     for (let y = 0; y < 256; y += 64) {
       for (let x = 0; x < 256; x += 64) {
         tCtx.fillStyle = (x + y) % 128 === 0 ? '#efeae0' : '#e7e0d2';
         tCtx.fillRect(x + 1, y + 1, 62, 62);
       }
     }
-    // Juntas finas de losas
     tCtx.strokeStyle = '#d5ccb9';
     tCtx.lineWidth = 1.5;
     for (let i = 0; i <= 256; i += 64) {
@@ -193,11 +196,9 @@ export class Concept3Builder {
     const rCtx = roadCanvas.getContext('2d');
     rCtx.fillStyle = '#2b2d33';
     rCtx.fillRect(0, 0, 256, 256);
-    // Bordes laterales sutiles
     rCtx.fillStyle = '#d8d3c8';
     rCtx.fillRect(0, 10, 256, 4);
     rCtx.fillRect(0, 242, 256, 4);
-    // Línea central clara discontinua
     rCtx.strokeStyle = '#e8e4da';
     rCtx.lineWidth = 5;
     rCtx.setLineDash([28, 20]);
@@ -208,7 +209,7 @@ export class Concept3Builder {
     const roadTex = new THREE.CanvasTexture(roadCanvas);
     roadTex.wrapS = THREE.RepeatWrapping;
     roadTex.wrapT = THREE.RepeatWrapping;
-    roadTex.repeat.set(45, 1);
+    roadTex.repeat.set(28, 1);
 
     // Textura del Helipuerto
     const heliCanvas = document.createElement('canvas');
@@ -229,20 +230,17 @@ export class Concept3Builder {
     const helipadTex = new THREE.CanvasTexture(heliCanvas);
 
     return {
-      // 1. Suelo general: arena clara #cdb488, mate (roughness 1)
       desertGround: new THREE.MeshStandardMaterial({
         color: 0xcdb488,
         roughness: 1.0,
         metalness: 0.0
       }),
-      // 2. Plazas y lotes: travertino claro #ece6da con juntas finas, roughness 0.7
       compoundPadDark: new THREE.MeshStandardMaterial({
         map: travertineTex,
         color: 0xece6da,
         roughness: 0.7,
         metalness: 0.04
       }),
-      // 3. Laguna alrededor de la torre: turquesa #17b3b6, roughness 0.05, metalness 0.35
       lagoonWater: new THREE.MeshStandardMaterial({
         color: 0x17b3b6,
         normalMap: this.waterNormalTexture,
@@ -250,7 +248,6 @@ export class Concept3Builder {
         roughness: 0.05,
         metalness: 0.35
       }),
-      // 4. Mar al oeste (#0e6a86, roughness 0.06, metalness 0.55) y Playa (#e6d3a8)
       westSea: new THREE.MeshStandardMaterial({
         color: 0x0e6a86,
         normalMap: this.waterNormalTexture,
@@ -263,13 +260,11 @@ export class Concept3Builder {
         roughness: 0.92,
         metalness: 0.0
       }),
-      // 5. Calles: asfalto #2b2d33 con línea central clara
       serviceRoad: new THREE.MeshStandardMaterial({
         map: roadTex,
         roughness: 0.82,
         metalness: 0.1
       }),
-      // 6. Materiales de edificios: Acero claro #c4c9d0, Metal oscuro #22262e, Acentos dorados #d9a521
       darkTitanium: new THREE.MeshStandardMaterial({
         color: 0xc4c9d0,
         roughness: 0.28,
@@ -297,7 +292,6 @@ export class Concept3Builder {
         roughness: 0.12,
         metalness: 0.82
       }),
-      // Vidrio de la torre: azul plateado, metalness 0.82, roughness 0.12 + aletas blancas cada 3m
       supertallGlass: new THREE.MeshStandardMaterial({
         map: this.towerDiffuseTex,
         emissiveMap: this.towerEmissiveTex,
@@ -333,7 +327,8 @@ export class Concept3Builder {
       this.materials.supertallGlass.emissiveIntensity = 1.35;
     }
 
-    const signIntensity = preset === 'noon' ? 0.35 : preset === 'sunset' ? 1.1 : 1.5;
+    // Los letreros físicos de las fachadas se iluminan al atardecer y de noche
+    const signIntensity = preset === 'noon' ? 0.08 : preset === 'sunset' ? 1.25 : 1.75;
     this.emissiveSignMaterials.forEach((mat) => {
       mat.emissiveIntensity = signIntensity;
     });
@@ -345,8 +340,10 @@ export class Concept3Builder {
   }
 
   /**
-   * Genera la textura para el Letrero Frontal 3D de cada Hangar o la Torre DEVMINUS
-   * (Con DEV en blanco #FFFFFF y MINUS en naranja #F26B21 y material emisivo)
+   * Genera la textura para el Letrero Físico integrado en la fachada de cada Hangar o de la Torre DEVMINUS.
+   * - En los hangares (01..08): muestra número y nombre corto ("01 INVENTARIOS", "02 SUPABASE", etc.)
+   *   con una franja del color de su grupo (#f59e0b, #06b6d4, #a855f7), legible desde lejos.
+   * - En la Torre DevMinus (09): muestra DEV en blanco #FFFFFF y MINUS en naranja #F26B21 en una sola palabra.
    */
   createSignboardTexture(stage) {
     const canvas = document.createElement('canvas');
@@ -354,44 +351,71 @@ export class Concept3Builder {
     canvas.height = 256;
     const ctx = canvas.getContext('2d');
 
-    ctx.fillStyle = '#181c24';
+    ctx.fillStyle = '#0b101b';
     ctx.fillRect(0, 0, 1024, 256);
 
-    ctx.strokeStyle = '#d9a521';
-    ctx.lineWidth = 10;
-    ctx.strokeRect(10, 10, 1004, 236);
-
-    // Marca corporativa DEV (blanco) MINUS (naranja #F26B21) arriba
-    ctx.font = 'bold 34px sans-serif';
-    ctx.fillStyle = '#ffffff';
-    ctx.fillText('DEV', 64, 76);
-    ctx.fillStyle = '#F26B21';
-    ctx.fillText('MINUS', 142, 76);
-
-    ctx.font = '600 28px monospace';
-    ctx.fillStyle = '#d9a521';
-    ctx.fillText(`  //  ${stage.code}`, 262, 76);
+    const groupColor = stage.color || '#d9a521';
 
     if (stage.id === 'rascacielos-corporativo') {
-      // Letrero principal de la Torre: DEV en blanco y MINUS en naranja #F26B21
-      ctx.font = '900 104px sans-serif';
+      ctx.strokeStyle = groupColor;
+      ctx.lineWidth = 10;
+      ctx.strokeRect(10, 10, 1004, 236);
+
+      // Franja inferior con el color de grupo de la torre
+      ctx.fillStyle = groupColor;
+      ctx.fillRect(10, 224, 1004, 22);
+
+      // Letrero principal de la Torre: DEV en blanco y MINUS en naranja #F26B21, en una sola palabra: DEVMINUS
+      ctx.font = '900 132px sans-serif';
+      ctx.textBaseline = 'middle';
+      const devText = 'DEV';
+      const minusText = 'MINUS';
+      const devW = ctx.measureText(devText).width;
+      const minusW = ctx.measureText(minusText).width;
+      const startX = Math.max(40, (1024 - (devW + minusW)) / 2);
+
       ctx.fillStyle = '#ffffff';
-      ctx.fillText('DEV', 64, 178);
-      const devW = ctx.measureText('DEV').width;
+      ctx.fillText(devText, startX, 118);
       ctx.fillStyle = '#F26B21';
-      ctx.fillText('MINUS', 64 + devW + 8, 178);
+      ctx.fillText(minusText, startX + devW, 118);
     } else {
-      const mainTitle = (stage.signTitle || stage.shortName || stage.name).toUpperCase();
-      ctx.font = mainTitle.length <= 12 ? '900 84px sans-serif' : 'bold 58px sans-serif';
+      // Franja lateral e inferior del color de su grupo (Operación #f59e0b, Datos #06b6d4, Inteligencia #a855f7)
+      ctx.fillStyle = groupColor;
+      ctx.fillRect(0, 0, 36, 256);
+      ctx.fillRect(0, 220, 1024, 36);
+      ctx.fillRect(0, 0, 1024, 10);
+
+      ctx.strokeStyle = groupColor;
+      ctx.lineWidth = 6;
+      ctx.strokeRect(3, 3, 1018, 250);
+
+      const numStr = `0${stage.step}`;
+      const shortTitle = (stage.signTitle || stage.displayName || stage.name).toUpperCase();
+      const fullText = `${numStr} ${shortTitle}`;
+
+      // Ajustar tamaño de fuente automáticamente para máxima legibilidad desde lejos
+      let fontSize = 118;
+      ctx.font = `900 ${fontSize}px sans-serif`;
+      while (ctx.measureText(fullText).width > 910 && fontSize > 58) {
+        fontSize -= 4;
+        ctx.font = `900 ${fontSize}px sans-serif`;
+      }
+
+      ctx.textBaseline = 'middle';
+      const centerY = 116;
+      const startX = 64;
+
+      // Número del sector en el color de su grupo y nombre corto en blanco puro
+      ctx.fillStyle = groupColor;
+      ctx.fillText(numStr, startX, centerY);
+      const numW = ctx.measureText(`${numStr} `).width;
+
       ctx.fillStyle = '#ffffff';
-      ctx.fillText(mainTitle, 64, 168);
+      ctx.fillText(shortTitle, startX + numW, centerY);
     }
 
-    ctx.font = '600 24px monospace';
-    ctx.fillStyle = '#c4c9d0';
-    ctx.fillText(stage.category.toUpperCase() + ' — DUBAI ARCHITECTURAL SECTOR', 64, 218);
-
     const tex = new THREE.CanvasTexture(canvas);
+    tex.anisotropy = 8;
     tex.needsUpdate = true;
     return tex;
   }
@@ -405,17 +429,18 @@ export class Concept3Builder {
     ctx.fillStyle = '#181c24';
     ctx.fillRect(0, 0, 1024, 280);
 
-    ctx.strokeStyle = '#d9a521';
+    ctx.strokeStyle = accentHex;
     ctx.lineWidth = 14;
     ctx.strokeRect(12, 12, 1000, 256);
 
-    // Sello DEV (blanco) MINUS (#F26B21) en esquina superior
+    // Sello DEVMINUS: DEV (blanco) MINUS (#F26B21) en una sola palabra en esquina superior
     ctx.textAlign = 'left';
     ctx.font = 'bold 28px sans-serif';
     ctx.fillStyle = '#ffffff';
     ctx.fillText('DEV', 42, 58);
+    const sealDevW = ctx.measureText('DEV').width;
     ctx.fillStyle = '#F26B21';
-    ctx.fillText('MINUS', 105, 58);
+    ctx.fillText('MINUS', 42 + sealDevW, 58);
 
     ctx.textAlign = 'center';
     ctx.font = '900 124px sans-serif';
@@ -425,6 +450,43 @@ export class Concept3Builder {
     ctx.font = 'bold 30px monospace';
     ctx.fillStyle = accentHex;
     ctx.fillText(subText, 512, 232);
+
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.needsUpdate = true;
+    return tex;
+  }
+
+  /**
+   * Textura exclusiva para el letrero DEVMINUS sobre dos postes en la entrada (0, +620)
+   */
+  createEntranceGateSignTexture() {
+    const canvas = document.createElement('canvas');
+    canvas.width = 1024;
+    canvas.height = 256;
+    const ctx = canvas.getContext('2d');
+
+    ctx.fillStyle = '#181c24';
+    ctx.fillRect(0, 0, 1024, 256);
+
+    ctx.strokeStyle = '#d9a521';
+    ctx.lineWidth = 12;
+    ctx.strokeRect(10, 10, 1004, 236);
+
+    ctx.font = '900 116px sans-serif';
+    ctx.textAlign = 'left';
+    const devW = ctx.measureText('DEV').width;
+    const minusW = ctx.measureText('MINUS').width;
+    const startX = (1024 - (devW + minusW)) / 2;
+
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText('DEV', startX, 152);
+    ctx.fillStyle = '#F26B21';
+    ctx.fillText('MINUS', startX + devW, 152);
+
+    ctx.textAlign = 'center';
+    ctx.font = '600 26px monospace';
+    ctx.fillStyle = '#d9a521';
+    ctx.fillText('TORRE DEVMINUS // ACCESO CEREMONIAL SUR', 512, 212);
 
     const tex = new THREE.CanvasTexture(canvas);
     tex.needsUpdate = true;
@@ -448,29 +510,30 @@ export class Concept3Builder {
   buildAll() {
     this.buildOpenExpansiveTerrain();
     this.buildLagoonAndWestSea();
+    this.buildHorseshoeRoadAndWorkflowLine();
+    this.buildCeremonialEntranceGate();
     this.buildInstancedDatePalms();
     this.buildDistantDubaiLandmarks();
-    this.buildHighSpeedDataViaduct();
     this.buildIndependentHangars();
-    this.buildDevMinosSupertallSkyscraper();
+    this.buildDevMinusSupertallSkyscraper();
   }
 
   /**
-   * 1. SUELO DE ARENA CLARA MATE (#cdb488) Y CALLES DE ASFALTO (#2b2d33) CON LÍNEA CENTRAL CLARA
+   * 1. SUELO DE ARENA CLARA MATE (#cdb488), PLAZA CENTRAL CIRCULAR (300M RADIO) Y EJE CEREMONIAL
    */
   buildOpenExpansiveTerrain() {
     const terrainSize = 14000;
-    const terrainGeo = new THREE.PlaneGeometry(terrainSize, terrainSize, 36, 36);
+    const terrainGeo = new THREE.PlaneGeometry(terrainSize, terrainSize, 40, 40);
     terrainGeo.rotateX(-Math.PI / 2);
 
     const pos = terrainGeo.attributes.position;
     for (let i = 0; i < pos.count; i++) {
       const x = pos.getX(i);
       const z = pos.getZ(i);
-      const inCampusX = x > -2350 && x < 1950;
-      const inCampusZ = z > -1300 && z < 1250;
-      if (!inCampusX && x > -2100) {
-        const wave = Math.sin(x * 0.0018 + z * 0.0014) * 18 + Math.cos(x * 0.003 - z * 0.0025) * 9;
+      const inCampusX = x > -1150 && x < 1150;
+      const inCampusZ = z > -1050 && z < 950;
+      if (!inCampusX && !inCampusZ && x > -1100) {
+        const wave = Math.sin(x * 0.0018 + z * 0.0014) * 16 + Math.cos(x * 0.003 - z * 0.0025) * 8;
         pos.setY(i, Math.max(0, wave));
       } else {
         pos.setY(i, 0);
@@ -483,74 +546,88 @@ export class Concept3Builder {
     terrainMesh.receiveShadow = true;
     this.scene.add(terrainMesh);
 
-    // Gran explanada central en travertino claro (#ece6da) bajo el eje del complejo
-    const centralTravertinePlaza = new THREE.Mesh(
-      new THREE.BoxGeometry(3650, 0.25, 190),
+    // Plaza central abierta en (0, 0), de 300 m de radio, en travertino claro (#ece6da), sin edificios
+    const centralPlazaMesh = new THREE.Mesh(
+      new THREE.CylinderGeometry(300, 304, 0.36, 72),
       this.materials.compoundPadDark
     );
-    centralTravertinePlaza.position.set(-150, 0.12, -30);
-    centralTravertinePlaza.receiveShadow = true;
-    this.scene.add(centralTravertinePlaza);
+    centralPlazaMesh.position.set(0, 0.18, 0);
+    centralPlazaMesh.receiveShadow = true;
+    this.scene.add(centralPlazaMesh);
 
-    // Avenida principal de asfalto (#2b2d33) con línea central clara
-    const mainCorridor = new THREE.Mesh(
-      new THREE.BoxGeometry(3600, 0.35, 34),
+    const centralPlazaRim = new THREE.Mesh(
+      new THREE.TorusGeometry(301, 0.9, 8, 72),
+      this.materials.darkBronze
+    );
+    centralPlazaRim.rotation.x = Math.PI / 2;
+    centralPlazaRim.position.set(0, 0.38, 0);
+    this.scene.add(centralPlazaRim);
+
+    // Eje ceremonial recto desde la entrada (0, +620) hasta la laguna de la torre (0, -360), cruzando la plaza
+    const ceremonialTravertineWalk = new THREE.Mesh(
+      new THREE.BoxGeometry(58, 0.32, 1020),
+      this.materials.compoundPadDark
+    );
+    ceremonialTravertineWalk.position.set(0, 0.16, 130);
+    ceremonialTravertineWalk.receiveShadow = true;
+    this.scene.add(ceremonialTravertineWalk);
+
+    const ceremonialAvenue = new THREE.Mesh(
+      new THREE.BoxGeometry(990, 0.42, 26),
       this.materials.serviceRoad
     );
-    mainCorridor.position.set(-200, 0.26, -30);
-    mainCorridor.receiveShadow = true;
-    this.scene.add(mainCorridor);
-
-    // Calles transversales
-    [-1220, -540, 140].forEach((rx) => {
-      const crossRoad = new THREE.Mesh(
-        new THREE.BoxGeometry(1620, 0.32, 28),
-        this.materials.serviceRoad
-      );
-      crossRoad.rotation.y = Math.PI / 2;
-      crossRoad.position.set(rx, 0.24, -30);
-      crossRoad.receiveShadow = true;
-      this.scene.add(crossRoad);
-    });
-
-    const harnessAvenue = new THREE.Mesh(
-      new THREE.BoxGeometry(620, 0.35, 36),
-      this.materials.serviceRoad
-    );
-    harnessAvenue.rotation.y = Math.PI / 2;
-    harnessAvenue.position.set(1260, 0.25, 240);
-    harnessAvenue.receiveShadow = true;
-    this.scene.add(harnessAvenue);
+    ceremonialAvenue.rotation.y = Math.PI / 2;
+    ceremonialAvenue.position.set(0, 0.22, 135);
+    ceremonialAvenue.receiveShadow = true;
+    this.scene.add(ceremonialAvenue);
   }
 
   /**
-   * 2. LAGUNA TURQUESA (#17b3b6) ALREDEDOR DE LA TORRE Y MAR AL OESTE (#0e6a86) CON PLAYA (#e6d3a8)
+   * 2. LAGUNA TURQUESA DE 200M DE RADIO EN (0, -560) Y MAR AL OESTE CON PLAYA
    */
   buildLagoonAndWestSea() {
-    // Laguna monumental turquesa alrededor de la Torre DevMinos (x = 1500, z = -30)
+    // Laguna circular turquesa de 200 m de radio alrededor de la Torre DevMinus en (0, -560)
     const lagoonOuterRim = new THREE.Mesh(
-      new THREE.CylinderGeometry(315, 322, 1.4, 64),
+      new THREE.CylinderGeometry(208, 214, 1.4, 64),
       this.materials.compoundPadDark
     );
-    lagoonOuterRim.position.set(1500, 0.5, -30);
+    lagoonOuterRim.position.set(0, 0.5, -560);
     lagoonOuterRim.receiveShadow = true;
     this.scene.add(lagoonOuterRim);
 
     const lagoonWaterMesh = new THREE.Mesh(
-      new THREE.CylinderGeometry(298, 298, 0.9, 64),
+      new THREE.CylinderGeometry(200, 200, 0.9, 64),
       this.materials.lagoonWater
     );
-    lagoonWaterMesh.position.set(1500, 0.95, -30);
+    lagoonWaterMesh.position.set(0, 0.95, -560);
     lagoonWaterMesh.receiveShadow = true;
     this.scene.add(lagoonWaterMesh);
 
-    // Mar al oeste (x < -2150) y franja de playa (#e6d3a8)
+    // Puente ceremonial sobre la laguna desde el borde sur (0, -352) hasta el podio de la torre (0, -465)
+    const lagoonBridge = new THREE.Mesh(
+      new THREE.BoxGeometry(32, 1.6, 128),
+      this.materials.compoundPadDark
+    );
+    lagoonBridge.position.set(0, 1.35, -412);
+    lagoonBridge.receiveShadow = true;
+    this.scene.add(lagoonBridge);
+
+    [-15.5, 15.5].forEach((bx) => {
+      const bridgeRail = new THREE.Mesh(
+        new THREE.BoxGeometry(0.9, 1.2, 128),
+        this.materials.darkBronze
+      );
+      bridgeRail.position.set(bx, 2.3, -412);
+      this.scene.add(bridgeRail);
+    });
+
+    // Mar al oeste (-X) y franja de playa (#e6d3a8)
     const beachStrip = new THREE.Mesh(
-      new THREE.PlaneGeometry(380, 9600),
+      new THREE.PlaneGeometry(280, 9600),
       this.materials.beachSand
     );
     beachStrip.rotation.x = -Math.PI / 2;
-    beachStrip.position.set(-2220, 0.08, 0);
+    beachStrip.position.set(-1180, 0.08, 0);
     beachStrip.receiveShadow = true;
     this.scene.add(beachStrip);
 
@@ -559,48 +636,273 @@ export class Concept3Builder {
       this.materials.westSea
     );
     westSeaMesh.rotation.x = -Math.PI / 2;
-    westSeaMesh.position.set(-4600, 0.12, 0);
+    westSeaMesh.position.set(-3500, 0.12, 0);
     westSeaMesh.receiveShadow = true;
     this.scene.add(westSeaMesh);
   }
 
   /**
-   * 3. PALMERAS DATILERAS CON INSTANCING (VARIACIÓN DE TAMAÑO E INCLINACIÓN)
+   * 3. CALLE INTERIOR DE LA HERRADURA (U) DEL 01 AL 08 + LÍNEA DE COLOR EN EL SUELO
+   */
+  buildHorseshoeRoadAndWorkflowLine() {
+    // Puntos de paso por el interior de la U uniendo del 01 al 08 pasando frente a la Torre (09)
+    const waypoints = [
+      new THREE.Vector3(-435, 0, 360),  // 01 Inventarios (-560, +380)
+      new THREE.Vector3(-465, 0, 80),   // 02 Supabase (-600, +80)
+      new THREE.Vector3(-435, 0, -195), // 03 RAG (-560, -220)
+      new THREE.Vector3(-290, 0, -355), // 04 Tools MCP (-360, -470)
+      new THREE.Vector3(0, 0, -338),    // 09 Torre DevMinus (borde sur laguna)
+      new THREE.Vector3(290, 0, -355),  // 05 Frameworks (+360, -470)
+      new THREE.Vector3(325, 0, -165),  // 06 HARNESS (+560, -220) / interior del Robot (+400, -180)
+      new THREE.Vector3(465, 0, 80),    // 07 Guardrails (+600, +80)
+      new THREE.Vector3(435, 0, 360)    // 08 Planta Full-Stack (+560, +380)
+    ];
+
+    this.workflowCurve = new THREE.CatmullRomCurve3(waypoints, false, 'catmullrom', 0.45);
+
+    const segments = 140;
+    const roadHalfW = 12.5;
+    const lineHalfW = 2.0;
+
+    const roadPositions = [];
+    const roadUvs = [];
+    const roadIndices = [];
+
+    const linePositions = [];
+    const lineColors = [];
+    const lineIndices = [];
+
+    // Colores de grupo a lo largo del recorrido:
+    // Operación (#f59e0b), Datos (#06b6d4), Torre (#d9a521), Inteligencia (#a855f7)
+    const colorStops = [
+      { t: 0.0, col: new THREE.Color('#f59e0b') },  // 01 Operación
+      { t: 0.14, col: new THREE.Color('#06b6d4') }, // 02 Datos
+      { t: 0.28, col: new THREE.Color('#06b6d4') }, // 03 Datos
+      { t: 0.40, col: new THREE.Color('#f59e0b') }, // 04 Operación
+      { t: 0.50, col: new THREE.Color('#d9a521') }, // 09 Torre
+      { t: 0.60, col: new THREE.Color('#a855f7') }, // 05 Inteligencia
+      { t: 0.72, col: new THREE.Color('#a855f7') }, // 06 Inteligencia
+      { t: 0.86, col: new THREE.Color('#a855f7') }, // 07 Inteligencia
+      { t: 1.0, col: new THREE.Color('#f59e0b') }   // 08 Operación
+    ];
+
+    const sampleColorAt = (t) => {
+      for (let i = 0; i < colorStops.length - 1; i++) {
+        const a = colorStops[i];
+        const b = colorStops[i + 1];
+        if (t >= a.t && t <= b.t) {
+          const f = (t - a.t) / (b.t - a.t);
+          return a.col.clone().lerp(b.col, f);
+        }
+      }
+      return colorStops[colorStops.length - 1].col.clone();
+    };
+
+    const up = new THREE.Vector3(0, 1, 0);
+    for (let i = 0; i <= segments; i++) {
+      const t = i / segments;
+      const pt = this.workflowCurve.getPointAt(t);
+      const tangent = this.workflowCurve.getTangentAt(t).normalize();
+      const side = new THREE.Vector3().crossVectors(up, tangent).normalize();
+
+      const rL = pt.clone().addScaledVector(side, -roadHalfW);
+      const rR = pt.clone().addScaledVector(side, roadHalfW);
+      roadPositions.push(rL.x, 0.25, rL.z, rR.x, 0.25, rR.z);
+      roadUvs.push(t * 36, 0, t * 36, 1);
+
+      const lL = pt.clone().addScaledVector(side, -lineHalfW);
+      const lR = pt.clone().addScaledVector(side, lineHalfW);
+      linePositions.push(lL.x, 0.36, lL.z, lR.x, 0.36, lR.z);
+
+      const c = sampleColorAt(t);
+      lineColors.push(c.r, c.g, c.b, c.r, c.g, c.b);
+
+      if (i < segments) {
+        const base = i * 2;
+        roadIndices.push(base, base + 1, base + 2, base + 1, base + 3, base + 2);
+        lineIndices.push(base, base + 1, base + 2, base + 1, base + 3, base + 2);
+      }
+    }
+
+    const roadGeo = new THREE.BufferGeometry();
+    roadGeo.setAttribute('position', new THREE.Float32BufferAttribute(roadPositions, 3));
+    roadGeo.setAttribute('uv', new THREE.Float32BufferAttribute(roadUvs, 2));
+    roadGeo.setIndex(roadIndices);
+    roadGeo.computeVertexNormals();
+
+    const uRoadMesh = new THREE.Mesh(roadGeo, this.materials.serviceRoad);
+    uRoadMesh.receiveShadow = true;
+    this.scene.add(uRoadMesh);
+
+    const lineGeo = new THREE.BufferGeometry();
+    lineGeo.setAttribute('position', new THREE.Float32BufferAttribute(linePositions, 3));
+    lineGeo.setAttribute('color', new THREE.Float32BufferAttribute(lineColors, 3));
+    lineGeo.setIndex(lineIndices);
+    lineGeo.computeVertexNormals();
+
+    const lineMat = new THREE.MeshBasicMaterial({
+      vertexColors: true,
+      side: THREE.DoubleSide
+    });
+    const workflowLineMesh = new THREE.Mesh(lineGeo, lineMat);
+    this.scene.add(workflowLineMesh);
+
+    // Ramales cortos de conexión entre cada hangar y la calle en U
+    const hangarLinks = [
+      { from: [-560, 380], to: [-435, 360] },
+      { from: [-600, 80], to: [-465, 80] },
+      { from: [-560, -220], to: [-435, -195] },
+      { from: [-360, -470], to: [-290, -355] },
+      { from: [360, -470], to: [290, -355] },
+      { from: [560, -220], to: [325, -165] },
+      { from: [600, 80], to: [465, 80] },
+      { from: [560, 380], to: [435, 360] }
+    ];
+    hangarLinks.forEach(({ from, to }) => {
+      const dx = to[0] - from[0];
+      const dz = to[1] - from[1];
+      const len = Math.hypot(dx, dz);
+      const spur = new THREE.Mesh(
+        new THREE.BoxGeometry(len, 0.22, 18),
+        this.materials.serviceRoad
+      );
+      spur.position.set((from[0] + to[0]) / 2, 0.21, (from[1] + to[1]) / 2);
+      spur.rotation.y = -Math.atan2(dz, dx);
+      spur.receiveShadow = true;
+      this.scene.add(spur);
+    });
+
+    // Pulsos luminosos que recorren la línea del trabajo del 01 al 08
+    const podMatGold = new THREE.MeshStandardMaterial({
+      color: 0xf59e0b,
+      emissive: 0xf59e0b,
+      emissiveIntensity: 0.85,
+      metalness: 0.8,
+      roughness: 0.2
+    });
+    for (let p = 0; p < 24; p++) {
+      const pod = new THREE.Mesh(new THREE.BoxGeometry(8, 1.4, 3.2), podMatGold);
+      const prog = p / 24;
+      const pt = this.workflowCurve.getPointAt(prog);
+      pod.position.set(pt.x, 0.9, pt.z);
+      this.scene.add(pod);
+
+      this.spinePackets.push({
+        mesh: pod,
+        progress: prog,
+        speed: 0.032 + (p % 3) * 0.005
+      });
+    }
+  }
+
+  /**
+   * 4. PÓRTICO DE ENTRADA EN (0, +620): LETRERO DEVMINUS SOBRE DOS POSTES
+   */
+  buildCeremonialEntranceGate() {
+    const gateGroup = new THREE.Group();
+    gateGroup.position.set(0, 0, 620);
+
+    // Plinto de travertino en la entrada (0, +620)
+    const gatePad = new THREE.Mesh(
+      new THREE.BoxGeometry(120, 1.2, 34),
+      this.materials.compoundPadDark
+    );
+    gatePad.position.y = 0.6;
+    gatePad.receiveShadow = true;
+    gateGroup.add(gatePad);
+
+    // Dos postes estructurales a ambos lados del eje ceremonial
+    const postHeight = 34;
+    [-42, 42].forEach((px) => {
+      const postBase = new THREE.Mesh(
+        new THREE.BoxGeometry(6.5, 3.2, 6.5),
+        this.materials.darkBronze
+      );
+      postBase.position.set(px, 1.6, 0);
+      postBase.castShadow = true;
+      gateGroup.add(postBase);
+
+      const post = new THREE.Mesh(
+        new THREE.BoxGeometry(3.8, postHeight, 3.8),
+        this.materials.darkCarbon
+      );
+      post.position.set(px, postHeight / 2, 0);
+      post.castShadow = true;
+      gateGroup.add(post);
+    });
+
+    // Marco y letrero DEVMINUS (DEV blanco, MINUS naranja #F26B21) sobre los dos postes
+    const signW = 92;
+    const signH = 20;
+    const signY = 28;
+
+    const frame = new THREE.Mesh(
+      new THREE.BoxGeometry(signW + 3.2, signH + 3.2, 3.0),
+      this.materials.darkBronze
+    );
+    frame.position.set(0, signY, 0);
+    frame.castShadow = true;
+    gateGroup.add(frame);
+
+    const backing = new THREE.Mesh(
+      new THREE.BoxGeometry(signW + 1.2, signH + 1.2, 3.4),
+      this.materials.darkCarbon
+    );
+    backing.position.set(0, signY, 0);
+    gateGroup.add(backing);
+
+    const gateTex = this.createEntranceGateSignTexture();
+    const gateSignMat = this.createEmissiveSignMaterial(gateTex);
+
+    // Cara Sur (+Z, mirando hacia quien entra desde el sur)
+    const frontFace = new THREE.Mesh(new THREE.PlaneGeometry(signW, signH), gateSignMat);
+    frontFace.position.set(0, signY, 1.85);
+    gateGroup.add(frontFace);
+
+    // Cara Norte (-Z, mirando hacia la plaza y la torre)
+    const backFace = new THREE.Mesh(new THREE.PlaneGeometry(signW, signH), gateSignMat);
+    backFace.rotation.y = Math.PI;
+    backFace.position.set(0, signY, -1.85);
+    gateGroup.add(backFace);
+
+    this.scene.add(gateGroup);
+  }
+
+  /**
+   * 5. PALMERAS CON INSTANCING A LO LARGO DEL EJE CEREMONIAL Y DEL BORDE DE LA PLAZA
    */
   buildInstancedDatePalms() {
     const palmPositions = [];
 
-    // Palmeras a lo largo del bulevar central
-    for (let x = -1820; x <= 1160; x += 95) {
-      palmPositions.push({ x, z: -64 });
-      palmPositions.push({ x, z: 4 });
+    // 1. Palmeras a lo largo del eje ceremonial desde la entrada (0, +600) hasta la laguna (0, -350)
+    for (let z = -330; z <= 595; z += 36) {
+      // Dejar libre el cruce con el borde de la plaza en z ≈ ±300
+      if (Math.abs(Math.abs(z) - 300) < 14) continue;
+      palmPositions.push({ x: -34, z });
+      palmPositions.push({ x: 34, z });
     }
 
-    // Palmeras alrededor del borde de la laguna de la Torre DevMinos
-    for (let a = 0; a < 28; a++) {
-      const ang = (a / 28) * Math.PI * 2;
-      palmPositions.push({
-        x: 1500 + Math.cos(ang) * 308,
-        z: -30 + Math.sin(ang) * 308
-      });
+    // 2. Palmeras a lo largo del borde de la plaza central de 300 m de radio
+    const plazaPalmCount = 48;
+    for (let i = 0; i < plazaPalmCount; i++) {
+      const ang = (i / plazaPalmCount) * Math.PI * 2;
+      const px = Math.cos(ang) * 308;
+      const pz = Math.sin(ang) * 308;
+      // Dejar abierto el paso del eje ceremonial en X ≈ 0
+      if (Math.abs(px) < 42) continue;
+      palmPositions.push({ x: px, z: pz });
     }
 
-    // Palmeras en las plazas de cada hangar
-    this.stages.forEach((st) => {
-      if (st.id === 'rascacielos-corporativo') return;
-      const hw = st.dimensions.width / 2 + 24;
-      const hd = st.dimensions.depth / 2 + 24;
-      [
-        [-hw, -hd],
-        [-hw, hd],
-        [hw, -hd],
-        [hw, hd],
-        [-hw, -hd * 0.4],
-        [-hw, hd * 0.4]
-      ].forEach(([ox, oz]) => {
-        palmPositions.push({ x: st.position.x + ox, z: st.position.z + oz });
-      });
-    });
+    // 3. Palmeras alrededor del borde de la laguna de 200 m de radio de la Torre DevMinus (0, -560)
+    const lagoonPalmCount = 28;
+    for (let a = 0; a < lagoonPalmCount; a++) {
+      const ang = (a / lagoonPalmCount) * Math.PI * 2;
+      const px = Math.cos(ang) * 214;
+      const pz = -560 + Math.sin(ang) * 214;
+      // Dejar abierto el puente ceremonial al sur de la laguna
+      if (Math.abs(px) < 32 && pz > -400) continue;
+      palmPositions.push({ x: px, z: pz });
+    }
 
     const count = palmPositions.length;
     const trunkGeo = new THREE.CylinderGeometry(0.42, 0.72, 14, 7);
@@ -647,11 +949,13 @@ export class Concept3Builder {
   }
 
   /**
-   * 4. VECINOS MONUMENTALES EN EL HORIZONTE LEJANO
+   * 6. VECINOS MONUMENTALES: BURJ KHALIFA AL NORTE DETRÁS DE LA TORRE Y BURJ AL ARAB AL SUROESTE EN EL MAR
    */
   buildDistantDubaiLandmarks() {
+    // Burj Khalifa (828 m) al fondo, al norte (-Z), detrás de la Torre DevMinus
     const burjGroup = new THREE.Group();
-    burjGroup.position.set(1850, 0, -1350);
+    burjGroup.position.set(240, 0, -2100);
+    const burjScaleY = 828 / 712;
 
     const tiers = [
       { rB: 42, rT: 35, h: 90, y: 45 },
@@ -666,24 +970,24 @@ export class Concept3Builder {
 
     tiers.forEach((t, i) => {
       const core = new THREE.Mesh(
-        new THREE.CylinderGeometry(t.rT, t.rB, t.h, 6),
+        new THREE.CylinderGeometry(t.rT, t.rB, t.h * burjScaleY, 6),
         this.materials.burjGlassFar
       );
-      core.position.y = t.y;
+      core.position.y = t.y * burjScaleY;
       core.castShadow = true;
       burjGroup.add(core);
 
       if (i < 6) {
         for (let w = 0; w < 3; w++) {
           const ang = (w * Math.PI * 2) / 3 + i * 0.22;
-          const wingH = t.h * (1 - w * 0.12);
+          const wingH = t.h * (1 - w * 0.12) * burjScaleY;
           const wing = new THREE.Mesh(
             new THREE.CylinderGeometry(t.rT * 0.55, t.rB * 0.6, wingH, 6),
             this.materials.burjGlassFar
           );
           wing.position.set(
             Math.cos(ang) * (t.rB * 0.65),
-            t.y - (t.h - wingH) / 2,
+            t.y * burjScaleY - (t.h * burjScaleY - wingH) / 2,
             Math.sin(ang) * (t.rB * 0.65)
           );
           burjGroup.add(wing);
@@ -698,13 +1002,13 @@ export class Concept3Builder {
     });
     this.aviationLightMaterials.push(beaconMat);
     const beacon = new THREE.Mesh(new THREE.SphereGeometry(4.2, 12, 12), beaconMat);
-    beacon.position.y = 712;
+    beacon.position.y = 828;
     burjGroup.add(beacon);
     this.scene.add(burjGroup);
 
-    // Burj Al Arab sobre el mar al oeste
+    // Burj Al Arab (321 m) en el mar, al suroeste (-X, +Z)
     const arabGroup = new THREE.Group();
-    arabGroup.position.set(-2250, 0, -1150);
+    arabGroup.position.set(-1650, 0, 680);
 
     const island = new THREE.Mesh(
       new THREE.CylinderGeometry(72, 82, 6, 6),
@@ -714,23 +1018,23 @@ export class Concept3Builder {
     arabGroup.add(island);
 
     const mast = new THREE.Mesh(
-      new THREE.BoxGeometry(10, 310, 10),
+      new THREE.BoxGeometry(10, 321, 10),
       this.materials.darkTitanium
     );
-    mast.position.set(-20, 155, 0);
+    mast.position.set(-20, 160.5, 0);
     arabGroup.add(mast);
 
     const hull = new THREE.Mesh(
-      new THREE.CylinderGeometry(20, 38, 260, 3),
+      new THREE.CylinderGeometry(20, 38, 265, 3),
       this.materials.supertallGlass
     );
-    hull.position.set(-4, 130, 0);
+    hull.position.set(-4, 132.5, 0);
     hull.rotation.y = Math.PI / 6;
     arabGroup.add(hull);
 
     for (let s = 0; s < 9; s++) {
       const t = s / 8;
-      const y = 26 + t * 215;
+      const y = 26 + t * 220;
       const rad = Math.sin(t * Math.PI) * 28 + 14;
       const arch = new THREE.Mesh(
         new THREE.TorusGeometry(rad, 1.2, 8, 20, Math.PI * 0.85),
@@ -745,89 +1049,7 @@ export class Concept3Builder {
   }
 
   /**
-   * 5. VIADUCTO ARQUITECTÓNICO DE DATOS
-   */
-  buildHighSpeedDataViaduct() {
-    const spineGroup = new THREE.Group();
-    const totalLength = 3400;
-    const centerX = -200;
-    const viaductZ = -30;
-
-    const beam = new THREE.Mesh(
-      new THREE.BoxGeometry(totalLength, 3.2, 14),
-      this.materials.darkCarbon
-    );
-    beam.position.set(centerX, 18, viaductZ);
-    beam.castShadow = true;
-    spineGroup.add(beam);
-
-    const glassTube = new THREE.Mesh(
-      new THREE.BoxGeometry(totalLength, 6.2, 13),
-      this.materials.obsidianGlass
-    );
-    glassTube.position.set(centerX, 22.5, viaductZ);
-    spineGroup.add(glassTube);
-
-    for (let px = -1850; px <= 1450; px += 150) {
-      const pier = new THREE.Mesh(
-        new THREE.BoxGeometry(3.8, 18, 6.5),
-        this.materials.darkTitanium
-      );
-      pier.position.set(px, 9, viaductZ);
-      pier.castShadow = true;
-      spineGroup.add(pier);
-    }
-
-    const crossX = [-1220, -540, 140];
-    crossX.forEach((cx) => {
-      const branchBeam = new THREE.Mesh(
-        new THREE.BoxGeometry(10, 2.6, 1580),
-        this.materials.darkCarbon
-      );
-      branchBeam.position.set(cx, 17.5, -30);
-      spineGroup.add(branchBeam);
-
-      const branchGlass = new THREE.Mesh(
-        new THREE.BoxGeometry(9.2, 5.0, 1580),
-        this.materials.obsidianGlass
-      );
-      branchGlass.position.set(cx, 21.0, -30);
-      spineGroup.add(branchGlass);
-    });
-
-    const harnessBridgeBeam = new THREE.Mesh(
-      new THREE.BoxGeometry(16, 4.0, 500),
-      this.materials.darkBronze
-    );
-    harnessBridgeBeam.position.set(1320, 22, 215);
-    spineGroup.add(harnessBridgeBeam);
-
-    const podMatGold = new THREE.MeshStandardMaterial({
-      color: 0xd9a521,
-      emissive: 0xd9a521,
-      emissiveIntensity: 0.45,
-      metalness: 0.9,
-      roughness: 0.2
-    });
-    for (let p = 0; p < 32; p++) {
-      const pod = new THREE.Mesh(new THREE.BoxGeometry(14, 3.0, 4.2), podMatGold);
-      const prog = p / 32;
-      pod.position.set(-1900 + prog * totalLength, 22.2, viaductZ);
-      spineGroup.add(pod);
-
-      this.spinePackets.push({
-        mesh: pod,
-        progress: prog,
-        speed: 0.028 + (p % 4) * 0.006,
-        totalLength
-      });
-    }
-
-    this.scene.add(spineGroup);
-  }
-
-  /**
-   * 6. HANGARES INDEPENDIENTES EN TRAVERTINO, ACERO CLARO, METAL OSCURO Y ACENTOS DORADOS
+   * 7. LOS OCHO HANGARES EN LOS DOS BRAZOS DE LA HERRADURA, MIRANDO HACIA LA PLAZA CENTRAL (0, 0)
    */
   buildIndependentHangars() {
     this.stages.forEach((stage) => {
@@ -840,32 +1062,36 @@ export class Concept3Builder {
 
       const group = new THREE.Group();
       group.position.set(stage.position.x, stage.position.y, stage.position.z);
+      // En coordenadas locales del hangar el frente (letrero) está en -X;
+      // rotamos group.rotation.y para que su frente (-X local) apunte directo hacia la plaza central (0, 0).
+      group.rotation.y = Math.atan2(-stage.position.z, stage.position.x);
       group.userData = { stageId: stage.id, stageData: stage };
 
       const { width: w, height: h, depth: d } = stage.dimensions;
       const accentMat = new THREE.MeshStandardMaterial({
-        color: 0xd9a521,
+        color: stage.accentHex,
         emissive: stage.accentHex,
-        emissiveIntensity: 0.35,
+        emissiveIntensity: 0.42,
         roughness: 0.25,
-        metalness: 0.9
+        metalness: 0.85
       });
       this.emissiveSignMaterials.push(accentMat);
 
       // Lote / Plaza en travertino claro #ece6da
       const compoundPad = new THREE.Mesh(
-        new THREE.BoxGeometry(w + 64, 1.4, d + 64),
+        new THREE.BoxGeometry(w + 52, 1.4, d + 52),
         this.materials.compoundPadDark
       );
       compoundPad.position.y = 0.7;
       compoundPad.receiveShadow = true;
       group.add(compoundPad);
 
+      // Borde perimetral con el color del grupo (Operación #f59e0b, Datos #06b6d4, Inteligencia #a855f7)
       const borderFence = new THREE.Mesh(
-        new THREE.BoxGeometry(w + 66, 0.5, d + 66),
-        this.materials.darkBronze
+        new THREE.BoxGeometry(w + 54, 0.6, d + 54),
+        accentMat
       );
-      borderFence.position.y = 1.2;
+      borderFence.position.y = 1.25;
       group.add(borderFence);
 
       const floor = new THREE.Mesh(
@@ -928,7 +1154,7 @@ export class Concept3Builder {
       for (let cx = -w / 2 + 5; cx <= w / 2 - 5; cx += 18) {
         const colN = new THREE.Mesh(
           new THREE.BoxGeometry(2.2, h, 2.2),
-          this.materials.darkBronze
+          accentMat
         );
         colN.position.set(cx, 1.3 + h / 2, -d / 2 - 0.8);
         colN.castShadow = true;
@@ -974,8 +1200,8 @@ export class Concept3Builder {
       }
 
       const roofTrim = new THREE.Mesh(
-        new THREE.BoxGeometry(w * 0.85, 1.2, 4.5),
-        this.materials.darkBronze
+        new THREE.BoxGeometry(w * 0.85, 1.4, 5.0),
+        accentMat
       );
       roofTrim.position.y = 2.1;
       roofGroup.add(roofTrim);
@@ -989,13 +1215,53 @@ export class Concept3Builder {
 
       this.buildHighContrastMachinery(group, stage, accentMat);
 
+      // Contorno suave de silueta con el color de su grupo (visible al elegir el edificio)
+      const highlightGroup = new THREE.Group();
+      highlightGroup.visible = false;
+
+      const shellMat = new THREE.MeshBasicMaterial({
+        color: stage.accentHex,
+        side: THREE.BackSide,
+        transparent: true,
+        opacity: 0.34,
+        depthWrite: false
+      });
+      const silhouetteShell = new THREE.Mesh(
+        new THREE.BoxGeometry(w + 7.5, h + 6.5, d + 7.5),
+        shellMat
+      );
+      silhouetteShell.position.set(0, 1.3 + (h + 2.5) / 2, 0);
+      highlightGroup.add(silhouetteShell);
+
+      const edgeMat = new THREE.LineBasicMaterial({
+        color: stage.accentHex,
+        transparent: true,
+        opacity: 0.9
+      });
+      const silhouetteEdges = new THREE.LineSegments(
+        new THREE.EdgesGeometry(new THREE.BoxGeometry(w + 5.0, h + 4.8, d + 5.0)),
+        edgeMat
+      );
+      silhouetteEdges.position.set(0, 1.3 + (h + 2.5) / 2, 0);
+      highlightGroup.add(silhouetteEdges);
+
+      const baseGlow = new THREE.Mesh(
+        new THREE.BoxGeometry(w + 60, 1.4, d + 60),
+        shellMat
+      );
+      baseGlow.position.set(0, 1.3, 0);
+      highlightGroup.add(baseGlow);
+
+      group.add(highlightGroup);
+      this.stageHighlightGroups.set(stage.id, highlightGroup);
+
       this.scene.add(group);
       this.buildingGroups.set(stage.id, group);
     });
   }
 
   /**
-   * MEGA-COMPLEJO HARNESS Y ROBOT GIGANTE IA (340m) CON CEREBRO 3D "LLMs"
+   * 8. HANGAR HARNESS EN (+560, -220) Y ROBOT GIGANTE IA EN (+400, -180) MIRANDO A LA PLAZA CENTRAL
    */
   buildHarnessCathedralAndGiantRobot(stage) {
     const complexGroup = new THREE.Group();
@@ -1005,6 +1271,13 @@ export class Concept3Builder {
     const { width: w, height: h, depth: d } = stage.dimensions;
 
     const goldAccentMat = this.materials.darkBronze;
+    const intelVioletMat = new THREE.MeshStandardMaterial({
+      color: stage.accentHex,
+      emissive: stage.accentHex,
+      emissiveIntensity: 0.45,
+      roughness: 0.25,
+      metalness: 0.85
+    });
     const orangeAccentMat = new THREE.MeshStandardMaterial({
       color: 0xf26b21,
       emissive: 0xf26b21,
@@ -1012,34 +1285,32 @@ export class Concept3Builder {
       roughness: 0.25,
       metalness: 0.8
     });
-    const cyanAccentMat = new THREE.MeshStandardMaterial({
-      color: 0x38bdf8,
-      emissive: 0x38bdf8,
-      emissiveIntensity: 0.45,
-      roughness: 0.25,
-      metalness: 0.8
-    });
-    this.emissiveSignMaterials.push(orangeAccentMat, cyanAccentMat);
+    this.emissiveSignMaterials.push(intelVioletMat, orangeAccentMat);
 
-    // Plaza en travertino claro #ece6da
+    // Subgrupo del edificio Hangar HARNESS rotado para mirar hacia la plaza central (0, 0)
+    const hangarSubGroup = new THREE.Group();
+    hangarSubGroup.rotation.y = Math.atan2(-stage.position.z, stage.position.x);
+    complexGroup.add(hangarSubGroup);
+
+    // Explanada bajo el Hangar HARNESS y el Robot
     const grandPlaza = new THREE.Mesh(
-      new THREE.BoxGeometry(520, 2.2, 420),
+      new THREE.BoxGeometry(w + 170, 2.0, d + 75),
       this.materials.compoundPadDark
     );
-    grandPlaza.position.set(-90, 1.1, -60);
+    grandPlaza.position.set(-55, 1.0, 0);
     grandPlaza.receiveShadow = true;
     grandPlaza.userData = { stageId: stage.id };
-    complexGroup.add(grandPlaza);
+    hangarSubGroup.add(grandPlaza);
     this.pickableMeshes.push(grandPlaza);
 
     const plazaBorder = new THREE.Mesh(
-      new THREE.BoxGeometry(524, 1.0, 424),
-      goldAccentMat
+      new THREE.BoxGeometry(w + 174, 0.9, d + 79),
+      intelVioletMat
     );
-    plazaBorder.position.set(-90, 1.3, -60);
-    complexGroup.add(plazaBorder);
+    plazaBorder.position.set(-55, 1.2, 0);
+    hangarSubGroup.add(plazaBorder);
 
-    // Hangar Central HARNESS
+    // Cuerpo del Hangar HARNESS (altura total con arcos <= 90 m)
     const hangarFloor = new THREE.Mesh(
       new THREE.BoxGeometry(w, 2.0, d),
       this.materials.compoundPadDark
@@ -1047,7 +1318,7 @@ export class Concept3Builder {
     hangarFloor.position.set(0, 2.2, 0);
     hangarFloor.receiveShadow = true;
     hangarFloor.userData = { stageId: stage.id };
-    complexGroup.add(hangarFloor);
+    hangarSubGroup.add(hangarFloor);
     this.pickableMeshes.push(hangarFloor);
 
     const baseWallH = h * 0.52;
@@ -1059,7 +1330,7 @@ export class Concept3Builder {
     mainBody.castShadow = true;
     mainBody.receiveShadow = true;
     mainBody.userData = { stageId: stage.id };
-    complexGroup.add(mainBody);
+    hangarSubGroup.add(mainBody);
     this.pickableMeshes.push(mainBody);
 
     const upperGlassH = h * 0.48;
@@ -1069,52 +1340,52 @@ export class Concept3Builder {
     );
     upperGlass.position.set(0, 2.2 + baseWallH + upperGlassH / 2, 0);
     upperGlass.userData = { stageId: stage.id };
-    complexGroup.add(upperGlass);
+    hangarSubGroup.add(upperGlass);
     this.pickableMeshes.push(upperGlass);
 
     for (let ax = -w / 2 + 15; ax <= w / 2 - 15; ax += 30) {
       const buttressN = new THREE.Mesh(
-        new THREE.BoxGeometry(4.5, h + 12, 8),
-        this.materials.darkBronze
+        new THREE.BoxGeometry(4.5, h + 10, 8),
+        intelVioletMat
       );
-      buttressN.position.set(ax, (h + 12) / 2, -d / 2 - 3);
+      buttressN.position.set(ax, (h + 10) / 2, -d / 2 - 3);
       buttressN.castShadow = true;
-      complexGroup.add(buttressN);
+      hangarSubGroup.add(buttressN);
 
       const buttressS = buttressN.clone();
-      buttressS.position.set(ax, (h + 12) / 2, d / 2 + 3);
-      complexGroup.add(buttressS);
+      buttressS.position.set(ax, (h + 10) / 2, d / 2 + 3);
+      hangarSubGroup.add(buttressS);
 
       const archCross = new THREE.Mesh(
-        new THREE.BoxGeometry(4.8, 5.5, d + 14),
-        this.materials.darkBronze
+        new THREE.BoxGeometry(4.8, 4.5, d + 14),
+        intelVioletMat
       );
-      archCross.position.set(ax, h + 6, 0);
+      archCross.position.set(ax, h + 5, 0);
       archCross.castShadow = true;
-      complexGroup.add(archCross);
+      hangarSubGroup.add(archCross);
     }
 
-    for (let gx = -65; gx <= 65; gx += 42) {
+    for (let gx = -56; gx <= 56; gx += 38) {
       const reactorCore = new THREE.Mesh(
-        new THREE.CylinderGeometry(9, 11, 42, 24),
+        new THREE.CylinderGeometry(8.5, 10.5, 40, 24),
         this.materials.darkCarbon
       );
-      reactorCore.position.set(gx, 24, 0);
-      complexGroup.add(reactorCore);
+      reactorCore.position.set(gx, 23, 0);
+      hangarSubGroup.add(reactorCore);
 
       const gyroRing = new THREE.Mesh(
-        new THREE.TorusGeometry(14, 1.2, 14, 32),
-        goldAccentMat
+        new THREE.TorusGeometry(13, 1.1, 14, 32),
+        intelVioletMat
       );
-      gyroRing.position.set(gx, 28, 0);
-      complexGroup.add(gyroRing);
+      gyroRing.position.set(gx, 27, 0);
+      hangarSubGroup.add(gyroRing);
       this.animatedObjects.push({ type: 'rotate-xyz', mesh: gyroRing, speed: 1.3 });
     }
 
     const roofGroup = new THREE.Group();
-    roofGroup.position.y = h + 3;
+    roofGroup.position.y = h + 2.5;
     const roofSlab = new THREE.Mesh(
-      new THREE.BoxGeometry(w + 6, 3.8, d + 6),
+      new THREE.BoxGeometry(w + 6, 3.4, d + 6),
       this.materials.darkTitanium
     );
     roofSlab.castShadow = true;
@@ -1122,52 +1393,66 @@ export class Concept3Builder {
     roofSlab.userData = { stageId: stage.id };
     roofGroup.add(roofSlab);
     this.pickableMeshes.push(roofSlab);
-    complexGroup.add(roofGroup);
+    hangarSubGroup.add(roofGroup);
 
     this.roofMeshes.set(stage.id, {
       group: roofGroup,
-      closedY: h + 3,
-      openY: h + 85
+      closedY: h + 2.5,
+      openY: h + 82
     });
 
-    // Letrero monumental "HARNESS"
-    const harnessSignTex = this.createMonumentalWordSignTexture(
-      'HARNESS',
-      'SHARED AGENTIC HARNESS // CENTRAL HUB',
-      '#F26B21'
-    );
+    // Letrero físico "06 HARNESS" integrado en la fachada frontal que mira a la plaza, con franja de su color de grupo
+    const harnessSignTex = this.createSignboardTexture(stage);
     const harnessSignMat = this.createEmissiveSignMaterial(harnessSignTex);
 
-    const signFrameFront = new THREE.Mesh(
-      new THREE.BoxGeometry(3.6, 37, 140),
-      this.materials.darkBronze
+    // Franja horizontal del color de su grupo (#a855f7) integrada a lo largo de la fachada frontal
+    const facadeStripe = new THREE.Mesh(
+      new THREE.BoxGeometry(1.6, 3.2, d - 2),
+      intelVioletMat
     );
-    signFrameFront.position.set(-w / 2 - 4, h + 22, 0);
-    complexGroup.add(signFrameFront);
+    facadeStripe.position.set(-w / 2 - 0.6, h - 19.5, 0);
+    hangarSubGroup.add(facadeStripe);
+
+    const signBackingFront = new THREE.Mesh(
+      new THREE.BoxGeometry(2.2, 22, 118),
+      this.materials.darkCarbon
+    );
+    signBackingFront.position.set(-w / 2 - 0.8, h - 6.5, 0);
+    signBackingFront.userData = { stageId: stage.id };
+    hangarSubGroup.add(signBackingFront);
+    this.pickableMeshes.push(signBackingFront);
+
+    const signFrameFront = new THREE.Mesh(
+      new THREE.BoxGeometry(1.6, 23.6, 120),
+      intelVioletMat
+    );
+    signFrameFront.position.set(-w / 2 - 0.3, h - 6.5, 0);
+    hangarSubGroup.add(signFrameFront);
 
     const signPlateFront = new THREE.Mesh(
-      new THREE.PlaneGeometry(136, 34),
+      new THREE.PlaneGeometry(116, 20.5),
       harnessSignMat
     );
     signPlateFront.rotation.y = -Math.PI / 2;
-    signPlateFront.position.set(-w / 2 - 6.2, h + 22, 0);
+    signPlateFront.position.set(-w / 2 - 2.05, h - 6.5, 0);
     signPlateFront.userData = { stageId: stage.id };
-    complexGroup.add(signPlateFront);
+    hangarSubGroup.add(signPlateFront);
     this.pickableMeshes.push(signPlateFront);
 
-    [-64, 64].forEach((sz) => {
-      const signPillar = new THREE.Mesh(
-        new THREE.BoxGeometry(4.5, h + 38, 4.5),
-        this.materials.darkCarbon
-      );
-      signPillar.position.set(-w / 2 - 4, (h + 38) / 2, sz);
-      complexGroup.add(signPillar);
-    });
+    // =========================================================================
+    // EL ROBOT GIGANTE EN (+400, -180), DEL LADO INTERIOR DE LA U, MIRANDO A LA PLAZA (0, 0)
+    // =========================================================================
+    // Posición local respecto a complexGroup (+560, 0, -220): (-160, 0, +40) => mundo (+400, 0, -180)
+    const robotLocalX = 400 - stage.position.x;
+    const robotLocalZ = -180 - stage.position.z;
+    const robotBaseUnits = 170 * 2;
+    const robotScale = GIANT_ROBOT_HEIGHT_M / robotBaseUnits;
 
-    // Robot Gigante de IA (340m) en acero claro (#c4c9d0), metal oscuro (#22262e) y acentos dorados (#d9a521)
     const robotGroup = new THREE.Group();
-    robotGroup.position.set(-180, 0, -140);
-    robotGroup.rotation.y = -Math.PI / 2;
+    robotGroup.position.set(robotLocalX, 0, robotLocalZ);
+    // El frente del robot (+Z local) apunta directo desde (+400, -180) hacia la plaza central (0, 0)
+    robotGroup.rotation.y = Math.atan2(0 - 400, 0 - (-180));
+    robotGroup.scale.setScalar(robotScale);
     complexGroup.add(robotGroup);
 
     const pedestalBase = new THREE.Mesh(
@@ -1183,7 +1468,7 @@ export class Concept3Builder {
 
     const pedestalRing = new THREE.Mesh(
       new THREE.TorusGeometry(60, 1.6, 12, 32),
-      goldAccentMat
+      intelVioletMat
     );
     pedestalRing.rotation.x = Math.PI / 2;
     pedestalRing.position.y = 12.5;
@@ -1467,7 +1752,7 @@ export class Concept3Builder {
     });
     const cortexRightMat = new THREE.MeshStandardMaterial({
       color: 0xb8cde0,
-      emissive: 0x38bdf8,
+      emissive: 0xa855f7,
       emissiveIntensity: 0.28,
       roughness: 0.22,
       metalness: 0.82
@@ -1557,7 +1842,7 @@ export class Concept3Builder {
 
     const tokenRing2 = new THREE.Mesh(
       new THREE.TorusGeometry(34, 0.8, 12, 48),
-      orangeAccentMat
+      intelVioletMat
     );
     tokenRing2.rotation.y = Math.PI / 3;
     brainSculptGroup.add(tokenRing2);
@@ -1575,7 +1860,7 @@ export class Concept3Builder {
     const llmsSignTex = this.createMonumentalWordSignTexture(
       'LLMs',
       'NEURAL BRAIN // LARGE LANGUAGE MODELS',
-      '#F26B21'
+      stage.color
     );
     const llmsSignMat = this.createEmissiveSignMaterial(llmsSignTex);
 
@@ -1603,22 +1888,24 @@ export class Concept3Builder {
     llmsPlateBack.position.set(0, 42, -1.8);
     brainContainer.add(llmsPlateBack);
 
-    // Torre y Arnés de Acoplamiento
+    // =========================================================================
+    // TORRE DE ARNÉS Y CABLES QUE UNEN EL ROBOT (+400, -180) A SU HANGAR (+560, -220)
+    // =========================================================================
     const harnessRigGroup = new THREE.Group();
     complexGroup.add(harnessRigGroup);
 
-    const gantryX = -85;
-    const gantryZ = -70;
+    const gantryX = -92;
+    const gantryZ = 23;
     const gantryH = 305;
 
     [
-      [-18, -18],
-      [18, -18],
-      [-18, 18],
-      [18, 18]
+      [-14, -14],
+      [14, -14],
+      [-14, 14],
+      [14, 14]
     ].forEach(([gx, gz]) => {
       const col = new THREE.Mesh(
-        new THREE.BoxGeometry(5.5, gantryH, 5.5),
+        new THREE.BoxGeometry(5.0, gantryH, 5.0),
         this.materials.darkCarbon
       );
       col.position.set(gantryX + gx, gantryH / 2, gantryZ + gz);
@@ -1628,22 +1915,22 @@ export class Concept3Builder {
 
     for (let gy = 35; gy <= 295; gy += 45) {
       const collar = new THREE.Mesh(
-        new THREE.BoxGeometry(42, 4.5, 42),
-        this.materials.darkBronze
+        new THREE.BoxGeometry(34, 4.2, 34),
+        intelVioletMat
       );
       collar.position.set(gantryX, gy, gantryZ);
       harnessRigGroup.add(collar);
     }
 
     const clampLevels = [
-      { y: 184, radius: 30, colorMat: goldAccentMat },
-      { y: 242, radius: 42, colorMat: orangeAccentMat },
-      { y: 282, radius: 34, colorMat: goldAccentMat }
+      { y: 184 * robotScale, radius: 30 * robotScale, colorMat: goldAccentMat },
+      { y: 242 * robotScale, radius: 42 * robotScale, colorMat: intelVioletMat },
+      { y: 282 * robotScale, radius: 34 * robotScale, colorMat: goldAccentMat }
     ];
 
-    const robotPos = new THREE.Vector3(-180, 0, -140);
+    const robotPos = new THREE.Vector3(robotLocalX, 0, robotLocalZ);
     const gantryPos = new THREE.Vector3(gantryX, 0, gantryZ);
-    const hangarLinkPos = new THREE.Vector3(-40, 0, -25);
+    const hangarLinkPos = new THREE.Vector3(-48, 0, 12);
 
     clampLevels.forEach((lvl) => {
       const pStart = new THREE.Vector3(gantryPos.x, lvl.y, gantryPos.z);
@@ -1652,7 +1939,7 @@ export class Concept3Builder {
       const mid = pStart.clone().add(pEnd).multiplyScalar(0.5);
 
       const bridgeArm = new THREE.Mesh(
-        new THREE.BoxGeometry(10, 7, dist),
+        new THREE.BoxGeometry(9, 6.5, dist),
         this.materials.darkBronze
       );
       bridgeArm.position.copy(mid);
@@ -1688,7 +1975,7 @@ export class Concept3Builder {
 
       const pulseMesh = new THREE.Mesh(
         new THREE.SphereGeometry(4.5, 12, 12),
-        idx % 2 === 0 ? orangeAccentMat : goldAccentMat
+        idx % 2 === 0 ? intelVioletMat : goldAccentMat
       );
       harnessRigGroup.add(pulseMesh);
       this.harnessPulses.push({
@@ -1700,39 +1987,85 @@ export class Concept3Builder {
       });
     });
 
+    // Contorno suave de silueta con el color de su grupo (#a855f7) para el Hangar HARNESS y el Robot Gigante
+    const highlightGroup = new THREE.Group();
+    highlightGroup.visible = false;
+
+    const shellMat = new THREE.MeshBasicMaterial({
+      color: stage.accentHex,
+      side: THREE.BackSide,
+      transparent: true,
+      opacity: 0.34,
+      depthWrite: false
+    });
+    const edgeMat = new THREE.LineBasicMaterial({
+      color: stage.accentHex,
+      transparent: true,
+      opacity: 0.9
+    });
+
+    const hangarShell = new THREE.Mesh(
+      new THREE.BoxGeometry(w + 10, h + 14, d + 10),
+      shellMat
+    );
+    hangarShell.position.set(0, (h + 10) / 2, 0);
+    hangarShell.rotation.y = hangarSubGroup.rotation.y;
+    highlightGroup.add(hangarShell);
+
+    const hangarEdges = new THREE.LineSegments(
+      new THREE.EdgesGeometry(new THREE.BoxGeometry(w + 8, h + 12, d + 8)),
+      edgeMat
+    );
+    hangarEdges.position.set(0, (h + 10) / 2, 0);
+    hangarEdges.rotation.y = hangarSubGroup.rotation.y;
+    highlightGroup.add(hangarEdges);
+
+    const robotSilhouette = new THREE.Mesh(
+      new THREE.CylinderGeometry(42, 62, GIANT_ROBOT_HEIGHT_M + 20, 16),
+      shellMat
+    );
+    robotSilhouette.position.set(robotLocalX, (GIANT_ROBOT_HEIGHT_M + 20) / 2, robotLocalZ);
+    highlightGroup.add(robotSilhouette);
+
+    complexGroup.add(highlightGroup);
+    this.stageHighlightGroups.set(stage.id, highlightGroup);
+
     this.scene.add(complexGroup);
     this.buildingGroups.set(stage.id, complexGroup);
   }
 
+  /**
+   * Letrero físico integrado en la fachada frontal que mira a la plaza central,
+   * como el DEVMINUS de la torre: número y nombre corto ("01 INVENTARIOS") con una franja del color de su grupo.
+   */
   buildFrontSignboardPortal(group, stage, w, h, d, accentMat) {
-    const signWidth = Math.min(d * 0.78, 86);
-    const signHeight = 16;
-    const frontX = -w / 2 - 2.2;
+    const signWidth = Math.min(d * 0.86, 94);
+    const signHeight = 16.5;
+    const frontX = -w / 2 - 0.6;
+    const signCenterY = h - signHeight / 2 - 1.2;
 
-    [-signWidth / 2 + 2, signWidth / 2 - 2].forEach((sz) => {
-      const pillar = new THREE.Mesh(
-        new THREE.BoxGeometry(3.2, h + 10, 3.2),
-        this.materials.darkCarbon
-      );
-      pillar.position.set(frontX, (h + 10) / 2, sz);
-      pillar.castShadow = true;
-      group.add(pillar);
-    });
+    // Franja horizontal integrada a todo lo ancho de la fachada frontal con el color de su grupo
+    const groupStripe = new THREE.Mesh(
+      new THREE.BoxGeometry(1.4, 2.4, d - 1.2),
+      accentMat
+    );
+    groupStripe.position.set(frontX, signCenterY - signHeight / 2 - 1.8, 0);
+    group.add(groupStripe);
 
     const signBacking = new THREE.Mesh(
-      new THREE.BoxGeometry(2.4, signHeight + 2.4, signWidth + 2.4),
+      new THREE.BoxGeometry(2.0, signHeight + 1.8, signWidth + 1.8),
       this.materials.darkCarbon
     );
-    signBacking.position.set(frontX - 0.6, h + 2, 0);
+    signBacking.position.set(frontX - 0.4, signCenterY, 0);
     signBacking.userData = { stageId: stage.id };
     group.add(signBacking);
     this.pickableMeshes.push(signBacking);
 
     const signGoldFrame = new THREE.Mesh(
-      new THREE.BoxGeometry(1.8, signHeight + 3.2, signWidth + 3.2),
-      this.materials.darkBronze
+      new THREE.BoxGeometry(1.4, signHeight + 2.8, signWidth + 2.8),
+      accentMat
     );
-    signGoldFrame.position.set(frontX - 0.2, h + 2, 0);
+    signGoldFrame.position.set(frontX, signCenterY, 0);
     group.add(signGoldFrame);
 
     const signTexture = this.createSignboardTexture(stage);
@@ -1742,16 +2075,16 @@ export class Concept3Builder {
       signFaceMat
     );
     signFace.rotation.y = -Math.PI / 2;
-    signFace.position.set(frontX - 1.9, h + 2, 0);
+    signFace.position.set(frontX - 1.55, signCenterY, 0);
     signFace.userData = { stageId: stage.id };
     group.add(signFace);
     this.pickableMeshes.push(signFace);
 
     const entranceRunway = new THREE.Mesh(
       new THREE.BoxGeometry(28, 0.35, 24),
-      this.materials.darkBronze
+      accentMat
     );
-    entranceRunway.position.set(frontX - 14, 1.45, 0);
+    entranceRunway.position.set(frontX - 15, 1.45, 0);
     group.add(entranceRunway);
   }
 
@@ -1769,7 +2102,7 @@ export class Concept3Builder {
 
             const gitBox = new THREE.Mesh(
               new THREE.BoxGeometry(7, 5.5, 11),
-              this.materials.darkBronze
+              accentMat
             );
             gitBox.position.set(rx, 9 + (Math.abs(rx + rz) % 9), rz);
             group.add(gitBox);
@@ -1777,7 +2110,7 @@ export class Concept3Builder {
         }
         const crane = new THREE.Mesh(
           new THREE.BoxGeometry(100, 2.2, 4.5),
-          this.materials.darkBronze
+          accentMat
         );
         crane.position.set(0, 28, 0);
         group.add(crane);
@@ -1797,7 +2130,7 @@ export class Concept3Builder {
             for (let ry = 5; ry <= 19; ry += 4.5) {
               const ring = new THREE.Mesh(
                 new THREE.TorusGeometry(6.8, 0.42, 10, 24),
-                this.materials.darkBronze
+                accentMat
               );
               ring.rotation.x = Math.PI / 2;
               ring.position.set(sx, ry, sz);
@@ -1810,7 +2143,7 @@ export class Concept3Builder {
       case 'bodega-rag': {
         const accelerator = new THREE.Mesh(
           new THREE.CylinderGeometry(9.0, 9.0, 36, 20, 1, true),
-          this.materials.darkBronze
+          accentMat
         );
         accelerator.rotation.z = Math.PI / 2;
         accelerator.position.set(-18, 14, 0);
@@ -1819,9 +2152,9 @@ export class Concept3Builder {
         const hnswCube = new THREE.Mesh(
           new THREE.BoxGeometry(16, 16, 16),
           new THREE.MeshStandardMaterial({
-            color: 0xd9a521,
-            emissive: 0xd9a521,
-            emissiveIntensity: 0.4,
+            color: stage.accentHex,
+            emissive: stage.accentHex,
+            emissiveIntensity: 0.5,
             wireframe: true
           })
         );
@@ -1848,7 +2181,7 @@ export class Concept3Builder {
 
           const lower = new THREE.Mesh(
             new THREE.BoxGeometry(2.4, 13, 2.4),
-            this.materials.darkBronze
+            accentMat
           );
           lower.position.set(0, 6, 0);
           lower.rotation.z = 0.32;
@@ -1878,7 +2211,7 @@ export class Concept3Builder {
           const ang = (n * Math.PI * 2) / 8;
           const node = new THREE.Mesh(
             new THREE.SphereGeometry(2.8, 16, 16),
-            this.materials.darkBronze
+            accentMat
           );
           node.position.set(Math.cos(ang) * 13, Math.sin(ang * 2) * 3.5, Math.sin(ang) * 13);
           graphRig.add(node);
@@ -1898,14 +2231,14 @@ export class Concept3Builder {
         for (let gx = -35; gx <= 35; gx += 14) {
           const portal = new THREE.Mesh(
             new THREE.BoxGeometry(2.4, 22, 52),
-            this.materials.darkBronze
+            accentMat
           );
           portal.position.set(gx, 12.4, 0);
           group.add(portal);
         }
         const laser = new THREE.Mesh(
           new THREE.BoxGeometry(82, 0.5, 48),
-          new THREE.MeshBasicMaterial({ color: 0xf26b21, transparent: true, opacity: 0.65 })
+          new THREE.MeshBasicMaterial({ color: stage.accentHex, transparent: true, opacity: 0.65 })
         );
         laser.position.set(0, 12, 0);
         group.add(laser);
@@ -1925,7 +2258,7 @@ export class Concept3Builder {
           for (let mx = -45; mx <= 45; mx += 22.5) {
             const cell = new THREE.Mesh(
               new THREE.BoxGeometry(8.5, 18, 15),
-              this.materials.darkBronze
+              accentMat
             );
             cell.position.set(mx, 11, lz);
             group.add(cell);
@@ -1937,18 +2270,18 @@ export class Concept3Builder {
   }
 
   /**
-   * 7. RASCACIELOS DEVMINOS SUPERTALL (490M) EN VIDRIO AZUL PLATEADO CON ALETAS BLANCAS CADA 3M
-   *    + LETRERO EMISIVO "DEV" (BLANCO) "MINUS" (#F26B21)
+   * 9. TORRE DEVMINUS EN (0, -560): 770 M TOTAL (590 M DE CUERPO + AGUJA HASTA 770 M),
+   *    HELIPUERTO A 547 M Y LETRERO DEVMINUS EN LA FACHADA SUR (+Z)
    */
-  buildDevMinosSupertallSkyscraper() {
+  buildDevMinusSupertallSkyscraper() {
     const stage = this.stages.find((s) => s.id === 'rascacielos-corporativo');
     const hqGroup = new THREE.Group();
     hqGroup.position.set(stage.position.x, 0, stage.position.z);
     hqGroup.userData = { stageId: stage.id, stageData: stage };
 
-    // Isla / Podio en travertino claro en el centro de la laguna turquesa
+    // Isla / Podio en travertino claro en el centro de la laguna circular de 200 m de radio
     const podiumGround = new THREE.Mesh(
-      new THREE.CylinderGeometry(125, 134, 3.5, 48),
+      new THREE.CylinderGeometry(92, 98, 3.5, 48),
       this.materials.compoundPadDark
     );
     podiumGround.position.y = 1.75;
@@ -1956,19 +2289,21 @@ export class Concept3Builder {
     hqGroup.add(podiumGround);
 
     const podiumRing = new THREE.Mesh(
-      new THREE.TorusGeometry(130, 0.9, 8, 48),
+      new THREE.TorusGeometry(95, 0.9, 8, 48),
       this.materials.darkBronze
     );
     podiumRing.rotation.x = Math.PI / 2;
     podiumRing.position.y = 2.8;
     hqGroup.add(podiumRing);
 
+    // Escalamos en vertical los 5 tramos del cuerpo para que alcancen exactamente 590 m
+    const bodyScaleY = 590 / 491.5;
     const tiers = [
-      { w: 84, h: 105, y: 55, rot: 0 },
-      { w: 70, h: 105, y: 160, rot: 0.06 },
-      { w: 56, h: 105, y: 265, rot: 0.12 },
-      { w: 44, h: 100, y: 367, rot: 0.18 },
-      { w: 32, h: 75, y: 454, rot: 0.24 }
+      { w: 84, h: 105 * bodyScaleY, y: 55 * bodyScaleY, rot: 0 },
+      { w: 70, h: 105 * bodyScaleY, y: 160 * bodyScaleY, rot: 0.06 },
+      { w: 56, h: 105 * bodyScaleY, y: 265 * bodyScaleY, rot: 0.12 },
+      { w: 44, h: 100 * bodyScaleY, y: 367 * bodyScaleY, rot: 0.18 },
+      { w: 32, h: 75 * bodyScaleY, y: 454 * bodyScaleY, rot: 0.24 }
     ];
 
     tiers.forEach((t) => {
@@ -2006,55 +2341,128 @@ export class Concept3Builder {
       hqGroup.add(belt);
     });
 
-    // Letrero DEV (blanco) MINUS (#F26B21) con material emisivo
+    // Aguja arquitectónica desde los 590 m del cuerpo hasta los 770 m totales (180 m de aguja)
+    const spireCrown = new THREE.Mesh(
+      new THREE.CylinderGeometry(8.5, 13.5, 28, 16),
+      this.materials.supertallGlass
+    );
+    spireCrown.position.y = 604;
+    spireCrown.castShadow = true;
+    spireCrown.userData = { stageId: stage.id };
+    hqGroup.add(spireCrown);
+    this.pickableMeshes.push(spireCrown);
+
+    const spireLower = new THREE.Mesh(
+      new THREE.CylinderGeometry(3.8, 7.5, 72, 16),
+      this.materials.darkTitanium
+    );
+    spireLower.position.y = 654;
+    spireLower.castShadow = true;
+    spireLower.userData = { stageId: stage.id };
+    hqGroup.add(spireLower);
+    this.pickableMeshes.push(spireLower);
+
+    const spireUpper = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.45, 3.8, 80, 12),
+      this.materials.darkBronze
+    );
+    spireUpper.position.y = 730;
+    spireUpper.castShadow = true;
+    spireUpper.userData = { stageId: stage.id };
+    hqGroup.add(spireUpper);
+    this.pickableMeshes.push(spireUpper);
+
+    [618, 650, 682, 715, 745].forEach((ry, idx) => {
+      const spireRing = new THREE.Mesh(
+        new THREE.TorusGeometry(Math.max(1.4, 8.2 - idx * 1.45), 0.55, 8, 24),
+        this.materials.darkBronze
+      );
+      spireRing.rotation.x = Math.PI / 2;
+      spireRing.position.y = ry;
+      hqGroup.add(spireRing);
+    });
+
+    // Letrero DEVMINUS (DEV blanco, MINUS naranja #F26B21) en la fachada que mira al sur (+Z)
     const hqSignTex = this.createSignboardTexture(stage);
     const hqSignMat = this.createEmissiveSignMaterial(hqSignTex);
+
+    const hqSignBacking = new THREE.Mesh(
+      new THREE.BoxGeometry(90, 24, 2.2),
+      this.materials.darkBronze
+    );
+    hqSignBacking.position.set(0, 142, 43.2);
+    hqGroup.add(hqSignBacking);
+
     const hqSignMesh = new THREE.Mesh(new THREE.PlaneGeometry(88, 22), hqSignMat);
-    hqSignMesh.rotation.y = -Math.PI / 2;
-    hqSignMesh.position.set(-45, 118, 0);
+    hqSignMesh.position.set(0, 142, 44.5);
     hqSignMesh.userData = { stageId: stage.id };
     hqGroup.add(hqSignMesh);
     this.pickableMeshes.push(hqSignMesh);
 
+    // Segundo letrero DEVMINUS en la corona sur (visible desde toda la herradura)
+    const hqCrownBacking = new THREE.Mesh(
+      new THREE.BoxGeometry(58, 15.5, 2.0),
+      this.materials.darkBronze
+    );
+    hqCrownBacking.position.set(0, 485, 23.2);
+    hqGroup.add(hqCrownBacking);
+
+    const hqCrownSign = new THREE.Mesh(new THREE.PlaneGeometry(56, 14), hqSignMat);
+    hqCrownSign.position.set(0, 485, 24.4);
+    hqCrownSign.userData = { stageId: stage.id };
+    hqGroup.add(hqCrownSign);
+    this.pickableMeshes.push(hqCrownSign);
+
+    // Elevador magnético exterior recorriendo el cuerpo de 590 m
     const elevatorTrack = new THREE.Mesh(
-      new THREE.BoxGeometry(3.2, 475, 6.0),
+      new THREE.BoxGeometry(3.2, 575, 6.0),
       this.materials.darkCarbon
     );
-    elevatorTrack.position.set(-43, 240, 0);
+    elevatorTrack.position.set(-43, 290, 0);
     hqGroup.add(elevatorTrack);
 
     const elevatorPod = new THREE.Mesh(
       new THREE.BoxGeometry(5.5, 12, 8.5),
       this.materials.darkBronze
     );
-    elevatorPod.position.set(-45, 240, 0);
+    elevatorPod.position.set(-45, 290, 0);
     hqGroup.add(elevatorPod);
     this.animatedObjects.push({
       type: 'y-oscillate',
       mesh: elevatorPod,
-      baseY: 245,
-      amplitude: 215,
+      baseY: 292,
+      amplitude: 260,
       speed: 0.65
     });
+
+    // Helipuerto a 547 m en voladizo sobre la cara sur (+Z = +34 -> mundo z = -526)
+    const helipadZ = 34;
+    const helipadArm = new THREE.Mesh(
+      new THREE.BoxGeometry(18, 4.5, 28),
+      this.materials.darkTitanium
+    );
+    helipadArm.position.set(0, 543.4, 18);
+    hqGroup.add(helipadArm);
 
     const helipadCollar = new THREE.Mesh(
       new THREE.CylinderGeometry(26, 18, 5.5, 32),
       this.materials.darkTitanium
     );
-    helipadCollar.position.y = 488;
+    helipadCollar.position.set(0, 543.4, helipadZ);
     hqGroup.add(helipadCollar);
 
     const helipadDeck = new THREE.Mesh(
       new THREE.CylinderGeometry(28, 28, 1.8, 36),
       this.materials.helipadDeck
     );
-    helipadDeck.position.y = 491;
+    // Superficie superior exactamente a 547.0 m (546.1 + 0.9 = 547.0)
+    helipadDeck.position.set(0, 546.1, helipadZ);
     helipadDeck.receiveShadow = true;
     helipadDeck.userData = { stageId: stage.id };
     hqGroup.add(helipadDeck);
     this.pickableMeshes.push(helipadDeck);
 
-    // Luces de aviación en el helipuerto
+    // Luces de aviación en el helipuerto (547 m) y en la punta de la aguja (770 m)
     const avLightMat = new THREE.MeshStandardMaterial({
       color: 0xf26b21,
       emissive: 0xf26b21,
@@ -2065,9 +2473,65 @@ export class Concept3Builder {
     for (let b = 0; b < 24; b++) {
       const ang = (b * Math.PI * 2) / 24;
       const bead = new THREE.Mesh(new THREE.SphereGeometry(0.85, 8, 8), avLightMat);
-      bead.position.set(Math.cos(ang) * 27.2, 492.2, Math.sin(ang) * 27.2);
+      bead.position.set(Math.cos(ang) * 27.2, 547.2, helipadZ + Math.sin(ang) * 27.2);
       hqGroup.add(bead);
     }
+
+    const spireTopBeacon = new THREE.Mesh(new THREE.SphereGeometry(2.8, 12, 12), avLightMat);
+    spireTopBeacon.position.set(0, 770, 0);
+    hqGroup.add(spireTopBeacon);
+
+    // Contorno suave de silueta de la Torre DevMinus en su color de grupo (#d9a521)
+    const towerHighlightGroup = new THREE.Group();
+    towerHighlightGroup.visible = false;
+
+    const towerShellMat = new THREE.MeshBasicMaterial({
+      color: stage.accentHex,
+      side: THREE.BackSide,
+      transparent: true,
+      opacity: 0.34,
+      depthWrite: false
+    });
+    const towerEdgeMat = new THREE.LineBasicMaterial({
+      color: stage.accentHex,
+      transparent: true,
+      opacity: 0.9
+    });
+
+    tiers.forEach((t) => {
+      const tierShell = new THREE.Mesh(
+        new THREE.BoxGeometry(t.w + 7.0, t.h + 4.0, t.w + 7.0),
+        towerShellMat
+      );
+      tierShell.position.y = t.y;
+      tierShell.rotation.y = t.rot;
+      towerHighlightGroup.add(tierShell);
+
+      const tierEdges = new THREE.LineSegments(
+        new THREE.EdgesGeometry(new THREE.BoxGeometry(t.w + 5.0, t.h + 2.5, t.w + 5.0)),
+        towerEdgeMat
+      );
+      tierEdges.position.y = t.y;
+      tierEdges.rotation.y = t.rot;
+      towerHighlightGroup.add(tierEdges);
+    });
+
+    const spireShell = new THREE.Mesh(
+      new THREE.CylinderGeometry(3.2, 16.5, 180, 16),
+      towerShellMat
+    );
+    spireShell.position.y = 680;
+    towerHighlightGroup.add(spireShell);
+
+    const podiumGlow = new THREE.Mesh(
+      new THREE.CylinderGeometry(102, 106, 4.5, 48),
+      towerShellMat
+    );
+    podiumGlow.position.y = 2.2;
+    towerHighlightGroup.add(podiumGlow);
+
+    hqGroup.add(towerHighlightGroup);
+    this.stageHighlightGroups.set(stage.id, towerHighlightGroup);
 
     this.scene.add(hqGroup);
     this.buildingGroups.set(stage.id, hqGroup);
@@ -2137,22 +2601,50 @@ export class Concept3Builder {
     });
   }
 
+  /**
+   * Resalta la silueta 3D del edificio elegido con un contorno suave de su color de grupo
+   */
+  setSelectedStageHighlight(stageId) {
+    this.selectedStageId = stageId || null;
+    this.stageHighlightGroups.forEach((hlGroup, id) => {
+      hlGroup.visible = id === this.selectedStageId;
+    });
+  }
+
   triggerHelicopterDeployment() {
     this.helicopterState.mode = 'takeoff';
     this.helicopterState.timer = 0;
   }
 
   update(delta, elapsed) {
-    // Desplazamiento suave de las ondas en la laguna y el mar
+    if (this.selectedStageId) {
+      const activeHl = this.stageHighlightGroups.get(this.selectedStageId);
+      if (activeHl) {
+        const pulse = 0.5 + 0.5 * Math.sin(elapsed * 3.2);
+        activeHl.children.forEach((child) => {
+          if (child.material) {
+            child.material.opacity = child.isLineSegments
+              ? 0.65 + pulse * 0.32
+              : 0.24 + pulse * 0.16;
+          }
+        });
+      }
+    }
+
     if (this.waterNormalTexture) {
       this.waterNormalTexture.offset.x = (elapsed * 0.018) % 1;
       this.waterNormalTexture.offset.y = (elapsed * 0.012) % 1;
     }
 
-    this.spinePackets.forEach((pkt) => {
-      pkt.progress = (pkt.progress + delta * pkt.speed) % 1;
-      pkt.mesh.position.x = -1900 + pkt.progress * pkt.totalLength;
-    });
+    if (this.workflowCurve) {
+      this.spinePackets.forEach((pkt) => {
+        pkt.progress = (pkt.progress + delta * pkt.speed) % 1;
+        const pt = this.workflowCurve.getPointAt(pkt.progress);
+        const tangent = this.workflowCurve.getTangentAt(pkt.progress);
+        pkt.mesh.position.set(pt.x, 0.9, pt.z);
+        pkt.mesh.rotation.y = Math.atan2(-tangent.z, tangent.x);
+      });
+    }
 
     this.harnessPulses.forEach((hp) => {
       hp.progress = (hp.progress + delta * hp.speed) % 1;
@@ -2191,6 +2683,8 @@ export class Concept3Builder {
       if (hs.mode === 'takeoff') {
         hs.timer += delta;
         const p = Math.min(1, hs.timer / 3.8);
+        hGroup.position.x = hs.basePosition.x;
+        hGroup.position.z = hs.basePosition.z;
         hGroup.position.y = hs.basePosition.y + p * 85;
         if (p >= 1) {
           hs.mode = 'cruise';
@@ -2199,12 +2693,13 @@ export class Concept3Builder {
       } else if (hs.mode === 'cruise') {
         hs.timer += delta * 0.42;
         const ang = hs.timer;
-        hGroup.position.x = 1050 + Math.cos(ang) * 440;
-        hGroup.position.z = -30 + Math.sin(ang * 2) * 240;
+        // Órbita suave sobre la plaza central desde (0, 632.2, -526) hacia el sur y de regreso
+        hGroup.position.x = Math.sin(ang) * hs.flightRadius;
+        hGroup.position.z = -246 - Math.cos(ang) * 280;
         hGroup.position.y = hs.basePosition.y + 85 + Math.sin(ang * 3) * 12;
 
-        const dx = -Math.sin(ang) * 440;
-        const dz = Math.cos(ang * 2) * 480;
+        const dx = Math.cos(ang) * hs.flightRadius;
+        const dz = Math.sin(ang) * 280;
         hGroup.rotation.y = Math.atan2(-dz, dx);
 
         if (hs.timer >= Math.PI * 2) {

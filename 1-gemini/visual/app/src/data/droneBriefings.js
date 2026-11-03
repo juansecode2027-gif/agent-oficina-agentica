@@ -5,7 +5,7 @@
  * Contiene la información prolija, con títulos, subtítulos, departamentos
  * enumerados y las 3 preguntas clave (¿Qué encontrarás?, ¿Para qué se usa?,
  * ¿Qué se hace con los resultados?) que el Dron despliega en pantalla al
- * visitar la Torre DevMinos y cada uno de los Hangares.
+ * visitar la Torre DevMinus y cada uno de los Hangares.
  */
 
 export const DRONE_TOUR_ORDER = [
@@ -22,14 +22,14 @@ export const DRONE_TOUR_ORDER = [
 
 export const DRONE_BRIEFINGS = {
   'rascacielos-corporativo': {
-    headerBadge: 'SEDE CENTRAL CORPORATIVA // TORRE DEVMINOS (490M)',
-    title: 'Torre Corporativa DevMinos & Helipuerto Ejecutivo',
-    subtitle: 'Cerebro Estratégico, Departamentos de Ingeniería IA y Centro de Despliegue Mundial',
+    headerBadge: 'SEDE CENTRAL CORPORATIVA // TORRE DEVMINUS (770 M)',
+    title: 'Torre DevMinus',
+    subtitle: 'Cerebro Estratégico, Departamentos de Ingeniería IA y Centro de Despliegue Mundial (770 m en total: 590 m de cuerpo, aguja hasta 770 m y helipuerto a 547 m)',
     whatYouFindSimple:
       'Es el edificio de mando donde trabajan los equipos directivos y de ingeniería avanzada que diseñan, supervisan y aprueban todos los proyectos antes de lanzarlos al mundo desde el helipuerto.',
     whatYouFindTechnical:
-      'Sede de 124 pisos con Network Operations Center (NOC), clústeres de dirección de arquitectura, paneles de telemetría global SLA 99.9999%, elevador magnético de releases y helipuerto H1 certificado a 490 metros.',
-    departmentsTitle: 'Departamentos Corporativos dentro de la Torre DevMinos (Enumerados)',
+      'Sede de 770 m en total (590 m de cuerpo y una aguja hasta los 770 m) con Network Operations Center (NOC), clústeres de dirección de arquitectura, paneles de supervisión global, elevador magnético de releases y helipuerto H1 certificado a 547 m.',
+    departmentsTitle: 'Departamentos Corporativos dentro de la Torre DevMinus (Enumerados)',
     departments: [
       {
         num: '01',
@@ -65,7 +65,7 @@ export const DRONE_BRIEFINGS = {
     whatIsItUsedFor:
       'Se utiliza para dirigir toda la compañía, monitorear en vivo la salud de las aplicaciones en producción, coordinar a todos los hangares industriales y tomar decisiones de negocio basadas en datos reales.',
     whatCanYouDoWithResults:
-      'Con los resultados que salen de la Torre DevMinos puedes publicar aplicaciones empresariales globales listas para millones de usuarios, escalar servicios en segundos y garantizar operación continua 24/7.'
+      'Con los resultados que salen de la Torre DevMinus puedes publicar aplicaciones empresariales globales listas para millones de usuarios, escalar servicios en segundos y garantizar operación continua 24/7.'
   },
 
   'planta-produccion': {
@@ -96,7 +96,7 @@ export const DRONE_BRIEFINGS = {
       {
         num: '04',
         name: 'Línea de Empaquetado Cloud (Docker & Kubernetes)',
-        desc: 'Sella todo el sistema dentro de contenedores listos para enviarse directamente a la Torre DevMinos y salir a producción.'
+        desc: 'Sella todo el sistema dentro de contenedores listos para enviarse directamente a la Torre DevMinus y salir a producción.'
       }
     ],
     whatIsItUsedFor:
@@ -292,18 +292,18 @@ export const DRONE_BRIEFINGS = {
 
   'bodega-supabase': {
     headerBadge: 'SECTOR 02 // BASES DE DATOS, AUTH & STORAGE EN TIEMPO REAL',
-    title: 'Bastión Independiente Supabase (Silos de Datos PostgreSQL)',
+    title: 'Bastión Independiente Supabase (Clústeres de Datos PostgreSQL)',
     subtitle: 'La Bóveda Central donde viven los Usuarios, las Tablas del Negocio y los Archivos',
     whatYouFindSimple:
       'Es la bóveda acorazada de información de toda la compañía. Aquí se guardan de forma ordenada y segura las cuentas de los usuarios, sus permisos de acceso, todas las tablas de ventas o inventarios, las conversaciones de los agentes y los archivos subidos.',
     whatYouFindTechnical:
       'Clúster empresarial PostgreSQL gestionado con extensión pgvector, motor de autenticación GoTrue (JWT/OAuth), seguridad a nivel de fila (Row-Level Security - RLS), replicación en tiempo real vía WebSockets y almacenamiento de objetos S3-compatible.',
-    departmentsTitle: 'Silos y Reactores del Bastión Supabase (Enumerados)',
+    departmentsTitle: 'Bóvedas y Reactores del Bastión Supabase (Enumerados)',
     departments: [
       {
         num: '01',
-        name: 'Silos Relacionales PostgreSQL de Alta Disponibilidad',
-        desc: 'Almacenan toda la información estructurada del negocio con respaldo automático y capacidad de miles de consultas por segundo.'
+        name: 'Bóvedas Relacionales PostgreSQL de Alta Disponibilidad',
+        desc: 'Almacenan toda la información estructurada del negocio con respaldo automático y replicación continua.'
       },
       {
         num: '02',

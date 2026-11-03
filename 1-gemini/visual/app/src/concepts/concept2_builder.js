@@ -17,9 +17,9 @@ import * as THREE from 'three';
  * 4. Naves Industriales Ampliadas y Separadas por amplias explanadas (250m–390m
  *    de distancia entre sectores) conectadas por un Tren / Viaducto Magnético
  *    Elevado de Datos.
- * 5. Rascacielos Corporativo DevMinos (285m de altura) emplazado en su propio
- *    Oasis Ejecutivo con espejos de agua, palmeras, helipuerto H1 en la cúspide
- *    y Helicóptero Ejecutivo biturbina funcional.
+ * 5. Torre DevMinus (770 m en total: 590 m de cuerpo y aguja hasta 770 m; helipuerto a 547 m)
+ *    emplazada en su propio Oasis Ejecutivo con espejos de agua, palmeras y
+ *    Helicóptero Ejecutivo biturbina funcional.
  */
 
 export class MegafactoryBuilder {
@@ -124,7 +124,7 @@ export class MegafactoryBuilder {
     towerTex.wrapT = THREE.RepeatWrapping;
     towerTex.repeat.set(6, 20);
 
-    // 3. Textura del Helipuerto Certificado H1 DevMinos
+    // 3. Textura del Helipuerto Certificado H1 DevMinus
     const heliCanvas = document.createElement('canvas');
     heliCanvas.width = 512;
     heliCanvas.height = 512;
@@ -244,7 +244,7 @@ export class MegafactoryBuilder {
     this.buildDubaiSkylineLandmarks();
     this.buildElevatedMaglevDataSpine();
     this.buildSpaciousWarehousesAndGigafactory();
-    this.buildDevMinosSkyscraperAndOasis();
+    this.buildDevMinusSkyscraperAndOasis();
   }
 
   /**
@@ -262,7 +262,7 @@ export class MegafactoryBuilder {
       const z = pos.getZ(i);
 
       // Calcular distancia al corredor industrial central para mantener explanadas niveladas
-      // donde se asientan las bodegas, autopista y el rascacielos DevMinos
+      // donde se asientan las bodegas, autopista y la Torre DevMinus
       const inCampusX = x > -920 && x < 1050;
       const inCampusZ = z > -460 && z < 410;
 
@@ -871,7 +871,7 @@ export class MegafactoryBuilder {
       }
 
       case 'bodega-supabase': {
-        // 12 Silos cilíndricos gigantes PostgreSQL (#3ECF8E)
+        // 12 Bóvedas cilíndricas gigantes PostgreSQL (#3ECF8E)
         for (let sx = -33; sx <= 33; sx += 22) {
           for (let sz = -24; sz <= 24; sz += 24) {
             const silo = new THREE.Mesh(
@@ -1087,15 +1087,15 @@ export class MegafactoryBuilder {
   }
 
   /**
-   * 6. RASCACIELOS CORPORATIVO DEVMINOS (285m) EN OASIS PROPIO + HELIPUERTO H1
+   * 6. TORRE DEVMINUS (770 m total / 590 m cuerpo) EN OASIS PROPIO + HELIPUERTO H1 (547 m)
    */
-  buildDevMinosSkyscraperAndOasis() {
+  buildDevMinusSkyscraperAndOasis() {
     const stage = this.stages.find((s) => s.id === 'rascacielos-corporativo');
     const hqGroup = new THREE.Group();
     hqGroup.position.set(stage.position.x, 0, stage.position.z);
     hqGroup.userData = { stageId: stage.id, stageData: stage };
 
-    // 1. Oasis Ejecutivo DevMinos (Espejo de agua de 220m de diámetro en medio del desierto)
+    // 1. Oasis Ejecutivo DevMinus (Espejo de agua de 220m de diámetro en medio del desierto)
     const oasisRim = new THREE.Mesh(
       new THREE.CylinderGeometry(118, 124, 2.4, 48),
       this.materials.champagneMetal
@@ -1111,7 +1111,7 @@ export class MegafactoryBuilder {
     oasisPool.position.y = 1.3;
     hqGroup.add(oasisPool);
 
-    // Anillo de 16 palmeras reales alrededor del Oasis del Rascacielos DevMinos
+    // Anillo de 16 palmeras reales alrededor del Oasis de la Torre DevMinus
     for (let p = 0; p < 16; p++) {
       const ang = (p * Math.PI * 2) / 16;
       const px = Math.cos(ang) * 96;
@@ -1146,7 +1146,7 @@ export class MegafactoryBuilder {
     hqGroup.add(podium);
     this.pickableMeshes.push(podium);
 
-    // 3. Fuste Escalonado Paramétrico del Rascacielos DevMinos (Hasta 285 metros)
+    // 3. Fuste Escalonado Paramétrico de la Torre DevMinus
     const segments = [
       { w: 68, h: 72, y: 64, rot: 0 },
       { w: 58, h: 68, y: 134, rot: 0.08 },
@@ -1180,7 +1180,7 @@ export class MegafactoryBuilder {
       hqGroup.add(belt);
     });
 
-    // Ascensor Magnético Exterior de Releases (Sube hasta los 282m)
+    // Ascensor Magnético Exterior de Releases
     const elevatorTrack = new THREE.Mesh(
       new THREE.BoxGeometry(2.8, 275, 5.5),
       this.materials.champagneMetal
@@ -1202,7 +1202,7 @@ export class MegafactoryBuilder {
       speed: 0.85
     });
 
-    // 4. HELIPUERTO CERTIFICADO H1 EN LA AZOTEA DEL RASCACIELOS DEVMINOS (Altura: 286m)
+    // 4. HELIPUERTO CERTIFICADO H1 EN LA TORRE DEVMINUS
     const helipadCollar = new THREE.Mesh(
       new THREE.CylinderGeometry(24, 17, 4.5, 32),
       this.materials.steelDark
@@ -1373,7 +1373,7 @@ export class MegafactoryBuilder {
       }
     });
 
-    // 5. Vuelo del Helicóptero Ejecutivo desde la azotea del Rascacielos DevMinos (287m)
+    // 5. Vuelo del Helicóptero Ejecutivo desde la Torre DevMinus
     if (this.helicopter) {
       const rotorSpeed = this.helicopterState.mode === 'idle' ? 12 : 30;
       this.helicopter.mainRotor.rotation.y += delta * rotorSpeed;
@@ -1394,11 +1394,11 @@ export class MegafactoryBuilder {
       } else if (hs.mode === 'cruise') {
         hs.timer += delta * 0.45;
         const ang = hs.timer;
-        hGroup.position.x = 480 + Math.cos(ang) * 340;
+        hGroup.position.x = 480 + Math.cos(ang) * 345;
         hGroup.position.z = -35 + Math.sin(ang * 2) * 190;
         hGroup.position.y = hs.basePosition.y + 65 + Math.sin(ang * 3) * 10;
 
-        const dx = -Math.sin(ang) * 340;
+        const dx = -Math.sin(ang) * 345;
         const dz = Math.cos(ang * 2) * 380;
         hGroup.rotation.y = Math.atan2(-dz, dx);
         hGroup.rotation.z = -0.15;
