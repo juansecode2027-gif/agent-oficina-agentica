@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prompts pendientes para Gemini</title>
+<style>
+/* Documento de consulta: recordatorio arriba, un prompt por sección con su explicación y su botón de copiar. Mismo estilo que el resto de Planeación del proyecto. */
+:root{
+  --bg:#f6f7f9; --card:#ffffff; --ink:#1c2230; --muted:#5d667a;
+  --accent:#2f5bea; --accent-soft:#e8eefc; --line:#e3e6ec;
+  --warn:#9a5b00; --warn-bg:#fff4dc; --warn-line:#f0cf8a; --code:#0f1629; --code-ink:#e6ebf7;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f1420; --card:#171d2c; --ink:#eef1f6; --muted:#9aa3b6; --accent:#7f9bff; --accent-soft:#1f2a4a; --line:#2a3247;
+    --warn:#ffd48a; --warn-bg:#3a2b0d; --warn-line:#6b4d12; --code:#0a0e18; --code-ink:#e6ebf7;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f1420; --card:#171d2c; --ink:#eef1f6; --muted:#9aa3b6; --accent:#7f9bff; --accent-soft:#1f2a4a; --line:#2a3247;
+  --warn:#ffd48a; --warn-bg:#3a2b0d; --warn-line:#6b4d12; --code:#0a0e18; --code-ink:#e6ebf7;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:28px 16px 80px;display:flex;flex-direction:column;gap:18px}
+h1{font-size:1.9rem;line-height:1.2;margin:0;text-wrap:balance}
+h2{font-size:1.3rem;margin:0 0 6px}
+h3{font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:14px 0 4px}
+p{margin:6px 0}
+.meta{color:var(--muted);font-size:.9rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.reminder{background:var(--warn-bg);border:2px solid var(--warn-line);color:var(--ink);border-radius:16px;padding:20px}
+.reminder h2{color:var(--warn);margin-bottom:8px}
+.reminder ol{margin:8px 0 0;padding-left:22px}
+nav#indice ol{margin:0;padding-left:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+nav#indice a{color:var(--accent);text-decoration:none}
+nav#indice a:hover{text-decoration:underline}
+nav#indice .st{color:var(--muted);font-size:.85rem}
+ul{margin:4px 0;padding-left:22px}
+li{margin:3px 0}
+.est{display:inline-block;font-size:.8rem;font-weight:600;padding:3px 12px;border-radius:99px;margin:2px 0 6px}
+.est.ok{background:#dff5e6;color:#17663a}
+.est.parcial{background:var(--warn-bg);color:var(--warn);border:1px solid var(--warn-line)}
+.est.nada{background:var(--accent-soft);color:var(--accent)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .est.ok{background:#12301f;color:#7fe0a4}}
+.pill{display:inline-block;font-size:.75rem;font-weight:600;padding:2px 10px;border-radius:99px;background:var(--accent-soft);color:var(--accent);margin-right:6px}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0 8px}
+button{font:inherit;font-size:.9rem;font-weight:600;color:#fff;background:var(--accent);border:0;border-radius:10px;padding:9px 16px;cursor:pointer}
+button:hover{filter:brightness(1.1)}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+label.done{display:inline-flex;gap:8px;align-items:center;font-size:.9rem;color:var(--muted);cursor:pointer}
+label.done input{width:18px;height:18px;accent-color:var(--accent)}
+pre{margin:0;background:var(--code);color:var(--code-ink);border-radius:12px;padding:16px;overflow:auto;max-height:420px;font:13px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-word}
+#fab{position:fixed;right:16px;bottom:16px;box-shadow:0 6px 20px rgba(0,0,0,.25);border-radius:99px;padding:10px 16px}
+.toast{font-size:.85rem;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="meta">Oficina agéntica DevMinus Dubái · v1.0 · 2026-11-03</p>
+    <h1>Prompts pendientes para Gemini</h1>
+    <p class="meta">Los prompts completos del plano, los hangares, el agente, la interfaz y la revisión final. Cada uno trae para qué sirve, qué hace, en qué estado quedó y qué revisar después.</p>
+  </header>
+
+  <section class="reminder" id="recordatorio" aria-labelledby="t-rec">
+    <h2 id="t-rec">Recordatorio: ejecutar cuando se reactive el plan de Gemini</h2>
+    <p>Al 2026-11-03 Gemini se quedó sin créditos. Alcanzó a aplicar casi todo: el plano, los hangares con sus naves menores y la interfaz se ven en pantalla. <b>Lo que falta</b> para cuando se reactive el plan:</p>
+    <ol>
+      <li><b>Completar la Parte 3 (el agente):</b> el halo del LOOP con sus cuatro marcas, la torre del ARNÉS con sus tres brazos y la placa «AGENTE = LLM + LOOP + ARNÉS». Hoy solo se ven el cerebro grande y su letrero «LLMs».</li>
+      <li><b>Comprobar la Parte 2 y la Parte 4:</b> el X-Ray y la pantalla por dentro de cada hangar, las fichas, las etiquetas y el botón «Ver recorrido».</li>
+      <li><b>Cerrar la Parte 5:</b> revisar si «ASUS», «calls» y «SEC-0» se ven en pantalla.</li>
+      <li>Para cada una: abre este repositorio en Antigravity, en una rama <b>gemini/…</b>, pega el <b>encabezado</b> (sección 2) y la parte, y pídele a Claude que la revise con capturas y la consola.</li>
+    </ol>
+    <p class="meta">Claude: al empezar una sesión nueva, pregunta si ya se reactivó el plan de Gemini. Las casillas de cada sección se guardan en este navegador.</p>
+  </section>
+
+  <nav class="card" id="indice" aria-label="Índice">
+    <h2>Índice</h2>
+    <ol id="lista"></ol>
+  </nav>
+
+  <section class="card" id="uso">
+    <h2>1. Cómo usar este documento</h2>
+    <ul>
+      <li><b>Orden:</b> primero el encabezado y después las partes que falten (secciones 3 a 7), una a la vez. Si pegas todo junto y algo se rompe, no sabrás qué fue. Cada sección dice en qué estado quedó.</li>
+      <li><b>Antes de empezar:</b> guarda una copia del proyecto de Gemini, o haz commit.</li>
+      <li><b>El botón «Copiar»</b> deja el prompt completo en el portapapeles, listo para pegar.</li>
+      <li><b>Los prompts se deben aplicar sobre la app de</b> <code>1-gemini/visual/app/</code>, que es la que Gemini ya modificó con los cambios anteriores.</li>
+    </ul>
+  </section>
+
+  <div id="prompts" style="display:flex;flex-direction:column;gap:18px"></div>
+</div>
+<button type="button" id="fab" aria-label="Volver al índice">↑ Índice</button>
+
+<script>
+(function(){
+'use strict';
+var P=[];
+
+P.push({id:'encabezado',n:'2',title:'Encabezado (va siempre al inicio)',est:['nada','Se pega siempre al inicio de cada parte'],
+ sirve:'Es el texto de arranque que se pega antes de cada parte. Le dice a Gemini qué app abrir y las reglas que no se pueden romper.',
+ hace:['Le indica que edite la app existente y no empiece de cero.','Fija las reglas: no inventar cifras, mantener la simetría, conservar la torre, la luz y la cámara.','Define los ejes (sur = entrada, norte = Burj Khalifa, oeste = mar) y que la altura del robot salga siempre de GIANT_ROBOT_HEIGHT_M.','Pide 60 FPS en una RTX 3050 y un informe de lo que cambió al terminar.'],
+ revisar:['Que Gemini confirme qué archivos va a tocar antes de empezar.'],
+ text:`Vas a modificar la app que tienes abierta (Vite + Three.js, carpeta 1-gemini/visual/app/). No empieces de cero: edita los archivos existentes (src/concepts/concept3_builder.js, src/concepts/concept3_data.js, src/concepts/registry.js, src/main.js, index.html y los que hagan falta).
+
+REGLAS
+- Haz solo lo que pide la parte de abajo. Usa exactamente los nombres, números y herramientas de este mensaje. No inventes cifras.
+- Todo debe verse ordenado, estructurado y simétrico respecto al eje norte-sur que va de la entrada a la torre.
+- Conserva la torre, los materiales, la luz, el cielo, los controles de cámara y el helicóptero, salvo lo que se pida.
+- Unidades en metros. +Z es el sur (entrada), -Z el norte (Burj Khalifa al fondo), -X el oeste (mar).
+- La altura del robot sale siempre de GIANT_ROBOT_HEIGHT_M. Nada escrito a mano.
+- Que siga en 60 FPS en una RTX 3050: instancing para lo repetido y materiales emisivos en vez de luces nuevas.
+- Antes de terminar, comprueba que la escena carga sin errores en consola y que lo que funcionaba sigue funcionando.
+- Al final entrégame: archivos cambiados, qué hiciste en cada uno y los supuestos que tomaste.`});
+
+P.push({id:'parte1',n:'3',title:'Parte 1 · El plano y los barrios',est:['ok','Aplicada por Gemini · revisada con captura el 2026-11-03: la U con los cuatro barrios con borde, la plaza central y la torre al fondo'],
+ sirve:'Reorganiza todo el sitio como una herradura de distritos con 10 hangares: es el plano base. Las partes siguientes dependen de las posiciones que fija esta.',
+ hace:['Forma de U abierta al sur, con cuatro barrios de borde propio: Construcción, Campus de IA, Calidad y publicación, y Resultados.','Fija la posición de los 10 hangares y de la Torre DevMinus, que va al fondo sin número de hangar.','Pone al robot junto al hangar 06, dentro de la U, con su propia plaza, sin tapar la torre desde la entrada.','Define la plaza central, el eje de la entrada, la calle que recorre la U del 01 al 10, las alturas y la cámara inicial.','Dice qué pasa con cada sector que ya existía, para que ninguno quede huérfano.'],
+ revisar:['Desde la vista inicial se ve la U simétrica con los cuatro barrios con borde.','La torre se ve completa al fondo y nada se interpone entre ella y la entrada.','El robot queda a la derecha de la torre, junto al hangar 06.'],
+ text:`PARTE 1: REORGANIZA EL SITIO COMO UNA "HERRADURA DE DISTRITOS" CON 10 HANGARES.
+
+IDEA
+- Forma de U abierta al sur. Cada tramo de la U es un barrio con borde propio: una losa de piedra con bordillo del color del barrio y su nombre en un letrero bajo, en la esquina.
+- El recorrido del repositorio sube por el brazo izquierdo (01 a 04), pasa por el campus de IA (05), llega a las oficinas de la Torre DevMinus, sigue por el arnés y el agente (06) y baja por el brazo derecho (07 a 10).
+
+BARRIOS, HANGARES Y POSICIONES (centro de la nave madre)
+- BARRIO CONSTRUCCIÓN (brazo izquierdo, bordillo azul #3b82f6), de sur a norte:
+  01 Repositorio (-600, +420)
+  02 Frontend (-600, +190)
+  03 Backend (-600, -40)
+  04 Bases de datos (-600, -270)
+- CAMPUS DE IA (fila del fondo, bordillo violeta #7c3aed), de oeste a este:
+  05 Frameworks de agentes de IA (-430, -560)
+  TORRE DEVMINUS (0, -560), dentro de su laguna circular de 200 m de radio. La torre NO lleva número de hangar.
+  06 Arnés + agente (+430, -560)
+- BARRIO CALIDAD Y PUBLICACIÓN (brazo derecho, bordillo naranja #f97316), de norte a sur:
+  07 Pruebas (+600, -270)
+  08 Seguridad (+600, -40)
+  09 Deploy y monitoreo (+600, +190)
+- BARRIO RESULTADOS (esquina del frente a la derecha, bordillo celeste #38bdf8):
+  10 Análisis de resultados (+600, +420)
+- 01 Repositorio e 10 Análisis de resultados quedan en espejo, en el frente: son la entrada y la salida del recorrido.
+
+EL ROBOT
+- Junto al hangar 06, del lado de adentro de la U, en (+330, -400), con su propia plaza circular de piedra. Mira hacia la plaza central.
+- Nunca entre la entrada y la torre: desde la entrada, la torre se ve completa.
+
+PLAZA, EJE Y CALLES
+- Plaza central de travertino en (0, 0), de 300 m de radio, sin edificios.
+- Eje ceremonial recto desde la entrada (0, +620) hasta la torre, con palmeras a ambos lados y el letrero DEVMINUS sobre dos postes en la entrada.
+- Una calle recorre la U por dentro, uniendo del 01 al 10 en orden y pasando por la torre entre el 05 y el 06, con una línea de color en el suelo que marca el recorrido.
+
+ALTURAS
+- Naves madre de 40 a 60 m. Naves menores de 20 a 30 m.
+- La torre domina siempre. El robot con su cerebro es el segundo hito.
+
+QUÉ PASA CON LOS SECTORES ACTUALES (no dejes ninguno huérfano)
+- SEC-01 Inventarios → 01 Repositorio.
+- SEC-02 Supabase → 04 Bases de datos.
+- SEC-03 RAG → nave menor "RAG y vectores" dentro de 05.
+- SEC-04 Tools MCP → nave menor "Herramientas MCP" dentro de 06.
+- SEC-05 Frameworks → 05 Frameworks de agentes de IA.
+- SEC-06 Harness + Robot → 06 Arnés + agente.
+- SEC-07 Guardrails → nave menor "Guardrails y topes" dentro de 06.
+- SEC-08 Planta Full-Stack → desaparece como edificio: su papel lo cumple todo el Barrio Construcción.
+
+CÁMARA INICIAL
+- Desde el sur, en altura, encuadrando la U completa con la torre al centro del fondo: posición (0, 420, 1350), mirando a (0, 150, -250).`});
+
+P.push({id:'parte2',n:'4',title:'Parte 2 · Cada hangar por dentro',est:['ok','Aplicada por Gemini · hay 10 hangares con naves menores y pantallas. Falta comprobar el X-Ray y la pantalla por dentro'],
+ sirve:'Da a cada uno de los 10 hangares la misma estructura interna, para que todo se vea ordenado y simétrico, y deja lista la pantalla donde después se mostrarán tus artefactos de flujo.',
+ hace:['Una nave madre al frente, con su letrero, y una fila de naves menores detrás, una por herramienta.','La herramienta principal va al centro de la fila y un poco más grande; las demás, a los lados.','Una pantalla grande dentro de la nave madre con los pasos del flujo; con «Ver interior (X-Ray)» el techo se vuelve transparente y la cámara entra.','Define los 10 hangares: repositorio, frontend, backend, bases de datos, frameworks de agentes de IA, arnés + agente, pruebas, seguridad, deploy y análisis de resultados, cada uno con su color, sus herramientas y sus pasos.','Prepara la pantalla para recibir más adelante una página HTML local (un artefacto) con un botón para cerrar.'],
+ revisar:['Cada hangar tiene su nave madre al frente y sus naves menores detrás, en fila y a la misma distancia.','Al entrar con X-Ray se ve la pantalla con los pasos del flujo.','Las herramientas son las de la lista: ninguna inventada.'],
+ text:`PARTE 2: CADA HANGAR CON SU NAVE MADRE, SUS NAVES MENORES Y SU PANTALLA. No cambies las posiciones de la Parte 1.
+
+ESTRUCTURA IGUAL PARA TODOS (simetría)
+- Una NAVE MADRE con la fachada mirando a la plaza central y su letrero físico: número y nombre corto, con una franja del color del hangar.
+- Detrás de la nave madre, hacia afuera de la U, una fila de NAVES MENORES iguales, una por herramienta, alineadas y a la misma distancia. Cada una lleva el nombre de su herramienta en la fachada. La "principal" es un poco más grande y va al centro de la fila; las demás, a los lados, en simetría.
+- Dentro de la nave madre, una PANTALLA GRANDE que muestra el flujo como pasos unidos por flechas. Con "Ver interior (X-Ray)", el techo se vuelve transparente, la cámara entra y la pantalla queda de frente.
+- Deja la pantalla preparada para recibir más adelante una página HTML local (un iframe sobre la escena, con un botón para cerrar). Por ahora muestra los pasos en texto.
+
+LOS 10 HANGARES (color · naves menores · pantalla)
+01 Repositorio · #c9a96e
+   Naves: GitHub (principal), GitLab, Bitbucket
+   Pantalla: Llega el repositorio → Ramas y commits → Revisión → A la torre
+02 Frontend · #3b82f6
+   Naves: React + Vite (principal), Next.js, Vue
+   Pantalla: Diseño → Componentes → Build con Vite → Pantalla
+03 Backend · #22c55e
+   Naves: Node + Express (principal), FastAPI, Supabase Edge Functions
+   Pantalla: Contrato de API → Endpoints → Lógica → Respuesta
+04 Bases de datos · #06b6d4
+   Naves: Supabase con PostgreSQL (principal), Redis, MongoDB
+   Pantalla: Esquema → Migración → Consulta → Copia de seguridad
+05 Frameworks de agentes de IA · #a78bfa
+   Naves: LangChain, LangGraph, LangSmith, RAG y vectores
+   Pantalla: Componentes (LangChain) → Flujo del agente (LangGraph) → Conocimiento (RAG) → Observación (LangSmith)
+06 Arnés + agente · #7c3aed
+   Naves: Herramientas MCP, Guardrails y topes, Aprobación humana
+   Junto a esta nave está el robot (ver Parte 3).
+   Pantalla: Cola de repositorios (máximo 3) → El LLM piensa → Loop: planear, actuar, revisar, aprobar → Aprobación humana
+07 Pruebas · #84cc16
+   Naves: Vitest (principal), Playwright, pytest
+   Pantalla: Unitarias → Integración → Extremo a extremo → Informe
+08 Seguridad · #ef4444
+   Naves: Supabase Auth + RLS (principal), Clerk, Dependabot
+   Pantalla: Secretos → Dependencias → Permisos → Visto bueno
+09 Deploy y monitoreo · #f97316
+   Naves: GitHub Actions (principal), Docker, Vercel, Sentry
+   Pantalla: Commit → Build → Aprobación → Producción → Monitoreo
+10 Análisis de resultados · #38bdf8
+   Naves (una sala por barrio): Frontend, Backend, Datos, IA, Deploy
+   Pantalla: Resultado de cada barrio → Comparación → Mejora o aprobación`});
+
+P.push({id:'parte3',n:'5',title:'Parte 3 · El agente: LLMs, LOOP y ARNÉS',est:['parcial','Parcial · se ven el cerebro grande y su letrero «LLMs». No se ven el halo del LOOP, la torre del ARNÉS ni la placa. Se puede pedir solo lo que falta'],
+ sirve:'Le da protagonismo al agente de IA, que es el corazón del proyecto: que desde la plaza se vea y se entienda que un agente son tres piezas, cada una con su color y su letrero.',
+ hace:['LLMs: el cerebro, más grande e imponente (25 % de la altura del robot, sin pasar del 60 % de la torre), con su letrero «LLMs».','LOOP: un halo vertical gigante detrás del robot, como un reloj, con una cápsula de luz que da la vuelta y cuatro marcas (planear, actuar, revisar, aprobar), con su letrero «LOOP». El núcleo del pecho es el motor del loop.','ARNÉS: una torre de celosía junto al robot, con tres brazos que lo sujetan (pecho, espalda y cadera), cables de luz dorada y su letrero «ARNÉS». Las correas del robot se vuelven doradas, como la torre.','Una placa en la base que dice «AGENTE = LLM + LOOP + ARNÉS», y la ficha del hangar 06 con una línea para cada pieza.','Una vista «Robot y arnés» que encuadra todo el conjunto.'],
+ revisar:['Desde la plaza se leen los tres letreros: «LLMs», «LOOP» y «ARNÉS».','El cerebro se ve imponente y no pasa del 60 % de la torre.','La cápsula del loop da la vuelta y enciende las cuatro marcas; el núcleo del pecho late.','La torre del arnés sujeta al robot con tres brazos, y su etiqueta flotante no cruza al robot.'],
+ text:`PARTE 3: EL AGENTE GIGANTE. Solo cambia el conjunto del robot en buildHarnessCathedralAndGiantRobot (concept3_builder.js) y lo necesario en main.js para animarlo. No muevas el robot ni el hangar 06.
+
+OBJETIVO: que desde la plaza se vea y se entienda que un agente de IA son tres piezas, cada una con su color y su letrero, y que ninguna compite con la torre:
+  LLMs: el cerebro que piensa (rosa y cian).
+  LOOP: lo que se repite hasta que sale bien (turquesa #2dd4bf).
+  ARNÉS: lo que lo sostiene, lo conecta y le pone límites (dorado #d9a521, con detalles naranja #F26B21).
+Los tres letreros tienen el mismo tamaño y estilo (texto grande, emisivo, con una franja del color de la pieza) y se leen desde la plaza.
+
+1. LLMs · EL CEREBRO (más grande e imponente)
+- Escálalo con GIANT_ROBOT_HEIGHT_M: largo del cerebro de un 25 % de la altura del robot, y separación entre la cabeza y la base del cerebro de un 8 %.
+- Límite: el punto más alto del cerebro, con su letrero, no pasa del 60 % de la altura de la Torre DevMinus.
+- Conserva su forma (dos hemisferios con pliegues, cerebelo, tronco), con surcos más marcados y brillo interior suave. Los anillos que lo orbitan crecen con él.
+- Letrero "LLMs" encima, mirando siempre a la cámara. Un haz de luz sutil va del cerebro a la cabeza.
+- Flota despacio, subiendo y bajando, y gira muy lento. De noche brilla más (emisivo, sin luces nuevas).
+
+2. LOOP · EL HALO
+- Un gran anillo VERTICAL detrás del robot, como un reloj gigante que mira hacia la plaza central. Centro a un 62 % de la altura del robot; radio de un 38 % de esa altura; grosor de un 2,5 %. Material emisivo turquesa.
+- Una cápsula de luz turquesa le da la vuelta sin parar, en el sentido de las agujas del reloj, una vuelta cada 8 segundos.
+- Cuatro marcas en el anillo, cada una con su palabra, en sentido horario: PLANEAR (arriba), ACTUAR (derecha), REVISAR (abajo), APROBAR (izquierda). Al pasar la cápsula, esa marca se enciende un instante.
+- Letrero "LOOP" sobre un brazo corto que sale del anillo, arriba a la izquierda, mirando a la plaza.
+- El núcleo del pecho del robot pasa a turquesa y late cada vez que la cápsula completa una vuelta: es el motor del loop.
+- El anillo se sostiene del suelo con dos soportes finos y de la torre del arnés con un brazo.
+- Con prefers-reduced-motion: la cápsula queda quieta y las cuatro marcas encendidas.
+
+3. ARNÉS · LA TORRE Y LAS CORREAS
+- Una torre de servicio de celosía al lado del robot, del lado del hangar 06, como las que sostienen un cohete en su plataforma. Altura igual a GIANT_ROBOT_HEIGHT_M; si choca con el cerebro, baja su punta hasta los hombros del robot.
+- Cuatro montantes con riostras en X (con InstancedMesh), metal oscuro con aristas doradas.
+- Tres brazos horizontales sujetan al robot: pecho, espalda y cadera. Cada uno termina en una abrazadera dorada sobre las correas del robot.
+- Por cada brazo corre un cable de luz dorada, con pulsos que viajan de la torre al robot (reutiliza this.harnessPulses).
+- Letrero "ARNÉS" en la punta, mirando a la plaza. De noche, luces rojas de aviación.
+- Un cable grueso une la base de la torre con el hangar 06: la torre es la parte visible del hangar.
+- Las correas, el cinturón y el bastidor de la espalda que lleva puesto el robot pasan a dorado ligeramente emisivo, para que se vea que son la misma pieza.
+
+4. LA PLACA Y LAS ETIQUETAS
+- En la base del robot, mirando a la plaza, una placa de piedra oscura con el texto "AGENTE = LLM + LOOP + ARNÉS", cada palabra en el color de su pieza.
+- La etiqueta flotante del hangar 06 no puede cruzar el robot: va sobre el hangar o sobre la punta de la torre del arnés.
+- De noche, cada pieza brilla en su color (emisivos).
+
+5. AL TOCAR UNA PIEZA
+- Tocar el cerebro, el anillo, la torre o el robot abre la ficha del hangar 06, con una línea para cada pieza:
+  LLMs: el modelo que piensa.
+  LOOP: planear, actuar, revisar y aprobar; se repite hasta que sale bien.
+  ARNÉS: lo sostiene, lo conecta con las herramientas y le pone límites: permisos, topes, aprobación humana e interruptor de emergencia.
+- La vista "Robot y arnés" encuadra todo el conjunto: posición (60, 230, 520), mirando a (330, 210, -400).`});
+
+P.push({id:'parte4',n:'6',title:'Parte 4 · Interfaz, letreros y fichas',est:['ok','Aplicada en lo visible · riel del 01 al 10, minimapa y menú «Vistas». Falta comprobar fichas, etiquetas y «Ver recorrido»'],
+ sirve:'Actualiza el riel, la ficha, el minimapa, el menú de vistas y las etiquetas al nuevo plano de diez hangares, y agrega un recorrido guiado de punta a punta.',
+ hace:['Riel lateral con los 10 hangares agrupados por barrio, y la Torre DevMinus debajo.','Ficha al tocar un hangar: número, nombre, barrio, qué hace, naves menores (la principal marcada) y los pasos de la pantalla.','Minimapa con la U, los cuatro barrios en sus colores, los 10 puntos, la torre y el robot con su halo.','Menú de vistas, etiquetas cortas que nunca tapan al robot ni a la torre, y un botón «Ver recorrido» que lleva la cámara del 01 al 10.'],
+ revisar:['El riel y el minimapa muestran los 10 hangares en el mismo orden y color.','Las etiquetas no se pisan ni quedan sobre el robot o la torre.','El recorrido pasa por los 10 hangares y por la torre entre el 05 y el 06, y se detiene al tocar la pantalla.'],
+ text:`PARTE 4: ACTUALIZA LA INTERFAZ AL NUEVO PLANO. No cambies la escena de las partes anteriores.
+
+- RIEL LATERAL: los 10 hangares del 01 al 10, con su ícono, número y color, agrupados por barrio (Construcción, Campus de IA, Calidad y publicación, Resultados), con el nombre del barrio como separador. Debajo, la Torre DevMinus.
+- FICHA (al tocar un hangar): número, nombre, barrio, una frase de qué hace, la lista de naves menores (marcando la principal) y los pasos de la pantalla. Botones "Ver letrero de frente" y "Ver interior (X-Ray)". Sin cifras de rendimiento.
+- MINIMAPA: la U con los cuatro barrios en sus colores, los 10 puntos numerados, la torre y el robot con su halo.
+- MENÚ "VISTAS": General, Torre, Barrio Construcción, Campus de IA, Calidad y publicación, Resultados, Robot y arnés, Desde arriba.
+- ETIQUETAS FLOTANTES: número y nombre corto ("02 · FRONTEND"). Nunca encima del robot ni de la torre. Si dos chocan, se esconde la de menor importancia.
+- RECORRIDO: un botón "Ver recorrido" lleva la cámara del 01 al 10 en orden, pasando por la torre entre el 05 y el 06, y deteniéndose 2 segundos en cada hangar. Cualquier toque del usuario lo detiene.`});
+
+P.push({id:'parte5',n:'7',title:'Parte 5 · Revisión final de datos',est:['parcial','Casi lista · «DevMinos», «490», «4X», «QPS», «silos» y «LOD-400» ya no aparecen. Quedan «ASUS» (1), «calls» (2) y «SEC-0» (14) por revisar si se ven en pantalla'],
+ sirve:'Es la limpieza final: busca en todo el proyecto los datos erróneos o inventados que hayan quedado y obliga a Gemini a reportar cuántos quedan y por qué.',
+ hace:['Busca «DevMinos», «490», «4X» y nombres «SEC-0» visibles.','Verifica que las alturas del robot, el cerebro y la torre del arnés salgan de GIANT_ROBOT_HEIGHT_M.','Elimina cifras de rendimiento inventadas (QPS, latencias, silos, LOD-400) y el recuadro del equipo, que solo aparece con ?debug.','Limpia server/index.js de métricas inventadas y del perfil de hardware.'],
+ revisar:['El informe de búsqueda de Gemini muestra cero coincidencias, o explica cada una.','Claude hace la misma búsqueda por su cuenta para confirmar.'],
+ text:`PARTE 5: REVISIÓN FINAL. Busca en todo el proyecto y corrige lo que quede.
+- No debe aparecer "DevMinos", "490", "4X" ni "SEC-0" como nombre visible.
+- La altura del robot y las del cerebro y la torre del arnés salen de GIANT_ROBOT_HEIGHT_M, no de números escritos a mano.
+- No debe aparecer ninguna cifra de rendimiento, capacidad o latencia (QPS, ms, silos, LOD-400).
+- El recuadro del equipo (ASUS, RTX, FPS, calls) solo aparece con ?debug en la URL.
+- server/index.js no devuelve métricas inventadas ni el perfil de hardware.
+Entrégame el resultado de buscar estas palabras, con cuántas coincidencias quedan y por qué: DevMinos, 490, 4X, QPS, silos, LOD-400, ASUS, calls.`});
+
+var KEY='prompts-gemini-2026-11-03:';
+function load(id){try{return localStorage.getItem(KEY+id)==='1';}catch(e){return false;}}
+function save(id,v){try{localStorage.setItem(KEY+id,v?'1':'0');}catch(e){}}
+function el(t,c,txt){var e=document.createElement(t);if(c)e.className=c;if(txt!=null)e.textContent=txt;return e;}
+function ul(arr){var u=document.createElement('ul');arr.forEach(function(x){u.appendChild(el('li',null,x));});return u;}
+
+function copy(text,msg){
+  function fallback(){var t=document.createElement('textarea');t.value=text;t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();try{document.execCommand('copy');msg.textContent='Copiado.';}catch(e){msg.textContent='No se pudo copiar: selecciona el texto a mano.';}document.body.removeChild(t);}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(function(){msg.textContent='Copiado.';},fallback);}else fallback();
+}
+
+var cont=document.getElementById('prompts'),lista=document.getElementById('lista'),stEls={};
+P.forEach(function(p){
+  var s=el('section','card');s.id=p.id;
+  s.appendChild(el('h2',null,p.n+'. '+p.title));
+  s.appendChild(el('span','est '+p.est[0],p.est[1]));
+  s.appendChild(el('h3',null,'Para qué sirve'));s.appendChild(el('p',null,p.sirve));
+  s.appendChild(el('h3',null,'Qué hace'));s.appendChild(ul(p.hace));
+  s.appendChild(el('h3',null,'Qué revisar después'));s.appendChild(ul(p.revisar));
+  var tools=el('div','tools');
+  var b=el('button',null,'Copiar prompt');b.type='button';
+  var msg=el('span','toast','');msg.setAttribute('role','status');
+  b.addEventListener('click',function(){copy(p.text,msg);});
+  var lab=el('label','done');var cb=document.createElement('input');cb.type='checkbox';cb.id='cb-'+p.id;cb.checked=load(p.id);
+  lab.appendChild(cb);lab.appendChild(document.createTextNode('Ya lo ejecuté en Gemini'));
+  cb.addEventListener('change',function(){save(p.id,cb.checked);stEls[p.id].textContent=' · '+(cb.checked?'ejecutado':(p.est[0]==='ok'?'aplicado':(p.est[0]==='parcial'?'parcial':'—')));});
+  tools.appendChild(b);tools.appendChild(lab);tools.appendChild(msg);s.appendChild(tools);
+  var pre=document.createElement('pre');pre.textContent=p.text;s.appendChild(pre);
+  cont.appendChild(s);
+
+  var li=el('li');var a=el('a',null,p.n+'. '+p.title);a.href='#'+p.id;
+  var st=el('span','st',' · '+(cb.checked?'ejecutado':(p.est[0]==='ok'?'aplicado':(p.est[0]==='parcial'?'parcial':'—'))));stEls[p.id]=st;
+  li.appendChild(a);li.appendChild(st);lista.appendChild(li);
+});
+var fab=document.getElementById('fab');
+fab.addEventListener('click',function(){document.getElementById('indice').scrollIntoView({behavior:'smooth'});});
+})();
+</script>
+</body>
+</html>
