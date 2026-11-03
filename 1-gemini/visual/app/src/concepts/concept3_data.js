@@ -179,12 +179,12 @@ export const PIPELINE_STAGES_3 = [
     code: 'SEC-06 // HARNESS & GIANT AI AGENT (LLMs)',
     shortName: '06. Hangar HARNESS + Robot IA',
     signTitle: 'HARNESS',
-    name: 'Mega-Hangar HARNESS + Robot Gigante IA (340m) & Cerebro LLMs',
+    name: `Mega-Hangar HARNESS + Robot Gigante IA (${GIANT_ROBOT_HEIGHT_M}m) & Cerebro LLMs`,
     subtitle: 'Catedral de Acoplamiento Agéntico: Arnés Central compartido con todos los Agentes + Coloso IA con Cerebro 3D LLMs',
     category: 'Arnés Central & Agente Coloso LLMs',
     color: '#ec4899',
     accentHex: 0xec4899,
-    // Ubicado en la gran explanada junto a la Torre DevMinos (donde señalaste en la imagen)
+    // Ubicado en la gran explanada junto a la Torre DevMinus
     position: { x: 1320, y: 0, z: 460 },
     dimensions: { width: 210, height: 68, depth: 175 },
     cameraOffset: { x: 760, y: 185, z: 420 },
@@ -192,13 +192,13 @@ export const PIPELINE_STAGES_3 = [
     interiorCameraOffset: { x: 1180, y: 42, z: 460 },
     metrics: {
       throughput: 'Arnés Maestro Global',
-      capacity: 'Robot IA 340m + Cerebro LLMs',
+      capacity: `Robot IA ${GIANT_ROBOT_HEIGHT_M}m + Cerebro LLMs`,
       latency: '0.8 ms Neural Sync',
       activeWorkers: 'Conexión a todos los Agentes'
     },
-    architectureSpec: 'Catedral industrial imponente de 210m x 175m con letrero monumental "HARNESS", vinculada mediante un arnés mecatrónico dorsal de 310 metros de altura a un Robot Gigante de Inteligencia Artificial (340m) coronado por un Cerebro 3D detallado con letrero "LLMs".',
+    architectureSpec: `Catedral industrial imponente de 210m x 175m con letrero monumental "HARNESS", vinculada mediante un arnés mecatrónico dorsal de 310 metros de altura a un Robot Gigante de Inteligencia Artificial (${GIANT_ROBOT_HEIGHT_M}m) coronado por un Cerebro 3D detallado con letrero "LLMs".`,
     machinery: [
-      'Robot Humanoide Gigante de IA (340m de altura) con núcleo torácico y articulaciones hidráulicas',
+      `Robot Humanoide Gigante de IA (${GIANT_ROBOT_HEIGHT_M}m de altura) con núcleo torácico y articulaciones hidráulicas`,
       'Cerebro 3D Hiperdetallado sobre la cabeza del robot con hemisferios, sinapsis pulsantes y letrero "LLMs"',
       'Arnés Estructural y Energético Gigante que conecta la espalda del Robot con el Hangar HARNESS y distribuye el arnés a todos los agentes del proyecto'
     ],
@@ -261,37 +261,37 @@ export const PIPELINE_STAGES_3 = [
       'Línea Maestra 1 (Frontend UI): Compilación de interfaces 3D, micro-frontends y experiencias WebGL',
       'Línea Maestra 2 (Backend APIs): Clústeres de microservicios distribuidos y tuberías de eventos',
       'Línea Maestra 3 (Database): Integración de esquemas Supabase y cachés globales de baja latencia',
-      'Línea Maestra 4 (AI Integration): Empaque final de agentes certificados en contenedores rumbo al Rascacielos'
+      'Línea Maestra 4 (AI Integration): Empaque final de agentes certificados en contenedores rumbo a la Torre DevMinus'
     ],
-    pipelineRole: 'Funde todas las capas del producto en una sola solución Full-Stack lista para producción y la envía al Rascacielos DevMinos.'
+    pipelineRole: 'Funde todas las capas del producto en una sola solución Full-Stack lista para producción y la envía a la Torre DevMinus.'
   },
   {
     step: 9,
     id: 'rascacielos-corporativo',
-    code: 'HQ-09 // DEVMINOS 490M',
-    shortName: '09. Torre DevMinos (490m)',
-    signTitle: 'DEVMINOS HQ',
-    name: 'Rascacielos DevMinos Supertall (490 METROS) + Helipuerto',
-    subtitle: 'Cúspide Norte/Este: Monolito Corporativo de 490m, Sede Mundial & Helicóptero H1',
+    code: 'HQ-09 // TORRE DEVMINUS 770M',
+    shortName: '09. Torre DevMinus',
+    signTitle: 'DEVMINUS',
+    name: 'Torre DevMinus',
+    subtitle: 'Cúspide Norte/Este: 590 m de cuerpo, aguja hasta 770 m y helipuerto a 547 m',
     category: 'Sede Corporativa & Producción Mundial',
     color: '#22d3ee',
     accentHex: 0x22d3ee,
     position: { x: 1500, y: 0, z: -30 },
-    dimensions: { width: 92, height: 490, depth: 92 },
+    dimensions: { width: 92, height: 492, depth: 92 },
     cameraOffset: { x: 1120, y: 165, z: -30 },
     lookAtOffset: { x: 1500, y: 150, z: -30 },
     interiorCameraOffset: { x: 1410, y: 496, z: -30 },
     metrics: {
       throughput: '99.9999% SLA Global',
-      capacity: '124 Pisos + Helipuerto (490m)',
+      capacity: '770 m total (590 m cuerpo) + Helipuerto (547 m)',
       latency: 'Edge CDN Red Mundial',
       activeWorkers: 'Helicóptero Biturbina Activo'
     },
-    architectureSpec: 'Monumento arquitectónico de 490 metros de altura sobre una explanada privada de 260m. Cuenta con letrero corporativo DEVMINOS iluminado en el pórtico y en la corona, ascensor magnético exterior y Helipuerto a 490 metros.',
+    architectureSpec: 'Torre DevMinus de 770 m en total (590 m de cuerpo y una aguja hasta los 770 m) sobre una explanada privada de 260 m. Cuenta con letrero corporativo DEVMINUS iluminado en el pórtico y en la corona, ascensor magnético exterior y helipuerto a 547 m.',
     machinery: [
-      'Centro de Mando de Misión (NOC) en el piso 120 con vista panorámica total de 360° al horizonte de Dubái',
-      'Elevador Magnético Exterior que asciende por la fachada oeste recorriendo los 490 metros en 35 segundos',
-      'Helipuerto Certificado H1 a 490m con balizas LED perimetrales y Helicóptero Ejecutivo DevMinos activo'
+      'Centro de Mando de Misión (NOC) con vista panorámica total de 360° al horizonte de Dubái',
+      'Elevador Magnético Exterior que asciende por la fachada oeste recorriendo los 590 m del cuerpo',
+      'Helipuerto Certificado H1 a 547 m con balizas LED perimetrales y Helicóptero Ejecutivo DevMinus activo'
     ],
     pipelineRole: 'Cúspide de la compañía: recibe el release verificado, aprueba el paso a producción global y despega el Helicóptero Ejecutivo.'
   }

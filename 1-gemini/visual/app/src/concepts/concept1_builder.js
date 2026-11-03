@@ -877,7 +877,7 @@ export class MegafactoryBuilder {
   }
 
   /**
-   * 5. RASCACIELOS CORPORATIVO + HELIPUERTO EN AZOTEA + HELICÓPTERO EJECUTIVO
+   * 5. TORRE DEVMINUS (770 m total / 590 m cuerpo) + HELIPUERTO (547 m) + HELICÓPTERO EJECUTIVO
    */
   buildCorporateSkyscraperAndHelipad() {
     const stage = this.stages.find((s) => s.id === 'rascacielos-corporativo');
@@ -896,7 +896,7 @@ export class MegafactoryBuilder {
     towerGroup.add(lobby);
     this.pickableMeshes.push(lobby);
 
-    // 2. Fuste principal del Rascacielos (3 segmentos estilizados hasta 145 metros)
+    // 2. Fuste principal de la Torre DevMinus
     const lowerShaft = new THREE.Mesh(
       new THREE.BoxGeometry(34, 52, 34),
       this.materials.skyscraperGlass
@@ -960,7 +960,7 @@ export class MegafactoryBuilder {
       speed: 0.9
     });
 
-    // 3. HELIPUERTO CERTIFICADO H1 EN LA AZOTEA (Altura: 145.8m)
+    // 3. HELIPUERTO CERTIFICADO H1 EN LA TORRE DEVMINUS
     const helipadSupport = new THREE.Mesh(
       new THREE.CylinderGeometry(13.5, 9.5, 2.2, 24),
       this.materials.steelDark

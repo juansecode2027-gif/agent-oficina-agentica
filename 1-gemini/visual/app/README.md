@@ -19,7 +19,7 @@ Complejo Industrial y Corporativo en **3D de Alta Definición (Three.js + WebGL2
 6. **Bodega Harness (`WH-06 // AGENT-HARNESS`)**: Bancos dinamométricos y giroscopios de *Runtime* donde se prueba el bucle autónomo de los agentes.
 7. **Bodega Guardrails (`WH-07 // GUARDRAILS-QA`)**: Búnker blindado con pórticos de barrido láser rojo para bloqueo de alucinaciones, inyección de prompts y filtrado PII.
 8. **Planta de Producción Central (`FAC-08 // FULLSTACK-PROD`)**: Megaplanta con techo en diente de sierra (*Sawtooth*) donde convergen las 4 líneas: **Frontend**, **Backend**, **Bases de Datos** y **Agentes IA**.
-9. **Rascacielos Corporativo + Helipuerto H1 (`HQ-09 // CORP-TOWER`)**: Torre de cristal de 70 pisos con ascensor magnético exterior, Centro de Mando y **Helipuerto en la azotea a 145 m** con un **Helicóptero Ejecutivo biturbina** que despega hacia Producción Global.
+9. **Torre DevMinus + Helipuerto H1 (`HQ-09 // TORRE DEVMINUS`)**: Torre DevMinus de 770 m en total (590 m de cuerpo y aguja hasta 770 m) con ascensor magnético exterior, Centro de Mando y **Helipuerto a 547 m** con un **Helicóptero Ejecutivo biturbina** que despega hacia Producción Global.
 
 ## Ejecución del Proyecto
 ```bash

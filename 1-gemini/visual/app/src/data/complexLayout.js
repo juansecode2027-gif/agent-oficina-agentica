@@ -8,7 +8,7 @@
  * el skyline real de Dubái (Burj Khalifa + Costa del Burj Al Arab).
  *
  * Distancias ampliadas dramáticamente (Parcelas individuales con >220m–350m
- * de separación entre naves y el Rascacielos Corporativo DevMinos a gran
+ * de separación entre naves y la Torre DevMinus a gran
  * distancia sobre su propio Oasis/Plaza Ejecutiva).
  *
  * Calibrado al 55% de uso de recursos en ASUS TUF Gaming A15 (Ryzen 7 + RTX 3050):
@@ -241,16 +241,18 @@ export const PIPELINE_STAGES = [
       'Línea Maestra 1 (Frontend): Ensamblaje de interfaces WebGL/3D, React y sistemas de diseño',
       'Línea Maestra 2 (Backend & APIs): Turbinas de microservicios distribuidos, colas de eventos y gateways',
       'Línea Maestra 3 (Database & Storage): Acoplamiento de esquemas Supabase y cachés de borde',
-      'Línea Maestra 4 (AI Agents): Empaquetado final de los agentes certificados en contenedores Kubernetes rumbo al Rascacielos DevMinos'
+      'Línea Maestra 4 (AI Agents): Empaquetado final de los agentes certificados en contenedores Kubernetes rumbo a la Torre DevMinus'
     ],
-    pipelineRole: 'Integra todas las piezas (Frontend + Backend + Base de Datos + Agentes IA), ejecuta los tests end-to-end y envía el release final por el viaducto hacia el Rascacielos DevMinos.'
+    pipelineRole: 'Integra todas las piezas (Frontend + Backend + Base de Datos + Agentes IA), ejecuta los tests end-to-end y envía el release final por el viaducto hacia la Torre DevMinus.'
   },
   {
     step: 9,
     id: 'rascacielos-corporativo',
-    code: 'HQ-09 // DEVMINOS SKYSCRAPER & HELIPAD',
-    name: 'Rascacielos Corporativo DevMinos + Helipuerto H1',
-    subtitle: 'Torre Insignia de 85 Pisos en Oasis Ejecutivo, Comando Global & Helicóptero de Despliegue',
+    code: 'HQ-09 // TORRE DEVMINUS 770M',
+    shortName: '09. Torre DevMinus',
+    signTitle: 'DEVMINUS',
+    name: 'Torre DevMinus',
+    subtitle: 'Torre DevMinus en Oasis Ejecutivo (590 m de cuerpo, aguja hasta 770 m y helipuerto a 547 m), Comando Global & Helicóptero de Despliegue',
     category: 'Comando Corporativo & Producción Global',
     color: '#22d3ee',
     accentHex: 0x22d3ee,
@@ -260,15 +262,15 @@ export const PIPELINE_STAGES = [
     interiorCameraOffset: { x: 878, y: 292, z: 32 },
     metrics: {
       throughput: '99.999% Global Uptime',
-      capacity: '85 Pisos + Helipuerto (285m)',
+      capacity: '770 m total (590 m cuerpo) + Helipuerto (547 m)',
       latency: '9 ms Global Edge Network',
       activeWorkers: 'Helicóptero Biturbina Activo'
     },
-    architectureSpec: 'Erigido a 390 metros de distancia de la Planta de Producción sobre su propia plaza-oasis con palmeras y espejos de agua en medio del desierto de Dubái. Torre paramétrica retorcida de 285 metros de altura con fachada de cristal solar, exoesqueleto diagrid champán/titanio y Helipuerto H1 en voladizo en la cúspide.',
+    architectureSpec: 'Erigida a 390 metros de distancia de la Planta de Producción sobre su propia plaza-oasis con palmeras y espejos de agua en medio del desierto de Dubái. Torre DevMinus de 770 m en total (590 m de cuerpo y una aguja hasta los 770 m) con fachada de cristal solar, exoesqueleto diagrid champán/titanio y Helipuerto H1 a 547 m.',
     machinery: [
       'Centro de Control de Misión (NOC) en los pisos superiores con vista directa al Burj Khalifa y al desierto',
-      'Elevador Magnético Exterior de Alta Velocidad que asciende por la fachada Oeste llevando los paquetes de Producción hasta los 285 metros',
-      'Helipuerto Certificado H1 en la azotea con balizas de aproximación y Helicóptero Ejecutivo DevMinos que despega en cada Release'
+      'Elevador Magnético Exterior de Alta Velocidad que asciende por la fachada Oeste llevando los paquetes de Producción por los 590 m del cuerpo',
+      'Helipuerto Certificado H1 a 547 m con balizas de aproximación y Helicóptero Ejecutivo DevMinus que despega en cada Release'
     ],
     pipelineRole: 'Sede central corporativa y punto culminante del proceso: autoriza el paso final a Producción y despacha el Helicóptero Ejecutivo sobre el cielo de Dubái.'
   }

@@ -232,16 +232,18 @@ export const PIPELINE_STAGES = [
       'Línea 1 (Frontend): Ensambladora óptica de interfaces, shaders 3D y micro-frontends',
       'Línea 2 (Backend & DB): Turbinas de microservicios, APIs REST/GraphQL y conectores de datos',
       'Línea 3 (AI Agents): Integración de los agentes certificados por Guardrails dentro del producto',
-      'Empacadora Contenerizada Docker/Kubernetes que envía el release final por el puente aéreo hacia el Rascacielos'
+      'Empacadora Contenerizada Docker/Kubernetes que envía el release final por el puente aéreo hacia la Torre DevMinus'
     ],
     pipelineRole: 'Funde el Frontend, Backend, Base de Datos y Agentes IA en un único producto Full-Stack compilado, probado y empaquetado para producción.'
   },
   {
     step: 9,
     id: 'rascacielos-corporativo',
-    code: 'HQ-09 // CORP-TOWER & HELIPAD',
-    name: 'Rascacielos Corporativo + Helipuerto Ejecutivo',
-    subtitle: 'Torre Insignia de 70 Pisos, Centro de Mando Global & Despliegue Aéreo a Producción',
+    code: 'HQ-09 // TORRE DEVMINUS 770M',
+    shortName: '09. Torre DevMinus',
+    signTitle: 'DEVMINUS',
+    name: 'Torre DevMinus',
+    subtitle: 'Torre DevMinus (590 m de cuerpo, aguja hasta 770 m y helipuerto a 547 m), Centro de Mando Global & Despliegue Aéreo a Producción',
     category: 'Comando & Despliegue a Producción',
     color: '#22d3ee',
     accentHex: 0x22d3ee,
@@ -251,15 +253,15 @@ export const PIPELINE_STAGES = [
     interiorCameraOffset: { x: 198, y: 148, z: 32 },
     metrics: {
       throughput: '99.999% Global Uptime',
-      capacity: '70 Pisos + Helipuerto H1 (145m)',
+      capacity: '770 m total (590 m cuerpo) + Helipuerto (547 m)',
       latency: '12 ms Global Edge CDN',
       activeWorkers: 'Helicóptero Ejecutivo Activo'
     },
-    architectureSpec: 'Rascacielos paramétrico de cristal reflectante curvo y exoesqueleto diagrid de acero blanco en el extremo oriental de la isla. Cuenta con pisos iluminados de Comando Ejecutivo y un Helipuerto estructural en voladizo a 145 metros de altura con helicóptero biturbina.',
+    architectureSpec: 'Torre DevMinus de 770 m en total (590 m de cuerpo y una aguja hasta los 770 m) en el extremo oriental de la isla. Cuenta con pisos iluminados de Comando Ejecutivo y un Helipuerto estructural a 547 m de altura con helicóptero biturbina.',
     machinery: [
       'Pisos de Comando Ejecutivo y NOC (Network Operations Center) con vista 360° a Dubái',
       'Ascensor Magnético Exterior de Alta Velocidad que sube el paquete de Release desde la Planta de Producción hasta la azotea',
-      'Helipuerto Certificado H1 con balizas LED perimetrales, H iluminada y Helicóptero Corporativo que despega hacia Producción Global'
+      'Helipuerto Certificado H1 a 547 m con balizas LED perimetrales, H iluminada y Helicóptero Corporativo que despega hacia Producción Global'
     ],
     pipelineRole: 'Culminación del flujo: recibe el build certificado de la Planta de Producción, lo valida en el Centro de Mando y despega el Helicóptero Ejecutivo simbolizando el paso a Producción Mundial.'
   }

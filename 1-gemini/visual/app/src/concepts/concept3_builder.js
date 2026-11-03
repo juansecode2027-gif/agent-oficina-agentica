@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { GIANT_ROBOT_HEIGHT_M } from './concept3_data.js';
 
 /**
  * ============================================================================
@@ -11,7 +12,7 @@ import * as THREE from 'three';
  * - Calles en asfalto (#2b2d33) con línea central clara
  * - Palmeras datileras con InstancedMesh (variación de escala e inclinación)
  * - Edificios en vidrio azul plateado con aletas blancas cada 3m, acero claro (#c4c9d0),
- *   metal oscuro (#22262e), acentos dorados (#d9a521) y letrero DEV (blanco) MINUS (#F26B21)
+ *   metal oscuro (#22262e), acentos dorados (#d9a521) y letrero DEVMINUS (DEV en blanco y MINUS en #F26B21)
  */
 
 export class Concept3Builder {
@@ -361,25 +362,27 @@ export class Concept3Builder {
     ctx.lineWidth = 10;
     ctx.strokeRect(10, 10, 1004, 236);
 
-    // Marca corporativa DEV (blanco) MINUS (naranja #F26B21) arriba
+    // Marca corporativa DEVMINUS: DEV (blanco) MINUS (naranja #F26B21) en una sola palabra
     ctx.font = 'bold 34px sans-serif';
     ctx.fillStyle = '#ffffff';
     ctx.fillText('DEV', 64, 76);
+    const topDevW = ctx.measureText('DEV').width;
     ctx.fillStyle = '#F26B21';
-    ctx.fillText('MINUS', 142, 76);
+    ctx.fillText('MINUS', 64 + topDevW, 76);
+    const topMinusW = ctx.measureText('MINUS').width;
 
     ctx.font = '600 28px monospace';
     ctx.fillStyle = '#d9a521';
-    ctx.fillText(`  //  ${stage.code}`, 262, 76);
+    ctx.fillText(`  //  ${stage.code}`, 64 + topDevW + topMinusW, 76);
 
     if (stage.id === 'rascacielos-corporativo') {
-      // Letrero principal de la Torre: DEV en blanco y MINUS en naranja #F26B21
+      // Letrero principal de la Torre: DEV en blanco y MINUS en naranja #F26B21, en una sola palabra: DEVMINUS
       ctx.font = '900 104px sans-serif';
       ctx.fillStyle = '#ffffff';
       ctx.fillText('DEV', 64, 178);
       const devW = ctx.measureText('DEV').width;
       ctx.fillStyle = '#F26B21';
-      ctx.fillText('MINUS', 64 + devW + 8, 178);
+      ctx.fillText('MINUS', 64 + devW, 178);
     } else {
       const mainTitle = (stage.signTitle || stage.shortName || stage.name).toUpperCase();
       ctx.font = mainTitle.length <= 12 ? '900 84px sans-serif' : 'bold 58px sans-serif';
@@ -409,13 +412,14 @@ export class Concept3Builder {
     ctx.lineWidth = 14;
     ctx.strokeRect(12, 12, 1000, 256);
 
-    // Sello DEV (blanco) MINUS (#F26B21) en esquina superior
+    // Sello DEVMINUS: DEV (blanco) MINUS (#F26B21) en una sola palabra en esquina superior
     ctx.textAlign = 'left';
     ctx.font = 'bold 28px sans-serif';
     ctx.fillStyle = '#ffffff';
     ctx.fillText('DEV', 42, 58);
+    const sealDevW = ctx.measureText('DEV').width;
     ctx.fillStyle = '#F26B21';
-    ctx.fillText('MINUS', 105, 58);
+    ctx.fillText('MINUS', 42 + sealDevW, 58);
 
     ctx.textAlign = 'center';
     ctx.font = '900 124px sans-serif';
@@ -452,7 +456,7 @@ export class Concept3Builder {
     this.buildDistantDubaiLandmarks();
     this.buildHighSpeedDataViaduct();
     this.buildIndependentHangars();
-    this.buildDevMinosSupertallSkyscraper();
+    this.buildDevMinusSupertallSkyscraper();
   }
 
   /**
@@ -527,7 +531,7 @@ export class Concept3Builder {
    * 2. LAGUNA TURQUESA (#17b3b6) ALREDEDOR DE LA TORRE Y MAR AL OESTE (#0e6a86) CON PLAYA (#e6d3a8)
    */
   buildLagoonAndWestSea() {
-    // Laguna monumental turquesa alrededor de la Torre DevMinos (x = 1500, z = -30)
+    // Laguna monumental turquesa alrededor de la Torre DevMinus (x = 1500, z = -30)
     const lagoonOuterRim = new THREE.Mesh(
       new THREE.CylinderGeometry(315, 322, 1.4, 64),
       this.materials.compoundPadDark
@@ -576,7 +580,7 @@ export class Concept3Builder {
       palmPositions.push({ x, z: 4 });
     }
 
-    // Palmeras alrededor del borde de la laguna de la Torre DevMinos
+    // Palmeras alrededor del borde de la laguna de la Torre DevMinus
     for (let a = 0; a < 28; a++) {
       const ang = (a / 28) * Math.PI * 2;
       palmPositions.push({
@@ -995,7 +999,7 @@ export class Concept3Builder {
   }
 
   /**
-   * MEGA-COMPLEJO HARNESS Y ROBOT GIGANTE IA (340m) CON CEREBRO 3D "LLMs"
+   * MEGA-COMPLEJO HARNESS Y ROBOT GIGANTE IA CON CEREBRO 3D "LLMs"
    */
   buildHarnessCathedralAndGiantRobot(stage) {
     const complexGroup = new THREE.Group();
@@ -1164,10 +1168,12 @@ export class Concept3Builder {
       complexGroup.add(signPillar);
     });
 
-    // Robot Gigante de IA (340m) en acero claro (#c4c9d0), metal oscuro (#22262e) y acentos dorados (#d9a521)
+    // Robot Gigante de IA (altura definida por GIANT_ROBOT_HEIGHT_M) en acero claro (#c4c9d0), metal oscuro (#22262e) y acentos dorados (#d9a521)
+    const robotScale = GIANT_ROBOT_HEIGHT_M / 340;
     const robotGroup = new THREE.Group();
     robotGroup.position.set(-180, 0, -140);
     robotGroup.rotation.y = -Math.PI / 2;
+    robotGroup.scale.setScalar(robotScale);
     complexGroup.add(robotGroup);
 
     const pedestalBase = new THREE.Mesh(
@@ -1636,9 +1642,9 @@ export class Concept3Builder {
     }
 
     const clampLevels = [
-      { y: 184, radius: 30, colorMat: goldAccentMat },
-      { y: 242, radius: 42, colorMat: orangeAccentMat },
-      { y: 282, radius: 34, colorMat: goldAccentMat }
+      { y: 184 * robotScale, radius: 30 * robotScale, colorMat: goldAccentMat },
+      { y: 242 * robotScale, radius: 42 * robotScale, colorMat: orangeAccentMat },
+      { y: 282 * robotScale, radius: 34 * robotScale, colorMat: goldAccentMat }
     ];
 
     const robotPos = new THREE.Vector3(-180, 0, -140);
@@ -1937,10 +1943,10 @@ export class Concept3Builder {
   }
 
   /**
-   * 7. RASCACIELOS DEVMINOS SUPERTALL (490M) EN VIDRIO AZUL PLATEADO CON ALETAS BLANCAS CADA 3M
-   *    + LETRERO EMISIVO "DEV" (BLANCO) "MINUS" (#F26B21)
+   * 7. TORRE DEVMINUS (770 m en total: 590 m de cuerpo y aguja hasta 770 m; helipuerto a 547 m)
+   *    EN VIDRIO AZUL PLATEADO CON ALETAS BLANCAS CADA 3M + LETRERO EMISIVO "DEVMINUS"
    */
-  buildDevMinosSupertallSkyscraper() {
+  buildDevMinusSupertallSkyscraper() {
     const stage = this.stages.find((s) => s.id === 'rascacielos-corporativo');
     const hqGroup = new THREE.Group();
     hqGroup.position.set(stage.position.x, 0, stage.position.z);

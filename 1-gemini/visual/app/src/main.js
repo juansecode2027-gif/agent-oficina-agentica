@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 
 import { CONCEPTS } from './concepts/registry.js';
+import { GIANT_ROBOT_HEIGHT_M } from './concepts/concept3_data.js';
 
 /**
  * ============================================================================
@@ -550,6 +551,17 @@ class DubaiMegafactoryApp {
     this.initLabelsAndHUD();
     this.buildTopDownCroquis();
 
+    const inspTitle = document.getElementById('inspector-stage-title');
+    const inspSubtitle = document.getElementById('inspector-stage-subtitle');
+    const inspArchSpec = document.getElementById('inspector-arch-spec');
+    if (inspTitle) inspTitle.textContent = this.conceptConfig.title;
+    if (inspSubtitle) inspSubtitle.textContent = this.conceptConfig.subtitle;
+    const defaultStage =
+      this.stages.find((s) => s.id === 'bodega-harness') || this.stages[0];
+    if (inspArchSpec && defaultStage) {
+      inspArchSpec.textContent = defaultStage.architectureSpec;
+    }
+
     if (isInitialLoad) {
       this.camera.position.copy(this.conceptConfig.initialCamera);
       this.controls.target.copy(this.conceptConfig.initialTarget);
@@ -597,7 +609,7 @@ class DubaiMegafactoryApp {
       <div class="relative flex flex-col items-center gap-2">
         <div class="absolute top-4 bottom-4 left-1/2 -translate-x-1/2 w-1 bg-sky-500/40 pointer-events-none"></div>
 
-        <!-- FILA 1 (ARRIBA): 09 RASCACIELOS DEVMINOS + 06 ROBOT IA (LLMs) & HANGAR HARNESS -->
+        <!-- FILA 1 (ARRIBA): 09 TORRE DEVMINUS + 06 ROBOT IA (LLMs) & HANGAR HARNESS -->
         <div class="relative z-10 w-full grid grid-cols-2 gap-4 items-center">
           <div class="absolute left-1/4 right-1/4 top-1/2 -translate-y-1/2 h-0.5 bg-pink-500/50 pointer-events-none"></div>
           ${createNodeHTML(byStep[9], 'w-full')}
@@ -727,7 +739,7 @@ class DubaiMegafactoryApp {
       llmLabel.innerHTML = `
         <div class="px-3 py-1 rounded-full border border-white/15 shadow-xl flex items-center gap-2" style="background: rgba(9, 13, 24, 0.82); backdrop-filter: blur(12px);">
           <span class="w-2 h-2 rounded-full shrink-0" style="background:#38bdf8"></span>
-          <span class="text-xs font-medium text-white whitespace-nowrap">CEREBRO 3D // LLMs (340m)</span>
+          <span class="text-xs font-medium text-white whitespace-nowrap">CEREBRO 3D // LLMs (${GIANT_ROBOT_HEIGHT_M}m)</span>
         </div>
       `;
       llmLabel.addEventListener('click', (e) => {
@@ -737,7 +749,7 @@ class DubaiMegafactoryApp {
       labelsContainer.appendChild(llmLabel);
       this.floatingLabels.push({
         element: llmLabel,
-        worldPos: new THREE.Vector3(1140, 405, 320),
+        worldPos: new THREE.Vector3(1140, GIANT_ROBOT_HEIGHT_M + 65, 320),
         stageId: 'bodega-harness',
         isVisible: true
       });
@@ -1136,7 +1148,7 @@ class DubaiMegafactoryApp {
       this.renderer.render(this.scene, this.camera);
       const dataURL = this.canvas.toDataURL('image/png');
       const link = document.createElement('a');
-      link.download = `Dubai-Megafactory-DevMinos-${Date.now()}.png`;
+      link.download = `Dubai-Megafactory-DevMinus-${Date.now()}.png`;
       link.href = dataURL;
       document.body.appendChild(link);
       link.click();
