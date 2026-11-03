@@ -35,13 +35,13 @@ export const CONCEPTS = {
   concept3: {
     id: 'concept3',
     number: 3,
-    title: `Concepto 3: Torre DevMinus (770 m) + Herradura & Robot Gigante IA (${GIANT_ROBOT_HEIGHT_M}m)`,
-    badge: 'CONCEPTO 03 // HERRADURA & TORRE DEVMINUS 770M',
-    subtitle: `Disposición en herradura (U abierta al sur), Plaza Central (300 m radio), Robot IA (${GIANT_ROBOT_HEIGHT_M}m) y Torre DevMinus (770 m)`,
+    title: `Concepto 3: Herradura de Distritos (10 Hangares), Torre DevMinus (770 m) & Robot Gigante IA (${GIANT_ROBOT_HEIGHT_M}m)`,
+    badge: 'CONCEPTO 03 // HERRADURA DE DISTRITOS & TORRE DEVMINUS 770M',
+    subtitle: `Herradura de 4 distritos y 10 hangares, Plaza Central (300 m radio), Robot IA (${GIANT_ROBOT_HEIGHT_M}m) y Torre DevMinus (770 m)`,
     presetAtmosphere: 'sunset',
     stages: stages3,
     BuilderClass: Builder3,
-    initialCamera: { x: 0, y: 420, z: 1300 },
+    initialCamera: { x: 0, y: 420, z: 1350 },
     initialTarget: { x: 0, y: 150, z: -250 }
   }
 };

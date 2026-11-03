@@ -125,7 +125,7 @@
     title="Volar al edificio seleccionado"
   >
     <span id="offscreen-arrow-icon" class="inline-flex items-center justify-center w-4 h-4 font-bold text-sm leading-none">➤</span>
-    <span id="offscreen-stage-num" class="font-mono text-[11px] font-bold">09</span>
+    <span id="offscreen-stage-num" class="font-mono text-[11px] font-bold">01</span>
     <span id="offscreen-stage-name" class="text-xs font-semibold whitespace-nowrap">TORRE DEVMINUS</span>
   </button>
 
@@ -186,7 +186,7 @@
           <span class="font-mono text-[10px] text-slate-400">300 m</span>
         </button>
         <button data-view-preset="harness-robot" class="view-option-btn w-full text-left px-3 py-2 rounded-xl hover:bg-white/10 text-xs font-medium text-white flex items-center justify-between transition">
-          <span>HARNESS y robot</span>
+          <span>06 Arnés y robot</span>
           <span class="font-mono text-[10px] text-purple-300">06</span>
         </button>
         <button data-view-preset="topdown" class="view-option-btn w-full text-left px-3 py-2 rounded-xl hover:bg-white/10 text-xs font-medium text-white flex items-center justify-between transition">
@@ -198,7 +198,6 @@
 
     <!-- Derecha: Luz (Mediodía, Atardecer dorado, Noche), X-Ray, Ocultar letras, Modo cinemático, Captura HD y menú "Más" responsivo -->
     <div class="flex items-center gap-1.5 shrink-0">
-      <!-- Selector de Luz (visible en pantallas medianas y grandes) -->
       <div class="hidden lg:inline-flex items-center rounded-xl border border-white/15 bg-white/5 p-0.5 gap-0.5">
         <button data-time-preset="noon" class="time-preset-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-amber-500/25 text-amber-100 border border-amber-400/50 transition whitespace-nowrap">
           Mediodía
@@ -211,7 +210,6 @@
         </button>
       </div>
 
-      <!-- Interruptores directos en pantallas anchas (xl) -->
       <div class="hidden xl:flex items-center gap-1.5">
         <button
           id="btn-toggle-xray"
@@ -240,7 +238,6 @@
         </button>
       </div>
 
-      <!-- Menú "Más" cuando la pantalla no tiene ancho suficiente para todos los interruptores (< xl) -->
       <div class="relative xl:hidden" id="more-dropdown-container">
         <button
           id="more-dropdown-btn"
@@ -308,35 +305,33 @@
   </header>
 
   <!-- 2. LISTA DE SECTORES COMO RIEL DELGADO (56 PX) EN ESCRITORIO Y BOTÓN EN MÓVIL -->
-  <!-- Botón en pantallas estrechas (< md) -->
   <button
     id="btn-mobile-sectors"
     class="md:hidden fixed top-16 left-3 z-20 px-3.5 py-2 rounded-2xl hud-glass shadow-xl text-xs font-medium text-white flex items-center gap-2 pointer-events-auto"
   >
     <span>☰</span>
-    <span>Sectores</span>
-    <span class="font-mono text-[11px] text-amber-300">09</span>
+    <span>Hangares</span>
+    <span class="font-mono text-[11px] text-amber-300">10</span>
   </button>
 
-  <!-- Riel delgado de 56 px a la izquierda (md+) -->
   <aside
     id="sector-rail-wrapper"
-    class="hidden md:flex fixed top-16 left-3 bottom-3 w-14 z-20 rounded-2xl hud-glass shadow-2xl flex-col items-center py-2.5 gap-1.5 pointer-events-auto cursor-pointer"
-    title="Toca el riel para desplegar la lista completa de sectores"
+    class="hidden md:flex fixed top-16 left-3 bottom-3 w-14 z-20 rounded-2xl hud-glass shadow-2xl flex-col items-center py-2.5 gap-1 pointer-events-auto cursor-pointer"
+    title="Toca el riel para desplegar la lista completa de hangares y barrios"
   >
     <button
       id="btn-expand-rail"
       class="w-10 h-8 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 flex items-center justify-center text-xs text-amber-300 transition shrink-0"
-      title="Desplegar lista de sectores"
+      title="Desplegar lista de hangares"
     >
       ☰
     </button>
-    <div id="sector-rail-icons" class="flex-1 w-full overflow-y-auto flex flex-col items-center gap-1.5 px-1 py-0.5">
-      <!-- Íconos y números 01..09 generados en src/main.js -->
+    <div id="sector-rail-icons" class="flex-1 w-full overflow-y-auto flex flex-col items-center gap-1 px-1 py-0.5">
+      <!-- Íconos y números 01..10 + DM generados en src/main.js -->
     </div>
   </aside>
 
-  <!-- Panel desplegable con la lista completa de sectores (se abre al tocar el riel y se cierra solo al elegir un sector) -->
+  <!-- Panel desplegable con la lista completa de hangares y la Torre -->
   <aside
     id="sector-drawer"
     class="hidden fixed top-16 left-3 bottom-3 w-80 max-w-[calc(100vw-24px)] z-30 rounded-2xl hud-glass-strong p-3.5 shadow-2xl flex-col pointer-events-auto"
@@ -344,10 +339,10 @@
     <div class="flex items-center justify-between pb-2.5 mb-2.5 border-b border-white/10">
       <div>
         <div class="font-title text-xs font-semibold uppercase tracking-wider text-white">
-          Sectores del Complejo
+          Herradura de Distritos
         </div>
         <div class="text-[11px] text-slate-300 mt-0.5">
-          Elige un edificio para volar hacia él
+          10 hangares + Torre DevMinus
         </div>
       </div>
       <button
@@ -359,19 +354,18 @@
       </button>
     </div>
 
-    <!-- Leyenda de colores de los 3 grupos + Torre -->
+    <!-- Leyenda de colores de los 4 Barrios + Torre -->
     <div class="grid grid-cols-2 gap-1.5 pb-2.5 mb-2 border-b border-white/10 text-[11px] font-mono text-slate-200">
-      <span class="flex items-center gap-1.5"><i class="w-2 h-2 rounded-full shrink-0" style="background:#f59e0b"></i>Operación</span>
-      <span class="flex items-center gap-1.5"><i class="w-2 h-2 rounded-full shrink-0" style="background:#06b6d4"></i>Datos</span>
-      <span class="flex items-center gap-1.5"><i class="w-2 h-2 rounded-full shrink-0" style="background:#a855f7"></i>Inteligencia</span>
-      <span class="flex items-center gap-1.5"><i class="w-2 h-2 rounded-full shrink-0" style="background:#d9a521"></i>Torre</span>
+      <span class="flex items-center gap-1.5"><i class="w-2 h-2 rounded-full shrink-0" style="background:#3b82f6"></i>Construcción</span>
+      <span class="flex items-center gap-1.5"><i class="w-2 h-2 rounded-full shrink-0" style="background:#7c3aed"></i>Campus de IA</span>
+      <span class="flex items-center gap-1.5"><i class="w-2 h-2 rounded-full shrink-0" style="background:#f97316"></i>Calidad y Pub.</span>
+      <span class="flex items-center gap-1.5"><i class="w-2 h-2 rounded-full shrink-0" style="background:#38bdf8"></i>Resultados</span>
     </div>
 
-    <!-- Lista de sectores sin truncar nombres -->
     <div id="warehouse-nav-list" class="flex-1 overflow-y-auto space-y-1.5 pr-1"></div>
   </aside>
 
-  <!-- 3. FICHA CONTEXTUAL (OCULTA POR DEFECTO; APARECE SOLO AL ELEGIR UN EDIFICIO; EN MÓVIL SUBE DESDE ABAJO) -->
+  <!-- 3. FICHA CONTEXTUAL (OCULTA POR DEFECTO; APARECE SOLO AL ELEGIR UN EDIFICIO) -->
   <aside
     id="context-card"
     class="hidden fixed left-3 right-3 bottom-3 md:left-auto md:top-16 md:right-3 md:bottom-auto md:w-96 max-h-[68vh] md:max-h-[calc(100vh-310px)] z-30 rounded-2xl hud-glass p-4 shadow-2xl flex-col gap-3 overflow-y-auto pointer-events-auto"
@@ -382,13 +376,13 @@
           id="card-stage-number"
           class="px-2 py-0.5 rounded-lg font-mono text-xs font-bold bg-white/10 text-white border border-white/15"
         >
-          09
+          01
         </span>
         <span
           id="card-stage-group"
           class="px-2.5 py-0.5 rounded-lg font-mono text-xs font-semibold border"
         >
-          Torre
+          Torre DevMinus
         </span>
       </div>
       <button
@@ -405,7 +399,7 @@
         Torre DevMinus
       </h2>
       <p id="card-stage-role" class="text-xs text-slate-200 mt-1.5 leading-relaxed">
-        Actor principal y telón de fondo de todas las vistas desde la entrada sur.
+        La sede, con los departamentos y el helipuerto.
       </p>
     </div>
 
@@ -434,7 +428,7 @@
     </div>
   </aside>
 
-  <!-- 4. MINIMAPA DE 220 PX EN LA ESQUINA INFERIOR DERECHA (SE AGRANDA AL TOCARLO) -->
+  <!-- 4. MINIMAPA DE 220 PX EN LA ESQUINA INFERIOR DERECHA -->
   <div
     id="minimap-widget"
     class="fixed bottom-3 right-3 z-20 rounded-2xl hud-glass p-2.5 shadow-2xl flex flex-col justify-between pointer-events-auto cursor-pointer"
@@ -442,7 +436,7 @@
   >
     <div class="flex items-center justify-between px-1 pb-1">
       <span class="font-title text-[10px] uppercase tracking-wider text-slate-200 font-semibold">
-        Minimapa · Herradura U
+        Minimapa · Distritos U
       </span>
       <span id="minimap-zoom-hint" class="font-mono text-[10px] text-amber-300">
         ⤢ Agrandar
@@ -456,7 +450,6 @@
         class="w-full h-full block"
         xmlns="http://www.w3.org/2000/svg"
       >
-        <!-- Fondo sutil de cuadrícula -->
         <defs>
           <pattern id="mm-grid" width="22" height="22" patternUnits="userSpaceOnUse">
             <path d="M 22 0 L 0 0 0 22" fill="none" stroke="rgba(255,255,255,0.04)" stroke-width="1" />
@@ -464,37 +457,56 @@
         </defs>
         <rect width="220" height="220" fill="url(#mm-grid)" />
 
-        <!-- Laguna turquesa de la Torre (0, -560) -> (110, 38), r=27 -->
-        <circle cx="110" cy="38" r="27" fill="rgba(23, 179, 182, 0.25)" stroke="rgba(23, 179, 182, 0.65)" stroke-width="1.2" />
+        <!-- Losas de los 4 Barrios en el minimapa (u = 110 + x*0.125, v = 112 + z*0.125) -->
+        <!-- Barrio Construcción (brazo izquierdo, #3b82f6) -->
+        <rect x="20" y="64.5" width="30" height="113.5" rx="2" fill="rgba(59, 130, 246, 0.14)" stroke="rgba(59, 130, 246, 0.55)" stroke-width="1" />
+        <!-- Campus de IA (fila del fondo, #7c3aed) -->
+        <rect x="20" y="22.5" width="180" height="39" rx="2" fill="rgba(124, 58, 237, 0.14)" stroke="rgba(124, 58, 237, 0.55)" stroke-width="1" />
+        <!-- Barrio Calidad y Publicación (brazo derecho norte-centro, #f97316) -->
+        <rect x="170" y="64.5" width="30" height="85" rx="2" fill="rgba(249, 115, 22, 0.14)" stroke="rgba(249, 115, 22, 0.55)" stroke-width="1" />
+        <!-- Barrio Resultados (esquina frente derecha, #38bdf8) -->
+        <rect x="170" y="151" width="30" height="27.5" rx="2" fill="rgba(56, 189, 248, 0.14)" stroke="rgba(56, 189, 248, 0.55)" stroke-width="1" />
 
-        <!-- Plaza central (0, 0) -> (110, 114), r=40.5 -->
-        <circle cx="110" cy="114" r="40.5" fill="rgba(236, 230, 218, 0.08)" stroke="rgba(217, 165, 33, 0.38)" stroke-width="1.2" stroke-dasharray="3 2" />
+        <!-- Laguna turquesa de la Torre (0, -560) -> (110, 42), r=25 -->
+        <circle cx="110" cy="42" r="25" fill="rgba(23, 179, 182, 0.25)" stroke="rgba(23, 179, 182, 0.65)" stroke-width="1.2" />
 
-        <!-- Eje ceremonial desde la entrada (110, 198) hasta la torre (110, 38) -->
-        <line x1="110" y1="198" x2="110" y2="38" stroke="rgba(217, 165, 33, 0.45)" stroke-width="2" />
+        <!-- Plaza central (0, 0) -> (110, 112), r=37.5 -->
+        <circle cx="110" cy="112" r="37.5" fill="rgba(236, 230, 218, 0.08)" stroke="rgba(217, 165, 33, 0.38)" stroke-width="1.2" stroke-dasharray="3 2" />
 
-        <!-- Calle en U que recorre por dentro del 01 al 08 -->
+        <!-- Eje ceremonial desde la entrada (110, 190) hasta la torre (110, 42) -->
+        <line x1="110" y1="190" x2="110" y2="42" stroke="rgba(217, 165, 33, 0.45)" stroke-width="2" />
+
+        <!-- Calle en U que recorre por dentro del 01 al 10 -->
         <path
-          d="M 51 163 Q 47 125 51 88 Q 62 60 110 68 Q 158 60 154 92 Q 173 125 169 163"
+          d="M 54 165 L 54 78 Q 56 64 110 70 Q 164 64 166 78 L 166 165"
           fill="none"
           stroke="rgba(255, 255, 255, 0.28)"
-          stroke-width="4.5"
+          stroke-width="4"
           stroke-linecap="round"
         />
         <path
-          d="M 51 163 Q 47 125 51 88 Q 62 60 110 68 Q 158 60 154 92 Q 173 125 169 163"
+          d="M 54 165 L 54 78 Q 56 64 110 70 Q 164 64 166 78 L 166 165"
           fill="none"
-          stroke="rgba(245, 158, 11, 0.75)"
-          stroke-width="1.5"
+          stroke="rgba(56, 189, 248, 0.75)"
+          stroke-width="1.4"
           stroke-dasharray="4 3"
           stroke-linecap="round"
         />
 
+        <!-- Pasarela del Campus de IA detrás de la Torre (05 -> 06) -->
+        <path
+          d="M 56 33 Q 110 11 164 33"
+          fill="none"
+          stroke="rgba(124, 58, 237, 0.75)"
+          stroke-width="1.6"
+          stroke-dasharray="3 2"
+        />
+
         <!-- Indicador de entrada sur (0, +620) -->
-        <rect x="96" y="194" width="28" height="6" rx="2" fill="rgba(242, 107, 33, 0.85)" />
+        <rect x="96" y="187" width="28" height="5" rx="2" fill="rgba(242, 107, 33, 0.85)" />
 
         <!-- Cono / Indicador de hacia dónde mira la cámara -->
-        <g id="minimap-camera-cone" transform="translate(110, 205) rotate(0)">
+        <g id="minimap-camera-cone" transform="translate(110, 200) rotate(0)">
           <path d="M 0 0 L -18 -34 A 38 38 0 0 1 18 -34 Z" fill="rgba(255, 255, 255, 0.18)" stroke="rgba(255, 255, 255, 0.45)" stroke-width="0.8" />
           <circle cx="0" cy="0" r="3.2" fill="#ffffff" />
         </g>
@@ -504,15 +516,15 @@
       </svg>
     </div>
 
-    <div class="flex items-center justify-between pt-1 px-1 text-[10px] font-mono text-slate-300">
-      <span class="flex items-center gap-1"><i class="w-1.5 h-1.5 rounded-full inline-block" style="background:#f59e0b"></i>Op</span>
-      <span class="flex items-center gap-1"><i class="w-1.5 h-1.5 rounded-full inline-block" style="background:#06b6d4"></i>Datos</span>
-      <span class="flex items-center gap-1"><i class="w-1.5 h-1.5 rounded-full inline-block" style="background:#a855f7"></i>Intel</span>
-      <span class="flex items-center gap-1"><i class="w-1.5 h-1.5 rounded-full inline-block" style="background:#d9a521"></i>Torre</span>
+    <div class="flex items-center justify-between pt-1 px-0.5 text-[9.5px] font-mono text-slate-300">
+      <span class="flex items-center gap-1"><i class="w-1.5 h-1.5 rounded-full inline-block" style="background:#3b82f6"></i>Const</span>
+      <span class="flex items-center gap-1"><i class="w-1.5 h-1.5 rounded-full inline-block" style="background:#7c3aed"></i>IA</span>
+      <span class="flex items-center gap-1"><i class="w-1.5 h-1.5 rounded-full inline-block" style="background:#f97316"></i>Calid</span>
+      <span class="flex items-center gap-1"><i class="w-1.5 h-1.5 rounded-full inline-block" style="background:#38bdf8"></i>Res</span>
     </div>
   </div>
 
-  <!-- 5. ACCIÓN PRINCIPAL ABAJO AL CENTRO: UN SOLO BOTÓN "DESPEGAR HELICÓPTERO" O BARRA CON LA FASE ACTUAL -->
+  <!-- 5. ACCIÓN PRINCIPAL ABAJO AL CENTRO -->
   <div
     id="bottom-action-bar"
     class="fixed bottom-3 left-1/2 -translate-x-1/2 z-20 pointer-events-auto"

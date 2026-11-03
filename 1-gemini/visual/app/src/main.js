@@ -7,30 +7,23 @@ import { CONCEPTS } from './concepts/registry.js';
  * ============================================================================
  * DEVMINUS · SOVEREIGN CYBER-FOUNDRY — INTERFAZ PROTAGONISTA & CONTROLES 3D
  * ============================================================================
- * 1. Una sola barra superior con marca "DM · DEVMINUS", escena "Sovereign Cyber-Foundry",
- *    menú desplegable "Vistas" (General, Torre, Helipuerto, Plaza, HARNESS y robot, Desde arriba)
- *    y controles de luz, X-Ray, letras, modo presentación y captura HD.
- * 2. Riel izquierdo delgado (56 px) con ícono y número de cada sector en su color de grupo;
- *    al tocarlo se despliega la lista completa sin truncar nombres y se cierra sola al elegir.
- * 3. Ficha contextual a la derecha solo al elegir un edificio (cierra con X o Esc).
- * 4. Minimapa interactivo de 220 px abajo a la derecha con la U, puntos de sectores,
- *    cono de dirección de cámara y ampliación al tocarlo.
- * 5. Acción principal abajo al centro: "Despegar helicóptero" / barra de fase de vuelo.
- * 6. Desplazamiento del centro óptico (camera.setViewOffset) hacia el espacio libre cuando
- *    la lista o la ficha están abiertas.
- * 7. Modo presentación con botón y tecla H (Esc o H la devuelven).
+ * - 10 Hangares (01 al 10) organizados en 4 Barrios + Torre DevMinus (sin número de hangar).
+ * - Riel izquierdo delgado (56 px), lista desplegable completa sin truncar nombres,
+ *   ficha contextual derecha, minimapa interactivo de 220 px y etiquetas 3D con LOD.
  */
 
 const SECTOR_ICONS = {
   1: '📦',
-  2: '🗄️',
-  3: '🧬',
-  4: '🛠️',
+  2: '🖥️',
+  3: '⚙️',
+  4: '🗄️',
   5: '🕸️',
   6: '🤖',
-  7: '🛡️',
-  8: '🏭',
-  9: '🏙️'
+  7: '🧪',
+  8: '🛡️',
+  9: '🚀',
+  10: '📊',
+  tower: '🏙️'
 };
 
 class DubaiMegafactoryApp {
@@ -52,11 +45,9 @@ class DubaiMegafactoryApp {
     this.isContextCardOpen = false;
     this.isMinimapExpanded = false;
 
-    // Desplazamiento suave del centro óptico de la cámara (camera.setViewOffset)
     this.currentViewOffsetX = 0;
     this.currentViewOffsetY = 0;
 
-    // Estado de vuelo de cámara (1.6s con ease-in-out cúbico)
     this.flightStartPos = new THREE.Vector3().copy(this.conceptConfig.initialCamera);
     this.flightStartTarget = new THREE.Vector3().copy(this.conceptConfig.initialTarget);
     this.cameraTargetPos = new THREE.Vector3().copy(this.conceptConfig.initialCamera);
@@ -65,7 +56,6 @@ class DubaiMegafactoryApp {
     this.flightElapsed = 0;
     this.flightDuration = 1.6;
 
-    // Seguimiento opcional del helicóptero (se cancela al tocar el mouse/dedo)
     this.followingHelicopter = false;
 
     this.reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -86,6 +76,13 @@ class DubaiMegafactoryApp {
     this.loadConcept(this.currentConceptId, true);
     this.initInteraction();
     this.animate();
+  }
+
+  formatStageNum(stage) {
+    if (!stage || stage.isTower || stage.step === null || stage.step === undefined) {
+      return '';
+    }
+    return String(stage.step).padStart(2, '0');
   }
 
   prefersReducedMotion() {
@@ -539,19 +536,20 @@ class DubaiMegafactoryApp {
     layer.innerHTML = '';
 
     // Mapeo de coordenadas de mundo (x, z) al viewBox 0..220 del minimapa:
-    // u = 110 + x * 0.135, v = 114 + z * 0.135
-    const toMapX = (x) => Math.round((110 + x * 0.135) * 10) / 10;
-    const toMapY = (z) => Math.round((114 + z * 0.135) * 10) / 10;
+    // u = 110 + x * 0.125, v = 112 + z * 0.125
+    const toMapX = (x) => Math.round((110 + x * 0.125) * 10) / 10;
+    const toMapY = (z) => Math.round((112 + z * 0.125) * 10) / 10;
 
-    // Indicador del Robot Gigante IA en (+400, -180)
-    const rx = toMapX(400);
-    const ry = toMapY(-180);
+    // Indicador del Robot Gigante IA en (+330, -400) unido al hangar 06 (+430, -560)
+    const rx = toMapX(330);
+    const ry = toMapY(-400);
     const robotGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
     robotGroup.setAttribute('class', 'cursor-pointer');
     robotGroup.innerHTML = `
-      <line x1="${rx}" y1="${ry}" x2="${toMapX(560)}" y2="${toMapY(-220)}" stroke="#a855f7" stroke-width="1.5" stroke-dasharray="2 2" />
-      <circle cx="${rx}" cy="${ry}" r="4.2" fill="#181c24" stroke="#a855f7" stroke-width="1.6" />
-      <circle cx="${rx}" cy="${ry}" r="1.8" fill="#F26B21" />
+      <line x1="${rx}" y1="${ry}" x2="${toMapX(430)}" y2="${toMapY(-560)}" stroke="#7c3aed" stroke-width="1.5" stroke-dasharray="2 2" />
+      <circle cx="${rx}" cy="${ry}" r="6.5" fill="rgba(124, 58, 237, 0.2)" stroke="#7c3aed" stroke-width="1.2" />
+      <circle cx="${rx}" cy="${ry}" r="3.6" fill="#181c24" stroke="#7c3aed" stroke-width="1.4" />
+      <circle cx="${rx}" cy="${ry}" r="1.6" fill="#F26B21" />
     `;
     robotGroup.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -559,44 +557,52 @@ class DubaiMegafactoryApp {
     });
     layer.appendChild(robotGroup);
 
-    // Puntos de los 9 sectores con su color de grupo
+    // Puntos de los 10 hangares + Torre DevMinus (sin número de hangar)
     this.stages.forEach((stage) => {
       const cx = toMapX(stage.position.x);
       const cy = toMapY(stage.position.z);
-      const isTower = stage.id === 'rascacielos-corporativo';
-      const r = isTower ? 7.5 : 5.8;
+      const isTower = Boolean(stage.isTower || stage.id === 'rascacielos-corporativo');
+      const r = isTower ? 7.5 : 5.6;
+      const numBadge = isTower ? 'DM' : this.formatStageNum(stage);
+      const shortLbl = isTower
+        ? 'TORRE DEVMINUS'
+        : stage.displayName.length > 12
+          ? stage.displayName.slice(0, 11) + '.'
+          : stage.displayName;
 
       const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
       g.setAttribute('id', `mm-point-${stage.id}`);
       g.setAttribute('data-stage-id', stage.id);
       g.setAttribute('class', 'minimap-point cursor-pointer transition-transform');
 
-      const labelOffsetY = cy < 65 ? cy + r + 9 : cy - r - 4;
+      const labelOffsetY = cy < 55 ? cy + r + 8 : cy - r - 3.5;
+      const titleStr = isTower ? 'Torre DevMinus' : `${numBadge}. ${stage.displayName}`;
+
       g.innerHTML = `
-        <title>0${stage.step}. ${stage.name.replace(/^0\d\.\s*/, '')}</title>
-        <circle class="mm-halo" cx="${cx}" cy="${cy}" r="${r + 3.5}" fill="${stage.color}" fill-opacity="0.22" />
-        <circle class="mm-dot" cx="${cx}" cy="${cy}" r="${r}" fill="${stage.color}" stroke="#090d18" stroke-width="1.5" />
+        <title>${titleStr}</title>
+        <circle class="mm-halo" cx="${cx}" cy="${cy}" r="${r + 3.2}" fill="${stage.color}" fill-opacity="0.22" />
+        <circle class="mm-dot" cx="${cx}" cy="${cy}" r="${r}" fill="${stage.color}" stroke="#090d18" stroke-width="1.4" />
         <text
           x="${cx}"
-          y="${cy + 2.5}"
+          y="${cy + 2.3}"
           text-anchor="middle"
           fill="#090d18"
           font-family="IBM Plex Mono, monospace"
-          font-size="6.8"
+          font-size="6.4"
           font-weight="700"
           pointer-events="none"
-        >0${stage.step}</text>
+        >${numBadge}</text>
         <text
           x="${cx}"
           y="${labelOffsetY}"
           text-anchor="middle"
           fill="#e2e8f0"
           font-family="IBM Plex Sans, sans-serif"
-          font-size="6.5"
+          font-size="5.8"
           font-weight="600"
           pointer-events="none"
           opacity="0.88"
-        >${stage.signTitle}</text>
+        >${shortLbl}</text>
       `;
 
       g.addEventListener('click', (e) => {
@@ -615,12 +621,11 @@ class DubaiMegafactoryApp {
     const cone = document.getElementById('minimap-camera-cone');
     if (!cone) return;
 
-    const u = Math.max(12, Math.min(208, 110 + this.camera.position.x * 0.135));
-    const v = Math.max(12, Math.min(212, 114 + this.camera.position.z * 0.135));
+    const u = Math.max(12, Math.min(208, 110 + this.camera.position.x * 0.125));
+    const v = Math.max(12, Math.min(212, 112 + this.camera.position.z * 0.125));
 
     const dx = this.controls.target.x - this.camera.position.x;
     const dz = this.controls.target.z - this.camera.position.z;
-    // En el SVG: 0° apunta hacia arriba (-Z norte); rotamos en sentido horario según atan2(dx, -dz)
     const angleDeg = (Math.atan2(dx, -dz) * 180) / Math.PI;
 
     cone.setAttribute('transform', `translate(${u.toFixed(1)}, ${v.toFixed(1)}) rotate(${angleDeg.toFixed(1)})`);
@@ -635,7 +640,7 @@ class DubaiMegafactoryApp {
       tower: 'Torre',
       helipad: 'Helipuerto',
       plaza: 'Plaza',
-      'harness-robot': 'HARNESS y robot',
+      'harness-robot': '06 Arnés y robot',
       topdown: 'Desde arriba'
     };
 
@@ -672,7 +677,7 @@ class DubaiMegafactoryApp {
     } else if (preset === 'topdown') {
       this.closeContextCard();
       this.flyToView(
-        new THREE.Vector3(0, 1950, -75),
+        new THREE.Vector3(0, 2050, -75),
         new THREE.Vector3(0, 0, -80),
         false
       );
@@ -681,7 +686,7 @@ class DubaiMegafactoryApp {
 
   /**
    * 2. Construye el riel delgado de 56 px, la lista desplegable completa (sin truncar nombres)
-   *    y las etiquetas 3D flotantes
+   *    y las etiquetas 3D flotantes (01..10 + Torre DevMinus sin número de hangar)
    */
   initLabelsAndHUD() {
     const railIcons = document.getElementById('sector-rail-icons');
@@ -694,21 +699,26 @@ class DubaiMegafactoryApp {
     this.floatingLabels = [];
 
     this.stages.forEach((stage) => {
-      const icon = SECTOR_ICONS[stage.step] || '🏢';
-      const cleanName = stage.displayName || stage.name.replace(/^0\d\.\s*/, '');
+      const isTower = Boolean(stage.isTower || stage.id === 'rascacielos-corporativo');
+      const icon = isTower ? SECTOR_ICONS.tower : SECTOR_ICONS[stage.step] || '🏢';
+      const numStr = this.formatStageNum(stage);
+      const railBadge = isTower ? 'DM' : numStr;
+      const cleanName = stage.displayName || stage.name;
       const signTitle = (stage.signTitle || cleanName).toUpperCase();
 
-      // A. Botón en el riel delgado de 56 px (al tocar el riel se despliega la lista completa)
+      // A. Botón en el riel delgado de 56 px
       if (railIcons) {
         const railBtn = document.createElement('button');
         railBtn.id = `rail-btn-${stage.id}`;
         railBtn.className =
-          'rail-sector-btn w-11 py-1.5 rounded-xl border border-white/10 bg-white/5 hover:bg-white/15 transition flex flex-col items-center justify-center gap-0.5 shrink-0';
+          'rail-sector-btn w-11 py-1 rounded-xl border border-white/10 bg-white/5 hover:bg-white/15 transition flex flex-col items-center justify-center gap-0.5 shrink-0';
         railBtn.style.borderLeft = `3px solid ${stage.color}`;
-        railBtn.title = `0${stage.step} · ${cleanName} — ${stage.pipelineRole}`;
+        railBtn.title = isTower
+          ? `${cleanName} — ${stage.pipelineRole}`
+          : `${numStr} · ${cleanName} — ${stage.pipelineRole}`;
         railBtn.innerHTML = `
           <span class="text-sm leading-none">${icon}</span>
-          <span class="font-mono text-[10px] font-bold leading-tight" style="color:${stage.color}">0${stage.step}</span>
+          <span class="font-mono text-[10px] font-bold leading-tight" style="color:${stage.color}">${railBadge}</span>
         `;
         railBtn.addEventListener('click', (e) => {
           e.stopPropagation();
@@ -717,18 +727,21 @@ class DubaiMegafactoryApp {
         railIcons.appendChild(railBtn);
       }
 
-      // B. Ítem en la lista desplegable completa (los nombres saltan de línea, nunca se cortan con "…")
+      // B. Ítem en la lista desplegable completa (sin truncar nombres)
       if (navList) {
         const btn = document.createElement('button');
         btn.id = `nav-btn-${stage.id}`;
         btn.className =
           'warehouse-nav-btn group w-full text-left px-3 py-2.5 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 transition flex items-start justify-between gap-2.5';
+        const headerLine = isTower
+          ? `${stage.groupName || 'Torre DevMinus'}`
+          : `${numStr} · ${stage.groupName || ''}`;
         btn.innerHTML = `
           <div class="flex items-start gap-2.5 min-w-0 flex-1">
             <span class="w-2.5 h-2.5 rounded-full shrink-0 mt-1" style="background-color: ${stage.color}; box-shadow: 0 0 8px ${stage.color}"></span>
             <div class="min-w-0 flex-1">
               <div class="font-mono text-[11px] font-semibold" style="color: ${stage.color}">
-                0${stage.step} · ${stage.groupName || ''}
+                ${headerLine}
               </div>
               <div class="text-xs font-semibold text-white whitespace-normal break-words leading-snug mt-0.5">
                 ${cleanName}
@@ -741,7 +754,6 @@ class DubaiMegafactoryApp {
           <span class="text-base shrink-0 mt-0.5">${icon}</span>
         `;
         btn.addEventListener('click', () => {
-          // Al elegir un sector, la lista se cierra sola y la cámara vuela al edificio
           this.setSectorDrawerOpen(false);
           this.selectStage(stage.id, false);
         });
@@ -749,8 +761,14 @@ class DubaiMegafactoryApp {
       }
 
       // C. Etiqueta 3D flotante unida a su edificio con una línea fina vertical
+      // La Torre DevMinus no lleva número de hangar ("TORRE DEVMINUS")
       const labelEl = document.createElement('div');
       labelEl.className = 'floating-3d-label pointer-events-auto cursor-pointer select-none';
+      const prefixHTML = isTower
+        ? ''
+        : `<span class="font-mono text-[11px] font-bold" style="color:${stage.color}">${numStr}</span>
+           <span class="text-slate-400 text-[11px]">·</span>`;
+
       labelEl.innerHTML = `
         <div class="flex flex-col items-center">
           <div
@@ -758,8 +776,7 @@ class DubaiMegafactoryApp {
             style="background: rgba(9, 13, 24, 0.78); backdrop-filter: blur(12px); border-color: ${stage.color}66;"
           >
             <span class="w-2 h-2 rounded-full shrink-0" style="background:${stage.color}"></span>
-            <span class="font-mono text-[11px] font-bold" style="color:${stage.color}">0${stage.step}</span>
-            <span class="text-slate-400 text-[11px]">·</span>
+            ${prefixHTML}
             <span class="text-xs font-semibold text-white">${signTitle}</span>
             <span class="label-role-span hidden text-xs font-normal text-slate-200">&nbsp;—&nbsp;${stage.pipelineRole}</span>
           </div>
@@ -776,12 +793,11 @@ class DubaiMegafactoryApp {
       const pillEl = labelEl.querySelector('.label-pill');
       const roleSpanEl = labelEl.querySelector('.label-role-span');
 
-      const topRoofY =
-        stage.id === 'rascacielos-corporativo'
-          ? 592
-          : stage.id === 'bodega-harness'
-            ? stage.dimensions.height + 12
-            : stage.dimensions.height + 4;
+      const topRoofY = isTower
+        ? 592
+        : stage.id === 'bodega-harness'
+          ? stage.dimensions.height + 6
+          : stage.dimensions.height + 4;
 
       this.floatingLabels.push({
         element: labelEl,
@@ -789,11 +805,11 @@ class DubaiMegafactoryApp {
         roleSpanEl,
         stage,
         stageId: stage.id,
-        isTower: stage.id === 'rascacielos-corporativo',
+        isTower,
         topRoofY,
         buildingCenter: new THREE.Vector3(
           stage.position.x,
-          stage.id === 'rascacielos-corporativo' ? 250 : stage.dimensions.height * 0.5,
+          isTower ? 250 : stage.dimensions.height * 0.5,
           stage.position.z
         ),
         worldPos: new THREE.Vector3(stage.position.x, topRoofY, stage.position.z),
@@ -803,9 +819,6 @@ class DubaiMegafactoryApp {
     });
   }
 
-  /**
-   * Abre o cierra la lista desplegable completa de sectores
-   */
   setSectorDrawerOpen(open) {
     this.isSectorDrawerOpen = open;
     const drawer = document.getElementById('sector-drawer');
@@ -815,9 +828,6 @@ class DubaiMegafactoryApp {
     }
   }
 
-  /**
-   * Cierra la ficha contextual derecha y limpia el resaltado del edificio
-   */
   closeContextCard() {
     this.isContextCardOpen = false;
     this.selectedStage = null;
@@ -854,14 +864,11 @@ class DubaiMegafactoryApp {
       const dot = el.querySelector('.mm-dot');
       if (dot) {
         dot.setAttribute('stroke', isMatch ? '#ffffff' : '#090d18');
-        dot.setAttribute('stroke-width', isMatch ? '2.4' : '1.5');
+        dot.setAttribute('stroke-width', isMatch ? '2.4' : '1.4');
       }
     });
   }
 
-  /**
-   * Activa o desactiva el Modo Presentación (Botón o tecla H; Esc o H la devuelven)
-   */
   setPresentationMode(enabled) {
     this.cinematicMode = enabled;
     const idsToToggle = [
@@ -996,7 +1003,6 @@ class DubaiMegafactoryApp {
       }
     });
 
-    // Menú desplegable "Vistas"
     const viewsBtn = document.getElementById('views-dropdown-btn');
     viewsBtn?.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -1015,7 +1021,6 @@ class DubaiMegafactoryApp {
       });
     });
 
-    // Menú desplegable "Opciones / Más"
     const moreBtn = document.getElementById('more-dropdown-btn');
     moreBtn?.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -1027,7 +1032,6 @@ class DubaiMegafactoryApp {
       closeDropdowns();
     });
 
-    // Riel izquierdo de 56 px y botón móvil -> despliegan la lista completa
     document.getElementById('sector-rail-wrapper')?.addEventListener('click', () => {
       this.setSectorDrawerOpen(true);
     });
@@ -1044,12 +1048,10 @@ class DubaiMegafactoryApp {
       this.setSectorDrawerOpen(false);
     });
 
-    // Ficha contextual: botón cerrar (X)
     document.getElementById('btn-close-card')?.addEventListener('click', () => {
       this.closeContextCard();
     });
 
-    // Minimapa: al tocarlo se agranda
     const minimapWidget = document.getElementById('minimap-widget');
     minimapWidget?.addEventListener('click', () => {
       this.isMinimapExpanded = !this.isMinimapExpanded;
@@ -1060,7 +1062,6 @@ class DubaiMegafactoryApp {
       }
     });
 
-    // Botones de la barra derecha y su versión en el menú "Más"
     document.getElementById('btn-toggle-xray')?.addEventListener('click', () => {
       this.toggleGlobalXRay();
     });
@@ -1092,7 +1093,6 @@ class DubaiMegafactoryApp {
       this.takeScreenshot();
     });
 
-    // Teclas H (Modo presentación) y Escape (devuelve presentación o cierra ficha/lista)
     window.addEventListener('keydown', (e) => {
       if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
       if (e.key === 'h' || e.key === 'H') {
@@ -1112,7 +1112,6 @@ class DubaiMegafactoryApp {
       }
     });
 
-    // Botones dentro de la ficha contextual
     document.getElementById('btn-look-front-sign')?.addEventListener('click', () => {
       if (this.selectedStage) {
         this.selectStage(this.selectedStage.id, false);
@@ -1125,21 +1124,18 @@ class DubaiMegafactoryApp {
       }
     });
 
-    // Flecha en el borde cuando el edificio elegido queda fuera de pantalla
     document.getElementById('offscreen-building-indicator')?.addEventListener('click', () => {
       if (this.selectedStage) {
         this.selectStage(this.selectedStage.id, this.interiorMode);
       }
     });
 
-    // Acción principal abajo al centro: "Despegar helicóptero"
     document.getElementById('btn-launch-heli')?.addEventListener('click', () => {
       this.builder.triggerHelicopterDeployment();
       this.followingHelicopter = !this.prefersReducedMotion();
       this.updateHelicopterStatusBar();
     });
 
-    // Selector de luz (Mediodía, Atardecer dorado, Noche)
     document.querySelectorAll('.time-preset-btn').forEach((btn) => {
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -1198,7 +1194,7 @@ class DubaiMegafactoryApp {
   }
 
   /**
-   * 3. Actualiza y muestra la Ficha Contextual derecha (coherente con número, grupo, frase de función y contenido)
+   * 3. Actualiza y muestra la Ficha Contextual derecha (la Torre DevMinus no lleva número de hangar)
    */
   updateContextCard(stage) {
     this.isContextCardOpen = true;
@@ -1208,11 +1204,17 @@ class DubaiMegafactoryApp {
       card.classList.add('flex');
     }
 
+    const isTower = Boolean(stage.isTower || stage.id === 'rascacielos-corporativo');
     const numEl = document.getElementById('card-stage-number');
     if (numEl) {
-      numEl.textContent = `0${stage.step}`;
-      numEl.style.borderColor = `${stage.color}88`;
-      numEl.style.color = stage.color;
+      if (isTower) {
+        numEl.classList.add('hidden');
+      } else {
+        numEl.classList.remove('hidden');
+        numEl.textContent = this.formatStageNum(stage);
+        numEl.style.borderColor = `${stage.color}88`;
+        numEl.style.color = stage.color;
+      }
     }
 
     const grpEl = document.getElementById('card-stage-group');
@@ -1225,7 +1227,7 @@ class DubaiMegafactoryApp {
 
     const titleEl = document.getElementById('card-stage-title');
     if (titleEl) {
-      titleEl.textContent = stage.displayName || stage.name.replace(/^0\d\.\s*/, '');
+      titleEl.textContent = stage.displayName || stage.name;
     }
 
     const roleEl = document.getElementById('card-stage-role');
@@ -1255,9 +1257,6 @@ class DubaiMegafactoryApp {
     }
   }
 
-  /**
-   * 5. Acción principal: mientras el helicóptero vuela, reemplaza el botón por la barra con la fase actual
-   */
   updateHelicopterStatusBar() {
     const launchBtn = document.getElementById('btn-launch-heli');
     const statusBar = document.getElementById('heli-status-bar');
@@ -1277,16 +1276,12 @@ class DubaiMegafactoryApp {
     if (mode === 'takeoff') {
       phaseText.textContent = 'Fase 1/3 · Despegando desde helipuerto (547 m)';
     } else if (mode === 'cruise') {
-      phaseText.textContent = 'Fase 2/3 · Sobrevolando la herradura y Plaza Central';
+      phaseText.textContent = 'Fase 2/3 · Sobrevolando la herradura de distritos y Plaza Central';
     } else if (mode === 'landing') {
       phaseText.textContent = 'Fase 3/3 · Aproximación y aterrizaje en Torre DevMinus (547 m)';
     }
   }
 
-  /**
-   * 6. Desplaza el centro de la cámara hacia el espacio libre (camera.setViewOffset)
-   *    cuando la lista izquierda o la ficha derecha están abiertas
-   */
   updateCameraViewOffset(delta) {
     const W = window.innerWidth;
     const H = window.innerHeight;
@@ -1299,10 +1294,8 @@ class DubaiMegafactoryApp {
       if (isDesktop) {
         const leftOccupied = this.isSectorDrawerOpen ? 332 : 68;
         const rightOccupied = this.isContextCardOpen ? 396 : 0;
-        // En Three.js un offsetX positivo desplaza la escena hacia la izquierda en pantalla (alejándola del panel derecho)
         targetOffsetX = (rightOccupied - leftOccupied) * 0.5;
       } else {
-        // En pantallas estrechas la ficha sube como hoja desde abajo
         if (this.isContextCardOpen) {
           targetOffsetY = H * 0.22;
         }
@@ -1327,10 +1320,6 @@ class DubaiMegafactoryApp {
     }
   }
 
-  /**
-   * Obtiene los rectángulos en pantalla de la barra superior, el riel/lista, la ficha, el minimapa y el botón inferior
-   * para asegurar que ninguna etiqueta flotante quede debajo de la interfaz.
-   */
   getActiveUIObstacleRects() {
     if (this.cinematicMode) return [];
     const ids = [
@@ -1367,16 +1356,6 @@ class DubaiMegafactoryApp {
     return !(a.right < b.left || a.left > b.right || a.bottom < b.top || a.top > b.bottom);
   }
 
-  /**
-   * 2. ETIQUETAS FLOTANTES (controladas solo por "Ocultar letras"):
-   *    - Lejos: no aparecen (basta el letrero físico); la Torre y el edificio elegido siempre se ven.
-   *    - Media distancia: número y nombre corto ("01 · INVENTARIOS").
-   *    - Cerca: número, nombre corto y frase de función ("01 · INVENTARIOS — recibe y clasifica los repositorios").
-   *    - Unidas al edificio con una línea fina vertical.
-   *    - Si dos se solapan, se esconde la de menor importancia (la Torre y el edificio elegido siempre se ven).
-   *    - Ninguna etiqueta queda debajo de la barra superior, del riel, de la ficha o del minimapa.
-   *    - Al elegir un edificio, las demás etiquetas se atenúan.
-   */
   updateFloatingLabels() {
     if (!this.showLabels || this.cinematicMode) return;
     if (this.frameCounter % 2 !== 0) return;
@@ -1402,7 +1381,6 @@ class DubaiMegafactoryApp {
 
       const dist = this.camera.position.distanceTo(item.buildingCenter);
 
-      // Según la distancia: lejos no aparecen (salvo la Torre y el edificio elegido)
       if (!isAlwaysPriority && dist > FAR_DIST) {
         if (item.isVisible) {
           item.element.style.display = 'none';
@@ -1411,7 +1389,6 @@ class DubaiMegafactoryApp {
         return;
       }
 
-      // Cerca (o edificio elegido): número, nombre y frase de función. Media distancia: número y nombre.
       const showRole = dist <= CLOSE_DIST || isSelected;
       const targetLod = showRole ? 'close' : 'medium';
       if (item.currentLod !== targetLod) {
@@ -1421,7 +1398,6 @@ class DubaiMegafactoryApp {
         }
       }
 
-      // Atenuación: cuando hay un edificio elegido, las demás etiquetas se atenúan
       if (this.selectedStage) {
         item.element.style.opacity = isSelected ? '1' : '0.34';
         item.element.style.zIndex = isSelected ? '16' : item.isTower ? '14' : '10';
@@ -1442,8 +1418,6 @@ class DubaiMegafactoryApp {
         }
       }
 
-      // Para la Torre (590 m de cuerpo), si la coronación proyecta demasiado arriba cerca de la barra superior,
-      // deslizamos el punto de anclaje verticalmente por el eje de la torre para no tocar la barra superior.
       let anchorY = item.topRoofY;
       tempV.set(item.stage.position.x, anchorY, item.stage.position.z).project(this.camera);
 
@@ -1468,12 +1442,11 @@ class DubaiMegafactoryApp {
       const x = Math.round(tempV.x * halfW + halfW);
       const y = Math.round(-(tempV.y * halfH) + halfH);
 
-      // Estimación rápida y estable del ancho de la píldora según el modo (cerca vs media distancia)
       const textCharCount = showRole
         ? 7 + (item.stage.signTitle?.length || 10) + (item.stage.pipelineRole?.length || 30)
         : 5 + (item.stage.signTitle?.length || 10);
       const estWidth = Math.max(128, Math.round(textCharCount * 6.9 + 34));
-      const totalHeight = 58; // Píldora (~28 px) + línea vertical fina (28 px) + punto base
+      const totalHeight = 58;
 
       const priority = isSelected ? 3000 : item.isTower ? 2000 : 1000 - dist * 0.25;
 
@@ -1488,7 +1461,6 @@ class DubaiMegafactoryApp {
       });
     });
 
-    // Ordenar de mayor a menor importancia: 1. Edificio elegido, 2. Torre DevMinus, 3. Más cercanos
     candidates.sort((a, b) => b.priority - a.priority);
 
     const acceptedRects = [];
@@ -1504,7 +1476,6 @@ class DubaiMegafactoryApp {
         bottom: y
       };
 
-      // Si es la Torre o el edificio elegido y roza el borde superior, ajustamos Y para no quedar bajo la barra superior
       if (isAlwaysPriority && rect.top < safeTop && y > safeTop + 20) {
         y = Math.round(safeTop + totalHeight);
         rect = {
@@ -1515,11 +1486,9 @@ class DubaiMegafactoryApp {
         };
       }
 
-      // Verificar que esté dentro de la pantalla
       const outOfViewport =
         rect.left < 6 || rect.right > W - 6 || rect.top < safeTop - 4 || rect.bottom > H - 6;
 
-      // Verificar que NO quede debajo de la barra superior, del riel, de la ficha o del minimapa
       const hitsUIPanel = uiRects.some((ui) => this.rectsOverlap(rect, ui));
 
       if (outOfViewport || hitsUIPanel) {
@@ -1530,8 +1499,6 @@ class DubaiMegafactoryApp {
         return;
       }
 
-      // Si dos etiquetas se solapan en pantalla, se esconde la de menor importancia.
-      // La Torre y el edificio elegido siempre se ven (si coinciden entre sí, se desplaza levemente la segunda).
       const overlapsHigherPriority = acceptedRects.some((acc) => this.rectsOverlap(rect, acc));
       if (overlapsHigherPriority) {
         if (!isAlwaysPriority) {
@@ -1541,7 +1508,6 @@ class DubaiMegafactoryApp {
           }
           return;
         }
-        // Si tanto el edificio elegido como la Torre están juntos, desplazamos verticalmente sin ocultar ninguno
         y -= 36;
         rect = {
           left: x - estWidth / 2,
@@ -1558,14 +1524,10 @@ class DubaiMegafactoryApp {
         item.isVisible = true;
       }
 
-      // Anclado en la punta inferior de la línea fina vertical (exactamente sobre el techo del edificio)
       item.element.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -100%)`;
     });
   }
 
-  /**
-   * 3. Si el edificio elegido queda fuera de pantalla, muestra una flecha en el borde que apunta hacia él
-   */
   updateOffscreenIndicator() {
     const indicator = document.getElementById('offscreen-building-indicator');
     if (!indicator) return;
@@ -1577,20 +1539,19 @@ class DubaiMegafactoryApp {
     }
 
     const stage = this.selectedStage;
+    const isTower = Boolean(stage.isTower || stage.id === 'rascacielos-corporativo');
     const W = window.innerWidth;
     const H = window.innerHeight;
     const halfW = W / 2;
     const halfH = H / 2;
 
-    const targetY =
-      stage.id === 'rascacielos-corporativo' ? 240 : stage.dimensions.height * 0.5;
+    const targetY = isTower ? 240 : stage.dimensions.height * 0.5;
     const ndc = new THREE.Vector3(stage.position.x, targetY, stage.position.z).project(this.camera);
 
     let sx = ndc.x * halfW + halfW;
     let sy = -(ndc.y * halfH) + halfH;
     const isBehind = ndc.z > 1;
 
-    // Márgenes seguros respecto a la barra superior, riel/lista izquierda, ficha derecha y minimapa
     const isDesktop = W >= 768;
     const minX = isDesktop ? (this.isSectorDrawerOpen ? 344 : 80) : 20;
     const maxX = isDesktop && this.isContextCardOpen ? W - 408 : W - 24;
@@ -1644,8 +1605,13 @@ class DubaiMegafactoryApp {
     }
     const numEl = document.getElementById('offscreen-stage-num');
     if (numEl) {
-      numEl.textContent = `0${stage.step}`;
-      numEl.style.color = stage.color;
+      if (isTower) {
+        numEl.classList.add('hidden');
+      } else {
+        numEl.classList.remove('hidden');
+        numEl.textContent = this.formatStageNum(stage);
+        numEl.style.color = stage.color;
+      }
     }
     const nameEl = document.getElementById('offscreen-stage-name');
     if (nameEl) {
