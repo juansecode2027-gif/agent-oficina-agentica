@@ -17,6 +17,7 @@ Registro de qué se aceptó, qué se rechazó y qué quedó aplazado, cada una c
 | A9 | Un departamento puede dividirse en células, con cuatro condiciones: loop propio, datos propios, avance en paralelo y al menos dos especialistas. Siempre hay un líder general y una sola aprobación. Una célula lleva el prefijo de su departamento y puede tener un piso contiguo | 2026-11-03 | El dueño pidió que un solo líder no lo haga todo y que se vea qué célula es de qué departamento. Los identificadores van por función y no cambian |
 | A10 | AI Engineering va completo, con células de LLM y prompts, RAG, y agentes y MCP: pasa de 11 a 17 agentes | 2026-11-03 | Sus procesos son de verdad distintos. Los 6 agentes nuevos son propuesta de Claude y falta confirmar sus focos |
 | A11 | Backend pasa de 8 a 11 agentes, con células de API y servicios y de persistencia | 2026-11-03 | Las migraciones tienen su propio loop y sus propios datos. Los 3 agentes nuevos son propuesta de Claude |
+| A12 | El helipuerto sube a la azotea (unos 592 m), encima de AI Engineering, en vez de quedar en voladizo a 547 m | 2026-11-03 | Para que ningún piso de oficinas quede partido y las oficinas tengan más importancia. La planeación v1.9 ya lo ubicaba en la corona. Pendiente: moverlo en la escena 3D de Gemini |
 
 ## Aceptadas por recomendación (confirmar con el dueño)
 
@@ -41,6 +42,11 @@ Se tomaron por defecto para poder arrancar, sin una respuesta explícita:
 | P5 | Células de Frontend: construcción web y construcción móvil | Cuando lleguen seguido aplicaciones móviles además de web y haya que construirlas en paralelo | Conversación del 2026-11-03, arnés v1.1 sección 7 |
 | P6 | Célula de monitoreo en DevOps | Cuando Monitoreo necesite más de un agente | Conversación del 2026-11-03, arnés v1.1 sección 7 |
 | P7 | Célula de integraciones en Backend | Cuando haga falta un segundo especialista de integraciones | Conversación del 2026-11-03, arnés v1.1 sección 6 |
+| P8 | Backend: orquestación de autenticación y permisos | Al primer proyecto con cuentas de usuario (Claude recomienda sumarla desde ya) | `3-claude/departamentos/backend-apis/proceso.md`, sección 5 |
+| P9 | Backend: especialista de tareas en segundo plano y colas | Cuando lleguen proyectos con trabajos largos o programados | `proceso.md` de Backend, sección 5 |
+| P10 | Backend: especialista de caché y rendimiento | Cuando un proyecto tenga problemas de velocidad o mucho tráfico | `proceso.md` de Backend, sección 5 |
+| P11 | Backend: registros y trazas con dueño propio | Cuando un proyecto pase a producción con monitoreo | `proceso.md` de Backend, sección 5 |
+| P12 | Backend: documentación de la API mantenida por el Arquitecto, y configuración de entornos compartida con Producción | Al primer proyecto que otros consuman, o al primer despliegue con varios entornos | `proceso.md` de Backend, sección 5 |
 
 ## Rechazadas
 
@@ -56,6 +62,7 @@ Ninguna todavía.
 - Cómo se definen las reglas por carpeta en Antigravity (confirmar en su documentación antes de escribir el archivo de reglas para Gemini).
 - Preguntas legales de `Documentación/Legal devMinus/`, sección 9.
 - Células: confirmar los 6 agentes nuevos de AI Engineering y los 3 de Backend, con sus focos.
+- Backend: con la regla «paralelo solo si los datos no se pueden mezclar», Claude propone volver a una sola orquestación de 8 agentes en vez de las dos células de A11. Falta confirmarlo.
 - Células: cuántos pisos ocupa cada una y cómo se calculan en el contrato.
 - Arnés: una ejecución del motor por departamento o célula, topes por defecto con ajuste por piso, y entregas entre pisos siempre por el nivel 3 (propuestas de Claude por confirmar).
 - Estructura de carpetas `celulas/` dentro de cada departamento: por aprobar antes de crearla.

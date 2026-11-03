@@ -1,6 +1,6 @@
 # Estructura del proyecto — Oficina agéntica DevMinus Dubái
 
-**Avance:** 6 de 55 carpetas con contenido.
+**Avance:** 9 de 55 carpetas con contenido.
 
 Generado por `scripts/estructura.py`. No editar a mano: se sobrescribe.
 
@@ -19,7 +19,7 @@ Generado por `scripts/estructura.py`. No editar a mano: se sobrescribe.
 | ⬜ | `2-contrato/cliente/` | Librería cliente con dos versiones: simulada (eventos de ejemplo) y real (endpoint de Minus) |
 | ⬜ | `2-contrato/datos-ejemplo/` | Eventos y datos simulados para que la parte visual funcione sola desde el primer día |
 | ✅ | `2-contrato/prompts-gemini/` | Prompts para Gemini escritos por Claude y aprobados por el dueño; Gemini solo los lee |
-| ⬜ | `3-claude/` | TODO lo que se hace desde Claude. Gemini no edita aquí |
+| ✅ | `3-claude/` | TODO lo que se hace desde Claude. Gemini no edita aquí |
 | ⬜ | `3-claude/backend/` | Lógica de Minus: orquestación, cola, eventos, aprobaciones y conexión con repos |
 | ⬜ | `3-claude/backend/orquestador/` | Cola de repositorios (máximo 3 a la vez), asignación a pisos y estado de cada trabajo |
 | ⬜ | `3-claude/backend/eventos/` | Emisor de eventos hacia las oficinas, según el formato fijo de 2-contrato |
@@ -36,12 +36,12 @@ Generado por `scripts/estructura.py`. No editar a mano: se sobrescribe.
 | ⬜ | `3-claude/catalogo-herramientas/` | Catálogo único de herramientas que los repos pueden usar; si no está, no se usa |
 | ⬜ | `3-claude/catalogo-herramientas/herramientas/` | Una ficha por herramienta: tipo, qué permite, quién la usa, cómo se accede (sin secretos) y estado |
 | ⬜ | `3-claude/catalogo-herramientas/solicitudes/` | Herramientas pedidas que no están en el catálogo, con contador de frecuencia |
-| ⬜ | `3-claude/departamentos/` | Un equipo de agentes por piso; el identificador es la función, no el número |
+| ✅ | `3-claude/departamentos/` | Un equipo de agentes por piso; el identificador es la función, no el número |
 | ⬜ | `3-claude/departamentos/_plantilla/` | Estructura base para agentizar un piso nuevo: lider.md, loops.md, preguntas-stack.md, agentes/ y compartidos/ |
 | ⬜ | `3-claude/departamentos/frontend-ux/` | Piso frontend-ux: 7 agentes: interfaces, componentes, accesibilidad y rendimiento web. Lleva lider.md, loops.md, preguntas-stack.md, agentes/ y compartidos/ |
 | ⬜ | `3-claude/departamentos/frontend-ux/agentes/` | Un archivo por agente del piso frontend-ux: foco, permisos y entrega |
 | ⬜ | `3-claude/departamentos/frontend-ux/compartidos/` | Documentos que cada agente del piso frontend-ux deja para que el siguiente continúe |
-| ⬜ | `3-claude/departamentos/backend-apis/` | Piso backend-apis: 8 agentes: servicios, endpoints, autenticación y lógica de negocio. Lleva lider.md, loops.md, preguntas-stack.md, agentes/ y compartidos/ |
+| ✅ | `3-claude/departamentos/backend-apis/` | Piso backend-apis: 8 agentes: servicios, endpoints, autenticación y lógica de negocio. Lleva lider.md, loops.md, preguntas-stack.md, agentes/ y compartidos/ |
 | ⬜ | `3-claude/departamentos/backend-apis/agentes/` | Un archivo por agente del piso backend-apis: foco, permisos y entrega |
 | ⬜ | `3-claude/departamentos/backend-apis/compartidos/` | Documentos que cada agente del piso backend-apis deja para que el siguiente continúe |
 | ⬜ | `3-claude/departamentos/datos-sql/` | Piso datos-sql: 5 agentes (crece a 7): esquemas, migraciones grandes, ETL y reportes. Lleva lider.md, loops.md, preguntas-stack.md, agentes/ y compartidos/ |
