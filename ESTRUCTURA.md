@@ -1,6 +1,6 @@
 # Estructura del proyecto — Oficina agéntica DevMinus Dubái
 
-**Avance:** 25 de 62 carpetas con contenido.
+**Avance:** 29 de 68 carpetas con contenido.
 
 Generado por `scripts/estructura.py`. No editar a mano: se sobrescribe.
 
@@ -27,12 +27,14 @@ Generado por `scripts/estructura.py`. No editar a mano: se sobrescribe.
 | ⬜ | `3-claude/backend/repos/` | Registro de repos y conexión con GitHub (una sola aplicación instalada en la organización) |
 | ⬜ | `3-claude/backend/preguntas-stack/` | Preguntas al dueño cuando falta el stack y memoria de las respuestas como decisiones del proyecto |
 | ⬜ | `3-claude/backend/costos/` | Registro de consumo por agente, loop, piso y repositorio, y aplicación de topes |
-| ⬜ | `3-claude/arnes/` | Arnés compartido: lo que hace funcionar a todos los agentes (no debe depender del modelo) |
+| ✅ | `3-claude/arnes/` | Arnés compartido: lo que hace funcionar a todos los agentes (no debe depender del modelo) |
 | ⬜ | `3-claude/arnes/versiones/` | Versión vigente del arnés, copia de la anterior y registro de cambios |
 | ⬜ | `3-claude/arnes/perfiles/` | Perfil de cada departamento: equipo, líder, herramientas por rol y orden de pantallas |
 | ⬜ | `3-claude/arnes/permisos-por-rol/` | Qué herramienta puede usar cada rol; quien escribe nunca revisa |
 | ⬜ | `3-claude/arnes/topes/` | Máximo de vueltas, de tiempo y de costo por trabajo |
-| ⬜ | `3-claude/arnes/grafo/` | Mapa de quién le entrega trabajo a quién en cada loop |
+| ✅ | `3-claude/arnes/grafo/` | Mapa de quién le entrega trabajo a quién en cada loop |
+| ✅ | `3-claude/arnes/motor/` | Motor mínimo del arnés (decisión A18): corre un loop paso a paso con paralelo, correcciones de máximo 3 vueltas, topes, pausa, cola de 3 repos, aprobación y trazas. Sin llamar a Claude: el ejecutor real va aparte |
+| ✅ | `3-claude/arnes/motor/pruebas/` | Pruebas del motor con agentes simulados, sin gastar tokens |
 | ⬜ | `3-claude/catalogo-herramientas/` | Catálogo único de herramientas que los repos pueden usar; si no está, no se usa |
 | ⬜ | `3-claude/catalogo-herramientas/herramientas/` | Una ficha por herramienta: tipo, qué permite, quién la usa, cómo se accede (sin secretos) y estado |
 | ⬜ | `3-claude/catalogo-herramientas/solicitudes/` | Herramientas pedidas que no están en el catálogo, con contador de frecuencia |
@@ -64,6 +66,10 @@ Generado por `scripts/estructura.py`. No editar a mano: se sobrescribe.
 | ⬜ | `3-claude/departamentos/costos-eficiencia/agentes/` | Un archivo por agente del piso costos-eficiencia: foco, permisos y entrega |
 | ⬜ | `3-claude/departamentos/costos-eficiencia/compartidos/` | Documentos que cada agente del piso costos-eficiencia deja para que el siguiente continúe |
 | ⬜ | `3-claude/departamentos/_pendientes/` | Pisos por agentizar: QA y pruebas, seguridad, arquitectura y calidad, documentación y producto, marketing digital y blockchain |
+| ⬜ | `3-claude/memoria/` | Memoria del proyecto en tres tipos (hangar 11): semántica, episódica y procedimental. Lo que cambia en cada corrida (trazas) no se sube a Git |
+| ⬜ | `3-claude/memoria/semantica/` | Lo que se sabe: puntero a documentos y decisiones del proyecto (CLAUDE.md, DECISIONES, NOTAS, planeación). No copia, enlaza |
+| ⬜ | `3-claude/memoria/episodica/` | Lo que pasó: trazas de los loops en capas crudas (nunca se editan), de trabajo (con anotaciones) y casos de prueba. Ignorada por Git |
+| ⬜ | `3-claude/memoria/procedimental/` | Cómo se hace: versiones aprobadas de perfiles, reglas, pasos de loop y casos de prueba. Solo cambia con aprobación de Juanse |
 | ⬜ | `3-claude/db/` | Base de datos del sistema (estado de cada piso, cola, decisiones, consumo) |
 | ⬜ | `3-claude/db/migrations/` | Migraciones incrementales del esquema, en orden cronológico. Vacía hasta decidir dónde se guarda el estado |
 | ⬜ | `3-claude/agentes-sdk/` | Scripts Python con claude_agent_sdk: loops y agentes de Claude que corren localmente (excepción a la plantilla, ver CLAUDE.md) |

@@ -1,6 +1,6 @@
 # Carpeta vacía — pendiente
 
-**Para:** Arnés compartido: lo que hace funcionar a todos los agentes (no debe depender del modelo)
+**Para:** Cómo se hace: versiones aprobadas de perfiles, reglas, pasos de loop y casos de prueba. Solo cambia con aprobación de Juanse
 
 Esta carpeta forma parte de la estructura full stack del proyecto y se deja
 creada a propósito, aunque todavía no tenga contenido.

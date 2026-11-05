@@ -1,6 +1,6 @@
 # Carpeta vacía — pendiente
 
-**Para:** Mapa de quién le entrega trabajo a quién en cada loop
+**Para:** Lo que se sabe: puntero a documentos y decisiones del proyecto (CLAUDE.md, DECISIONES, NOTAS, planeación). No copia, enlaza
 
 Esta carpeta forma parte de la estructura full stack del proyecto y se deja
 creada a propósito, aunque todavía no tenga contenido.

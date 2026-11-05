@@ -82,6 +82,12 @@ carpetas:
   - ruta: 3-claude/arnes/grafo
     para: Mapa de quién le entrega trabajo a quién en cada loop
 
+  - ruta: 3-claude/arnes/motor
+    para: Motor mínimo del arnés (decisión A18): corre un loop paso a paso con paralelo, correcciones de máximo 3 vueltas, topes, pausa, cola de 3 repos, aprobación y trazas. Sin llamar a Claude: el ejecutor real va aparte
+
+  - ruta: 3-claude/arnes/motor/pruebas
+    para: Pruebas del motor con agentes simulados, sin gastar tokens
+
   - ruta: 3-claude/catalogo-herramientas
     para: Catálogo único de herramientas que los repos pueden usar; si no está, no se usa
 
@@ -174,6 +180,18 @@ carpetas:
 
   - ruta: 3-claude/departamentos/_pendientes
     para: Pisos por agentizar: QA y pruebas, seguridad, arquitectura y calidad, documentación y producto, marketing digital y blockchain
+
+  - ruta: 3-claude/memoria
+    para: Memoria del proyecto en tres tipos (hangar 11): semántica, episódica y procedimental. Lo que cambia en cada corrida (trazas) no se sube a Git
+
+  - ruta: 3-claude/memoria/semantica
+    para: Lo que se sabe: puntero a documentos y decisiones del proyecto (CLAUDE.md, DECISIONES, NOTAS, planeación). No copia, enlaza
+
+  - ruta: 3-claude/memoria/episodica
+    para: Lo que pasó: trazas de los loops en capas crudas (nunca se editan), de trabajo (con anotaciones) y casos de prueba. Ignorada por Git
+
+  - ruta: 3-claude/memoria/procedimental
+    para: Cómo se hace: versiones aprobadas de perfiles, reglas, pasos de loop y casos de prueba. Solo cambia con aprobación de Juanse
 
   - ruta: 3-claude/db
     para: Base de datos del sistema (estado de cada piso, cola, decisiones, consumo)
