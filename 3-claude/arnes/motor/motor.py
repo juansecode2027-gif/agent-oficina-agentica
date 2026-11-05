@@ -94,7 +94,7 @@ class Motor:
     def _aprobar(self, etiqueta: str, detalle: str = "") -> bool:
         self._ev("aprobacion_pedida", etiqueta=etiqueta)
         ok = self.aprobador.pedir(etiqueta, detalle)
-        self._ev("aprobacion_respondida", etiqueta=etiqueta, aprobada=ok)
+        self._ev("aprobacion_respondida", etiqueta=etiqueta, aprobada=ok, desde=getattr(self.aprobador, "desde", None))
         return ok
 
     def _ejecutar_paso(self, paso: dict) -> Resultado:

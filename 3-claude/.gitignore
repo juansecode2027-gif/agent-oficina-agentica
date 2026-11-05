@@ -3,5 +3,9 @@ arnes/estado-local/
 memoria/episodica/crudas/
 memoria/episodica/trabajo/
 memoria/episodica/casos/
+# Base SQLite del sistema (cola, aprobaciones, índice): estado local
+db/*.sqlite
+db/*.sqlite-wal
+db/*.sqlite-shm
 __pycache__/
 *.pyc

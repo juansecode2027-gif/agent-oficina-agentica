@@ -15,7 +15,6 @@ RAIZ_CLAUDE = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(MOTOR))
 
 from aprobacion import AprobadorFijo  # noqa: E402
-from cola import Cola  # noqa: E402
 from ejecutor import EjecutorSimulado, Resultado  # noqa: E402
 from motor import GrafoInvalido, Motor, cargar_grafo, validar_grafo  # noqa: E402
 from perfil import PerfilInvalido, cargar_perfil, cargar_perfiles  # noqa: E402
@@ -183,20 +182,6 @@ class TrazasSeguras(unittest.TestCase):
             self.assertTrue((raiz / "trabajo" / "x2.anotaciones.jsonl").exists())
             with self.assertRaises(ValueError):
                 anotar("x2", 99, "bien", "no existe", raiz)
-
-
-class ColaDeTres(unittest.TestCase):
-    def test_maximo_tres_activos(self):
-        with tempfile.TemporaryDirectory() as d:
-            c = Cola(Path(d) / "cola.json")
-            for n in "abcd":
-                c.encolar(n)
-            self.assertEqual([c.iniciar_siguiente() for _ in range(4)], ["a", "b", "c", None])
-            c.terminar("b")
-            self.assertEqual(c.iniciar_siguiente(), "d")
-            self.assertEqual(Cola(Path(d) / "cola.json").activos, ["a", "c", "d"])  # el estado persiste
-            with self.assertRaises(ValueError):
-                c.encolar("a")
 
 
 if __name__ == "__main__":

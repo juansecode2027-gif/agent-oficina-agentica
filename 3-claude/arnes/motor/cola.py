@@ -1,55 +1,48 @@
 """Cola de repositorios: máximo 3 trabajando a la vez (regla del nivel de proyecto).
 
-Estado en un archivo local que Git ignora (`3-claude/arnes/estado-local/cola.json`).
-Pensada para un solo proceso; si algún día corren varios a la vez, el estado pasa a una
-base de datos (hoy `db/` queda vacía a propósito).
+Vive en SQLite (`estado.py`). Cada operación es una transacción que toma el candado de escritura,
+así que varios procesos pueden pedir turno a la vez sin pasarse de 3.
 """
 from __future__ import annotations
 
-import json
-from pathlib import Path
+from estado import Estado, _ahora
 
 MAXIMO_ACTIVOS = 3
-RAIZ_ESTADO = Path(__file__).resolve().parents[1] / "estado-local"
 
 
 class Cola:
-    def __init__(self, archivo: Path | None = None, maximo: int = MAXIMO_ACTIVOS):
-        self.archivo = Path(archivo or RAIZ_ESTADO / "cola.json")
+    def __init__(self, estado: Estado, maximo: int = MAXIMO_ACTIVOS):
+        self.estado = estado
         self.maximo = maximo
-        self.archivo.parent.mkdir(parents=True, exist_ok=True)
-        self._estado = {"espera": [], "activos": []}
-        if self.archivo.exists():
-            self._estado = json.loads(self.archivo.read_text(encoding="utf-8"))
-
-    def _guardar(self) -> None:
-        self.archivo.write_text(json.dumps(self._estado, ensure_ascii=False, indent=2), encoding="utf-8")
 
     @property
     def espera(self) -> list[str]:
-        return list(self._estado["espera"])
+        return [f["repo"] for f in self.estado._filas("SELECT repo FROM cola WHERE estado='espera' ORDER BY id")]
 
     @property
     def activos(self) -> list[str]:
-        return list(self._estado["activos"])
+        return [f["repo"] for f in self.estado._filas("SELECT repo FROM cola WHERE estado='activo' ORDER BY id")]
 
     def encolar(self, repo: str) -> None:
-        if repo in self._estado["espera"] or repo in self._estado["activos"]:
-            raise ValueError(f"{repo} ya está en la cola")
-        self._estado["espera"].append(repo)
-        self._guardar()
+        with self.estado.tx() as c:
+            if c.execute("SELECT 1 FROM cola WHERE repo=? AND estado IN ('espera','activo')", (repo,)).fetchone():
+                raise ValueError(f"{repo} ya está en la cola")
+            c.execute("INSERT INTO cola(repo, estado, encolado) VALUES(?, 'espera', ?)", (repo, _ahora()))
 
     def iniciar_siguiente(self) -> str | None:
         """Pasa el primero de la espera a activo, si hay lugar. Devuelve su nombre o None."""
-        if len(self._estado["activos"]) >= self.maximo or not self._estado["espera"]:
-            return None
-        repo = self._estado["espera"].pop(0)
-        self._estado["activos"].append(repo)
-        self._guardar()
-        return repo
+        with self.estado.tx() as c:
+            activos = c.execute("SELECT COUNT(*) FROM cola WHERE estado='activo'").fetchone()[0]
+            if activos >= self.maximo:
+                return None
+            fila = c.execute("SELECT id, repo FROM cola WHERE estado='espera' ORDER BY id LIMIT 1").fetchone()
+            if fila is None:
+                return None
+            c.execute("UPDATE cola SET estado='activo', iniciado=? WHERE id=?", (_ahora(), fila["id"]))
+            return fila["repo"]
 
     def terminar(self, repo: str) -> None:
-        if repo not in self._estado["activos"]:
-            raise ValueError(f"{repo} no está activo")
-        self._estado["activos"].remove(repo)
-        self._guardar()
+        with self.estado.tx() as c:
+            cur = c.execute("UPDATE cola SET estado='terminado', terminado=? WHERE repo=? AND estado='activo'", (_ahora(), repo))
+            if cur.rowcount == 0:
+                raise ValueError(f"{repo} no está activo")
