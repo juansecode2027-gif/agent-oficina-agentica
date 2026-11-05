@@ -1,6 +1,6 @@
 # Estructura del proyecto — Oficina agéntica DevMinus Dubái
 
-**Avance:** 29 de 68 carpetas con contenido.
+**Avance:** 32 de 70 carpetas con contenido.
 
 Generado por `scripts/estructura.py`. No editar a mano: se sobrescribe.
 
@@ -66,12 +66,14 @@ Generado por `scripts/estructura.py`. No editar a mano: se sobrescribe.
 | ⬜ | `3-claude/departamentos/costos-eficiencia/agentes/` | Un archivo por agente del piso costos-eficiencia: foco, permisos y entrega |
 | ⬜ | `3-claude/departamentos/costos-eficiencia/compartidos/` | Documentos que cada agente del piso costos-eficiencia deja para que el siguiente continúe |
 | ⬜ | `3-claude/departamentos/_pendientes/` | Pisos por agentizar: QA y pruebas, seguridad, arquitectura y calidad, documentación y producto, marketing digital y blockchain |
-| ⬜ | `3-claude/memoria/` | Memoria del proyecto en tres tipos (hangar 11): semántica, episódica y procedimental. Lo que cambia en cada corrida (trazas) no se sube a Git |
+| ✅ | `3-claude/memoria/` | Memoria del proyecto en tres tipos (hangar 11): semántica, episódica y procedimental. Lo que cambia en cada corrida (trazas) no se sube a Git |
+| ❌ | `3-claude/memoria/feed/` | Datos de los tres monitores del hangar de Memoria, generados por publicar.py (un JSON por monitor). Git los ignora y se rehacen |
+| ✅ | `3-claude/memoria/pruebas/` | Pruebas de publicar.py: qué entra en cada monitor y que cada oficina reciba solo lo suyo |
 | ⬜ | `3-claude/memoria/semantica/` | Lo que se sabe: puntero a documentos y decisiones del proyecto (CLAUDE.md, DECISIONES, NOTAS, planeación). No copia, enlaza |
-| ⬜ | `3-claude/memoria/episodica/` | Lo que pasó: trazas de los loops en capas crudas (nunca se editan), de trabajo (con anotaciones) y casos de prueba. Ignorada por Git |
+| ⬜ | `3-claude/memoria/episodica/` | Lo que pasó: trazas de los loops en capas crudas (nunca se editan), de trabajo (con anotaciones) y casos de prueba, cada una ordenada en <capa>/<oficina>/<orquestación>/. Ignorada por Git |
 | ⬜ | `3-claude/memoria/procedimental/` | Cómo se hace: versiones aprobadas de perfiles, reglas, pasos de loop y casos de prueba. Solo cambia con aprobación de Juanse |
-| ⬜ | `3-claude/db/` | Base de datos del sistema (estado de cada piso, cola, decisiones, consumo) |
-| ⬜ | `3-claude/db/migrations/` | Migraciones incrementales del esquema, en orden cronológico. Vacía hasta decidir dónde se guarda el estado |
+| ✅ | `3-claude/db/` | Base SQLite local del sistema (decisión del 2026-11-05): cola, aprobaciones pendientes e índice de trazas. Las trazas siguen en archivos. Git la ignora |
+| ⬜ | `3-claude/db/migrations/` | Reservada para migraciones si el estado pasa a Postgres o Supabase. El esquema de SQLite se versiona con PRAGMA user_version |
 | ⬜ | `3-claude/agentes-sdk/` | Scripts Python con claude_agent_sdk: loops y agentes de Claude que corren localmente (excepción a la plantilla, ver CLAUDE.md) |
 | ✅ | `reglas/` | PROTEGIDA: reglas de cada herramienta. Ninguna herramienta edita sus propias reglas |
 

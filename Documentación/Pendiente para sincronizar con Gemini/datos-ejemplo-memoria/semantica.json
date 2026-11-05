@@ -1,0 +1,266 @@
+{
+  "version": 1,
+  "generado": "2026-11-05T23:09:09+00:00",
+  "alcance": "este proyecto",
+  "total": 25,
+  "por_zona": {
+    "raiz": 5,
+    "1-gemini": 2,
+    "2-contrato": 2,
+    "3-claude": 4,
+    "Documentación": 11,
+    "reglas": 1
+  },
+  "archivos": [
+    {
+      "ruta": "CLAUDE.md",
+      "zona": "raiz",
+      "carpeta": ".",
+      "titulo": "Oficina agéntica DevMinus Dubái",
+      "resumen": "Este archivo complementa el `CLAUDE.md` del laboratorio (reglas universales). No lo repite.",
+      "derivado_de_html": null,
+      "bytes": 3043,
+      "modificado": "2026-11-01T19:48:07+00:00"
+    },
+    {
+      "ruta": "DECISIONES.md",
+      "zona": "raiz",
+      "carpeta": ".",
+      "titulo": "Decisiones del proyecto",
+      "resumen": "Registro de qué se aceptó, qué se rechazó y qué quedó aplazado, cada una con su motivo y su condición de activación. Una carpeta vacía no es un error: casi siem",
+      "derivado_de_html": null,
+      "bytes": 17568,
+      "modificado": "2026-11-05T23:09:09+00:00"
+    },
+    {
+      "ruta": "ESTRUCTURA.md",
+      "zona": "raiz",
+      "carpeta": ".",
+      "titulo": "Estructura del proyecto — Oficina agéntica DevMinus Dubái",
+      "resumen": "Generado por `scripts/estructura.py`. No editar a mano: se sobrescribe.",
+      "derivado_de_html": null,
+      "bytes": 10741,
+      "modificado": "2026-11-05T22:53:42+00:00"
+    },
+    {
+      "ruta": "LEEME.md",
+      "zona": "raiz",
+      "carpeta": ".",
+      "titulo": "Oficina agéntica DevMinus Dubái",
+      "resumen": "Oficina virtual 3D de agentes de IA, dentro de una torre en Dubái. Se conecta un repositorio, el CEO lo lleva al piso que corresponde y un equipo de agentes lo ",
+      "derivado_de_html": null,
+      "bytes": 3456,
+      "modificado": "2026-11-01T19:48:07+00:00"
+    },
+    {
+      "ruta": "NOTAS.md",
+      "zona": "raiz",
+      "carpeta": ".",
+      "titulo": "Notas del proyecto",
+      "resumen": "Bitácora: qué se repitió, qué falló, qué se aprendió.",
+      "derivado_de_html": null,
+      "bytes": 2822,
+      "modificado": "2026-11-03T17:47:41+00:00"
+    },
+    {
+      "ruta": "1-gemini/LEEME.md",
+      "zona": "1-gemini",
+      "carpeta": "1-gemini",
+      "titulo": "1-gemini — todo lo que se hace desde Gemini",
+      "resumen": "Solo la capa visual de la oficina: la torre, el entorno, los pisos, los personajes, la interfaz y las animaciones. Vive en `visual/`.",
+      "derivado_de_html": null,
+      "bytes": 1654,
+      "modificado": "2026-11-01T19:48:07+00:00"
+    },
+    {
+      "ruta": "1-gemini/visual/app/README.md",
+      "zona": "1-gemini",
+      "carpeta": "1-gemini/visual/app",
+      "titulo": "DevMinus · Sovereign Cyber-Foundry 3D (Dubái)",
+      "resumen": "Complejo Industrial y Corporativo en **3D (Three.js + WebGL2)** emplazado en **Dubái** (con el **Burj Khalifa** y el **Burj Al Arab** como vecinos), organizado ",
+      "derivado_de_html": null,
+      "bytes": 1277,
+      "modificado": "2026-11-03T16:06:04+00:00"
+    },
+    {
+      "ruta": "2-contrato/LEEME.md",
+      "zona": "2-contrato",
+      "carpeta": "2-contrato",
+      "titulo": "2-contrato — el único punto de encuentro",
+      "resumen": "Esta carpeta es lo único que Gemini y Claude comparten. Ninguna de las dos herramientas la cambia sola: todo cambio se hace con aprobación de los dueños.",
+      "derivado_de_html": null,
+      "bytes": 1507,
+      "modificado": "2026-11-01T19:48:07+00:00"
+    },
+    {
+      "ruta": "2-contrato/prompts-gemini/05-cambios-concepto-03.md",
+      "zona": "2-contrato",
+      "carpeta": "2-contrato/prompts-gemini",
+      "titulo": "Prompt · Cambios al Concepto 03 de Gemini (hangares, torre, helicóptero y blockchain)",
+      "resumen": "Sirve para que Gemini, en Antigravity, ajuste el proyecto que tiene abierto (la app Vite de `localhost:5173`, «Concepto 03 · Sovereign Cyber-Foundry»). El objet",
+      "derivado_de_html": null,
+      "bytes": 20405,
+      "modificado": "2026-11-03T16:06:04+00:00"
+    },
+    {
+      "ruta": "3-claude/LEEME.md",
+      "zona": "3-claude",
+      "carpeta": "3-claude",
+      "titulo": "3-claude — todo lo que se hace desde Claude",
+      "resumen": "Toda la lógica de Minus y los agentes:",
+      "derivado_de_html": null,
+      "bytes": 2112,
+      "modificado": "2026-11-01T19:48:07+00:00"
+    },
+    {
+      "ruta": "3-claude/arnes/motor/LEEME.md",
+      "zona": "3-claude",
+      "carpeta": "3-claude/arnes/motor",
+      "titulo": "Motor mínimo del arnés",
+      "resumen": "Corre el loop de **un piso** (nivel 2 del arnés, decisión A18). Es código determinístico: **no llama a Claude**. Recibe un *ejecutor* que hace el trabajo de cad",
+      "derivado_de_html": null,
+      "bytes": 3962,
+      "modificado": "2026-11-05T22:47:49+00:00"
+    },
+    {
+      "ruta": "3-claude/db/LEEME.md",
+      "zona": "3-claude",
+      "carpeta": "3-claude/db",
+      "titulo": "Base de datos del sistema",
+      "resumen": "Una base **SQLite** local, `sistema.sqlite` (decisión del 2026-11-05: el sistema lo usa solo Juanse y corre en su máquina). Es un solo archivo, sin servidor, y ",
+      "derivado_de_html": null,
+      "bytes": 1419,
+      "modificado": "2026-11-05T22:47:49+00:00"
+    },
+    {
+      "ruta": "3-claude/memoria/LEEME.md",
+      "zona": "3-claude",
+      "carpeta": "3-claude/memoria",
+      "titulo": "Memoria del proyecto (hangar 11)",
+      "resumen": "Tres tipos de memoria, con los nombres oficiales que lleva el letrero del hangar:",
+      "derivado_de_html": null,
+      "bytes": 3895,
+      "modificado": "2026-11-05T23:08:23+00:00"
+    },
+    {
+      "ruta": "Documentación/Artefactos Candidatos/indice-artefactos_v1.1_2026-11-01.md",
+      "zona": "Documentación",
+      "carpeta": "Documentación/Artefactos Candidatos",
+      "titulo": "Índice de artefactos",
+      "resumen": "Proyecto: Cursos Sean · Harness, Loop, Eval, RAG",
+      "derivado_de_html": "Artefactos Candidatos/indice-artefactos_v1.1_2026-11-01.html",
+      "bytes": 2368,
+      "modificado": "2026-11-05T02:18:51+00:00"
+    },
+    {
+      "ruta": "Documentación/Legal devMinus/v1.0_2026-10-31_tener-en-cuenta-para-la-parte-legal-devminus.md",
+      "zona": "Documentación",
+      "carpeta": "Documentación/Legal devMinus",
+      "titulo": "Tener en cuenta para la parte legal · DevMinus",
+      "resumen": "Análisis de la lógica para formalizar la empresa: qué debe ser de la empresa, cómo repartir el 50% y 50%, qué huecos hay y qué llevar al abogado.",
+      "derivado_de_html": "Legal devMinus/v1.0_2026-10-31_tener-en-cuenta-para-la-parte-legal-devminus.html",
+      "bytes": 16874,
+      "modificado": "2026-11-05T02:18:51+00:00"
+    },
+    {
+      "ruta": "Documentación/Pendiente para sincronizar con Gemini/v1.0_2026-11-03_estructura-para-sincronizar-con-gemini.md",
+      "zona": "Documentación",
+      "carpeta": "Documentación/Pendiente para sincronizar con Gemini",
+      "titulo": "Estructura para sincronizar con la parte visual de Gemini",
+      "resumen": "Qué debe mostrar la escena 3D en el piso de Recepción (el chat y la ruta programada), en el Centro de operaciones, en el hangar de Memoria (tres monitores), en ",
+      "derivado_de_html": "Pendiente para sincronizar con Gemini/v1.0_2026-11-03_estructura-para-sincronizar-con-gemini.html",
+      "bytes": 55615,
+      "modificado": "2026-11-05T22:53:41+00:00"
+    },
+    {
+      "ruta": "Documentación/Planeación Visual Agente de inteligencia artificial/arquitectura-de-un-agente_v1_2026-11-01.md",
+      "zona": "Documentación",
+      "carpeta": "Documentación/Planeación Visual Agente de inteligencia artificial",
+      "titulo": "Arquitectura de un agente",
+      "resumen": "Qué hay dentro del agente, qué hay fuera, a qué prestarle más atención y cómo afecta cada pieza a los costos.",
+      "derivado_de_html": "Planeación Visual Agente de inteligencia artificial/arquitectura-de-un-agente_v1_2026-11-01.html",
+      "bytes": 9899,
+      "modificado": "2026-11-05T02:18:51+00:00"
+    },
+    {
+      "ruta": "Documentación/Planeación Visual Agente de inteligencia artificial/harness-guardrails_v3_2026-11-01.md",
+      "zona": "Documentación",
+      "carpeta": "Documentación/Planeación Visual Agente de inteligencia artificial",
+      "titulo": "Guardrails en el Harness",
+      "resumen": "Qué son, a qué parte del agente pertenecen, cómo se configuran y qué pasa si no los usas.",
+      "derivado_de_html": "Planeación Visual Agente de inteligencia artificial/harness-guardrails_v3_2026-11-01.html",
+      "bytes": 18690,
+      "modificado": "2026-11-05T02:18:51+00:00"
+    },
+    {
+      "ruta": "Documentación/Planeación del proyecto/Resumen del trabajo visual en Gemini.md",
+      "zona": "Documentación",
+      "carpeta": "Documentación/Planeación del proyecto",
+      "titulo": "Resumen del trabajo visual hecho en Gemini (Antigravity)",
+      "resumen": "Este documento recopila **todo el trabajo realizado, los prompts maestros exactos, los parámetros técnicos, shaders, materiales procedurales y optimizaciones de",
+      "derivado_de_html": null,
+      "bytes": 11700,
+      "modificado": "2026-11-03T16:06:04+00:00"
+    },
+    {
+      "ruta": "Documentación/Planeación del proyecto/v1.0_2026-10-30_arnes-compartido-oficina-devminus.md",
+      "zona": "Documentación",
+      "carpeta": "Documentación/Planeación del proyecto",
+      "titulo": "Arnés compartido de agentes",
+      "resumen": "Cómo se organiza un solo arnés para todos los departamentos de la Oficina AI Engineer y la Torre DevMinus: qué se comparte, qué cambia por piso, cómo se protege",
+      "derivado_de_html": null,
+      "bytes": 10385,
+      "modificado": "2026-11-01T19:48:07+00:00"
+    },
+    {
+      "ruta": "Documentación/Planeación del proyecto/v1.0_2026-10-30_proms-para-gemini.md",
+      "zona": "Documentación",
+      "carpeta": "Documentación/Planeación del proyecto",
+      "titulo": "Proms para Gemini",
+      "resumen": "Prompts listos para llevar a Gemini y subir la calidad visual de la oficina y la torre DevMinus: renders, interiores y mejora del código 3D.",
+      "derivado_de_html": null,
+      "bytes": 18342,
+      "modificado": "2026-11-01T19:48:07+00:00"
+    },
+    {
+      "ruta": "Documentación/Planeación del proyecto/v1.0_2026-11-03_prompts-pendientes-gemini.md",
+      "zona": "Documentación",
+      "carpeta": "Documentación/Planeación del proyecto",
+      "titulo": "Prompts pendientes para Gemini",
+      "resumen": "Los prompts completos del plano, los hangares, el agente, la interfaz y la revisión final. Cada uno trae para qué sirve, qué hace, en qué estado quedó y qué rev",
+      "derivado_de_html": "Planeación del proyecto/v1.0_2026-11-03_prompts-pendientes-gemini.html",
+      "bytes": 22449,
+      "modificado": "2026-11-05T02:18:51+00:00"
+    },
+    {
+      "ruta": "Documentación/Planeación del proyecto/v1.1_2026-11-03_arnes-compartido-oficina-devminus.md",
+      "zona": "Documentación",
+      "carpeta": "Documentación/Planeación del proyecto",
+      "titulo": "Arnés de agentes: tres niveles y células",
+      "resumen": "El arnés es la estructura que hace funcionar a los agentes. No es un agente ni un departamento: es lo que los rodea y los controla. Se encarga de:",
+      "derivado_de_html": null,
+      "bytes": 21017,
+      "modificado": "2026-11-03T17:47:22+00:00"
+    },
+    {
+      "ruta": "Documentación/Planeación del proyecto/v1.9_2026-10-30_planeacion-oficina-ai-engineer-devminus.md",
+      "zona": "Documentación",
+      "carpeta": "Documentación/Planeación del proyecto",
+      "titulo": "Planeación del proyecto · Oficina AI Engineer y Torre DevMinus",
+      "resumen": "Índice de los artefactos publicados para planear la oficina virtual de agentes y la torre DevMinus de Dubái, con el enlace y la descripción de cada uno. La vers",
+      "derivado_de_html": null,
+      "bytes": 85552,
+      "modificado": "2026-11-01T19:48:07+00:00"
+    },
+    {
+      "ruta": "reglas/gemini.md",
+      "zona": "reglas",
+      "carpeta": "reglas",
+      "titulo": "Reglas para Gemini (Antigravity)",
+      "resumen": "Estas reglas son para el agente de Gemini que trabaja en este repositorio. Esta carpeta es **protegida**: no la edites ni la reescribas.",
+      "derivado_de_html": null,
+      "bytes": 2594,
+      "modificado": "2026-11-01T19:48:07+00:00"
+    }
+  ]
+}

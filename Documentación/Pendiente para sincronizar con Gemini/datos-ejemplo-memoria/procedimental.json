@@ -1,0 +1,452 @@
+{
+  "version": 1,
+  "generado": "2026-11-05T23:09:09+00:00",
+  "alcance": "todas las oficinas",
+  "agentes_total": 24,
+  "pisos": [
+    {
+      "piso": "ai-engineering",
+      "estado": "sin construir",
+      "agentes_total": 0,
+      "por_modelo": {},
+      "agentes": [],
+      "orquestaciones": [],
+      "documentos": {
+        "leeme": null,
+        "proceso": null,
+        "reglas": null
+      },
+      "grafo": null
+    },
+    {
+      "piso": "backend-apis",
+      "estado": "construido",
+      "agentes_total": 8,
+      "por_modelo": {
+        "sonnet": 5,
+        "opus": 3
+      },
+      "agentes": [
+        {
+          "id": "analista-backend",
+          "nombre": "Analista de backend",
+          "rol": "solo-lectura",
+          "modelo": "sonnet",
+          "version": "0.1.0",
+          "estado": "borrador",
+          "orquestaciones": [
+            "backend-apis"
+          ],
+          "perfil": "3-claude/departamentos/backend-apis/agentes/analista-backend.md"
+        },
+        {
+          "id": "arquitecto-api",
+          "nombre": "Arquitecto de API",
+          "rol": "diseno",
+          "modelo": "opus",
+          "version": "0.1.0",
+          "estado": "borrador",
+          "orquestaciones": [
+            "backend-apis"
+          ],
+          "perfil": "3-claude/departamentos/backend-apis/agentes/arquitecto-api.md"
+        },
+        {
+          "id": "ingeniero-integraciones",
+          "nombre": "Ingeniero de integraciones",
+          "rol": "escritura-codigo",
+          "modelo": "sonnet",
+          "version": "0.1.0",
+          "estado": "borrador",
+          "orquestaciones": [
+            "backend-apis"
+          ],
+          "perfil": "3-claude/departamentos/backend-apis/agentes/ingeniero-integraciones.md"
+        },
+        {
+          "id": "ingeniero-persistencia",
+          "nombre": "Ingeniero de persistencia",
+          "rol": "escritura-codigo",
+          "modelo": "sonnet",
+          "version": "0.1.0",
+          "estado": "borrador",
+          "orquestaciones": [
+            "backend-apis"
+          ],
+          "perfil": "3-claude/departamentos/backend-apis/agentes/ingeniero-persistencia.md"
+        },
+        {
+          "id": "ingeniero-servicios",
+          "nombre": "Ingeniero de servicios",
+          "rol": "escritura-codigo",
+          "modelo": "sonnet",
+          "version": "0.1.0",
+          "estado": "borrador",
+          "orquestaciones": [
+            "backend-apis"
+          ],
+          "perfil": "3-claude/departamentos/backend-apis/agentes/ingeniero-servicios.md"
+        },
+        {
+          "id": "lider-backend",
+          "nombre": "Líder Backend",
+          "rol": "lider",
+          "modelo": "opus",
+          "version": "0.1.0",
+          "estado": "borrador",
+          "orquestaciones": [
+            "backend-apis"
+          ],
+          "perfil": "3-claude/departamentos/backend-apis/agentes/lider-backend.md"
+        },
+        {
+          "id": "revisor-seguridad-rendimiento",
+          "nombre": "Revisor de seguridad y rendimiento",
+          "rol": "solo-lectura",
+          "modelo": "opus",
+          "version": "0.1.0",
+          "estado": "borrador",
+          "orquestaciones": [
+            "backend-apis"
+          ],
+          "perfil": "3-claude/departamentos/backend-apis/agentes/revisor-seguridad-rendimiento.md"
+        },
+        {
+          "id": "tester-backend",
+          "nombre": "Tester Backend",
+          "rol": "pruebas",
+          "modelo": "sonnet",
+          "version": "0.1.0",
+          "estado": "borrador",
+          "orquestaciones": [
+            "backend-apis"
+          ],
+          "perfil": "3-claude/departamentos/backend-apis/agentes/tester-backend.md"
+        }
+      ],
+      "orquestaciones": [
+        {
+          "id": "backend-apis",
+          "nombre": "Núcleo de Backend",
+          "lider": "lider-backend",
+          "estado": "borrador",
+          "version_arnes": "1.1",
+          "archivo": "3-claude/departamentos/backend-apis/orquestaciones/nucleo-backend.md"
+        }
+      ],
+      "documentos": {
+        "leeme": "3-claude/departamentos/backend-apis/LEEME.md",
+        "proceso": "3-claude/departamentos/backend-apis/proceso.md",
+        "reglas": "3-claude/departamentos/backend-apis/compartidos/reglas.md"
+      },
+      "grafo": null
+    },
+    {
+      "piso": "costos-eficiencia",
+      "estado": "sin construir",
+      "agentes_total": 0,
+      "por_modelo": {},
+      "agentes": [],
+      "orquestaciones": [],
+      "documentos": {
+        "leeme": null,
+        "proceso": null,
+        "reglas": null
+      },
+      "grafo": null
+    },
+    {
+      "piso": "datos-sql",
+      "estado": "construido",
+      "agentes_total": 5,
+      "por_modelo": {
+        "sonnet": 2,
+        "opus": 3
+      },
+      "agentes": [
+        {
+          "id": "analista-datos",
+          "nombre": "Analista de datos",
+          "rol": "solo-lectura",
+          "modelo": "sonnet",
+          "version": "0.1.0",
+          "estado": "borrador",
+          "orquestaciones": [
+            "datos-sql"
+          ],
+          "perfil": "3-claude/departamentos/datos-sql/agentes/analista-datos.md"
+        },
+        {
+          "id": "arquitecto-datos",
+          "nombre": "Arquitecto de datos",
+          "rol": "diseno",
+          "modelo": "opus",
+          "version": "0.1.0",
+          "estado": "borrador",
+          "orquestaciones": [
+            "datos-sql"
+          ],
+          "perfil": "3-claude/departamentos/datos-sql/agentes/arquitecto-datos.md"
+        },
+        {
+          "id": "ingeniero-migracion-datos",
+          "nombre": "Ingeniero de migración de datos",
+          "rol": "escritura-codigo",
+          "modelo": "sonnet",
+          "version": "0.1.0",
+          "estado": "borrador",
+          "orquestaciones": [
+            "datos-sql"
+          ],
+          "perfil": "3-claude/departamentos/datos-sql/agentes/ingeniero-migracion-datos.md"
+        },
+        {
+          "id": "lider-datos",
+          "nombre": "Líder de datos",
+          "rol": "lider",
+          "modelo": "opus",
+          "version": "0.1.0",
+          "estado": "borrador",
+          "orquestaciones": [
+            "datos-sql"
+          ],
+          "perfil": "3-claude/departamentos/datos-sql/agentes/lider-datos.md"
+        },
+        {
+          "id": "revisor-rendimiento-seguridad-datos",
+          "nombre": "Revisor de rendimiento y seguridad de datos",
+          "rol": "solo-lectura",
+          "modelo": "opus",
+          "version": "0.1.0",
+          "estado": "borrador",
+          "orquestaciones": [
+            "datos-sql"
+          ],
+          "perfil": "3-claude/departamentos/datos-sql/agentes/revisor-rendimiento-seguridad-datos.md"
+        }
+      ],
+      "orquestaciones": [
+        {
+          "id": "datos-sql",
+          "nombre": "Núcleo de Datos",
+          "lider": "lider-datos",
+          "estado": "borrador",
+          "version_arnes": "1.1",
+          "archivo": "3-claude/departamentos/datos-sql/orquestaciones/nucleo-datos.md"
+        }
+      ],
+      "documentos": {
+        "leeme": "3-claude/departamentos/datos-sql/LEEME.md",
+        "proceso": "3-claude/departamentos/datos-sql/proceso.md",
+        "reglas": "3-claude/departamentos/datos-sql/compartidos/reglas.md"
+      },
+      "grafo": null
+    },
+    {
+      "piso": "devops-cloud",
+      "estado": "sin construir",
+      "agentes_total": 0,
+      "por_modelo": {},
+      "agentes": [],
+      "orquestaciones": [],
+      "documentos": {
+        "leeme": null,
+        "proceso": null,
+        "reglas": null
+      },
+      "grafo": null
+    },
+    {
+      "piso": "frontend-ux",
+      "estado": "construido",
+      "agentes_total": 7,
+      "por_modelo": {
+        "sonnet": 6,
+        "opus": 1
+      },
+      "agentes": [
+        {
+          "id": "analista-interfaz",
+          "nombre": "Analista de interfaz",
+          "rol": "solo-lectura",
+          "modelo": "sonnet",
+          "version": "0.1.0",
+          "estado": "borrador",
+          "orquestaciones": [
+            "frontend-ux"
+          ],
+          "perfil": "3-claude/departamentos/frontend-ux/agentes/analista-interfaz.md"
+        },
+        {
+          "id": "disenador-ux-ui",
+          "nombre": "Diseñador UX/UI",
+          "rol": "diseno",
+          "modelo": "sonnet",
+          "version": "0.1.0",
+          "estado": "borrador",
+          "orquestaciones": [
+            "frontend-ux"
+          ],
+          "perfil": "3-claude/departamentos/frontend-ux/agentes/disenador-ux-ui.md"
+        },
+        {
+          "id": "ingeniero-componentes",
+          "nombre": "Ingeniero de componentes",
+          "rol": "escritura-codigo",
+          "modelo": "sonnet",
+          "version": "0.1.0",
+          "estado": "borrador",
+          "orquestaciones": [
+            "frontend-ux"
+          ],
+          "perfil": "3-claude/departamentos/frontend-ux/agentes/ingeniero-componentes.md"
+        },
+        {
+          "id": "ingeniero-estado-datos",
+          "nombre": "Ingeniero de estado y datos",
+          "rol": "escritura-codigo",
+          "modelo": "sonnet",
+          "version": "0.1.0",
+          "estado": "borrador",
+          "orquestaciones": [
+            "frontend-ux"
+          ],
+          "perfil": "3-claude/departamentos/frontend-ux/agentes/ingeniero-estado-datos.md"
+        },
+        {
+          "id": "lider-frontend",
+          "nombre": "Líder Frontend",
+          "rol": "lider",
+          "modelo": "opus",
+          "version": "0.1.0",
+          "estado": "borrador",
+          "orquestaciones": [
+            "frontend-ux"
+          ],
+          "perfil": "3-claude/departamentos/frontend-ux/agentes/lider-frontend.md"
+        },
+        {
+          "id": "revisor-calidad",
+          "nombre": "Revisor de calidad",
+          "rol": "solo-lectura",
+          "modelo": "sonnet",
+          "version": "0.1.0",
+          "estado": "borrador",
+          "orquestaciones": [
+            "frontend-ux"
+          ],
+          "perfil": "3-claude/departamentos/frontend-ux/agentes/revisor-calidad.md"
+        },
+        {
+          "id": "tester-frontend",
+          "nombre": "Tester Frontend",
+          "rol": "pruebas",
+          "modelo": "sonnet",
+          "version": "0.1.0",
+          "estado": "borrador",
+          "orquestaciones": [
+            "frontend-ux"
+          ],
+          "perfil": "3-claude/departamentos/frontend-ux/agentes/tester-frontend.md"
+        }
+      ],
+      "orquestaciones": [
+        {
+          "id": "frontend-ux",
+          "nombre": "Orquestación Frontend",
+          "lider": "lider-frontend",
+          "estado": "borrador",
+          "version_arnes": "1.1",
+          "archivo": "3-claude/departamentos/frontend-ux/orquestaciones/frontend.md"
+        }
+      ],
+      "documentos": {
+        "leeme": "3-claude/departamentos/frontend-ux/LEEME.md",
+        "proceso": "3-claude/departamentos/frontend-ux/proceso.md",
+        "reglas": "3-claude/departamentos/frontend-ux/compartidos/reglas.md"
+      },
+      "grafo": null
+    },
+    {
+      "piso": "recepcion-triaje",
+      "estado": "construido",
+      "agentes_total": 4,
+      "por_modelo": {
+        "sonnet": 3,
+        "opus": 1
+      },
+      "agentes": [
+        {
+          "id": "analista-repositorio",
+          "nombre": "Analista de repositorio",
+          "rol": "solo-lectura",
+          "modelo": "sonnet",
+          "version": "0.1.0",
+          "estado": "borrador",
+          "orquestaciones": [
+            "recepcion-triaje"
+          ],
+          "perfil": "3-claude/departamentos/recepcion-triaje/agentes/analista-repositorio.md"
+        },
+        {
+          "id": "lider-recepcion",
+          "nombre": "Líder de recepción",
+          "rol": "lider",
+          "modelo": "opus",
+          "version": "0.1.0",
+          "estado": "borrador",
+          "orquestaciones": [
+            "recepcion-triaje"
+          ],
+          "perfil": "3-claude/departamentos/recepcion-triaje/agentes/lider-recepcion.md"
+        },
+        {
+          "id": "redactor-encargo",
+          "nombre": "Redactor de encargo",
+          "rol": "diseno",
+          "modelo": "sonnet",
+          "version": "0.1.0",
+          "estado": "borrador",
+          "orquestaciones": [
+            "recepcion-triaje"
+          ],
+          "perfil": "3-claude/departamentos/recepcion-triaje/agentes/redactor-encargo.md"
+        },
+        {
+          "id": "revisor-ruta",
+          "nombre": "Revisor de ruta",
+          "rol": "solo-lectura",
+          "modelo": "sonnet",
+          "version": "0.1.0",
+          "estado": "borrador",
+          "orquestaciones": [
+            "recepcion-triaje"
+          ],
+          "perfil": "3-claude/departamentos/recepcion-triaje/agentes/revisor-ruta.md"
+        }
+      ],
+      "orquestaciones": [
+        {
+          "id": "recepcion-triaje",
+          "nombre": "Recepción",
+          "lider": "lider-recepcion",
+          "estado": "borrador",
+          "version_arnes": "1.1",
+          "archivo": "3-claude/departamentos/recepcion-triaje/orquestaciones/recepcion.md"
+        }
+      ],
+      "documentos": {
+        "leeme": "3-claude/departamentos/recepcion-triaje/LEEME.md",
+        "proceso": "3-claude/departamentos/recepcion-triaje/proceso.md",
+        "reglas": "3-claude/departamentos/recepcion-triaje/compartidos/reglas.md"
+      },
+      "grafo": "3-claude/arnes/grafo/recepcion-triaje.json"
+    }
+  ],
+  "plantilla": [
+    "3-claude/departamentos/_plantilla/agente.md",
+    "3-claude/departamentos/_plantilla/LEEME.md",
+    "3-claude/departamentos/_plantilla/orquestacion.md"
+  ],
+  "casos_de_prueba": 0
+}

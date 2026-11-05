@@ -3,5 +3,11 @@ arnes/estado-local/
 memoria/episodica/crudas/
 memoria/episodica/trabajo/
 memoria/episodica/casos/
+# Base SQLite del sistema (cola, aprobaciones, índice): estado local
+db/*.sqlite
+db/*.sqlite-wal
+db/*.sqlite-shm
+# Datos generados para los monitores del hangar de Memoria (se rehacen con publicar.py)
+memoria/feed/
 __pycache__/
 *.pyc

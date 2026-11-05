@@ -184,20 +184,26 @@ carpetas:
   - ruta: 3-claude/memoria
     para: Memoria del proyecto en tres tipos (hangar 11): semántica, episódica y procedimental. Lo que cambia en cada corrida (trazas) no se sube a Git
 
+  - ruta: 3-claude/memoria/feed
+    para: Datos de los tres monitores del hangar de Memoria, generados por publicar.py (un JSON por monitor). Git los ignora y se rehacen
+
+  - ruta: 3-claude/memoria/pruebas
+    para: Pruebas de publicar.py: qué entra en cada monitor y que cada oficina reciba solo lo suyo
+
   - ruta: 3-claude/memoria/semantica
     para: Lo que se sabe: puntero a documentos y decisiones del proyecto (CLAUDE.md, DECISIONES, NOTAS, planeación). No copia, enlaza
 
   - ruta: 3-claude/memoria/episodica
-    para: Lo que pasó: trazas de los loops en capas crudas (nunca se editan), de trabajo (con anotaciones) y casos de prueba. Ignorada por Git
+    para: Lo que pasó: trazas de los loops en capas crudas (nunca se editan), de trabajo (con anotaciones) y casos de prueba, cada una ordenada en <capa>/<oficina>/<orquestación>/. Ignorada por Git
 
   - ruta: 3-claude/memoria/procedimental
     para: Cómo se hace: versiones aprobadas de perfiles, reglas, pasos de loop y casos de prueba. Solo cambia con aprobación de Juanse
 
   - ruta: 3-claude/db
-    para: Base de datos del sistema (estado de cada piso, cola, decisiones, consumo)
+    para: Base SQLite local del sistema (decisión del 2026-11-05): cola, aprobaciones pendientes e índice de trazas. Las trazas siguen en archivos. Git la ignora
 
   - ruta: 3-claude/db/migrations
-    para: Migraciones incrementales del esquema, en orden cronológico. Vacía hasta decidir dónde se guarda el estado
+    para: Reservada para migraciones si el estado pasa a Postgres o Supabase. El esquema de SQLite se versiona con PRAGMA user_version
 
   - ruta: 3-claude/agentes-sdk
     para: Scripts Python con claude_agent_sdk: loops y agentes de Claude que corren localmente (excepción a la plantilla, ver CLAUDE.md)
