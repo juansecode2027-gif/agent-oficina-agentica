@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Estructura para sincronizar con la parte visual de Gemini</title>
+<style>
+/* Documento de consulta: secciones numeradas generadas desde un solo bloque de datos, que también se puede copiar para la app de Gemini. */
+:root{
+  --bg:#f6f7f9; --card:#ffffff; --ink:#1c2230; --muted:#5d667a;
+  --accent:#2f5bea; --accent-soft:#e8eefc; --line:#e3e6ec;
+  --ok:#17663a; --ok-bg:#dff5e6; --par:#9a5b00; --par-bg:#fff4dc; --sin:#a3261b; --sin-bg:#fde3e0;
+  --code:#0f1629; --code-ink:#e6ebf7;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f1420; --card:#171d2c; --ink:#eef1f6; --muted:#9aa3b6; --accent:#7f9bff; --accent-soft:#1f2a4a; --line:#2a3247;
+    --ok:#7fe0a4; --ok-bg:#12301f; --par:#ffd48a; --par-bg:#3a2b0d; --sin:#ffa79e; --sin-bg:#3d1a16; --code:#0a0e18;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f1420; --card:#171d2c; --ink:#eef1f6; --muted:#9aa3b6; --accent:#7f9bff; --accent-soft:#1f2a4a; --line:#2a3247;
+  --ok:#7fe0a4; --ok-bg:#12301f; --par:#ffd48a; --par-bg:#3a2b0d; --sin:#ffa79e; --sin-bg:#3d1a16; --code:#0a0e18;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:940px;margin:0 auto;padding:28px 16px 80px;display:flex;flex-direction:column;gap:18px}
+h1{font-size:1.9rem;line-height:1.2;margin:0;text-wrap:balance}
+h2{font-size:1.3rem;margin:0 0 8px}
+h3{font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:16px 0 6px}
+p{margin:6px 0}
+.meta{color:var(--muted);font-size:.9rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+nav#indice ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
+nav#indice a{color:var(--accent);text-decoration:none}
+nav#indice a:hover{text-decoration:underline}
+ul,ol{margin:4px 0;padding-left:22px}
+li{margin:3px 0}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.tw{overflow-x:auto}
+.st{display:inline-block;font-size:.75rem;font-weight:600;padding:2px 9px;border-radius:99px;white-space:nowrap}
+.st.ok{background:var(--ok-bg);color:var(--ok)}.st.par{background:var(--par-bg);color:var(--par)}.st.sin{background:var(--sin-bg);color:var(--sin)}
+.st.rec{background:var(--accent-soft);color:var(--accent)}
+.orq{border:1px solid var(--line);border-radius:12px;padding:14px;margin:10px 0;background:var(--bg)}
+.orq h4{margin:0 0 4px;font-size:1.05rem}
+.orq .why{color:var(--muted);font-size:.9rem}
+.chip{display:inline-block;font-size:.8rem;padding:2px 10px;border-radius:99px;background:var(--card);border:1px solid var(--line);margin:2px 4px 2px 0}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.88rem}
+.flow span{padding:4px 10px;border-radius:99px;background:var(--card);border:1px solid var(--line)}
+.flow b{color:var(--muted);font-weight:400}
+.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:8px 0}
+.big div{background:var(--accent-soft);border-radius:12px;padding:12px}
+.big b{display:block;font-size:1.6rem;line-height:1.1}
+.big small{color:var(--muted)}
+pre{margin:0;background:var(--code);color:var(--code-ink);border-radius:12px;padding:16px;overflow:auto;max-height:440px;font:12.5px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+button{font:inherit;font-size:.9rem;font-weight:600;color:#fff;background:var(--accent);border:0;border-radius:10px;padding:9px 16px;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#fab{position:fixed;right:16px;bottom:16px;box-shadow:0 6px 20px rgba(0,0,0,.25);border-radius:99px}
+.toast{font-size:.85rem;color:var(--muted);margin-left:10px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="meta">Oficina agéntica DevMinus Dubái · v1.0 · 2026-11-03 · pendiente para sincronizar con Gemini</p>
+    <h1>Estructura para sincronizar con la parte visual de Gemini</h1>
+    <p class="meta">Qué debe mostrar la escena 3D en los pisos de Backend y Datos, y en sus hangares: las orquestaciones, los loops, la pantalla gigante de cada piso y el stack de herramientas. Todo sale de un solo bloque de datos, que está al final para copiarlo en la app.</p>
+  </header>
+  <nav class="card" id="indice" aria-label="Índice"><h2>Índice</h2><ol id="toc"></ol></nav>
+  <div id="doc" style="display:flex;flex-direction:column;gap:18px"></div>
+</div>
+<button type="button" id="fab">↑ Índice</button>
+
+<script>
+(function(){
+'use strict';
+/* ===== Fuente única de datos (también se copia al final) ===== */
+var DATA={
+ version:'1.0',fecha:'2026-11-03',
+ estado:'Propuesta de Claude, pendiente de aplicar en la escena de Gemini. Lo marcado como propuesta falta que Juanse lo confirme.',
+ torre:[
+  {pisos:'P1–P5',nombre:'Podio · entrada',familia:'—'},
+  {pisos:'P6–P10',nombre:'Recepción y triaje',familia:'Entrada',id:'recepcion-triaje'},
+  {pisos:'P11–P23',nombre:'Frontend',familia:'Frontend',id:'frontend-ux'},
+  {pisos:'P24–P31',nombre:'Datos',familia:'Backend y datos',id:'datos-sql',foco:true},
+  {pisos:'P32–P44',nombre:'Backend',familia:'Backend y datos',id:'backend-apis',foco:true},
+  {pisos:'P45–P50',nombre:'Marketing digital',familia:'Marketing',id:'marketing-digital'},
+  {pisos:'P51–P56',nombre:'QA y pruebas',familia:'Ciberseguridad',id:'qa-pruebas'},
+  {pisos:'P57–P62',nombre:'Ciberseguridad',familia:'Ciberseguridad',id:'seguridad'},
+  {pisos:'P63–P83',nombre:'Pisos de reserva',familia:'Reserva',id:'reserva'},
+  {pisos:'P84–P91',nombre:'Costos y eficiencia',familia:'Optimización de costos de agentes AI',id:'costos-eficiencia'},
+  {pisos:'P92–P104',nombre:'Producción (DevOps y LLMOps)',familia:'Producción',id:'devops-cloud'},
+  {pisos:'P105–P125',nombre:'AI Engineering',familia:'AI Engineering',id:'ai-engineering'},
+  {pisos:'P126–P131',nombre:'Sala de resultados',familia:'Sala de resultados',id:'sala-resultados'},
+  {pisos:'P132–P140',nombre:'Dirección y suite presidencial',familia:'Dirección',id:'direccion-ceo'}
+ ],
+ resumen:{orquestaciones_ahora:3,loops_principales:3,loops_de_correccion:5,orquestaciones_despues:1},
+ pisos:[
+  {id:'datos-sql',nombre:'Datos',pisos:'P24–P31',color:'#22c55e',
+   objetivo:'Que los datos estén bien organizados y se puedan mover o cambiar sin perder nada.',
+   orquestaciones:[
+    {id:'datos-sql',nombre:'Núcleo de Datos',estado:'definida',origen:'Planeación v1.9, sección 7.6',
+     lider:'Líder de datos',
+     agentes:['Líder de datos','Analista de datos (solo lee)','Arquitecto de datos (solo diseño)','Ingeniero de migración de datos (ejecuta solo con aprobación)','Revisor de rendimiento y seguridad de datos (solo lee)'],
+     porque:'Todo el trabajo de datos comparte el mismo modelo y la misma copia de seguridad, así que va en un solo loop.',
+     loop:['Diagnóstico de los datos','Diseño del modelo y del plan de cambio','Respaldo y prueba en una copia','Migración, con aprobación','Revisión: rendimiento, respaldos y datos sensibles','Aprobación de Juanse'],
+     correcciones:['Si la migración falla en la copia, vuelve al agente responsable. Máximo 3 vueltas y después se escala a Juanse.'],
+     reglas:['Siempre hay respaldo antes de tocar datos, y todo cambio se puede deshacer.','Borrar o cambiar datos pide una aprobación aparte.','Las pruebas se hacen sobre copias, nunca sobre los datos originales.']},
+    {id:'datos-sql/etl-calidad',nombre:'ETL y calidad de datos',estado:'después',origen:'Planeación v1.9, sección 7.6, y decisión P3',
+     lider:'Líder de ETL (propuesta)',
+     agentes:['Líder de ETL (propuesta)','Ingeniero de ETL','Analista de calidad de datos'],
+     porque:'Son procesos continuos, con flujos de datos propios: no se mezclan con una migración de una sola vez.',
+     loop:['Detectar la fuente y el destino','Diseñar el proceso continuo','Probar con una muestra','Activar con aprobación','Vigilar duplicados, faltantes y formatos'],
+     correcciones:['Si una corrida falla, vuelve al Ingeniero de ETL. Máximo 3 vueltas.'],
+     reglas:['Se activa cuando lleguen seguido proyectos que lo necesiten.']}
+   ],
+   pantalla:{titulo:'El proceso de datos frente a lo que tenemos',pasos:[
+    ['Diagnóstico de datos','Analista de datos','ok'],
+    ['Diseño del modelo','Arquitecto de datos','ok'],
+    ['Respaldo antes de tocar','Ingeniero de migración','ok'],
+    ['Prueba en una copia','Ingeniero de migración','ok'],
+    ['Migración con aprobación','Ingeniero de migración','ok'],
+    ['Verificar que no se perdió información','Revisor de rendimiento y seguridad','ok'],
+    ['Rendimiento e índices','Revisor de rendimiento y seguridad','ok'],
+    ['Datos sensibles y respaldos','Revisor de rendimiento y seguridad','ok'],
+    ['Reportes y tableros','Es tarea del piso, pero no tiene un agente propio','par'],
+    ['Procesos continuos (ETL)','Sin agente hasta que se active P3','sin'],
+    ['Calidad de datos: duplicados y faltantes','Sin agente hasta que se active P3','sin'],
+    ['Aprobación','Líder de datos','ok']
+   ]}},
+  {id:'backend-apis',nombre:'Backend',pisos:'P32–P44',color:'#22c55e',
+   objetivo:'Todo en función del backend, agentizado: una API con su contrato, la base de datos de la aplicación, la autenticación y las integraciones.',
+   orquestaciones:[
+    {id:'backend-apis',nombre:'Núcleo de Backend',estado:'definida',origen:'Planeación v1.9, sección 7.5',
+     lider:'Líder Backend',
+     agentes:['Líder Backend','Analista de backend (solo lee)','Arquitecto de API (solo escribe el contrato)','Ingeniero de servicios','Ingeniero de persistencia','Ingeniero de integraciones','Tester Backend','Revisor de seguridad y rendimiento (solo lee)'],
+     porque:'La API y la base de datos de la aplicación comparten el contrato y el esquema todo el tiempo: en un solo loop no se rehace nada.',
+     loop:['Diagnóstico (y la pregunta del stack, la base de datos primero)','Plan y objetivo','Contrato de API','Construcción en paralelo: servicios, persistencia e integraciones','Revisión en paralelo: pruebas y revisión de seguridad y rendimiento','Aprobación de Juanse'],
+     correcciones:['Calidad: si fallan las pruebas o la revisión, vuelve al ingeniero responsable. Máximo 3 vueltas.','Contrato: si el código no cumple el contrato, el Arquitecto decide si se corrige el código o el contrato. Si cambia, se avisa a Frontend.','Migraciones: cada una se prueba en una copia y debe poder revertirse. Las que borran datos piden aprobación aparte.'],
+     reglas:['Los endpoints que ya funcionan se mantienen compatibles salvo que Juanse apruebe el cambio.','Las pruebas nunca usan datos reales.','Solo herramientas del catálogo del hangar.']},
+    {id:'backend-apis/autenticacion',nombre:'Autenticación y permisos',estado:'recomendada',origen:'Propuesta de Claude, decisión P8',
+     lider:'Líder de autenticación (propuesta)',
+     agentes:['Líder de autenticación (propuesta)','Ingeniero de autenticación (propuesta)','Revisor de acceso, solo lee (propuesta)'],
+     porque:'Maneja credenciales, sesiones y permisos: datos que no se deben mezclar con el resto del backend. Casi todo backend la necesita.',
+     loop:['Requisitos de acceso: quién entra y qué puede ver','Diseño de roles y permisos','Construcción: inicio de sesión, sesiones y reglas de acceso en la base de datos','Pruebas de acceso indebido','Revisión de seguridad','Aprobación de Juanse'],
+     correcciones:['Si una prueba de acceso indebido pasa, vuelve al Ingeniero de autenticación. Máximo 3 vueltas.'],
+     reglas:['Los secretos nunca se escriben en documentos ni en pantalla.','Entrega al Núcleo de Backend el contrato de quién puede llamar a cada endpoint.']}
+   ],
+   pantalla:{titulo:'Los 18 pasos de un backend frente a lo que tenemos',pasos:[
+    ['Diagnóstico','Analista de backend','ok'],['Alcance y requisitos','Líder Backend','ok'],['Decisiones de stack','Cada agente pregunta lo suyo','ok'],
+    ['Modelado de datos','Ingeniero de persistencia','ok'],['Contrato de API','Arquitecto de API','ok'],
+    ['Autenticación y permisos','Solo se pregunta y se revisa (la cubriría la orquestación recomendada)','par'],
+    ['Lógica de negocio y endpoints','Ingeniero de servicios','ok'],['Persistencia y migraciones','Ingeniero de persistencia','ok'],
+    ['Integraciones externas','Ingeniero de integraciones','ok'],['Tareas en segundo plano y colas','Solo se pregunta qué herramienta usar','par'],
+    ['Validación de entradas y errores','Ingeniero de servicios','ok'],['Caché y rendimiento','Solo se revisa','par'],
+    ['Registros y trazas','Solo figura como detalle','sin'],['Pruebas','Tester Backend','ok'],
+    ['Revisión de seguridad','Revisor de seguridad y rendimiento','ok'],['Documentación de la API','Nadie la mantiene','par'],
+    ['Configuración y entornos','Regla del piso, nadie la arma','par'],['Aprobación y entrega','Líder Backend','ok']
+   ]}}
+ ],
+ frontera:[
+  ['Cambio pequeño atado a una función','Backend'],
+  ['Cambio grande sobre datos existentes o usado por varias aplicaciones','Datos'],
+  ['Mover datos entre sistemas','Datos'],
+  ['Reportes o tableros de datos','Datos']
+ ],
+ hangares:[
+  {id:'hangar-02-frontend',nombre:'Hangar 02 · Frontend',herramientas:[
+   ['React + Vite','Zona Frameworks: base de la interfaz','principal'],
+   ['TypeScript','Zona Frameworks: lenguaje','principal'],
+   ['CSS Modules','Zona Estilos y componentes','principal'],
+   ['Zustand','Zona Estado del cliente','principal'],
+   ['Vitest + Testing Library','Zona Pruebas de componentes','por evaluar'],
+   ['Playwright','Zona Pruebas de punta a punta','por evaluar'],
+   ['Storybook','Zona Estilos y componentes: catálogo visual','por evaluar'],
+   ['Tailwind CSS','Zona Estilos y componentes: alternativa a CSS Modules','por evaluar'],
+   ['Lighthouse + axe','Zona Accesibilidad y rendimiento','por evaluar']
+  ]},
+  {id:'hangar-03-backend',nombre:'Hangar 03 · Backend',herramientas:[
+   ['Node.js + TypeScript','Lenguaje y entorno','principal'],
+   ['Express','Framework de API','principal'],
+   ['FastAPI','Framework de API en Python','alternativa'],
+   ['Supabase Edge Functions','Funciones sin servidor','alternativa'],
+   ['Zod','Validación de datos de entrada','principal'],
+   ['Supabase Auth + RLS','Autenticación y permisos por fila','principal'],
+   ['OpenAPI','Documentación del contrato de API','principal'],
+   ['Vitest + Supertest','Pruebas de API','principal'],
+   ['BullMQ','Tareas en segundo plano y colas (con Redis)','por evaluar']
+  ]},
+  {id:'hangar-04-datos',nombre:'Hangar 04 · Bases de datos',herramientas:[
+   ['Supabase (PostgreSQL)','Base de datos relacional','principal'],
+   ['Supabase CLI','Migraciones','principal'],
+   ['pgvector','Vectores dentro de Supabase (conecta con RAG)','principal'],
+   ['Redis','Caché y colas en memoria','alternativa'],
+   ['MongoDB','Base de documentos','alternativa'],
+   ['dbt','Transformaciones de datos (ETL)','por evaluar'],
+   ['Metabase','Reportes y tableros','por evaluar']
+  ]}
+ ],
+ otros:[
+  'Hangar 02 Frontend: un solo hangar. Al entrar, la nave madre es una sala amplia con zonas grandes: Frameworks, Estilos y componentes, Estado del cliente, Pruebas, Accesibilidad y rendimiento, y Branding. Cada herramienta es una tarjeta o logo grande; las «por defecto» al centro y las «por evaluar» apagadas.',
+  'La zona Branding del hangar 02 no es un catálogo: muestra el branding del proyecto activo (colores, tipografías, logo y tono) y cambia cuando se conecta otro repositorio.',
+  'Hangar 11 Memoria (propuesta, aún sin ubicación confirmada): lleva un letrero con Semantic Memory, Episodic Memory y Procedural Memory. Las trazas de los loops van en la episódica y LangSmith (hangar 05) analiza solo una copia.',
+  'Producción (P92–P104): dos orquestaciones juntas, cada una por su lado, DevOps y LLMOps, con un monitor gigante para cada una (decisión A14).',
+  'El helipuerto va en la azotea, encima de la Dirección (decisión A12).',
+  'Blockchain salió de la torre: queda solo el edificio MINUS BLOCKCHAIN del campus (decisión A13).',
+  'Cada piso tiene una pantalla digital gigante que muestra su proceso y qué está cubierto. Backend y Datos son los primeros.'
+ ]
+};
+
+/* ===== Render ===== */
+var doc=document.getElementById('doc'),toc=document.getElementById('toc'),n=0;
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function section(id,title,html){n++;var s=document.createElement('section');s.className='card';s.id=id;s.innerHTML='<h2>'+n+'. '+esc(title)+'</h2>'+html;doc.appendChild(s);
+ var li=document.createElement('li');li.innerHTML='<a href="#'+id+'">'+esc(title)+'</a>';toc.appendChild(li);}
+var LBL={ok:'Cubierto',par:'Parcial',sin:'Sin dueño',definida:'Definida',recomendada:'Recomendada',después:'Después'};
+var CLS={ok:'ok',par:'par',sin:'sin',definida:'ok',recomendada:'rec',después:'par'};
+function list(a,ordered){return '<'+(ordered?'ol':'ul')+'>'+a.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</'+(ordered?'ol':'ul')+'>';}
+
+section('uso','Cómo usar este documento',
+ '<p>'+esc(DATA.estado)+'</p>'+list([
+  'Es la fuente para construir en la escena 3D los pisos de Backend y Datos, sus pantallas gigantes y los hangares 03 y 04.',
+  'Cuando vuelva el plan de Gemini, se le pasa este documento o el bloque de datos de la última sección.',
+  'Gemini no inventa cifras ni nombres: los textos de las pantallas salen tal cual de aquí.',
+  'Los identificadores (por ejemplo datos-sql y backend-apis) no cambian.'
+ ]));
+
+var r=DATA.resumen;
+section('recomendacion','Cuántas orquestaciones y loops, y por qué',
+ '<div class="big"><div><b>'+r.orquestaciones_ahora+'</b><small>orquestaciones para empezar</small></div><div><b>'+r.loops_principales+'</b><small>loops principales</small></div><div><b>'+r.loops_de_correccion+'</b><small>loops de corrección</small></div><div><b>+'+r.orquestaciones_despues+'</b><small>orquestación después (ETL)</small></div></div>'+
+ '<p><b>La regla:</b> una orquestación propia solo cuando sus datos no se pueden mezclar con los de otra. Si varios procesos caben en el mismo loop, se quedan juntos, porque así hay más control y no se rehace trabajo.</p>'+
+ '<div class="tw"><table><thead><tr><th>Piso</th><th>Orquestación</th><th>Estado</th><th>Por qué así</th></tr></thead><tbody>'+
+ DATA.pisos.map(function(p){return p.orquestaciones.map(function(o){return '<tr><td>'+esc(p.nombre)+'</td><td><b>'+esc(o.nombre)+'</b><br><code>'+esc(o.id)+'</code></td><td><span class="st '+CLS[o.estado]+'">'+LBL[o.estado]+'</span></td><td>'+esc(o.porque)+'</td></tr>';}).join('');}).join('')+
+ '</tbody></table></div>'+
+ '<h3>Lo que no se separa, y por qué</h3>'+list([
+  'API y base de datos de la aplicación: comparten el contrato y el esquema, así que van en el mismo loop del Núcleo de Backend.',
+  'Integraciones: tienen un solo especialista; una orquestación propia necesita al menos dos.',
+  'Pruebas y revisión: las comparten todas las orquestaciones del piso.',
+  'Datos queda como piso aparte de Backend: tiene su propio equipo y su propia aprobación para borrar o cambiar datos.'
+ ])+
+ '<h3>El recorrido de punta a punta</h3><div class="flow"><span>Repositorio</span><b>→</b><span>Recepción y triaje</span><b>→</b><span>Frontend</span><b>→</b><span>Datos (si hay cambios grandes)</span><b>→</b><span>Backend: Núcleo + Autenticación</span><b>→</b><span>Aprobación de Juanse</span><b>→</b><span>Producción</span></div>'+
+ '<p class="meta">Las entregas entre pisos pasan siempre por el arnés del proyecto (cola, evento y aprobación), nunca de piso a piso directo.</p>');
+
+DATA.pisos.forEach(function(p){
+ section('piso-'+p.id.replace('/','-'),'Piso '+p.nombre+' ('+p.pisos+')',
+  '<p><b>Objetivo.</b> '+esc(p.objetivo)+'</p>'+
+  p.orquestaciones.map(function(o){
+   return '<div class="orq"><h4>'+esc(o.nombre)+' <span class="st '+CLS[o.estado]+'">'+LBL[o.estado]+'</span></h4>'+
+    '<p class="why"><code>'+esc(o.id)+'</code> · '+esc(o.origen)+'</p><p class="why">'+esc(o.porque)+'</p>'+
+    '<h3>Equipo</h3><div>'+o.agentes.map(function(a){return '<span class="chip">'+esc(a)+'</span>';}).join('')+'</div>'+
+    '<h3>Loop principal</h3><div class="flow">'+o.loop.map(function(x){return '<span>'+esc(x)+'</span>';}).join('<b>→</b>')+'</div>'+
+    '<h3>Loops de corrección</h3>'+list(o.correcciones)+
+    '<h3>Reglas</h3>'+list(o.reglas)+'</div>';}).join('')+
+  (p.id==='backend-apis'?'<h3>Frontera con el piso de Datos</h3><div class="tw"><table><thead><tr><th>Caso</th><th>Quién lo hace</th></tr></thead><tbody>'+DATA.frontera.map(function(f){return '<tr><td>'+esc(f[0])+'</td><td>'+esc(f[1])+'</td></tr>';}).join('')+'</tbody></table></div>':''));
+});
+
+section('pantallas','Las pantallas gigantes de cada piso',
+ '<p>Al entrar al piso, una pantalla digital gigante muestra su proceso y qué está cubierto. Cada paso lleva su estado con color: verde cubierto, ámbar parcial y rojo sin dueño. También muestra las orquestaciones del piso con su estado.</p>'+
+ DATA.pisos.map(function(p){
+  var c={ok:0,par:0,sin:0};p.pantalla.pasos.forEach(function(x){c[x[2]]++;});
+  return '<h3>'+esc(p.nombre)+' · '+esc(p.pantalla.titulo)+'</h3><p><span class="st ok">'+c.ok+' cubiertos</span> <span class="st par">'+c.par+' parciales</span> <span class="st sin">'+c.sin+' sin dueño</span></p>'+
+   '<div class="tw"><table><thead><tr><th>#</th><th>Paso</th><th>Quién lo hace hoy</th><th>Estado</th></tr></thead><tbody>'+
+   p.pantalla.pasos.map(function(x,i){return '<tr><td>'+(i+1)+'</td><td>'+esc(x[0])+'</td><td>'+esc(x[1])+'</td><td><span class="st '+x[2]+'">'+LBL[x[2]]+'</span></td></tr>';}).join('')+'</tbody></table></div>';}).join(''));
+
+var SL={principal:'ok',alternativa:'rec','por evaluar':'par'};
+section('hangares','Stack disponible en los hangares 02, 03 y 04',
+ '<p>Cada herramienta es una nave menor del hangar. La principal va al centro y un poco más grande. Las que están <b>por evaluar</b> se muestran como una máquina apagada, igual que pide la planeación para el cuarto de herramientas.</p>'+
+ '<p class="meta">Regla del catálogo: si una herramienta no está aquí, no se usa. Esta lista es la propuesta del contenido inicial del catálogo y cada herramienta pasa a disponible solo con la aprobación de Juanse.</p>'+
+ DATA.hangares.map(function(h){return '<h3>'+esc(h.nombre)+'</h3><div class="tw"><table><thead><tr><th>Herramienta</th><th>Para qué</th><th>Papel</th></tr></thead><tbody>'+
+  h.herramientas.map(function(t){return '<tr><td><b>'+esc(t[0])+'</b></td><td>'+esc(t[1])+'</td><td><span class="st '+SL[t[2]]+'">'+esc(t[2])+'</span></td></tr>';}).join('')+'</tbody></table></div>';}).join(''));
+
+section('torre','La torre completa, para ubicar estos pisos',
+ '<div class="tw"><table><thead><tr><th>Pisos</th><th>Piso</th><th>Familia</th></tr></thead><tbody>'+
+ DATA.torre.slice().reverse().map(function(t){return '<tr'+(t.foco?' style="background:var(--accent-soft)"':'')+'><td>'+esc(t.pisos)+'</td><td>'+(t.foco?'<b>'+esc(t.nombre)+'</b>':esc(t.nombre))+'</td><td>'+esc(t.familia)+'</td></tr>';}).join('')+'</tbody></table></div>'+
+ '<h3>Otros elementos ya decididos para sincronizar</h3>'+list(DATA.otros));
+
+section('pendiente','Qué falta decidir',list([
+ 'Confirmar la orquestación de Autenticación y permisos y sus 3 agentes.',
+ 'Confirmar el Núcleo de Backend con 8 agentes (reemplaza la división en dos células de A11).',
+ 'Aprobar el contenido inicial del catálogo de los hangares 02, 03 y 04.',
+ 'Elegir la forma de la torre (actual, se angosta menos o corona amplia).',
+ 'Definir cómo se avisan Backend y Datos cuando una migración pasa de un piso al otro.'
+]));
+
+section('datos','Bloque de datos para la app de Gemini',
+ '<p>El mismo contenido de este documento, en formato JSON. Se puede pegar en la app como datos de las pantallas y los hangares.</p>'+
+ '<p><button type="button" id="copy">Copiar datos</button><span class="toast" id="toast" role="status"></span></p><pre id="json"></pre>');
+var json=JSON.stringify(DATA,null,2);document.getElementById('json').textContent=json;
+document.getElementById('copy').addEventListener('click',function(){var t=document.getElementById('toast');
+ function fb(){var a=document.createElement('textarea');a.value=json;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();try{document.execCommand('copy');t.textContent='Copiado.';}catch(e){t.textContent='No se pudo copiar: selecciona el texto a mano.';}document.body.removeChild(a);}
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(json).then(function(){t.textContent='Copiado.';},fb);}else fb();});
+document.getElementById('fab').addEventListener('click',function(){document.getElementById('indice').scrollIntoView({behavior:'smooth'});});
+})();
+</script>
+</body>
+</html>
