@@ -140,7 +140,7 @@ class IndiceDeTrazas(Base):
         perfiles = cargar_perfiles(RAIZ_CLAUDE / "departamentos" / "recepcion-triaje" / "agentes")
         ap = AprobadorEstado(self.estado, corrida, "recepcion-triaje", espera_max=10, intervalo=0.01)
         raiz = self.dir / "episodica"
-        motor = Motor(grafo, perfiles, EjecutorSimulado(guion), Trazas(corrida, raiz), ap)
+        motor = Motor(grafo, perfiles, EjecutorSimulado(guion), Trazas.de_grafo(grafo, corrida, raiz), ap)
 
         def responder():
             for _ in range(1000):

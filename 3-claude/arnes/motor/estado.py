@@ -158,7 +158,7 @@ class Estado:
         base = Path(raiz or RAIZ_EPISODICA) / "crudas"
         with self.tx() as c:
             c.execute("DELETE FROM eventos")
-        return sum(self.indexar(f.stem, raiz) for f in sorted(base.glob("*.jsonl")))
+        return sum(self.indexar(f.stem, raiz) for f in sorted(base.rglob("*.jsonl")))
 
     # ---------- consultas útiles ----------
     def tokens_por_piso(self) -> list[dict]:

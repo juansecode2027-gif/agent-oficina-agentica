@@ -78,9 +78,9 @@ class Episodica(unittest.TestCase):
         perfiles = cargar_perfiles(RAIZ_CLAUDE / "departamentos" / "recepcion-triaje" / "agentes")
         mala = {("revision", 1): Resultado(tokens_entrada=100, tokens_salida=100, hallazgos=[{"gravedad": "bloquea", "responsable": "lider-recepcion"}])}
         for corrida, repo, guion in [("c1", "tienda", {}), ("c2", "blog password=hunter2", mala)]:
-            Motor(grafo, perfiles, EjecutorSimulado(guion), Trazas(corrida, self.raiz), AprobadorFijo(True)).correr(repo)
+            Motor(grafo, perfiles, EjecutorSimulado(guion), Trazas.de_grafo(grafo, corrida, self.raiz), AprobadorFijo(True)).correr(repo)
             self.estado.indexar(corrida, self.raiz)
-        anotar("c2", 16, "mal", "motivo", self.raiz)
+        anotar("c2", 18, "mal", "motivo", self.raiz)  # 18 = la segunda vez que el líder hizo la programación
 
     def feed(self, alcance=None):
         return publicar.episodica(self.estado, alcance=alcance, raiz_episodica=self.raiz)
@@ -100,6 +100,37 @@ class Episodica(unittest.TestCase):
         # las oficinas sin trazas también aparecen, con sus orquestaciones vacías
         self.assertEqual(pisos["backend-apis"]["orquestaciones"][0]["totales"]["corridas"], 0)
         self.assertNotIn("hunter2", json.dumps(f))
+
+    def test_cada_orquestacion_trae_la_vista_por_agente(self):
+        pisos = {p["piso"]: p for p in self.feed()["pisos"]}
+        rec = pisos["recepcion-triaje"]["orquestaciones"][0]
+        ag = {a["agente"]: a for a in rec["agentes"]}
+        self.assertEqual(set(ag), {"lider-recepcion", "analista-repositorio", "redactor-encargo", "revisor-ruta"})
+        self.assertEqual(ag["lider-recepcion"]["modelo"], "opus")
+        self.assertEqual(ag["lider-recepcion"]["llamadas"], 9)  # 4 pasos en c1 y 5 en c2 (uno se repite por la corrección)
+        self.assertEqual(ag["lider-recepcion"]["correcciones"], 1)
+        self.assertEqual(ag["lider-recepcion"]["anotaciones"], {"bien": 0, "mal": 1})
+        self.assertEqual(ag["analista-repositorio"]["llamadas"], 2)
+        self.assertEqual(ag["analista-repositorio"]["correcciones"], 0)
+        # los agentes de oficinas sin trazas aparecen en cero, cada uno en su orquestación
+        fe = pisos["frontend-ux"]["orquestaciones"][0]
+        self.assertEqual(len(fe["agentes"]), 7)
+        self.assertTrue(all(a["llamadas"] == 0 for a in fe["agentes"]))
+
+    def test_las_trazas_de_un_agente_no_se_mezclan_con_las_de_otro_ni_otra_oficina(self):
+        ev = publicar.trazas_de_agente(self.estado, "recepcion-triaje", "analista-repositorio")
+        self.assertTrue(ev and all(e["agente"] == "analista-repositorio" for e in ev))
+        propias = publicar.trazas_de_agente(self.estado, "recepcion-triaje", "lider-recepcion", "recepcion-triaje")
+        self.assertEqual(propias[0]["piso"], "recepcion-triaje")
+        with self.assertRaises(PermissionError):
+            publicar.trazas_de_agente(self.estado, "recepcion-triaje", "lider-recepcion", "frontend-ux")
+        self.assertEqual(publicar.trazas_de_agente(self.estado, "frontend-ux", "lider-frontend"), [])
+
+    def test_cada_corrida_dice_donde_esta_guardada(self):
+        pisos = {p["piso"]: p for p in self.feed()["pisos"]}
+        rec = pisos["recepcion-triaje"]["orquestaciones"][0]
+        self.assertEqual({c["archivo"] for c in rec["corridas"]},
+                         {"crudas/recepcion-triaje/principal/c1.jsonl", "crudas/recepcion-triaje/principal/c2.jsonl"})
 
     def test_una_oficina_solo_recibe_lo_suyo(self):
         f = self.feed("recepcion-triaje")

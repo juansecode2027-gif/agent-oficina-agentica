@@ -70,6 +70,8 @@ class Motor:
     def __init__(self, grafo: dict, perfiles: dict[str, Perfil], ejecutor: Ejecutor, trazas: Trazas,
                  aprobador: Aprobador, archivo_pausa: Path | None = None, presupuesto: Presupuesto | None = None):
         validar_grafo(grafo, perfiles)
+        if (trazas.piso, trazas.orquestacion) != (grafo["piso"], grafo["id"]):
+            raise ValueError(f"la traza es de {trazas.piso}/{trazas.orquestacion} y este grafo es de {grafo['piso']}/{grafo['id']}: las trazas no se mezclan")
         self.grafo, self.perfiles, self.ejecutor = grafo, perfiles, ejecutor
         self.trazas, self.aprobador = trazas, aprobador
         self.archivo_pausa = Path(archivo_pausa) if archivo_pausa else None

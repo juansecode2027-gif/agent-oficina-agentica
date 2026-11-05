@@ -54,7 +54,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"Esperando aprobación. Respóndela con: python -I 3-claude/arnes/motor/estado_cli.py responder <id> si --desde centro")
     else:
         aprobador = AprobadorFijo(True) if args.auto else AprobadorTerminal()
-    motor = Motor(grafo, perfiles, EjecutorSimulado(guion), Trazas(corrida), aprobador,
+    motor = Motor(grafo, perfiles, EjecutorSimulado(guion), Trazas.de_grafo(grafo, corrida), aprobador,
                   archivo_pausa=RAIZ_CLAUDE / "arnes" / "estado-local" / "PAUSA")
     r = motor.correr(repo="repositorio-de-ejemplo")
     estado.indexar(corrida)

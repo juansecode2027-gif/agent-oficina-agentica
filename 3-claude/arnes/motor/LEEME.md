@@ -14,7 +14,7 @@ Corre el loop de **un piso** (nivel 2 del arnés, decisión A18). Es código det
 | `estado_cli.py` | Consola: ver y responder aprobaciones, ver la cola, indexar y consultar trazas |
 | `ejecutor.py` | Interfaz del ejecutor y el ejecutor simulado |
 | `simular.py` | Corre un piso completo con agentes simulados |
-| `pruebas/` | 29 pruebas sin gastar tokens |
+| `pruebas/` | 34 pruebas sin gastar tokens |
 
 El grafo de cada piso vive en `3-claude/arnes/grafo/<piso>.json` y se escribe a partir de su `orquestaciones/*.md`. Hoy existe el de `recepcion-triaje`.
 
@@ -42,6 +42,7 @@ python -I 3-claude/arnes/motor/estado_cli.py consultas                   # token
 - Aprobación: un paso puede pedirla antes de ejecutarse (`aprobacion_antes`, para el piso Datos) o ser una puerta (`aprobacion`). Sin respuesta afirmativa, la corrida termina en `rechazada`. Por el estado, gana la primera respuesta, queda registrado desde dónde (`terminal`, `oficina` o `centro`) y, si nadie responde en el tiempo máximo, vence y cuenta como rechazada.
 - Alcance por piso: una oficina solo ve y responde lo de su piso; el Centro, todo. Una oficina que intenta responder otro piso recibe un error y no cambia nada.
 - Cada evento queda en la traza cruda. Se guardan cantidades y nombres; el único texto libre es `resumen` (280 caracteres, secretos tapados).
+- Orden de las trazas: cada una se guarda en `<capa>/<oficina>/<orquestación>/`; el motor rechaza una traza que no sea de la oficina de su grafo.
 
 ## Lo que falta (en este orden)
 

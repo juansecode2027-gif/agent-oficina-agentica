@@ -34,7 +34,7 @@ sys.path.insert(0, str(RAIZ_CLAUDE / "arnes" / "motor"))
 
 from estado import Estado  # noqa: E402
 from perfil import cargar_perfiles  # noqa: E402
-from trazas import RAIZ_EPISODICA, tapar_secretos  # noqa: E402
+from trazas import RAIZ_EPISODICA, buscar, tapar_secretos  # noqa: E402
 
 VERSION_FEED = 1
 CARPETA_FEED = RAIZ_CLAUDE / "memoria" / "feed"
@@ -158,20 +158,59 @@ def _orquestaciones_conocidas(raiz_claude: Path) -> dict[str, list[str]]:
     return conocidas
 
 
+def _notas(corrida: str, raiz_ep: Path) -> list[dict]:
+    carpeta = raiz_ep / "trabajo"
+    f = next(carpeta.rglob(f"{corrida}.anotaciones.jsonl"), None) if carpeta.exists() else None
+    if not f:
+        return []
+    return [json.loads(l) for l in f.read_text(encoding="utf-8").splitlines() if l.strip()]
+
+
 def _anotaciones(corrida: str, raiz_ep: Path) -> dict[str, int]:
     cuenta = {"bien": 0, "mal": 0}
-    f = raiz_ep / "trabajo" / f"{corrida}.anotaciones.jsonl"
-    if f.exists():
-        for linea in f.read_text(encoding="utf-8").splitlines():
-            if linea.strip():
-                cuenta[json.loads(linea)["etiqueta"]] += 1
+    for n in _notas(corrida, raiz_ep):
+        cuenta[n["etiqueta"]] += 1
     return cuenta
+
+
+def _agentes_conocidos(raiz_claude: Path) -> dict[tuple[str, str], list[dict]]:
+    """Qué agentes tiene cada orquestación de cada oficina, según sus perfiles."""
+    conocidos: dict[tuple[str, str], list[dict]] = {}
+    for p in procedimental(raiz_claude)["pisos"]:
+        for a in p["agentes"]:
+            for orq in a["orquestaciones"]:
+                conocidos.setdefault((p["piso"], orq), []).append(
+                    {"agente": a["id"], "nombre": a["nombre"], "rol": a["rol"], "modelo": a["modelo"]})
+    return conocidos
+
+
+def _vista_por_agente(estado: Estado, piso: str, orq: str, conocidos: list[dict], corridas: list[str], raiz_ep: Path) -> list[dict]:
+    """Las trazas de cada agente de una orquestación, separadas de las de los demás."""
+    vacia = lambda: {"llamadas": 0, "tokens": 0, "corridas": 0, "correcciones": 0, "anotaciones": {"bien": 0, "mal": 0}}
+    ficha = {a["agente"]: {**a, **vacia()} for a in conocidos}
+    for f in estado._filas(
+            "SELECT agente, modelo, COUNT(*) AS llamadas, SUM(COALESCE(tokens_entrada,0)+COALESCE(tokens_salida,0)) AS tokens, "
+            "COUNT(DISTINCT corrida) AS corridas FROM eventos WHERE piso=? AND orquestacion=? AND tipo='paso_terminado' "
+            "GROUP BY agente, modelo", (piso, orq)):
+        e = ficha.setdefault(f["agente"], {"agente": f["agente"], "nombre": f["agente"], "rol": None, "modelo": f["modelo"], **vacia()})
+        e.update(llamadas=f["llamadas"], tokens=f["tokens"] or 0, corridas=f["corridas"], modelo=f["modelo"])
+    for f in estado._filas("SELECT responsables FROM eventos WHERE piso=? AND orquestacion=? AND tipo='correccion' AND responsables IS NOT NULL", (piso, orq)):
+        for r in json.loads(f["responsables"]):
+            if r in ficha:
+                ficha[r]["correcciones"] += 1
+    for c in corridas:
+        for n in _notas(c, raiz_ep):
+            fila = estado._filas("SELECT agente FROM eventos WHERE corrida=? AND seq=?", (c, n["seq"]))
+            if fila and fila[0]["agente"] in ficha:
+                ficha[fila[0]["agente"]]["anotaciones"][n["etiqueta"]] += 1
+    return sorted(ficha.values(), key=lambda x: (-x["tokens"], x["agente"]))
 
 
 def episodica(estado: Estado, raiz_claude: Path = RAIZ_CLAUDE, alcance: str | None = None,
               max_corridas: int = 50, raiz_episodica: Path | None = None) -> dict:
     """Trazas por oficina y, dentro, por orquestación. Con alcance, solo esa oficina."""
     raiz_ep = Path(raiz_episodica or RAIZ_EPISODICA)
+    conocidos = _agentes_conocidos(raiz_claude)
     arbol: dict[str, dict[str, list[dict]]] = {p: {o: [] for o in orqs} for p, orqs in _orquestaciones_conocidas(raiz_claude).items()}
     inicios = estado._filas("SELECT corrida, ts, piso, orquestacion, datos FROM eventos WHERE tipo='corrida_iniciada' ORDER BY ts DESC")
     for ini in inicios:
@@ -187,6 +226,7 @@ def episodica(estado: Estado, raiz_claude: Path = RAIZ_CLAUDE, alcance: str | No
         repo = tapar_secretos(str(json.loads(ini["datos"]).get("repositorio", "")))[:120]
         arbol.setdefault(piso, {}).setdefault(orq, []).append({
             "corrida": c, "repositorio": repo, "estado": d_fin.get("estado", "en curso"),
+            "archivo": (_rel(buscar(c, raiz_ep), raiz_ep) if buscar(c, raiz_ep) else None),
             "inicio": ini["ts"], "fin": fin[0]["ts"] if fin else None, "vueltas": d_fin.get("vueltas", 0),
             "tokens": d_fin.get("tokens", 0), "agentes": agentes, "eventos": n,
             "anotaciones": _anotaciones(c, raiz_ep)})
@@ -200,6 +240,7 @@ def episodica(estado: Estado, raiz_claude: Path = RAIZ_CLAUDE, alcance: str | No
             for x in corridas:
                 estados[x["estado"]] = estados.get(x["estado"], 0) + 1
             orqs.append({"orquestacion": orq, "corridas": corridas[:max_corridas],
+                         "agentes": _vista_por_agente(estado, piso, orq, conocidos.get((piso, orq), []), [x["corrida"] for x in corridas], raiz_ep),
                          "totales": {"corridas": len(corridas), "tokens": sum(x["tokens"] for x in corridas), "estados": estados}})
         pisos.append({"piso": piso, "orquestaciones": orqs,
                       "totales": {"corridas": sum(o["totales"]["corridas"] for o in orqs),
@@ -214,6 +255,14 @@ def traza(estado: Estado, corrida: str, alcance: str | None = None) -> list[dict
         raise KeyError(f"no hay traza indexada de la corrida {corrida}")
     if alcance and any(f["piso"] != alcance for f in filas):
         raise PermissionError(f"la oficina {alcance} no puede abrir la traza {corrida}")
+    return [json.loads(f["datos"]) for f in filas]
+
+
+def trazas_de_agente(estado: Estado, piso: str, agente: str, alcance: str | None = None, limite: int = 200) -> list[dict]:
+    """Todo lo que hizo un agente, de todas sus corridas, lo más reciente primero. Una oficina solo ve sus agentes."""
+    if alcance and piso != alcance:
+        raise PermissionError(f"la oficina {alcance} no puede ver agentes del piso {piso}")
+    filas = estado._filas("SELECT datos FROM eventos WHERE piso=? AND agente=? ORDER BY ts DESC, seq DESC LIMIT ?", (piso, agente, limite))
     return [json.loads(f["datos"]) for f in filas]
 
 
@@ -256,10 +305,10 @@ def _ejemplo(destino: Path) -> dict:
                                               ("ejemplo-002", "cliente-ficticio-blog", mala(1), True),
                                               ("ejemplo-003", "cliente-ficticio-api", mala(4), True),
                                               ("ejemplo-004", "cliente-ficticio-app", {}, False)]:
-            Motor(grafo, perfiles, EjecutorSimulado(guion, tokens_por_paso=1500), Trazas(corrida, raiz_ep), AprobadorFijo(aprueba)).correr(repo)
+            Motor(grafo, perfiles, EjecutorSimulado(guion, tokens_por_paso=1500), Trazas.de_grafo(grafo, corrida, raiz_ep), AprobadorFijo(aprueba)).correr(repo)
             estado.indexar(corrida, raiz_ep)
-        anotar("ejemplo-002", 16, "bien", "corrigió a la primera vuelta", raiz_ep)
-        anotar("ejemplo-003", 16, "mal", "escaló: el líder repitió el mismo error", raiz_ep)
+        anotar("ejemplo-002", 18, "bien", "corrigió a la primera vuelta", raiz_ep)
+        anotar("ejemplo-003", 18, "mal", "escaló: el líder repitió el mismo error", raiz_ep)
         indice = publicar(destino, estado, raiz_episodica=raiz_ep)
         estado.close()
     return indice

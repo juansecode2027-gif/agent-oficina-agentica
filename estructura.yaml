@@ -194,7 +194,7 @@ carpetas:
     para: Lo que se sabe: puntero a documentos y decisiones del proyecto (CLAUDE.md, DECISIONES, NOTAS, planeación). No copia, enlaza
 
   - ruta: 3-claude/memoria/episodica
-    para: Lo que pasó: trazas de los loops en capas crudas (nunca se editan), de trabajo (con anotaciones) y casos de prueba. Ignorada por Git
+    para: Lo que pasó: trazas de los loops en capas crudas (nunca se editan), de trabajo (con anotaciones) y casos de prueba, cada una ordenada en <capa>/<oficina>/<orquestación>/. Ignorada por Git
 
   - ruta: 3-claude/memoria/procedimental
     para: Cómo se hace: versiones aprobadas de perfiles, reglas, pasos de loop y casos de prueba. Solo cambia con aprobación de Juanse

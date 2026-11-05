@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generado": "2026-11-05T23:29:43+00:00",
+  "generado": "2026-11-05T23:09:09+00:00",
   "alcance": "todas las oficinas",
   "pisos": [
     {
@@ -17,6 +17,120 @@
         {
           "orquestacion": "backend-apis",
           "corridas": [],
+          "agentes": [
+            {
+              "agente": "analista-backend",
+              "nombre": "Analista de backend",
+              "rol": "solo-lectura",
+              "modelo": "sonnet",
+              "llamadas": 0,
+              "tokens": 0,
+              "corridas": 0,
+              "correcciones": 0,
+              "anotaciones": {
+                "bien": 0,
+                "mal": 0
+              }
+            },
+            {
+              "agente": "arquitecto-api",
+              "nombre": "Arquitecto de API",
+              "rol": "diseno",
+              "modelo": "opus",
+              "llamadas": 0,
+              "tokens": 0,
+              "corridas": 0,
+              "correcciones": 0,
+              "anotaciones": {
+                "bien": 0,
+                "mal": 0
+              }
+            },
+            {
+              "agente": "ingeniero-integraciones",
+              "nombre": "Ingeniero de integraciones",
+              "rol": "escritura-codigo",
+              "modelo": "sonnet",
+              "llamadas": 0,
+              "tokens": 0,
+              "corridas": 0,
+              "correcciones": 0,
+              "anotaciones": {
+                "bien": 0,
+                "mal": 0
+              }
+            },
+            {
+              "agente": "ingeniero-persistencia",
+              "nombre": "Ingeniero de persistencia",
+              "rol": "escritura-codigo",
+              "modelo": "sonnet",
+              "llamadas": 0,
+              "tokens": 0,
+              "corridas": 0,
+              "correcciones": 0,
+              "anotaciones": {
+                "bien": 0,
+                "mal": 0
+              }
+            },
+            {
+              "agente": "ingeniero-servicios",
+              "nombre": "Ingeniero de servicios",
+              "rol": "escritura-codigo",
+              "modelo": "sonnet",
+              "llamadas": 0,
+              "tokens": 0,
+              "corridas": 0,
+              "correcciones": 0,
+              "anotaciones": {
+                "bien": 0,
+                "mal": 0
+              }
+            },
+            {
+              "agente": "lider-backend",
+              "nombre": "Líder Backend",
+              "rol": "lider",
+              "modelo": "opus",
+              "llamadas": 0,
+              "tokens": 0,
+              "corridas": 0,
+              "correcciones": 0,
+              "anotaciones": {
+                "bien": 0,
+                "mal": 0
+              }
+            },
+            {
+              "agente": "revisor-seguridad-rendimiento",
+              "nombre": "Revisor de seguridad y rendimiento",
+              "rol": "solo-lectura",
+              "modelo": "opus",
+              "llamadas": 0,
+              "tokens": 0,
+              "corridas": 0,
+              "correcciones": 0,
+              "anotaciones": {
+                "bien": 0,
+                "mal": 0
+              }
+            },
+            {
+              "agente": "tester-backend",
+              "nombre": "Tester Backend",
+              "rol": "pruebas",
+              "modelo": "sonnet",
+              "llamadas": 0,
+              "tokens": 0,
+              "corridas": 0,
+              "correcciones": 0,
+              "anotaciones": {
+                "bien": 0,
+                "mal": 0
+              }
+            }
+          ],
           "totales": {
             "corridas": 0,
             "tokens": 0,
@@ -43,6 +157,78 @@
         {
           "orquestacion": "datos-sql",
           "corridas": [],
+          "agentes": [
+            {
+              "agente": "analista-datos",
+              "nombre": "Analista de datos",
+              "rol": "solo-lectura",
+              "modelo": "sonnet",
+              "llamadas": 0,
+              "tokens": 0,
+              "corridas": 0,
+              "correcciones": 0,
+              "anotaciones": {
+                "bien": 0,
+                "mal": 0
+              }
+            },
+            {
+              "agente": "arquitecto-datos",
+              "nombre": "Arquitecto de datos",
+              "rol": "diseno",
+              "modelo": "opus",
+              "llamadas": 0,
+              "tokens": 0,
+              "corridas": 0,
+              "correcciones": 0,
+              "anotaciones": {
+                "bien": 0,
+                "mal": 0
+              }
+            },
+            {
+              "agente": "ingeniero-migracion-datos",
+              "nombre": "Ingeniero de migración de datos",
+              "rol": "escritura-codigo",
+              "modelo": "sonnet",
+              "llamadas": 0,
+              "tokens": 0,
+              "corridas": 0,
+              "correcciones": 0,
+              "anotaciones": {
+                "bien": 0,
+                "mal": 0
+              }
+            },
+            {
+              "agente": "lider-datos",
+              "nombre": "Líder de datos",
+              "rol": "lider",
+              "modelo": "opus",
+              "llamadas": 0,
+              "tokens": 0,
+              "corridas": 0,
+              "correcciones": 0,
+              "anotaciones": {
+                "bien": 0,
+                "mal": 0
+              }
+            },
+            {
+              "agente": "revisor-rendimiento-seguridad-datos",
+              "nombre": "Revisor de rendimiento y seguridad de datos",
+              "rol": "solo-lectura",
+              "modelo": "opus",
+              "llamadas": 0,
+              "tokens": 0,
+              "corridas": 0,
+              "correcciones": 0,
+              "anotaciones": {
+                "bien": 0,
+                "mal": 0
+              }
+            }
+          ],
           "totales": {
             "corridas": 0,
             "tokens": 0,
@@ -69,6 +255,106 @@
         {
           "orquestacion": "frontend-ux",
           "corridas": [],
+          "agentes": [
+            {
+              "agente": "analista-interfaz",
+              "nombre": "Analista de interfaz",
+              "rol": "solo-lectura",
+              "modelo": "sonnet",
+              "llamadas": 0,
+              "tokens": 0,
+              "corridas": 0,
+              "correcciones": 0,
+              "anotaciones": {
+                "bien": 0,
+                "mal": 0
+              }
+            },
+            {
+              "agente": "disenador-ux-ui",
+              "nombre": "Diseñador UX/UI",
+              "rol": "diseno",
+              "modelo": "sonnet",
+              "llamadas": 0,
+              "tokens": 0,
+              "corridas": 0,
+              "correcciones": 0,
+              "anotaciones": {
+                "bien": 0,
+                "mal": 0
+              }
+            },
+            {
+              "agente": "ingeniero-componentes",
+              "nombre": "Ingeniero de componentes",
+              "rol": "escritura-codigo",
+              "modelo": "sonnet",
+              "llamadas": 0,
+              "tokens": 0,
+              "corridas": 0,
+              "correcciones": 0,
+              "anotaciones": {
+                "bien": 0,
+                "mal": 0
+              }
+            },
+            {
+              "agente": "ingeniero-estado-datos",
+              "nombre": "Ingeniero de estado y datos",
+              "rol": "escritura-codigo",
+              "modelo": "sonnet",
+              "llamadas": 0,
+              "tokens": 0,
+              "corridas": 0,
+              "correcciones": 0,
+              "anotaciones": {
+                "bien": 0,
+                "mal": 0
+              }
+            },
+            {
+              "agente": "lider-frontend",
+              "nombre": "Líder Frontend",
+              "rol": "lider",
+              "modelo": "opus",
+              "llamadas": 0,
+              "tokens": 0,
+              "corridas": 0,
+              "correcciones": 0,
+              "anotaciones": {
+                "bien": 0,
+                "mal": 0
+              }
+            },
+            {
+              "agente": "revisor-calidad",
+              "nombre": "Revisor de calidad",
+              "rol": "solo-lectura",
+              "modelo": "sonnet",
+              "llamadas": 0,
+              "tokens": 0,
+              "corridas": 0,
+              "correcciones": 0,
+              "anotaciones": {
+                "bien": 0,
+                "mal": 0
+              }
+            },
+            {
+              "agente": "tester-frontend",
+              "nombre": "Tester Frontend",
+              "rol": "pruebas",
+              "modelo": "sonnet",
+              "llamadas": 0,
+              "tokens": 0,
+              "corridas": 0,
+              "correcciones": 0,
+              "anotaciones": {
+                "bien": 0,
+                "mal": 0
+              }
+            }
+          ],
           "totales": {
             "corridas": 0,
             "tokens": 0,
@@ -88,31 +374,12 @@
           "orquestacion": "recepcion-triaje",
           "corridas": [
             {
-              "corrida": "ejemplo-003",
-              "repositorio": "cliente-ficticio-api",
-              "estado": "escalada",
-              "inicio": "2026-11-05T23:29:43.697+00:00",
-              "fin": "2026-11-05T23:29:43.697+00:00",
-              "vueltas": 4,
-              "tokens": 15500,
-              "agentes": [
-                "analista-repositorio",
-                "lider-recepcion",
-                "redactor-encargo",
-                "revisor-ruta"
-              ],
-              "eventos": 32,
-              "anotaciones": {
-                "bien": 0,
-                "mal": 1
-              }
-            },
-            {
               "corrida": "ejemplo-004",
               "repositorio": "cliente-ficticio-app",
               "estado": "rechazada",
-              "inicio": "2026-11-05T23:29:43.697+00:00",
-              "fin": "2026-11-05T23:29:43.697+00:00",
+              "archivo": "crudas/recepcion-triaje/principal/ejemplo-004.jsonl",
+              "inicio": "2026-11-05T23:09:09.461+00:00",
+              "fin": "2026-11-05T23:09:09.467+00:00",
               "vueltas": 0,
               "tokens": 10500,
               "agentes": [
@@ -128,11 +395,33 @@
               }
             },
             {
+              "corrida": "ejemplo-003",
+              "repositorio": "cliente-ficticio-api",
+              "estado": "escalada",
+              "archivo": "crudas/recepcion-triaje/principal/ejemplo-003.jsonl",
+              "inicio": "2026-11-05T23:09:09.447+00:00",
+              "fin": "2026-11-05T23:09:09.459+00:00",
+              "vueltas": 4,
+              "tokens": 15500,
+              "agentes": [
+                "analista-repositorio",
+                "lider-recepcion",
+                "redactor-encargo",
+                "revisor-ruta"
+              ],
+              "eventos": 32,
+              "anotaciones": {
+                "bien": 0,
+                "mal": 1
+              }
+            },
+            {
               "corrida": "ejemplo-002",
               "repositorio": "cliente-ficticio-blog",
               "estado": "aprobada",
-              "inicio": "2026-11-05T23:29:43.692+00:00",
-              "fin": "2026-11-05T23:29:43.693+00:00",
+              "archivo": "crudas/recepcion-triaje/principal/ejemplo-002.jsonl",
+              "inicio": "2026-11-05T23:09:09.445+00:00",
+              "fin": "2026-11-05T23:09:09.447+00:00",
               "vueltas": 1,
               "tokens": 12500,
               "agentes": [
@@ -151,8 +440,9 @@
               "corrida": "ejemplo-001",
               "repositorio": "cliente-ficticio-tienda",
               "estado": "aprobada",
-              "inicio": "2026-11-05T23:29:43.685+00:00",
-              "fin": "2026-11-05T23:29:43.685+00:00",
+              "archivo": "crudas/recepcion-triaje/principal/ejemplo-001.jsonl",
+              "inicio": "2026-11-05T23:09:09.434+00:00",
+              "fin": "2026-11-05T23:09:09.437+00:00",
               "vueltas": 0,
               "tokens": 10500,
               "agentes": [
@@ -168,12 +458,70 @@
               }
             }
           ],
+          "agentes": [
+            {
+              "agente": "lider-recepcion",
+              "nombre": "Líder de recepción",
+              "rol": "lider",
+              "modelo": "opus",
+              "llamadas": 20,
+              "tokens": 30000,
+              "corridas": 4,
+              "correcciones": 4,
+              "anotaciones": {
+                "bien": 1,
+                "mal": 1
+              }
+            },
+            {
+              "agente": "revisor-ruta",
+              "nombre": "Revisor de ruta",
+              "rol": "solo-lectura",
+              "modelo": "sonnet",
+              "llamadas": 8,
+              "tokens": 7000,
+              "corridas": 4,
+              "correcciones": 0,
+              "anotaciones": {
+                "bien": 0,
+                "mal": 0
+              }
+            },
+            {
+              "agente": "analista-repositorio",
+              "nombre": "Analista de repositorio",
+              "rol": "solo-lectura",
+              "modelo": "sonnet",
+              "llamadas": 4,
+              "tokens": 6000,
+              "corridas": 4,
+              "correcciones": 0,
+              "anotaciones": {
+                "bien": 0,
+                "mal": 0
+              }
+            },
+            {
+              "agente": "redactor-encargo",
+              "nombre": "Redactor de encargo",
+              "rol": "diseno",
+              "modelo": "sonnet",
+              "llamadas": 4,
+              "tokens": 6000,
+              "corridas": 4,
+              "correcciones": 0,
+              "anotaciones": {
+                "bien": 0,
+                "mal": 0
+              }
+            }
+          ],
           "totales": {
             "corridas": 4,
             "tokens": 49000,
             "estados": {
-              "escalada": 1,
               "rechazada": 1,
+              "escalada": 1,
               "aprobada": 2
             }
           }

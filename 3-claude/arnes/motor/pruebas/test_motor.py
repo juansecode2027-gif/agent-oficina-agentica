@@ -34,7 +34,7 @@ class Base(unittest.TestCase):
 
     def motor(self, guion=None, aprueba=True, pausa=None, presupuesto=None, corrida="c1"):
         self.ejecutor = EjecutorSimulado(guion)
-        self.trazas = Trazas(corrida, self.raiz)
+        self.trazas = Trazas.de_grafo(self.grafo, corrida, self.raiz)
         self.aprobador = AprobadorFijo(aprueba)
         return Motor(self.grafo, self.perfiles, self.ejecutor, self.trazas, self.aprobador, pausa, presupuesto)
 
@@ -77,7 +77,7 @@ class FlujoNormal(Base):
         self.assertEqual([e["seq"] for e in ev], list(range(1, len(ev) + 1)))
         with self.assertRaises(TrazaCerrada):
             self.trazas.emitir("otro")
-        ruta = self.raiz / "crudas" / "c1.jsonl"
+        ruta = self.raiz / "crudas" / "recepcion-triaje" / "principal" / "c1.jsonl"
         self.assertFalse(os.stat(ruta).st_mode & stat.S_IWRITE)
 
     def test_rechazar_la_aprobacion_detiene_la_corrida(self):
@@ -151,6 +151,40 @@ class AprobacionPrevia(Base):
         self.assertNotIn("programacion", [p for (p, _, _) in self.ejecutor.llamadas])
 
 
+class OrdenDeLasTrazas(Base):
+    def test_cada_traza_va_a_su_oficina_y_orquestacion(self):
+        self.motor(corrida="a1").correr()
+        self.assertTrue((self.raiz / "crudas" / "recepcion-triaje" / "principal" / "a1.jsonl").exists())
+        self.assertEqual([p.name for p in (self.raiz / "crudas").iterdir()], ["recepcion-triaje"])  # nada suelto en la raíz
+        Trazas("b1", "datos-sql", "datos-sql/etl-calidad", self.raiz).cerrar()
+        self.assertTrue((self.raiz / "crudas" / "datos-sql" / "etl-calidad" / "b1.jsonl").exists())
+        Trazas("b2", "backend-apis", "backend-apis", self.raiz).cerrar()
+        self.assertTrue((self.raiz / "crudas" / "backend-apis" / "principal" / "b2.jsonl").exists())
+
+    def test_la_misma_corrida_no_puede_estar_en_dos_oficinas(self):
+        Trazas("dup", "frontend-ux", "frontend-ux", self.raiz).cerrar()
+        with self.assertRaises(FileExistsError):
+            Trazas("dup", "backend-apis", "backend-apis", self.raiz)
+
+    def test_la_traza_debe_ser_de_la_oficina_del_grafo(self):
+        ajena = Trazas("mal", "frontend-ux", "frontend-ux", self.raiz)
+        self.addCleanup(ajena.cerrar)
+        with self.assertRaises(ValueError):
+            Motor(self.grafo, self.perfiles, EjecutorSimulado(), ajena, AprobadorFijo(True))
+
+    def test_los_nombres_de_carpeta_son_seguros(self):
+        for piso, orq in [("../x", "x"), ("x", "x/../y"), ("", "x"), ("a b", "a b")]:
+            with self.assertRaises(ValueError):
+                Trazas("ok", piso, orq, self.raiz)
+
+    def test_el_trabajo_y_las_anotaciones_siguen_el_mismo_orden(self):
+        self.motor(corrida="a2").correr()
+        anotar("a2", 1, "bien", "ok", self.raiz)
+        base = self.raiz / "trabajo" / "recepcion-triaje" / "principal"
+        self.assertTrue((base / "a2.jsonl").exists())
+        self.assertTrue((base / "a2.anotaciones.jsonl").exists())
+
+
 class TrazasSeguras(unittest.TestCase):
     def test_tapa_secretos_conocidos(self):
         t = tapar_secretos("usa sk-abcdefghijklmnop12345 y password=hunter2 y token: abc123 y ghp_" + "a" * 30)
@@ -160,26 +194,26 @@ class TrazasSeguras(unittest.TestCase):
 
     def test_el_resumen_se_corta_y_las_crudas_no_se_sobrescriben(self):
         with tempfile.TemporaryDirectory() as d:
-            t = Trazas("x1", Path(d))
+            t = Trazas("x1", "oficina", "oficina", Path(d))
             e = t.emitir("prueba", resumen="a" * 1000)
             t.cerrar()
             self.assertEqual(len(e["resumen"]), 280)
             with self.assertRaises(FileExistsError):
-                Trazas("x1", Path(d))
+                Trazas("x1", "oficina", "oficina", Path(d))
             with self.assertRaises(ValueError):
-                Trazas("../malo", Path(d))
+                Trazas("../malo", "oficina", "oficina", Path(d))
 
     def test_anotar_crea_la_capa_de_trabajo_sin_tocar_la_cruda(self):
         with tempfile.TemporaryDirectory() as d:
             raiz = Path(d)
-            t = Trazas("x2", raiz)
+            t = Trazas("x2", "oficina", "oficina", raiz)
             t.emitir("paso_terminado", agente="a")
             t.cerrar()
-            antes = (raiz / "crudas" / "x2.jsonl").read_text(encoding="utf-8")
+            antes = (raiz / "crudas" / "oficina" / "principal" / "x2.jsonl").read_text(encoding="utf-8")
             nota = anotar("x2", 1, "mal", "se equivocó de piso, password=abc", raiz)
             self.assertNotIn("abc", nota["motivo"])
-            self.assertEqual(antes, (raiz / "crudas" / "x2.jsonl").read_text(encoding="utf-8"))
-            self.assertTrue((raiz / "trabajo" / "x2.anotaciones.jsonl").exists())
+            self.assertEqual(antes, (raiz / "crudas" / "oficina" / "principal" / "x2.jsonl").read_text(encoding="utf-8"))
+            self.assertTrue((raiz / "trabajo" / "oficina" / "principal" / "x2.anotaciones.jsonl").exists())
             with self.assertRaises(ValueError):
                 anotar("x2", 99, "bien", "no existe", raiz)
 

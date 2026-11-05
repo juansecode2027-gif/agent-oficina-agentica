@@ -5,12 +5,21 @@ Tres capas (decisión de la sesión del 2026-11-04):
   trabajo  -> copia de una corrida donde Juanse anota «bien» o «mal» y por qué.
   casos    -> las fallas ya convertidas en casos de prueba (se construye después).
 
-Formato: JSON Lines (un objeto por línea). Los campos usan nombres neutros (corrida,
-paso, agente, modelo, tokens, estado, inicio/fin) para poder exportarlos después a
-LangSmith o Langfuse sin rehacer nada; el motor no depende de ninguno.
+ORDEN EN DISCO (nada queda suelto): cada traza vive en su oficina y su orquestación.
 
-Regla del arnés: el registro guarda cantidades y nombres, no contenido. El único texto
-libre es `resumen`, corto y con los secretos tapados.
+    memoria/episodica/<capa>/<oficina>/<orquestación>/<corrida>.jsonl
+    ejemplo:  crudas/ai-engineering/principal/ai-engineering-20261105-101500.jsonl
+
+La orquestación principal de una oficina (la que se llama igual que ella) va en `principal`; las demás
+usan su nombre sin el prefijo de la oficina (`datos-sql/etl-calidad` va en `datos-sql/etl-calidad`).
+Una traza no se puede crear sin decir de qué oficina y orquestación es.
+
+Formato: JSON Lines (un objeto por línea). Los campos usan nombres neutros (corrida, paso, agente,
+modelo, tokens, estado, inicio/fin) para poder exportarlos después a LangSmith o Langfuse sin rehacer
+nada; el motor no depende de ninguno.
+
+Regla del arnés: el registro guarda cantidades y nombres, no contenido. El único texto libre es
+`resumen`, corto y con los secretos tapados.
 """
 from __future__ import annotations
 
@@ -25,6 +34,7 @@ from pathlib import Path
 RAIZ_CLAUDE = Path(__file__).resolve().parents[2]
 RAIZ_EPISODICA = RAIZ_CLAUDE / "memoria" / "episodica"
 MAX_RESUMEN = 280
+_SEGMENTO = re.compile(r"[A-Za-z0-9_\-]+")
 
 _SECRETOS = [
     re.compile(r"sk-[A-Za-z0-9_\-]{16,}"),
@@ -46,6 +56,30 @@ def _ahora() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="milliseconds")
 
 
+def _seguro(segmento: str, que: str) -> str:
+    if not _SEGMENTO.fullmatch(segmento or ""):
+        raise ValueError(f"{que} solo admite letras, números, guion y guion bajo: {segmento!r}")
+    return segmento
+
+
+def carpeta_orquestacion(piso: str, orquestacion: str) -> Path:
+    """Carpeta relativa donde viven las trazas de una orquestación: <oficina>/<orquestación>."""
+    _seguro(piso, "la oficina")
+    if orquestacion == piso:
+        nombre = "principal"
+    elif orquestacion.startswith(piso + "/"):
+        nombre = orquestacion[len(piso) + 1:]
+    else:
+        nombre = orquestacion
+    return Path(piso).joinpath(*[_seguro(parte, "la orquestación") for parte in nombre.split("/")])
+
+
+def buscar(corrida: str, raiz: Path | None = None, capa: str = "crudas") -> Path | None:
+    """Encuentra el archivo de una corrida en cualquier oficina y orquestación."""
+    base = Path(raiz or RAIZ_EPISODICA) / capa
+    return next(base.rglob(f"{corrida}.jsonl"), None) if base.exists() else None
+
+
 class TrazaCerrada(RuntimeError):
     pass
 
@@ -53,19 +87,24 @@ class TrazaCerrada(RuntimeError):
 class Trazas:
     """Escritor de la capa cruda de una corrida."""
 
-    def __init__(self, corrida: str, raiz: Path | None = None):
-        if not re.fullmatch(r"[A-Za-z0-9_\-]+", corrida):
-            raise ValueError("el id de corrida solo admite letras, números, guion y guion bajo")
-        self.corrida = corrida
-        self.carpeta = Path(raiz or RAIZ_EPISODICA) / "crudas"
+    def __init__(self, corrida: str, piso: str, orquestacion: str, raiz: Path | None = None):
+        _seguro(corrida, "el id de corrida")
+        self.corrida, self.piso, self.orquestacion = corrida, piso, orquestacion
+        self.raiz = Path(raiz or RAIZ_EPISODICA)
+        if buscar(corrida, self.raiz):
+            raise FileExistsError(f"ya existe una traza para la corrida {corrida}: las crudas no se sobrescriben")
+        self.carpeta = self.raiz / "crudas" / carpeta_orquestacion(piso, orquestacion)
         self.carpeta.mkdir(parents=True, exist_ok=True)
         self.ruta = self.carpeta / f"{corrida}.jsonl"
-        if self.ruta.exists():
-            raise FileExistsError(f"ya existe una traza para la corrida {corrida}: las crudas no se sobrescriben")
         self._seq = 0
         self._cerrada = False
         self._lock = threading.Lock()
         self._archivo = open(self.ruta, "a", encoding="utf-8", newline="\n")
+
+    @classmethod
+    def de_grafo(cls, grafo: dict, corrida: str, raiz: Path | None = None) -> "Trazas":
+        """La traza de una corrida de este grafo: ya sabe su oficina y su orquestación."""
+        return cls(corrida, grafo["piso"], grafo["id"], raiz)
 
     def emitir(self, tipo: str, **campos) -> dict:
         with self._lock:
@@ -93,19 +132,23 @@ class Trazas:
 
 
 def leer(corrida: str, raiz: Path | None = None) -> list[dict]:
-    ruta = Path(raiz or RAIZ_EPISODICA) / "crudas" / f"{corrida}.jsonl"
+    ruta = buscar(corrida, raiz)
+    if ruta is None:
+        raise FileNotFoundError(f"no hay traza cruda de la corrida {corrida}")
     with open(ruta, encoding="utf-8") as f:
         return [json.loads(linea) for linea in f if linea.strip()]
 
 
 def copiar_a_trabajo(corrida: str, raiz: Path | None = None) -> Path:
-    """Copia la corrida cruda a la capa de trabajo, donde sí se puede anotar."""
+    """Copia la corrida cruda a la capa de trabajo, en la misma oficina y orquestación, para poder anotarla."""
     base = Path(raiz or RAIZ_EPISODICA)
-    destino_dir = base / "trabajo"
-    destino_dir.mkdir(parents=True, exist_ok=True)
-    destino = destino_dir / f"{corrida}.jsonl"
+    origen = buscar(corrida, base)
+    if origen is None:
+        raise FileNotFoundError(f"no hay traza cruda de la corrida {corrida}")
+    destino = base / "trabajo" / origen.relative_to(base / "crudas")
+    destino.parent.mkdir(parents=True, exist_ok=True)
     if not destino.exists():
-        destino.write_text((base / "crudas" / f"{corrida}.jsonl").read_text(encoding="utf-8"), encoding="utf-8", newline="\n")
+        destino.write_text(origen.read_text(encoding="utf-8"), encoding="utf-8", newline="\n")
     return destino
 
 
@@ -113,11 +156,10 @@ def anotar(corrida: str, seq: int, etiqueta: str, motivo: str, raiz: Path | None
     """Anota un evento de la capa de trabajo como bueno o malo, con su motivo."""
     if etiqueta not in ("bien", "mal"):
         raise ValueError("la etiqueta es 'bien' o 'mal'")
-    base = Path(raiz or RAIZ_EPISODICA)
-    copiar_a_trabajo(corrida, raiz)
+    destino = copiar_a_trabajo(corrida, raiz)
     if not any(e["seq"] == seq for e in leer(corrida, raiz)):
         raise ValueError(f"la corrida {corrida} no tiene el evento {seq}")
     nota = {"corrida": corrida, "seq": seq, "etiqueta": etiqueta, "motivo": tapar_secretos(motivo)[:MAX_RESUMEN], "ts": _ahora()}
-    with open(base / "trabajo" / f"{corrida}.anotaciones.jsonl", "a", encoding="utf-8", newline="\n") as f:
+    with open(destino.with_name(f"{corrida}.anotaciones.jsonl"), "a", encoding="utf-8", newline="\n") as f:
         f.write(json.dumps(nota, ensure_ascii=False) + "\n")
     return nota
