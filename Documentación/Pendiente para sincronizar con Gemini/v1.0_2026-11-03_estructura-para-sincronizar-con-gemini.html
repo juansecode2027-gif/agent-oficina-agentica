@@ -68,7 +68,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
   <header>
     <p class="meta">Oficina agéntica DevMinus Dubái · v1.0 · 2026-11-03 · pendiente para sincronizar con Gemini</p>
     <h1>Estructura para sincronizar con la parte visual de Gemini</h1>
-    <p class="meta">Qué debe mostrar la escena 3D en el piso de Recepción (el chat y la ruta programada), en los pisos de Backend y Datos, y en sus hangares: las orquestaciones, los loops, la pantalla gigante de cada piso y el stack de herramientas. Todo sale de un solo bloque de datos, que está al final para copiarlo en la app.</p>
+    <p class="meta">Qué debe mostrar la escena 3D en el piso de Recepción (el chat y la ruta programada), en el Centro de operaciones, en los pisos de Backend y Datos, y en sus hangares: las orquestaciones, los loops, la pantalla gigante de cada piso y el stack de herramientas. Todo sale de un solo bloque de datos, que está al final para copiarlo en la app.</p>
   </header>
   <nav class="card" id="indice" aria-label="Índice"><h2>Índice</h2><ol id="toc"></ol></nav>
   <div id="doc" style="display:flex;flex-direction:column;gap:18px"></div>
@@ -99,6 +99,7 @@ var DATA={
   {pisos:'P126–P131',nombre:'Sala de resultados',familia:'Sala de resultados',id:'sala-resultados'},
   {pisos:'P132–P140',nombre:'Dirección y suite presidencial',familia:'Dirección',id:'direccion-ceo'}
  ],
+ centro:{"id": "centro-operaciones", "hangar": "12", "nombre": "Centro de operaciones", "estado": "propuesta", "ubicacion": "Centro de la plaza central, posición (0, 0). El eje de entrada pasa por él.", "medidas": "120 × 120 m, alto 40 m (sugeridas por Claude, por confirmar). Nave madre con 4 naves menores en fila, detrás.", "objetivo": "Es la consola de Juanse: ve y controla todo el proyecto desde un solo lugar. Usa los mismos eventos y las mismas aprobaciones que las oficinas, pero con alcance sobre todos los pisos. Cada oficina solo ve y controla lo de su piso.", "naves": ["Torre completa: estado de cada piso", "Aprobaciones pendientes de todos los pisos", "Cola de 3 repositorios y consumo de tokens", "Eventos y trazas de todas las oficinas"], "monitores": [["Torre completa", "Una vista de toda la torre con el estado de cada piso: descansando, en curso, esperando aprobación, pausado o detenido. Al tocar un piso se abre el mismo monitor que hay dentro de su oficina."], ["Aprobaciones pendientes", "Todas las aprobaciones de todos los pisos, con la misma evidencia que en la oficina. Cada una se responde con Aprobar o Rechazar."], ["Cola y consumo", "Los 3 repositorios que trabajan a la vez y los que esperan, la ruta de cada uno, y los tokens usados frente a su tope por piso y en total."], ["Eventos y trazas", "El flujo de eventos de todas las oficinas. Cada traza se puede abrir y anotar como «bien» o «mal» con su motivo; eso alimenta la memoria episódica del hangar de Memoria."]], "alcance": [["Ver el estado", "Todos los pisos", "Solo su piso"], ["Aprobar o rechazar", "De cualquier piso, con la misma evidencia que en la oficina", "Solo el loop de ese piso"], ["Pausar", "Todo el proyecto o un solo piso", "Solo ese piso"], ["Ruta y cola de repositorios", "Ve la cola de 3 y cambia la ruta en curso", "No"], ["Tokens y topes", "Los de todos los pisos y el total", "Solo los de su piso"], ["Trazas", "Todas, y las anota como «bien» o «mal»", "Solo las de su piso"]], "reglas": ["Una sola fuente de datos: el monitor de la oficina y el Centro leen los mismos eventos y las mismas aprobaciones. No son dos sistemas.", "El alcance lo aplica el arnés en el origen: filtra los eventos por piso y acepta una acción desde una oficina solo si es de su piso. La escena no debe depender de esconder datos en la pantalla.", "Una aprobación se puede responder en la oficina o en el Centro. Gana la primera respuesta y queda registrado desde dónde (oficina, centro o terminal).", "Las aprobaciones delicadas (borrar o cambiar datos, producción) muestran en el Centro la misma evidencia completa que en la oficina: la lista exacta de qué se toca y cómo se revierte. No hay un botón de aprobar todo.", "Hoy la aprobación se responde por la terminal; el panel visual la reemplaza sin cambiar el motor."], "eventos": [["aprobacion.pedida", "Un piso pide una aprobación. Lleva el piso y la etiqueta."], ["aprobacion.respondida", "Juanse respondió. Lleva si fue aprobada y el campo «desde»: oficina, centro o terminal."], ["piso.pausado", "Se pausó un piso. Lleva el piso y «desde»."], ["piso.reanudado", "Se reanudó un piso."], ["proyecto.pausado", "Se pausó todo (interruptor general). Solo desde el Centro."], ["ruta.cambiada", "Cambió la ruta de un repositorio en curso. Solo desde el Centro; sube la versión de la ficha."], ["traza.anotada", "Una traza se anotó como «bien» o «mal»."], ["tope.excedido", "Un piso pasó su tope de tokens."], ["corrida.escalada", "Un loop llegó a 3 vueltas y espera a Juanse."]], "nota_eventos": "Nombres propuestos por Claude. El contrato (2-contrato/) solo cambia con aprobación de los dueños, en una rama humano/. Los eventos de aprobación se suman a los de Recepción."},
  resumen:{orquestaciones_ahora:2,loops_principales:2,loops_de_correccion:4,orquestaciones_despues:1},
  pisos:[
   {id:'datos-sql',nombre:'Datos',pisos:'P24–P31',color:'#22c55e',
@@ -198,6 +199,7 @@ var DATA={
  otros:[
   'Hangar 02 Frontend: un solo hangar. Al entrar, la nave madre es una sala amplia con zonas grandes: Frameworks, Estilos y componentes, Estado del cliente, Pruebas, Accesibilidad y rendimiento, y Branding. Cada herramienta es una tarjeta o logo grande; las «por defecto» al centro y las «por evaluar» apagadas.',
   'La zona Branding del hangar 02 no es un catálogo: muestra el branding del proyecto activo (colores, tipografías, logo y tono) y cambia cuando se conecta otro repositorio.',
+  'Hangar 12 Centro de operaciones: en el centro de la plaza central. Misma fuente de datos que las oficinas, con alcance sobre todos los pisos (detalle en su sección).',
   'Hangar 11 Memoria (propuesta, aún sin ubicación confirmada): lleva un letrero con Semantic Memory, Episodic Memory y Procedural Memory. Las trazas de los loops van en la episódica y LangSmith (hangar 05) analiza solo una copia.',
   'Producción (P92–P104): dos orquestaciones juntas, cada una por su lado, DevOps y LLMOps, con un monitor gigante para cada una (decisión A14).',
   'El helipuerto va en la azotea, encima de la Dirección (decisión A12).',
@@ -217,7 +219,7 @@ function list(a,ordered){return '<'+(ordered?'ol':'ul')+'>'+a.map(function(x){re
 
 section('uso','Cómo usar este documento',
  '<p>'+esc(DATA.estado)+'</p>'+list([
-  'Es la fuente para construir en la escena 3D el piso de Recepción con su chat y su ruta, los pisos de Backend y Datos, sus pantallas gigantes y los hangares.',
+  'Es la fuente para construir en la escena 3D el piso de Recepción con su chat y su ruta, el hangar 12 Centro de operaciones, los pisos de Backend y Datos, sus pantallas gigantes y los hangares.',
   'Cuando vuelva el plan de Gemini, se le pasa este documento o el bloque de datos de la última sección.',
   'Gemini no inventa cifras ni nombres: los textos de las pantallas salen tal cual de aquí.',
   'Los identificadores (por ejemplo datos-sql y backend-apis) no cambian.'
@@ -234,6 +236,16 @@ section('recepcion','Piso Recepción y triaje: el chat y la ruta programada',
  '<p class="meta">Recepción programa y el arnés ejecuta: cuando Juanse aprueba una etapa, el arnés lanza la siguiente. Si rechaza, la ruta se detiene en ese piso.</p>'+
  '<h3>Eventos que la escena escucha</h3><div class="tw"><table><thead><tr><th>Evento</th><th>Qué significa</th></tr></thead><tbody>'+rc.eventos.map(function(e){return '<tr><td><code>'+esc(e[0])+'</code></td><td>'+esc(e[1])+'</td></tr>';}).join('')+'</tbody></table></div>'+
  '<p class="meta">'+esc(rc.nota_eventos)+'</p>');
+
+var ce=DATA.centro;
+section('centro','Hangar 12 · Centro de operaciones (en la plaza central)',
+ '<p><b>Qué es.</b> '+esc(ce.objetivo)+'</p>'+
+ '<p><b>Dónde.</b> '+esc(ce.ubicacion)+' <b>Medidas.</b> '+esc(ce.medidas)+'</p>'+
+ '<h3>Naves menores y monitores</h3><div class="tw"><table><thead><tr><th>Monitor</th><th>Qué muestra</th></tr></thead><tbody>'+ce.monitores.map(function(m){return '<tr><td><b>'+esc(m[0])+'</b></td><td>'+esc(m[1])+'</td></tr>';}).join('')+'</tbody></table></div>'+
+ '<h3>Qué ve y qué hace el Centro frente a una oficina</h3><div class="tw"><table><thead><tr><th>Capacidad</th><th>Centro de operaciones</th><th>Oficina</th></tr></thead><tbody>'+ce.alcance.map(function(a){return '<tr><td><b>'+esc(a[0])+'</b></td><td>'+esc(a[1])+'</td><td>'+esc(a[2])+'</td></tr>';}).join('')+'</tbody></table></div>'+
+ '<h3>Reglas</h3>'+list(ce.reglas)+
+ '<h3>Eventos que se suman</h3><div class="tw"><table><thead><tr><th>Evento</th><th>Qué significa</th></tr></thead><tbody>'+ce.eventos.map(function(e){return '<tr><td><code>'+esc(e[0])+'</code></td><td>'+esc(e[1])+'</td></tr>';}).join('')+'</tbody></table></div>'+
+ '<p class="meta">'+esc(ce.nota_eventos)+'</p>');
 
 var r=DATA.resumen;
 section('recomendacion','Cuántas orquestaciones y loops, y por qué',
@@ -288,6 +300,7 @@ section('torre','La torre completa, para ubicar estos pisos',
 section('pendiente','Qué falta decidir',list([
  'Confirmar el Núcleo de Backend con 8 agentes (reemplaza la división en dos células de A11).',
  'Aprobar el contenido inicial del catálogo de los hangares 02, 03 y 04.',
+ 'Confirmar las medidas del Centro de operaciones y cuáles aprobaciones exigen la evidencia completa también en el Centro.',
  'Elegir la forma de la torre (actual, se angosta menos o corona amplia).',
  'Definir cómo se avisan Backend y Datos cuando una migración pasa de un piso al otro.'
 ]));
