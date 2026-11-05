@@ -99,7 +99,7 @@ var DATA={
   {pisos:'P126–P131',nombre:'Sala de resultados',familia:'Sala de resultados',id:'sala-resultados'},
   {pisos:'P132–P140',nombre:'Dirección y suite presidencial',familia:'Dirección',id:'direccion-ceo'}
  ],
- resumen:{orquestaciones_ahora:3,loops_principales:3,loops_de_correccion:5,orquestaciones_despues:1},
+ resumen:{orquestaciones_ahora:2,loops_principales:2,loops_de_correccion:4,orquestaciones_despues:1},
  pisos:[
   {id:'datos-sql',nombre:'Datos',pisos:'P24–P31',color:'#22c55e',
    objetivo:'Que los datos estén bien organizados y se puedan mover o cambiar sin perder nada.',
@@ -134,7 +134,7 @@ var DATA={
     ['Aprobación','Líder de datos','ok']
    ]}},
   {id:'backend-apis',nombre:'Backend',pisos:'P32–P44',color:'#22c55e',
-   objetivo:'Todo en función del backend, agentizado: una API con su contrato, la base de datos de la aplicación, la autenticación y las integraciones.',
+   objetivo:'Todo en función del backend, agentizado: una API con su contrato, la base de datos de la aplicación y las integraciones.',
    orquestaciones:[
     {id:'backend-apis',nombre:'Núcleo de Backend',estado:'definida',origen:'Planeación v1.9, sección 7.5',
      lider:'Líder Backend',
@@ -142,19 +142,12 @@ var DATA={
      porque:'La API y la base de datos de la aplicación comparten el contrato y el esquema todo el tiempo: en un solo loop no se rehace nada.',
      loop:['Diagnóstico (y la pregunta del stack, la base de datos primero)','Plan y objetivo','Contrato de API','Construcción en paralelo: servicios, persistencia e integraciones','Revisión en paralelo: pruebas y revisión de seguridad y rendimiento','Aprobación de Juanse'],
      correcciones:['Calidad: si fallan las pruebas o la revisión, vuelve al ingeniero responsable. Máximo 3 vueltas.','Contrato: si el código no cumple el contrato, el Arquitecto decide si se corrige el código o el contrato. Si cambia, se avisa a Frontend.','Migraciones: cada una se prueba en una copia y debe poder revertirse. Las que borran datos piden aprobación aparte.'],
-     reglas:['Los endpoints que ya funcionan se mantienen compatibles salvo que Juanse apruebe el cambio.','Las pruebas nunca usan datos reales.','Solo herramientas del catálogo del hangar.']},
-    {id:'backend-apis/autenticacion',nombre:'Autenticación y permisos',estado:'recomendada',origen:'Propuesta de Claude, decisión P8',
-     lider:'Líder de autenticación (propuesta)',
-     agentes:['Líder de autenticación (propuesta)','Ingeniero de autenticación (propuesta)','Revisor de acceso, solo lee (propuesta)'],
-     porque:'Maneja credenciales, sesiones y permisos: datos que no se deben mezclar con el resto del backend. Casi todo backend la necesita.',
-     loop:['Requisitos de acceso: quién entra y qué puede ver','Diseño de roles y permisos','Construcción: inicio de sesión, sesiones y reglas de acceso en la base de datos','Pruebas de acceso indebido','Revisión de seguridad','Aprobación de Juanse'],
-     correcciones:['Si una prueba de acceso indebido pasa, vuelve al Ingeniero de autenticación. Máximo 3 vueltas.'],
-     reglas:['Los secretos nunca se escriben en documentos ni en pantalla.','Entrega al Núcleo de Backend el contrato de quién puede llamar a cada endpoint.']}
+     reglas:['Los endpoints que ya funcionan se mantienen compatibles salvo que Juanse apruebe el cambio.','Las pruebas nunca usan datos reales.','Solo herramientas del catálogo del hangar.']}
    ],
    pantalla:{titulo:'Los 18 pasos de un backend frente a lo que tenemos',pasos:[
     ['Diagnóstico','Analista de backend','ok'],['Alcance y requisitos','Líder Backend','ok'],['Decisiones de stack','Cada agente pregunta lo suyo','ok'],
     ['Modelado de datos','Ingeniero de persistencia','ok'],['Contrato de API','Arquitecto de API','ok'],
-    ['Autenticación y permisos','Solo se pregunta y se revisa (la cubriría la orquestación recomendada)','par'],
+    ['Autenticación y permisos','Solo se pregunta y la revisa el Revisor de seguridad y rendimiento','par'],
     ['Lógica de negocio y endpoints','Ingeniero de servicios','ok'],['Persistencia y migraciones','Ingeniero de persistencia','ok'],
     ['Integraciones externas','Ingeniero de integraciones','ok'],['Tareas en segundo plano y colas','Solo se pregunta qué herramienta usar','par'],
     ['Validación de entradas y errores','Ingeniero de servicios','ok'],['Caché y rendimiento','Solo se revisa','par'],
@@ -253,9 +246,10 @@ section('recomendacion','Cuántas orquestaciones y loops, y por qué',
   'API y base de datos de la aplicación: comparten el contrato y el esquema, así que van en el mismo loop del Núcleo de Backend.',
   'Integraciones: tienen un solo especialista; una orquestación propia necesita al menos dos.',
   'Pruebas y revisión: las comparten todas las orquestaciones del piso.',
+  'Autenticación y permisos: no se separa por ahora (decisión del 2026-11-05, se trabaja en la máquina de Juanse). El acceso lo revisa el Revisor de seguridad y rendimiento. Candidato aplazado P8.',
   'Datos queda como piso aparte de Backend: tiene su propio equipo y su propia aprobación para borrar o cambiar datos.'
  ])+
- '<h3>El recorrido de punta a punta</h3><div class="flow"><span>Repositorio</span><b>→</b><span>Recepción y triaje</span><b>→</b><span>Frontend</span><b>→</b><span>Datos (si hay cambios grandes)</span><b>→</b><span>Backend: Núcleo + Autenticación</span><b>→</b><span>Aprobación de Juanse</span><b>→</b><span>Producción</span></div>'+
+ '<h3>El recorrido de punta a punta</h3><div class="flow"><span>Repositorio</span><b>→</b><span>Recepción y triaje</span><b>→</b><span>Frontend</span><b>→</b><span>Datos (si hay cambios grandes)</span><b>→</b><span>Backend</span><b>→</b><span>Aprobación de Juanse</span><b>→</b><span>Producción</span></div>'+
  '<p class="meta">Las entregas entre pisos pasan siempre por el arnés del proyecto (cola, evento y aprobación), nunca de piso a piso directo.</p>');
 
 DATA.pisos.forEach(function(p){
@@ -292,7 +286,6 @@ section('torre','La torre completa, para ubicar estos pisos',
  '<h3>Otros elementos ya decididos para sincronizar</h3>'+list(DATA.otros));
 
 section('pendiente','Qué falta decidir',list([
- 'Confirmar la orquestación de Autenticación y permisos y sus 3 agentes.',
  'Confirmar el Núcleo de Backend con 8 agentes (reemplaza la división en dos células de A11).',
  'Aprobar el contenido inicial del catálogo de los hangares 02, 03 y 04.',
  'Elegir la forma de la torre (actual, se angosta menos o corona amplia).',

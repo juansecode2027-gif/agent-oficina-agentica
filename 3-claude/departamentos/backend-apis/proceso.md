@@ -27,7 +27,7 @@ Los agentes son los de la planeación v1.9, sección 7.5.
 | 3 | Decisiones de stack | Lenguaje, framework, base de datos, autenticación, dónde corre. Se pregunta, nunca se asume; la base de datos primero | Cada agente pregunta lo suyo; el Líder junta las preguntas repetidas | Cubierto |
 | 4 | Modelado de datos | Entidades, relaciones y esquema de la base de la aplicación | Ingeniero de persistencia (los cambios grandes van al piso de Datos) | Cubierto |
 | 5 | Contrato de API | Endpoints, qué reciben, qué devuelven, errores y versión, antes de escribir código | Arquitecto de API | Cubierto |
-| 6 | Autenticación y permisos | Cuentas de usuario, sesiones o tokens, roles y quién puede ver qué | Célula de Autenticación: Líder de autenticación, Ingeniero de autenticación y Revisor de acceso | Cubierto |
+| 6 | Autenticación y permisos | Cuentas de usuario, sesiones o tokens, roles y quién puede ver qué | Solo se pregunta y la revisa el Revisor de seguridad y rendimiento | **Parcial** |
 | 7 | Lógica de negocio y endpoints | Las reglas que cumplen el contrato | Ingeniero de servicios | Cubierto |
 | 8 | Persistencia y migraciones | Modelos, consultas y migraciones, probadas en copia y reversibles | Ingeniero de persistencia | Cubierto |
 | 9 | Integraciones externas | Pagos, correo, mensajería y webhooks | Ingeniero de integraciones | Cubierto |
@@ -41,7 +41,7 @@ Los agentes son los de la planeación v1.9, sección 7.5.
 | 17 | Configuración y entornos | Variables de entorno, secretos fuera del código, entornos de desarrollo, pruebas y producción | Es una regla del piso; nadie la arma | **Parcial** |
 | 18 | Aprobación y entrega | Juntar el resultado, pedir la aprobación y pasarlo a Producción (DevOps) | Líder Backend | Cubierto |
 
-**Resumen:** 13 pasos cubiertos, 4 parciales y 1 sin dueño (actualizado el 2026-11-04 al sumar Autenticación). El núcleo (diagnóstico, contrato, construcción, base de datos, integraciones, pruebas y revisión) está completo.
+**Resumen:** 12 pasos cubiertos, 5 parciales y 1 sin dueño. El núcleo (diagnóstico, contrato, construcción, base de datos, integraciones, pruebas y revisión) está completo.
 
 ## 4. Cómo queda organizado hoy
 
@@ -68,7 +68,7 @@ El paralelo **dentro** del loop (construcción y revisión) viene de la planeaci
 
 | Proceso que falta | Cómo se sumaría | Se activa cuando |
 |---|---|---|
-| **Autenticación y permisos** | Orquestación propia: maneja credenciales y permisos, datos que no conviene mezclar con el resto | Al primer proyecto con cuentas de usuario. Recomendación de Claude: sumarlo desde ya, porque casi todo backend lo necesita |
+| **Autenticación y permisos** | Orquestación propia: maneja credenciales y permisos, datos que no conviene mezclar con el resto | Al primer proyecto con cuentas de usuario. Decisión del 2026-11-05: no se suma por ahora, porque se trabaja en la máquina de Juanse y el Revisor de seguridad y rendimiento revisa el acceso (candidato aplazado P8)|
 | Tareas en segundo plano y colas | Un especialista dentro de la orquestación principal | Cuando lleguen proyectos con trabajos largos o programados |
 | Caché y rendimiento | Un especialista dentro de la orquestación principal | Cuando un proyecto tenga problemas de velocidad o mucho tráfico |
 | Registros y trazas | Un especialista, o una tarea fija del Ingeniero de servicios | Cuando un proyecto pase a producción con monitoreo |
@@ -79,6 +79,6 @@ Cómo se suma: escribir un perfil nuevo sobre el arnés, sin construir otro sist
 
 ## 6. Pendiente de decidir
 
-- ~~Confirmar que Backend vuelve a una sola orquestación de 8 agentes~~ y ~~sumar Autenticación desde ya~~: Juanse lo aprobó el 2026-11-04 (Núcleo de 8 + Autenticación de 3). Perfiles en `agentes/` y orquestaciones en `orquestaciones/`.
+- ~~Confirmar que Backend vuelve a una sola orquestación de 8 agentes~~: aprobado el 2026-11-04. ~~Sumar Autenticación desde ya~~: Juanse decidió el 2026-11-05 no sumarla por ahora (P8, aplazado).
 - Quién activa el modo rápido (loops en paralelo cuando los datos sí se pueden separar).
 - Cuántos pisos físicos tiene el piso Backend y cuántas salas libres deja.
