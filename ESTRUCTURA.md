@@ -1,6 +1,6 @@
 # Estructura del proyecto — Oficina agéntica DevMinus Dubái
 
-**Avance:** 18 de 55 carpetas con contenido.
+**Avance:** 25 de 62 carpetas con contenido.
 
 Generado por `scripts/estructura.py`. No editar a mano: se sobrescribe.
 
@@ -37,14 +37,21 @@ Generado por `scripts/estructura.py`. No editar a mano: se sobrescribe.
 | ⬜ | `3-claude/catalogo-herramientas/herramientas/` | Una ficha por herramienta: tipo, qué permite, quién la usa, cómo se accede (sin secretos) y estado |
 | ⬜ | `3-claude/catalogo-herramientas/solicitudes/` | Herramientas pedidas que no están en el catálogo, con contador de frecuencia |
 | ✅ | `3-claude/departamentos/` | Un equipo de agentes por piso; el identificador es la función, no el número |
-| ✅ | `3-claude/departamentos/_plantilla/` | Estructura base para agentizar un piso nuevo: lider.md, loops.md, preguntas-stack.md, agentes/ y compartidos/ |
-| ✅ | `3-claude/departamentos/frontend-ux/` | Piso frontend-ux: 7 agentes: interfaces, componentes, accesibilidad y rendimiento web. Lleva lider.md, loops.md, preguntas-stack.md, agentes/ y compartidos/ |
+| ✅ | `3-claude/departamentos/_plantilla/` | Molde de un piso (decisión A15): LEEME.md, agente.md y orquestacion.md. Cada piso lleva LEEME.md, proceso.md, orquestaciones/, agentes/ y compartidos/ |
+| ✅ | `3-claude/departamentos/recepcion-triaje/` | Piso recepcion-triaje: 4 agentes (decisión A17): recibe el repositorio por el chat, escribe el encargo y programa la ficha de ruta |
+| ✅ | `3-claude/departamentos/recepcion-triaje/orquestaciones/` | La orquestación de Recepción: loop, paralelo con datos separados, corrección y aprobación |
+| ✅ | `3-claude/departamentos/recepcion-triaje/agentes/` | Un perfil por agente del piso recepcion-triaje, con el formato de la plantilla |
+| ✅ | `3-claude/departamentos/recepcion-triaje/compartidos/` | Reglas del piso y formatos de la ficha de ruta y del encargo |
+| ✅ | `3-claude/departamentos/frontend-ux/` | Piso frontend-ux: 7 agentes: interfaces, componentes, accesibilidad y rendimiento web. Lleva LEEME.md, proceso.md, orquestaciones/, agentes/ y compartidos/ |
+| ✅ | `3-claude/departamentos/frontend-ux/orquestaciones/` | Un archivo por orquestación del piso frontend-ux |
 | ✅ | `3-claude/departamentos/frontend-ux/agentes/` | Un archivo por agente del piso frontend-ux: foco, permisos y entrega |
 | ✅ | `3-claude/departamentos/frontend-ux/compartidos/` | Documentos que cada agente del piso frontend-ux deja para que el siguiente continúe |
-| ✅ | `3-claude/departamentos/backend-apis/` | Piso backend-apis: 8 agentes: servicios, endpoints, autenticación y lógica de negocio. Lleva lider.md, loops.md, preguntas-stack.md, agentes/ y compartidos/ |
+| ✅ | `3-claude/departamentos/backend-apis/` | Piso backend-apis: 11 agentes en dos orquestaciones, Núcleo (8) y Autenticación (3) (decisión A16). Lleva LEEME.md, proceso.md, orquestaciones/, agentes/ y compartidos/ |
+| ✅ | `3-claude/departamentos/backend-apis/orquestaciones/` | Un archivo por orquestación del piso backend-apis |
 | ✅ | `3-claude/departamentos/backend-apis/agentes/` | Un archivo por agente del piso backend-apis: foco, permisos y entrega |
 | ✅ | `3-claude/departamentos/backend-apis/compartidos/` | Documentos que cada agente del piso backend-apis deja para que el siguiente continúe |
-| ✅ | `3-claude/departamentos/datos-sql/` | Piso datos-sql: 5 agentes (crece a 7): esquemas, migraciones grandes, ETL y reportes. Lleva lider.md, loops.md, preguntas-stack.md, agentes/ y compartidos/ |
+| ✅ | `3-claude/departamentos/datos-sql/` | Piso datos-sql: 5 agentes (crece a 7): esquemas, migraciones grandes, ETL y reportes. Lleva LEEME.md, proceso.md, orquestaciones/, agentes/ y compartidos/ |
+| ✅ | `3-claude/departamentos/datos-sql/orquestaciones/` | Un archivo por orquestación del piso datos-sql |
 | ✅ | `3-claude/departamentos/datos-sql/agentes/` | Un archivo por agente del piso datos-sql: foco, permisos y entrega |
 | ✅ | `3-claude/departamentos/datos-sql/compartidos/` | Documentos que cada agente del piso datos-sql deja para que el siguiente continúe |
 | ⬜ | `3-claude/departamentos/devops-cloud/` | Piso devops-cloud: 6 agentes: CI/CD, despliegue, infraestructura y monitoreo. Lleva lider.md, loops.md, preguntas-stack.md, agentes/ y compartidos/ |

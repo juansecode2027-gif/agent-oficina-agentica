@@ -95,10 +95,25 @@ carpetas:
     para: Un equipo de agentes por piso; el identificador es la función, no el número
 
   - ruta: 3-claude/departamentos/_plantilla
-    para: Estructura base para agentizar un piso nuevo: lider.md, loops.md, preguntas-stack.md, agentes/ y compartidos/
+    para: Molde de un piso (decisión A15): LEEME.md, agente.md y orquestacion.md. Cada piso lleva LEEME.md, proceso.md, orquestaciones/, agentes/ y compartidos/
+
+  - ruta: 3-claude/departamentos/recepcion-triaje
+    para: Piso recepcion-triaje: 4 agentes (decisión A17): recibe el repositorio por el chat, escribe el encargo y programa la ficha de ruta
+
+  - ruta: 3-claude/departamentos/recepcion-triaje/orquestaciones
+    para: La orquestación de Recepción: loop, paralelo con datos separados, corrección y aprobación
+
+  - ruta: 3-claude/departamentos/recepcion-triaje/agentes
+    para: Un perfil por agente del piso recepcion-triaje, con el formato de la plantilla
+
+  - ruta: 3-claude/departamentos/recepcion-triaje/compartidos
+    para: Reglas del piso y formatos de la ficha de ruta y del encargo
 
   - ruta: 3-claude/departamentos/frontend-ux
-    para: Piso frontend-ux: 7 agentes: interfaces, componentes, accesibilidad y rendimiento web. Lleva lider.md, loops.md, preguntas-stack.md, agentes/ y compartidos/
+    para: Piso frontend-ux: 7 agentes: interfaces, componentes, accesibilidad y rendimiento web. Lleva LEEME.md, proceso.md, orquestaciones/, agentes/ y compartidos/
+
+  - ruta: 3-claude/departamentos/frontend-ux/orquestaciones
+    para: Un archivo por orquestación del piso frontend-ux
 
   - ruta: 3-claude/departamentos/frontend-ux/agentes
     para: Un archivo por agente del piso frontend-ux: foco, permisos y entrega
@@ -107,7 +122,10 @@ carpetas:
     para: Documentos que cada agente del piso frontend-ux deja para que el siguiente continúe
 
   - ruta: 3-claude/departamentos/backend-apis
-    para: Piso backend-apis: 8 agentes: servicios, endpoints, autenticación y lógica de negocio. Lleva lider.md, loops.md, preguntas-stack.md, agentes/ y compartidos/
+    para: Piso backend-apis: 11 agentes en dos orquestaciones, Núcleo (8) y Autenticación (3) (decisión A16). Lleva LEEME.md, proceso.md, orquestaciones/, agentes/ y compartidos/
+
+  - ruta: 3-claude/departamentos/backend-apis/orquestaciones
+    para: Un archivo por orquestación del piso backend-apis
 
   - ruta: 3-claude/departamentos/backend-apis/agentes
     para: Un archivo por agente del piso backend-apis: foco, permisos y entrega
@@ -116,7 +134,10 @@ carpetas:
     para: Documentos que cada agente del piso backend-apis deja para que el siguiente continúe
 
   - ruta: 3-claude/departamentos/datos-sql
-    para: Piso datos-sql: 5 agentes (crece a 7): esquemas, migraciones grandes, ETL y reportes. Lleva lider.md, loops.md, preguntas-stack.md, agentes/ y compartidos/
+    para: Piso datos-sql: 5 agentes (crece a 7): esquemas, migraciones grandes, ETL y reportes. Lleva LEEME.md, proceso.md, orquestaciones/, agentes/ y compartidos/
+
+  - ruta: 3-claude/departamentos/datos-sql/orquestaciones
+    para: Un archivo por orquestación del piso datos-sql
 
   - ruta: 3-claude/departamentos/datos-sql/agentes
     para: Un archivo por agente del piso datos-sql: foco, permisos y entrega

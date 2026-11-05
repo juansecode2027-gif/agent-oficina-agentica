@@ -68,7 +68,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
   <header>
     <p class="meta">Oficina agéntica DevMinus Dubái · v1.0 · 2026-11-03 · pendiente para sincronizar con Gemini</p>
     <h1>Estructura para sincronizar con la parte visual de Gemini</h1>
-    <p class="meta">Qué debe mostrar la escena 3D en los pisos de Backend y Datos, y en sus hangares: las orquestaciones, los loops, la pantalla gigante de cada piso y el stack de herramientas. Todo sale de un solo bloque de datos, que está al final para copiarlo en la app.</p>
+    <p class="meta">Qué debe mostrar la escena 3D en el piso de Recepción (el chat y la ruta programada), en los pisos de Backend y Datos, y en sus hangares: las orquestaciones, los loops, la pantalla gigante de cada piso y el stack de herramientas. Todo sale de un solo bloque de datos, que está al final para copiarlo en la app.</p>
   </header>
   <nav class="card" id="indice" aria-label="Índice"><h2>Índice</h2><ol id="toc"></ol></nav>
   <div id="doc" style="display:flex;flex-direction:column;gap:18px"></div>
@@ -82,6 +82,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
 var DATA={
  version:'1.0',fecha:'2026-11-03',
  estado:'Propuesta de Claude, pendiente de aplicar en la escena de Gemini. Lo marcado como propuesta falta que Juanse lo confirme.',
+ recepcion:{"id": "recepcion-triaje", "nombre": "Recepción y triaje", "estado": "definida", "objetivo": "Recibir el repositorio por un chat, entender qué hay que hacer y programar el recorrido por los pisos. Ningún piso arranca sin que Juanse apruebe el anterior.", "agentes": ["Líder de recepción (Opus)", "Analista de repositorio (solo lee el repositorio)", "Redactor de encargo (solo ve lo de Juanse)", "Revisor de ruta (solo lee)"], "loop": ["Entrada por el chat: repositorio, instrucciones y adjuntos", "En paralelo y con datos separados: análisis del repositorio y encargo", "Preguntas por el chat (máximo 2 por ronda)", "Ruta: qué pisos y en qué orden", "Programación de etapas", "Revisión de la ruta", "Aprobación de Juanse", "El arnés lanza la etapa 1"], "panel": ["Chat a la izquierda: mensajes de Juanse y del Líder de recepción, con el nombre del agente que habla.", "Caja de instrucciones con botón para adjuntar (repositorio o artefacto) y para pedir «desarrolla este artefacto».", "Preguntas como tarjetas con opciones, una recomendación marcada y un espacio para escribir otra respuesta.", "Ficha de ruta a la derecha: las etapas en orden, con el piso, el objetivo, la entrega y el estado de cada una.", "Botones de la ficha: Aprobar, Pedir cambios (vuelve al chat) y Rechazar.", "Sobre la torre: la ruta como una línea que sube por los pisos que participan; los que no participan quedan apagados."], "estados_etapa": [["programada", "Gris: está en la ficha y espera su turno"], ["en curso", "Encendida: el piso está trabajando"], ["esperando aprobación", "Ámbar parpadeante: el piso terminó y espera a Juanse"], ["aprobada", "Verde: pasó; el arnés lanza la siguiente"], ["detenida", "Rojo: Juanse rechazó o pausó; la ruta no avanza"]], "ejemplo": [["1", "Frontend", "Bajar el tiempo de carga a la mitad", "Juanse aprueba la ficha"], ["2", "Backend", "API con contrato para la nueva pantalla", "Juanse aprueba Frontend"], ["3", "Producción", "Publicar en pruebas y luego en producción", "Juanse aprueba Backend"]], "eventos": [["recepcion.mensaje", "Un mensaje nuevo en el chat"], ["recepcion.adjunto", "Juanse adjuntó un repositorio o un artefacto"], ["recepcion.pregunta", "El Líder hace una pregunta (tarjeta con opciones)"], ["recepcion.respuesta", "Juanse respondió"], ["recepcion.analisis_listo", "El Analista terminó el diagnóstico"], ["recepcion.encargo_listo", "El Redactor terminó el encargo"], ["ruta.propuesta", "La ficha está lista para aprobar"], ["ruta.aprobada", "Juanse aprobó la ficha"], ["etapa.iniciada", "Un piso empezó su etapa"], ["etapa.esperando_aprobacion", "Un piso terminó y espera a Juanse"], ["etapa.aprobada", "Juanse aprobó la etapa; arranca la siguiente"], ["etapa.detenida", "Juanse rechazó o pausó"]], "nota_eventos": "Nombres propuestos por Claude. El contrato (2-contrato/) solo cambia con aprobación de los dueños, en una rama humano/."},
  torre:[
   {pisos:'P1–P5',nombre:'Podio · entrada',familia:'—'},
   {pisos:'P6–P10',nombre:'Recepción y triaje',familia:'Entrada',id:'recepcion-triaje'},
@@ -223,11 +224,23 @@ function list(a,ordered){return '<'+(ordered?'ol':'ul')+'>'+a.map(function(x){re
 
 section('uso','Cómo usar este documento',
  '<p>'+esc(DATA.estado)+'</p>'+list([
-  'Es la fuente para construir en la escena 3D los pisos de Backend y Datos, sus pantallas gigantes y los hangares 03 y 04.',
+  'Es la fuente para construir en la escena 3D el piso de Recepción con su chat y su ruta, los pisos de Backend y Datos, sus pantallas gigantes y los hangares.',
   'Cuando vuelva el plan de Gemini, se le pasa este documento o el bloque de datos de la última sección.',
   'Gemini no inventa cifras ni nombres: los textos de las pantallas salen tal cual de aquí.',
   'Los identificadores (por ejemplo datos-sql y backend-apis) no cambian.'
  ]));
+
+var rc=DATA.recepcion;
+section('recepcion','Piso Recepción y triaje: el chat y la ruta programada',
+ '<p><b>Objetivo.</b> '+esc(rc.objetivo)+'</p>'+
+ '<h3>Equipo</h3><div>'+rc.agentes.map(function(a){return '<span class="chip">'+esc(a)+'</span>';}).join('')+'</div>'+
+ '<h3>Loop principal</h3><div class="flow">'+rc.loop.map(function(x){return '<span>'+esc(x)+'</span>';}).join('<b>→</b>')+'</div>'+
+ '<h3>Qué se ve en el panel del piso</h3>'+list(rc.panel)+
+ '<h3>Estados de cada etapa (en la ficha y en la torre)</h3><div class="tw"><table><thead><tr><th>Estado</th><th>Cómo se ve</th></tr></thead><tbody>'+rc.estados_etapa.map(function(e){return '<tr><td><b>'+esc(e[0])+'</b></td><td>'+esc(e[1])+'</td></tr>';}).join('')+'</tbody></table></div>'+
+ '<h3>Ejemplo de ficha de ruta programada</h3><div class="tw"><table><thead><tr><th>#</th><th>Piso</th><th>Objetivo</th><th>Arranca cuando</th></tr></thead><tbody>'+rc.ejemplo.map(function(e){return '<tr><td>'+esc(e[0])+'</td><td>'+esc(e[1])+'</td><td>'+esc(e[2])+'</td><td>'+esc(e[3])+'</td></tr>';}).join('')+'</tbody></table></div>'+
+ '<p class="meta">Recepción programa y el arnés ejecuta: cuando Juanse aprueba una etapa, el arnés lanza la siguiente. Si rechaza, la ruta se detiene en ese piso.</p>'+
+ '<h3>Eventos que la escena escucha</h3><div class="tw"><table><thead><tr><th>Evento</th><th>Qué significa</th></tr></thead><tbody>'+rc.eventos.map(function(e){return '<tr><td><code>'+esc(e[0])+'</code></td><td>'+esc(e[1])+'</td></tr>';}).join('')+'</tbody></table></div>'+
+ '<p class="meta">'+esc(rc.nota_eventos)+'</p>');
 
 var r=DATA.resumen;
 section('recomendacion','Cuántas orquestaciones y loops, y por qué',
