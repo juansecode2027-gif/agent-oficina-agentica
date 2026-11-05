@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "generado": "2026-11-05T23:29:43+00:00",
+  "alcance": "todas las oficinas",
+  "monitores": [
+    {
+      "id": "semantica",
+      "titulo": "Semantic Memory",
+      "archivo": "semantica.json"
+    },
+    {
+      "id": "episodica",
+      "titulo": "Episodic Memory",
+      "archivo": "episodica.json"
+    },
+    {
+      "id": "procedimental",
+      "titulo": "Procedural Memory",
+      "archivo": "procedimental.json"
+    }
+  ]
+}

@@ -1,0 +1,188 @@
+{
+  "version": 1,
+  "generado": "2026-11-05T23:29:43+00:00",
+  "alcance": "todas las oficinas",
+  "pisos": [
+    {
+      "piso": "ai-engineering",
+      "orquestaciones": [],
+      "totales": {
+        "corridas": 0,
+        "tokens": 0
+      }
+    },
+    {
+      "piso": "backend-apis",
+      "orquestaciones": [
+        {
+          "orquestacion": "backend-apis",
+          "corridas": [],
+          "totales": {
+            "corridas": 0,
+            "tokens": 0,
+            "estados": {}
+          }
+        }
+      ],
+      "totales": {
+        "corridas": 0,
+        "tokens": 0
+      }
+    },
+    {
+      "piso": "costos-eficiencia",
+      "orquestaciones": [],
+      "totales": {
+        "corridas": 0,
+        "tokens": 0
+      }
+    },
+    {
+      "piso": "datos-sql",
+      "orquestaciones": [
+        {
+          "orquestacion": "datos-sql",
+          "corridas": [],
+          "totales": {
+            "corridas": 0,
+            "tokens": 0,
+            "estados": {}
+          }
+        }
+      ],
+      "totales": {
+        "corridas": 0,
+        "tokens": 0
+      }
+    },
+    {
+      "piso": "devops-cloud",
+      "orquestaciones": [],
+      "totales": {
+        "corridas": 0,
+        "tokens": 0
+      }
+    },
+    {
+      "piso": "frontend-ux",
+      "orquestaciones": [
+        {
+          "orquestacion": "frontend-ux",
+          "corridas": [],
+          "totales": {
+            "corridas": 0,
+            "tokens": 0,
+            "estados": {}
+          }
+        }
+      ],
+      "totales": {
+        "corridas": 0,
+        "tokens": 0
+      }
+    },
+    {
+      "piso": "recepcion-triaje",
+      "orquestaciones": [
+        {
+          "orquestacion": "recepcion-triaje",
+          "corridas": [
+            {
+              "corrida": "ejemplo-003",
+              "repositorio": "cliente-ficticio-api",
+              "estado": "escalada",
+              "inicio": "2026-11-05T23:29:43.697+00:00",
+              "fin": "2026-11-05T23:29:43.697+00:00",
+              "vueltas": 4,
+              "tokens": 15500,
+              "agentes": [
+                "analista-repositorio",
+                "lider-recepcion",
+                "redactor-encargo",
+                "revisor-ruta"
+              ],
+              "eventos": 32,
+              "anotaciones": {
+                "bien": 0,
+                "mal": 1
+              }
+            },
+            {
+              "corrida": "ejemplo-004",
+              "repositorio": "cliente-ficticio-app",
+              "estado": "rechazada",
+              "inicio": "2026-11-05T23:29:43.697+00:00",
+              "fin": "2026-11-05T23:29:43.697+00:00",
+              "vueltas": 0,
+              "tokens": 10500,
+              "agentes": [
+                "analista-repositorio",
+                "lider-recepcion",
+                "redactor-encargo",
+                "revisor-ruta"
+              ],
+              "eventos": 18,
+              "anotaciones": {
+                "bien": 0,
+                "mal": 0
+              }
+            },
+            {
+              "corrida": "ejemplo-002",
+              "repositorio": "cliente-ficticio-blog",
+              "estado": "aprobada",
+              "inicio": "2026-11-05T23:29:43.692+00:00",
+              "fin": "2026-11-05T23:29:43.693+00:00",
+              "vueltas": 1,
+              "tokens": 12500,
+              "agentes": [
+                "analista-repositorio",
+                "lider-recepcion",
+                "redactor-encargo",
+                "revisor-ruta"
+              ],
+              "eventos": 23,
+              "anotaciones": {
+                "bien": 1,
+                "mal": 0
+              }
+            },
+            {
+              "corrida": "ejemplo-001",
+              "repositorio": "cliente-ficticio-tienda",
+              "estado": "aprobada",
+              "inicio": "2026-11-05T23:29:43.685+00:00",
+              "fin": "2026-11-05T23:29:43.685+00:00",
+              "vueltas": 0,
+              "tokens": 10500,
+              "agentes": [
+                "analista-repositorio",
+                "lider-recepcion",
+                "redactor-encargo",
+                "revisor-ruta"
+              ],
+              "eventos": 18,
+              "anotaciones": {
+                "bien": 0,
+                "mal": 0
+              }
+            }
+          ],
+          "totales": {
+            "corridas": 4,
+            "tokens": 49000,
+            "estados": {
+              "escalada": 1,
+              "rechazada": 1,
+              "aprobada": 2
+            }
+          }
+        }
+      ],
+      "totales": {
+        "corridas": 4,
+        "tokens": 49000
+      }
+    }
+  ]
+}

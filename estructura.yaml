@@ -184,6 +184,12 @@ carpetas:
   - ruta: 3-claude/memoria
     para: Memoria del proyecto en tres tipos (hangar 11): semántica, episódica y procedimental. Lo que cambia en cada corrida (trazas) no se sube a Git
 
+  - ruta: 3-claude/memoria/feed
+    para: Datos de los tres monitores del hangar de Memoria, generados por publicar.py (un JSON por monitor). Git los ignora y se rehacen
+
+  - ruta: 3-claude/memoria/pruebas
+    para: Pruebas de publicar.py: qué entra en cada monitor y que cada oficina reciba solo lo suyo
+
   - ruta: 3-claude/memoria/semantica
     para: Lo que se sabe: puntero a documentos y decisiones del proyecto (CLAUDE.md, DECISIONES, NOTAS, planeación). No copia, enlaza
 

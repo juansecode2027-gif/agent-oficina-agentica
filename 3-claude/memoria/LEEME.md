@@ -8,6 +8,25 @@ Tres tipos de memoria, con los nombres oficiales que lleva el letrero del hangar
 | `episodica/` | Episodic Memory | Lo que pasó: trazas de los loops en tres capas | **No** (puede traer datos de repositorios) |
 | `procedimental/` | Procedural Memory | Cómo se hace: versiones aprobadas de perfiles, reglas, pasos de loop y casos de prueba | Sí |
 
+## Los tres monitores del hangar
+
+Dentro del hangar 11 hay tres monitores, uno por memoria. Gemini los dibuja; la lógica que los alimenta es `publicar.py` (Claude), que genera un JSON por monitor en `feed/` (Git lo ignora):
+
+| Monitor | Muestra | Organizado por |
+|---|---|---|
+| Semantic | Los `.md` **de este proyecto** (no los de repositorios de clientes) | Zona y carpeta |
+| Episodic | Las trazas | **Oficina → orquestación → corrida** |
+| Procedural | Agentes, orquestaciones, reglas y grafos de cada oficina, más casos de prueba | Oficina |
+
+```
+python -I 3-claude/memoria/publicar.py                        # los tres, todas las oficinas
+python -I 3-claude/memoria/publicar.py --piso frontend-ux     # lo que vería esa oficina: solo su Episodic
+python -I 3-claude/memoria/publicar.py --ejemplo <carpeta>    # con trazas inventadas
+python -I -m unittest discover -s 3-claude/memoria/pruebas    # 7 pruebas
+```
+
+El alcance por piso se aplica al generar los datos. Una oficina no puede abrir las trazas de otro piso (`traza()` lo rechaza). La memoria privada de Claude, que vive fuera del repositorio, nunca se publica.
+
 ## Episódica: las tres capas
 
 ```
