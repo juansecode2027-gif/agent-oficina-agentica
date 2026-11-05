@@ -1,6 +1,6 @@
 # Reglas del piso Backend
 
-Las leen todos los agentes del piso, de las dos orquestaciones, antes de su tarea. Lo que vale para toda la torre está en el arnés v1.1 y no se repite aquí.
+Las leen todos los agentes del piso antes de su tarea. Lo que vale para toda la torre está en el arnés v1.1 y no se repite aquí.
 
 ## Seguridad (siempre)
 

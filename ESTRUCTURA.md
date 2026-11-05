@@ -46,7 +46,7 @@ Generado por `scripts/estructura.py`. No editar a mano: se sobrescribe.
 | ✅ | `3-claude/departamentos/frontend-ux/orquestaciones/` | Un archivo por orquestación del piso frontend-ux |
 | ✅ | `3-claude/departamentos/frontend-ux/agentes/` | Un archivo por agente del piso frontend-ux: foco, permisos y entrega |
 | ✅ | `3-claude/departamentos/frontend-ux/compartidos/` | Documentos que cada agente del piso frontend-ux deja para que el siguiente continúe |
-| ✅ | `3-claude/departamentos/backend-apis/` | Piso backend-apis: 11 agentes en dos orquestaciones, Núcleo (8) y Autenticación (3) (decisión A16). Lleva LEEME.md, proceso.md, orquestaciones/, agentes/ y compartidos/ |
+| ✅ | `3-claude/departamentos/backend-apis/` | Piso backend-apis: 8 agentes en una orquestación, el Núcleo de Backend (decisión A16). Lleva LEEME.md, proceso.md, orquestaciones/, agentes/ y compartidos/ |
 | ✅ | `3-claude/departamentos/backend-apis/orquestaciones/` | Un archivo por orquestación del piso backend-apis |
 | ✅ | `3-claude/departamentos/backend-apis/agentes/` | Un archivo por agente del piso backend-apis: foco, permisos y entrega |
 | ✅ | `3-claude/departamentos/backend-apis/compartidos/` | Documentos que cada agente del piso backend-apis deja para que el siguiente continúe |

@@ -122,7 +122,7 @@ carpetas:
     para: Documentos que cada agente del piso frontend-ux deja para que el siguiente continúe
 
   - ruta: 3-claude/departamentos/backend-apis
-    para: Piso backend-apis: 11 agentes en dos orquestaciones, Núcleo (8) y Autenticación (3) (decisión A16). Lleva LEEME.md, proceso.md, orquestaciones/, agentes/ y compartidos/
+    para: Piso backend-apis: 8 agentes en una orquestación, el Núcleo de Backend (decisión A16). Lleva LEEME.md, proceso.md, orquestaciones/, agentes/ y compartidos/
 
   - ruta: 3-claude/departamentos/backend-apis/orquestaciones
     para: Un archivo por orquestación del piso backend-apis

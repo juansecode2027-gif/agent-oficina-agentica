@@ -2,9 +2,9 @@
 
 **Identificador:** `backend-apis` (no cambia) · **Nombre en la torre:** Backend · **Familia:** Backend y datos · **Estado:** borrador, por aprobar con Juanse.
 
-Va después de Frontend y de Datos en el recorrido (decisión A13). Recibe lo que la interfaz necesita y entrega una API con su contrato, la base de datos de la aplicación, la autenticación y las integraciones.
+Va después de Frontend y de Datos en el recorrido (decisión A13). Recibe lo que la interfaz necesita y entrega una API con su contrato, la base de datos de la aplicación y las integraciones.
 
-## Equipo (11 agentes, dos orquestaciones)
+## Equipo (8 agentes, una orquestación)
 
 | Agente | Modelo | Rol | Orquestación |
 |---|---|---|---|
@@ -14,18 +14,16 @@ Va después de Frontend y de Datos en el recorrido (decisión A13). Recibe lo qu
 | [Ingeniero de servicios](agentes/ingeniero-servicios.md) | Sonnet | Escritura de código | Núcleo |
 | [Ingeniero de persistencia](agentes/ingeniero-persistencia.md) | Sonnet | Escritura de código y migraciones | Núcleo |
 | [Ingeniero de integraciones](agentes/ingeniero-integraciones.md) | Sonnet | Escritura de código | Núcleo |
-| [Tester Backend](agentes/tester-backend.md) | Sonnet | Pruebas | Núcleo y Autenticación |
+| [Tester Backend](agentes/tester-backend.md) | Sonnet | Pruebas | Núcleo |
 | [Revisor de seguridad y rendimiento](agentes/revisor-seguridad-rendimiento.md) | Opus | Solo lectura | Núcleo |
-| [Líder de autenticación](agentes/lider-autenticacion.md) | Opus | Líder de célula | Autenticación |
-| [Ingeniero de autenticación](agentes/ingeniero-autenticacion.md) | Sonnet | Escritura de código | Autenticación |
-| [Revisor de acceso](agentes/revisor-acceso.md) | Opus | Solo lectura | Autenticación |
 
-## Orquestaciones
+## Orquestación
 
-1. **[Núcleo de Backend](orquestaciones/nucleo-backend.md)** (`backend-apis`, 8 agentes): la API y la base de datos de la aplicación en un solo loop, porque comparten el contrato y el esquema todo el tiempo.
-2. **[Autenticación y permisos](orquestaciones/autenticacion-permisos.md)** (`backend-apis/autenticacion`, 3 agentes + el Tester compartido): credenciales, sesiones y permisos, datos que no se mezclan con el resto. Se activa solo si el proyecto tiene cuentas de usuario.
+Una sola: **[Núcleo de Backend](orquestaciones/nucleo-backend.md)** (`backend-apis`, 8 agentes). La API y la base de datos de la aplicación comparten el contrato y el esquema todo el tiempo, así que van en un solo loop.
 
-**Una sola aprobación por piso:** la presenta el Líder Backend e incluye el resultado de Autenticación. El Líder de autenticación nunca manda una aprobación suelta.
+**Autenticación y permisos no es una orquestación aparte** (decisión del 2026-11-05: Juanse trabaja en su máquina y no la necesita por ahora). El acceso lo revisa el Revisor de seguridad y rendimiento, que cubre todo el backend, y el stack de autenticación se pregunta como cualquier otro. Queda como candidato aplazado P8 para cuando haga falta.
+
+**Una sola aprobación por piso:** la presenta el Líder Backend.
 
 ## De dónde recibe y a quién entrega
 
@@ -42,4 +40,4 @@ Solo las del catálogo del **hangar 03 · Backend** y del **hangar 04 · Bases d
 - [compartidos/reglas.md](compartidos/reglas.md): lo que leen todos los agentes del piso.
 - [compartidos/frontera-con-datos.md](compartidos/frontera-con-datos.md): qué hace Backend y qué hace Datos.
 
-Fuente: planeación v1.9, secciones 7.5 y 7.9; arnés v1.1, secciones 3, 4 y 8; decisiones A11 (reemplazada), A13 y P8.
+Fuente: planeación v1.9, secciones 7.5 y 7.9; arnés v1.1, secciones 3, 4 y 8; decisiones A11 (reemplazada), A13 y A16.
