@@ -1,14 +1,14 @@
 {
   "version": 1,
-  "generado": "2026-11-05T23:09:09+00:00",
+  "generado": "2026-11-05T23:51:20+00:00",
   "alcance": "este proyecto",
-  "total": 25,
+  "total": 27,
   "por_zona": {
     "raiz": 5,
     "1-gemini": 2,
     "2-contrato": 2,
     "3-claude": 4,
-    "Documentación": 11,
+    "Documentación": 13,
     "reglas": 1
   },
   "archivos": [
@@ -29,8 +29,8 @@
       "titulo": "Decisiones del proyecto",
       "resumen": "Registro de qué se aceptó, qué se rechazó y qué quedó aplazado, cada una con su motivo y su condición de activación. Una carpeta vacía no es un error: casi siem",
       "derivado_de_html": null,
-      "bytes": 17568,
-      "modificado": "2026-11-05T23:09:09+00:00"
+      "bytes": 18588,
+      "modificado": "2026-11-05T23:51:19+00:00"
     },
     {
       "ruta": "ESTRUCTURA.md",
@@ -39,8 +39,8 @@
       "titulo": "Estructura del proyecto — Oficina agéntica DevMinus Dubái",
       "resumen": "Generado por `scripts/estructura.py`. No editar a mano: se sobrescribe.",
       "derivado_de_html": null,
-      "bytes": 10741,
-      "modificado": "2026-11-05T22:53:42+00:00"
+      "bytes": 10797,
+      "modificado": "2026-11-05T23:41:24+00:00"
     },
     {
       "ruta": "LEEME.md",
@@ -119,8 +119,8 @@
       "titulo": "Motor mínimo del arnés",
       "resumen": "Corre el loop de **un piso** (nivel 2 del arnés, decisión A18). Es código determinístico: **no llama a Claude**. Recibe un *ejecutor* que hace el trabajo de cad",
       "derivado_de_html": null,
-      "bytes": 3962,
-      "modificado": "2026-11-05T22:47:49+00:00"
+      "bytes": 4164,
+      "modificado": "2026-11-05T23:31:03+00:00"
     },
     {
       "ruta": "3-claude/db/LEEME.md",
@@ -129,8 +129,8 @@
       "titulo": "Base de datos del sistema",
       "resumen": "Una base **SQLite** local, `sistema.sqlite` (decisión del 2026-11-05: el sistema lo usa solo Juanse y corre en su máquina). Es un solo archivo, sin servidor, y ",
       "derivado_de_html": null,
-      "bytes": 1419,
-      "modificado": "2026-11-05T22:47:49+00:00"
+      "bytes": 1438,
+      "modificado": "2026-11-05T23:31:03+00:00"
     },
     {
       "ruta": "3-claude/memoria/LEEME.md",
@@ -139,8 +139,8 @@
       "titulo": "Memoria del proyecto (hangar 11)",
       "resumen": "Tres tipos de memoria, con los nombres oficiales que lleva el letrero del hangar:",
       "derivado_de_html": null,
-      "bytes": 3895,
-      "modificado": "2026-11-05T23:08:23+00:00"
+      "bytes": 3961,
+      "modificado": "2026-11-05T23:31:03+00:00"
     },
     {
       "ruta": "Documentación/Artefactos Candidatos/indice-artefactos_v1.1_2026-11-01.md",
@@ -151,6 +151,26 @@
       "derivado_de_html": "Artefactos Candidatos/indice-artefactos_v1.1_2026-11-01.html",
       "bytes": 2368,
       "modificado": "2026-11-05T02:18:51+00:00"
+    },
+    {
+      "ruta": "Documentación/Evals/LEEME.md",
+      "zona": "Documentación",
+      "carpeta": "Documentación/Evals",
+      "titulo": "Evals",
+      "resumen": "Aquí vive solo `evals-teoria.md`: la **teoría** de cómo evaluar agentes de IA (qué es una eval, 4 ejes de tipos, 10 categorías, 16 fórmulas, cómo medir, herrami",
+      "derivado_de_html": null,
+      "bytes": 1073,
+      "modificado": "2026-11-05T23:51:19+00:00"
+    },
+    {
+      "ruta": "Documentación/Evals/evals-teoria.md",
+      "zona": "Documentación",
+      "carpeta": "Documentación/Evals",
+      "titulo": "Evals · teoría",
+      "resumen": "Qué es una eval, sus tipos, las 10 categorías, las 16 fórmulas, cómo se miden y con qué herramientas. Es la base para cuando saquemos los evals propios del proy",
+      "derivado_de_html": null,
+      "bytes": 33877,
+      "modificado": "2026-11-05T23:51:19+00:00"
     },
     {
       "ruta": "Documentación/Legal devMinus/v1.0_2026-10-31_tener-en-cuenta-para-la-parte-legal-devminus.md",
@@ -169,8 +189,8 @@
       "titulo": "Estructura para sincronizar con la parte visual de Gemini",
       "resumen": "Qué debe mostrar la escena 3D en el piso de Recepción (el chat y la ruta programada), en el Centro de operaciones, en el hangar de Memoria (tres monitores), en ",
       "derivado_de_html": "Pendiente para sincronizar con Gemini/v1.0_2026-11-03_estructura-para-sincronizar-con-gemini.html",
-      "bytes": 55615,
-      "modificado": "2026-11-05T22:53:41+00:00"
+      "bytes": 61045,
+      "modificado": "2026-11-05T23:41:24+00:00"
     },
     {
       "ruta": "Documentación/Planeación Visual Agente de inteligencia artificial/arquitectura-de-un-agente_v1_2026-11-01.md",
