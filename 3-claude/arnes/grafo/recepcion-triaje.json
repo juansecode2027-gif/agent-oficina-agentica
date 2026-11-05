@@ -1,0 +1,25 @@
+{
+  "id": "recepcion-triaje",
+  "piso": "recepcion-triaje",
+  "version_arnes": "1.1",
+  "vueltas_maximas": 3,
+  "fuente": "3-claude/departamentos/recepcion-triaje/orquestaciones/recepcion.md",
+  "pasos": [
+    { "id": "entrada", "agente": "lider-recepcion" },
+    { "id": "analisis", "agente": "analista-repositorio", "grupo_paralelo": "entender" },
+    { "id": "encargo", "agente": "redactor-encargo", "grupo_paralelo": "entender" },
+    { "id": "preguntas", "agente": "lider-recepcion" },
+    { "id": "ruta", "agente": "lider-recepcion" },
+    { "id": "programacion", "agente": "lider-recepcion" },
+    {
+      "id": "revision",
+      "agente": "revisor-ruta",
+      "corrige": {
+        "max": 3,
+        "vuelve": { "lider-recepcion": "programacion", "redactor-encargo": "encargo" },
+        "por_defecto": "programacion"
+      }
+    },
+    { "id": "aprobacion", "aprobacion": "Aprobar la ficha de ruta", "detalle": "Juanse ve la ficha, el encargo por piso y el reporte del Revisor de ruta." }
+  ]
+}

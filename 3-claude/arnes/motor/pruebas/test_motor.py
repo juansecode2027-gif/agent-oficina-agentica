@@ -1,0 +1,203 @@
+"""Pruebas del motor con agentes simulados (no gastan tokens).
+
+Correr desde la raíz del repositorio:
+    python -m unittest discover -s 3-claude/arnes/motor/pruebas -v
+"""
+import os
+import stat
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+MOTOR = Path(__file__).resolve().parents[1]
+RAIZ_CLAUDE = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(MOTOR))
+
+from aprobacion import AprobadorFijo  # noqa: E402
+from cola import Cola  # noqa: E402
+from ejecutor import EjecutorSimulado, Resultado  # noqa: E402
+from motor import GrafoInvalido, Motor, cargar_grafo, validar_grafo  # noqa: E402
+from perfil import PerfilInvalido, cargar_perfil, cargar_perfiles  # noqa: E402
+from topes import Presupuesto, TopeExcedido, tope_por_trabajo  # noqa: E402
+from trazas import Trazas, TrazaCerrada, anotar, leer, tapar_secretos  # noqa: E402
+
+BLOQUEA = lambda resp: Resultado(tokens_entrada=100, tokens_salida=100, hallazgos=[{"gravedad": "bloquea", "responsable": resp}])
+
+
+class Base(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.raiz = Path(self.tmp.name)
+        self.grafo = cargar_grafo(RAIZ_CLAUDE / "arnes" / "grafo" / "recepcion-triaje.json")
+        self.perfiles = cargar_perfiles(RAIZ_CLAUDE / "departamentos" / "recepcion-triaje" / "agentes")
+
+    def motor(self, guion=None, aprueba=True, pausa=None, presupuesto=None, corrida="c1"):
+        self.ejecutor = EjecutorSimulado(guion)
+        self.trazas = Trazas(corrida, self.raiz)
+        self.aprobador = AprobadorFijo(aprueba)
+        return Motor(self.grafo, self.perfiles, self.ejecutor, self.trazas, self.aprobador, pausa, presupuesto)
+
+
+class PerfilesReales(unittest.TestCase):
+    def test_todos_los_perfiles_de_todos_los_pisos_son_validos(self):
+        total = 0
+        for carpeta in (RAIZ_CLAUDE / "departamentos").glob("*/agentes"):
+            perfiles = cargar_perfiles(carpeta)
+            total += len(perfiles)
+            for p in perfiles.values():
+                self.assertEqual(p.tope_tokens_por_llamada, 40_000)
+        self.assertEqual(total, 24)  # recepción 4 + frontend 7 + backend 8 + datos 5
+
+    def test_modelo_invalido_se_rechaza(self):
+        with tempfile.TemporaryDirectory() as d:
+            f = Path(d) / "x.md"
+            f.write_text("---\nid: x\nrol: lider\nmodelo: gpt\n---\n", encoding="utf-8")
+            with self.assertRaises(PerfilInvalido):
+                cargar_perfil(f)
+
+
+class FlujoNormal(Base):
+    def test_recepcion_completa_sin_fallas(self):
+        r = self.motor().correr("repo")
+        self.assertEqual(r.estado, "aprobada")
+        self.assertEqual(r.vueltas, 0)
+        self.assertEqual(self.aprobador.pedidas, ["Aprobar la ficha de ruta"])
+        pasos = [p for (p, _, _) in self.ejecutor.llamadas]
+        self.assertEqual(sorted(pasos[1:3]), ["analisis", "encargo"])  # el paralelo corre junto
+        self.assertEqual(pasos[0], "entrada")
+        self.assertEqual(pasos[-1], "revision")
+
+    def test_la_traza_queda_completa_y_de_solo_lectura(self):
+        self.motor().correr("repo")
+        ev = leer("c1", self.raiz)
+        tipos = [e["tipo"] for e in ev]
+        self.assertEqual(tipos[0], "corrida_iniciada")
+        self.assertEqual(tipos[-1], "corrida_terminada")
+        self.assertEqual([e["seq"] for e in ev], list(range(1, len(ev) + 1)))
+        with self.assertRaises(TrazaCerrada):
+            self.trazas.emitir("otro")
+        ruta = self.raiz / "crudas" / "c1.jsonl"
+        self.assertFalse(os.stat(ruta).st_mode & stat.S_IWRITE)
+
+    def test_rechazar_la_aprobacion_detiene_la_corrida(self):
+        self.assertEqual(self.motor(aprueba=False).correr().estado, "rechazada")
+
+
+class Correcciones(Base):
+    def test_una_vuelta_de_correccion_vuelve_solo_al_responsable(self):
+        r = self.motor({("revision", 1): BLOQUEA("lider-recepcion")}).correr()
+        self.assertEqual(r.estado, "aprobada")
+        self.assertEqual(r.vueltas, 1)
+        pasos = [p for (p, _, _) in self.ejecutor.llamadas]
+        self.assertEqual(pasos.count("programacion"), 2)
+        self.assertEqual(pasos.count("revision"), 2)
+        self.assertEqual(pasos.count("analisis"), 1)  # lo que no falló no se repite
+        self.assertEqual(pasos.count("encargo"), 1)
+
+    def test_si_el_responsable_es_el_redactor_vuelve_al_encargo(self):
+        self.motor({("revision", 1): BLOQUEA("redactor-encargo")}).correr()
+        pasos = [p for (p, _, _) in self.ejecutor.llamadas]
+        self.assertEqual(pasos.count("encargo"), 2)
+        self.assertEqual(pasos.count("programacion"), 1)
+
+    def test_tres_vueltas_se_aceptan_y_a_la_cuarta_escala(self):
+        guion3 = {("revision", i): BLOQUEA("lider-recepcion") for i in (1, 2, 3)}
+        self.assertEqual(self.motor(guion3, corrida="a").correr().estado, "aprobada")  # 3 vueltas bloquean y la 4.ª revisión pasa
+        guion4 = {("revision", i): BLOQUEA("lider-recepcion") for i in (1, 2, 3, 4)}
+        r = self.motor(guion4, corrida="b").correr()
+        self.assertEqual(r.estado, "escalada")
+        self.assertEqual(r.vueltas, 4)
+        self.assertEqual(self.aprobador.pedidas, [])  # nunca llegó a pedir aprobación
+
+    def test_el_grafo_no_acepta_mas_de_tres_vueltas(self):
+        self.grafo["pasos"][-2]["corrige"]["max"] = 5
+        with self.assertRaises(GrafoInvalido):
+            validar_grafo(self.grafo, self.perfiles)
+
+
+class TopesYPausa(Base):
+    def test_tope_por_llamada(self):
+        gordo = Resultado(tokens_entrada=30_000, tokens_salida=20_000)
+        r = self.motor({("entrada", 1): gordo}).correr()
+        self.assertEqual(r.estado, "tope")
+        self.assertIn("tope_excedido", [e["tipo"] for e in leer("c1", self.raiz)])
+
+    def test_tope_por_trabajo(self):
+        r = self.motor(presupuesto=Presupuesto(tope_trabajo=2_500)).correr()
+        self.assertEqual(r.estado, "tope")
+
+    def test_formula_del_tope_por_trabajo(self):
+        self.assertEqual(tope_por_trabajo(4), 400_000)  # Recepción
+        self.assertEqual(tope_por_trabajo(7), 520_000)  # Frontend
+        self.assertEqual(tope_por_trabajo(8), 560_000)  # Backend
+        self.assertEqual(tope_por_trabajo(5), 440_000)  # Datos
+        with self.assertRaises(TopeExcedido):
+            Presupuesto(100).registrar("x", 200, 40_000)
+
+    def test_el_interruptor_de_pausa_frena_la_corrida(self):
+        pausa = self.raiz / "PAUSA"
+        pausa.write_text("", encoding="utf-8")
+        r = self.motor(pausa=pausa).correr()
+        self.assertEqual(r.estado, "pausada")
+        self.assertEqual(self.ejecutor.llamadas, [])
+
+
+class AprobacionPrevia(Base):
+    def test_aprobacion_antes_de_un_paso_es_obligatoria(self):
+        self.grafo["pasos"][5]["aprobacion_antes"] = "Aprobar migración"
+        m = self.motor(aprueba=False)
+        self.assertEqual(m.correr().estado, "rechazada")
+        self.assertNotIn("programacion", [p for (p, _, _) in self.ejecutor.llamadas])
+
+
+class TrazasSeguras(unittest.TestCase):
+    def test_tapa_secretos_conocidos(self):
+        t = tapar_secretos("usa sk-abcdefghijklmnop12345 y password=hunter2 y token: abc123 y ghp_" + "a" * 30)
+        for malo in ("sk-abcdefghijklmnop12345", "hunter2", "abc123", "ghp_aaaa"):
+            self.assertNotIn(malo, t)
+        self.assertIn("[SECRETO]", t)
+
+    def test_el_resumen_se_corta_y_las_crudas_no_se_sobrescriben(self):
+        with tempfile.TemporaryDirectory() as d:
+            t = Trazas("x1", Path(d))
+            e = t.emitir("prueba", resumen="a" * 1000)
+            t.cerrar()
+            self.assertEqual(len(e["resumen"]), 280)
+            with self.assertRaises(FileExistsError):
+                Trazas("x1", Path(d))
+            with self.assertRaises(ValueError):
+                Trazas("../malo", Path(d))
+
+    def test_anotar_crea_la_capa_de_trabajo_sin_tocar_la_cruda(self):
+        with tempfile.TemporaryDirectory() as d:
+            raiz = Path(d)
+            t = Trazas("x2", raiz)
+            t.emitir("paso_terminado", agente="a")
+            t.cerrar()
+            antes = (raiz / "crudas" / "x2.jsonl").read_text(encoding="utf-8")
+            nota = anotar("x2", 1, "mal", "se equivocó de piso, password=abc", raiz)
+            self.assertNotIn("abc", nota["motivo"])
+            self.assertEqual(antes, (raiz / "crudas" / "x2.jsonl").read_text(encoding="utf-8"))
+            self.assertTrue((raiz / "trabajo" / "x2.anotaciones.jsonl").exists())
+            with self.assertRaises(ValueError):
+                anotar("x2", 99, "bien", "no existe", raiz)
+
+
+class ColaDeTres(unittest.TestCase):
+    def test_maximo_tres_activos(self):
+        with tempfile.TemporaryDirectory() as d:
+            c = Cola(Path(d) / "cola.json")
+            for n in "abcd":
+                c.encolar(n)
+            self.assertEqual([c.iniciar_siguiente() for _ in range(4)], ["a", "b", "c", None])
+            c.terminar("b")
+            self.assertEqual(c.iniciar_siguiente(), "d")
+            self.assertEqual(Cola(Path(d) / "cola.json").activos, ["a", "c", "d"])  # el estado persiste
+            with self.assertRaises(ValueError):
+                c.encolar("a")
+
+
+if __name__ == "__main__":
+    unittest.main()

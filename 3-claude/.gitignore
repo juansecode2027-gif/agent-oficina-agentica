@@ -1,0 +1,7 @@
+# Estado y trazas locales del arnés: pueden contener datos de repositorios
+arnes/estado-local/
+memoria/episodica/crudas/
+memoria/episodica/trabajo/
+memoria/episodica/casos/
+__pycache__/
+*.pyc
