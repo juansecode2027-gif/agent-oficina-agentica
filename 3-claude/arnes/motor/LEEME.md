@@ -14,9 +14,9 @@ Corre el loop de **un piso** (nivel 2 del arnés, decisión A18). Es código det
 | `estado_cli.py` | Consola: ver y responder aprobaciones, ver la cola, indexar y consultar trazas |
 | `ejecutor.py` | Interfaz del ejecutor y el ejecutor simulado |
 | `simular.py` | Corre un piso completo con agentes simulados |
-| `pruebas/` | 43 pruebas sin gastar tokens |
+| `pruebas/` | 53 pruebas sin gastar tokens |
 
-El grafo de cada piso vive en `3-claude/arnes/grafo/<piso>.json` y se escribe a partir de su `orquestaciones/*.md`. Hoy existe el de `recepcion-triaje`.
+El grafo de cada piso vive en `3-claude/arnes/grafo/<piso>.json` y se escribe a partir de su `orquestaciones/*.md`. Existen los de `recepcion-triaje`, `marketing-digital` (libros y videos), `frontend-ux`, `backend-apis` y `datos-sql`.
 
 ## Comandos (desde la raíz del repositorio)
 
@@ -38,6 +38,10 @@ python -I 3-claude/arnes/motor/estado_cli.py consultas                   # token
 - Máximo 3 vueltas por loop de corrección; a la siguiente, `escalada`. El grafo no puede pedir más de 3.
 - La corrección vuelve solo al agente responsable, no a todo el piso.
 - **Revisores en paralelo** (por ejemplo el Tester y el Revisor de Frontend y Backend): el motor junta los hallazgos que bloquean de todos, no solo del primero. Cuenta una sola vuelta, manda cada hallazgo a su responsable y, después de corregir, **vuelve a correr a todos los revisores del grupo**, porque la corrección pudo romper algo que otro ya había dado por bueno.
+- **Rechazo que reabre** (`si_rechaza` en una puerta): si Juanse rechaza, el trabajo se reabre desde el paso indicado y cuenta como una vuelta (máximo 3, después `escalada`). Sin `si_rechaza`, el rechazo termina la corrida. El destino tiene que ser un paso anterior a la puerta.
+- **Puerta solo si hay dudas** (`si_preguntas`): el motor se detiene a esperar a Juanse únicamente si algún agente dejó `preguntas` en su resultado; si no, la puerta se omite y queda anotado.
+- **Paso opcional** (`opcional`): corre solo si el resultado de un paso anterior lo activó (`activar`); si no, queda anotado como omitido. Lo decide el Líder en su plan.
+- **Repetir desde el destino** (`repite_desde_destino` en `corrige`): una corrección reabre todo desde el paso al que vuelve, incluidas las puertas. Se usa en Datos: un cambio de diseño obliga a repetir la prueba en la copia y la aprobación antes de tocar datos reales.
 - Tope de tokens por llamada y por trabajo; al pasarse, la corrida termina en `tope`.
 - Interruptor de pausa: si existe `3-claude/arnes/estado-local/PAUSA`, la corrida se detiene antes del siguiente paso.
 - Aprobación: un paso puede pedirla antes de ejecutarse (`aprobacion_antes`, para el piso Datos) o ser una puerta (`aprobacion`). Sin respuesta afirmativa, la corrida termina en `rechazada`. Por el estado, gana la primera respuesta, queda registrado desde dónde (`terminal`, `oficina` o `centro`) y, si nadie responde en el tiempo máximo, vence y cuenta como rechazada.
@@ -48,9 +52,8 @@ python -I 3-claude/arnes/motor/estado_cli.py consultas                   # token
 ## Lo que falta (en este orden)
 
 1. **Ejecutor real** con `claude_agent_sdk`, en `3-claude/agentes-sdk/` (llama a Claude, así que va aparte). Debe cumplir: repositorio como dato no confiable, permisos por rol, copia de trabajo.
-2. Grafos de Frontend, Backend y Datos.
-3. Estado del repositorio por corrida (documentos de cada paso) y entregas entre pisos por la ficha de ruta.
-4. Aprobación por el panel visual (Gemini).
-5. Script que lee las trazas y propone mejoras (memoria procedimental).
+2. Estado del repositorio por corrida (documentos de cada paso) y entregas entre pisos por la ficha de ruta.
+3. Aprobación por el panel visual (Gemini).
+4. Script que lee las trazas y propone mejoras (memoria procedimental).
 
 Límites de esta versión: las corridas no se reanudan tras un corte; la pausa se revisa entre pasos, no durante uno; el motor todavía no pide la cola (la usa quien lance las corridas).

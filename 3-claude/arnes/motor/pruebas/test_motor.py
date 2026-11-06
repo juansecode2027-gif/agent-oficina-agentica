@@ -327,5 +327,93 @@ class TrazasSeguras(unittest.TestCase):
                 anotar("x2", 99, "bien", "no existe", raiz)
 
 
+class PuertasYPasosEspeciales(unittest.TestCase):
+    """Rechazo que reabre el trabajo, puerta de preguntas y pasos opcionales (Frontend, Backend y Datos)."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.raiz = Path(self.tmp.name)
+        self.perfiles = cargar_perfiles(RAIZ_CLAUDE / "departamentos" / "recepcion-triaje" / "agentes")
+
+    def correr(self, pasos, guion=None, respuestas=True, corrida="e1"):
+        grafo = {"id": "prueba-especial", "piso": "recepcion-triaje", "vueltas_maximas": 3, "pasos": pasos}
+        self.ejecutor = EjecutorSimulado(guion or {})
+        self.aprobador = AprobadorFijo(respuestas)
+        r = Motor(grafo, self.perfiles, self.ejecutor, Trazas.de_grafo(grafo, corrida, self.raiz), self.aprobador).correr()
+        return r, [p for (p, _, _) in self.ejecutor.llamadas]
+
+    def test_el_rechazo_reabre_desde_el_plan_y_cuenta_como_vuelta(self):
+        pasos = [{"id": "plan", "agente": "lider-recepcion"}, {"id": "hacer", "agente": "redactor-encargo"},
+                 {"id": "aprobacion", "aprobacion": "Aprobar", "si_rechaza": {"vuelve": "plan", "max": 3}}]
+        r, llamadas = self.correr(pasos, respuestas=[False, True])
+        self.assertEqual(r.estado, "aprobada")
+        self.assertEqual(r.vueltas, 1)
+        self.assertEqual(llamadas, ["plan", "hacer", "plan", "hacer"])
+        self.assertEqual([e["tipo"] for e in leer("e1", self.raiz) if e["tipo"] == "rechazo_reabre"], ["rechazo_reabre"])
+
+    def test_a_la_cuarta_vez_que_rechaza_escala(self):
+        pasos = [{"id": "plan", "agente": "lider-recepcion"},
+                 {"id": "aprobacion", "aprobacion": "Aprobar", "si_rechaza": {"vuelve": "plan"}}]
+        r, llamadas = self.correr(pasos, respuestas=[False, False, False, False, True])
+        self.assertEqual(r.estado, "escalada")
+        self.assertEqual(r.vueltas, 4)
+        self.assertEqual(llamadas.count("plan"), 4)
+
+    def test_sin_si_rechaza_el_rechazo_termina_la_corrida(self):
+        pasos = [{"id": "plan", "agente": "lider-recepcion"}, {"id": "aprobacion", "aprobacion": "Aprobar"}]
+        r, _ = self.correr(pasos, respuestas=False)
+        self.assertEqual(r.estado, "rechazada")
+
+    def test_la_puerta_de_preguntas_solo_se_detiene_si_hay_preguntas(self):
+        pasos = [{"id": "plan", "agente": "lider-recepcion"}, {"id": "preguntas", "aprobacion": "Responder", "si_preguntas": True},
+                 {"id": "hacer", "agente": "redactor-encargo"}]
+        r, _ = self.correr(pasos)
+        self.assertEqual(r.estado, "aprobada")
+        self.assertEqual(self.aprobador.pedidas, [])  # sin dudas no molesta a Juanse
+        self.assertIn("puerta_omitida", [e["tipo"] for e in leer("e1", self.raiz)])
+        con_dudas = {("plan", 1): Resultado(tokens_entrada=50, tokens_salida=50, preguntas=["¿Qué base de datos usan?"])}
+        r, _ = self.correr(pasos, guion=con_dudas, corrida="e2")
+        self.assertEqual(self.aprobador.pedidas, ["Responder"])
+
+    def test_las_preguntas_se_vacian_despues_de_responderlas(self):
+        pasos = [{"id": "plan", "agente": "lider-recepcion"}, {"id": "p1", "aprobacion": "Responder 1", "si_preguntas": True},
+                 {"id": "p2", "aprobacion": "Responder 2", "si_preguntas": True}]
+        guion = {("plan", 1): Resultado(tokens_entrada=50, tokens_salida=50, preguntas=["x"])}
+        self.correr(pasos, guion=guion)
+        self.assertEqual(self.aprobador.pedidas, ["Responder 1"])
+
+    def test_el_paso_opcional_solo_corre_si_el_lider_lo_activa(self):
+        pasos = [{"id": "plan", "agente": "lider-recepcion"}, {"id": "extra", "agente": "redactor-encargo", "opcional": True},
+                 {"id": "cierre", "agente": "lider-recepcion"}]
+        _, llamadas = self.correr(pasos)
+        self.assertEqual(llamadas, ["plan", "cierre"])
+        activa = {("plan", 1): Resultado(tokens_entrada=50, tokens_salida=50, activar=["extra"])}
+        _, llamadas = self.correr(pasos, guion=activa, corrida="e2")
+        self.assertEqual(llamadas, ["plan", "extra", "cierre"])
+
+    def test_repite_desde_destino_reabre_todo_lo_que_sigue_incluida_la_puerta(self):
+        corrige = {"max": 3, "vuelve": {"lider-recepcion": "diseno"}, "por_defecto": "diseno", "repite_desde_destino": True}
+        pasos = [{"id": "diseno", "agente": "lider-recepcion"}, {"id": "copia", "agente": "redactor-encargo"},
+                 {"id": "rev", "agente": "revisor-ruta", "corrige": corrige}, {"id": "puerta", "aprobacion": "Aprobar migrar"}]
+        r, llamadas = self.correr(pasos, guion={("rev", 1): BLOQUEA("lider-recepcion")}, respuestas=[True, True])
+        self.assertEqual(r.estado, "aprobada")
+        self.assertEqual(llamadas, ["diseno", "copia", "rev", "diseno", "copia", "rev"])  # sin la marca, la copia no se repetiría
+        self.assertEqual(self.aprobador.pedidas, ["Aprobar migrar"])  # y la puerta se pide una sola vez, al final
+
+    def test_un_grafo_con_rechazo_hacia_adelante_es_invalido(self):
+        pasos = [{"id": "aprobacion", "aprobacion": "A", "si_rechaza": {"vuelve": "plan"}}, {"id": "plan", "agente": "lider-recepcion"}]
+        with self.assertRaises(GrafoInvalido):
+            validar_grafo({"id": "x", "piso": "recepcion-triaje", "pasos": pasos}, self.perfiles)
+
+    def test_las_marcas_solo_van_donde_corresponde(self):
+        malos = [[{"id": "a", "agente": "lider-recepcion", "si_preguntas": True}],
+                 [{"id": "a", "aprobacion": "A", "opcional": True}],
+                 [{"id": "a", "agente": "lider-recepcion", "si_rechaza": {"vuelve": "a"}}]]
+        for pasos in malos:
+            with self.assertRaises(GrafoInvalido):
+                validar_grafo({"id": "x", "piso": "recepcion-triaje", "pasos": pasos}, self.perfiles)
+
+
 if __name__ == "__main__":
     unittest.main()

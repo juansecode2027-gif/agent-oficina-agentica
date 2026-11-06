@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generado": "2026-11-06T20:19:58+00:00",
+  "generado": "2026-11-06T21:37:28+00:00",
   "alcance": "todas las oficinas",
   "agentes_total": 37,
   "pisos": [
@@ -139,7 +139,7 @@
         "proceso": "3-claude/departamentos/backend-apis/proceso.md",
         "reglas": "3-claude/departamentos/backend-apis/compartidos/reglas.md"
       },
-      "grafo": null
+      "grafo": "3-claude/arnes/grafo/backend-apis.json"
     },
     {
       "piso": "costos-eficiencia",
@@ -240,7 +240,7 @@
         "proceso": "3-claude/departamentos/datos-sql/proceso.md",
         "reglas": "3-claude/departamentos/datos-sql/compartidos/reglas.md"
       },
-      "grafo": null
+      "grafo": "3-claude/arnes/grafo/datos-sql.json"
     },
     {
       "piso": "devops-cloud",
@@ -365,7 +365,7 @@
         "proceso": "3-claude/departamentos/frontend-ux/proceso.md",
         "reglas": "3-claude/departamentos/frontend-ux/compartidos/reglas.md"
       },
-      "grafo": null
+      "grafo": "3-claude/arnes/grafo/frontend-ux.json"
     },
     {
       "piso": "marketing-digital",

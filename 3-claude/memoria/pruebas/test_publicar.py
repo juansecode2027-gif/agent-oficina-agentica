@@ -188,12 +188,21 @@ class Episodica(unittest.TestCase):
         self.assertNotIn("Revisa qué tienen en común", textos)  # no hubo escalamientos
         self.assertTrue(all(s["fuente"].startswith("evals-teoria.md") for s in rec["sugerencias"]))
 
-    def test_las_oficinas_sin_grafo_ni_corridas_lo_dicen_en_vez_de_inventar(self):
+    def test_las_oficinas_sin_corridas_lo_dicen_en_vez_de_inventar(self):
         fe = [p for p in self.loop()["pisos"] if p["piso"] == "frontend-ux"][0]["orquestaciones"][0]
-        self.assertIsNone(fe["grafo"])
-        self.assertIsNone(fe["corrida"])
+        self.assertIsNotNone(fe["grafo"])                  # ya tiene su grafo
+        self.assertIsNone(fe["corrida"])                   # pero nunca corrió: no se inventa una corrida
         self.assertEqual(fe["indicadores"], [])
-        self.assertEqual(len(fe["notas"]), 2)
+        self.assertEqual(len(fe["notas"]), 1)
+
+    def test_el_grafo_visual_marca_pasos_opcionales_puertas_condicionales_y_rechazos(self):
+        be = [p for p in self.loop()["pisos"] if p["piso"] == "backend-apis"][0]["orquestaciones"][0]["grafo"]
+        nodos = {n["id"]: n for n in be["nodos"]}
+        self.assertTrue(nodos["integraciones"]["opcional"])
+        self.assertTrue(nodos["responder-preguntas"]["solo_si_hay_preguntas"])
+        self.assertFalse(nodos["servicios"]["opcional"])
+        rechazos = {(a["de"], a["a"]) for a in be["aristas"] if a["tipo"] == "rechazo"}
+        self.assertEqual(rechazos, {("aprobar-migraciones", "persistencia"), ("aprobacion", "plan")})
 
     def test_una_oficina_con_dos_loops_trae_el_grafo_de_cada_uno(self):
         md = [p for p in self.loop()["pisos"] if p["piso"] == "marketing-digital"][0]

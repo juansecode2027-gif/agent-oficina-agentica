@@ -1,0 +1,100 @@
+{
+  "id": "backend-apis",
+  "piso": "backend-apis",
+  "version_arnes": "1.1",
+  "vueltas_maximas": 3,
+  "fuente": "3-claude/departamentos/backend-apis/orquestaciones/nucleo-backend.md",
+  "pasos": [
+    {
+      "id": "diagnostico",
+      "agente": "analista-backend"
+    },
+    {
+      "id": "preguntas",
+      "agente": "lider-backend"
+    },
+    {
+      "id": "responder-preguntas",
+      "aprobacion": "Responder las preguntas del piso",
+      "si_preguntas": true,
+      "detalle": "Juanse responde lo que falta del stack; la base de datos primero."
+    },
+    {
+      "id": "plan",
+      "agente": "lider-backend"
+    },
+    {
+      "id": "contrato",
+      "agente": "arquitecto-api"
+    },
+    {
+      "id": "servicios",
+      "agente": "ingeniero-servicios",
+      "grupo_paralelo": "construir"
+    },
+    {
+      "id": "persistencia",
+      "agente": "ingeniero-persistencia",
+      "grupo_paralelo": "construir"
+    },
+    {
+      "id": "integraciones",
+      "agente": "ingeniero-integraciones",
+      "grupo_paralelo": "construir",
+      "opcional": true
+    },
+    {
+      "id": "aprobar-migraciones",
+      "aprobacion": "Aprobar migraciones que borran o cambian datos",
+      "si_preguntas": true,
+      "detalle": "Solo se pide si hay migraciones que borran o cambian datos: Juanse ve cuáles, cuántos registros toca cada una y cómo se revierte.",
+      "si_rechaza": {
+        "vuelve": "persistencia",
+        "max": 3
+      }
+    },
+    {
+      "id": "pruebas",
+      "agente": "tester-backend",
+      "grupo_paralelo": "revisar",
+      "corrige": {
+        "max": 3,
+        "vuelve": {
+          "ingeniero-servicios": "servicios",
+          "ingeniero-persistencia": "persistencia",
+          "ingeniero-integraciones": "integraciones",
+          "arquitecto-api": "contrato"
+        },
+        "por_defecto": "servicios"
+      }
+    },
+    {
+      "id": "revision",
+      "agente": "revisor-seguridad-rendimiento",
+      "grupo_paralelo": "revisar",
+      "corrige": {
+        "max": 3,
+        "vuelve": {
+          "ingeniero-servicios": "servicios",
+          "ingeniero-persistencia": "persistencia",
+          "ingeniero-integraciones": "integraciones",
+          "arquitecto-api": "contrato"
+        },
+        "por_defecto": "servicios"
+      }
+    },
+    {
+      "id": "resumen",
+      "agente": "lider-backend"
+    },
+    {
+      "id": "aprobacion",
+      "aprobacion": "Aprobar el trabajo de Backend",
+      "detalle": "Juanse ve el objetivo, el contrato de API y su versión, qué cambió, las migraciones, la evidencia, los pendientes y los riesgos.",
+      "si_rechaza": {
+        "vuelve": "plan",
+        "max": 3
+      }
+    }
+  ]
+}

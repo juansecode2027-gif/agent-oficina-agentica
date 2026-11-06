@@ -1,0 +1,85 @@
+{
+  "id": "datos-sql",
+  "piso": "datos-sql",
+  "version_arnes": "1.1",
+  "vueltas_maximas": 3,
+  "fuente": "3-claude/departamentos/datos-sql/orquestaciones/nucleo-datos.md",
+  "pasos": [
+    {
+      "id": "diagnostico",
+      "agente": "analista-datos"
+    },
+    {
+      "id": "preguntas",
+      "agente": "lider-datos"
+    },
+    {
+      "id": "responder-preguntas",
+      "aprobacion": "Responder las preguntas del piso",
+      "si_preguntas": true,
+      "detalle": "Juanse responde lo que falta del stack: una sola pregunta con todo lo que pidieron los agentes."
+    },
+    {
+      "id": "plan",
+      "agente": "lider-datos"
+    },
+    {
+      "id": "diseno",
+      "agente": "arquitecto-datos"
+    },
+    {
+      "id": "migracion-copia",
+      "agente": "ingeniero-migracion-datos"
+    },
+    {
+      "id": "revision-copia",
+      "agente": "revisor-rendimiento-seguridad-datos",
+      "corrige": {
+        "max": 3,
+        "vuelve": {
+          "ingeniero-migracion-datos": "migracion-copia",
+          "arquitecto-datos": "diseno"
+        },
+        "por_defecto": "migracion-copia",
+        "repite_desde_destino": true
+      }
+    },
+    {
+      "id": "aprobar-migracion-real",
+      "aprobacion": "Aprobar tocar los datos reales",
+      "detalle": "Juanse ve la lista exacta de qué se toca, cuántos registros, el respaldo verificado y cómo se revierte.",
+      "si_rechaza": {
+        "vuelve": "diseno",
+        "max": 3
+      }
+    },
+    {
+      "id": "migracion-real",
+      "agente": "ingeniero-migracion-datos"
+    },
+    {
+      "id": "revision-final",
+      "agente": "revisor-rendimiento-seguridad-datos",
+      "corrige": {
+        "max": 3,
+        "vuelve": {
+          "ingeniero-migracion-datos": "migracion-real"
+        },
+        "por_defecto": "migracion-real"
+      }
+    },
+    {
+      "id": "resumen",
+      "agente": "lider-datos"
+    },
+    {
+      "id": "aprobacion",
+      "aprobacion": "Aprobar el trabajo de Datos",
+      "detalle": "Juanse ve el objetivo, el modelo nuevo, la evidencia y los riesgos.",
+      "si_rechaza": {
+        "vuelve": "plan",
+        "max": 3
+      }
+    }
+  ]
+}

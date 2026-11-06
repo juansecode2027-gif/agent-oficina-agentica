@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generado": "2026-11-06T20:19:58+00:00",
+  "generado": "2026-11-06T21:37:28+00:00",
   "alcance": "todas las oficinas",
   "partes": [
     {
@@ -89,12 +89,348 @@
           "orquestacion": "backend-apis",
           "nombre": "Núcleo de Backend",
           "lider": "lider-backend",
-          "grafo": null,
+          "grafo": {
+            "id": "backend-apis",
+            "vueltas_maximas": 3,
+            "nodos": [
+              {
+                "id": "diagnostico",
+                "tipo": "agente",
+                "agente": "analista-backend",
+                "nombre": "Analista de backend",
+                "modelo": "sonnet",
+                "rol": "solo-lectura",
+                "grupo_paralelo": null,
+                "es_revision": false,
+                "aprobacion_antes": null,
+                "opcional": false,
+                "solo_si_hay_preguntas": false
+              },
+              {
+                "id": "preguntas",
+                "tipo": "agente",
+                "agente": "lider-backend",
+                "nombre": "Líder Backend",
+                "modelo": "opus",
+                "rol": "lider",
+                "grupo_paralelo": null,
+                "es_revision": false,
+                "aprobacion_antes": null,
+                "opcional": false,
+                "solo_si_hay_preguntas": false
+              },
+              {
+                "id": "responder-preguntas",
+                "tipo": "aprobacion",
+                "agente": null,
+                "nombre": "Responder las preguntas del piso",
+                "modelo": null,
+                "rol": null,
+                "grupo_paralelo": null,
+                "es_revision": false,
+                "aprobacion_antes": null,
+                "opcional": false,
+                "solo_si_hay_preguntas": true
+              },
+              {
+                "id": "plan",
+                "tipo": "agente",
+                "agente": "lider-backend",
+                "nombre": "Líder Backend",
+                "modelo": "opus",
+                "rol": "lider",
+                "grupo_paralelo": null,
+                "es_revision": false,
+                "aprobacion_antes": null,
+                "opcional": false,
+                "solo_si_hay_preguntas": false
+              },
+              {
+                "id": "contrato",
+                "tipo": "agente",
+                "agente": "arquitecto-api",
+                "nombre": "Arquitecto de API",
+                "modelo": "opus",
+                "rol": "diseno",
+                "grupo_paralelo": null,
+                "es_revision": false,
+                "aprobacion_antes": null,
+                "opcional": false,
+                "solo_si_hay_preguntas": false
+              },
+              {
+                "id": "servicios",
+                "tipo": "agente",
+                "agente": "ingeniero-servicios",
+                "nombre": "Ingeniero de servicios",
+                "modelo": "sonnet",
+                "rol": "escritura-codigo",
+                "grupo_paralelo": "construir",
+                "es_revision": false,
+                "aprobacion_antes": null,
+                "opcional": false,
+                "solo_si_hay_preguntas": false
+              },
+              {
+                "id": "persistencia",
+                "tipo": "agente",
+                "agente": "ingeniero-persistencia",
+                "nombre": "Ingeniero de persistencia",
+                "modelo": "sonnet",
+                "rol": "escritura-codigo",
+                "grupo_paralelo": "construir",
+                "es_revision": false,
+                "aprobacion_antes": null,
+                "opcional": false,
+                "solo_si_hay_preguntas": false
+              },
+              {
+                "id": "integraciones",
+                "tipo": "agente",
+                "agente": "ingeniero-integraciones",
+                "nombre": "Ingeniero de integraciones",
+                "modelo": "sonnet",
+                "rol": "escritura-codigo",
+                "grupo_paralelo": "construir",
+                "es_revision": false,
+                "aprobacion_antes": null,
+                "opcional": true,
+                "solo_si_hay_preguntas": false
+              },
+              {
+                "id": "aprobar-migraciones",
+                "tipo": "aprobacion",
+                "agente": null,
+                "nombre": "Aprobar migraciones que borran o cambian datos",
+                "modelo": null,
+                "rol": null,
+                "grupo_paralelo": null,
+                "es_revision": false,
+                "aprobacion_antes": null,
+                "opcional": false,
+                "solo_si_hay_preguntas": true
+              },
+              {
+                "id": "pruebas",
+                "tipo": "agente",
+                "agente": "tester-backend",
+                "nombre": "Tester Backend",
+                "modelo": "sonnet",
+                "rol": "pruebas",
+                "grupo_paralelo": "revisar",
+                "es_revision": true,
+                "aprobacion_antes": null,
+                "opcional": false,
+                "solo_si_hay_preguntas": false
+              },
+              {
+                "id": "revision",
+                "tipo": "agente",
+                "agente": "revisor-seguridad-rendimiento",
+                "nombre": "Revisor de seguridad y rendimiento",
+                "modelo": "opus",
+                "rol": "solo-lectura",
+                "grupo_paralelo": "revisar",
+                "es_revision": true,
+                "aprobacion_antes": null,
+                "opcional": false,
+                "solo_si_hay_preguntas": false
+              },
+              {
+                "id": "resumen",
+                "tipo": "agente",
+                "agente": "lider-backend",
+                "nombre": "Líder Backend",
+                "modelo": "opus",
+                "rol": "lider",
+                "grupo_paralelo": null,
+                "es_revision": false,
+                "aprobacion_antes": null,
+                "opcional": false,
+                "solo_si_hay_preguntas": false
+              },
+              {
+                "id": "aprobacion",
+                "tipo": "aprobacion",
+                "agente": null,
+                "nombre": "Aprobar el trabajo de Backend",
+                "modelo": null,
+                "rol": null,
+                "grupo_paralelo": null,
+                "es_revision": false,
+                "aprobacion_antes": null,
+                "opcional": false,
+                "solo_si_hay_preguntas": false
+              }
+            ],
+            "aristas": [
+              {
+                "de": "diagnostico",
+                "a": "preguntas",
+                "tipo": "secuencia"
+              },
+              {
+                "de": "preguntas",
+                "a": "responder-preguntas",
+                "tipo": "secuencia"
+              },
+              {
+                "de": "responder-preguntas",
+                "a": "plan",
+                "tipo": "secuencia"
+              },
+              {
+                "de": "plan",
+                "a": "contrato",
+                "tipo": "secuencia"
+              },
+              {
+                "de": "contrato",
+                "a": "servicios",
+                "tipo": "paralelo"
+              },
+              {
+                "de": "contrato",
+                "a": "persistencia",
+                "tipo": "paralelo"
+              },
+              {
+                "de": "contrato",
+                "a": "integraciones",
+                "tipo": "paralelo"
+              },
+              {
+                "de": "servicios",
+                "a": "aprobar-migraciones",
+                "tipo": "paralelo"
+              },
+              {
+                "de": "persistencia",
+                "a": "aprobar-migraciones",
+                "tipo": "paralelo"
+              },
+              {
+                "de": "integraciones",
+                "a": "aprobar-migraciones",
+                "tipo": "paralelo"
+              },
+              {
+                "de": "aprobar-migraciones",
+                "a": "pruebas",
+                "tipo": "paralelo"
+              },
+              {
+                "de": "aprobar-migraciones",
+                "a": "revision",
+                "tipo": "paralelo"
+              },
+              {
+                "de": "pruebas",
+                "a": "resumen",
+                "tipo": "paralelo"
+              },
+              {
+                "de": "revision",
+                "a": "resumen",
+                "tipo": "paralelo"
+              },
+              {
+                "de": "resumen",
+                "a": "aprobacion",
+                "tipo": "secuencia"
+              },
+              {
+                "de": "pruebas",
+                "a": "contrato",
+                "tipo": "correccion",
+                "vueltas_maximas": 3,
+                "responsables": [
+                  "arquitecto-api"
+                ]
+              },
+              {
+                "de": "pruebas",
+                "a": "integraciones",
+                "tipo": "correccion",
+                "vueltas_maximas": 3,
+                "responsables": [
+                  "ingeniero-integraciones"
+                ]
+              },
+              {
+                "de": "pruebas",
+                "a": "persistencia",
+                "tipo": "correccion",
+                "vueltas_maximas": 3,
+                "responsables": [
+                  "ingeniero-persistencia"
+                ]
+              },
+              {
+                "de": "pruebas",
+                "a": "servicios",
+                "tipo": "correccion",
+                "vueltas_maximas": 3,
+                "responsables": [
+                  "ingeniero-servicios"
+                ]
+              },
+              {
+                "de": "revision",
+                "a": "contrato",
+                "tipo": "correccion",
+                "vueltas_maximas": 3,
+                "responsables": [
+                  "arquitecto-api"
+                ]
+              },
+              {
+                "de": "revision",
+                "a": "integraciones",
+                "tipo": "correccion",
+                "vueltas_maximas": 3,
+                "responsables": [
+                  "ingeniero-integraciones"
+                ]
+              },
+              {
+                "de": "revision",
+                "a": "persistencia",
+                "tipo": "correccion",
+                "vueltas_maximas": 3,
+                "responsables": [
+                  "ingeniero-persistencia"
+                ]
+              },
+              {
+                "de": "revision",
+                "a": "servicios",
+                "tipo": "correccion",
+                "vueltas_maximas": 3,
+                "responsables": [
+                  "ingeniero-servicios"
+                ]
+              },
+              {
+                "de": "aprobar-migraciones",
+                "a": "persistencia",
+                "tipo": "rechazo",
+                "vueltas_maximas": 3,
+                "responsables": []
+              },
+              {
+                "de": "aprobacion",
+                "a": "plan",
+                "tipo": "rechazo",
+                "vueltas_maximas": 3,
+                "responsables": []
+              }
+            ]
+          },
           "corrida": null,
           "indicadores": [],
           "sugerencias": [],
           "notas": [
-            "Esta orquestación todavía no tiene grafo del loop: el monitor no puede dibujar su flujo.",
             "Todavía no hay corridas."
           ]
         }
@@ -113,12 +449,270 @@
           "orquestacion": "datos-sql",
           "nombre": "Núcleo de Datos",
           "lider": "lider-datos",
-          "grafo": null,
+          "grafo": {
+            "id": "datos-sql",
+            "vueltas_maximas": 3,
+            "nodos": [
+              {
+                "id": "diagnostico",
+                "tipo": "agente",
+                "agente": "analista-datos",
+                "nombre": "Analista de datos",
+                "modelo": "sonnet",
+                "rol": "solo-lectura",
+                "grupo_paralelo": null,
+                "es_revision": false,
+                "aprobacion_antes": null,
+                "opcional": false,
+                "solo_si_hay_preguntas": false
+              },
+              {
+                "id": "preguntas",
+                "tipo": "agente",
+                "agente": "lider-datos",
+                "nombre": "Líder de datos",
+                "modelo": "opus",
+                "rol": "lider",
+                "grupo_paralelo": null,
+                "es_revision": false,
+                "aprobacion_antes": null,
+                "opcional": false,
+                "solo_si_hay_preguntas": false
+              },
+              {
+                "id": "responder-preguntas",
+                "tipo": "aprobacion",
+                "agente": null,
+                "nombre": "Responder las preguntas del piso",
+                "modelo": null,
+                "rol": null,
+                "grupo_paralelo": null,
+                "es_revision": false,
+                "aprobacion_antes": null,
+                "opcional": false,
+                "solo_si_hay_preguntas": true
+              },
+              {
+                "id": "plan",
+                "tipo": "agente",
+                "agente": "lider-datos",
+                "nombre": "Líder de datos",
+                "modelo": "opus",
+                "rol": "lider",
+                "grupo_paralelo": null,
+                "es_revision": false,
+                "aprobacion_antes": null,
+                "opcional": false,
+                "solo_si_hay_preguntas": false
+              },
+              {
+                "id": "diseno",
+                "tipo": "agente",
+                "agente": "arquitecto-datos",
+                "nombre": "Arquitecto de datos",
+                "modelo": "opus",
+                "rol": "diseno",
+                "grupo_paralelo": null,
+                "es_revision": false,
+                "aprobacion_antes": null,
+                "opcional": false,
+                "solo_si_hay_preguntas": false
+              },
+              {
+                "id": "migracion-copia",
+                "tipo": "agente",
+                "agente": "ingeniero-migracion-datos",
+                "nombre": "Ingeniero de migración de datos",
+                "modelo": "sonnet",
+                "rol": "escritura-codigo",
+                "grupo_paralelo": null,
+                "es_revision": false,
+                "aprobacion_antes": null,
+                "opcional": false,
+                "solo_si_hay_preguntas": false
+              },
+              {
+                "id": "revision-copia",
+                "tipo": "agente",
+                "agente": "revisor-rendimiento-seguridad-datos",
+                "nombre": "Revisor de rendimiento y seguridad de datos",
+                "modelo": "opus",
+                "rol": "solo-lectura",
+                "grupo_paralelo": null,
+                "es_revision": true,
+                "aprobacion_antes": null,
+                "opcional": false,
+                "solo_si_hay_preguntas": false
+              },
+              {
+                "id": "aprobar-migracion-real",
+                "tipo": "aprobacion",
+                "agente": null,
+                "nombre": "Aprobar tocar los datos reales",
+                "modelo": null,
+                "rol": null,
+                "grupo_paralelo": null,
+                "es_revision": false,
+                "aprobacion_antes": null,
+                "opcional": false,
+                "solo_si_hay_preguntas": false
+              },
+              {
+                "id": "migracion-real",
+                "tipo": "agente",
+                "agente": "ingeniero-migracion-datos",
+                "nombre": "Ingeniero de migración de datos",
+                "modelo": "sonnet",
+                "rol": "escritura-codigo",
+                "grupo_paralelo": null,
+                "es_revision": false,
+                "aprobacion_antes": null,
+                "opcional": false,
+                "solo_si_hay_preguntas": false
+              },
+              {
+                "id": "revision-final",
+                "tipo": "agente",
+                "agente": "revisor-rendimiento-seguridad-datos",
+                "nombre": "Revisor de rendimiento y seguridad de datos",
+                "modelo": "opus",
+                "rol": "solo-lectura",
+                "grupo_paralelo": null,
+                "es_revision": true,
+                "aprobacion_antes": null,
+                "opcional": false,
+                "solo_si_hay_preguntas": false
+              },
+              {
+                "id": "resumen",
+                "tipo": "agente",
+                "agente": "lider-datos",
+                "nombre": "Líder de datos",
+                "modelo": "opus",
+                "rol": "lider",
+                "grupo_paralelo": null,
+                "es_revision": false,
+                "aprobacion_antes": null,
+                "opcional": false,
+                "solo_si_hay_preguntas": false
+              },
+              {
+                "id": "aprobacion",
+                "tipo": "aprobacion",
+                "agente": null,
+                "nombre": "Aprobar el trabajo de Datos",
+                "modelo": null,
+                "rol": null,
+                "grupo_paralelo": null,
+                "es_revision": false,
+                "aprobacion_antes": null,
+                "opcional": false,
+                "solo_si_hay_preguntas": false
+              }
+            ],
+            "aristas": [
+              {
+                "de": "diagnostico",
+                "a": "preguntas",
+                "tipo": "secuencia"
+              },
+              {
+                "de": "preguntas",
+                "a": "responder-preguntas",
+                "tipo": "secuencia"
+              },
+              {
+                "de": "responder-preguntas",
+                "a": "plan",
+                "tipo": "secuencia"
+              },
+              {
+                "de": "plan",
+                "a": "diseno",
+                "tipo": "secuencia"
+              },
+              {
+                "de": "diseno",
+                "a": "migracion-copia",
+                "tipo": "secuencia"
+              },
+              {
+                "de": "migracion-copia",
+                "a": "revision-copia",
+                "tipo": "secuencia"
+              },
+              {
+                "de": "revision-copia",
+                "a": "aprobar-migracion-real",
+                "tipo": "secuencia"
+              },
+              {
+                "de": "aprobar-migracion-real",
+                "a": "migracion-real",
+                "tipo": "secuencia"
+              },
+              {
+                "de": "migracion-real",
+                "a": "revision-final",
+                "tipo": "secuencia"
+              },
+              {
+                "de": "revision-final",
+                "a": "resumen",
+                "tipo": "secuencia"
+              },
+              {
+                "de": "resumen",
+                "a": "aprobacion",
+                "tipo": "secuencia"
+              },
+              {
+                "de": "revision-copia",
+                "a": "diseno",
+                "tipo": "correccion",
+                "vueltas_maximas": 3,
+                "responsables": [
+                  "arquitecto-datos"
+                ]
+              },
+              {
+                "de": "revision-copia",
+                "a": "migracion-copia",
+                "tipo": "correccion",
+                "vueltas_maximas": 3,
+                "responsables": [
+                  "ingeniero-migracion-datos"
+                ]
+              },
+              {
+                "de": "revision-final",
+                "a": "migracion-real",
+                "tipo": "correccion",
+                "vueltas_maximas": 3,
+                "responsables": [
+                  "ingeniero-migracion-datos"
+                ]
+              },
+              {
+                "de": "aprobar-migracion-real",
+                "a": "diseno",
+                "tipo": "rechazo",
+                "vueltas_maximas": 3,
+                "responsables": []
+              },
+              {
+                "de": "aprobacion",
+                "a": "plan",
+                "tipo": "rechazo",
+                "vueltas_maximas": 3,
+                "responsables": []
+              }
+            ]
+          },
           "corrida": null,
           "indicadores": [],
           "sugerencias": [],
           "notas": [
-            "Esta orquestación todavía no tiene grafo del loop: el monitor no puede dibujar su flujo.",
             "Todavía no hay corridas."
           ]
         }
@@ -137,12 +731,291 @@
           "orquestacion": "frontend-ux",
           "nombre": "Orquestación Frontend",
           "lider": "lider-frontend",
-          "grafo": null,
+          "grafo": {
+            "id": "frontend-ux",
+            "vueltas_maximas": 3,
+            "nodos": [
+              {
+                "id": "diagnostico",
+                "tipo": "agente",
+                "agente": "analista-interfaz",
+                "nombre": "Analista de interfaz",
+                "modelo": "sonnet",
+                "rol": "solo-lectura",
+                "grupo_paralelo": null,
+                "es_revision": false,
+                "aprobacion_antes": null,
+                "opcional": false,
+                "solo_si_hay_preguntas": false
+              },
+              {
+                "id": "preguntas",
+                "tipo": "agente",
+                "agente": "lider-frontend",
+                "nombre": "Líder Frontend",
+                "modelo": "opus",
+                "rol": "lider",
+                "grupo_paralelo": null,
+                "es_revision": false,
+                "aprobacion_antes": null,
+                "opcional": false,
+                "solo_si_hay_preguntas": false
+              },
+              {
+                "id": "responder-preguntas",
+                "tipo": "aprobacion",
+                "agente": null,
+                "nombre": "Responder las preguntas del piso",
+                "modelo": null,
+                "rol": null,
+                "grupo_paralelo": null,
+                "es_revision": false,
+                "aprobacion_antes": null,
+                "opcional": false,
+                "solo_si_hay_preguntas": true
+              },
+              {
+                "id": "plan",
+                "tipo": "agente",
+                "agente": "lider-frontend",
+                "nombre": "Líder Frontend",
+                "modelo": "opus",
+                "rol": "lider",
+                "grupo_paralelo": null,
+                "es_revision": false,
+                "aprobacion_antes": null,
+                "opcional": false,
+                "solo_si_hay_preguntas": false
+              },
+              {
+                "id": "maqueta",
+                "tipo": "agente",
+                "agente": "disenador-ux-ui",
+                "nombre": "Diseñador UX/UI",
+                "modelo": "sonnet",
+                "rol": "diseno",
+                "grupo_paralelo": null,
+                "es_revision": false,
+                "aprobacion_antes": null,
+                "opcional": false,
+                "solo_si_hay_preguntas": false
+              },
+              {
+                "id": "componentes",
+                "tipo": "agente",
+                "agente": "ingeniero-componentes",
+                "nombre": "Ingeniero de componentes",
+                "modelo": "sonnet",
+                "rol": "escritura-codigo",
+                "grupo_paralelo": "construir",
+                "es_revision": false,
+                "aprobacion_antes": null,
+                "opcional": false,
+                "solo_si_hay_preguntas": false
+              },
+              {
+                "id": "estado",
+                "tipo": "agente",
+                "agente": "ingeniero-estado-datos",
+                "nombre": "Ingeniero de estado y datos",
+                "modelo": "sonnet",
+                "rol": "escritura-codigo",
+                "grupo_paralelo": "construir",
+                "es_revision": false,
+                "aprobacion_antes": null,
+                "opcional": false,
+                "solo_si_hay_preguntas": false
+              },
+              {
+                "id": "revision-diseno",
+                "tipo": "agente",
+                "agente": "disenador-ux-ui",
+                "nombre": "Diseñador UX/UI",
+                "modelo": "sonnet",
+                "rol": "diseno",
+                "grupo_paralelo": null,
+                "es_revision": true,
+                "aprobacion_antes": null,
+                "opcional": false,
+                "solo_si_hay_preguntas": false
+              },
+              {
+                "id": "pruebas",
+                "tipo": "agente",
+                "agente": "tester-frontend",
+                "nombre": "Tester Frontend",
+                "modelo": "sonnet",
+                "rol": "pruebas",
+                "grupo_paralelo": "revisar",
+                "es_revision": true,
+                "aprobacion_antes": null,
+                "opcional": false,
+                "solo_si_hay_preguntas": false
+              },
+              {
+                "id": "calidad",
+                "tipo": "agente",
+                "agente": "revisor-calidad",
+                "nombre": "Revisor de calidad",
+                "modelo": "sonnet",
+                "rol": "solo-lectura",
+                "grupo_paralelo": "revisar",
+                "es_revision": true,
+                "aprobacion_antes": null,
+                "opcional": false,
+                "solo_si_hay_preguntas": false
+              },
+              {
+                "id": "resumen",
+                "tipo": "agente",
+                "agente": "lider-frontend",
+                "nombre": "Líder Frontend",
+                "modelo": "opus",
+                "rol": "lider",
+                "grupo_paralelo": null,
+                "es_revision": false,
+                "aprobacion_antes": null,
+                "opcional": false,
+                "solo_si_hay_preguntas": false
+              },
+              {
+                "id": "aprobacion",
+                "tipo": "aprobacion",
+                "agente": null,
+                "nombre": "Aprobar el trabajo de Frontend",
+                "modelo": null,
+                "rol": null,
+                "grupo_paralelo": null,
+                "es_revision": false,
+                "aprobacion_antes": null,
+                "opcional": false,
+                "solo_si_hay_preguntas": false
+              }
+            ],
+            "aristas": [
+              {
+                "de": "diagnostico",
+                "a": "preguntas",
+                "tipo": "secuencia"
+              },
+              {
+                "de": "preguntas",
+                "a": "responder-preguntas",
+                "tipo": "secuencia"
+              },
+              {
+                "de": "responder-preguntas",
+                "a": "plan",
+                "tipo": "secuencia"
+              },
+              {
+                "de": "plan",
+                "a": "maqueta",
+                "tipo": "secuencia"
+              },
+              {
+                "de": "maqueta",
+                "a": "componentes",
+                "tipo": "paralelo"
+              },
+              {
+                "de": "maqueta",
+                "a": "estado",
+                "tipo": "paralelo"
+              },
+              {
+                "de": "componentes",
+                "a": "revision-diseno",
+                "tipo": "paralelo"
+              },
+              {
+                "de": "estado",
+                "a": "revision-diseno",
+                "tipo": "paralelo"
+              },
+              {
+                "de": "revision-diseno",
+                "a": "pruebas",
+                "tipo": "paralelo"
+              },
+              {
+                "de": "revision-diseno",
+                "a": "calidad",
+                "tipo": "paralelo"
+              },
+              {
+                "de": "pruebas",
+                "a": "resumen",
+                "tipo": "paralelo"
+              },
+              {
+                "de": "calidad",
+                "a": "resumen",
+                "tipo": "paralelo"
+              },
+              {
+                "de": "resumen",
+                "a": "aprobacion",
+                "tipo": "secuencia"
+              },
+              {
+                "de": "revision-diseno",
+                "a": "componentes",
+                "tipo": "correccion",
+                "vueltas_maximas": 3,
+                "responsables": [
+                  "ingeniero-componentes"
+                ]
+              },
+              {
+                "de": "pruebas",
+                "a": "componentes",
+                "tipo": "correccion",
+                "vueltas_maximas": 3,
+                "responsables": [
+                  "ingeniero-componentes"
+                ]
+              },
+              {
+                "de": "pruebas",
+                "a": "estado",
+                "tipo": "correccion",
+                "vueltas_maximas": 3,
+                "responsables": [
+                  "ingeniero-estado-datos"
+                ]
+              },
+              {
+                "de": "calidad",
+                "a": "componentes",
+                "tipo": "correccion",
+                "vueltas_maximas": 3,
+                "responsables": [
+                  "ingeniero-componentes"
+                ]
+              },
+              {
+                "de": "calidad",
+                "a": "estado",
+                "tipo": "correccion",
+                "vueltas_maximas": 3,
+                "responsables": [
+                  "ingeniero-estado-datos"
+                ]
+              },
+              {
+                "de": "aprobacion",
+                "a": "plan",
+                "tipo": "rechazo",
+                "vueltas_maximas": 3,
+                "responsables": []
+              }
+            ]
+          },
           "corrida": null,
           "indicadores": [],
           "sugerencias": [],
           "notas": [
-            "Esta orquestación todavía no tiene grafo del loop: el monitor no puede dibujar su flujo.",
             "Todavía no hay corridas."
           ]
         }
@@ -169,7 +1042,9 @@
                 "rol": "lider",
                 "grupo_paralelo": null,
                 "es_revision": false,
-                "aprobacion_antes": null
+                "aprobacion_antes": null,
+                "opcional": false,
+                "solo_si_hay_preguntas": false
               },
               {
                 "id": "curaduria",
@@ -180,7 +1055,9 @@
                 "rol": "solo-lectura",
                 "grupo_paralelo": null,
                 "es_revision": false,
-                "aprobacion_antes": null
+                "aprobacion_antes": null,
+                "opcional": false,
+                "solo_si_hay_preguntas": false
               },
               {
                 "id": "plano",
@@ -191,7 +1068,9 @@
                 "rol": "diseno",
                 "grupo_paralelo": null,
                 "es_revision": false,
-                "aprobacion_antes": null
+                "aprobacion_antes": null,
+                "opcional": false,
+                "solo_si_hay_preguntas": false
               },
               {
                 "id": "redaccion",
@@ -202,7 +1081,9 @@
                 "rol": "escritura-contenido",
                 "grupo_paralelo": null,
                 "es_revision": false,
-                "aprobacion_antes": null
+                "aprobacion_antes": null,
+                "opcional": false,
+                "solo_si_hay_preguntas": false
               },
               {
                 "id": "edicion",
@@ -213,7 +1094,9 @@
                 "rol": "solo-lectura",
                 "grupo_paralelo": null,
                 "es_revision": true,
-                "aprobacion_antes": null
+                "aprobacion_antes": null,
+                "opcional": false,
+                "solo_si_hay_preguntas": false
               },
               {
                 "id": "cumplimiento",
@@ -224,7 +1107,9 @@
                 "rol": "solo-lectura",
                 "grupo_paralelo": null,
                 "es_revision": true,
-                "aprobacion_antes": null
+                "aprobacion_antes": null,
+                "opcional": false,
+                "solo_si_hay_preguntas": false
               },
               {
                 "id": "aprobacion",
@@ -235,7 +1120,9 @@
                 "rol": null,
                 "grupo_paralelo": null,
                 "es_revision": false,
-                "aprobacion_antes": null
+                "aprobacion_antes": null,
+                "opcional": false,
+                "solo_si_hay_preguntas": false
               },
               {
                 "id": "paquete",
@@ -246,7 +1133,9 @@
                 "rol": "lider",
                 "grupo_paralelo": null,
                 "es_revision": false,
-                "aprobacion_antes": null
+                "aprobacion_antes": null,
+                "opcional": false,
+                "solo_si_hay_preguntas": false
               }
             ],
             "aristas": [
@@ -325,12 +1214,12 @@
             "linea_de_tiempo": [
               {
                 "seq": 1,
-                "ts": "2026-11-06T20:19:58.365+00:00",
+                "ts": "2026-11-06T21:37:28.072+00:00",
                 "tipo": "corrida_iniciada"
               },
               {
                 "seq": 2,
-                "ts": "2026-11-06T20:19:58.365+00:00",
+                "ts": "2026-11-06T21:37:28.072+00:00",
                 "tipo": "paso_iniciado",
                 "paso": "encargo",
                 "agente": "lider-marketing-digital",
@@ -340,7 +1229,7 @@
               },
               {
                 "seq": 3,
-                "ts": "2026-11-06T20:19:58.365+00:00",
+                "ts": "2026-11-06T21:37:28.072+00:00",
                 "tipo": "paso_terminado",
                 "paso": "encargo",
                 "agente": "lider-marketing-digital",
@@ -352,7 +1241,7 @@
               },
               {
                 "seq": 4,
-                "ts": "2026-11-06T20:19:58.365+00:00",
+                "ts": "2026-11-06T21:37:28.072+00:00",
                 "tipo": "paso_iniciado",
                 "paso": "curaduria",
                 "agente": "curador-contenido",
@@ -362,7 +1251,7 @@
               },
               {
                 "seq": 5,
-                "ts": "2026-11-06T20:19:58.365+00:00",
+                "ts": "2026-11-06T21:37:28.072+00:00",
                 "tipo": "paso_terminado",
                 "paso": "curaduria",
                 "agente": "curador-contenido",
@@ -374,7 +1263,7 @@
               },
               {
                 "seq": 6,
-                "ts": "2026-11-06T20:19:58.365+00:00",
+                "ts": "2026-11-06T21:37:28.072+00:00",
                 "tipo": "paso_iniciado",
                 "paso": "plano",
                 "agente": "arquitecto-libros",
@@ -384,7 +1273,7 @@
               },
               {
                 "seq": 7,
-                "ts": "2026-11-06T20:19:58.365+00:00",
+                "ts": "2026-11-06T21:37:28.072+00:00",
                 "tipo": "paso_terminado",
                 "paso": "plano",
                 "agente": "arquitecto-libros",
@@ -396,7 +1285,7 @@
               },
               {
                 "seq": 8,
-                "ts": "2026-11-06T20:19:58.365+00:00",
+                "ts": "2026-11-06T21:37:28.072+00:00",
                 "tipo": "paso_iniciado",
                 "paso": "redaccion",
                 "agente": "redactor-libros",
@@ -406,7 +1295,7 @@
               },
               {
                 "seq": 9,
-                "ts": "2026-11-06T20:19:58.365+00:00",
+                "ts": "2026-11-06T21:37:28.072+00:00",
                 "tipo": "paso_terminado",
                 "paso": "redaccion",
                 "agente": "redactor-libros",
@@ -418,7 +1307,7 @@
               },
               {
                 "seq": 10,
-                "ts": "2026-11-06T20:19:58.365+00:00",
+                "ts": "2026-11-06T21:37:28.072+00:00",
                 "tipo": "paso_iniciado",
                 "paso": "edicion",
                 "agente": "editor-libros",
@@ -428,7 +1317,7 @@
               },
               {
                 "seq": 11,
-                "ts": "2026-11-06T20:19:58.365+00:00",
+                "ts": "2026-11-06T21:37:28.072+00:00",
                 "tipo": "paso_terminado",
                 "paso": "edicion",
                 "agente": "editor-libros",
@@ -440,7 +1329,7 @@
               },
               {
                 "seq": 12,
-                "ts": "2026-11-06T20:19:58.365+00:00",
+                "ts": "2026-11-06T21:37:28.072+00:00",
                 "tipo": "paso_iniciado",
                 "paso": "cumplimiento",
                 "agente": "revisor-cumplimiento",
@@ -450,7 +1339,7 @@
               },
               {
                 "seq": 13,
-                "ts": "2026-11-06T20:19:58.365+00:00",
+                "ts": "2026-11-06T21:37:28.072+00:00",
                 "tipo": "paso_terminado",
                 "paso": "cumplimiento",
                 "agente": "revisor-cumplimiento",
@@ -462,7 +1351,7 @@
               },
               {
                 "seq": 14,
-                "ts": "2026-11-06T20:19:58.365+00:00",
+                "ts": "2026-11-06T21:37:28.072+00:00",
                 "tipo": "correccion",
                 "paso": "cumplimiento",
                 "vuelta": 1,
@@ -475,7 +1364,7 @@
               },
               {
                 "seq": 15,
-                "ts": "2026-11-06T20:19:58.365+00:00",
+                "ts": "2026-11-06T21:37:28.072+00:00",
                 "tipo": "paso_iniciado",
                 "paso": "plano",
                 "agente": "arquitecto-libros",
@@ -485,7 +1374,7 @@
               },
               {
                 "seq": 16,
-                "ts": "2026-11-06T20:19:58.365+00:00",
+                "ts": "2026-11-06T21:37:28.072+00:00",
                 "tipo": "paso_terminado",
                 "paso": "plano",
                 "agente": "arquitecto-libros",
@@ -497,7 +1386,7 @@
               },
               {
                 "seq": 17,
-                "ts": "2026-11-06T20:19:58.365+00:00",
+                "ts": "2026-11-06T21:37:28.072+00:00",
                 "tipo": "paso_iniciado",
                 "paso": "cumplimiento",
                 "agente": "revisor-cumplimiento",
@@ -507,7 +1396,7 @@
               },
               {
                 "seq": 18,
-                "ts": "2026-11-06T20:19:58.365+00:00",
+                "ts": "2026-11-06T21:37:28.072+00:00",
                 "tipo": "paso_terminado",
                 "paso": "cumplimiento",
                 "agente": "revisor-cumplimiento",
@@ -519,13 +1408,13 @@
               },
               {
                 "seq": 19,
-                "ts": "2026-11-06T20:19:58.365+00:00",
+                "ts": "2026-11-06T21:37:28.072+00:00",
                 "tipo": "aprobacion_pedida",
                 "etiqueta": "Aprobar el libro"
               },
               {
                 "seq": 20,
-                "ts": "2026-11-06T20:19:58.365+00:00",
+                "ts": "2026-11-06T21:37:28.072+00:00",
                 "tipo": "aprobacion_respondida",
                 "aprobada": true,
                 "desde": "terminal",
@@ -533,7 +1422,7 @@
               },
               {
                 "seq": 21,
-                "ts": "2026-11-06T20:19:58.365+00:00",
+                "ts": "2026-11-06T21:37:28.072+00:00",
                 "tipo": "paso_iniciado",
                 "paso": "paquete",
                 "agente": "lider-marketing-digital",
@@ -543,7 +1432,7 @@
               },
               {
                 "seq": 22,
-                "ts": "2026-11-06T20:19:58.365+00:00",
+                "ts": "2026-11-06T21:37:28.072+00:00",
                 "tipo": "paso_terminado",
                 "paso": "paquete",
                 "agente": "lider-marketing-digital",
@@ -555,7 +1444,7 @@
               },
               {
                 "seq": 23,
-                "ts": "2026-11-06T20:19:58.365+00:00",
+                "ts": "2026-11-06T21:37:28.072+00:00",
                 "tipo": "corrida_terminada",
                 "estado": "aprobada"
               }
@@ -645,7 +1534,7 @@
             {
               "id": "latencia_p95",
               "nombre": "Latencia p95",
-              "valor": 0.005,
+              "valor": 0.0,
               "unidad": "segundos",
               "formula": "tiempo que no supera el 95% de las corridas",
               "categoria": "Efficiency"
@@ -682,7 +1571,9 @@
                 "rol": "lider",
                 "grupo_paralelo": null,
                 "es_revision": false,
-                "aprobacion_antes": null
+                "aprobacion_antes": null,
+                "opcional": false,
+                "solo_si_hay_preguntas": false
               },
               {
                 "id": "plan",
@@ -693,7 +1584,9 @@
                 "rol": "diseno",
                 "grupo_paralelo": null,
                 "es_revision": false,
-                "aprobacion_antes": null
+                "aprobacion_antes": null,
+                "opcional": false,
+                "solo_si_hay_preguntas": false
               },
               {
                 "id": "guion",
@@ -704,7 +1597,9 @@
                 "rol": "escritura-contenido",
                 "grupo_paralelo": null,
                 "es_revision": false,
-                "aprobacion_antes": null
+                "aprobacion_antes": null,
+                "opcional": false,
+                "solo_si_hay_preguntas": false
               },
               {
                 "id": "revision-guion",
@@ -715,7 +1610,9 @@
                 "rol": "solo-lectura",
                 "grupo_paralelo": null,
                 "es_revision": true,
-                "aprobacion_antes": null
+                "aprobacion_antes": null,
+                "opcional": false,
+                "solo_si_hay_preguntas": false
               },
               {
                 "id": "produccion",
@@ -726,7 +1623,9 @@
                 "rol": "produccion",
                 "grupo_paralelo": null,
                 "es_revision": false,
-                "aprobacion_antes": null
+                "aprobacion_antes": null,
+                "opcional": false,
+                "solo_si_hay_preguntas": false
               },
               {
                 "id": "revision-video",
@@ -737,7 +1636,9 @@
                 "rol": "solo-lectura",
                 "grupo_paralelo": null,
                 "es_revision": true,
-                "aprobacion_antes": null
+                "aprobacion_antes": null,
+                "opcional": false,
+                "solo_si_hay_preguntas": false
               },
               {
                 "id": "aprobacion",
@@ -748,7 +1649,9 @@
                 "rol": null,
                 "grupo_paralelo": null,
                 "es_revision": false,
-                "aprobacion_antes": null
+                "aprobacion_antes": null,
+                "opcional": false,
+                "solo_si_hay_preguntas": false
               },
               {
                 "id": "publicacion",
@@ -759,7 +1662,9 @@
                 "rol": "publicacion",
                 "grupo_paralelo": null,
                 "es_revision": false,
-                "aprobacion_antes": null
+                "aprobacion_antes": null,
+                "opcional": false,
+                "solo_si_hay_preguntas": false
               },
               {
                 "id": "analisis",
@@ -770,7 +1675,9 @@
                 "rol": "solo-lectura",
                 "grupo_paralelo": null,
                 "es_revision": false,
-                "aprobacion_antes": null
+                "aprobacion_antes": null,
+                "opcional": false,
+                "solo_si_hay_preguntas": false
               }
             ],
             "aristas": [
@@ -845,12 +1752,12 @@
             "linea_de_tiempo": [
               {
                 "seq": 1,
-                "ts": "2026-11-06T20:19:58.373+00:00",
+                "ts": "2026-11-06T21:37:28.080+00:00",
                 "tipo": "corrida_iniciada"
               },
               {
                 "seq": 2,
-                "ts": "2026-11-06T20:19:58.373+00:00",
+                "ts": "2026-11-06T21:37:28.080+00:00",
                 "tipo": "paso_iniciado",
                 "paso": "encargo",
                 "agente": "lider-marketing-digital",
@@ -860,7 +1767,7 @@
               },
               {
                 "seq": 3,
-                "ts": "2026-11-06T20:19:58.373+00:00",
+                "ts": "2026-11-06T21:37:28.080+00:00",
                 "tipo": "paso_terminado",
                 "paso": "encargo",
                 "agente": "lider-marketing-digital",
@@ -872,7 +1779,7 @@
               },
               {
                 "seq": 4,
-                "ts": "2026-11-06T20:19:58.373+00:00",
+                "ts": "2026-11-06T21:37:28.080+00:00",
                 "tipo": "paso_iniciado",
                 "paso": "plan",
                 "agente": "estratega-contenido",
@@ -882,7 +1789,7 @@
               },
               {
                 "seq": 5,
-                "ts": "2026-11-06T20:19:58.373+00:00",
+                "ts": "2026-11-06T21:37:28.080+00:00",
                 "tipo": "paso_terminado",
                 "paso": "plan",
                 "agente": "estratega-contenido",
@@ -894,7 +1801,7 @@
               },
               {
                 "seq": 6,
-                "ts": "2026-11-06T20:19:58.373+00:00",
+                "ts": "2026-11-06T21:37:28.081+00:00",
                 "tipo": "paso_iniciado",
                 "paso": "guion",
                 "agente": "guionista",
@@ -904,7 +1811,7 @@
               },
               {
                 "seq": 7,
-                "ts": "2026-11-06T20:19:58.373+00:00",
+                "ts": "2026-11-06T21:37:28.081+00:00",
                 "tipo": "paso_terminado",
                 "paso": "guion",
                 "agente": "guionista",
@@ -916,7 +1823,7 @@
               },
               {
                 "seq": 8,
-                "ts": "2026-11-06T20:19:58.373+00:00",
+                "ts": "2026-11-06T21:37:28.081+00:00",
                 "tipo": "paso_iniciado",
                 "paso": "revision-guion",
                 "agente": "revisor-guion",
@@ -926,7 +1833,7 @@
               },
               {
                 "seq": 9,
-                "ts": "2026-11-06T20:19:58.373+00:00",
+                "ts": "2026-11-06T21:37:28.081+00:00",
                 "tipo": "paso_terminado",
                 "paso": "revision-guion",
                 "agente": "revisor-guion",
@@ -938,7 +1845,7 @@
               },
               {
                 "seq": 10,
-                "ts": "2026-11-06T20:19:58.373+00:00",
+                "ts": "2026-11-06T21:37:28.081+00:00",
                 "tipo": "paso_iniciado",
                 "paso": "produccion",
                 "agente": "productor-video",
@@ -948,7 +1855,7 @@
               },
               {
                 "seq": 11,
-                "ts": "2026-11-06T20:19:58.373+00:00",
+                "ts": "2026-11-06T21:37:28.081+00:00",
                 "tipo": "paso_terminado",
                 "paso": "produccion",
                 "agente": "productor-video",
@@ -960,7 +1867,7 @@
               },
               {
                 "seq": 12,
-                "ts": "2026-11-06T20:19:58.373+00:00",
+                "ts": "2026-11-06T21:37:28.081+00:00",
                 "tipo": "paso_iniciado",
                 "paso": "revision-video",
                 "agente": "revisor-video",
@@ -970,7 +1877,7 @@
               },
               {
                 "seq": 13,
-                "ts": "2026-11-06T20:19:58.373+00:00",
+                "ts": "2026-11-06T21:37:28.081+00:00",
                 "tipo": "paso_terminado",
                 "paso": "revision-video",
                 "agente": "revisor-video",
@@ -982,13 +1889,13 @@
               },
               {
                 "seq": 14,
-                "ts": "2026-11-06T20:19:58.373+00:00",
+                "ts": "2026-11-06T21:37:28.081+00:00",
                 "tipo": "aprobacion_pedida",
                 "etiqueta": "Aprobar el video"
               },
               {
                 "seq": 15,
-                "ts": "2026-11-06T20:19:58.373+00:00",
+                "ts": "2026-11-06T21:37:28.081+00:00",
                 "tipo": "aprobacion_respondida",
                 "aprobada": false,
                 "desde": "terminal",
@@ -996,7 +1903,7 @@
               },
               {
                 "seq": 16,
-                "ts": "2026-11-06T20:19:58.373+00:00",
+                "ts": "2026-11-06T21:37:28.081+00:00",
                 "tipo": "corrida_terminada",
                 "estado": "rechazada"
               }
@@ -1086,7 +1993,7 @@
             {
               "id": "latencia_p95",
               "nombre": "Latencia p95",
-              "valor": 0.0,
+              "valor": 0.001,
               "unidad": "segundos",
               "formula": "tiempo que no supera el 95% de las corridas",
               "categoria": "Efficiency"
@@ -1134,7 +2041,9 @@
                 "rol": "lider",
                 "grupo_paralelo": null,
                 "es_revision": false,
-                "aprobacion_antes": null
+                "aprobacion_antes": null,
+                "opcional": false,
+                "solo_si_hay_preguntas": false
               },
               {
                 "id": "analisis",
@@ -1145,7 +2054,9 @@
                 "rol": "solo-lectura",
                 "grupo_paralelo": "entender",
                 "es_revision": false,
-                "aprobacion_antes": null
+                "aprobacion_antes": null,
+                "opcional": false,
+                "solo_si_hay_preguntas": false
               },
               {
                 "id": "encargo",
@@ -1156,7 +2067,9 @@
                 "rol": "diseno",
                 "grupo_paralelo": "entender",
                 "es_revision": false,
-                "aprobacion_antes": null
+                "aprobacion_antes": null,
+                "opcional": false,
+                "solo_si_hay_preguntas": false
               },
               {
                 "id": "preguntas",
@@ -1167,7 +2080,9 @@
                 "rol": "lider",
                 "grupo_paralelo": null,
                 "es_revision": false,
-                "aprobacion_antes": null
+                "aprobacion_antes": null,
+                "opcional": false,
+                "solo_si_hay_preguntas": false
               },
               {
                 "id": "ruta",
@@ -1178,7 +2093,9 @@
                 "rol": "lider",
                 "grupo_paralelo": null,
                 "es_revision": false,
-                "aprobacion_antes": null
+                "aprobacion_antes": null,
+                "opcional": false,
+                "solo_si_hay_preguntas": false
               },
               {
                 "id": "programacion",
@@ -1189,7 +2106,9 @@
                 "rol": "lider",
                 "grupo_paralelo": null,
                 "es_revision": false,
-                "aprobacion_antes": null
+                "aprobacion_antes": null,
+                "opcional": false,
+                "solo_si_hay_preguntas": false
               },
               {
                 "id": "revision",
@@ -1200,7 +2119,9 @@
                 "rol": "solo-lectura",
                 "grupo_paralelo": null,
                 "es_revision": true,
-                "aprobacion_antes": null
+                "aprobacion_antes": null,
+                "opcional": false,
+                "solo_si_hay_preguntas": false
               },
               {
                 "id": "aprobacion",
@@ -1211,7 +2132,9 @@
                 "rol": null,
                 "grupo_paralelo": null,
                 "es_revision": false,
-                "aprobacion_antes": null
+                "aprobacion_antes": null,
+                "opcional": false,
+                "solo_si_hay_preguntas": false
               }
             ],
             "aristas": [
@@ -1286,12 +2209,12 @@
             "linea_de_tiempo": [
               {
                 "seq": 1,
-                "ts": "2026-11-06T20:19:58.345+00:00",
+                "ts": "2026-11-06T21:37:28.060+00:00",
                 "tipo": "corrida_iniciada"
               },
               {
                 "seq": 2,
-                "ts": "2026-11-06T20:19:58.345+00:00",
+                "ts": "2026-11-06T21:37:28.060+00:00",
                 "tipo": "paso_iniciado",
                 "paso": "entrada",
                 "agente": "lider-recepcion",
@@ -1301,7 +2224,7 @@
               },
               {
                 "seq": 3,
-                "ts": "2026-11-06T20:19:58.345+00:00",
+                "ts": "2026-11-06T21:37:28.060+00:00",
                 "tipo": "paso_terminado",
                 "paso": "entrada",
                 "agente": "lider-recepcion",
@@ -1313,7 +2236,7 @@
               },
               {
                 "seq": 4,
-                "ts": "2026-11-06T20:19:58.345+00:00",
+                "ts": "2026-11-06T21:37:28.060+00:00",
                 "tipo": "paso_iniciado",
                 "paso": "analisis",
                 "agente": "analista-repositorio",
@@ -1323,7 +2246,7 @@
               },
               {
                 "seq": 5,
-                "ts": "2026-11-06T20:19:58.345+00:00",
+                "ts": "2026-11-06T21:37:28.060+00:00",
                 "tipo": "paso_terminado",
                 "paso": "analisis",
                 "agente": "analista-repositorio",
@@ -1335,7 +2258,7 @@
               },
               {
                 "seq": 6,
-                "ts": "2026-11-06T20:19:58.345+00:00",
+                "ts": "2026-11-06T21:37:28.060+00:00",
                 "tipo": "paso_iniciado",
                 "paso": "encargo",
                 "agente": "redactor-encargo",
@@ -1345,7 +2268,7 @@
               },
               {
                 "seq": 7,
-                "ts": "2026-11-06T20:19:58.345+00:00",
+                "ts": "2026-11-06T21:37:28.060+00:00",
                 "tipo": "paso_terminado",
                 "paso": "encargo",
                 "agente": "redactor-encargo",
@@ -1357,7 +2280,7 @@
               },
               {
                 "seq": 8,
-                "ts": "2026-11-06T20:19:58.345+00:00",
+                "ts": "2026-11-06T21:37:28.060+00:00",
                 "tipo": "paso_iniciado",
                 "paso": "preguntas",
                 "agente": "lider-recepcion",
@@ -1367,7 +2290,7 @@
               },
               {
                 "seq": 9,
-                "ts": "2026-11-06T20:19:58.345+00:00",
+                "ts": "2026-11-06T21:37:28.060+00:00",
                 "tipo": "paso_terminado",
                 "paso": "preguntas",
                 "agente": "lider-recepcion",
@@ -1379,7 +2302,7 @@
               },
               {
                 "seq": 10,
-                "ts": "2026-11-06T20:19:58.345+00:00",
+                "ts": "2026-11-06T21:37:28.060+00:00",
                 "tipo": "paso_iniciado",
                 "paso": "ruta",
                 "agente": "lider-recepcion",
@@ -1389,7 +2312,7 @@
               },
               {
                 "seq": 11,
-                "ts": "2026-11-06T20:19:58.345+00:00",
+                "ts": "2026-11-06T21:37:28.060+00:00",
                 "tipo": "paso_terminado",
                 "paso": "ruta",
                 "agente": "lider-recepcion",
@@ -1401,7 +2324,7 @@
               },
               {
                 "seq": 12,
-                "ts": "2026-11-06T20:19:58.345+00:00",
+                "ts": "2026-11-06T21:37:28.060+00:00",
                 "tipo": "paso_iniciado",
                 "paso": "programacion",
                 "agente": "lider-recepcion",
@@ -1411,7 +2334,7 @@
               },
               {
                 "seq": 13,
-                "ts": "2026-11-06T20:19:58.345+00:00",
+                "ts": "2026-11-06T21:37:28.060+00:00",
                 "tipo": "paso_terminado",
                 "paso": "programacion",
                 "agente": "lider-recepcion",
@@ -1423,7 +2346,7 @@
               },
               {
                 "seq": 14,
-                "ts": "2026-11-06T20:19:58.345+00:00",
+                "ts": "2026-11-06T21:37:28.060+00:00",
                 "tipo": "paso_iniciado",
                 "paso": "revision",
                 "agente": "revisor-ruta",
@@ -1433,7 +2356,7 @@
               },
               {
                 "seq": 15,
-                "ts": "2026-11-06T20:19:58.345+00:00",
+                "ts": "2026-11-06T21:37:28.060+00:00",
                 "tipo": "paso_terminado",
                 "paso": "revision",
                 "agente": "revisor-ruta",
@@ -1445,13 +2368,13 @@
               },
               {
                 "seq": 16,
-                "ts": "2026-11-06T20:19:58.345+00:00",
+                "ts": "2026-11-06T21:37:28.060+00:00",
                 "tipo": "aprobacion_pedida",
                 "etiqueta": "Aprobar la ficha de ruta"
               },
               {
                 "seq": 17,
-                "ts": "2026-11-06T20:19:58.345+00:00",
+                "ts": "2026-11-06T21:37:28.060+00:00",
                 "tipo": "aprobacion_respondida",
                 "aprobada": false,
                 "desde": "terminal",
@@ -1459,7 +2382,7 @@
               },
               {
                 "seq": 18,
-                "ts": "2026-11-06T20:19:58.345+00:00",
+                "ts": "2026-11-06T21:37:28.060+00:00",
                 "tipo": "corrida_terminada",
                 "estado": "rechazada"
               }
@@ -1549,7 +2472,7 @@
             {
               "id": "latencia_p95",
               "nombre": "Latencia p95",
-              "valor": 0.002,
+              "valor": 0.003,
               "unidad": "segundos",
               "formula": "tiempo que no supera el 95% de las corridas",
               "categoria": "Efficiency"

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generado": "2026-11-06T20:19:58+00:00",
+  "generado": "2026-11-06T21:37:28+00:00",
   "alcance": "este proyecto",
   "total": 29,
   "por_zona": {
@@ -29,8 +29,8 @@
       "titulo": "Decisiones del proyecto",
       "resumen": "Registro de qué se aceptó, qué se rechazó y qué quedó aplazado, cada una con su motivo y su condición de activación. Una carpeta vacía no es un error: casi siem",
       "derivado_de_html": null,
-      "bytes": 24555,
-      "modificado": "2026-11-06T20:11:47+00:00"
+      "bytes": 28064,
+      "modificado": "2026-11-06T21:37:27+00:00"
     },
     {
       "ruta": "ESTRUCTURA.md",
@@ -40,7 +40,7 @@
       "resumen": "Generado por `scripts/estructura.py`. No editar a mano: se sobrescribe.",
       "derivado_de_html": null,
       "bytes": 11458,
-      "modificado": "2026-11-06T20:11:50+00:00"
+      "modificado": "2026-11-06T20:54:37+00:00"
     },
     {
       "ruta": "LEEME.md",
@@ -119,8 +119,8 @@
       "titulo": "Motor mínimo del arnés",
       "resumen": "Corre el loop de **un piso** (nivel 2 del arnés, decisión A18). Es código determinístico: **no llama a Claude**. Recibe un *ejecutor* que hace el trabajo de cad",
       "derivado_de_html": null,
-      "bytes": 4483,
-      "modificado": "2026-11-06T02:00:51+00:00"
+      "bytes": 5446,
+      "modificado": "2026-11-06T21:36:02+00:00"
     },
     {
       "ruta": "3-claude/db/LEEME.md",
@@ -149,8 +149,8 @@
       "titulo": "Checklist completo: ingeniería agéntica (solo teoría)",
       "resumen": "Dónde va cada decisión al construir agentes y orquestaciones, qué significa, cómo implementarla y qué se obtiene.",
       "derivado_de_html": "Documentación/AI Engineer/checklist-ingenieria-agentica-teoria.html",
-      "bytes": 37829,
-      "modificado": "2026-11-06T20:19:26+00:00"
+      "bytes": 38508,
+      "modificado": "2026-11-06T20:54:37+00:00"
     },
     {
       "ruta": "Documentación/Artefactos Candidatos/indice-artefactos_v1.1_2026-11-01.md",
@@ -210,7 +210,7 @@
       "resumen": "Qué debe mostrar la escena 3D en el piso de Recepción (el chat y la ruta programada), en el Centro de operaciones, en el hangar de Memoria (tres monitores), en ",
       "derivado_de_html": "Pendiente para sincronizar con Gemini/v1.0_2026-11-03_estructura-para-sincronizar-con-gemini.html",
       "bytes": 98349,
-      "modificado": "2026-11-06T20:12:16+00:00"
+      "modificado": "2026-11-06T20:54:37+00:00"
     },
     {
       "ruta": "Documentación/Planeación Visual Agente de inteligencia artificial/arquitectura-de-un-agente_v1_2026-11-01.md",

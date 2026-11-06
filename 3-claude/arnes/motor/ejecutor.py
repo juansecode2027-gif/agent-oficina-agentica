@@ -21,6 +21,10 @@ class Resultado:
     documento: str | None = None
     # Solo los pasos de revisión devuelven hallazgos: [{"gravedad": "bloquea|importante|sugerencia", "responsable": "<id>"}]
     hallazgos: list[dict] = field(default_factory=list)
+    # El líder deja aquí lo que le falta saber: si hay preguntas, la puerta «si_preguntas» se detiene a esperar a Juanse
+    preguntas: list[str] = field(default_factory=list)
+    # Ids de pasos opcionales que este resultado activa (el líder decide en su plan cuáles hacen falta)
+    activar: list[str] = field(default_factory=list)
 
     @property
     def tokens(self) -> int:
