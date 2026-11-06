@@ -8,6 +8,15 @@ El documento original (`evals-adicional`, versión 1.5) trae ejemplos resueltos 
 
 Si más adelante hace falta un ejemplo, lo pide Juanse y se trae a propósito, no se busca por su cuenta.
 
+## A tener en cuenta (no se construye ahora)
+
+El hangar **Evals** tiene dos pisos:
+
+- **Piso General:** evals compartidos por todos los que comparten el arnés grande, con un monitor grande de indicadores del proyecto completo.
+- **Piso Independiente:** un panel donde se elige a qué se le aplican evals (un piso de la torre como Marketing digital, una orquestación o un agente). Cada elección tiene sus propios evals, independientes de los generales.
+
+Gemini dibuja los monitores y los paneles; los datos los definirá Claude. Candidatos aplazados: P17 (piso General), P18 (datos del panel) y P19 (piso Independiente).
+
 ## Cuando saquemos nuestros propios evals
 
 Candidato aplazado P16: datasets, evaluadores y métricas por oficina, hechos con casos nuestros y partiendo de esta teoría y de las trazas reales de la memoria episódica. No se construye hasta que exista el ejecutor real.
