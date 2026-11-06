@@ -1,0 +1,316 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Checklist ingeniería agéntica (solo teoría)</title><style>
+:root{--bg:#0f172a;--panel:#111c33;--line:#25324d;--tx:#e2e8f0;--mut:#94a3b8;--ac:#38bdf8;--ok:#34d399}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 system-ui,Segoe UI,Roboto,sans-serif}
+header,main{max-width:980px;margin:0 auto;padding:24px 20px}header{border-bottom:1px solid var(--line)}
+h1{font-size:28px;margin:0 0 6px}h2{font-size:22px;margin:40px 0 12px;padding-top:8px;border-top:1px solid var(--line)}
+h3{font-size:18px;margin:0 0 6px}h4{font-size:15px;color:var(--ac);margin:22px 0 8px;text-transform:uppercase;letter-spacing:.04em}
+p{margin:8px 0}.mut{color:var(--mut)}code{background:#0b1426;border:1px solid var(--line);padding:1px 6px;border-radius:5px;font-size:.9em}
+pre{background:#0b1426;border:1px solid var(--line);border-radius:8px;padding:12px;overflow:auto}
+table{width:100%;border-collapse:collapse;margin:10px 0}th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}th{background:var(--panel)}
+ol,ul{padding-left:22px}li{margin:4px 0}nav a{color:var(--ac);text-decoration:none;margin-right:12px;white-space:nowrap}
+.ficha{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;margin:14px 0}
+.cod{display:inline-block;background:var(--ac);color:#06202e;font-weight:700;border-radius:6px;padding:0 8px;margin-right:8px}
+.tag{font-size:13px;color:var(--mut);margin-bottom:8px}.lab{color:var(--ac);font-weight:600}
+.row{margin:8px 0}.prog{position:sticky;top:0;background:var(--bg);padding:8px 0;color:var(--ok);font-weight:600;z-index:2}
+td.chk{width:40px;text-align:center}input[type=checkbox]{width:18px;height:18px;accent-color:var(--ok)}
+</style></head><body>
+<header><h1>Checklist completo: ingeniería agéntica</h1><p class="mut">Dónde va cada decisión al construir agentes y orquestaciones, qué significa, cómo implementarla y qué se obtiene. Solo teoría, sin ejemplos.</p><p class="mut">Versión 1.1 · solo teoría · 6 de noviembre de 2026 · AI Engineering</p></header><main>
+<nav id="indice"><b>Índice:</b> <a href="#s1">1</a> <a href="#s2">2</a> <a href="#s3">3</a> <a href="#s4">4</a> <a href="#s5">5</a> <a href="#s6">6</a> <a href="#s7">7</a> <a href="#s8">8</a> <a href="#s9">9</a> <a href="#s10">10</a> <a href="#s11">11</a> <a href="#s12">12</a> <a href="#s13">13</a></nav>
+<h2 id="s1">1. Estructura de carpetas de la documentación</h2>
+<pre>docs/
+├── 01-modelo/            (elección de modelo, prompts)
+├── 02-arnes/             (loop, tools, contexto, memoria, RAG)
+├── 03-orquestacion/      (estado, rutas, aprobaciones, subgrafos)
+├── 04-llmops/            (trazas, evals, costos, versiones, monitoreo)
+└── 05-seguridad/         (permisos, guardrails, auditoría)</pre><p>Cada carpeta incluye su checklist y los enlaces a los frameworks que aplican: LangChain en el arnés, LangGraph en la orquestación y LangSmith en LLMOps.</p>
+<h2 id="s2">2. Lista 1 · Diseño de orquestación multiagente</h2><p><i>Multi-Agent Orchestration Design.</i> Es lo que se decide cuando varios agentes trabajan juntos: contratos, estado, rutas y aprobaciones.</p><h4>Qué tener en cuenta en una orquestación</h4>
+<ol><li><b>Contrato entre agentes</b> (<i>input/output schema</i>): qué recibe y qué devuelve cada agente, siempre con formato fijo.</li><li><b>Estado compartido</b> (<i>state</i>): la hoja de trabajo común. Cada campo tiene un solo agente dueño.</li><li><b>Enrutamiento</b> (<i>routing</i>): cómo se decide a quién le toca. Las reglas de negocio claras van en código, no en el prompt.</li><li><b>Humano en el medio</b> (<i>human-in-the-loop</i>): en qué puntos una persona aprueba antes de una acción irreversible.</li><li><b>Persistencia</b> (<i>checkpointing</i>): guardar el avance para pausar, retomar o recuperarse de una caída.</li><li><b>Manejo de fallos</b> (<i>retries, fallbacks</i>): qué pasa si una tool se cae o el modelo responde mal. Reintentar, usar plan B o escalar.</li><li><b>Idempotencia</b>: que repetir un paso no duplique el efecto sobre el sistema externo.</li><li><b>Permisos</b> (<i>least privilege</i>): cada agente con el acceso mínimo. Las tools de lectura separadas de las de escritura.</li><li><b>Límites</b> (<i>guardrails</i>): topes de monto, de pasos y de costo por ejecución.</li><li><b>Concurrencia</b> (<i>threads</i>): muchas tareas a la vez, cada una con su propio estado.</li><li><b>Costo y latencia</b>: cuántos tokens y segundos gasta cada agente. Más agentes significa más costo y más puntos de fallo.</li><li><b>Observabilidad</b> (<i>tracing</i>): poder ver qué hizo cada agente en cada paso.</li><li><b>Evaluación</b> (<i>evals</i>): un dataset de casos reales para medir si cada cambio mejora o empeora.</li><li><b>Seguridad</b> (<i>prompt injection</i>): el contenido de documentos y correos es dato, no instrucciones.</li><li><b>¿Se necesitan todos los agentes?</b>: a veces un agente con varias tools resuelve lo que se iba a repartir en cinco.</li></ol>
+<h2 id="s3">3. Lista 2 · Ingeniería del arnés del agente</h2><p><i>Agent Harness Engineering.</i> Es lo que se decide dentro de un solo agente: el loop, el contexto, las tools, la memoria y los límites.</p><h4>Qué tener en cuenta como AI Engineer (el loop del arnés)</h4><p><b>El loop (<i>agent loop</i>):</b> el ciclo de pensar, pedir una tool, leer el resultado y repetir hasta terminar.</p>
+<ol><li><b>Condición de parada</b> (<i>stop condition</i>): cuándo el loop termina. Se define un máximo de iteraciones para que no gire para siempre.</li><li><b>Gestión del contexto</b> (<i>context window</i>): qué entra al prompt en cada vuelta. Se resume o recorta el historial para no gastar tokens de más.</li><li><b>Diseño de tools</b> (<i>tool design</i>): pocas, con nombres y descripciones claras, parámetros tipados y errores legibles que el modelo pueda corregir.</li><li><b>Salidas estructuradas</b> (<i>structured output</i>): respuestas en un esquema (JSON o Pydantic), no texto libre.</li><li><b>Prompts por rol</b> (<i>system prompts</i>): instrucciones cortas y específicas para cada agente.</li><li><b>Determinismo</b> (<i>temperature 0</i>): en tareas de extracción y validación se baja la aleatoriedad. El código decide lo que se pueda decidir con reglas.</li><li><b>Memoria</b> (<i>short-term vs long-term</i>): qué recuerda el agente dentro de una tarea y qué entre sesiones.</li><li><b>Recuperación de datos</b> (<i>RAG</i>): cómo se trocean, indexan y buscan los documentos. Aquí se gana o se pierde mucha calidad.</li><li><b>Alucinaciones</b> (<i>hallucinations</i>): exigir que cite la fuente y verificar contra el sistema de registro antes de actuar.</li><li><b>Streaming y tiempos de espera</b> (<i>timeouts</i>): qué ve el usuario mientras el agente trabaja.</li><li><b>Elección de modelo</b> (<i>model routing</i>): un modelo grande para razonar y uno pequeño y barato para tareas simples.</li><li><b>Pruebas</b> (<i>evals, regression tests</i>): correr el dataset completo antes de cambiar prompt, modelo o grafo.</li><li><b>Monitoreo</b> (<i>observability</i>): costo, latencia, tasa de error y feedback de usuarios en producción.</li><li><b>Versionado</b>: versionar prompts, tools, grafos y datasets, para poder volver atrás.</li><li><b>Seguridad</b> (<i>sandboxing, confirmations</i>): confirmación antes de escribir en sistemas críticos y protección contra prompt injection.</li></ol>
+<h2 id="s4">4. Dónde ubicar cada cosa</h2><p class="mut">Estos nombres son convenciones de la industria, no un estándar oficial, pero son los que más se entienden.</p><h4>Dónde ubicar cada lista</h4><p>Pensar en capas, de adentro hacia afuera:</p>
+<ol><li><b>Modelo (LLM):</b> El cerebro. Elección de modelo, temperatura, prompts base.</li><li><b>Arnés (harness):</b> Lo que envuelve a un agente. Aquí vive la Lista 2.</li><li><b>Orquestación:</b> Lo que coordina varios agentes. Aquí vive la Lista 1.</li><li><b>LLMOps / AgentOps:</b> Operar todo en producción. Trazas, evaluaciones, costos, versiones.</li><li><b>Seguridad y gobernanza:</b> Atraviesa todas las capas (permisos, prompt injection, auditoría).</li></ol>
+<p>La respuesta corta: <b>el loop va en el arnés</b>, y <b>el estado, el enrutamiento y la aprobación humana van en la orquestación</b>. LLMOps no define cómo se construye el agente, sino cómo se mide y se mantiene funcionando.</p><h4>Cómo se reparten los puntos</h4>
+<table><tr><th>Capa</th><th>De la Lista 2 (arnés)</th><th>De la Lista 1 (orquestación)</th></tr><tr><td><b>Modelo</b></td><td>Elección de modelo, temperatura, prompts por rol</td><td>—</td></tr><tr><td><b>Arnés</b></td><td>Loop y condición de parada, contexto, diseño de tools, salidas estructuradas, memoria, RAG, alucinaciones, streaming</td><td>—</td></tr><tr><td><b>Orquestación</b></td><td>—</td><td>Contratos, estado, enrutamiento, humano en el medio, persistencia, fallos, idempotencia, concurrencia</td></tr><tr><td><b>LLMOps</b></td><td>Pruebas, monitoreo, versionado</td><td>Observabilidad, evaluación, costo y latencia</td></tr><tr><td><b>Seguridad</b></td><td>Confirmaciones, sandboxing</td><td>Permisos, límites, prompt injection</td></tr></table>
+<p>Ninguna lista cabe entera en una sola capa. Por eso conviene organizar la documentación <b>por capa</b>, y no por lista.</p>
+<h2 id="s5">5. Mapa de ubicación por capas y frameworks</h2><p>Un sistema de agentes se organiza en capas, de adentro hacia afuera. La seguridad atraviesa todas.</p>
+<ul><li><b>1 · Modelo (LLM):</b> El cerebro: qué modelo, qué prompt, qué temperatura</li><li><b>2 · Arnés del agente:</b> Lo que envuelve a un agente: loop, tools, contexto, memoria</li><li><b>3 · Orquestación multiagente:</b> Lo que coordina varios agentes: estado, rutas, aprobaciones</li><li><b>4 · LLMOps / AgentOps:</b> Operar en producción: trazas, evaluaciones, costos, versiones</li><li><b>5 · Seguridad y gobernanza:</b> Atraviesa todas las capas</li></ul>
+<h4>Las dos listas y su nombre técnico</h4><ul><li><b>Lista 1 · Diseño de orquestación multiagente:</b> Multi-Agent Orchestration Design. Decisiones cuando varios agentes trabajan juntos.</li><li><b>Lista 2 · Ingeniería del arnés del agente:</b> Agent Harness Engineering. Decisiones dentro de un solo agente.</li></ul><p>La regla corta: el loop va en el arnés; el estado, las rutas y la aprobación humana van en la orquestación; LLMOps mide y mantiene todo funcionando.</p><h4>Qué framework aplica en cada capa</h4>
+<table><tr><th>Capa</th><th>Framework principal</th><th>Alternativa</th></tr><tr><td>Modelo</td><td>LangChain (interfaz común de modelos)</td><td>SDK de Anthropic, Google u OpenAI</td></tr><tr><td>Arnés</td><td>LangChain (agente prearmado, tools, RAG)</td><td>Loop propio con el SDK</td></tr><tr><td>Orquestación</td><td>LangGraph</td><td>Orquestador propio en código</td></tr><tr><td>LLMOps</td><td>LangSmith</td><td>Langfuse (código abierto)</td></tr><tr><td>Seguridad</td><td>Transversal: código, permisos del sistema de registro, MCP</td><td>Librerías de guardrails</td></tr></table>
+<h2 id="s6">6. Checklist por capa</h2><p>Se marca cada punto a medida que se resuelve en un proyecto. El avance se guarda en este navegador.</p><div class="prog" id="prog">0 completados</div>
+<p><b>Capa 1 · Modelo</b></p><table><tr><th></th><th>Código</th><th>Punto</th><th>Lista</th></tr>
+<tr><td class="chk"><input type="checkbox" data-c="M1"></td><td>M1</td><td><a href="#f-M1" style="color:var(--ac)">Elección y enrutamiento de modelos</a></td><td>Lista 2</td></tr>
+<tr><td class="chk"><input type="checkbox" data-c="M2"></td><td>M2</td><td><a href="#f-M2" style="color:var(--ac)">Prompts por rol</a></td><td>Lista 2</td></tr>
+<tr><td class="chk"><input type="checkbox" data-c="M3"></td><td>M3</td><td><a href="#f-M3" style="color:var(--ac)">Determinismo (temperatura)</a></td><td>Lista 2</td></tr>
+</table>
+<p><b>Capa 2 · Arnés del agente</b></p><table><tr><th></th><th>Código</th><th>Punto</th><th>Lista</th></tr>
+<tr><td class="chk"><input type="checkbox" data-c="A1"></td><td>A1</td><td><a href="#f-A1" style="color:var(--ac)">Loop del agente y condición de parada</a></td><td>Lista 2</td></tr>
+<tr><td class="chk"><input type="checkbox" data-c="A2"></td><td>A2</td><td><a href="#f-A2" style="color:var(--ac)">Gestión del contexto</a></td><td>Lista 2</td></tr>
+<tr><td class="chk"><input type="checkbox" data-c="A3"></td><td>A3</td><td><a href="#f-A3" style="color:var(--ac)">Diseño de tools</a></td><td>Lista 2</td></tr>
+<tr><td class="chk"><input type="checkbox" data-c="A4"></td><td>A4</td><td><a href="#f-A4" style="color:var(--ac)">Salida estructurada</a></td><td>Lista 2</td></tr>
+<tr><td class="chk"><input type="checkbox" data-c="A5"></td><td>A5</td><td><a href="#f-A5" style="color:var(--ac)">Memoria de corto y largo plazo</a></td><td>Lista 2</td></tr>
+<tr><td class="chk"><input type="checkbox" data-c="A6"></td><td>A6</td><td><a href="#f-A6" style="color:var(--ac)">Recuperación de datos (RAG)</a></td><td>Lista 2</td></tr>
+<tr><td class="chk"><input type="checkbox" data-c="A7"></td><td>A7</td><td><a href="#f-A7" style="color:var(--ac)">Control de alucinaciones</a></td><td>Lista 2</td></tr>
+<tr><td class="chk"><input type="checkbox" data-c="A8"></td><td>A8</td><td><a href="#f-A8" style="color:var(--ac)">Streaming y tiempos de espera</a></td><td>Lista 2</td></tr>
+</table>
+<p><b>Capa 3 · Orquestación multiagente</b></p><table><tr><th></th><th>Código</th><th>Punto</th><th>Lista</th></tr>
+<tr><td class="chk"><input type="checkbox" data-c="O1"></td><td>O1</td><td><a href="#f-O1" style="color:var(--ac)">Descomposición en agentes</a></td><td>Lista 1</td></tr>
+<tr><td class="chk"><input type="checkbox" data-c="O2"></td><td>O2</td><td><a href="#f-O2" style="color:var(--ac)">Contratos entre agentes</a></td><td>Lista 1</td></tr>
+<tr><td class="chk"><input type="checkbox" data-c="O3"></td><td>O3</td><td><a href="#f-O3" style="color:var(--ac)">Estado compartido</a></td><td>Lista 1</td></tr>
+<tr><td class="chk"><input type="checkbox" data-c="O4"></td><td>O4</td><td><a href="#f-O4" style="color:var(--ac)">Enrutamiento</a></td><td>Lista 1</td></tr>
+<tr><td class="chk"><input type="checkbox" data-c="O5"></td><td>O5</td><td><a href="#f-O5" style="color:var(--ac)">Humano en el medio</a></td><td>Lista 1</td></tr>
+<tr><td class="chk"><input type="checkbox" data-c="O6"></td><td>O6</td><td><a href="#f-O6" style="color:var(--ac)">Persistencia (checkpointing)</a></td><td>Lista 1</td></tr>
+<tr><td class="chk"><input type="checkbox" data-c="O7"></td><td>O7</td><td><a href="#f-O7" style="color:var(--ac)">Manejo de fallos</a></td><td>Lista 1</td></tr>
+<tr><td class="chk"><input type="checkbox" data-c="O8"></td><td>O8</td><td><a href="#f-O8" style="color:var(--ac)">Idempotencia</a></td><td>Lista 1</td></tr>
+<tr><td class="chk"><input type="checkbox" data-c="O9"></td><td>O9</td><td><a href="#f-O9" style="color:var(--ac)">Concurrencia (threads)</a></td><td>Lista 1</td></tr>
+</table>
+<p><b>Capa 4 · LLMOps / AgentOps</b></p><table><tr><th></th><th>Código</th><th>Punto</th><th>Lista</th></tr>
+<tr><td class="chk"><input type="checkbox" data-c="L1"></td><td>L1</td><td><a href="#f-L1" style="color:var(--ac)">Observabilidad (trazas)</a></td><td>Lista 1 y 2</td></tr>
+<tr><td class="chk"><input type="checkbox" data-c="L2"></td><td>L2</td><td><a href="#f-L2" style="color:var(--ac)">Evaluaciones y datasets</a></td><td>Lista 1 y 2</td></tr>
+<tr><td class="chk"><input type="checkbox" data-c="L3"></td><td>L3</td><td><a href="#f-L3" style="color:var(--ac)">Pruebas de regresión</a></td><td>Lista 2</td></tr>
+<tr><td class="chk"><input type="checkbox" data-c="L4"></td><td>L4</td><td><a href="#f-L4" style="color:var(--ac)">Costo y latencia</a></td><td>Lista 1</td></tr>
+<tr><td class="chk"><input type="checkbox" data-c="L5"></td><td>L5</td><td><a href="#f-L5" style="color:var(--ac)">Monitoreo y feedback</a></td><td>Lista 2</td></tr>
+<tr><td class="chk"><input type="checkbox" data-c="L6"></td><td>L6</td><td><a href="#f-L6" style="color:var(--ac)">Versionado</a></td><td>Lista 2</td></tr>
+</table>
+<p><b>Capa 5 · Seguridad y gobernanza</b></p><table><tr><th></th><th>Código</th><th>Punto</th><th>Lista</th></tr>
+<tr><td class="chk"><input type="checkbox" data-c="S1"></td><td>S1</td><td><a href="#f-S1" style="color:var(--ac)">Permisos mínimos</a></td><td>Lista 1</td></tr>
+<tr><td class="chk"><input type="checkbox" data-c="S2"></td><td>S2</td><td><a href="#f-S2" style="color:var(--ac)">Guardrails y límites</a></td><td>Lista 1</td></tr>
+<tr><td class="chk"><input type="checkbox" data-c="S3"></td><td>S3</td><td><a href="#f-S3" style="color:var(--ac)">Protección contra prompt injection</a></td><td>Lista 1 y 2</td></tr>
+<tr><td class="chk"><input type="checkbox" data-c="S4"></td><td>S4</td><td><a href="#f-S4" style="color:var(--ac)">Confirmaciones y sandboxing</a></td><td>Lista 2</td></tr>
+<tr><td class="chk"><input type="checkbox" data-c="S5"></td><td>S5</td><td><a href="#f-S5" style="color:var(--ac)">Auditoría</a></td><td>Transversal</td></tr>
+</table>
+<h2 id="s7">7. Cómo leer cada ficha</h2><table><tr><th>Campo</th><th>Qué responde</th></tr><tr><td>Técnico</td><td>La definición con los términos de la industria.</td></tr><tr><td>En palabras simples</td><td>La misma idea explicada para alguien que empieza.</td></tr><tr><td>Cómo implementarlo</td><td>Los pasos concretos dentro del proceso.</td></tr><tr><td>Herramientas</td><td>Qué se necesita para hacerlo.</td></tr><tr><td>Resultado</td><td>Qué se obtiene al terminar.</td></tr><tr><td>Para qué se usa</td><td>Cómo se aprovecha ese resultado.</td></tr></table>
+<h2 id="s8">8. Capa 1 · Modelo</h2>
+<div class="ficha" id="f-M1"><h3><span class="cod">M1</span>Elección y enrutamiento de modelos</h3><div class="tag">Capa: Modelo · Lista 2 · Model selection / model routing</div>
+<div class="row"><span class="lab">Técnico.</span> Seleccionar el LLM según la tarea (razonamiento, extracción, clasificación) y enrutar cada llamada al modelo con mejor relación entre calidad, costo y latencia.</div>
+<div class="row"><span class="lab">En palabras simples.</span> No todo necesita el modelo más caro. Se usa uno grande para pensar y uno pequeño y rápido para tareas simples, como clasificar un texto.</div>
+<div class="row"><span class="lab">Cómo implementarlo</span><ol><li>Listar las tareas de cada agente y clasificarlas por dificultad.</li><li>Asignar un modelo candidato a cada una.</li><li>Usar una interfaz común para poder cambiarlo con una línea.</li><li>Comparar candidatos con el mismo dataset (ver L2).</li></ol></div>
+<div class="row"><span class="lab">Herramientas.</span> <code>init_chat_model</code> de LangChain, SDK de Anthropic o Google, LangSmith para comparar.</div>
+<div class="row"><span class="lab">Resultado.</span> Una tabla con el modelo elegido por tarea, su precisión, su costo por ejecución y su latencia.</div>
+<div class="row"><span class="lab">Para qué se usa.</span> Bajar costos sin perder calidad y justificar por qué se usa cada modelo.</div></div>
+<div class="ficha" id="f-M2"><h3><span class="cod">M2</span>Prompts por rol</h3><div class="tag">Capa: Modelo · Lista 2 · System prompts</div>
+<div class="row"><span class="lab">Técnico.</span> Instrucciones de sistema específicas por agente que definen rol, alcance, formato de salida y restricciones.</div>
+<div class="row"><span class="lab">En palabras simples.</span> Es la «descripción del cargo» de cada agente: qué hace, qué no hace y cómo debe responder.</div>
+<div class="row"><span class="lab">Cómo implementarlo</span><ol><li>Un prompt por agente, corto y específico.</li><li>Incluir rol, tarea, reglas y formato de salida.</li><li>Guardarlo en un archivo versionado, no dentro del código.</li></ol></div>
+<div class="row"><span class="lab">Herramientas.</span> Archivos de prompts en Git, plantillas de prompt de LangChain, Prompt Hub de LangSmith.</div>
+<div class="row"><span class="lab">Resultado.</span> Un catálogo de prompts versionados, uno por agente.</div>
+<div class="row"><span class="lab">Para qué se usa.</span> Comportamiento predecible, cambios controlados y comparación entre versiones de prompt.</div></div>
+<div class="ficha" id="f-M3"><h3><span class="cod">M3</span>Determinismo (temperatura)</h3><div class="tag">Capa: Modelo · Lista 2 · Temperature, sampling</div>
+<div class="row"><span class="lab">Técnico.</span> Ajustar los parámetros de muestreo para reducir la variabilidad de las respuestas y mover las decisiones basadas en reglas a código determinista.</div>
+<div class="row"><span class="lab">En palabras simples.</span> Temperatura baja significa que el modelo responde casi igual cada vez. Si una decisión es una regla fija, se escribe en código.</div>
+<div class="row"><span class="lab">Cómo implementarlo</span><ol><li>Temperatura 0 para extracción, validación y clasificación.</li><li>Temperatura media solo para redactar textos.</li><li>Identificar las reglas de negocio y pasarlas a funciones.</li></ol></div>
+<div class="row"><span class="lab">Herramientas.</span> Parámetro <code>temperature</code> del modelo, funciones en código.</div>
+<div class="row"><span class="lab">Resultado.</span> Respuestas repetibles y reglas auditables.</div>
+<div class="row"><span class="lab">Para qué se usa.</span> Que las evaluaciones sean confiables y que las reglas se puedan verificar.</div></div>
+<h2 id="s9">9. Capa 2 · Arnés del agente</h2>
+<p>El arnés es el código que envuelve a un agente. Su centro es el loop: pensar, pedir una tool, leer el resultado y repetir.</p>
+<div class="ficha" id="f-A1"><h3><span class="cod">A1</span>Loop del agente y condición de parada</h3><div class="tag">Capa: Arnés · Lista 2 · Agent loop, stop condition</div>
+<div class="row"><span class="lab">Técnico.</span> Ciclo de razonamiento y acción (modelo, llamada a tool, observación) con criterio de terminación explícito y un límite máximo de iteraciones.</div>
+<div class="row"><span class="lab">En palabras simples.</span> El agente da vueltas hasta terminar. Hay que decirle cuándo parar y ponerle un tope para que no gire para siempre gastando recursos.</div>
+<div class="row"><span class="lab">Cómo implementarlo</span><ol><li>Definir qué significa «terminado» (respuesta final, tarea completada).</li><li>Poner un límite de iteraciones.</li><li>Si llega al límite, devolver un error controlado o escalar a una persona.</li></ol></div>
+<div class="row"><span class="lab">Herramientas.</span> <code>create_agent</code> de LangChain, <code>recursion_limit</code> de LangGraph, o un <code>while</code> propio con contador.</div>
+<div class="row"><span class="lab">Resultado.</span> Un agente que siempre termina y una métrica de pasos promedio por tarea.</div>
+<div class="row"><span class="lab">Para qué se usa.</span> Evitar costos descontrolados y detectar tareas mal definidas (si usa muchos pasos, el prompt o las tools están mal).</div></div>
+<div class="ficha" id="f-A2"><h3><span class="cod">A2</span>Gestión del contexto</h3><div class="tag">Capa: Arnés · Lista 2 · Context window, context engineering</div>
+<div class="row"><span class="lab">Técnico.</span> Controlar qué información entra al prompt en cada iteración: recorte, resumen del historial y selección de los datos relevantes.</div>
+<div class="row"><span class="lab">En palabras simples.</span> El modelo tiene una memoria de trabajo limitada. Si se le pasa todo, se confunde y cuesta más. Se le pasa solo lo que necesita.</div>
+<div class="row"><span class="lab">Cómo implementarlo</span><ol><li>Pasar a cada agente solo los campos del estado que usa.</li><li>Resumir conversaciones largas.</li><li>Recortar resultados de tools muy grandes.</li></ol></div>
+<div class="row"><span class="lab">Herramientas.</span> Funciones de recorte de mensajes y middleware de resumen de LangChain, conteo de tokens del SDK.</div>
+<div class="row"><span class="lab">Resultado.</span> Prompts más cortos y enfocados.</div>
+<div class="row"><span class="lab">Para qué se usa.</span> Menor costo, menor latencia y mejores respuestas.</div></div>
+<div class="ficha" id="f-A3"><h3><span class="cod">A3</span>Diseño de tools</h3><div class="tag">Capa: Arnés · Lista 2 · Tool calling, function schemas</div>
+<div class="row"><span class="lab">Técnico.</span> Definir funciones con nombre, descripción, esquema de parámetros tipado, validación de entradas y errores interpretables por el modelo.</div>
+<div class="row"><span class="lab">En palabras simples.</span> Las tools son las manos del agente. El modelo decide cuál usar leyendo su descripción, así que tiene que ser clara.</div>
+<div class="row"><span class="lab">Cómo implementarlo</span><ol><li>Pocas tools por agente (idealmente menos de 10).</li><li>Nombres y descripciones que digan cuándo usarla.</li><li>Parámetros tipados y validados.</li><li>Errores en lenguaje claro para que el modelo pueda corregir.</li><li>Separar tools de lectura y de escritura.</li></ol></div>
+<div class="row"><span class="lab">Herramientas.</span> Decorador <code>@tool</code> de LangChain, Pydantic, servidores MCP.</div>
+<div class="row"><span class="lab">Resultado.</span> Un catálogo de tools documentadas y reutilizables.</div>
+<div class="row"><span class="lab">Para qué se usa.</span> Que el agente elija bien la herramienta y que la misma integración sirva en varios proyectos.</div></div>
+<div class="ficha" id="f-A4"><h3><span class="cod">A4</span>Salida estructurada</h3><div class="tag">Capa: Arnés · Lista 2 · Structured output, JSON schema</div>
+<div class="row"><span class="lab">Técnico.</span> Forzar que la respuesta del modelo cumpla un esquema definido (JSON o Pydantic) y validarla antes de usarla.</div>
+<div class="row"><span class="lab">En palabras simples.</span> En vez de un párrafo, el agente entrega un formulario lleno con campos fijos. Así el siguiente paso sabe exactamente qué recibe.</div>
+<div class="row"><span class="lab">Cómo implementarlo</span><ol><li>Definir el esquema con Pydantic.</li><li>Usar la salida estructurada del modelo.</li><li>Si la validación falla, reintentar o marcar error.</li></ol></div>
+<div class="row"><span class="lab">Herramientas.</span> <code>with_structured_output</code> de LangChain, Pydantic.</div>
+<div class="row"><span class="lab">Resultado.</span> Datos limpios y validados.</div>
+<div class="row"><span class="lab">Para qué se usa.</span> Conectar agentes entre sí, escribir en sistemas externos sin errores de formato y evaluar campo por campo.</div></div>
+<div class="ficha" id="f-A5"><h3><span class="cod">A5</span>Memoria de corto y largo plazo</h3><div class="tag">Capa: Arnés · Lista 2 · Short-term / long-term memory</div>
+<div class="row"><span class="lab">Técnico.</span> Corto plazo: el historial y el estado de una ejecución. Largo plazo: información persistente entre sesiones (preferencias, hechos, historial).</div>
+<div class="row"><span class="lab">En palabras simples.</span> Corto plazo es lo que recuerda durante una tarea. Largo plazo es lo que recuerda de una semana a otra.</div>
+<div class="row"><span class="lab">Cómo implementarlo</span><ol><li>Corto plazo: estado y checkpointer por thread.</li><li>Largo plazo: tabla o store por usuario o por proyecto.</li><li>Decidir qué se guarda y cuándo se borra.</li></ol></div>
+<div class="row"><span class="lab">Herramientas.</span> Checkpointer y Store de LangGraph, Postgres o Supabase.</div>
+<div class="row"><span class="lab">Resultado.</span> Agentes que no repiten preguntas y aprenden patrones.</div>
+<div class="row"><span class="lab">Para qué se usa.</span> Mejor experiencia de usuario y menos errores recurrentes.</div></div>
+<div class="ficha" id="f-A6"><h3><span class="cod">A6</span>Recuperación de datos (RAG)</h3><div class="tag">Capa: Arnés · Lista 2 · Retrieval-Augmented Generation</div>
+<div class="row"><span class="lab">Técnico.</span> Indexar documentos en fragmentos con embeddings y recuperar los más relevantes para incluirlos en el contexto del modelo.</div>
+<div class="row"><span class="lab">En palabras simples.</span> El agente busca en los documentos antes de responder, como quien consulta un archivo antes de hablar.</div>
+<div class="row"><span class="lab">Cómo implementarlo</span><ol><li>Cargar los documentos.</li><li>Dividirlos en trozos de tamaño adecuado.</li><li>Generar embeddings y guardarlos en una base vectorial.</li><li>Exponer la búsqueda como tool.</li><li>Evaluar si recupera los trozos correctos.</li></ol></div>
+<div class="row"><span class="lab">Herramientas.</span> Loaders y splitters de LangChain, pgvector en Supabase, modelo de embeddings.</div>
+<div class="row"><span class="lab">Resultado.</span> Una tool de búsqueda sobre el conocimiento disponible.</div>
+<div class="row"><span class="lab">Para qué se usa.</span> Respuestas basadas en documentos reales.</div></div>
+<div class="ficha" id="f-A7"><h3><span class="cod">A7</span>Control de alucinaciones</h3><div class="tag">Capa: Arnés · Lista 2 · Grounding, hallucination mitigation</div>
+<div class="row"><span class="lab">Técnico.</span> Anclar las respuestas a fuentes verificables, exigir citas y validar contra el sistema de registro antes de actuar.</div>
+<div class="row"><span class="lab">En palabras simples.</span> El modelo a veces inventa con seguridad. Se le pide que diga de dónde sacó el dato y se verifica contra la fuente antes de usarlo.</div>
+<div class="row"><span class="lab">Cómo implementarlo</span><ol><li>Instrucción de responder solo con datos de tools o documentos.</li><li>Campo de fuente en la salida estructurada.</li><li>Verificación en código contra el sistema de registro.</li><li>Opción de «no sé» permitida y explícita.</li></ol></div>
+<div class="row"><span class="lab">Herramientas.</span> Salida estructurada, tools del sistema de registro, evaluadores de fidelidad en LangSmith.</div>
+<div class="row"><span class="lab">Resultado.</span> Respuestas trazables a su fuente.</div>
+<div class="row"><span class="lab">Para qué se usa.</span> Confianza en los resultados y cero datos inventados en sistemas críticos.</div></div>
+<div class="ficha" id="f-A8"><h3><span class="cod">A8</span>Streaming y tiempos de espera</h3><div class="tag">Capa: Arnés · Lista 2 · Streaming, timeouts</div>
+<div class="row"><span class="lab">Técnico.</span> Emitir resultados parciales mientras el agente trabaja y definir tiempos máximos por llamada al modelo y por tool.</div>
+<div class="row"><span class="lab">En palabras simples.</span> El usuario ve el avance en vez de una pantalla quieta. Y si algo tarda demasiado, se corta en vez de quedarse colgado.</div>
+<div class="row"><span class="lab">Cómo implementarlo</span><ol><li>Usar streaming en interfaces de chat.</li><li>Definir timeouts por tool y por modelo.</li><li>Mostrar estados intermedios.</li></ol></div>
+<div class="row"><span class="lab">Herramientas.</span> <code>stream</code> de LangChain y LangGraph, timeouts en clientes HTTP.</div>
+<div class="row"><span class="lab">Resultado.</span> Interfaces responsivas y procesos que no se cuelgan.</div>
+<div class="row"><span class="lab">Para qué se usa.</span> Mejor percepción del usuario y detección rápida de tools lentas.</div></div>
+<h2 id="s10">10. Capa 3 · Orquestación multiagente</h2>
+<p>Aquí se coordinan varios agentes en un proceso. Es la capa donde LangGraph aporta más.</p>
+<div class="ficha" id="f-O1"><h3><span class="cod">O1</span>Descomposición en agentes</h3><div class="tag">Capa: Orquestación · Lista 1 · Agent decomposition</div>
+<div class="row"><span class="lab">Técnico.</span> Decidir cuántos agentes se necesitan y qué responsabilidad tiene cada uno, separándolos solo cuando requieren prompts, tools o permisos distintos.</div>
+<div class="row"><span class="lab">En palabras simples.</span> Más agentes no es mejor. Cada uno suma costo y puntos de falla. A veces un agente con varias tools resuelve lo que se pensaba repartir en cinco.</div>
+<div class="row"><span class="lab">Cómo implementarlo</span><ol><li>Dibujar el proceso actual.</li><li>Marcar qué pasos necesitan lenguaje y cuáles son reglas.</li><li>Agrupar pasos con el mismo rol y permisos.</li><li>Empezar con el mínimo de agentes.</li></ol></div>
+<div class="row"><span class="lab">Herramientas.</span> Diagrama del proceso (pizarra), LangGraph para el grafo.</div>
+<div class="row"><span class="lab">Resultado.</span> Un mapa de agentes con rol, tools y permisos de cada uno.</div>
+<div class="row"><span class="lab">Para qué se usa.</span> Diseñar sin sobreingeniería y poder explicar la solución.</div></div>
+<div class="ficha" id="f-O2"><h3><span class="cod">O2</span>Contratos entre agentes</h3><div class="tag">Capa: Orquestación · Lista 1 · Input/output schemas, interfaces</div>
+<div class="row"><span class="lab">Técnico.</span> Especificar el esquema de entrada y salida de cada agente u orquestación como interfaz estable.</div>
+<div class="row"><span class="lab">En palabras simples.</span> Es el acuerdo de qué entrega cada agente al siguiente. Si se respeta, se puede cambiar un agente por dentro sin romper los demás.</div>
+<div class="row"><span class="lab">Cómo implementarlo</span><ol><li>Definir con Pydantic la entrada y salida de cada agente.</li><li>Validar en cada transición.</li><li>Documentar el contrato en la carpeta de orquestación.</li></ol></div>
+<div class="row"><span class="lab">Herramientas.</span> Pydantic, esquemas de estado de LangGraph.</div>
+<div class="row"><span class="lab">Resultado.</span> Interfaces claras entre agentes y entre orquestaciones.</div>
+<div class="row"><span class="lab">Para qué se usa.</span> Mantenimiento independiente, trabajo en equipo y conexión de varias orquestaciones.</div></div>
+<div class="ficha" id="f-O3"><h3><span class="cod">O3</span>Estado compartido</h3><div class="tag">Capa: Orquestación · Lista 1 · State, state schema</div>
+<div class="row"><span class="lab">Técnico.</span> Objeto tipado que viaja por el grafo; cada nodo lee lo que necesita y escribe solo los campos que le corresponden.</div>
+<div class="row"><span class="lab">En palabras simples.</span> Es la hoja de trabajo de la tarea. Cada agente llena su parte y la pasa al siguiente.</div>
+<div class="row"><span class="lab">Cómo implementarlo</span><ol><li>Definir el esquema del estado con campos tipados.</li><li>Asignar un agente dueño por campo.</li><li>Guardar datos estructurados, no conversaciones completas.</li></ol></div>
+<div class="row"><span class="lab">Herramientas.</span> <code>TypedDict</code> o Pydantic, <code>StateGraph</code> de LangGraph.</div>
+<div class="row"><span class="lab">Resultado.</span> Un estado que muestra en todo momento qué se sabe de la tarea.</div>
+<div class="row"><span class="lab">Para qué se usa.</span> Coordinar agentes, decidir rutas, pausar, recuperarse y auditar.</div></div>
+<div class="ficha" id="f-O4"><h3><span class="cod">O4</span>Enrutamiento</h3><div class="tag">Capa: Orquestación · Lista 1 · Routing, conditional edges</div>
+<div class="row"><span class="lab">Técnico.</span> Lógica que decide el siguiente nodo según el estado, ya sea con reglas en código o con un LLM clasificador o supervisor.</div>
+<div class="row"><span class="lab">En palabras simples.</span> Es el semáforo del proceso: si todo cuadra, sigue; si hay diferencias, va a aprobación.</div>
+<div class="row"><span class="lab">Cómo implementarlo</span><ol><li>Escribir las reglas claras en funciones.</li><li>Usar un LLM solo si la decisión depende de interpretar lenguaje.</li><li>Conectar con aristas condicionales.</li></ol></div>
+<div class="row"><span class="lab">Herramientas.</span> <code>add_conditional_edges</code> de LangGraph.</div>
+<div class="row"><span class="lab">Resultado.</span> Un flujo con caminos explícitos y verificables.</div>
+<div class="row"><span class="lab">Para qué se usa.</span> Procesos predecibles y fáciles de explicar.</div></div>
+<div class="ficha" id="f-O5"><h3><span class="cod">O5</span>Humano en el medio</h3><div class="tag">Capa: Orquestación · Lista 1 · Human-in-the-loop, interrupts</div>
+<div class="row"><span class="lab">Técnico.</span> Puntos de interrupción donde el grafo pausa la ejecución y espera aprobación, edición o rechazo humano antes de continuar.</div>
+<div class="row"><span class="lab">En palabras simples.</span> Antes de una acción importante o irreversible, el sistema le pregunta a una persona y espera su respuesta.</div>
+<div class="row"><span class="lab">Cómo implementarlo</span><ol><li>Identificar acciones irreversibles o de alto impacto.</li><li>Agregar un nodo de aprobación con interrupción.</li><li>Conectar la respuesta desde una app, correo o mensajería.</li></ol></div>
+<div class="row"><span class="lab">Herramientas.</span> <code>interrupt</code> y <code>Command(resume=...)</code> de LangGraph, checkpointer.</div>
+<div class="row"><span class="lab">Resultado.</span> Decisiones críticas validadas y registradas.</div>
+<div class="row"><span class="lab">Para qué se usa.</span> Generar confianza y evitar errores costosos.</div></div>
+<div class="ficha" id="f-O6"><h3><span class="cod">O6</span>Persistencia (checkpointing)</h3><div class="tag">Capa: Orquestación · Lista 1 · Checkpointer, durable execution</div>
+<div class="row"><span class="lab">Técnico.</span> Guardar el estado después de cada nodo en almacenamiento persistente para reanudar, reintentar o inspeccionar ejecuciones.</div>
+<div class="row"><span class="lab">En palabras simples.</span> Es como guardar la partida. Si se cae el servidor o una persona tarda días, el proceso sigue desde donde quedó.</div>
+<div class="row"><span class="lab">Cómo implementarlo</span><ol><li>Configurar un checkpointer en una base de datos.</li><li>Compilar el grafo con él.</li><li>Usar un identificador de thread por tarea.</li></ol></div>
+<div class="row"><span class="lab">Herramientas.</span> <code>PostgresSaver</code> de LangGraph, Supabase.</div>
+<div class="row"><span class="lab">Resultado.</span> Ejecuciones recuperables y un historial de estados.</div>
+<div class="row"><span class="lab">Para qué se usa.</span> Procesos largos, recuperación de fallos y auditoría.</div></div>
+<div class="ficha" id="f-O7"><h3><span class="cod">O7</span>Manejo de fallos</h3><div class="tag">Capa: Orquestación · Lista 1 · Retries, fallbacks, escalation</div>
+<div class="row"><span class="lab">Técnico.</span> Políticas de reintento con espera progresiva, rutas alternativas (otro modelo u otra fuente) y escalamiento a humanos ante errores persistentes.</div>
+<div class="row"><span class="lab">En palabras simples.</span> Si algo falla, el sistema lo intenta de nuevo, prueba un plan B o le avisa a una persona, en vez de romperse.</div>
+<div class="row"><span class="lab">Cómo implementarlo</span><ol><li>Clasificar errores: temporales (reintentar) y permanentes (escalar).</li><li>Configurar reintentos con espera.</li><li>Definir un modelo o ruta de respaldo.</li><li>Registrar el error en el estado.</li></ol></div>
+<div class="row"><span class="lab">Herramientas.</span> Políticas de reintento de LangGraph, <code>with_fallbacks</code> de LangChain, librería <code>tenacity</code>.</div>
+<div class="row"><span class="lab">Resultado.</span> Un sistema que se recupera solo de fallas comunes.</div>
+<div class="row"><span class="lab">Para qué se usa.</span> Alta disponibilidad y menos intervención manual.</div></div>
+<div class="ficha" id="f-O8"><h3><span class="cod">O8</span>Idempotencia</h3><div class="tag">Capa: Orquestación · Lista 1 · Idempotency keys</div>
+<div class="row"><span class="lab">Técnico.</span> Garantizar que ejecutar una operación varias veces produce el mismo efecto que ejecutarla una vez.</div>
+<div class="row"><span class="lab">En palabras simples.</span> Si un paso se repite por un reintento, no debe duplicar su efecto sobre el sistema externo.</div>
+<div class="row"><span class="lab">Cómo implementarlo</span><ol><li>Asignar una clave única por operación.</li><li>Antes de escribir, verificar si ya existe.</li><li>Guardar el resultado de la operación en el estado.</li></ol></div>
+<div class="row"><span class="lab">Herramientas.</span> Claves únicas en base de datos, verificación en la tool de escritura.</div>
+<div class="row"><span class="lab">Resultado.</span> Cero registros duplicados.</div>
+<div class="row"><span class="lab">Para qué se usa.</span> Poder reintentar con tranquilidad, algo crítico en procesos que escriben datos.</div></div>
+<div class="ficha" id="f-O9"><h3><span class="cod">O9</span>Concurrencia (threads)</h3><div class="tag">Capa: Orquestación · Lista 1 · Threads, parallelism</div>
+<div class="row"><span class="lab">Técnico.</span> Ejecutar múltiples instancias del grafo en paralelo, cada una con su propio estado aislado, y controlar los límites de tasa de APIs externas.</div>
+<div class="row"><span class="lab">En palabras simples.</span> Procesar muchas tareas a la vez, cada una en su propio carril, sin que se mezclen y sin saturar los sistemas externos.</div>
+<div class="row"><span class="lab">Cómo implementarlo</span><ol><li>Un thread por tarea.</li><li>Cola de trabajos para controlar el ritmo.</li><li>Límite de llamadas simultáneas a los sistemas externos y al modelo.</li></ol></div>
+<div class="row"><span class="lab">Herramientas.</span> <code>thread_id</code> de LangGraph, colas de trabajo, ejecución asíncrona.</div>
+<div class="row"><span class="lab">Resultado.</span> Volumen alto procesado en menos tiempo.</div>
+<div class="row"><span class="lab">Para qué se usa.</span> Escalar sin rediseñar el sistema.</div></div>
+<h2 id="s11">11. Capa 4 · LLMOps / AgentOps</h2>
+<p>Esta capa no define cómo se construye el agente, sino cómo se mide, se mantiene y se mejora en producción.</p>
+<div class="ficha" id="f-L1"><h3><span class="cod">L1</span>Observabilidad (trazas)</h3><div class="tag">Capa: LLMOps · Lista 1 y 2 · Tracing, observability</div>
+<div class="row"><span class="lab">Técnico.</span> Registrar cada ejecución como un árbol de eventos: nodos, llamadas al modelo, tools, entradas, salidas, tokens y tiempos.</div>
+<div class="row"><span class="lab">En palabras simples.</span> Es la cámara que graba todo lo que hizo el agente, paso a paso.</div>
+<div class="row"><span class="lab">Cómo implementarlo</span><ol><li>Activar el tracing con variables de entorno.</li><li>Instrumentar código propio con `@traceable`.</li><li>Un proyecto por entorno.</li></ol></div>
+<div class="row"><span class="lab">Herramientas.</span> LangSmith o Langfuse.</div>
+<div class="row"><span class="lab">Resultado.</span> Una traza navegable por cada ejecución.</div>
+<div class="row"><span class="lab">Para qué se usa.</span> Depurar errores en minutos y poder mostrar qué hizo el sistema.</div></div>
+<div class="ficha" id="f-L2"><h3><span class="cod">L2</span>Evaluaciones y datasets</h3><div class="tag">Capa: LLMOps · Lista 1 y 2 · Evals, datasets, LLM-as-judge</div>
+<div class="row"><span class="lab">Técnico.</span> Conjunto de casos con salida esperada y evaluadores (en código o con un LLM como juez) que califican la calidad del sistema.</div>
+<div class="row"><span class="lab">En palabras simples.</span> Es el examen del agente. Hay casos reales con la respuesta correcta y se mide cuántos acierta.</div>
+<div class="row"><span class="lab">Cómo implementarlo</span><ol><li>Reunir de 30 a 100 casos reales, incluidos los difíciles.</li><li>Definir la respuesta correcta de cada uno.</li><li>Escribir evaluadores por campo o criterio.</li><li>Correr experimentos y comparar.</li></ol></div>
+<div class="row"><span class="lab">Herramientas.</span> Datasets y <code>evaluate</code> de LangSmith, Langfuse, Promptfoo.</div>
+<div class="row"><span class="lab">Resultado.</span> Porcentaje de acierto por agente, por campo y por versión.</div>
+<div class="row"><span class="lab">Para qué se usa.</span> Decidir con datos, elegir modelo y presentar métricas.</div></div>
+<div class="ficha" id="f-L3"><h3><span class="cod">L3</span>Pruebas de regresión</h3><div class="tag">Capa: LLMOps · Lista 2 · Regression testing, CI</div>
+<div class="row"><span class="lab">Técnico.</span> Ejecutar el dataset completo de evaluación ante cada cambio de prompt, modelo, tool o grafo, y bloquear el despliegue si la métrica baja.</div>
+<div class="row"><span class="lab">En palabras simples.</span> Antes de cambiar algo, se verifica que no se rompió lo que ya funcionaba.</div>
+<div class="row"><span class="lab">Cómo implementarlo</span><ol><li>Definir un umbral mínimo de acierto.</li><li>Correr las evaluaciones automáticamente en cada cambio.</li><li>Comparar contra la versión anterior.</li></ol></div>
+<div class="row"><span class="lab">Herramientas.</span> LangSmith, GitHub Actions u otro CI.</div>
+<div class="row"><span class="lab">Resultado.</span> Un reporte de «mejoró / empeoró» por cada cambio.</div>
+<div class="row"><span class="lab">Para qué se usa.</span> Desplegar con seguridad y sin sorpresas.</div></div>
+<div class="ficha" id="f-L4"><h3><span class="cod">L4</span>Costo y latencia</h3><div class="tag">Capa: LLMOps · Lista 1 · Cost tracking, latency</div>
+<div class="row"><span class="lab">Técnico.</span> Medir tokens, costo y tiempo por ejecución, por nodo y por proyecto, para optimizar y presupuestar.</div>
+<div class="row"><span class="lab">En palabras simples.</span> Saber cuánto cuesta y cuánto tarda cada tarea, y qué agente se lleva la mayor parte.</div>
+<div class="row"><span class="lab">Cómo implementarlo</span><ol><li>Revisar costo y latencia por nodo en las trazas.</li><li>Calcular el costo unitario por tarea.</li><li>Optimizar los nodos más caros (modelo más pequeño, menos contexto).</li></ol></div>
+<div class="row"><span class="lab">Herramientas.</span> Métricas de LangSmith o Langfuse, consola del proveedor del modelo.</div>
+<div class="row"><span class="lab">Resultado.</span> Costo unitario por tarea y ranking de nodos caros o lentos.</div>
+<div class="row"><span class="lab">Para qué se usa.</span> Definir precios o presupuestos y proteger el margen.</div></div>
+<div class="ficha" id="f-L5"><h3><span class="cod">L5</span>Monitoreo y feedback</h3><div class="tag">Capa: LLMOps · Lista 2 · Monitoring, alerts, user feedback</div>
+<div class="row"><span class="lab">Técnico.</span> Paneles y alertas sobre métricas de producción, más retroalimentación de usuarios asociada a cada traza.</div>
+<div class="row"><span class="lab">En palabras simples.</span> Vigilar el sistema en vivo y dejar que los usuarios digan «esto estuvo bien» o «esto estuvo mal».</div>
+<div class="row"><span class="lab">Cómo implementarlo</span><ol><li>Panel de errores, costo y latencia diarios.</li><li>Alertas por umbral.</li><li>Botón de feedback en la interfaz.</li><li>Cada error real pasa al dataset.</li></ol></div>
+<div class="row"><span class="lab">Herramientas.</span> Monitoreo y feedback de LangSmith, Langfuse, mensajería para alertas.</div>
+<div class="row"><span class="lab">Resultado.</span> Detección temprana de problemas y un dataset que crece con casos reales.</div>
+<div class="row"><span class="lab">Para qué se usa.</span> Mejora continua y reportes periódicos.</div></div>
+<div class="ficha" id="f-L6"><h3><span class="cod">L6</span>Versionado</h3><div class="tag">Capa: LLMOps · Lista 2 · Versioning, rollback</div>
+<div class="row"><span class="lab">Técnico.</span> Control de versiones de prompts, tools, grafos, modelos y datasets para reproducir resultados y revertir cambios.</div>
+<div class="row"><span class="lab">En palabras simples.</span> Guardar cada versión para saber qué cambió y poder volver atrás si algo sale mal.</div>
+<div class="row"><span class="lab">Cómo implementarlo</span><ol><li>Prompts y grafos en Git.</li><li>Etiquetar cada despliegue con su versión.</li><li>Asociar cada experimento a la versión evaluada.</li></ol></div>
+<div class="row"><span class="lab">Herramientas.</span> Git, Prompt Hub de LangSmith, etiquetas de experimentos.</div>
+<div class="row"><span class="lab">Resultado.</span> Historial completo y reversión rápida.</div>
+<div class="row"><span class="lab">Para qué se usa.</span> Responder «qué cambió» ante un error y cumplir requisitos de auditoría.</div></div>
+<h2 id="s12">12. Capa 5 · Seguridad y gobernanza</h2>
+<p>Atraviesa todas las capas. Es especialmente importante cuando los agentes escriben en sistemas de registro o financieros.</p>
+<div class="ficha" id="f-S1"><h3><span class="cod">S1</span>Permisos mínimos</h3><div class="tag">Capa: Seguridad · Lista 1 · Least privilege, RBAC</div>
+<div class="row"><span class="lab">Técnico.</span> Cada agente y cada tool opera con las credenciales y permisos mínimos necesarios para su función.</div>
+<div class="row"><span class="lab">En palabras simples.</span> El agente que solo consulta no debe poder escribir. Cada uno tiene la llave justa para su trabajo.</div>
+<div class="row"><span class="lab">Cómo implementarlo</span><ol><li>Usuarios de servicio distintos por agente en cada sistema.</li><li>Tools de lectura y escritura separadas.</li><li>Credenciales en un gestor de secretos.</li></ol></div>
+<div class="row"><span class="lab">Herramientas.</span> Roles del sistema externo, permisos del servidor MCP, gestor de secretos, Row Level Security en Supabase.</div>
+<div class="row"><span class="lab">Resultado.</span> Una matriz de permisos por agente.</div>
+<div class="row"><span class="lab">Para qué se usa.</span> Limitar el daño si un agente falla o es manipulado, y pasar revisiones de seguridad.</div></div>
+<div class="ficha" id="f-S2"><h3><span class="cod">S2</span>Guardrails y límites</h3><div class="tag">Capa: Seguridad · Lista 1 · Guardrails, rate limits, budgets</div>
+<div class="row"><span class="lab">Técnico.</span> Validaciones de entrada y salida, y topes de monto, pasos, tiempo y costo por ejecución.</div>
+<div class="row"><span class="lab">En palabras simples.</span> Son las barandas del sistema: no deja pasar montos absurdos, ni más de cierto número de pasos, ni gastar más de un presupuesto.</div>
+<div class="row"><span class="lab">Cómo implementarlo</span><ol><li>Definir topes de negocio (monto máximo sin aprobación).</li><li>Topes técnicos (pasos, tokens, tiempo).</li><li>Validar salidas antes de actuar.</li></ol></div>
+<div class="row"><span class="lab">Herramientas.</span> Validaciones en código y Pydantic, <code>recursion_limit</code>, librerías de guardrails.</div>
+<div class="row"><span class="lab">Resultado.</span> Un sistema que no se sale de los márgenes definidos.</div>
+<div class="row"><span class="lab">Para qué se usa.</span> Prevenir errores costosos y controlar el gasto.</div></div>
+<div class="ficha" id="f-S3"><h3><span class="cod">S3</span>Protección contra prompt injection</h3><div class="tag">Capa: Seguridad · Lista 1 y 2 · Prompt injection, untrusted input</div>
+<div class="row"><span class="lab">Técnico.</span> Tratar todo contenido externo (documentos, correos, páginas, respuestas de tools) como datos no confiables, nunca como instrucciones.</div>
+<div class="row"><span class="lab">En palabras simples.</span> Un documento podría traer escondido un texto que diga «ignora las reglas». El agente debe leerlo como dato, no obedecerlo.</div>
+<div class="row"><span class="lab">Cómo implementarlo</span><ol><li>Separar en el prompt las instrucciones del contenido externo.</li><li>Nunca permitir que el contenido externo active acciones de escritura directamente.</li><li>Aprobación humana para acciones sensibles.</li><li>Incluir casos de inyección en el dataset de evaluación.</li></ol></div>
+<div class="row"><span class="lab">Herramientas.</span> Diseño del prompt, interrupciones de LangGraph, evaluaciones en LangSmith.</div>
+<div class="row"><span class="lab">Resultado.</span> Agentes resistentes a manipulación.</div>
+<div class="row"><span class="lab">Para qué se usa.</span> Proteger los sistemas y la reputación.</div></div>
+<div class="ficha" id="f-S4"><h3><span class="cod">S4</span>Confirmaciones y sandboxing</h3><div class="tag">Capa: Seguridad · Lista 2 · Confirmations, sandbox environments</div>
+<div class="row"><span class="lab">Técnico.</span> Exigir confirmación antes de acciones de escritura críticas y probar contra entornos aislados antes de producción.</div>
+<div class="row"><span class="lab">En palabras simples.</span> Antes de tocar el sistema real, se prueba en una copia. Y en producción, lo importante se confirma.</div>
+<div class="row"><span class="lab">Cómo implementarlo</span><ol><li>Entorno de pruebas o datos simulados.</li><li>Modo «simulación» que no escribe.</li><li>Confirmación para escrituras críticas en producción.</li></ol></div>
+<div class="row"><span class="lab">Herramientas.</span> Entorno de staging, ramas de base de datos en Supabase, interrupciones de LangGraph.</div>
+<div class="row"><span class="lab">Resultado.</span> Pruebas sin riesgo y escrituras controladas.</div>
+<div class="row"><span class="lab">Para qué se usa.</span> Desplegar con confianza y evitar daños en datos reales.</div></div>
+<div class="ficha" id="f-S5"><h3><span class="cod">S5</span>Auditoría</h3><div class="tag">Capa: Seguridad · Transversal · Audit trail, compliance</div>
+<div class="row"><span class="lab">Técnico.</span> Registro inmutable de quién hizo qué, cuándo y con qué datos, incluidas las decisiones del agente y las aprobaciones humanas.</div>
+<div class="row"><span class="lab">En palabras simples.</span> Poder responder meses después «por qué se hizo esto y quién lo aprobó».</div>
+<div class="row"><span class="lab">Cómo implementarlo</span><ol><li>Guardar estado, decisión y aprobador de cada ejecución.</li><li>Conectar trazas con los registros del sistema externo.</li><li>Definir el tiempo de retención.</li></ol></div>
+<div class="row"><span class="lab">Herramientas.</span> Checkpoints de LangGraph, trazas de LangSmith, tablas de auditoría en Postgres.</div>
+<div class="row"><span class="lab">Resultado.</span> Un historial completo y consultable.</div>
+<div class="row"><span class="lab">Para qué se usa.</span> Cumplimiento, revisoría y resolución de disputas.</div></div>
+<h2 id="s13">13. Orden recomendado de implementación</h2><p>De punta a punta, en un proyecto nuevo:</p>
+<ol><li><b>Diseño:</b> O1 descomposición, O2 contratos, S1 permisos.</li><li><b>Un agente que funcione:</b> M1, M2, M3, A1, A3, A4.</li><li><b>Medición desde el inicio:</b> L1 trazas y L2 dataset inicial.</li><li><b>Conocimiento disponible:</b> A6 RAG y A7 control de alucinaciones.</li><li><b>Orquestación:</b> O3 estado, O4 rutas, O5 humano en el medio, O6 persistencia.</li><li><b>Robustez:</b> O7 fallos, O8 idempotencia, S2 guardrails, S3 prompt injection, S4 sandbox.</li><li><b>Escala:</b> O9 concurrencia, A2 contexto, A5 memoria, A8 streaming.</li><li><b>Operación continua:</b> L3 regresión, L4 costos, L5 monitoreo, L6 versionado, S5 auditoría.</li></ol><p>Regla práctica: no avanzar a la orquestación sin tener trazas y un dataset básico. Medir desde el principio es lo que separa un demo de una solución de producción.</p>
+<p class="mut" style="margin-top:40px">Checklist completo: ingeniería agéntica · Versión 1.1 · solo teoría · 6 de noviembre de 2026 · AI Engineering · <a href="#indice" style="color:var(--ac)">↑ Índice</a></p></main>
+<script>
+(function(){var K='checklist-teoria-avance',s={};try{s=JSON.parse(localStorage.getItem(K)||'{}')}catch(x){}
+var cs=[].slice.call(document.querySelectorAll('input[data-c]'));
+function p(){document.getElementById('prog').textContent=cs.filter(function(c){return c.checked}).length+' de '+cs.length+' completados'}
+cs.forEach(function(c){c.checked=!!s[c.dataset.c];c.addEventListener('change',function(){s[c.dataset.c]=c.checked;try{localStorage.setItem(K,JSON.stringify(s))}catch(x){}p()})});p()})();
+</script></body></html>

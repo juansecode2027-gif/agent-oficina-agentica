@@ -1,6 +1,6 @@
-# Piso Marketing digital
+# Marketing digital
 
-**Identificador:** `marketing-digital` (no cambia) · **Nombre en la torre:** Marketing digital · **Familia:** Marketing · **Estado:** borrador, por aprobar con Juanse.
+**Identificador:** `marketing-digital` (no cambia) · **Dónde trabaja:** un **edificio independiente** tipo rascacielos, frente a la entrada de DevMinus, con el 30 % de la altura de la torre (decisión A24); ya no es un piso de la torre · **Estado:** borrador, por aprobar con Juanse.
 
 Es una **fábrica de contenido y ventas**: convierte el contenido propio de Juanse en libros digitales pequeños, los vende en **Hotmart** y los promociona con **videos cortos en caricatura** (1 a 3 minutos, con conversaciones) en **YouTube**. Reemplaza la definición anterior del piso (páginas de aterrizaje, SEO y analítica). Decisión A23.
 

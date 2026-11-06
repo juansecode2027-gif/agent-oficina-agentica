@@ -116,7 +116,7 @@ carpetas:
     para: Reglas del piso y formatos de la ficha de ruta y del encargo
 
   - ruta: 3-claude/departamentos/marketing-digital
-    para: Piso marketing-digital: 13 agentes en dos orquestaciones, Libros y Videos y canal (decisión A23): libros digitales para Hotmart y videos cortos para YouTube, con aprobación de Juanse antes de publicar
+    para: Oficina marketing-digital (edificio independiente, decisión A24): 13 agentes en dos orquestaciones, Libros y Videos y canal (decisión A23): libros digitales para Hotmart y videos cortos para YouTube, con aprobación de Juanse antes de publicar
 
   - ruta: 3-claude/departamentos/marketing-digital/orquestaciones
     para: Las orquestaciones Libros y Videos y canal

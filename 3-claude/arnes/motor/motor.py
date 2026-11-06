@@ -159,25 +159,32 @@ class Motor:
             except TopeExcedido as e:
                 self._ev("tope_excedido", tipo_tope=e.tipo, usado=e.usado, tope=e.tope)
                 return self._terminar("tope", str(e))
+            # Revisores del mismo grupo (por ejemplo Tester y Revisor en paralelo): se juntan los hallazgos que
+            # bloquean de TODOS, no solo del primero. Es una sola vuelta de corrección.
+            bloqueos = []
             for p, res in zip(ejecutables, resultados):
                 corrige = p.get("corrige")
                 if not corrige:
                     continue
                 bloquean = [h for h in res.hallazgos if h.get("gravedad") == "bloquea"]
-                if not bloquean:
-                    continue
+                if bloquean:
+                    bloqueos.append((p, corrige, bloquean))
+            if bloqueos:
                 self.vueltas += 1
-                maximo = min(corrige.get("max", 3), self.grafo.get("vueltas_maximas", 3))
-                responsables = sorted({h.get("responsable", "") for h in bloquean})
+                revisores = [p["id"] for p in ejecutables if p.get("corrige")]
+                maximo = min(min(c.get("max", 3) for _, c, _ in bloqueos), self.grafo.get("vueltas_maximas", 3))
+                responsables = sorted({h.get("responsable", "") for _, _, bl in bloqueos for h in bl})
+                ids = "+".join(p["id"] for p, _, _ in bloqueos)
                 if self.vueltas > maximo:
-                    self._ev("escalado", paso=p["id"], vueltas=self.vueltas, responsables=responsables)
-                    return self._terminar("escalada", f"{maximo} vueltas sin resolver en {p['id']}")
-                destinos = {corrige.get("vuelve", {}).get(r, corrige.get("por_defecto")) for r in responsables}
+                    self._ev("escalado", paso=ids, vueltas=self.vueltas, responsables=responsables)
+                    return self._terminar("escalada", f"{maximo} vueltas sin resolver en {ids}")
+                destinos = {c.get("vuelve", {}).get(h.get("responsable", ""), c.get("por_defecto")) for _, c, bl in bloqueos for h in bl}
                 destinos.discard(None)
-                self._ev("correccion", paso=p["id"], vuelta=self.vueltas, responsables=responsables, vuelve_a=sorted(destinos))
-                repetir = sorted(destinos, key=lambda d: indice[d]) + [p["id"]]
+                self._ev("correccion", paso=ids, vuelta=self.vueltas, responsables=responsables, vuelve_a=sorted(destinos))
+                # vuelven a trabajar los responsables, y después se vuelve a correr a TODOS los revisores del grupo:
+                # la corrección pudo romper algo que otro revisor ya había dado por bueno
+                repetir = sorted(destinos, key=lambda d: indice[d]) + sorted(revisores, key=lambda d: indice[d])
                 pendientes = [pasos[indice[d]] for d in repetir]
                 resto = [x for x in cola_de_pasos if x["id"] not in repetir]
                 cola_de_pasos = pendientes + resto
-                break
         return self._terminar("aprobada", "todos los pasos terminaron")

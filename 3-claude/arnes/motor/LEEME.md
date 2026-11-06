@@ -14,7 +14,7 @@ Corre el loop de **un piso** (nivel 2 del arnés, decisión A18). Es código det
 | `estado_cli.py` | Consola: ver y responder aprobaciones, ver la cola, indexar y consultar trazas |
 | `ejecutor.py` | Interfaz del ejecutor y el ejecutor simulado |
 | `simular.py` | Corre un piso completo con agentes simulados |
-| `pruebas/` | 34 pruebas sin gastar tokens |
+| `pruebas/` | 43 pruebas sin gastar tokens |
 
 El grafo de cada piso vive en `3-claude/arnes/grafo/<piso>.json` y se escribe a partir de su `orquestaciones/*.md`. Hoy existe el de `recepcion-triaje`.
 
@@ -37,6 +37,7 @@ python -I 3-claude/arnes/motor/estado_cli.py consultas                   # token
 
 - Máximo 3 vueltas por loop de corrección; a la siguiente, `escalada`. El grafo no puede pedir más de 3.
 - La corrección vuelve solo al agente responsable, no a todo el piso.
+- **Revisores en paralelo** (por ejemplo el Tester y el Revisor de Frontend y Backend): el motor junta los hallazgos que bloquean de todos, no solo del primero. Cuenta una sola vuelta, manda cada hallazgo a su responsable y, después de corregir, **vuelve a correr a todos los revisores del grupo**, porque la corrección pudo romper algo que otro ya había dado por bueno.
 - Tope de tokens por llamada y por trabajo; al pasarse, la corrida termina en `tope`.
 - Interruptor de pausa: si existe `3-claude/arnes/estado-local/PAUSA`, la corrida se detiene antes del siguiente paso.
 - Aprobación: un paso puede pedirla antes de ejecutarse (`aprobacion_antes`, para el piso Datos) o ser una puerta (`aprobacion`). Sin respuesta afirmativa, la corrida termina en `rechazada`. Por el estado, gana la primera respuesta, queda registrado desde dónde (`terminal`, `oficina` o `centro`) y, si nadie responde en el tiempo máximo, vence y cuenta como rechazada.

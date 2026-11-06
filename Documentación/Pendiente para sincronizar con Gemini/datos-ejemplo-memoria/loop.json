@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generado": "2026-11-06T01:29:58+00:00",
+  "generado": "2026-11-06T20:19:58+00:00",
   "alcance": "todas las oficinas",
   "partes": [
     {
@@ -325,12 +325,12 @@
             "linea_de_tiempo": [
               {
                 "seq": 1,
-                "ts": "2026-11-06T01:29:58.769+00:00",
+                "ts": "2026-11-06T20:19:58.365+00:00",
                 "tipo": "corrida_iniciada"
               },
               {
                 "seq": 2,
-                "ts": "2026-11-06T01:29:58.769+00:00",
+                "ts": "2026-11-06T20:19:58.365+00:00",
                 "tipo": "paso_iniciado",
                 "paso": "encargo",
                 "agente": "lider-marketing-digital",
@@ -340,7 +340,7 @@
               },
               {
                 "seq": 3,
-                "ts": "2026-11-06T01:29:58.769+00:00",
+                "ts": "2026-11-06T20:19:58.365+00:00",
                 "tipo": "paso_terminado",
                 "paso": "encargo",
                 "agente": "lider-marketing-digital",
@@ -352,7 +352,7 @@
               },
               {
                 "seq": 4,
-                "ts": "2026-11-06T01:29:58.769+00:00",
+                "ts": "2026-11-06T20:19:58.365+00:00",
                 "tipo": "paso_iniciado",
                 "paso": "curaduria",
                 "agente": "curador-contenido",
@@ -362,7 +362,7 @@
               },
               {
                 "seq": 5,
-                "ts": "2026-11-06T01:29:58.769+00:00",
+                "ts": "2026-11-06T20:19:58.365+00:00",
                 "tipo": "paso_terminado",
                 "paso": "curaduria",
                 "agente": "curador-contenido",
@@ -374,7 +374,7 @@
               },
               {
                 "seq": 6,
-                "ts": "2026-11-06T01:29:58.769+00:00",
+                "ts": "2026-11-06T20:19:58.365+00:00",
                 "tipo": "paso_iniciado",
                 "paso": "plano",
                 "agente": "arquitecto-libros",
@@ -384,7 +384,7 @@
               },
               {
                 "seq": 7,
-                "ts": "2026-11-06T01:29:58.769+00:00",
+                "ts": "2026-11-06T20:19:58.365+00:00",
                 "tipo": "paso_terminado",
                 "paso": "plano",
                 "agente": "arquitecto-libros",
@@ -396,7 +396,7 @@
               },
               {
                 "seq": 8,
-                "ts": "2026-11-06T01:29:58.769+00:00",
+                "ts": "2026-11-06T20:19:58.365+00:00",
                 "tipo": "paso_iniciado",
                 "paso": "redaccion",
                 "agente": "redactor-libros",
@@ -406,7 +406,7 @@
               },
               {
                 "seq": 9,
-                "ts": "2026-11-06T01:29:58.769+00:00",
+                "ts": "2026-11-06T20:19:58.365+00:00",
                 "tipo": "paso_terminado",
                 "paso": "redaccion",
                 "agente": "redactor-libros",
@@ -418,7 +418,7 @@
               },
               {
                 "seq": 10,
-                "ts": "2026-11-06T01:29:58.769+00:00",
+                "ts": "2026-11-06T20:19:58.365+00:00",
                 "tipo": "paso_iniciado",
                 "paso": "edicion",
                 "agente": "editor-libros",
@@ -428,7 +428,7 @@
               },
               {
                 "seq": 11,
-                "ts": "2026-11-06T01:29:58.769+00:00",
+                "ts": "2026-11-06T20:19:58.365+00:00",
                 "tipo": "paso_terminado",
                 "paso": "edicion",
                 "agente": "editor-libros",
@@ -440,7 +440,7 @@
               },
               {
                 "seq": 12,
-                "ts": "2026-11-06T01:29:58.769+00:00",
+                "ts": "2026-11-06T20:19:58.365+00:00",
                 "tipo": "paso_iniciado",
                 "paso": "cumplimiento",
                 "agente": "revisor-cumplimiento",
@@ -450,7 +450,7 @@
               },
               {
                 "seq": 13,
-                "ts": "2026-11-06T01:29:58.769+00:00",
+                "ts": "2026-11-06T20:19:58.365+00:00",
                 "tipo": "paso_terminado",
                 "paso": "cumplimiento",
                 "agente": "revisor-cumplimiento",
@@ -462,7 +462,7 @@
               },
               {
                 "seq": 14,
-                "ts": "2026-11-06T01:29:58.769+00:00",
+                "ts": "2026-11-06T20:19:58.365+00:00",
                 "tipo": "correccion",
                 "paso": "cumplimiento",
                 "vuelta": 1,
@@ -475,7 +475,7 @@
               },
               {
                 "seq": 15,
-                "ts": "2026-11-06T01:29:58.769+00:00",
+                "ts": "2026-11-06T20:19:58.365+00:00",
                 "tipo": "paso_iniciado",
                 "paso": "plano",
                 "agente": "arquitecto-libros",
@@ -485,7 +485,7 @@
               },
               {
                 "seq": 16,
-                "ts": "2026-11-06T01:29:58.769+00:00",
+                "ts": "2026-11-06T20:19:58.365+00:00",
                 "tipo": "paso_terminado",
                 "paso": "plano",
                 "agente": "arquitecto-libros",
@@ -497,7 +497,7 @@
               },
               {
                 "seq": 17,
-                "ts": "2026-11-06T01:29:58.769+00:00",
+                "ts": "2026-11-06T20:19:58.365+00:00",
                 "tipo": "paso_iniciado",
                 "paso": "cumplimiento",
                 "agente": "revisor-cumplimiento",
@@ -507,7 +507,7 @@
               },
               {
                 "seq": 18,
-                "ts": "2026-11-06T01:29:58.769+00:00",
+                "ts": "2026-11-06T20:19:58.365+00:00",
                 "tipo": "paso_terminado",
                 "paso": "cumplimiento",
                 "agente": "revisor-cumplimiento",
@@ -519,13 +519,13 @@
               },
               {
                 "seq": 19,
-                "ts": "2026-11-06T01:29:58.769+00:00",
+                "ts": "2026-11-06T20:19:58.365+00:00",
                 "tipo": "aprobacion_pedida",
                 "etiqueta": "Aprobar el libro"
               },
               {
                 "seq": 20,
-                "ts": "2026-11-06T01:29:58.769+00:00",
+                "ts": "2026-11-06T20:19:58.365+00:00",
                 "tipo": "aprobacion_respondida",
                 "aprobada": true,
                 "desde": "terminal",
@@ -533,7 +533,7 @@
               },
               {
                 "seq": 21,
-                "ts": "2026-11-06T01:29:58.769+00:00",
+                "ts": "2026-11-06T20:19:58.365+00:00",
                 "tipo": "paso_iniciado",
                 "paso": "paquete",
                 "agente": "lider-marketing-digital",
@@ -543,7 +543,7 @@
               },
               {
                 "seq": 22,
-                "ts": "2026-11-06T01:29:58.769+00:00",
+                "ts": "2026-11-06T20:19:58.365+00:00",
                 "tipo": "paso_terminado",
                 "paso": "paquete",
                 "agente": "lider-marketing-digital",
@@ -555,7 +555,7 @@
               },
               {
                 "seq": 23,
-                "ts": "2026-11-06T01:29:58.769+00:00",
+                "ts": "2026-11-06T20:19:58.365+00:00",
                 "tipo": "corrida_terminada",
                 "estado": "aprobada"
               }
@@ -645,7 +645,7 @@
             {
               "id": "latencia_p95",
               "nombre": "Latencia p95",
-              "valor": 0.002,
+              "valor": 0.005,
               "unidad": "segundos",
               "formula": "tiempo que no supera el 95% de las corridas",
               "categoria": "Efficiency"
@@ -845,12 +845,12 @@
             "linea_de_tiempo": [
               {
                 "seq": 1,
-                "ts": "2026-11-06T01:29:58.780+00:00",
+                "ts": "2026-11-06T20:19:58.373+00:00",
                 "tipo": "corrida_iniciada"
               },
               {
                 "seq": 2,
-                "ts": "2026-11-06T01:29:58.780+00:00",
+                "ts": "2026-11-06T20:19:58.373+00:00",
                 "tipo": "paso_iniciado",
                 "paso": "encargo",
                 "agente": "lider-marketing-digital",
@@ -860,7 +860,7 @@
               },
               {
                 "seq": 3,
-                "ts": "2026-11-06T01:29:58.780+00:00",
+                "ts": "2026-11-06T20:19:58.373+00:00",
                 "tipo": "paso_terminado",
                 "paso": "encargo",
                 "agente": "lider-marketing-digital",
@@ -872,7 +872,7 @@
               },
               {
                 "seq": 4,
-                "ts": "2026-11-06T01:29:58.782+00:00",
+                "ts": "2026-11-06T20:19:58.373+00:00",
                 "tipo": "paso_iniciado",
                 "paso": "plan",
                 "agente": "estratega-contenido",
@@ -882,7 +882,7 @@
               },
               {
                 "seq": 5,
-                "ts": "2026-11-06T01:29:58.782+00:00",
+                "ts": "2026-11-06T20:19:58.373+00:00",
                 "tipo": "paso_terminado",
                 "paso": "plan",
                 "agente": "estratega-contenido",
@@ -894,7 +894,7 @@
               },
               {
                 "seq": 6,
-                "ts": "2026-11-06T01:29:58.782+00:00",
+                "ts": "2026-11-06T20:19:58.373+00:00",
                 "tipo": "paso_iniciado",
                 "paso": "guion",
                 "agente": "guionista",
@@ -904,7 +904,7 @@
               },
               {
                 "seq": 7,
-                "ts": "2026-11-06T01:29:58.782+00:00",
+                "ts": "2026-11-06T20:19:58.373+00:00",
                 "tipo": "paso_terminado",
                 "paso": "guion",
                 "agente": "guionista",
@@ -916,7 +916,7 @@
               },
               {
                 "seq": 8,
-                "ts": "2026-11-06T01:29:58.782+00:00",
+                "ts": "2026-11-06T20:19:58.373+00:00",
                 "tipo": "paso_iniciado",
                 "paso": "revision-guion",
                 "agente": "revisor-guion",
@@ -926,7 +926,7 @@
               },
               {
                 "seq": 9,
-                "ts": "2026-11-06T01:29:58.782+00:00",
+                "ts": "2026-11-06T20:19:58.373+00:00",
                 "tipo": "paso_terminado",
                 "paso": "revision-guion",
                 "agente": "revisor-guion",
@@ -938,7 +938,7 @@
               },
               {
                 "seq": 10,
-                "ts": "2026-11-06T01:29:58.782+00:00",
+                "ts": "2026-11-06T20:19:58.373+00:00",
                 "tipo": "paso_iniciado",
                 "paso": "produccion",
                 "agente": "productor-video",
@@ -948,7 +948,7 @@
               },
               {
                 "seq": 11,
-                "ts": "2026-11-06T01:29:58.782+00:00",
+                "ts": "2026-11-06T20:19:58.373+00:00",
                 "tipo": "paso_terminado",
                 "paso": "produccion",
                 "agente": "productor-video",
@@ -960,7 +960,7 @@
               },
               {
                 "seq": 12,
-                "ts": "2026-11-06T01:29:58.782+00:00",
+                "ts": "2026-11-06T20:19:58.373+00:00",
                 "tipo": "paso_iniciado",
                 "paso": "revision-video",
                 "agente": "revisor-video",
@@ -970,7 +970,7 @@
               },
               {
                 "seq": 13,
-                "ts": "2026-11-06T01:29:58.782+00:00",
+                "ts": "2026-11-06T20:19:58.373+00:00",
                 "tipo": "paso_terminado",
                 "paso": "revision-video",
                 "agente": "revisor-video",
@@ -982,13 +982,13 @@
               },
               {
                 "seq": 14,
-                "ts": "2026-11-06T01:29:58.782+00:00",
+                "ts": "2026-11-06T20:19:58.373+00:00",
                 "tipo": "aprobacion_pedida",
                 "etiqueta": "Aprobar el video"
               },
               {
                 "seq": 15,
-                "ts": "2026-11-06T01:29:58.782+00:00",
+                "ts": "2026-11-06T20:19:58.373+00:00",
                 "tipo": "aprobacion_respondida",
                 "aprobada": false,
                 "desde": "terminal",
@@ -996,7 +996,7 @@
               },
               {
                 "seq": 16,
-                "ts": "2026-11-06T01:29:58.782+00:00",
+                "ts": "2026-11-06T20:19:58.373+00:00",
                 "tipo": "corrida_terminada",
                 "estado": "rechazada"
               }
@@ -1086,7 +1086,7 @@
             {
               "id": "latencia_p95",
               "nombre": "Latencia p95",
-              "valor": 0.002,
+              "valor": 0.0,
               "unidad": "segundos",
               "formula": "tiempo que no supera el 95% de las corridas",
               "categoria": "Efficiency"
@@ -1286,12 +1286,12 @@
             "linea_de_tiempo": [
               {
                 "seq": 1,
-                "ts": "2026-11-06T01:29:58.750+00:00",
+                "ts": "2026-11-06T20:19:58.345+00:00",
                 "tipo": "corrida_iniciada"
               },
               {
                 "seq": 2,
-                "ts": "2026-11-06T01:29:58.750+00:00",
+                "ts": "2026-11-06T20:19:58.345+00:00",
                 "tipo": "paso_iniciado",
                 "paso": "entrada",
                 "agente": "lider-recepcion",
@@ -1301,7 +1301,7 @@
               },
               {
                 "seq": 3,
-                "ts": "2026-11-06T01:29:58.750+00:00",
+                "ts": "2026-11-06T20:19:58.345+00:00",
                 "tipo": "paso_terminado",
                 "paso": "entrada",
                 "agente": "lider-recepcion",
@@ -1313,7 +1313,7 @@
               },
               {
                 "seq": 4,
-                "ts": "2026-11-06T01:29:58.750+00:00",
+                "ts": "2026-11-06T20:19:58.345+00:00",
                 "tipo": "paso_iniciado",
                 "paso": "analisis",
                 "agente": "analista-repositorio",
@@ -1323,7 +1323,7 @@
               },
               {
                 "seq": 5,
-                "ts": "2026-11-06T01:29:58.750+00:00",
+                "ts": "2026-11-06T20:19:58.345+00:00",
                 "tipo": "paso_terminado",
                 "paso": "analisis",
                 "agente": "analista-repositorio",
@@ -1335,7 +1335,7 @@
               },
               {
                 "seq": 6,
-                "ts": "2026-11-06T01:29:58.750+00:00",
+                "ts": "2026-11-06T20:19:58.345+00:00",
                 "tipo": "paso_iniciado",
                 "paso": "encargo",
                 "agente": "redactor-encargo",
@@ -1345,7 +1345,7 @@
               },
               {
                 "seq": 7,
-                "ts": "2026-11-06T01:29:58.750+00:00",
+                "ts": "2026-11-06T20:19:58.345+00:00",
                 "tipo": "paso_terminado",
                 "paso": "encargo",
                 "agente": "redactor-encargo",
@@ -1357,7 +1357,7 @@
               },
               {
                 "seq": 8,
-                "ts": "2026-11-06T01:29:58.750+00:00",
+                "ts": "2026-11-06T20:19:58.345+00:00",
                 "tipo": "paso_iniciado",
                 "paso": "preguntas",
                 "agente": "lider-recepcion",
@@ -1367,7 +1367,7 @@
               },
               {
                 "seq": 9,
-                "ts": "2026-11-06T01:29:58.750+00:00",
+                "ts": "2026-11-06T20:19:58.345+00:00",
                 "tipo": "paso_terminado",
                 "paso": "preguntas",
                 "agente": "lider-recepcion",
@@ -1379,7 +1379,7 @@
               },
               {
                 "seq": 10,
-                "ts": "2026-11-06T01:29:58.750+00:00",
+                "ts": "2026-11-06T20:19:58.345+00:00",
                 "tipo": "paso_iniciado",
                 "paso": "ruta",
                 "agente": "lider-recepcion",
@@ -1389,7 +1389,7 @@
               },
               {
                 "seq": 11,
-                "ts": "2026-11-06T01:29:58.750+00:00",
+                "ts": "2026-11-06T20:19:58.345+00:00",
                 "tipo": "paso_terminado",
                 "paso": "ruta",
                 "agente": "lider-recepcion",
@@ -1401,7 +1401,7 @@
               },
               {
                 "seq": 12,
-                "ts": "2026-11-06T01:29:58.750+00:00",
+                "ts": "2026-11-06T20:19:58.345+00:00",
                 "tipo": "paso_iniciado",
                 "paso": "programacion",
                 "agente": "lider-recepcion",
@@ -1411,7 +1411,7 @@
               },
               {
                 "seq": 13,
-                "ts": "2026-11-06T01:29:58.750+00:00",
+                "ts": "2026-11-06T20:19:58.345+00:00",
                 "tipo": "paso_terminado",
                 "paso": "programacion",
                 "agente": "lider-recepcion",
@@ -1423,7 +1423,7 @@
               },
               {
                 "seq": 14,
-                "ts": "2026-11-06T01:29:58.750+00:00",
+                "ts": "2026-11-06T20:19:58.345+00:00",
                 "tipo": "paso_iniciado",
                 "paso": "revision",
                 "agente": "revisor-ruta",
@@ -1433,7 +1433,7 @@
               },
               {
                 "seq": 15,
-                "ts": "2026-11-06T01:29:58.750+00:00",
+                "ts": "2026-11-06T20:19:58.345+00:00",
                 "tipo": "paso_terminado",
                 "paso": "revision",
                 "agente": "revisor-ruta",
@@ -1445,13 +1445,13 @@
               },
               {
                 "seq": 16,
-                "ts": "2026-11-06T01:29:58.750+00:00",
+                "ts": "2026-11-06T20:19:58.345+00:00",
                 "tipo": "aprobacion_pedida",
                 "etiqueta": "Aprobar la ficha de ruta"
               },
               {
                 "seq": 17,
-                "ts": "2026-11-06T01:29:58.750+00:00",
+                "ts": "2026-11-06T20:19:58.345+00:00",
                 "tipo": "aprobacion_respondida",
                 "aprobada": false,
                 "desde": "terminal",
@@ -1459,7 +1459,7 @@
               },
               {
                 "seq": 18,
-                "ts": "2026-11-06T01:29:58.750+00:00",
+                "ts": "2026-11-06T20:19:58.345+00:00",
                 "tipo": "corrida_terminada",
                 "estado": "rechazada"
               }
@@ -1549,7 +1549,7 @@
             {
               "id": "latencia_p95",
               "nombre": "Latencia p95",
-              "valor": 0.016,
+              "valor": 0.002,
               "unidad": "segundos",
               "formula": "tiempo que no supera el 95% de las corridas",
               "categoria": "Efficiency"
