@@ -17,11 +17,11 @@ Es la puerta de la torre y el primer piso desde abajo (decisión A13). Aquí lle
 | Agente | Modelo | Rol | Ve |
 |---|---|---|---|
 | [Líder de recepción](agentes/lider-recepcion.md) | Opus | Líder orquestador | Todo, en resumen |
-| [Analista de repositorio](agentes/analista-repositorio.md) | Sonnet | Solo lectura | Solo el repositorio (no confiable) |
+| [Analista de repositorio](agentes/analista-repositorio.md) | Sonnet | Solo lectura | Solo el repositorio |
 | [Redactor de encargo](agentes/redactor-encargo.md) | Sonnet | Diseño (documentos) | Solo tus instrucciones y tus adjuntos |
 | [Revisor de ruta](agentes/revisor-ruta.md) | Sonnet | Solo lectura | Diagnóstico, encargo y ficha |
 
-Orquestación: [orquestaciones/recepcion.md](orquestaciones/recepcion.md). El Analista y el Redactor trabajan **en paralelo y con datos separados**: el repositorio es no confiable y tus instrucciones sí son de confianza, así que no se mezclan.
+Orquestación: [orquestaciones/recepcion.md](orquestaciones/recepcion.md). El Analista y el Redactor trabajan **en paralelo y con datos separados**: cada uno trabaja con su propio material y no se mezclan, para mantener el contexto separado y barato.
 
 ## De dónde recibe y a quién entrega
 
