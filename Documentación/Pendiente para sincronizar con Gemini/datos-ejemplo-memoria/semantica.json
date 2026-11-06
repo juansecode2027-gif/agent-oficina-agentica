@@ -1,14 +1,14 @@
 {
   "version": 1,
-  "generado": "2026-11-06T01:29:58+00:00",
+  "generado": "2026-11-06T20:19:58+00:00",
   "alcance": "este proyecto",
-  "total": 28,
+  "total": 29,
   "por_zona": {
     "raiz": 5,
     "1-gemini": 2,
     "2-contrato": 2,
     "3-claude": 4,
-    "Documentación": 14,
+    "Documentación": 15,
     "reglas": 1
   },
   "archivos": [
@@ -29,8 +29,8 @@
       "titulo": "Decisiones del proyecto",
       "resumen": "Registro de qué se aceptó, qué se rechazó y qué quedó aplazado, cada una con su motivo y su condición de activación. Una carpeta vacía no es un error: casi siem",
       "derivado_de_html": null,
-      "bytes": 23099,
-      "modificado": "2026-11-06T01:24:26+00:00"
+      "bytes": 24555,
+      "modificado": "2026-11-06T20:11:47+00:00"
     },
     {
       "ruta": "ESTRUCTURA.md",
@@ -39,8 +39,8 @@
       "titulo": "Estructura del proyecto — Oficina agéntica DevMinus Dubái",
       "resumen": "Generado por `scripts/estructura.py`. No editar a mano: se sobrescribe.",
       "derivado_de_html": null,
-      "bytes": 11415,
-      "modificado": "2026-11-06T01:24:26+00:00"
+      "bytes": 11458,
+      "modificado": "2026-11-06T20:11:50+00:00"
     },
     {
       "ruta": "LEEME.md",
@@ -119,8 +119,8 @@
       "titulo": "Motor mínimo del arnés",
       "resumen": "Corre el loop de **un piso** (nivel 2 del arnés, decisión A18). Es código determinístico: **no llama a Claude**. Recibe un *ejecutor* que hace el trabajo de cad",
       "derivado_de_html": null,
-      "bytes": 4164,
-      "modificado": "2026-11-05T23:31:03+00:00"
+      "bytes": 4483,
+      "modificado": "2026-11-06T02:00:51+00:00"
     },
     {
       "ruta": "3-claude/db/LEEME.md",
@@ -139,8 +139,18 @@
       "titulo": "Memoria del proyecto (hangar 11)",
       "resumen": "Tres tipos de memoria, con los nombres oficiales que lleva el letrero del hangar:",
       "derivado_de_html": null,
-      "bytes": 4227,
-      "modificado": "2026-11-06T00:22:53+00:00"
+      "bytes": 4294,
+      "modificado": "2026-11-06T01:47:15+00:00"
+    },
+    {
+      "ruta": "Documentación/AI Engineer/checklist-ingenieria-agentica-teoria.md",
+      "zona": "Documentación",
+      "carpeta": "Documentación/AI Engineer",
+      "titulo": "Checklist completo: ingeniería agéntica (solo teoría)",
+      "resumen": "Dónde va cada decisión al construir agentes y orquestaciones, qué significa, cómo implementarla y qué se obtiene.",
+      "derivado_de_html": "Documentación/AI Engineer/checklist-ingenieria-agentica-teoria.html",
+      "bytes": 37829,
+      "modificado": "2026-11-06T20:19:26+00:00"
     },
     {
       "ruta": "Documentación/Artefactos Candidatos/indice-artefactos_v1.1_2026-11-01.md",
@@ -190,7 +200,7 @@
       "resumen": "De tu contenido a la venta de un libro y a los videos que lo promocionan, paso a paso y de punta a punta. Dos orquestaciones en un mismo piso, con tus aprobacio",
       "derivado_de_html": "Marketing digital/v1.0_2026-11-06_flujo-marketing-digital.html",
       "bytes": 9606,
-      "modificado": "2026-11-06T01:20:50+00:00"
+      "modificado": "2026-11-06T01:47:15+00:00"
     },
     {
       "ruta": "Documentación/Pendiente para sincronizar con Gemini/v1.0_2026-11-03_estructura-para-sincronizar-con-gemini.md",
@@ -199,8 +209,8 @@
       "titulo": "Estructura para sincronizar con la parte visual de Gemini",
       "resumen": "Qué debe mostrar la escena 3D en el piso de Recepción (el chat y la ruta programada), en el Centro de operaciones, en el hangar de Memoria (tres monitores), en ",
       "derivado_de_html": "Pendiente para sincronizar con Gemini/v1.0_2026-11-03_estructura-para-sincronizar-con-gemini.html",
-      "bytes": 80337,
-      "modificado": "2026-11-06T00:22:55+00:00"
+      "bytes": 98349,
+      "modificado": "2026-11-06T20:12:16+00:00"
     },
     {
       "ruta": "Documentación/Planeación Visual Agente de inteligencia artificial/arquitectura-de-un-agente_v1_2026-11-01.md",

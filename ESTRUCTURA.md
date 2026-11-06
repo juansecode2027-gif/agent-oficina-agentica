@@ -44,7 +44,7 @@ Generado por `scripts/estructura.py`. No editar a mano: se sobrescribe.
 | ✅ | `3-claude/departamentos/recepcion-triaje/orquestaciones/` | La orquestación de Recepción: loop, paralelo con datos separados, corrección y aprobación |
 | ✅ | `3-claude/departamentos/recepcion-triaje/agentes/` | Un perfil por agente del piso recepcion-triaje, con el formato de la plantilla |
 | ✅ | `3-claude/departamentos/recepcion-triaje/compartidos/` | Reglas del piso y formatos de la ficha de ruta y del encargo |
-| ✅ | `3-claude/departamentos/marketing-digital/` | Piso marketing-digital: 13 agentes en dos orquestaciones, Libros y Videos y canal (decisión A23): libros digitales para Hotmart y videos cortos para YouTube, con aprobación de Juanse antes de publicar |
+| ✅ | `3-claude/departamentos/marketing-digital/` | Oficina marketing-digital (edificio independiente, decisión A24): 13 agentes en dos orquestaciones, Libros y Videos y canal (decisión A23): libros digitales para Hotmart y videos cortos para YouTube, con aprobación de Juanse antes de publicar |
 | ✅ | `3-claude/departamentos/marketing-digital/orquestaciones/` | Las orquestaciones Libros y Videos y canal |
 | ✅ | `3-claude/departamentos/marketing-digital/agentes/` | Un perfil por agente del piso marketing-digital |
 | ✅ | `3-claude/departamentos/marketing-digital/compartidos/` | Reglas del piso: contenido propio, honestidad comercial y plataformas |
