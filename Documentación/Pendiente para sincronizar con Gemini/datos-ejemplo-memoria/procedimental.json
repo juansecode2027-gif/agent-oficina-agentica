@@ -1,22 +1,191 @@
 {
   "version": 1,
-  "generado": "2026-11-06T21:37:28+00:00",
+  "generado": "2026-11-06T21:54:31+00:00",
   "alcance": "todas las oficinas",
-  "agentes_total": 37,
+  "agentes_total": 50,
   "pisos": [
     {
       "piso": "ai-engineering",
-      "estado": "sin construir",
-      "agentes_total": 0,
-      "por_modelo": {},
-      "agentes": [],
-      "orquestaciones": [],
-      "documentos": {
-        "leeme": null,
-        "proceso": null,
-        "reglas": null
+      "estado": "construido",
+      "agentes_total": 13,
+      "por_modelo": {
+        "sonnet": 10,
+        "opus": 3
       },
-      "grafo": null
+      "agentes": [
+        {
+          "id": "analista-ia",
+          "nombre": "Analista de IA",
+          "rol": "solo-lectura",
+          "modelo": "sonnet",
+          "version": "0.1.0",
+          "estado": "borrador",
+          "orquestaciones": [
+            "ai-engineering"
+          ],
+          "perfil": "3-claude/departamentos/ai-engineering/agentes/analista-ia.md"
+        },
+        {
+          "id": "arquitecto-soluciones-ia",
+          "nombre": "Arquitecto de soluciones de IA",
+          "rol": "diseno",
+          "modelo": "opus",
+          "version": "0.1.0",
+          "estado": "borrador",
+          "orquestaciones": [
+            "ai-engineering"
+          ],
+          "perfil": "3-claude/departamentos/ai-engineering/agentes/arquitecto-soluciones-ia.md"
+        },
+        {
+          "id": "evaluador-ia",
+          "nombre": "Evaluador de IA",
+          "rol": "pruebas",
+          "modelo": "sonnet",
+          "version": "0.1.0",
+          "estado": "borrador",
+          "orquestaciones": [
+            "ai-engineering"
+          ],
+          "perfil": "3-claude/departamentos/ai-engineering/agentes/evaluador-ia.md"
+        },
+        {
+          "id": "ingeniero-agentes",
+          "nombre": "Ingeniero de agentes",
+          "rol": "escritura-codigo",
+          "modelo": "sonnet",
+          "version": "0.1.0",
+          "estado": "borrador",
+          "orquestaciones": [
+            "ai-engineering"
+          ],
+          "perfil": "3-claude/departamentos/ai-engineering/agentes/ingeniero-agentes.md"
+        },
+        {
+          "id": "ingeniero-automatizacion",
+          "nombre": "Ingeniero de automatización",
+          "rol": "escritura-codigo",
+          "modelo": "sonnet",
+          "version": "0.1.0",
+          "estado": "borrador",
+          "orquestaciones": [
+            "ai-engineering"
+          ],
+          "perfil": "3-claude/departamentos/ai-engineering/agentes/ingeniero-automatizacion.md"
+        },
+        {
+          "id": "ingeniero-busqueda-citas",
+          "nombre": "Ingeniero de búsqueda y citas",
+          "rol": "escritura-codigo",
+          "modelo": "sonnet",
+          "version": "0.1.0",
+          "estado": "borrador",
+          "orquestaciones": [
+            "ai-engineering"
+          ],
+          "perfil": "3-claude/departamentos/ai-engineering/agentes/ingeniero-busqueda-citas.md"
+        },
+        {
+          "id": "ingeniero-documentos-multimodal",
+          "nombre": "Ingeniero de documentos y multimodal",
+          "rol": "escritura-codigo",
+          "modelo": "sonnet",
+          "version": "0.1.0",
+          "estado": "borrador",
+          "orquestaciones": [
+            "ai-engineering"
+          ],
+          "perfil": "3-claude/departamentos/ai-engineering/agentes/ingeniero-documentos-multimodal.md"
+        },
+        {
+          "id": "ingeniero-herramientas-mcp",
+          "nombre": "Ingeniero de herramientas MCP",
+          "rol": "escritura-codigo",
+          "modelo": "sonnet",
+          "version": "0.1.0",
+          "estado": "borrador",
+          "orquestaciones": [
+            "ai-engineering"
+          ],
+          "perfil": "3-claude/departamentos/ai-engineering/agentes/ingeniero-herramientas-mcp.md"
+        },
+        {
+          "id": "ingeniero-ingesta-troceado",
+          "nombre": "Ingeniero de ingesta y troceado",
+          "rol": "escritura-codigo",
+          "modelo": "sonnet",
+          "version": "0.1.0",
+          "estado": "borrador",
+          "orquestaciones": [
+            "ai-engineering"
+          ],
+          "perfil": "3-claude/departamentos/ai-engineering/agentes/ingeniero-ingesta-troceado.md"
+        },
+        {
+          "id": "ingeniero-modelo-costo",
+          "nombre": "Ingeniero de modelo y costo",
+          "rol": "escritura-codigo",
+          "modelo": "sonnet",
+          "version": "0.1.0",
+          "estado": "borrador",
+          "orquestaciones": [
+            "ai-engineering"
+          ],
+          "perfil": "3-claude/departamentos/ai-engineering/agentes/ingeniero-modelo-costo.md"
+        },
+        {
+          "id": "ingeniero-prompts",
+          "nombre": "Ingeniero de prompts",
+          "rol": "escritura-codigo",
+          "modelo": "sonnet",
+          "version": "0.1.0",
+          "estado": "borrador",
+          "orquestaciones": [
+            "ai-engineering"
+          ],
+          "perfil": "3-claude/departamentos/ai-engineering/agentes/ingeniero-prompts.md"
+        },
+        {
+          "id": "lider-ai-engineering",
+          "nombre": "Líder AI Engineering",
+          "rol": "lider",
+          "modelo": "opus",
+          "version": "0.1.0",
+          "estado": "borrador",
+          "orquestaciones": [
+            "ai-engineering"
+          ],
+          "perfil": "3-claude/departamentos/ai-engineering/agentes/lider-ai-engineering.md"
+        },
+        {
+          "id": "revisor-seguridad-costos-ia",
+          "nombre": "Revisor de seguridad y costos de IA",
+          "rol": "solo-lectura",
+          "modelo": "opus",
+          "version": "0.1.0",
+          "estado": "borrador",
+          "orquestaciones": [
+            "ai-engineering"
+          ],
+          "perfil": "3-claude/departamentos/ai-engineering/agentes/revisor-seguridad-costos-ia.md"
+        }
+      ],
+      "orquestaciones": [
+        {
+          "id": "ai-engineering",
+          "nombre": "Núcleo de AI Engineering",
+          "lider": "lider-ai-engineering",
+          "estado": "borrador",
+          "version_arnes": "1.1",
+          "archivo": "3-claude/departamentos/ai-engineering/orquestaciones/ai-engineering.md"
+        }
+      ],
+      "documentos": {
+        "leeme": "3-claude/departamentos/ai-engineering/LEEME.md",
+        "proceso": "3-claude/departamentos/ai-engineering/proceso.md",
+        "reglas": "3-claude/departamentos/ai-engineering/compartidos/reglas.md"
+      },
+      "grafo": "3-claude/arnes/grafo/ai-engineering.json"
     },
     {
       "piso": "backend-apis",

@@ -47,7 +47,7 @@ class PerfilesReales(unittest.TestCase):
             total += len(perfiles)
             for p in perfiles.values():
                 self.assertEqual(p.tope_tokens_por_llamada, 40_000)
-        self.assertEqual(total, 37)  # recepción 4 + frontend 7 + backend 8 + datos 5 + marketing digital 13
+        self.assertEqual(total, 50)  # recepción 4 + frontend 7 + backend 8 + datos 5 + marketing digital 13 + AI Engineering 13
 
     def test_modelo_invalido_se_rechaza(self):
         with tempfile.TemporaryDirectory() as d:
@@ -400,6 +400,24 @@ class PuertasYPasosEspeciales(unittest.TestCase):
         self.assertEqual(r.estado, "aprobada")
         self.assertEqual(llamadas, ["diseno", "copia", "rev", "diseno", "copia", "rev"])  # sin la marca, la copia no se repetiría
         self.assertEqual(self.aprobador.pedidas, ["Aprobar migrar"])  # y la puerta se pide una sola vez, al final
+
+    def test_el_opcional_no_activado_no_pide_su_aprobacion_previa(self):
+        pasos = [{"id": "plan", "agente": "lider-recepcion"},
+                 {"id": "auto", "agente": "redactor-encargo", "opcional": True, "aprobacion_antes": "Aprobar automatizar"}]
+        self.correr(pasos)
+        self.assertEqual(self.aprobador.pedidas, [])
+        activa = {("plan", 1): Resultado(tokens_entrada=50, tokens_salida=50, activar=["auto"])}
+        _, llamadas = self.correr(pasos, guion=activa, corrida="e2")
+        self.assertEqual(self.aprobador.pedidas, ["Aprobar automatizar"])
+        self.assertEqual(llamadas, ["plan", "auto"])
+
+    def test_una_correccion_hacia_un_opcional_no_activado_lo_activa(self):
+        corrige = {"max": 3, "vuelve": {"redactor-encargo": "extra"}, "por_defecto": "extra"}
+        pasos = [{"id": "plan", "agente": "lider-recepcion"}, {"id": "extra", "agente": "redactor-encargo", "opcional": True},
+                 {"id": "rev", "agente": "revisor-ruta", "corrige": corrige}]
+        r, llamadas = self.correr(pasos, guion={("rev", 1): BLOQUEA("redactor-encargo")})
+        self.assertEqual(llamadas, ["plan", "rev", "extra", "rev"])  # el revisor pidió su trabajo: ya no se omite
+        self.assertEqual(r.estado, "aprobada")
 
     def test_un_grafo_con_rechazo_hacia_adelante_es_invalido(self):
         pasos = [{"id": "aprobacion", "aprobacion": "A", "si_rechaza": {"vuelve": "plan"}}, {"id": "plan", "agente": "lider-recepcion"}]

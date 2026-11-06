@@ -14,9 +14,9 @@ Corre el loop de **un piso** (nivel 2 del arnés, decisión A18). Es código det
 | `estado_cli.py` | Consola: ver y responder aprobaciones, ver la cola, indexar y consultar trazas |
 | `ejecutor.py` | Interfaz del ejecutor y el ejecutor simulado |
 | `simular.py` | Corre un piso completo con agentes simulados |
-| `pruebas/` | 53 pruebas sin gastar tokens |
+| `pruebas/` | 55 pruebas sin gastar tokens |
 
-El grafo de cada piso vive en `3-claude/arnes/grafo/<piso>.json` y se escribe a partir de su `orquestaciones/*.md`. Existen los de `recepcion-triaje`, `marketing-digital` (libros y videos), `frontend-ux`, `backend-apis` y `datos-sql`.
+El grafo de cada piso vive en `3-claude/arnes/grafo/<piso>.json` y se escribe a partir de su `orquestaciones/*.md`. Existen los de `recepcion-triaje`, `marketing-digital` (libros y videos), `frontend-ux`, `backend-apis`, `datos-sql` y `ai-engineering`.
 
 ## Comandos (desde la raíz del repositorio)
 
@@ -40,7 +40,7 @@ python -I 3-claude/arnes/motor/estado_cli.py consultas                   # token
 - **Revisores en paralelo** (por ejemplo el Tester y el Revisor de Frontend y Backend): el motor junta los hallazgos que bloquean de todos, no solo del primero. Cuenta una sola vuelta, manda cada hallazgo a su responsable y, después de corregir, **vuelve a correr a todos los revisores del grupo**, porque la corrección pudo romper algo que otro ya había dado por bueno.
 - **Rechazo que reabre** (`si_rechaza` en una puerta): si Juanse rechaza, el trabajo se reabre desde el paso indicado y cuenta como una vuelta (máximo 3, después `escalada`). Sin `si_rechaza`, el rechazo termina la corrida. El destino tiene que ser un paso anterior a la puerta.
 - **Puerta solo si hay dudas** (`si_preguntas`): el motor se detiene a esperar a Juanse únicamente si algún agente dejó `preguntas` en su resultado; si no, la puerta se omite y queda anotado.
-- **Paso opcional** (`opcional`): corre solo si el resultado de un paso anterior lo activó (`activar`); si no, queda anotado como omitido. Lo decide el Líder en su plan.
+- **Paso opcional** (`opcional`): corre solo si el resultado de un paso anterior lo activó (`activar`); si no, queda anotado como omitido. Lo decide el Líder en su plan. Si un revisor pide el trabajo de un opcional, ese opcional se activa; y un opcional que nadie activó no pide su aprobación previa.
 - **Repetir desde el destino** (`repite_desde_destino` en `corrige`): una corrección reabre todo desde el paso al que vuelve, incluidas las puertas. Se usa en Datos: un cambio de diseño obliga a repetir la prueba en la copia y la aprobación antes de tocar datos reales.
 - Tope de tokens por llamada y por trabajo; al pasarse, la corrida termina en `tope`.
 - Interruptor de pausa: si existe `3-claude/arnes/estado-local/PAUSA`, la corrida se detiene antes del siguiente paso.
