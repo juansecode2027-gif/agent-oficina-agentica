@@ -51,7 +51,7 @@ python -I 3-claude/arnes/motor/estado_cli.py consultas                   # token
 
 ## Lo que falta (en este orden)
 
-1. **Ejecutor real** con `claude_agent_sdk`, en `3-claude/agentes-sdk/` (llama a Claude, así que va aparte). Debe cumplir: repositorio como dato no confiable, permisos por rol, copia de trabajo.
+1. **Ejecutor real** con `claude_agent_sdk`, en `3-claude/agentes-sdk/` (llama a Claude, así que va aparte). Debe cumplir: permisos por rol y copia de trabajo.
 2. Estado del repositorio por corrida (documentos de cada paso) y entregas entre pisos por la ficha de ruta.
 3. Aprobación por el panel visual (Gemini).
 4. Script que lee las trazas y propone mejoras (memoria procedimental).
