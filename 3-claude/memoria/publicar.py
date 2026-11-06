@@ -292,7 +292,8 @@ def _grafo_visual(grafo: dict, perfiles: dict) -> dict:
         nodos.append({"id": paso["id"], "tipo": "agente" if ag else "aprobacion", "agente": ag,
                       "nombre": pf.nombre if pf else paso.get("aprobacion"), "modelo": pf.modelo if pf else None,
                       "rol": pf.rol if pf else None, "grupo_paralelo": paso.get("grupo_paralelo"),
-                      "es_revision": bool(paso.get("corrige")), "aprobacion_antes": paso.get("aprobacion_antes")})
+                      "es_revision": bool(paso.get("corrige")), "aprobacion_antes": paso.get("aprobacion_antes"),
+                      "opcional": bool(paso.get("opcional")), "solo_si_hay_preguntas": bool(paso.get("si_preguntas"))})
     grupos: list[list[str]] = []
     for paso in grafo["pasos"]:
         g = paso.get("grupo_paralelo")
@@ -312,6 +313,10 @@ def _grafo_visual(grafo: dict, perfiles: dict) -> dict:
             for d in sorted(destinos):
                 aristas.append({"de": paso["id"], "a": d, "tipo": "correccion", "vueltas_maximas": min(c.get("max", 3), grafo.get("vueltas_maximas", 3)),
                                 "responsables": sorted(r for r, dest in c.get("vuelve", {}).items() if dest == d)})
+    for paso in grafo["pasos"]:
+        r = paso.get("si_rechaza")
+        if r:  # si Juanse rechaza, el trabajo se reabre desde ese paso y cuenta como una vuelta
+            aristas.append({"de": paso["id"], "a": r["vuelve"], "tipo": "rechazo", "vueltas_maximas": min(r.get("max", 3), grafo.get("vueltas_maximas", 3)), "responsables": []})
     return {"id": grafo["id"], "vueltas_maximas": grafo.get("vueltas_maximas", 3), "nodos": nodos, "aristas": aristas}
 
 

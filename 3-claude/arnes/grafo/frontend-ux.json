@@ -1,0 +1,91 @@
+{
+  "id": "frontend-ux",
+  "piso": "frontend-ux",
+  "version_arnes": "1.1",
+  "vueltas_maximas": 3,
+  "fuente": "3-claude/departamentos/frontend-ux/orquestaciones/frontend.md",
+  "pasos": [
+    {
+      "id": "diagnostico",
+      "agente": "analista-interfaz"
+    },
+    {
+      "id": "preguntas",
+      "agente": "lider-frontend"
+    },
+    {
+      "id": "responder-preguntas",
+      "aprobacion": "Responder las preguntas del piso",
+      "si_preguntas": true,
+      "detalle": "Juanse responde lo que falta del stack: una sola pregunta con todo lo que pidieron los agentes."
+    },
+    {
+      "id": "plan",
+      "agente": "lider-frontend"
+    },
+    {
+      "id": "maqueta",
+      "agente": "disenador-ux-ui"
+    },
+    {
+      "id": "componentes",
+      "agente": "ingeniero-componentes",
+      "grupo_paralelo": "construir"
+    },
+    {
+      "id": "estado",
+      "agente": "ingeniero-estado-datos",
+      "grupo_paralelo": "construir"
+    },
+    {
+      "id": "revision-diseno",
+      "agente": "disenador-ux-ui",
+      "corrige": {
+        "max": 3,
+        "vuelve": {
+          "ingeniero-componentes": "componentes"
+        },
+        "por_defecto": "componentes"
+      }
+    },
+    {
+      "id": "pruebas",
+      "agente": "tester-frontend",
+      "grupo_paralelo": "revisar",
+      "corrige": {
+        "max": 3,
+        "vuelve": {
+          "ingeniero-componentes": "componentes",
+          "ingeniero-estado-datos": "estado"
+        },
+        "por_defecto": "componentes"
+      }
+    },
+    {
+      "id": "calidad",
+      "agente": "revisor-calidad",
+      "grupo_paralelo": "revisar",
+      "corrige": {
+        "max": 3,
+        "vuelve": {
+          "ingeniero-componentes": "componentes",
+          "ingeniero-estado-datos": "estado"
+        },
+        "por_defecto": "componentes"
+      }
+    },
+    {
+      "id": "resumen",
+      "agente": "lider-frontend"
+    },
+    {
+      "id": "aprobacion",
+      "aprobacion": "Aprobar el trabajo de Frontend",
+      "detalle": "Juanse ve el objetivo, qué cambió, la evidencia de pruebas y revisión, lo pendiente y los riesgos.",
+      "si_rechaza": {
+        "vuelve": "plan",
+        "max": 3
+      }
+    }
+  ]
+}

@@ -64,6 +64,19 @@ def validar_grafo(grafo: dict, perfiles: dict[str, Perfil]) -> None:
                     raise GrafoInvalido(f"el paso {paso['id']} vuelve a '{d}', que no existe")
             if corrige.get("max", 3) > 3:
                 raise GrafoInvalido("el máximo de vueltas no puede pasar de 3 (decisión A15)")
+        rechazo = paso.get("si_rechaza")
+        if rechazo:
+            if agente is not None:
+                raise GrafoInvalido(f"el paso {paso['id']}: «si_rechaza» solo va en las puertas de aprobación")
+            destino = rechazo.get("vuelve")
+            if destino not in ids or ids.index(destino) >= ids.index(paso["id"]):
+                raise GrafoInvalido(f"la puerta {paso['id']} reabre en '{destino}', que no es un paso anterior")
+            if rechazo.get("max", 3) > 3:
+                raise GrafoInvalido("el máximo de vueltas no puede pasar de 3 (decisión A15)")
+        if paso.get("si_preguntas") and agente is not None:
+            raise GrafoInvalido(f"el paso {paso['id']}: «si_preguntas» solo va en las puertas de aprobación")
+        if paso.get("opcional") and agente is None:
+            raise GrafoInvalido(f"el paso {paso['id']}: «opcional» solo va en pasos con agente")
 
 
 class Motor:
@@ -79,6 +92,8 @@ class Motor:
         self.presupuesto = presupuesto or Presupuesto(tope_por_trabajo(len(agentes_del_piso)))
         self.vueltas = 0
         self._intentos: dict[str, int] = {}
+        self._activados: set[str] = set()   # pasos opcionales que algún resultado activó
+        self._preguntas: list[str] = []     # preguntas pendientes para Juanse
         self._lock = threading.Lock()
 
     # ---------- utilidades ----------
@@ -145,13 +160,43 @@ class Motor:
             if self._pausada():
                 self._ev("pausa", paso=grupo[0]["id"])
                 return self._terminar("pausada", "interruptor de pausa activo")
+            reabierto = False
             for p in grupo:
                 etiqueta = p.get("aprobacion_antes")
                 if etiqueta and not self._aprobar(etiqueta, f"Antes del paso {p['id']}"):
                     return self._terminar("rechazada", etiqueta)
-                if "aprobacion" in p and "agente" not in p and not self._aprobar(p["aprobacion"], p.get("detalle", "")):
-                    return self._terminar("rechazada", p["aprobacion"])
+                if "aprobacion" in p and "agente" not in p:
+                    if p.get("si_preguntas") and not self._preguntas:
+                        self._ev("puerta_omitida", paso=p["id"], motivo="sin preguntas")
+                        continue
+                    detalle = p.get("detalle", "")
+                    if p.get("si_preguntas"):
+                        detalle += "\nPreguntas: " + " | ".join(self._preguntas)
+                    ok = self._aprobar(p["aprobacion"], detalle)
+                    if p.get("si_preguntas"):
+                        self._preguntas = []
+                    if not ok:
+                        rechazo = p.get("si_rechaza")
+                        if not rechazo:
+                            return self._terminar("rechazada", p["aprobacion"])
+                        # el rechazo reabre el trabajo desde el paso indicado y cuenta como una vuelta
+                        self.vueltas += 1
+                        maximo = min(rechazo.get("max", 3), self.grafo.get("vueltas_maximas", 3))
+                        if self.vueltas > maximo:
+                            self._ev("escalado", paso=p["id"], vueltas=self.vueltas, responsables=[])
+                            return self._terminar("escalada", f"{maximo} rechazos en {p['id']}")
+                        self._ev("rechazo_reabre", paso=p["id"], vuelta=self.vueltas, vuelve_a=[rechazo["vuelve"]],
+                                 motivo=getattr(self.aprobador, "motivo", None))
+                        cola_de_pasos = list(pasos[indice[rechazo["vuelve"]]:])
+                        reabierto = True
+                        break
+            if reabierto:
+                continue
             ejecutables = [p for p in grupo if p.get("agente")]
+            omitidos = [p for p in ejecutables if p.get("opcional") and p["id"] not in self._activados]
+            for p in omitidos:
+                self._ev("paso_omitido", paso=p["id"], agente=p["agente"], motivo="opcional: el líder no lo activó")
+            ejecutables = [p for p in ejecutables if p not in omitidos]
             if not ejecutables:
                 continue
             try:
@@ -159,6 +204,9 @@ class Motor:
             except TopeExcedido as e:
                 self._ev("tope_excedido", tipo_tope=e.tipo, usado=e.usado, tope=e.tope)
                 return self._terminar("tope", str(e))
+            for res in resultados:
+                self._activados.update(res.activar)
+                self._preguntas.extend(res.preguntas)
             # Revisores del mismo grupo (por ejemplo Tester y Revisor en paralelo): se juntan los hallazgos que
             # bloquean de TODOS, no solo del primero. Es una sola vuelta de corrección.
             bloqueos = []
@@ -183,6 +231,11 @@ class Motor:
                 self._ev("correccion", paso=ids, vuelta=self.vueltas, responsables=responsables, vuelve_a=sorted(destinos))
                 # vuelven a trabajar los responsables, y después se vuelve a correr a TODOS los revisores del grupo:
                 # la corrección pudo romper algo que otro revisor ya había dado por bueno
+                if any(c.get("repite_desde_destino") for _, c, _ in bloqueos) and destinos:
+                    # reabrir todo desde el destino más temprano (por ejemplo, un cambio de diseño en Datos obliga a
+                    # repetir la prueba en la copia y la aprobación antes de tocar datos reales)
+                    cola_de_pasos = list(pasos[min(indice[d] for d in destinos):])
+                    continue
                 repetir = sorted(destinos, key=lambda d: indice[d]) + sorted(revisores, key=lambda d: indice[d])
                 pendientes = [pasos[indice[d]] for d in repetir]
                 resto = [x for x in cola_de_pasos if x["id"] not in repetir]
