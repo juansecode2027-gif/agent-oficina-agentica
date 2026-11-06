@@ -22,8 +22,10 @@ Dentro del hangar 11 hay tres monitores, uno por memoria. Gemini los dibuja; la 
 python -I 3-claude/memoria/publicar.py                        # los tres, todas las oficinas
 python -I 3-claude/memoria/publicar.py --piso frontend-ux     # lo que vería esa oficina: solo su Episodic
 python -I 3-claude/memoria/publicar.py --ejemplo <carpeta>    # con trazas inventadas
-python -I -m unittest discover -s 3-claude/memoria/pruebas    # 10 pruebas
+python -I -m unittest discover -s 3-claude/memoria/pruebas    # 16 pruebas
 ```
+
+También publica `loop.json`, los datos del monitor del loop de cada oficina: el grafo del loop (nodos y aristas, con el paralelo y la vuelta de corrección), sus partes según la teoría, la corrida más reciente paso a paso, indicadores de la teoría de evals y sugerencias de optimización y costo. El costo se mide en tokens.
 
 El alcance por piso se aplica al generar los datos. Una oficina no puede abrir las trazas de otro piso (`traza()` lo rechaza). La memoria privada de Claude, que vive fuera del repositorio, nunca se publica.
 

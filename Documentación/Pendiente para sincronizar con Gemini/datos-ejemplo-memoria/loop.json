@@ -1,0 +1,1585 @@
+{
+  "version": 1,
+  "generado": "2026-11-06T01:29:58+00:00",
+  "alcance": "todas las oficinas",
+  "partes": [
+    {
+      "id": "entrada",
+      "nombre": "Entrada",
+      "que_es": "Lo que llega a la oficina por el arnés del proyecto: repositorio, ficha de ruta, encargo o la entrega del piso anterior.",
+      "disponible": "si",
+      "nota": null
+    },
+    {
+      "id": "pasos",
+      "nombre": "Pasos y agentes",
+      "que_es": "Los agentes que trabajan en orden; algunos en paralelo, solo cuando sus datos no se pueden mezclar.",
+      "disponible": "si",
+      "nota": null
+    },
+    {
+      "id": "loop_del_agente",
+      "nombre": "Loop del agente (Loop 1)",
+      "que_es": "Pensar, pedir una herramienta, recibir el resultado y volver a pensar, hasta terminar. Es lo que se evalúa.",
+      "disponible": "despues",
+      "nota": "Se verá cuando exista el ejecutor real: hoy los eventos llegan por paso, no por vuelta interna."
+    },
+    {
+      "id": "ejecucion_herramientas",
+      "nombre": "Ejecución de herramientas",
+      "que_es": "El agente solo pide la herramienta; la ejecuta el arnés contra el sistema real y devuelve el resultado.",
+      "disponible": "despues",
+      "nota": "Se verá con el ejecutor real."
+    },
+    {
+      "id": "guardrails",
+      "nombre": "Guardrails",
+      "que_es": "Revisan la entrada, cada acción y la salida: permiten, bloquean, corrigen o escalan.",
+      "disponible": "despues",
+      "nota": "Hoy solo está la aprobación humana; los guardrails del ejecutor llegan con él."
+    },
+    {
+      "id": "revision",
+      "nombre": "Revisión (Loop 2)",
+      "que_es": "Un revisor califica cada intento y decide si aprobar, reintentar o escalar. Es una eval en línea, una compuerta.",
+      "disponible": "si",
+      "nota": null
+    },
+    {
+      "id": "correccion",
+      "nombre": "Corrección",
+      "que_es": "La vuelta hacia atrás cuando algo falla: solo al agente responsable y con un máximo de 3 vueltas.",
+      "disponible": "si",
+      "nota": null
+    },
+    {
+      "id": "aprobacion",
+      "nombre": "Aprobación humana",
+      "que_es": "Se responde en la oficina o en el Centro de operaciones; gana la primera respuesta.",
+      "disponible": "si",
+      "nota": null
+    },
+    {
+      "id": "limites",
+      "nombre": "Límites",
+      "que_es": "Máximo de pasos, tiempo y tokens. Cortan el loop si se pasa.",
+      "disponible": "si",
+      "nota": "Hoy hay tope de tokens y de vueltas; el tiempo máximo no está definido."
+    },
+    {
+      "id": "trazas",
+      "nombre": "Registro y trazas",
+      "que_es": "Cada decisión queda guardada para auditar, depurar y alimentar los evals.",
+      "disponible": "si",
+      "nota": null
+    }
+  ],
+  "costo": "El costo se mide en tokens; todavía no hay precios por modelo definidos.",
+  "pisos": [
+    {
+      "piso": "ai-engineering",
+      "estado": "sin construir",
+      "orquestaciones": []
+    },
+    {
+      "piso": "backend-apis",
+      "estado": "construido",
+      "orquestaciones": [
+        {
+          "orquestacion": "backend-apis",
+          "nombre": "Núcleo de Backend",
+          "lider": "lider-backend",
+          "grafo": null,
+          "corrida": null,
+          "indicadores": [],
+          "sugerencias": [],
+          "notas": [
+            "Esta orquestación todavía no tiene grafo del loop: el monitor no puede dibujar su flujo.",
+            "Todavía no hay corridas."
+          ]
+        }
+      ]
+    },
+    {
+      "piso": "costos-eficiencia",
+      "estado": "sin construir",
+      "orquestaciones": []
+    },
+    {
+      "piso": "datos-sql",
+      "estado": "construido",
+      "orquestaciones": [
+        {
+          "orquestacion": "datos-sql",
+          "nombre": "Núcleo de Datos",
+          "lider": "lider-datos",
+          "grafo": null,
+          "corrida": null,
+          "indicadores": [],
+          "sugerencias": [],
+          "notas": [
+            "Esta orquestación todavía no tiene grafo del loop: el monitor no puede dibujar su flujo.",
+            "Todavía no hay corridas."
+          ]
+        }
+      ]
+    },
+    {
+      "piso": "devops-cloud",
+      "estado": "sin construir",
+      "orquestaciones": []
+    },
+    {
+      "piso": "frontend-ux",
+      "estado": "construido",
+      "orquestaciones": [
+        {
+          "orquestacion": "frontend-ux",
+          "nombre": "Orquestación Frontend",
+          "lider": "lider-frontend",
+          "grafo": null,
+          "corrida": null,
+          "indicadores": [],
+          "sugerencias": [],
+          "notas": [
+            "Esta orquestación todavía no tiene grafo del loop: el monitor no puede dibujar su flujo.",
+            "Todavía no hay corridas."
+          ]
+        }
+      ]
+    },
+    {
+      "piso": "marketing-digital",
+      "estado": "construido",
+      "orquestaciones": [
+        {
+          "orquestacion": "marketing-digital/libros",
+          "nombre": "Libros",
+          "lider": "lider-marketing-digital",
+          "grafo": {
+            "id": "marketing-digital/libros",
+            "vueltas_maximas": 3,
+            "nodos": [
+              {
+                "id": "encargo",
+                "tipo": "agente",
+                "agente": "lider-marketing-digital",
+                "nombre": "Líder de marketing digital",
+                "modelo": "opus",
+                "rol": "lider",
+                "grupo_paralelo": null,
+                "es_revision": false,
+                "aprobacion_antes": null
+              },
+              {
+                "id": "curaduria",
+                "tipo": "agente",
+                "agente": "curador-contenido",
+                "nombre": "Curador de contenido",
+                "modelo": "sonnet",
+                "rol": "solo-lectura",
+                "grupo_paralelo": null,
+                "es_revision": false,
+                "aprobacion_antes": null
+              },
+              {
+                "id": "plano",
+                "tipo": "agente",
+                "agente": "arquitecto-libros",
+                "nombre": "Arquitecto de libros",
+                "modelo": "opus",
+                "rol": "diseno",
+                "grupo_paralelo": null,
+                "es_revision": false,
+                "aprobacion_antes": null
+              },
+              {
+                "id": "redaccion",
+                "tipo": "agente",
+                "agente": "redactor-libros",
+                "nombre": "Redactor de libros",
+                "modelo": "sonnet",
+                "rol": "escritura-contenido",
+                "grupo_paralelo": null,
+                "es_revision": false,
+                "aprobacion_antes": null
+              },
+              {
+                "id": "edicion",
+                "tipo": "agente",
+                "agente": "editor-libros",
+                "nombre": "Editor de libros",
+                "modelo": "sonnet",
+                "rol": "solo-lectura",
+                "grupo_paralelo": null,
+                "es_revision": true,
+                "aprobacion_antes": null
+              },
+              {
+                "id": "cumplimiento",
+                "tipo": "agente",
+                "agente": "revisor-cumplimiento",
+                "nombre": "Revisor de cumplimiento",
+                "modelo": "opus",
+                "rol": "solo-lectura",
+                "grupo_paralelo": null,
+                "es_revision": true,
+                "aprobacion_antes": null
+              },
+              {
+                "id": "aprobacion",
+                "tipo": "aprobacion",
+                "agente": null,
+                "nombre": "Aprobar el libro",
+                "modelo": null,
+                "rol": null,
+                "grupo_paralelo": null,
+                "es_revision": false,
+                "aprobacion_antes": null
+              },
+              {
+                "id": "paquete",
+                "tipo": "agente",
+                "agente": "lider-marketing-digital",
+                "nombre": "Líder de marketing digital",
+                "modelo": "opus",
+                "rol": "lider",
+                "grupo_paralelo": null,
+                "es_revision": false,
+                "aprobacion_antes": null
+              }
+            ],
+            "aristas": [
+              {
+                "de": "encargo",
+                "a": "curaduria",
+                "tipo": "secuencia"
+              },
+              {
+                "de": "curaduria",
+                "a": "plano",
+                "tipo": "secuencia"
+              },
+              {
+                "de": "plano",
+                "a": "redaccion",
+                "tipo": "secuencia"
+              },
+              {
+                "de": "redaccion",
+                "a": "edicion",
+                "tipo": "secuencia"
+              },
+              {
+                "de": "edicion",
+                "a": "cumplimiento",
+                "tipo": "secuencia"
+              },
+              {
+                "de": "cumplimiento",
+                "a": "aprobacion",
+                "tipo": "secuencia"
+              },
+              {
+                "de": "aprobacion",
+                "a": "paquete",
+                "tipo": "secuencia"
+              },
+              {
+                "de": "edicion",
+                "a": "redaccion",
+                "tipo": "correccion",
+                "vueltas_maximas": 3,
+                "responsables": [
+                  "redactor-libros"
+                ]
+              },
+              {
+                "de": "cumplimiento",
+                "a": "plano",
+                "tipo": "correccion",
+                "vueltas_maximas": 3,
+                "responsables": [
+                  "arquitecto-libros"
+                ]
+              },
+              {
+                "de": "cumplimiento",
+                "a": "redaccion",
+                "tipo": "correccion",
+                "vueltas_maximas": 3,
+                "responsables": [
+                  "redactor-libros"
+                ]
+              }
+            ]
+          },
+          "corrida": {
+            "corrida": "ejemplo-libro-002",
+            "estado": "aprobada",
+            "paso_actual": null,
+            "vueltas": 1,
+            "tokens": 20500,
+            "tope_tokens": 480000,
+            "vueltas_maximas": 3,
+            "linea_de_tiempo": [
+              {
+                "seq": 1,
+                "ts": "2026-11-06T01:29:58.769+00:00",
+                "tipo": "corrida_iniciada"
+              },
+              {
+                "seq": 2,
+                "ts": "2026-11-06T01:29:58.769+00:00",
+                "tipo": "paso_iniciado",
+                "paso": "encargo",
+                "agente": "lider-marketing-digital",
+                "modelo": "opus",
+                "intento": 1,
+                "vuelta": 0
+              },
+              {
+                "seq": 3,
+                "ts": "2026-11-06T01:29:58.769+00:00",
+                "tipo": "paso_terminado",
+                "paso": "encargo",
+                "agente": "lider-marketing-digital",
+                "modelo": "opus",
+                "intento": 1,
+                "vuelta": 0,
+                "tokens_entrada": 1250,
+                "tokens_salida": 1250
+              },
+              {
+                "seq": 4,
+                "ts": "2026-11-06T01:29:58.769+00:00",
+                "tipo": "paso_iniciado",
+                "paso": "curaduria",
+                "agente": "curador-contenido",
+                "modelo": "sonnet",
+                "intento": 1,
+                "vuelta": 0
+              },
+              {
+                "seq": 5,
+                "ts": "2026-11-06T01:29:58.769+00:00",
+                "tipo": "paso_terminado",
+                "paso": "curaduria",
+                "agente": "curador-contenido",
+                "modelo": "sonnet",
+                "intento": 1,
+                "vuelta": 0,
+                "tokens_entrada": 1250,
+                "tokens_salida": 1250
+              },
+              {
+                "seq": 6,
+                "ts": "2026-11-06T01:29:58.769+00:00",
+                "tipo": "paso_iniciado",
+                "paso": "plano",
+                "agente": "arquitecto-libros",
+                "modelo": "opus",
+                "intento": 1,
+                "vuelta": 0
+              },
+              {
+                "seq": 7,
+                "ts": "2026-11-06T01:29:58.769+00:00",
+                "tipo": "paso_terminado",
+                "paso": "plano",
+                "agente": "arquitecto-libros",
+                "modelo": "opus",
+                "intento": 1,
+                "vuelta": 0,
+                "tokens_entrada": 1250,
+                "tokens_salida": 1250
+              },
+              {
+                "seq": 8,
+                "ts": "2026-11-06T01:29:58.769+00:00",
+                "tipo": "paso_iniciado",
+                "paso": "redaccion",
+                "agente": "redactor-libros",
+                "modelo": "sonnet",
+                "intento": 1,
+                "vuelta": 0
+              },
+              {
+                "seq": 9,
+                "ts": "2026-11-06T01:29:58.769+00:00",
+                "tipo": "paso_terminado",
+                "paso": "redaccion",
+                "agente": "redactor-libros",
+                "modelo": "sonnet",
+                "intento": 1,
+                "vuelta": 0,
+                "tokens_entrada": 1250,
+                "tokens_salida": 1250
+              },
+              {
+                "seq": 10,
+                "ts": "2026-11-06T01:29:58.769+00:00",
+                "tipo": "paso_iniciado",
+                "paso": "edicion",
+                "agente": "editor-libros",
+                "modelo": "sonnet",
+                "intento": 1,
+                "vuelta": 0
+              },
+              {
+                "seq": 11,
+                "ts": "2026-11-06T01:29:58.769+00:00",
+                "tipo": "paso_terminado",
+                "paso": "edicion",
+                "agente": "editor-libros",
+                "modelo": "sonnet",
+                "intento": 1,
+                "vuelta": 0,
+                "tokens_entrada": 1250,
+                "tokens_salida": 1250
+              },
+              {
+                "seq": 12,
+                "ts": "2026-11-06T01:29:58.769+00:00",
+                "tipo": "paso_iniciado",
+                "paso": "cumplimiento",
+                "agente": "revisor-cumplimiento",
+                "modelo": "opus",
+                "intento": 1,
+                "vuelta": 0
+              },
+              {
+                "seq": 13,
+                "ts": "2026-11-06T01:29:58.769+00:00",
+                "tipo": "paso_terminado",
+                "paso": "cumplimiento",
+                "agente": "revisor-cumplimiento",
+                "modelo": "opus",
+                "intento": 1,
+                "vuelta": 0,
+                "tokens_entrada": 300,
+                "tokens_salida": 200
+              },
+              {
+                "seq": 14,
+                "ts": "2026-11-06T01:29:58.769+00:00",
+                "tipo": "correccion",
+                "paso": "cumplimiento",
+                "vuelta": 1,
+                "responsables": [
+                  "arquitecto-libros"
+                ],
+                "vuelve_a": [
+                  "plano"
+                ]
+              },
+              {
+                "seq": 15,
+                "ts": "2026-11-06T01:29:58.769+00:00",
+                "tipo": "paso_iniciado",
+                "paso": "plano",
+                "agente": "arquitecto-libros",
+                "modelo": "opus",
+                "intento": 2,
+                "vuelta": 1
+              },
+              {
+                "seq": 16,
+                "ts": "2026-11-06T01:29:58.769+00:00",
+                "tipo": "paso_terminado",
+                "paso": "plano",
+                "agente": "arquitecto-libros",
+                "modelo": "opus",
+                "intento": 2,
+                "vuelta": 1,
+                "tokens_entrada": 1250,
+                "tokens_salida": 1250
+              },
+              {
+                "seq": 17,
+                "ts": "2026-11-06T01:29:58.769+00:00",
+                "tipo": "paso_iniciado",
+                "paso": "cumplimiento",
+                "agente": "revisor-cumplimiento",
+                "modelo": "opus",
+                "intento": 2,
+                "vuelta": 1
+              },
+              {
+                "seq": 18,
+                "ts": "2026-11-06T01:29:58.769+00:00",
+                "tipo": "paso_terminado",
+                "paso": "cumplimiento",
+                "agente": "revisor-cumplimiento",
+                "modelo": "opus",
+                "intento": 2,
+                "vuelta": 1,
+                "tokens_entrada": 1250,
+                "tokens_salida": 1250
+              },
+              {
+                "seq": 19,
+                "ts": "2026-11-06T01:29:58.769+00:00",
+                "tipo": "aprobacion_pedida",
+                "etiqueta": "Aprobar el libro"
+              },
+              {
+                "seq": 20,
+                "ts": "2026-11-06T01:29:58.769+00:00",
+                "tipo": "aprobacion_respondida",
+                "aprobada": true,
+                "desde": "terminal",
+                "etiqueta": "Aprobar el libro"
+              },
+              {
+                "seq": 21,
+                "ts": "2026-11-06T01:29:58.769+00:00",
+                "tipo": "paso_iniciado",
+                "paso": "paquete",
+                "agente": "lider-marketing-digital",
+                "modelo": "opus",
+                "intento": 1,
+                "vuelta": 1
+              },
+              {
+                "seq": 22,
+                "ts": "2026-11-06T01:29:58.769+00:00",
+                "tipo": "paso_terminado",
+                "paso": "paquete",
+                "agente": "lider-marketing-digital",
+                "modelo": "opus",
+                "intento": 1,
+                "vuelta": 1,
+                "tokens_entrada": 1250,
+                "tokens_salida": 1250
+              },
+              {
+                "seq": 23,
+                "ts": "2026-11-06T01:29:58.769+00:00",
+                "tipo": "corrida_terminada",
+                "estado": "aprobada"
+              }
+            ]
+          },
+          "indicadores": [
+            {
+              "id": "pass_rate_final",
+              "nombre": "Aprobado tras reintentos (final pass rate)",
+              "valor": 1.0,
+              "unidad": "fracción",
+              "formula": "corridas aprobadas / corridas totales",
+              "categoria": "End-to-end task success"
+            },
+            {
+              "id": "first_pass_rate",
+              "nombre": "Aprobado al primer intento (first-pass rate)",
+              "valor": 0.5,
+              "unidad": "fracción",
+              "formula": "corridas aprobadas sin ninguna corrección / corridas totales",
+              "categoria": "End-to-end task success"
+            },
+            {
+              "id": "lift",
+              "nombre": "Mejora del reintento (lift)",
+              "valor": 0.5,
+              "unidad": "fracción",
+              "formula": "final pass rate − first-pass rate",
+              "categoria": "End-to-end task success"
+            },
+            {
+              "id": "intentos_promedio",
+              "nombre": "Intentos promedio por tarea",
+              "valor": 1.5,
+              "unidad": "intentos",
+              "formula": "suma de (1 + vueltas de corrección) / corridas totales",
+              "categoria": "Efficiency"
+            },
+            {
+              "id": "escalation_rate",
+              "nombre": "Tasa de escalamiento (escalation rate)",
+              "valor": 0.0,
+              "unidad": "fracción",
+              "formula": "corridas escaladas / corridas totales",
+              "categoria": "End-to-end task success"
+            },
+            {
+              "id": "eficiencia_pasos",
+              "nombre": "Eficiencia de pasos",
+              "valor": 0.8889,
+              "unidad": "fracción",
+              "formula": "mínimo de pasos (7) / pasos usados (tope 1), promedio",
+              "categoria": "Efficiency"
+            },
+            {
+              "id": "pasos_extra",
+              "nombre": "Pasos extra",
+              "valor": 1.0,
+              "unidad": "pasos",
+              "formula": "pasos usados − mínimo de pasos, promedio",
+              "categoria": "Efficiency"
+            },
+            {
+              "id": "tokens_por_tarea",
+              "nombre": "Tokens por tarea",
+              "valor": 19000.0,
+              "unidad": "tokens",
+              "formula": "tokens totales / corridas totales",
+              "categoria": "Efficiency"
+            },
+            {
+              "id": "tokens_por_tarea_aprobada",
+              "nombre": "Tokens por tarea aprobada",
+              "valor": 19000.0,
+              "unidad": "tokens",
+              "formula": "tokens totales / corridas aprobadas",
+              "categoria": "Efficiency"
+            },
+            {
+              "id": "latencia_p50",
+              "nombre": "Latencia p50",
+              "valor": 0.0,
+              "unidad": "segundos",
+              "formula": "tiempo que no supera la mitad de las corridas",
+              "categoria": "Efficiency"
+            },
+            {
+              "id": "latencia_p95",
+              "nombre": "Latencia p95",
+              "valor": 0.002,
+              "unidad": "segundos",
+              "formula": "tiempo que no supera el 95% de las corridas",
+              "categoria": "Efficiency"
+            }
+          ],
+          "sugerencias": [
+            {
+              "indicador": "eficiencia_pasos",
+              "texto": "Hay pasos de más: cada vuelta reenvía todo el contexto y cuesta más que la anterior. Palancas: límite de iteraciones, nodos fijos e instrucciones más claras.",
+              "fuente": "evals-teoria.md, fórmula «Eficiencia de pasos»"
+            },
+            {
+              "indicador": "lift",
+              "texto": "El Loop 2 rescata tareas que fallan al principio. Conviene subir el first-pass rate para depender menos de él, porque cada reintento cuesta una ejecución completa más el revisor.",
+              "fuente": "evals-teoria.md, fórmulas «First-pass rate» y «Lift»"
+            }
+          ],
+          "notas": []
+        },
+        {
+          "orquestacion": "marketing-digital/videos",
+          "nombre": "Videos y canal",
+          "lider": "lider-marketing-digital",
+          "grafo": {
+            "id": "marketing-digital/videos",
+            "vueltas_maximas": 3,
+            "nodos": [
+              {
+                "id": "encargo",
+                "tipo": "agente",
+                "agente": "lider-marketing-digital",
+                "nombre": "Líder de marketing digital",
+                "modelo": "opus",
+                "rol": "lider",
+                "grupo_paralelo": null,
+                "es_revision": false,
+                "aprobacion_antes": null
+              },
+              {
+                "id": "plan",
+                "tipo": "agente",
+                "agente": "estratega-contenido",
+                "nombre": "Estratega de contenido",
+                "modelo": "opus",
+                "rol": "diseno",
+                "grupo_paralelo": null,
+                "es_revision": false,
+                "aprobacion_antes": null
+              },
+              {
+                "id": "guion",
+                "tipo": "agente",
+                "agente": "guionista",
+                "nombre": "Guionista",
+                "modelo": "sonnet",
+                "rol": "escritura-contenido",
+                "grupo_paralelo": null,
+                "es_revision": false,
+                "aprobacion_antes": null
+              },
+              {
+                "id": "revision-guion",
+                "tipo": "agente",
+                "agente": "revisor-guion",
+                "nombre": "Revisor de guion",
+                "modelo": "opus",
+                "rol": "solo-lectura",
+                "grupo_paralelo": null,
+                "es_revision": true,
+                "aprobacion_antes": null
+              },
+              {
+                "id": "produccion",
+                "tipo": "agente",
+                "agente": "productor-video",
+                "nombre": "Productor de video",
+                "modelo": "sonnet",
+                "rol": "produccion",
+                "grupo_paralelo": null,
+                "es_revision": false,
+                "aprobacion_antes": null
+              },
+              {
+                "id": "revision-video",
+                "tipo": "agente",
+                "agente": "revisor-video",
+                "nombre": "Revisor de video",
+                "modelo": "sonnet",
+                "rol": "solo-lectura",
+                "grupo_paralelo": null,
+                "es_revision": true,
+                "aprobacion_antes": null
+              },
+              {
+                "id": "aprobacion",
+                "tipo": "aprobacion",
+                "agente": null,
+                "nombre": "Aprobar el video",
+                "modelo": null,
+                "rol": null,
+                "grupo_paralelo": null,
+                "es_revision": false,
+                "aprobacion_antes": null
+              },
+              {
+                "id": "publicacion",
+                "tipo": "agente",
+                "agente": "publicador-promotor",
+                "nombre": "Publicador y promotor",
+                "modelo": "sonnet",
+                "rol": "publicacion",
+                "grupo_paralelo": null,
+                "es_revision": false,
+                "aprobacion_antes": null
+              },
+              {
+                "id": "analisis",
+                "tipo": "agente",
+                "agente": "analista-rendimiento",
+                "nombre": "Analista de rendimiento",
+                "modelo": "sonnet",
+                "rol": "solo-lectura",
+                "grupo_paralelo": null,
+                "es_revision": false,
+                "aprobacion_antes": null
+              }
+            ],
+            "aristas": [
+              {
+                "de": "encargo",
+                "a": "plan",
+                "tipo": "secuencia"
+              },
+              {
+                "de": "plan",
+                "a": "guion",
+                "tipo": "secuencia"
+              },
+              {
+                "de": "guion",
+                "a": "revision-guion",
+                "tipo": "secuencia"
+              },
+              {
+                "de": "revision-guion",
+                "a": "produccion",
+                "tipo": "secuencia"
+              },
+              {
+                "de": "produccion",
+                "a": "revision-video",
+                "tipo": "secuencia"
+              },
+              {
+                "de": "revision-video",
+                "a": "aprobacion",
+                "tipo": "secuencia"
+              },
+              {
+                "de": "aprobacion",
+                "a": "publicacion",
+                "tipo": "secuencia"
+              },
+              {
+                "de": "publicacion",
+                "a": "analisis",
+                "tipo": "secuencia"
+              },
+              {
+                "de": "revision-guion",
+                "a": "guion",
+                "tipo": "correccion",
+                "vueltas_maximas": 3,
+                "responsables": [
+                  "guionista"
+                ]
+              },
+              {
+                "de": "revision-video",
+                "a": "produccion",
+                "tipo": "correccion",
+                "vueltas_maximas": 3,
+                "responsables": [
+                  "productor-video"
+                ]
+              }
+            ]
+          },
+          "corrida": {
+            "corrida": "ejemplo-video-002",
+            "estado": "rechazada",
+            "paso_actual": null,
+            "vueltas": 0,
+            "tokens": 15000,
+            "tope_tokens": 560000,
+            "vueltas_maximas": 3,
+            "linea_de_tiempo": [
+              {
+                "seq": 1,
+                "ts": "2026-11-06T01:29:58.780+00:00",
+                "tipo": "corrida_iniciada"
+              },
+              {
+                "seq": 2,
+                "ts": "2026-11-06T01:29:58.780+00:00",
+                "tipo": "paso_iniciado",
+                "paso": "encargo",
+                "agente": "lider-marketing-digital",
+                "modelo": "opus",
+                "intento": 1,
+                "vuelta": 0
+              },
+              {
+                "seq": 3,
+                "ts": "2026-11-06T01:29:58.780+00:00",
+                "tipo": "paso_terminado",
+                "paso": "encargo",
+                "agente": "lider-marketing-digital",
+                "modelo": "opus",
+                "intento": 1,
+                "vuelta": 0,
+                "tokens_entrada": 1250,
+                "tokens_salida": 1250
+              },
+              {
+                "seq": 4,
+                "ts": "2026-11-06T01:29:58.782+00:00",
+                "tipo": "paso_iniciado",
+                "paso": "plan",
+                "agente": "estratega-contenido",
+                "modelo": "opus",
+                "intento": 1,
+                "vuelta": 0
+              },
+              {
+                "seq": 5,
+                "ts": "2026-11-06T01:29:58.782+00:00",
+                "tipo": "paso_terminado",
+                "paso": "plan",
+                "agente": "estratega-contenido",
+                "modelo": "opus",
+                "intento": 1,
+                "vuelta": 0,
+                "tokens_entrada": 1250,
+                "tokens_salida": 1250
+              },
+              {
+                "seq": 6,
+                "ts": "2026-11-06T01:29:58.782+00:00",
+                "tipo": "paso_iniciado",
+                "paso": "guion",
+                "agente": "guionista",
+                "modelo": "sonnet",
+                "intento": 1,
+                "vuelta": 0
+              },
+              {
+                "seq": 7,
+                "ts": "2026-11-06T01:29:58.782+00:00",
+                "tipo": "paso_terminado",
+                "paso": "guion",
+                "agente": "guionista",
+                "modelo": "sonnet",
+                "intento": 1,
+                "vuelta": 0,
+                "tokens_entrada": 1250,
+                "tokens_salida": 1250
+              },
+              {
+                "seq": 8,
+                "ts": "2026-11-06T01:29:58.782+00:00",
+                "tipo": "paso_iniciado",
+                "paso": "revision-guion",
+                "agente": "revisor-guion",
+                "modelo": "opus",
+                "intento": 1,
+                "vuelta": 0
+              },
+              {
+                "seq": 9,
+                "ts": "2026-11-06T01:29:58.782+00:00",
+                "tipo": "paso_terminado",
+                "paso": "revision-guion",
+                "agente": "revisor-guion",
+                "modelo": "opus",
+                "intento": 1,
+                "vuelta": 0,
+                "tokens_entrada": 1250,
+                "tokens_salida": 1250
+              },
+              {
+                "seq": 10,
+                "ts": "2026-11-06T01:29:58.782+00:00",
+                "tipo": "paso_iniciado",
+                "paso": "produccion",
+                "agente": "productor-video",
+                "modelo": "sonnet",
+                "intento": 1,
+                "vuelta": 0
+              },
+              {
+                "seq": 11,
+                "ts": "2026-11-06T01:29:58.782+00:00",
+                "tipo": "paso_terminado",
+                "paso": "produccion",
+                "agente": "productor-video",
+                "modelo": "sonnet",
+                "intento": 1,
+                "vuelta": 0,
+                "tokens_entrada": 1250,
+                "tokens_salida": 1250
+              },
+              {
+                "seq": 12,
+                "ts": "2026-11-06T01:29:58.782+00:00",
+                "tipo": "paso_iniciado",
+                "paso": "revision-video",
+                "agente": "revisor-video",
+                "modelo": "sonnet",
+                "intento": 1,
+                "vuelta": 0
+              },
+              {
+                "seq": 13,
+                "ts": "2026-11-06T01:29:58.782+00:00",
+                "tipo": "paso_terminado",
+                "paso": "revision-video",
+                "agente": "revisor-video",
+                "modelo": "sonnet",
+                "intento": 1,
+                "vuelta": 0,
+                "tokens_entrada": 1250,
+                "tokens_salida": 1250
+              },
+              {
+                "seq": 14,
+                "ts": "2026-11-06T01:29:58.782+00:00",
+                "tipo": "aprobacion_pedida",
+                "etiqueta": "Aprobar el video"
+              },
+              {
+                "seq": 15,
+                "ts": "2026-11-06T01:29:58.782+00:00",
+                "tipo": "aprobacion_respondida",
+                "aprobada": false,
+                "desde": "terminal",
+                "etiqueta": "Aprobar el video"
+              },
+              {
+                "seq": 16,
+                "ts": "2026-11-06T01:29:58.782+00:00",
+                "tipo": "corrida_terminada",
+                "estado": "rechazada"
+              }
+            ]
+          },
+          "indicadores": [
+            {
+              "id": "pass_rate_final",
+              "nombre": "Aprobado tras reintentos (final pass rate)",
+              "valor": 0.5,
+              "unidad": "fracción",
+              "formula": "corridas aprobadas / corridas totales",
+              "categoria": "End-to-end task success"
+            },
+            {
+              "id": "first_pass_rate",
+              "nombre": "Aprobado al primer intento (first-pass rate)",
+              "valor": 0.0,
+              "unidad": "fracción",
+              "formula": "corridas aprobadas sin ninguna corrección / corridas totales",
+              "categoria": "End-to-end task success"
+            },
+            {
+              "id": "lift",
+              "nombre": "Mejora del reintento (lift)",
+              "valor": 0.5,
+              "unidad": "fracción",
+              "formula": "final pass rate − first-pass rate",
+              "categoria": "End-to-end task success"
+            },
+            {
+              "id": "intentos_promedio",
+              "nombre": "Intentos promedio por tarea",
+              "valor": 1.5,
+              "unidad": "intentos",
+              "formula": "suma de (1 + vueltas de corrección) / corridas totales",
+              "categoria": "Efficiency"
+            },
+            {
+              "id": "escalation_rate",
+              "nombre": "Tasa de escalamiento (escalation rate)",
+              "valor": 0.0,
+              "unidad": "fracción",
+              "formula": "corridas escaladas / corridas totales",
+              "categoria": "End-to-end task success"
+            },
+            {
+              "id": "eficiencia_pasos",
+              "nombre": "Eficiencia de pasos",
+              "valor": 0.9,
+              "unidad": "fracción",
+              "formula": "mínimo de pasos (8) / pasos usados (tope 1), promedio",
+              "categoria": "Efficiency"
+            },
+            {
+              "id": "pasos_extra",
+              "nombre": "Pasos extra",
+              "valor": 1.0,
+              "unidad": "pasos",
+              "formula": "pasos usados − mínimo de pasos, promedio",
+              "categoria": "Efficiency"
+            },
+            {
+              "id": "tokens_por_tarea",
+              "nombre": "Tokens por tarea",
+              "valor": 19000.0,
+              "unidad": "tokens",
+              "formula": "tokens totales / corridas totales",
+              "categoria": "Efficiency"
+            },
+            {
+              "id": "tokens_por_tarea_aprobada",
+              "nombre": "Tokens por tarea aprobada",
+              "valor": 38000.0,
+              "unidad": "tokens",
+              "formula": "tokens totales / corridas aprobadas",
+              "categoria": "Efficiency"
+            },
+            {
+              "id": "latencia_p50",
+              "nombre": "Latencia p50",
+              "valor": 0.0,
+              "unidad": "segundos",
+              "formula": "tiempo que no supera la mitad de las corridas",
+              "categoria": "Efficiency"
+            },
+            {
+              "id": "latencia_p95",
+              "nombre": "Latencia p95",
+              "valor": 0.002,
+              "unidad": "segundos",
+              "formula": "tiempo que no supera el 95% de las corridas",
+              "categoria": "Efficiency"
+            }
+          ],
+          "sugerencias": [
+            {
+              "indicador": "eficiencia_pasos",
+              "texto": "Hay pasos de más: cada vuelta reenvía todo el contexto y cuesta más que la anterior. Palancas: límite de iteraciones, nodos fijos e instrucciones más claras.",
+              "fuente": "evals-teoria.md, fórmula «Eficiencia de pasos»"
+            },
+            {
+              "indicador": "lift",
+              "texto": "El Loop 2 rescata tareas que fallan al principio. Conviene subir el first-pass rate para depender menos de él, porque cada reintento cuesta una ejecución completa más el revisor.",
+              "fuente": "evals-teoria.md, fórmulas «First-pass rate» y «Lift»"
+            },
+            {
+              "indicador": "tokens_por_tarea_aprobada",
+              "texto": "Cada resultado bueno cuesta más que cada intento: mejorar la calidad baja este número aunque el costo por intento no cambie.",
+              "fuente": "evals-teoria.md, fórmula «Costo por tarea aprobada»"
+            }
+          ],
+          "notas": []
+        }
+      ]
+    },
+    {
+      "piso": "recepcion-triaje",
+      "estado": "construido",
+      "orquestaciones": [
+        {
+          "orquestacion": "recepcion-triaje",
+          "nombre": "Recepción",
+          "lider": "lider-recepcion",
+          "grafo": {
+            "id": "recepcion-triaje",
+            "vueltas_maximas": 3,
+            "nodos": [
+              {
+                "id": "entrada",
+                "tipo": "agente",
+                "agente": "lider-recepcion",
+                "nombre": "Líder de recepción",
+                "modelo": "opus",
+                "rol": "lider",
+                "grupo_paralelo": null,
+                "es_revision": false,
+                "aprobacion_antes": null
+              },
+              {
+                "id": "analisis",
+                "tipo": "agente",
+                "agente": "analista-repositorio",
+                "nombre": "Analista de repositorio",
+                "modelo": "sonnet",
+                "rol": "solo-lectura",
+                "grupo_paralelo": "entender",
+                "es_revision": false,
+                "aprobacion_antes": null
+              },
+              {
+                "id": "encargo",
+                "tipo": "agente",
+                "agente": "redactor-encargo",
+                "nombre": "Redactor de encargo",
+                "modelo": "sonnet",
+                "rol": "diseno",
+                "grupo_paralelo": "entender",
+                "es_revision": false,
+                "aprobacion_antes": null
+              },
+              {
+                "id": "preguntas",
+                "tipo": "agente",
+                "agente": "lider-recepcion",
+                "nombre": "Líder de recepción",
+                "modelo": "opus",
+                "rol": "lider",
+                "grupo_paralelo": null,
+                "es_revision": false,
+                "aprobacion_antes": null
+              },
+              {
+                "id": "ruta",
+                "tipo": "agente",
+                "agente": "lider-recepcion",
+                "nombre": "Líder de recepción",
+                "modelo": "opus",
+                "rol": "lider",
+                "grupo_paralelo": null,
+                "es_revision": false,
+                "aprobacion_antes": null
+              },
+              {
+                "id": "programacion",
+                "tipo": "agente",
+                "agente": "lider-recepcion",
+                "nombre": "Líder de recepción",
+                "modelo": "opus",
+                "rol": "lider",
+                "grupo_paralelo": null,
+                "es_revision": false,
+                "aprobacion_antes": null
+              },
+              {
+                "id": "revision",
+                "tipo": "agente",
+                "agente": "revisor-ruta",
+                "nombre": "Revisor de ruta",
+                "modelo": "sonnet",
+                "rol": "solo-lectura",
+                "grupo_paralelo": null,
+                "es_revision": true,
+                "aprobacion_antes": null
+              },
+              {
+                "id": "aprobacion",
+                "tipo": "aprobacion",
+                "agente": null,
+                "nombre": "Aprobar la ficha de ruta",
+                "modelo": null,
+                "rol": null,
+                "grupo_paralelo": null,
+                "es_revision": false,
+                "aprobacion_antes": null
+              }
+            ],
+            "aristas": [
+              {
+                "de": "entrada",
+                "a": "analisis",
+                "tipo": "paralelo"
+              },
+              {
+                "de": "entrada",
+                "a": "encargo",
+                "tipo": "paralelo"
+              },
+              {
+                "de": "analisis",
+                "a": "preguntas",
+                "tipo": "paralelo"
+              },
+              {
+                "de": "encargo",
+                "a": "preguntas",
+                "tipo": "paralelo"
+              },
+              {
+                "de": "preguntas",
+                "a": "ruta",
+                "tipo": "secuencia"
+              },
+              {
+                "de": "ruta",
+                "a": "programacion",
+                "tipo": "secuencia"
+              },
+              {
+                "de": "programacion",
+                "a": "revision",
+                "tipo": "secuencia"
+              },
+              {
+                "de": "revision",
+                "a": "aprobacion",
+                "tipo": "secuencia"
+              },
+              {
+                "de": "revision",
+                "a": "encargo",
+                "tipo": "correccion",
+                "vueltas_maximas": 3,
+                "responsables": [
+                  "redactor-encargo"
+                ]
+              },
+              {
+                "de": "revision",
+                "a": "programacion",
+                "tipo": "correccion",
+                "vueltas_maximas": 3,
+                "responsables": [
+                  "lider-recepcion"
+                ]
+              }
+            ]
+          },
+          "corrida": {
+            "corrida": "ejemplo-004",
+            "estado": "rechazada",
+            "paso_actual": null,
+            "vueltas": 0,
+            "tokens": 10500,
+            "tope_tokens": 400000,
+            "vueltas_maximas": 3,
+            "linea_de_tiempo": [
+              {
+                "seq": 1,
+                "ts": "2026-11-06T01:29:58.750+00:00",
+                "tipo": "corrida_iniciada"
+              },
+              {
+                "seq": 2,
+                "ts": "2026-11-06T01:29:58.750+00:00",
+                "tipo": "paso_iniciado",
+                "paso": "entrada",
+                "agente": "lider-recepcion",
+                "modelo": "opus",
+                "intento": 1,
+                "vuelta": 0
+              },
+              {
+                "seq": 3,
+                "ts": "2026-11-06T01:29:58.750+00:00",
+                "tipo": "paso_terminado",
+                "paso": "entrada",
+                "agente": "lider-recepcion",
+                "modelo": "opus",
+                "intento": 1,
+                "vuelta": 0,
+                "tokens_entrada": 750,
+                "tokens_salida": 750
+              },
+              {
+                "seq": 4,
+                "ts": "2026-11-06T01:29:58.750+00:00",
+                "tipo": "paso_iniciado",
+                "paso": "analisis",
+                "agente": "analista-repositorio",
+                "modelo": "sonnet",
+                "intento": 1,
+                "vuelta": 0
+              },
+              {
+                "seq": 5,
+                "ts": "2026-11-06T01:29:58.750+00:00",
+                "tipo": "paso_terminado",
+                "paso": "analisis",
+                "agente": "analista-repositorio",
+                "modelo": "sonnet",
+                "intento": 1,
+                "vuelta": 0,
+                "tokens_entrada": 750,
+                "tokens_salida": 750
+              },
+              {
+                "seq": 6,
+                "ts": "2026-11-06T01:29:58.750+00:00",
+                "tipo": "paso_iniciado",
+                "paso": "encargo",
+                "agente": "redactor-encargo",
+                "modelo": "sonnet",
+                "intento": 1,
+                "vuelta": 0
+              },
+              {
+                "seq": 7,
+                "ts": "2026-11-06T01:29:58.750+00:00",
+                "tipo": "paso_terminado",
+                "paso": "encargo",
+                "agente": "redactor-encargo",
+                "modelo": "sonnet",
+                "intento": 1,
+                "vuelta": 0,
+                "tokens_entrada": 750,
+                "tokens_salida": 750
+              },
+              {
+                "seq": 8,
+                "ts": "2026-11-06T01:29:58.750+00:00",
+                "tipo": "paso_iniciado",
+                "paso": "preguntas",
+                "agente": "lider-recepcion",
+                "modelo": "opus",
+                "intento": 1,
+                "vuelta": 0
+              },
+              {
+                "seq": 9,
+                "ts": "2026-11-06T01:29:58.750+00:00",
+                "tipo": "paso_terminado",
+                "paso": "preguntas",
+                "agente": "lider-recepcion",
+                "modelo": "opus",
+                "intento": 1,
+                "vuelta": 0,
+                "tokens_entrada": 750,
+                "tokens_salida": 750
+              },
+              {
+                "seq": 10,
+                "ts": "2026-11-06T01:29:58.750+00:00",
+                "tipo": "paso_iniciado",
+                "paso": "ruta",
+                "agente": "lider-recepcion",
+                "modelo": "opus",
+                "intento": 1,
+                "vuelta": 0
+              },
+              {
+                "seq": 11,
+                "ts": "2026-11-06T01:29:58.750+00:00",
+                "tipo": "paso_terminado",
+                "paso": "ruta",
+                "agente": "lider-recepcion",
+                "modelo": "opus",
+                "intento": 1,
+                "vuelta": 0,
+                "tokens_entrada": 750,
+                "tokens_salida": 750
+              },
+              {
+                "seq": 12,
+                "ts": "2026-11-06T01:29:58.750+00:00",
+                "tipo": "paso_iniciado",
+                "paso": "programacion",
+                "agente": "lider-recepcion",
+                "modelo": "opus",
+                "intento": 1,
+                "vuelta": 0
+              },
+              {
+                "seq": 13,
+                "ts": "2026-11-06T01:29:58.750+00:00",
+                "tipo": "paso_terminado",
+                "paso": "programacion",
+                "agente": "lider-recepcion",
+                "modelo": "opus",
+                "intento": 1,
+                "vuelta": 0,
+                "tokens_entrada": 750,
+                "tokens_salida": 750
+              },
+              {
+                "seq": 14,
+                "ts": "2026-11-06T01:29:58.750+00:00",
+                "tipo": "paso_iniciado",
+                "paso": "revision",
+                "agente": "revisor-ruta",
+                "modelo": "sonnet",
+                "intento": 1,
+                "vuelta": 0
+              },
+              {
+                "seq": 15,
+                "ts": "2026-11-06T01:29:58.750+00:00",
+                "tipo": "paso_terminado",
+                "paso": "revision",
+                "agente": "revisor-ruta",
+                "modelo": "sonnet",
+                "intento": 1,
+                "vuelta": 0,
+                "tokens_entrada": 750,
+                "tokens_salida": 750
+              },
+              {
+                "seq": 16,
+                "ts": "2026-11-06T01:29:58.750+00:00",
+                "tipo": "aprobacion_pedida",
+                "etiqueta": "Aprobar la ficha de ruta"
+              },
+              {
+                "seq": 17,
+                "ts": "2026-11-06T01:29:58.750+00:00",
+                "tipo": "aprobacion_respondida",
+                "aprobada": false,
+                "desde": "terminal",
+                "etiqueta": "Aprobar la ficha de ruta"
+              },
+              {
+                "seq": 18,
+                "ts": "2026-11-06T01:29:58.750+00:00",
+                "tipo": "corrida_terminada",
+                "estado": "rechazada"
+              }
+            ]
+          },
+          "indicadores": [
+            {
+              "id": "pass_rate_final",
+              "nombre": "Aprobado tras reintentos (final pass rate)",
+              "valor": 0.5,
+              "unidad": "fracción",
+              "formula": "corridas aprobadas / corridas totales",
+              "categoria": "End-to-end task success"
+            },
+            {
+              "id": "first_pass_rate",
+              "nombre": "Aprobado al primer intento (first-pass rate)",
+              "valor": 0.25,
+              "unidad": "fracción",
+              "formula": "corridas aprobadas sin ninguna corrección / corridas totales",
+              "categoria": "End-to-end task success"
+            },
+            {
+              "id": "lift",
+              "nombre": "Mejora del reintento (lift)",
+              "valor": 0.25,
+              "unidad": "fracción",
+              "formula": "final pass rate − first-pass rate",
+              "categoria": "End-to-end task success"
+            },
+            {
+              "id": "intentos_promedio",
+              "nombre": "Intentos promedio por tarea",
+              "valor": 2.25,
+              "unidad": "intentos",
+              "formula": "suma de (1 + vueltas de corrección) / corridas totales",
+              "categoria": "Efficiency"
+            },
+            {
+              "id": "escalation_rate",
+              "nombre": "Tasa de escalamiento (escalation rate)",
+              "valor": 0.25,
+              "unidad": "fracción",
+              "formula": "corridas escaladas / corridas totales",
+              "categoria": "End-to-end task success"
+            },
+            {
+              "id": "eficiencia_pasos",
+              "nombre": "Eficiencia de pasos",
+              "valor": 0.8291,
+              "unidad": "fracción",
+              "formula": "mínimo de pasos (7) / pasos usados (tope 1), promedio",
+              "categoria": "Efficiency"
+            },
+            {
+              "id": "pasos_extra",
+              "nombre": "Pasos extra",
+              "valor": 2.0,
+              "unidad": "pasos",
+              "formula": "pasos usados − mínimo de pasos, promedio",
+              "categoria": "Efficiency"
+            },
+            {
+              "id": "tokens_por_tarea",
+              "nombre": "Tokens por tarea",
+              "valor": 12250.0,
+              "unidad": "tokens",
+              "formula": "tokens totales / corridas totales",
+              "categoria": "Efficiency"
+            },
+            {
+              "id": "tokens_por_tarea_aprobada",
+              "nombre": "Tokens por tarea aprobada",
+              "valor": 24500.0,
+              "unidad": "tokens",
+              "formula": "tokens totales / corridas aprobadas",
+              "categoria": "Efficiency"
+            },
+            {
+              "id": "latencia_p50",
+              "nombre": "Latencia p50",
+              "valor": 0.0,
+              "unidad": "segundos",
+              "formula": "tiempo que no supera la mitad de las corridas",
+              "categoria": "Efficiency"
+            },
+            {
+              "id": "latencia_p95",
+              "nombre": "Latencia p95",
+              "valor": 0.016,
+              "unidad": "segundos",
+              "formula": "tiempo que no supera el 95% de las corridas",
+              "categoria": "Efficiency"
+            }
+          ],
+          "sugerencias": [
+            {
+              "indicador": "eficiencia_pasos",
+              "texto": "Hay pasos de más: cada vuelta reenvía todo el contexto y cuesta más que la anterior. Palancas: límite de iteraciones, nodos fijos e instrucciones más claras.",
+              "fuente": "evals-teoria.md, fórmula «Eficiencia de pasos»"
+            },
+            {
+              "indicador": "lift",
+              "texto": "El Loop 2 rescata tareas que fallan al principio. Conviene subir el first-pass rate para depender menos de él, porque cada reintento cuesta una ejecución completa más el revisor.",
+              "fuente": "evals-teoria.md, fórmulas «First-pass rate» y «Lift»"
+            },
+            {
+              "indicador": "escalation_rate",
+              "texto": "Hay tareas que el agente no pudo resolver solo. Revisa qué tienen en común: suele faltar una tool o el alcance está mal definido.",
+              "fuente": "evals-teoria.md, fórmula «Escalation rate»"
+            },
+            {
+              "indicador": "tokens_por_tarea_aprobada",
+              "texto": "Cada resultado bueno cuesta más que cada intento: mejorar la calidad baja este número aunque el costo por intento no cambie.",
+              "fuente": "evals-teoria.md, fórmula «Costo por tarea aprobada»"
+            }
+          ],
+          "notas": []
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flujo de Marketing digital</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Idea: un plano de dos carriles (libros y videos), con los pasos numerados de 1 a 16 y cada paso explicado debajo. */
+:root{--bg:#f3f5f8;--card:#ffffff;--ink:#0e1a2b;--muted:#56657a;--line:#d5dce6;--libros:#0b7285;--videos:#c2255c;--tu:#a15c07;--tu-bg:#fff2dc;--soft:#e9eef5;
+--f-display:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;--f-body:"Source Sans 3","Segoe UI",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0c111d;--card:#151c2c;--ink:#e7ecf5;--muted:#9aa8bd;--line:#27324a;--libros:#3bc9db;--videos:#f06595;--tu:#fbbf24;--tu-bg:#3a2c0b;--soft:#1d2740;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0c111d;--card:#151c2c;--ink:#e7ecf5;--muted:#9aa8bd;--line:#27324a;--libros:#3bc9db;--videos:#f06595;--tu:#fbbf24;--tu-bg:#3a2c0b;--soft:#1d2740;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 var(--f-body)}
+.wrap{max-width:1180px;margin:0 auto;padding:32px 20px 64px;display:flex;flex-direction:column;gap:28px}
+h1,h2,h3{font-family:var(--f-display);line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(28px,4vw,42px);font-weight:800}
+h2{font-size:24px;font-weight:800}
+h3{font-size:17px;font-weight:600}
+p{margin:0}
+.sub{color:var(--muted);max-width:68ch;margin-top:10px}
+.estado{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.pill{font-size:13px;font-weight:600;padding:4px 10px;border-radius:99px;background:var(--soft);color:var(--ink)}
+.pill.aviso{background:var(--tu-bg);color:var(--tu)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.tile b{display:block;font:800 30px/1 var(--f-display);font-variant-numeric:tabular-nums}
+.tile span{font-size:14px;color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+figure{margin:0;display:flex;flex-direction:column;gap:12px}
+.svgbox{overflow-x:auto}
+.svgbox svg{width:100%;min-width:900px;height:auto;display:block}
+figcaption{font-size:14px;color:var(--muted);max-width:90ch}
+.leyenda{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px;color:var(--muted);align-items:center}
+.leyenda i{display:inline-block;width:22px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px;border:2px solid var(--libros)}
+.leyenda i.rev{border-style:dashed}
+.leyenda i.tu{border-color:var(--tu);background:var(--tu-bg)}
+/* svg */
+.lane{font:700 13px var(--f-body);letter-spacing:.08em}
+.l-libros,.c-libros{color:var(--libros)} .l-videos,.c-videos{color:var(--videos)}
+.lane.l-libros{fill:var(--libros)} .lane.l-videos{fill:var(--videos)}
+.nodo rect{fill:var(--card);stroke:currentColor;stroke-width:2}
+.nodo .n-revisa{stroke-dasharray:6 4}
+.nodo .n-tu{fill:var(--tu-bg);stroke:var(--tu);stroke-width:2.5}
+.nodo .n-ext{fill:none;stroke-dasharray:3 3;stroke:var(--muted)}
+.nodo .badge{fill:currentColor} .nodo .n-tu ~ .badge{fill:var(--tu)}
+.badge-t{fill:var(--card);font:800 13px var(--f-body)}
+.nt{fill:var(--ink);font:600 13px var(--f-body)} .nt-s{fill:var(--muted);font:600 12px var(--f-body)}
+.flecha{stroke:currentColor;stroke-width:2}
+.vuelta{fill:none;stroke:currentColor;stroke-width:1.8;stroke-dasharray:5 4}
+.etq{fill:currentColor;font:600 12px var(--f-body)}
+.cruce{fill:none;stroke:var(--tu);stroke-width:2;color:var(--tu)} .cruce-t{fill:var(--tu)}
+.mejora{fill:none;stroke:var(--muted);stroke-width:2;stroke-dasharray:2 5;color:var(--muted)} .mejora-t{fill:var(--muted)}
+/* tarjetas */
+.carril{display:flex;flex-direction:column;gap:14px}
+.carril>h2{padding-left:12px;border-left:6px solid currentColor}
+.carril.c-libros>h2{color:var(--libros)} .carril.c-videos>h2{color:var(--videos)}
+.carril>h2 span{color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px}
+.paso{background:var(--card);border:1px solid var(--line);border-top:5px solid currentColor;border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.paso.t-tu{background:var(--tu-bg);border-top-color:var(--tu)}
+.paso header{display:flex;gap:10px;align-items:center}
+.paso.c-libros{--c:var(--libros)} .paso.c-videos{--c:var(--videos)} .paso.t-tu{--c:var(--tu)}
+.num{flex:none;width:30px;height:30px;border-radius:50%;background:var(--c);display:grid;place-items:center}
+.num{font:800 14px var(--f-body);color:#fff}
+.paso h3{color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:12.5px;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--soft);color:var(--ink)}
+.chip.opus{background:var(--ink);color:var(--bg)} .chip.sonnet{background:var(--soft);outline:1px solid var(--line)}
+.chip.tu{background:var(--tu);color:#fff} .chip.suave{color:var(--muted);font-weight:400}
+dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:15px}
+dt{font-weight:700;color:var(--muted);font-size:13px;text-transform:uppercase;letter-spacing:.04em;padding-top:2px}
+dd{margin:0;color:var(--ink)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+ul{margin:8px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.ok li::marker{color:var(--libros)} .falta li::marker{color:var(--tu)}
+a:focus-visible,button:focus-visible{outline:2px solid var(--videos);outline-offset:2px}
+@media (max-width:520px){dl{grid-template-columns:1fr} dt{padding-top:6px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+ <h1>Flujo de Marketing digital</h1>
+ <p class="sub">De tu contenido a la venta de un libro y a los videos que lo promocionan, paso a paso y de punta a punta. Dos orquestaciones en un mismo piso, con tus aprobaciones antes de publicar.</p>
+ <div class="estado"><span class="pill aviso">Propuesta de Claude, por confirmar contigo</span><span class="pill">Todavía no se construyó nada</span><span class="pill">Hotmart y YouTube</span></div>
+</header>
+
+<div class="tiles">
+ <div class="tile"><b>2</b><span>orquestaciones: libros, y videos con canal</span></div>
+ <div class="tile"><b>13</b><span>agentes: 5 con Opus y 8 con Sonnet</span></div>
+ <div class="tile"><b>16</b><span>pasos de punta a punta</span></div>
+ <div class="tile"><b>2</b><span>aprobaciones tuyas por entrega: libro y video</span></div>
+ <div class="tile"><b>3</b><span>vueltas como máximo en cada corrección</span></div>
+</div>
+
+<section class="card">
+ <figure>
+  <div class="svgbox">
+<svg viewBox="0 0 1240 500" role="img" aria-label="Flujo de punta a punta de Marketing digital: la orquestación de libros, del paso 1 al 8, y la de videos y canal, del paso 9 al 16, con tres revisores que devuelven el trabajo hasta 3 veces, dos aprobaciones tuyas y un análisis que vuelve al estratega.">
+<defs><marker id="flecha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><polygon points="0,0 10,5 0,10" fill="currentColor"/></marker></defs>
+<text class="lane l-libros" x="64" y="58">ORQUESTACIÓN 1 · LIBROS · pasos 1 a 8</text>
+<text class="lane l-videos" x="64" y="276">ORQUESTACIÓN 2 · VIDEOS Y CANAL · pasos 9 a 16</text>
+<g class="nodo c-libros">
+<rect class="n-tu" x="64" y="76" width="124" height="76" rx="10"/>
+<circle class="badge" cx="82" cy="94" r="12"/><text class="badge-t" x="82" y="98" text-anchor="middle">1</text>
+<text class="nt" x="126" y="126" text-anchor="middle">Tema y</text><text class="nt" x="126" y="142" text-anchor="middle">encargo (tú)</text>
+</g>
+<g class="nodo c-libros">
+<rect class="n-hace" x="208" y="76" width="124" height="76" rx="10"/>
+<circle class="badge" cx="226" cy="94" r="12"/><text class="badge-t" x="226" y="98" text-anchor="middle">2</text>
+<text class="nt" x="270" y="126" text-anchor="middle">Curador de</text><text class="nt" x="270" y="142" text-anchor="middle">contenido</text>
+</g>
+<g class="nodo c-libros">
+<rect class="n-hace" x="352" y="76" width="124" height="76" rx="10"/>
+<circle class="badge" cx="370" cy="94" r="12"/><text class="badge-t" x="370" y="98" text-anchor="middle">3</text>
+<text class="nt" x="414" y="126" text-anchor="middle">Arquitecto</text><text class="nt" x="414" y="142" text-anchor="middle">de libros</text>
+</g>
+<g class="nodo c-libros">
+<rect class="n-hace" x="496" y="76" width="124" height="76" rx="10"/>
+<circle class="badge" cx="514" cy="94" r="12"/><text class="badge-t" x="514" y="98" text-anchor="middle">4</text>
+<text class="nt" x="558" y="134" text-anchor="middle">Redactor</text>
+</g>
+<g class="nodo c-libros">
+<rect class="n-revisa" x="640" y="76" width="124" height="76" rx="10"/>
+<circle class="badge" cx="658" cy="94" r="12"/><text class="badge-t" x="658" y="98" text-anchor="middle">5</text>
+<text class="nt" x="702" y="134" text-anchor="middle">Editor</text>
+</g>
+<g class="nodo c-libros">
+<rect class="n-revisa" x="784" y="76" width="124" height="76" rx="10"/>
+<circle class="badge" cx="802" cy="94" r="12"/><text class="badge-t" x="802" y="98" text-anchor="middle">6</text>
+<text class="nt" x="846" y="126" text-anchor="middle">Revisor de</text><text class="nt" x="846" y="142" text-anchor="middle">cumplimiento</text>
+</g>
+<g class="nodo c-libros">
+<rect class="n-tu" x="928" y="76" width="124" height="76" rx="10"/>
+<circle class="badge" cx="946" cy="94" r="12"/><text class="badge-t" x="946" y="98" text-anchor="middle">7</text>
+<text class="nt" x="990" y="126" text-anchor="middle">Tu aprobación</text><text class="nt" x="990" y="142" text-anchor="middle">del libro</text>
+</g>
+<g class="nodo c-libros">
+<rect class="n-ext" x="1072" y="76" width="124" height="76" rx="10"/>
+<circle class="badge" cx="1090" cy="94" r="12"/><text class="badge-t" x="1090" y="98" text-anchor="middle">8</text>
+<text class="nt" x="1134" y="126" text-anchor="middle">Hotmart</text><text class="nt" x="1134" y="142" text-anchor="middle">al inicio, a mano</text>
+</g>
+<g class="nodo c-videos">
+<rect class="n-hace" x="64" y="306" width="124" height="76" rx="10"/>
+<circle class="badge" cx="82" cy="324" r="12"/><text class="badge-t" x="82" y="328" text-anchor="middle">9</text>
+<text class="nt" x="126" y="356" text-anchor="middle">Estratega de</text><text class="nt" x="126" y="372" text-anchor="middle">contenido</text>
+</g>
+<g class="nodo c-videos">
+<rect class="n-hace" x="208" y="306" width="124" height="76" rx="10"/>
+<circle class="badge" cx="226" cy="324" r="12"/><text class="badge-t" x="226" y="328" text-anchor="middle">10</text>
+<text class="nt" x="270" y="364" text-anchor="middle">Guionista</text>
+</g>
+<g class="nodo c-videos">
+<rect class="n-revisa" x="352" y="306" width="124" height="76" rx="10"/>
+<circle class="badge" cx="370" cy="324" r="12"/><text class="badge-t" x="370" y="328" text-anchor="middle">11</text>
+<text class="nt" x="414" y="356" text-anchor="middle">Revisor de</text><text class="nt" x="414" y="372" text-anchor="middle">guion</text>
+</g>
+<g class="nodo c-videos">
+<rect class="n-hace" x="496" y="306" width="124" height="76" rx="10"/>
+<circle class="badge" cx="514" cy="324" r="12"/><text class="badge-t" x="514" y="328" text-anchor="middle">12</text>
+<text class="nt" x="558" y="356" text-anchor="middle">Productor</text><text class="nt" x="558" y="372" text-anchor="middle">de video</text>
+</g>
+<g class="nodo c-videos">
+<rect class="n-revisa" x="640" y="306" width="124" height="76" rx="10"/>
+<circle class="badge" cx="658" cy="324" r="12"/><text class="badge-t" x="658" y="328" text-anchor="middle">13</text>
+<text class="nt" x="702" y="356" text-anchor="middle">Revisor</text><text class="nt" x="702" y="372" text-anchor="middle">de video</text>
+</g>
+<g class="nodo c-videos">
+<rect class="n-tu" x="784" y="306" width="124" height="76" rx="10"/>
+<circle class="badge" cx="802" cy="324" r="12"/><text class="badge-t" x="802" y="328" text-anchor="middle">14</text>
+<text class="nt" x="846" y="356" text-anchor="middle">Tu aprobación</text><text class="nt" x="846" y="372" text-anchor="middle">del video</text>
+</g>
+<g class="nodo c-videos">
+<rect class="n-hace" x="928" y="306" width="124" height="76" rx="10"/>
+<circle class="badge" cx="946" cy="324" r="12"/><text class="badge-t" x="946" y="328" text-anchor="middle">15</text>
+<text class="nt" x="990" y="356" text-anchor="middle">Publicador y</text><text class="nt" x="990" y="372" text-anchor="middle">promotor</text>
+</g>
+<g class="nodo c-videos">
+<rect class="n-revisa" x="1072" y="306" width="124" height="76" rx="10"/>
+<circle class="badge" cx="1090" cy="324" r="12"/><text class="badge-t" x="1090" y="328" text-anchor="middle">16</text>
+<text class="nt" x="1134" y="356" text-anchor="middle">Analista de</text><text class="nt" x="1134" y="372" text-anchor="middle">rendimiento</text>
+</g>
+<line class="flecha c-libros" x1="190" y1="114" x2="204" y2="114" marker-end="url(#flecha)"/>
+<line class="flecha c-videos" x1="190" y1="344" x2="204" y2="344" marker-end="url(#flecha)"/>
+<line class="flecha c-libros" x1="334" y1="114" x2="348" y2="114" marker-end="url(#flecha)"/>
+<line class="flecha c-videos" x1="334" y1="344" x2="348" y2="344" marker-end="url(#flecha)"/>
+<line class="flecha c-libros" x1="478" y1="114" x2="492" y2="114" marker-end="url(#flecha)"/>
+<line class="flecha c-videos" x1="478" y1="344" x2="492" y2="344" marker-end="url(#flecha)"/>
+<line class="flecha c-libros" x1="622" y1="114" x2="636" y2="114" marker-end="url(#flecha)"/>
+<line class="flecha c-videos" x1="622" y1="344" x2="636" y2="344" marker-end="url(#flecha)"/>
+<line class="flecha c-libros" x1="766" y1="114" x2="780" y2="114" marker-end="url(#flecha)"/>
+<line class="flecha c-videos" x1="766" y1="344" x2="780" y2="344" marker-end="url(#flecha)"/>
+<line class="flecha c-libros" x1="910" y1="114" x2="924" y2="114" marker-end="url(#flecha)"/>
+<line class="flecha c-videos" x1="910" y1="344" x2="924" y2="344" marker-end="url(#flecha)"/>
+<line class="flecha c-libros" x1="1054" y1="114" x2="1068" y2="114" marker-end="url(#flecha)"/>
+<line class="flecha c-videos" x1="1054" y1="344" x2="1068" y2="344" marker-end="url(#flecha)"/>
+<path class="vuelta c-libros" d="M702,154 C702,188 558,188 558,157" marker-end="url(#flecha)"/>
+<text class="etq c-libros" x="630" y="187" text-anchor="middle">vuelve</text>
+<path class="vuelta c-libros" d="M846,154 C846,248 580,248 580,157" marker-end="url(#flecha)"/>
+<text class="etq c-libros" x="713" y="232" text-anchor="middle">vuelve · máx. 3 vueltas</text>
+<path class="vuelta c-videos" d="M414,384 C414,418 270,418 270,387" marker-end="url(#flecha)"/>
+<text class="etq c-videos" x="342" y="417" text-anchor="middle">vuelve</text>
+<path class="vuelta c-videos" d="M702,384 C702,418 558,418 558,387" marker-end="url(#flecha)"/>
+<text class="etq c-videos" x="630" y="417" text-anchor="middle">vuelve</text>
+<path class="cruce" d="M990,154 V250 H30 V344 H60" marker-end="url(#flecha)"/>
+<text class="etq cruce-t" x="998" y="192">libro aprobado</text>
+<text class="etq cruce-t" x="72" y="244">el libro aprobado alimenta los videos</text>
+<path class="mejora" d="M1134,384 V468 H126 V388" marker-end="url(#flecha)"/>
+<text class="etq mejora-t" x="630" y="460" text-anchor="middle">lo que aprendió el Analista vuelve al Estratega y mejora los videos siguientes</text>
+<g class="nodo c-videos"><rect class="n-ext" x="948" y="280" width="84" height="20" rx="10"/><text class="nt-s" x="990" y="294" text-anchor="middle">YouTube</text></g>
+</svg>
+  </div>
+  <div class="leyenda">
+   <span><i></i>un agente hace el trabajo</span><span><i class="rev"></i>un agente revisa y no modifica</span><span><i class="tu"></i>tú decides</span><span>- - → vuelta de corrección, máximo 3</span>
+  </div>
+  <figcaption>El libro se escribe, se revisa dos veces por agentes distintos al que lo escribió y llega a ti. Cuando lo apruebas, sale a Hotmart y alimenta los videos. Cada video se escribe, se revisa, se produce, se revisa otra vez y llega a ti antes de publicarse. El Analista mide qué pasó y manda lo aprendido al Estratega. Todo lo coordina el <b>Líder de marketing digital</b> (Opus), que presenta tus aprobaciones.</figcaption>
+ </figure>
+</section>
+
+<section class="carril c-libros">
+ <h2>Orquestación 1 · Libros <span>(pasos 1 a 8)</span></h2>
+ <div class="grid">
+<article class="paso c-libros t-tu" id="paso-1"><header><span class="num">1</span><h3>Tema y encargo</h3></header><div class="chips"><span class="chip tu">Tú</span></div><dl><dt>Qué pasa</dt><dd>Eliges el tema del libro y para quién es, y confirmas qué contenido tuyo se puede usar. Nada arranca sin este paso.</dd><dt>Entrega</dt><dd>Un encargo corto: tema, lector y contenido permitido.</dd><dt>Ejemplo</dt><dd>Eliges «cómo construir un jardín», para quien empieza, y marcas qué artefactos tuyos sirven.</dd></dl></article>
+<article class="paso c-libros t-hace" id="paso-2"><header><span class="num">2</span><h3>Curador de contenido</h3></header><div class="chips"><span class="chip sonnet">Sonnet</span><span class="chip suave">Solo lee</span></div><dl><dt>Qué pasa</dt><dd>Reúne el material que confirmaste como tuyo para ese tema. Marca lo sensible (salud, datos personales, cosas de la empresa o del socio) y deja fuera lo que no es tuyo.</dd><dt>Entrega</dt><dd>Un paquete de material con lo sensible marcado.</dd><dt>Ejemplo</dt><dd>Junta tus materiales de jardinería y avisa que uno trae un dato personal.</dd></dl></article>
+<article class="paso c-libros t-hace" id="paso-3"><header><span class="num">3</span><h3>Arquitecto de libros</h3></header><div class="chips"><span class="chip opus">Opus</span><span class="chip suave">Escribe solo documentos de diseño</span></div><dl><dt>Qué pasa</dt><dd>Decide la promesa del libro, para quién es, los capítulos y la extensión. Es el plano: si está mal, todo lo demás sale mal.</dd><dt>Entrega</dt><dd>El plano del libro: promesa, lector, capítulos y extensión.</dd><dt>Ejemplo</dt><dd>Define «un jardín pequeño en 30 días», con 8 capítulos.</dd></dl></article>
+<article class="paso c-libros t-hace" id="paso-4"><header><span class="num">4</span><h3>Redactor</h3></header><div class="chips"><span class="chip sonnet">Sonnet</span><span class="chip suave">Escribe</span></div><dl><dt>Qué pasa</dt><dd>Escribe el libro siguiendo el plano y prepara la ficha de venta: título, descripción, precio sugerido e ideas de portada.</dd><dt>Entrega</dt><dd>El libro completo y su ficha de venta.</dd><dt>Ejemplo</dt><dd>Escribe los 8 capítulos y la ficha para el marketplace.</dd></dl></article>
+<article class="paso c-libros t-revisa" id="paso-5"><header><span class="num">5</span><h3>Editor</h3></header><div class="chips"><span class="chip sonnet">Sonnet</span><span class="chip suave">Solo lee</span></div><dl><dt>Qué pasa</dt><dd>Revisa claridad, exactitud, estructura y tono. Es otro agente distinto del Redactor: quien escribe nunca revisa.</dd><dt>Entrega</dt><dd>Un reporte con lo que debe cambiar, marcado por gravedad.</dd><dt>Si falla</dt><dd>Vuelve al Redactor, que corrige solo lo señalado. Máximo 3 vueltas; a la tercera te lo escala a ti.</dd><dt>Ejemplo</dt><dd>Pide aclarar el capítulo de riego, que se contradice. El Redactor lo corrige (vuelta 1).</dd></dl></article>
+<article class="paso c-libros t-revisa" id="paso-6"><header><span class="num">6</span><h3>Revisor de cumplimiento</h3></header><div class="chips"><span class="chip opus">Opus</span><span class="chip suave">Solo lee</span></div><dl><dt>Qué pasa</dt><dd>Revisa derechos y textos ajenos, afirmaciones de salud o de dinero sin sustento, datos personales, y que la ficha no prometa lo que el libro no da.</dd><dt>Entrega</dt><dd>Un reporte de cumplimiento.</dd><dt>Si falla</dt><dd>Vuelve al Redactor. Máximo 3 vueltas; después te lo escala.</dd><dt>Ejemplo</dt><dd>Detecta que la ficha promete «plantas que nunca mueren» y la hace bajar a lo que el libro sí cumple.</dd></dl></article>
+<article class="paso c-libros t-tu" id="paso-7"><header><span class="num">7</span><h3>Tu aprobación del libro</h3></header><div class="chips"><span class="chip tu">Tú</span></div><dl><dt>Qué pasa</dt><dd>Ves el libro, la ficha y los dos reportes de revisión, todo junto en una sola pantalla. Apruebas, pides cambios o rechazas.</dd><dt>Entrega</dt><dd>Libro aprobado, o vuelta a los pasos 3 o 4 con tu motivo.</dd><dt>Si falla</dt><dd>Si rechazas, el Líder registra el motivo y vuelve con él como nueva entrada.</dd><dt>Ejemplo</dt><dd>Ves el libro y los dos reportes y apruebas.</dd></dl></article>
+<article class="paso c-libros t-ext" id="paso-8"><header><span class="num">8</span><h3>Hotmart</h3></header><div class="chips"><span class="chip tu">Tú</span></div><dl><dt>Qué pasa</dt><dd>El sistema deja listo el paquete (libro, portada y ficha). La primera vez lo subes tú a mano a Hotmart; después se decide si se automatiza, según lo que permitan sus reglas.</dd><dt>Entrega</dt><dd>El libro publicado a la venta.</dd><dt>Ejemplo</dt><dd>Subes el paquete a Hotmart y lo dejas a la venta.</dd></dl></article>
+ </div>
+</section>
+
+<section class="carril c-videos">
+ <h2>Orquestación 2 · Videos y canal <span>(pasos 9 a 16)</span></h2>
+ <div class="grid">
+<article class="paso c-videos t-hace" id="paso-9"><header><span class="num">9</span><h3>Estratega de contenido</h3></header><div class="chips"><span class="chip opus">Opus</span><span class="chip suave">Escribe solo documentos de diseño</span></div><dl><dt>Qué pasa</dt><dd>Parte del libro aprobado y de lo que aprendió el Analista. Saca los ángulos de necesidad real que le interesan a la gente y planea una serie de videos distintos entre sí, no uno repetido muchas veces.</dd><dt>Entrega</dt><dd>El plan de la serie: ángulo y objetivo de cada video.</dd><dt>Ejemplo</dt><dd>Saca tres ángulos distintos: «por qué se te mueren las plantas», «el error del riego», «tu primer mes».</dd></dl></article>
+<article class="paso c-videos t-hace" id="paso-10"><header><span class="num">10</span><h3>Guionista</h3></header><div class="chips"><span class="chip sonnet">Sonnet</span><span class="chip suave">Escribe</span></div><dl><dt>Qué pasa</dt><dd>Escribe el guion de cada video como una conversación entre personajes, de 1 a 3 minutos: un gancho al inicio, un problema que se siente, la solución a medias y, al final, la presentación abierta del libro.</dd><dt>Entrega</dt><dd>Un guion con tiempos, voces y la invitación final.</dd><dt>Ejemplo</dt><dd>Escribe una conversación de 2 minutos entre dos personajes que descubren por qué fallan los jardines.</dd></dl></article>
+<article class="paso c-videos t-revisa" id="paso-11"><header><span class="num">11</span><h3>Revisor de guion</h3></header><div class="chips"><span class="chip opus">Opus</span><span class="chip suave">Solo lee</span></div><dl><dt>Qué pasa</dt><dd>Revisa que el libro se presente abiertamente, que lo dicho tenga sustento (sobre todo en salud o dinero), que el gancho retenga y que el guion no repita videos anteriores.</dd><dt>Entrega</dt><dd>Un reporte del guion.</dd><dt>Si falla</dt><dd>Vuelve al Guionista. Máximo 3 vueltas; después te lo escala.</dd><dt>Ejemplo</dt><dd>Pide que la presentación del libro sea clara y que el gancho de los primeros segundos sea distinto al del video anterior.</dd></dl></article>
+<article class="paso c-videos t-hace" id="paso-12"><header><span class="num">12</span><h3>Productor de video</h3></header><div class="chips"><span class="chip sonnet">Sonnet</span><span class="chip suave">Escribe y usa herramientas del catálogo</span></div><dl><dt>Qué pasa</dt><dd>Arma el video con las herramientas elegidas: voz, imágenes o animación en caricatura, subtítulos y montaje. Las herramientas se escogen después de ver tus ejemplos y deben estar en el catálogo.</dd><dt>Entrega</dt><dd>El video terminado, con su miniatura.</dd><dt>Ejemplo</dt><dd>Arma las voces, las imágenes y los subtítulos.</dd></dl></article>
+<article class="paso c-videos t-revisa" id="paso-13"><header><span class="num">13</span><h3>Revisor de video</h3></header><div class="chips"><span class="chip sonnet">Sonnet</span><span class="chip suave">Solo lee</span></div><dl><dt>Qué pasa</dt><dd>Revisa que dure entre 1 y 3 minutos, que el audio y los subtítulos estén bien y que lo dicho coincida con el guion aprobado.</dd><dt>Entrega</dt><dd>Un reporte técnico del video.</dd><dt>Si falla</dt><dd>Vuelve al Productor. Máximo 3 vueltas; después te lo escala.</dd><dt>Ejemplo</dt><dd>Mide que dure 2 minutos y 10 segundos y que el audio no se corte.</dd></dl></article>
+<article class="paso c-videos t-tu" id="paso-14"><header><span class="num">14</span><h3>Tu aprobación del video</h3></header><div class="chips"><span class="chip tu">Tú</span></div><dl><dt>Qué pasa</dt><dd>Ves el video, el título, la descripción con el enlace al libro y el horario propuesto. Apruebas, pides cambios o rechazas. Nada se publica sin esto.</dd><dt>Entrega</dt><dd>Video aprobado, o vuelta al guion o a la producción con tu motivo.</dd><dt>Si falla</dt><dd>Si rechazas, no se publica y vuelve con tu motivo.</dd><dt>Ejemplo</dt><dd>Ves el video y su horario y apruebas.</dd></dl></article>
+<article class="paso c-videos t-hace" id="paso-15"><header><span class="num">15</span><h3>Publicador y promotor</h3></header><div class="chips"><span class="chip sonnet">Sonnet</span><span class="chip suave">Publica solo con tu aprobación</span></div><dl><dt>Qué pasa</dt><dd>Programa el video en YouTube a la hora acordada, con el enlace al libro y un aviso claro de que es una promoción. Prepara la promoción: fragmentos cortos y mensajes para la comunidad. El primer video lo subes tú a mano.</dd><dt>Entrega</dt><dd>El video publicado y su promoción lista.</dd><dt>Ejemplo</dt><dd>Programa el video a la hora acordada, con el enlace al libro.</dd></dl></article>
+<article class="paso c-videos t-revisa" id="paso-16"><header><span class="num">16</span><h3>Analista de rendimiento</h3></header><div class="chips"><span class="chip sonnet">Sonnet</span><span class="chip suave">Solo lee</span></div><dl><dt>Qué pasa</dt><dd>Mide cuántos se quedan viendo, cuántos hacen clic al libro, cuántos compran y cuánto cuesta cada libro vendido (en tokens y herramientas). Manda el informe al Estratega: así mejora cada ronda.</dd><dt>Entrega</dt><dd>Un informe de rendimiento con qué cambiar.</dd><dt>Ejemplo</dt><dd>A la semana mide la retención, los clics y las ventas, y propone qué cambiar.</dd></dl></article>
+ </div>
+</section>
+
+<section class="cols">
+ <div class="card"><h2>Dónde intervienes tú</h2>
+  <ul>
+   <li><b>Paso 1:</b> eliges el tema y confirmas qué contenido tuyo se usa.</li>
+   <li><b>Paso 7:</b> apruebas cada libro.</li>
+   <li><b>Paso 8:</b> subes el primer libro a Hotmart a mano.</li>
+   <li><b>Paso 14:</b> apruebas cada video antes de que se publique.</li>
+   <li><b>Paso 15:</b> subes el primer video a YouTube a mano.</li>
+   <li>Si un revisor no logra resolver algo en 3 vueltas, te lo escala.</li>
+  </ul></div>
+ <div class="card"><h2>Qué se mide y cómo mejora</h2>
+  <ul>
+   <li>Por orquestación, del monitor del loop: aprobado al primer intento, vueltas de corrección, escalamientos, eficiencia de pasos y tokens por tarea.</li>
+   <li>Del negocio, que mide el Analista: retención de cada video, clics al libro, ventas y costo por libro vendido.</li>
+   <li>Con eso se ven las sugerencias para optimizar el proceso y el costo, y cada ronda de videos sale mejor que la anterior.</li>
+  </ul></div>
+</section>
+
+<section class="cols">
+ <div class="card ok"><h2>Qué ya existe</h2>
+  <ul>
+   <li>El motor que corre un loop paso a paso, con paralelo y máximo 3 vueltas.</li>
+   <li>Las trazas ordenadas por oficina y orquestación.</li>
+   <li>La aprobación humana, hoy por terminal.</li>
+   <li>La plantilla de agentes y orquestaciones.</li>
+   <li>Los datos del monitor del loop para que Gemini lo dibuje.</li>
+  </ul></div>
+ <div class="card falta"><h2>Qué falta</h2>
+  <ul>
+   <li>Los perfiles de los 13 agentes y el grafo de cada loop.</li>
+   <li>El ejecutor real que hace correr a los agentes.</li>
+   <li>Las herramientas de voz, imagen o animación y montaje, que se eligen tras ver tus ejemplos.</li>
+   <li>Verificar las reglas de Hotmart y de YouTube, y la auditoría de la API para publicar por programa.</li>
+   <li>El catálogo de qué contenido tuyo entra a cada libro.</li>
+  </ul></div>
+</section>
+
+<section class="card">
+ <h2>Por confirmar contigo</h2>
+ <ul>
+  <li><b>Cómo se presenta el libro en el video.</b> Propongo una historia que genera una necesidad real y una presentación abierta del libro al final, que el Revisor de guion exige. Lo conversamos con tus ejemplos delante.</li>
+  <li><b>Tus ejemplos de videos:</b> estilo de caricatura, ritmo y cómo cierran.</li>
+  <li><b>Idioma, nicho y temas</b> de los primeros libros.</li>
+  <li><b>Si estás de acuerdo con este flujo</b> o quieres cambiar algún paso, algún agente o dónde va tu aprobación.</li>
+ </ul>
+</section>
+</div>
+</body>
+</html>

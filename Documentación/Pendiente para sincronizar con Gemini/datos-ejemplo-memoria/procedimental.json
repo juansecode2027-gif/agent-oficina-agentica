@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "generado": "2026-11-05T23:51:20+00:00",
+  "generado": "2026-11-06T01:29:58+00:00",
   "alcance": "todas las oficinas",
-  "agentes_total": 24,
+  "agentes_total": 37,
   "pisos": [
     {
       "piso": "ai-engineering",
@@ -364,6 +364,198 @@
         "leeme": "3-claude/departamentos/frontend-ux/LEEME.md",
         "proceso": "3-claude/departamentos/frontend-ux/proceso.md",
         "reglas": "3-claude/departamentos/frontend-ux/compartidos/reglas.md"
+      },
+      "grafo": null
+    },
+    {
+      "piso": "marketing-digital",
+      "estado": "construido",
+      "agentes_total": 13,
+      "por_modelo": {
+        "sonnet": 8,
+        "opus": 5
+      },
+      "agentes": [
+        {
+          "id": "analista-rendimiento",
+          "nombre": "Analista de rendimiento",
+          "rol": "solo-lectura",
+          "modelo": "sonnet",
+          "version": "0.1.0",
+          "estado": "borrador",
+          "orquestaciones": [
+            "marketing-digital/videos"
+          ],
+          "perfil": "3-claude/departamentos/marketing-digital/agentes/analista-rendimiento.md"
+        },
+        {
+          "id": "arquitecto-libros",
+          "nombre": "Arquitecto de libros",
+          "rol": "diseno",
+          "modelo": "opus",
+          "version": "0.1.0",
+          "estado": "borrador",
+          "orquestaciones": [
+            "marketing-digital/libros"
+          ],
+          "perfil": "3-claude/departamentos/marketing-digital/agentes/arquitecto-libros.md"
+        },
+        {
+          "id": "curador-contenido",
+          "nombre": "Curador de contenido",
+          "rol": "solo-lectura",
+          "modelo": "sonnet",
+          "version": "0.1.0",
+          "estado": "borrador",
+          "orquestaciones": [
+            "marketing-digital/libros"
+          ],
+          "perfil": "3-claude/departamentos/marketing-digital/agentes/curador-contenido.md"
+        },
+        {
+          "id": "editor-libros",
+          "nombre": "Editor de libros",
+          "rol": "solo-lectura",
+          "modelo": "sonnet",
+          "version": "0.1.0",
+          "estado": "borrador",
+          "orquestaciones": [
+            "marketing-digital/libros"
+          ],
+          "perfil": "3-claude/departamentos/marketing-digital/agentes/editor-libros.md"
+        },
+        {
+          "id": "estratega-contenido",
+          "nombre": "Estratega de contenido",
+          "rol": "diseno",
+          "modelo": "opus",
+          "version": "0.1.0",
+          "estado": "borrador",
+          "orquestaciones": [
+            "marketing-digital/videos"
+          ],
+          "perfil": "3-claude/departamentos/marketing-digital/agentes/estratega-contenido.md"
+        },
+        {
+          "id": "guionista",
+          "nombre": "Guionista",
+          "rol": "escritura-contenido",
+          "modelo": "sonnet",
+          "version": "0.1.0",
+          "estado": "borrador",
+          "orquestaciones": [
+            "marketing-digital/videos"
+          ],
+          "perfil": "3-claude/departamentos/marketing-digital/agentes/guionista.md"
+        },
+        {
+          "id": "lider-marketing-digital",
+          "nombre": "Líder de marketing digital",
+          "rol": "lider",
+          "modelo": "opus",
+          "version": "0.1.0",
+          "estado": "borrador",
+          "orquestaciones": [
+            "marketing-digital/libros",
+            "marketing-digital/videos"
+          ],
+          "perfil": "3-claude/departamentos/marketing-digital/agentes/lider-marketing-digital.md"
+        },
+        {
+          "id": "productor-video",
+          "nombre": "Productor de video",
+          "rol": "produccion",
+          "modelo": "sonnet",
+          "version": "0.1.0",
+          "estado": "borrador",
+          "orquestaciones": [
+            "marketing-digital/videos"
+          ],
+          "perfil": "3-claude/departamentos/marketing-digital/agentes/productor-video.md"
+        },
+        {
+          "id": "publicador-promotor",
+          "nombre": "Publicador y promotor",
+          "rol": "publicacion",
+          "modelo": "sonnet",
+          "version": "0.1.0",
+          "estado": "borrador",
+          "orquestaciones": [
+            "marketing-digital/videos"
+          ],
+          "perfil": "3-claude/departamentos/marketing-digital/agentes/publicador-promotor.md"
+        },
+        {
+          "id": "redactor-libros",
+          "nombre": "Redactor de libros",
+          "rol": "escritura-contenido",
+          "modelo": "sonnet",
+          "version": "0.1.0",
+          "estado": "borrador",
+          "orquestaciones": [
+            "marketing-digital/libros"
+          ],
+          "perfil": "3-claude/departamentos/marketing-digital/agentes/redactor-libros.md"
+        },
+        {
+          "id": "revisor-cumplimiento",
+          "nombre": "Revisor de cumplimiento",
+          "rol": "solo-lectura",
+          "modelo": "opus",
+          "version": "0.1.0",
+          "estado": "borrador",
+          "orquestaciones": [
+            "marketing-digital/libros"
+          ],
+          "perfil": "3-claude/departamentos/marketing-digital/agentes/revisor-cumplimiento.md"
+        },
+        {
+          "id": "revisor-guion",
+          "nombre": "Revisor de guion",
+          "rol": "solo-lectura",
+          "modelo": "opus",
+          "version": "0.1.0",
+          "estado": "borrador",
+          "orquestaciones": [
+            "marketing-digital/videos"
+          ],
+          "perfil": "3-claude/departamentos/marketing-digital/agentes/revisor-guion.md"
+        },
+        {
+          "id": "revisor-video",
+          "nombre": "Revisor de video",
+          "rol": "solo-lectura",
+          "modelo": "sonnet",
+          "version": "0.1.0",
+          "estado": "borrador",
+          "orquestaciones": [
+            "marketing-digital/videos"
+          ],
+          "perfil": "3-claude/departamentos/marketing-digital/agentes/revisor-video.md"
+        }
+      ],
+      "orquestaciones": [
+        {
+          "id": "marketing-digital/libros",
+          "nombre": "Libros",
+          "lider": "lider-marketing-digital",
+          "estado": "borrador",
+          "version_arnes": "1.1",
+          "archivo": "3-claude/departamentos/marketing-digital/orquestaciones/libros.md"
+        },
+        {
+          "id": "marketing-digital/videos",
+          "nombre": "Videos y canal",
+          "lider": "lider-marketing-digital",
+          "estado": "borrador",
+          "version_arnes": "1.1",
+          "archivo": "3-claude/departamentos/marketing-digital/orquestaciones/videos.md"
+        }
+      ],
+      "documentos": {
+        "leeme": "3-claude/departamentos/marketing-digital/LEEME.md",
+        "proceso": "3-claude/departamentos/marketing-digital/proceso.md",
+        "reglas": "3-claude/departamentos/marketing-digital/compartidos/reglas.md"
       },
       "grafo": null
     },

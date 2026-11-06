@@ -1,6 +1,6 @@
 # Estructura del proyecto — Oficina agéntica DevMinus Dubái
 
-**Avance:** 32 de 70 carpetas con contenido.
+**Avance:** 36 de 74 carpetas con contenido.
 
 Generado por `scripts/estructura.py`. No editar a mano: se sobrescribe.
 
@@ -44,6 +44,10 @@ Generado por `scripts/estructura.py`. No editar a mano: se sobrescribe.
 | ✅ | `3-claude/departamentos/recepcion-triaje/orquestaciones/` | La orquestación de Recepción: loop, paralelo con datos separados, corrección y aprobación |
 | ✅ | `3-claude/departamentos/recepcion-triaje/agentes/` | Un perfil por agente del piso recepcion-triaje, con el formato de la plantilla |
 | ✅ | `3-claude/departamentos/recepcion-triaje/compartidos/` | Reglas del piso y formatos de la ficha de ruta y del encargo |
+| ✅ | `3-claude/departamentos/marketing-digital/` | Piso marketing-digital: 13 agentes en dos orquestaciones, Libros y Videos y canal (decisión A23): libros digitales para Hotmart y videos cortos para YouTube, con aprobación de Juanse antes de publicar |
+| ✅ | `3-claude/departamentos/marketing-digital/orquestaciones/` | Las orquestaciones Libros y Videos y canal |
+| ✅ | `3-claude/departamentos/marketing-digital/agentes/` | Un perfil por agente del piso marketing-digital |
+| ✅ | `3-claude/departamentos/marketing-digital/compartidos/` | Reglas del piso: contenido propio, honestidad comercial y plataformas |
 | ✅ | `3-claude/departamentos/frontend-ux/` | Piso frontend-ux: 7 agentes: interfaces, componentes, accesibilidad y rendimiento web. Lleva LEEME.md, proceso.md, orquestaciones/, agentes/ y compartidos/ |
 | ✅ | `3-claude/departamentos/frontend-ux/orquestaciones/` | Un archivo por orquestación del piso frontend-ux |
 | ✅ | `3-claude/departamentos/frontend-ux/agentes/` | Un archivo por agente del piso frontend-ux: foco, permisos y entrega |
@@ -65,7 +69,7 @@ Generado por `scripts/estructura.py`. No editar a mano: se sobrescribe.
 | ⬜ | `3-claude/departamentos/costos-eficiencia/` | Piso costos-eficiencia: 9 agentes: mide y reduce el gasto de los agentes del edificio. Lleva lider.md, loops.md, preguntas-stack.md, agentes/ y compartidos/ |
 | ⬜ | `3-claude/departamentos/costos-eficiencia/agentes/` | Un archivo por agente del piso costos-eficiencia: foco, permisos y entrega |
 | ⬜ | `3-claude/departamentos/costos-eficiencia/compartidos/` | Documentos que cada agente del piso costos-eficiencia deja para que el siguiente continúe |
-| ⬜ | `3-claude/departamentos/_pendientes/` | Pisos por agentizar: QA y pruebas, seguridad, arquitectura y calidad, documentación y producto, marketing digital y blockchain |
+| ⬜ | `3-claude/departamentos/_pendientes/` | Pisos por agentizar: QA y pruebas y ciberseguridad (marketing digital ya tiene su piso; blockchain salió de la torre) |
 | ✅ | `3-claude/memoria/` | Memoria del proyecto en tres tipos (hangar 11): semántica, episódica y procedimental. Lo que cambia en cada corrida (trazas) no se sube a Git |
 | ❌ | `3-claude/memoria/feed/` | Datos de los tres monitores del hangar de Memoria, generados por publicar.py (un JSON por monitor). Git los ignora y se rehacen |
 | ✅ | `3-claude/memoria/pruebas/` | Pruebas de publicar.py: qué entra en cada monitor y que cada oficina reciba solo lo suyo |
