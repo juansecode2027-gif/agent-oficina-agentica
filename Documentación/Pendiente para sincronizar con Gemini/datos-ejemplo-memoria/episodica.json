@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generado": "2026-11-06T20:19:58+00:00",
+  "generado": "2026-11-06T21:37:28+00:00",
   "alcance": "todas las oficinas",
   "pisos": [
     {
@@ -378,8 +378,8 @@
               "repositorio": "tema-ficticio-jardin",
               "estado": "aprobada",
               "archivo": "crudas/marketing-digital/libros/ejemplo-libro-002.jsonl",
-              "inicio": "2026-11-06T20:19:58.365+00:00",
-              "fin": "2026-11-06T20:19:58.365+00:00",
+              "inicio": "2026-11-06T21:37:28.072+00:00",
+              "fin": "2026-11-06T21:37:28.072+00:00",
               "vueltas": 1,
               "tokens": 20500,
               "agentes": [
@@ -401,8 +401,8 @@
               "repositorio": "tema-ficticio-jardin",
               "estado": "aprobada",
               "archivo": "crudas/marketing-digital/libros/ejemplo-libro-001.jsonl",
-              "inicio": "2026-11-06T20:19:58.354+00:00",
-              "fin": "2026-11-06T20:19:58.359+00:00",
+              "inicio": "2026-11-06T21:37:28.068+00:00",
+              "fin": "2026-11-06T21:37:28.068+00:00",
               "vueltas": 0,
               "tokens": 17500,
               "agentes": [
@@ -522,8 +522,8 @@
               "repositorio": "tema-ficticio-jardin",
               "estado": "rechazada",
               "archivo": "crudas/marketing-digital/videos/ejemplo-video-002.jsonl",
-              "inicio": "2026-11-06T20:19:58.373+00:00",
-              "fin": "2026-11-06T20:19:58.373+00:00",
+              "inicio": "2026-11-06T21:37:28.080+00:00",
+              "fin": "2026-11-06T21:37:28.081+00:00",
               "vueltas": 0,
               "tokens": 15000,
               "agentes": [
@@ -545,8 +545,8 @@
               "repositorio": "tema-ficticio-jardin",
               "estado": "aprobada",
               "archivo": "crudas/marketing-digital/videos/ejemplo-video-001.jsonl",
-              "inicio": "2026-11-06T20:19:58.371+00:00",
-              "fin": "2026-11-06T20:19:58.371+00:00",
+              "inicio": "2026-11-06T21:37:28.075+00:00",
+              "fin": "2026-11-06T21:37:28.075+00:00",
               "vueltas": 1,
               "tokens": 23000,
               "agentes": [
@@ -706,8 +706,8 @@
               "repositorio": "cliente-ficticio-app",
               "estado": "rechazada",
               "archivo": "crudas/recepcion-triaje/principal/ejemplo-004.jsonl",
-              "inicio": "2026-11-06T20:19:58.345+00:00",
-              "fin": "2026-11-06T20:19:58.345+00:00",
+              "inicio": "2026-11-06T21:37:28.060+00:00",
+              "fin": "2026-11-06T21:37:28.060+00:00",
               "vueltas": 0,
               "tokens": 10500,
               "agentes": [
@@ -727,8 +727,8 @@
               "repositorio": "cliente-ficticio-api",
               "estado": "escalada",
               "archivo": "crudas/recepcion-triaje/principal/ejemplo-003.jsonl",
-              "inicio": "2026-11-06T20:19:58.341+00:00",
-              "fin": "2026-11-06T20:19:58.343+00:00",
+              "inicio": "2026-11-06T21:37:28.055+00:00",
+              "fin": "2026-11-06T21:37:28.055+00:00",
               "vueltas": 4,
               "tokens": 15500,
               "agentes": [
@@ -748,8 +748,8 @@
               "repositorio": "cliente-ficticio-blog",
               "estado": "aprobada",
               "archivo": "crudas/recepcion-triaje/principal/ejemplo-002.jsonl",
-              "inicio": "2026-11-06T20:19:58.334+00:00",
-              "fin": "2026-11-06T20:19:58.334+00:00",
+              "inicio": "2026-11-06T21:37:28.052+00:00",
+              "fin": "2026-11-06T21:37:28.052+00:00",
               "vueltas": 1,
               "tokens": 12500,
               "agentes": [
@@ -769,8 +769,8 @@
               "repositorio": "cliente-ficticio-tienda",
               "estado": "aprobada",
               "archivo": "crudas/recepcion-triaje/principal/ejemplo-001.jsonl",
-              "inicio": "2026-11-06T20:19:58.329+00:00",
-              "fin": "2026-11-06T20:19:58.329+00:00",
+              "inicio": "2026-11-06T21:37:28.045+00:00",
+              "fin": "2026-11-06T21:37:28.048+00:00",
               "vueltas": 0,
               "tokens": 10500,
               "agentes": [
