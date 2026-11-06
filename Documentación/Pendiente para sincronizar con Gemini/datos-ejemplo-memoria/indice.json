@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generado": "2026-11-05T23:51:20+00:00",
+  "generado": "2026-11-06T01:46:20+00:00",
   "alcance": "todas las oficinas",
   "monitores": [
     {
@@ -17,6 +17,11 @@
       "id": "procedimental",
       "titulo": "Procedural Memory",
       "archivo": "procedimental.json"
+    },
+    {
+      "id": "loop",
+      "titulo": "Loop en vivo",
+      "archivo": "loop.json"
     }
   ]
 }

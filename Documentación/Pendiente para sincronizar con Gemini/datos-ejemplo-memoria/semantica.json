@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generado": "2026-11-05T23:51:20+00:00",
+  "generado": "2026-11-06T01:46:20+00:00",
   "alcance": "este proyecto",
   "total": 27,
   "por_zona": {
@@ -29,8 +29,8 @@
       "titulo": "Decisiones del proyecto",
       "resumen": "Registro de qué se aceptó, qué se rechazó y qué quedó aplazado, cada una con su motivo y su condición de activación. Una carpeta vacía no es un error: casi siem",
       "derivado_de_html": null,
-      "bytes": 18588,
-      "modificado": "2026-11-05T23:51:19+00:00"
+      "bytes": 21415,
+      "modificado": "2026-11-06T01:45:59+00:00"
     },
     {
       "ruta": "ESTRUCTURA.md",
@@ -40,7 +40,7 @@
       "resumen": "Generado por `scripts/estructura.py`. No editar a mano: se sobrescribe.",
       "derivado_de_html": null,
       "bytes": 10797,
-      "modificado": "2026-11-05T23:41:24+00:00"
+      "modificado": "2026-11-06T01:46:01+00:00"
     },
     {
       "ruta": "LEEME.md",
@@ -139,8 +139,8 @@
       "titulo": "Memoria del proyecto (hangar 11)",
       "resumen": "Tres tipos de memoria, con los nombres oficiales que lleva el letrero del hangar:",
       "derivado_de_html": null,
-      "bytes": 3961,
-      "modificado": "2026-11-05T23:31:03+00:00"
+      "bytes": 4227,
+      "modificado": "2026-11-06T01:45:59+00:00"
     },
     {
       "ruta": "Documentación/Artefactos Candidatos/indice-artefactos_v1.1_2026-11-01.md",
@@ -159,8 +159,8 @@
       "titulo": "Evals",
       "resumen": "Aquí vive solo `evals-teoria.md`: la **teoría** de cómo evaluar agentes de IA (qué es una eval, 4 ejes de tipos, 10 categorías, 16 fórmulas, cómo medir, herrami",
       "derivado_de_html": null,
-      "bytes": 1073,
-      "modificado": "2026-11-05T23:51:19+00:00"
+      "bytes": 1719,
+      "modificado": "2026-11-06T00:14:29+00:00"
     },
     {
       "ruta": "Documentación/Evals/evals-teoria.md",
@@ -169,8 +169,8 @@
       "titulo": "Evals · teoría",
       "resumen": "Qué es una eval, sus tipos, las 10 categorías, las 16 fórmulas, cómo se miden y con qué herramientas. Es la base para cuando saquemos los evals propios del proy",
       "derivado_de_html": null,
-      "bytes": 33877,
-      "modificado": "2026-11-05T23:51:19+00:00"
+      "bytes": 34305,
+      "modificado": "2026-11-05T23:54:15+00:00"
     },
     {
       "ruta": "Documentación/Legal devMinus/v1.0_2026-10-31_tener-en-cuenta-para-la-parte-legal-devminus.md",
@@ -189,8 +189,8 @@
       "titulo": "Estructura para sincronizar con la parte visual de Gemini",
       "resumen": "Qué debe mostrar la escena 3D en el piso de Recepción (el chat y la ruta programada), en el Centro de operaciones, en el hangar de Memoria (tres monitores), en ",
       "derivado_de_html": "Pendiente para sincronizar con Gemini/v1.0_2026-11-03_estructura-para-sincronizar-con-gemini.html",
-      "bytes": 61045,
-      "modificado": "2026-11-05T23:41:24+00:00"
+      "bytes": 80337,
+      "modificado": "2026-11-06T01:46:01+00:00"
     },
     {
       "ruta": "Documentación/Planeación Visual Agente de inteligencia artificial/arquitectura-de-un-agente_v1_2026-11-01.md",

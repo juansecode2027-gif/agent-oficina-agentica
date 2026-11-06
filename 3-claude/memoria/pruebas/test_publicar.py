@@ -82,6 +82,9 @@ class Episodica(unittest.TestCase):
             self.estado.indexar(corrida, self.raiz)
         anotar("c2", 18, "mal", "motivo", self.raiz)  # 18 = la segunda vez que el líder hizo la programación
 
+    def loop(self, alcance=None):
+        return publicar.loop(self.estado, alcance=alcance)
+
     def feed(self, alcance=None):
         return publicar.episodica(self.estado, alcance=alcance, raiz_episodica=self.raiz)
 
@@ -132,6 +135,70 @@ class Episodica(unittest.TestCase):
         self.assertEqual({c["archivo"] for c in rec["corridas"]},
                          {"crudas/recepcion-triaje/principal/c1.jsonl", "crudas/recepcion-triaje/principal/c2.jsonl"})
 
+    def test_el_loop_trae_el_grafo_con_nodos_paralelo_y_vuelta_de_correccion(self):
+        rec = [p for p in self.loop()["pisos"] if p["piso"] == "recepcion-triaje"][0]["orquestaciones"][0]
+        g = rec["grafo"]
+        nodos = {n["id"]: n for n in g["nodos"]}
+        self.assertEqual(list(nodos)[:3], ["entrada", "analisis", "encargo"])
+        self.assertEqual(nodos["aprobacion"]["tipo"], "aprobacion")
+        self.assertTrue(nodos["revision"]["es_revision"])
+        self.assertEqual(nodos["lider_recepcion" if "lider_recepcion" in nodos else "entrada"]["modelo"], "opus")
+        tipos = {(a["de"], a["a"]): a["tipo"] for a in g["aristas"]}
+        self.assertEqual(tipos[("entrada", "analisis")], "paralelo")      # entrada → los dos que corren juntos
+        self.assertEqual(tipos[("encargo", "preguntas")], "paralelo")     # y ellos → el siguiente paso
+        self.assertEqual(tipos[("ruta", "programacion")], "secuencia")
+        corr = [a for a in g["aristas"] if a["tipo"] == "correccion"]
+        self.assertEqual({a["a"] for a in corr}, {"programacion", "encargo"})
+        self.assertTrue(all(a["de"] == "revision" and a["vueltas_maximas"] == 3 for a in corr))
+
+    def test_el_loop_lista_las_partes_y_dice_cuales_estan_disponibles(self):
+        partes = {p["id"]: p for p in self.loop()["partes"]}
+        self.assertEqual(len(partes), 10)
+        self.assertEqual(partes["revision"]["disponible"], "si")
+        self.assertEqual(partes["loop_del_agente"]["disponible"], "despues")
+        self.assertTrue(partes["loop_del_agente"]["nota"])
+
+    def test_la_corrida_se_ve_paso_a_paso_y_dice_el_estado(self):
+        rec = [p for p in self.loop()["pisos"] if p["piso"] == "recepcion-triaje"][0]["orquestaciones"][0]
+        c = rec["corrida"]
+        self.assertEqual(c["corrida"], "c2")  # la más reciente
+        self.assertEqual(c["estado"], "aprobada")
+        self.assertEqual(c["vueltas"], 1)
+        self.assertEqual(c["tope_tokens"], 400000)
+        tipos = [e["tipo"] for e in c["linea_de_tiempo"]]
+        self.assertIn("correccion", tipos)
+        self.assertEqual(tipos[0], "corrida_iniciada")
+        self.assertEqual([e["seq"] for e in c["linea_de_tiempo"]], sorted(e["seq"] for e in c["linea_de_tiempo"]))
+
+    def test_los_indicadores_salen_de_la_teoria_y_las_sugerencias_de_la_teoria(self):
+        rec = [p for p in self.loop()["pisos"] if p["piso"] == "recepcion-triaje"][0]["orquestaciones"][0]
+        v = {i["id"]: i["valor"] for i in rec["indicadores"]}
+        self.assertEqual(v["pass_rate_final"], 1.0)        # las dos corridas terminaron aprobadas
+        self.assertEqual(v["first_pass_rate"], 0.5)        # c1 sin correcciones, c2 con una
+        self.assertEqual(v["lift"], 0.5)
+        self.assertEqual(v["intentos_promedio"], 1.5)
+        self.assertEqual(v["escalation_rate"], 0.0)
+        self.assertLess(v["eficiencia_pasos"], 1.0)        # c2 repitió pasos
+        self.assertGreater(v["pasos_extra"], 0)
+        self.assertGreater(v["tokens_por_tarea"], 0)
+        self.assertTrue(all(i["formula"] and i["categoria"] for i in rec["indicadores"]))
+        textos = " ".join(s["texto"] for s in rec["sugerencias"])
+        self.assertIn("Palancas", textos)                  # eficiencia < 1
+        self.assertIn("first-pass", textos)                # lift > 0
+        self.assertNotIn("Revisa qué tienen en común", textos)  # no hubo escalamientos
+        self.assertTrue(all(s["fuente"].startswith("evals-teoria.md") for s in rec["sugerencias"]))
+
+    def test_las_oficinas_sin_grafo_ni_corridas_lo_dicen_en_vez_de_inventar(self):
+        fe = [p for p in self.loop()["pisos"] if p["piso"] == "frontend-ux"][0]["orquestaciones"][0]
+        self.assertIsNone(fe["grafo"])
+        self.assertIsNone(fe["corrida"])
+        self.assertEqual(fe["indicadores"], [])
+        self.assertEqual(len(fe["notas"]), 2)
+
+    def test_el_loop_de_una_oficina_solo_trae_esa_oficina(self):
+        self.assertEqual([p["piso"] for p in self.loop("recepcion-triaje")["pisos"]], ["recepcion-triaje"])
+        self.assertEqual([p["piso"] for p in self.loop("frontend-ux")["pisos"]], ["frontend-ux"])
+
     def test_una_oficina_solo_recibe_lo_suyo(self):
         f = self.feed("recepcion-triaje")
         self.assertEqual([p["piso"] for p in f["pisos"]], ["recepcion-triaje"])
@@ -148,12 +215,12 @@ class Episodica(unittest.TestCase):
     def test_publicar_escribe_los_tres_monitores_y_la_oficina_solo_el_suyo(self):
         salida = Path(self.tmp.name) / "feed"
         ind = publicar.publicar(salida, self.estado, raiz_episodica=self.raiz)
-        self.assertEqual([m["id"] for m in ind["monitores"]], ["semantica", "episodica", "procedimental"])
-        for n in ("indice", "semantica", "episodica", "procedimental"):
+        self.assertEqual([m["id"] for m in ind["monitores"]], ["semantica", "episodica", "procedimental", "loop"])
+        for n in ("indice", "semantica", "episodica", "procedimental", "loop"):
             self.assertIn("version", json.loads((salida / f"{n}.json").read_text(encoding="utf-8")))
         sal2 = Path(self.tmp.name) / "oficina"
         ind2 = publicar.publicar(sal2, self.estado, "recepcion-triaje", raiz_episodica=self.raiz)
-        self.assertEqual([m["id"] for m in ind2["monitores"]], ["episodica"])
+        self.assertEqual([m["id"] for m in ind2["monitores"]], ["episodica", "loop"])
         self.assertFalse((sal2 / "semantica.json").exists())
 
 

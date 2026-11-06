@@ -3,6 +3,7 @@
   semantica      los archivos .md DE ESTE PROYECTO (no los de los repositorios de clientes)
   episodica      las trazas, organizadas por oficina (piso) y, dentro, por orquestación
   procedimental  cómo trabajan los agentes: perfiles, reglas, orquestaciones, grafos y casos de prueba
+  loop           el monitor del loop de cada oficina: el flujo paso a paso, sus partes, indicadores y sugerencias
 
 Gemini dibuja los monitores; esto es lo que los alimenta. Cada monitor es un archivo JSON, más un
 `indice.json` que los lista. Solo usa la biblioteca estándar.
@@ -212,7 +213,7 @@ def episodica(estado: Estado, raiz_claude: Path = RAIZ_CLAUDE, alcance: str | No
     raiz_ep = Path(raiz_episodica or RAIZ_EPISODICA)
     conocidos = _agentes_conocidos(raiz_claude)
     arbol: dict[str, dict[str, list[dict]]] = {p: {o: [] for o in orqs} for p, orqs in _orquestaciones_conocidas(raiz_claude).items()}
-    inicios = estado._filas("SELECT corrida, ts, piso, orquestacion, datos FROM eventos WHERE tipo='corrida_iniciada' ORDER BY ts DESC")
+    inicios = estado._filas("SELECT corrida, ts, piso, orquestacion, datos FROM eventos WHERE tipo='corrida_iniciada' ORDER BY ts DESC, rowid DESC")
     for ini in inicios:
         piso, orq = ini["piso"], ini["orquestacion"]
         if alcance and piso != alcance:
@@ -258,6 +259,178 @@ def traza(estado: Estado, corrida: str, alcance: str | None = None) -> list[dict
     return [json.loads(f["datos"]) for f in filas]
 
 
+# ---------------------------------------------------------------------- loop
+# Las partes de un loop, según la teoría que ya documenta el proyecto (arquitectura de un agente, evals).
+PARTES_LOOP = [
+    ("entrada", "Entrada", "Lo que llega a la oficina por el arnés del proyecto: repositorio, ficha de ruta, encargo o la entrega del piso anterior.", "si", None),
+    ("pasos", "Pasos y agentes", "Los agentes que trabajan en orden; algunos en paralelo, solo cuando sus datos no se pueden mezclar.", "si", None),
+    ("loop_del_agente", "Loop del agente (Loop 1)", "Pensar, pedir una herramienta, recibir el resultado y volver a pensar, hasta terminar. Es lo que se evalúa.", "despues", "Se verá cuando exista el ejecutor real: hoy los eventos llegan por paso, no por vuelta interna."),
+    ("ejecucion_herramientas", "Ejecución de herramientas", "El agente solo pide la herramienta; la ejecuta el arnés contra el sistema real y devuelve el resultado.", "despues", "Se verá con el ejecutor real."),
+    ("guardrails", "Guardrails", "Revisan la entrada, cada acción y la salida: permiten, bloquean, corrigen o escalan.", "despues", "Hoy solo está la aprobación humana; los guardrails del ejecutor llegan con él."),
+    ("revision", "Revisión (Loop 2)", "Un revisor califica cada intento y decide si aprobar, reintentar o escalar. Es una eval en línea, una compuerta.", "si", None),
+    ("correccion", "Corrección", "La vuelta hacia atrás cuando algo falla: solo al agente responsable y con un máximo de 3 vueltas.", "si", None),
+    ("aprobacion", "Aprobación humana", "Se responde en la oficina o en el Centro de operaciones; gana la primera respuesta.", "si", None),
+    ("limites", "Límites", "Máximo de pasos, tiempo y tokens. Cortan el loop si se pasa.", "si", "Hoy hay tope de tokens y de vueltas; el tiempo máximo no está definido."),
+    ("trazas", "Registro y trazas", "Cada decisión queda guardada para auditar, depurar y alimentar los evals.", "si", None),
+]
+
+
+def _percentil(valores: list[float], p: int) -> float | None:
+    if not valores:
+        return None
+    v = sorted(valores)
+    import math
+    return v[max(0, math.ceil(p / 100 * len(v)) - 1)]
+
+
+def _grafo_visual(grafo: dict, perfiles: dict) -> dict:
+    """El grafo del loop como nodos y aristas, listo para dibujarlo en 3D."""
+    nodos = []
+    for paso in grafo["pasos"]:
+        ag = paso.get("agente")
+        pf = perfiles.get(ag) if ag else None
+        nodos.append({"id": paso["id"], "tipo": "agente" if ag else "aprobacion", "agente": ag,
+                      "nombre": pf.nombre if pf else paso.get("aprobacion"), "modelo": pf.modelo if pf else None,
+                      "rol": pf.rol if pf else None, "grupo_paralelo": paso.get("grupo_paralelo"),
+                      "es_revision": bool(paso.get("corrige")), "aprobacion_antes": paso.get("aprobacion_antes")})
+    grupos: list[list[str]] = []
+    for paso in grafo["pasos"]:
+        g = paso.get("grupo_paralelo")
+        if g and grupos and grupos[-1] and next(x for x in grafo["pasos"] if x["id"] == grupos[-1][0]).get("grupo_paralelo") == g:
+            grupos[-1].append(paso["id"])
+        else:
+            grupos.append([paso["id"]])
+    aristas = []
+    for a, b in zip(grupos, grupos[1:]):
+        for de in a:
+            for hacia in b:
+                aristas.append({"de": de, "a": hacia, "tipo": "paralelo" if len(a) > 1 or len(b) > 1 else "secuencia"})
+    for paso in grafo["pasos"]:
+        c = paso.get("corrige")
+        if c:
+            destinos = set(c.get("vuelve", {}).values()) | ({c["por_defecto"]} if c.get("por_defecto") else set())
+            for d in sorted(destinos):
+                aristas.append({"de": paso["id"], "a": d, "tipo": "correccion", "vueltas_maximas": min(c.get("max", 3), grafo.get("vueltas_maximas", 3)),
+                                "responsables": sorted(r for r, dest in c.get("vuelve", {}).items() if dest == d)})
+    return {"id": grafo["id"], "vueltas_maximas": grafo.get("vueltas_maximas", 3), "nodos": nodos, "aristas": aristas}
+
+
+def _segundos(a: str, b: str) -> float:
+    return (datetime.fromisoformat(b) - datetime.fromisoformat(a)).total_seconds()
+
+
+def _indicadores(estado: Estado, piso: str, orq: str, pasos_minimos: int | None) -> tuple[list[dict], list[dict]]:
+    """Indicadores de la teoría de evals aplicados a las corridas de una orquestación, y sugerencias para mejorar.
+
+    El costo se mide en tokens: todavía no hay precios definidos por modelo.
+    """
+    inicios = estado._filas("SELECT corrida, ts FROM eventos WHERE piso=? AND orquestacion=? AND tipo='corrida_iniciada'", (piso, orq))
+    corridas = []
+    for ini in inicios:
+        fin = estado._filas("SELECT ts, datos FROM eventos WHERE corrida=? AND tipo='corrida_terminada'", (ini["corrida"],))
+        if not fin:
+            continue  # en curso: todavía no cuenta
+        d = json.loads(fin[0]["datos"])
+        usados = estado._filas("SELECT COUNT(*) AS n FROM eventos WHERE corrida=? AND tipo='paso_terminado'", (ini["corrida"],))[0]["n"]
+        corridas.append({"estado": d.get("estado"), "vueltas": d.get("vueltas", 0), "tokens": d.get("tokens", 0),
+                         "segundos": _segundos(ini["ts"], fin[0]["ts"]), "pasos": usados})
+    n = len(corridas)
+    if n == 0:
+        return [], []
+    ok = [c for c in corridas if c["estado"] == "aprobada"]
+    primera = [c for c in ok if c["vueltas"] == 0]
+    first, final = len(primera) / n, len(ok) / n
+    escaladas = sum(1 for c in corridas if c["estado"] == "escalada")
+    ind = [
+        {"id": "pass_rate_final", "nombre": "Aprobado tras reintentos (final pass rate)", "valor": round(final, 4), "unidad": "fracción", "formula": "corridas aprobadas / corridas totales", "categoria": "End-to-end task success"},
+        {"id": "first_pass_rate", "nombre": "Aprobado al primer intento (first-pass rate)", "valor": round(first, 4), "unidad": "fracción", "formula": "corridas aprobadas sin ninguna corrección / corridas totales", "categoria": "End-to-end task success"},
+        {"id": "lift", "nombre": "Mejora del reintento (lift)", "valor": round(final - first, 4), "unidad": "fracción", "formula": "final pass rate − first-pass rate", "categoria": "End-to-end task success"},
+        {"id": "intentos_promedio", "nombre": "Intentos promedio por tarea", "valor": round(sum(1 + c["vueltas"] for c in corridas) / n, 3), "unidad": "intentos", "formula": "suma de (1 + vueltas de corrección) / corridas totales", "categoria": "Efficiency"},
+        {"id": "escalation_rate", "nombre": "Tasa de escalamiento (escalation rate)", "valor": round(escaladas / n, 4), "unidad": "fracción", "formula": "corridas escaladas / corridas totales", "categoria": "End-to-end task success"},
+    ]
+    if pasos_minimos:
+        efs = [min(1.0, pasos_minimos / c["pasos"]) for c in corridas if c["pasos"]]
+        ind.append({"id": "eficiencia_pasos", "nombre": "Eficiencia de pasos", "valor": round(sum(efs) / len(efs), 4), "unidad": "fracción", "formula": f"mínimo de pasos ({pasos_minimos}) / pasos usados (tope 1), promedio", "categoria": "Efficiency"})
+        ind.append({"id": "pasos_extra", "nombre": "Pasos extra", "valor": round(sum(max(0, c["pasos"] - pasos_minimos) for c in corridas) / n, 3), "unidad": "pasos", "formula": "pasos usados − mínimo de pasos, promedio", "categoria": "Efficiency"})
+    tokens_total = sum(c["tokens"] for c in corridas)
+    ind.append({"id": "tokens_por_tarea", "nombre": "Tokens por tarea", "valor": round(tokens_total / n, 1), "unidad": "tokens", "formula": "tokens totales / corridas totales", "categoria": "Efficiency"})
+    if ok:
+        ind.append({"id": "tokens_por_tarea_aprobada", "nombre": "Tokens por tarea aprobada", "valor": round(tokens_total / len(ok), 1), "unidad": "tokens", "formula": "tokens totales / corridas aprobadas", "categoria": "Efficiency"})
+    segs = [c["segundos"] for c in corridas]
+    ind.append({"id": "latencia_p50", "nombre": "Latencia p50", "valor": round(_percentil(segs, 50), 3), "unidad": "segundos", "formula": "tiempo que no supera la mitad de las corridas", "categoria": "Efficiency"})
+    ind.append({"id": "latencia_p95", "nombre": "Latencia p95", "valor": round(_percentil(segs, 95), 3), "unidad": "segundos", "formula": "tiempo que no supera el 95% de las corridas", "categoria": "Efficiency"})
+    # sugerencias: solo las que dice la teoría de evals (evals-teoria.md); sin umbrales inventados
+    v = {i["id"]: i["valor"] for i in ind}
+    sug = []
+    def dar(indicador, texto, fuente):
+        sug.append({"indicador": indicador, "texto": texto, "fuente": fuente})
+    if v.get("eficiencia_pasos") is not None and v["eficiencia_pasos"] < 1:
+        dar("eficiencia_pasos", "Hay pasos de más: cada vuelta reenvía todo el contexto y cuesta más que la anterior. Palancas: límite de iteraciones, nodos fijos e instrucciones más claras.", "evals-teoria.md, fórmula «Eficiencia de pasos»")
+    if v["lift"] > 0:
+        dar("lift", "El Loop 2 rescata tareas que fallan al principio. Conviene subir el first-pass rate para depender menos de él, porque cada reintento cuesta una ejecución completa más el revisor.", "evals-teoria.md, fórmulas «First-pass rate» y «Lift»")
+    elif v["intentos_promedio"] > 1:
+        dar("lift", "Hay reintentos pero no rescatan tareas: el feedback del revisor no está sirviendo. Mejora el feedback o quita el Loop 2.", "evals-teoria.md, fórmula «Lift»")
+    if v["escalation_rate"] > 0:
+        dar("escalation_rate", "Hay tareas que el agente no pudo resolver solo. Revisa qué tienen en común: suele faltar una tool o el alcance está mal definido.", "evals-teoria.md, fórmula «Escalation rate»")
+    if v.get("tokens_por_tarea_aprobada") and v["tokens_por_tarea_aprobada"] > v["tokens_por_tarea"]:
+        dar("tokens_por_tarea_aprobada", "Cada resultado bueno cuesta más que cada intento: mejorar la calidad baja este número aunque el costo por intento no cambie.", "evals-teoria.md, fórmula «Costo por tarea aprobada»")
+    return ind, sug
+
+
+def _corrida_en_vivo(estado: Estado, corrida: str) -> dict:
+    filas = estado._filas("SELECT datos FROM eventos WHERE corrida=? ORDER BY seq", (corrida,))
+    eventos = [json.loads(f["datos"]) for f in filas]
+    campos = ("seq", "ts", "tipo", "paso", "agente", "modelo", "intento", "vuelta", "tokens_entrada", "tokens_salida", "estado", "aprobada", "desde", "responsables", "vuelve_a", "etiqueta")
+    linea = [{k: e[k] for k in campos if k in e} for e in eventos]
+    terminada = next((e for e in eventos if e["tipo"] == "corrida_terminada"), None)
+    iniciada = next((e for e in eventos if e["tipo"] == "corrida_iniciada"), {})
+    actual = None
+    if not terminada:
+        for e in reversed(eventos):
+            if e["tipo"] == "paso_iniciado":
+                hecho = any(x["tipo"] == "paso_terminado" and x.get("paso") == e["paso"] and x.get("intento") == e.get("intento") for x in eventos)
+                actual = None if hecho else e["paso"]
+                break
+    return {"corrida": corrida, "estado": terminada.get("estado") if terminada else "en curso", "paso_actual": actual,
+            "vueltas": terminada.get("vueltas", sum(1 for e in eventos if e["tipo"] == "correccion")) if terminada else sum(1 for e in eventos if e["tipo"] == "correccion"),
+            "tokens": terminada.get("tokens") if terminada else sum((e.get("tokens_entrada") or 0) + (e.get("tokens_salida") or 0) for e in eventos),
+            "tope_tokens": iniciada.get("tope_trabajo"), "vueltas_maximas": iniciada.get("vueltas_maximas"),
+            "linea_de_tiempo": linea}
+
+
+def loop(estado: Estado, raiz_claude: Path = RAIZ_CLAUDE, alcance: str | None = None) -> dict:
+    """El monitor del loop de cada oficina: grafo, partes, la corrida más reciente paso a paso e indicadores."""
+    from motor import cargar_grafo
+    pisos = []
+    for pi in procedimental(raiz_claude)["pisos"]:
+        piso = pi["piso"]
+        if alcance and piso != alcance:
+            continue
+        perfiles = cargar_perfiles(raiz_claude / "departamentos" / piso / "agentes") if (raiz_claude / "departamentos" / piso / "agentes").is_dir() else {}
+        ruta_grafo = raiz_claude / "arnes" / "grafo" / f"{piso}.json"
+        grafo = cargar_grafo(ruta_grafo) if ruta_grafo.exists() else None
+        orqs = []
+        for o in pi["orquestaciones"]:
+            g = grafo if grafo and grafo["id"] == o["id"] else None
+            minimo = len({x["id"] for x in g["pasos"] if x.get("agente")}) if g else None
+            ind, sug = _indicadores(estado, piso, o["id"], minimo)
+            ultima = estado._filas("SELECT corrida FROM eventos WHERE piso=? AND orquestacion=? AND tipo='corrida_iniciada' ORDER BY ts DESC, rowid DESC LIMIT 1", (piso, o["id"]))
+            notas = []
+            if g is None:
+                notas.append("Esta orquestación todavía no tiene grafo del loop: el monitor no puede dibujar su flujo.")
+            if not ultima:
+                notas.append("Todavía no hay corridas.")
+            orqs.append({"orquestacion": o["id"], "nombre": o["nombre"], "lider": o["lider"],
+                         "grafo": _grafo_visual(g, perfiles) if g else None,
+                         "corrida": _corrida_en_vivo(estado, ultima[0]["corrida"]) if ultima else None,
+                         "indicadores": ind, "sugerencias": sug, "notas": notas})
+        pisos.append({"piso": piso, "estado": pi["estado"], "orquestaciones": orqs})
+    return {"alcance": alcance or "todas las oficinas",
+            "partes": [{"id": i, "nombre": n, "que_es": q, "disponible": d, "nota": nota} for i, n, q, d, nota in PARTES_LOOP],
+            "costo": "El costo se mide en tokens; todavía no hay precios por modelo definidos.",
+            "pisos": pisos}
+
+
 def trazas_de_agente(estado: Estado, piso: str, agente: str, alcance: str | None = None, limite: int = 200) -> list[dict]:
     """Todo lo que hizo un agente, de todas sus corridas, lo más reciente primero. Una oficina solo ve sus agentes."""
     if alcance and piso != alcance:
@@ -276,10 +449,11 @@ def publicar(salida: Path, estado: Estado, alcance: str | None = None, raiz_clau
         "semantica": semantica(raiz_repo),
         "episodica": episodica(estado, raiz_claude, alcance, raiz_episodica=raiz_episodica),
         "procedimental": procedimental(raiz_claude),
+        "loop": loop(estado, raiz_claude, alcance),
     }
-    titulos = {"semantica": "Semantic Memory", "episodica": "Episodic Memory", "procedimental": "Procedural Memory"}
-    if alcance:  # una oficina solo recibe su monitor de trazas
-        datos = {"episodica": datos["episodica"]}
+    titulos = {"semantica": "Semantic Memory", "episodica": "Episodic Memory", "procedimental": "Procedural Memory", "loop": "Loop en vivo"}
+    if alcance:  # una oficina solo recibe sus trazas y su monitor del loop
+        datos = {"episodica": datos["episodica"], "loop": datos["loop"]}
     indice = {"version": VERSION_FEED, "generado": _ahora(), "alcance": alcance or "todas las oficinas",
               "monitores": [{"id": k, "titulo": titulos[k], "archivo": f"{k}.json"} for k in datos]}
     for k, v in datos.items():
