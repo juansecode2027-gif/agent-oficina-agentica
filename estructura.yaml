@@ -173,13 +173,16 @@ carpetas:
     para: Documentos que cada agente del piso devops-cloud deja para que el siguiente continúe
 
   - ruta: 3-claude/departamentos/ai-engineering
-    para: Piso ai-engineering: 11 agentes: LLM, RAG, agentes, MCP, evaluación y observabilidad de IA. Lleva lider.md, loops.md, preguntas-stack.md, agentes/ y compartidos/
+    para: Piso ai-engineering (decisión A31): 13 agentes en una orquestación, el Núcleo de AI Engineering. Lleva LEEME.md, proceso.md, orquestaciones/, agentes/ y compartidos/
 
   - ruta: 3-claude/departamentos/ai-engineering/agentes
     para: Un archivo por agente del piso ai-engineering: foco, permisos y entrega
 
   - ruta: 3-claude/departamentos/ai-engineering/compartidos
-    para: Documentos que cada agente del piso ai-engineering deja para que el siguiente continúe
+    para: Lo que leen todos los agentes del piso ai-engineering (reglas.md)
+
+  - ruta: 3-claude/departamentos/ai-engineering/orquestaciones
+    para: El Núcleo de AI Engineering (ai-engineering.md); su grafo está en 3-claude/arnes/grafo/ai-engineering.json
 
   - ruta: 3-claude/departamentos/costos-eficiencia
     para: Piso costos-eficiencia: 9 agentes: mide y reduce el gasto de los agentes del edificio. Lleva lider.md, loops.md, preguntas-stack.md, agentes/ y compartidos/

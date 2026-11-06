@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generado": "2026-11-06T21:37:28+00:00",
+  "generado": "2026-11-06T21:54:31+00:00",
   "alcance": "todas las oficinas",
   "partes": [
     {
@@ -78,8 +78,601 @@
   "pisos": [
     {
       "piso": "ai-engineering",
-      "estado": "sin construir",
-      "orquestaciones": []
+      "estado": "construido",
+      "orquestaciones": [
+        {
+          "orquestacion": "ai-engineering",
+          "nombre": "Núcleo de AI Engineering",
+          "lider": "lider-ai-engineering",
+          "grafo": {
+            "id": "ai-engineering",
+            "vueltas_maximas": 3,
+            "nodos": [
+              {
+                "id": "diagnostico",
+                "tipo": "agente",
+                "agente": "analista-ia",
+                "nombre": "Analista de IA",
+                "modelo": "sonnet",
+                "rol": "solo-lectura",
+                "grupo_paralelo": null,
+                "es_revision": false,
+                "aprobacion_antes": null,
+                "opcional": false,
+                "solo_si_hay_preguntas": false
+              },
+              {
+                "id": "preguntas",
+                "tipo": "agente",
+                "agente": "lider-ai-engineering",
+                "nombre": "Líder AI Engineering",
+                "modelo": "opus",
+                "rol": "lider",
+                "grupo_paralelo": null,
+                "es_revision": false,
+                "aprobacion_antes": null,
+                "opcional": false,
+                "solo_si_hay_preguntas": false
+              },
+              {
+                "id": "responder-preguntas",
+                "tipo": "aprobacion",
+                "agente": null,
+                "nombre": "Responder las preguntas del piso",
+                "modelo": null,
+                "rol": null,
+                "grupo_paralelo": null,
+                "es_revision": false,
+                "aprobacion_antes": null,
+                "opcional": false,
+                "solo_si_hay_preguntas": true
+              },
+              {
+                "id": "plan",
+                "tipo": "agente",
+                "agente": "lider-ai-engineering",
+                "nombre": "Líder AI Engineering",
+                "modelo": "opus",
+                "rol": "lider",
+                "grupo_paralelo": null,
+                "es_revision": false,
+                "aprobacion_antes": null,
+                "opcional": false,
+                "solo_si_hay_preguntas": false
+              },
+              {
+                "id": "diseno",
+                "tipo": "agente",
+                "agente": "arquitecto-soluciones-ia",
+                "nombre": "Arquitecto de soluciones de IA",
+                "modelo": "opus",
+                "rol": "diseno",
+                "grupo_paralelo": null,
+                "es_revision": false,
+                "aprobacion_antes": null,
+                "opcional": false,
+                "solo_si_hay_preguntas": false
+              },
+              {
+                "id": "linea-base",
+                "tipo": "agente",
+                "agente": "evaluador-ia",
+                "nombre": "Evaluador de IA",
+                "modelo": "sonnet",
+                "rol": "pruebas",
+                "grupo_paralelo": null,
+                "es_revision": false,
+                "aprobacion_antes": null,
+                "opcional": false,
+                "solo_si_hay_preguntas": false
+              },
+              {
+                "id": "modelo",
+                "tipo": "agente",
+                "agente": "ingeniero-modelo-costo",
+                "nombre": "Ingeniero de modelo y costo",
+                "modelo": "sonnet",
+                "rol": "escritura-codigo",
+                "grupo_paralelo": "ola-1",
+                "es_revision": false,
+                "aprobacion_antes": null,
+                "opcional": true,
+                "solo_si_hay_preguntas": false
+              },
+              {
+                "id": "ingesta",
+                "tipo": "agente",
+                "agente": "ingeniero-ingesta-troceado",
+                "nombre": "Ingeniero de ingesta y troceado",
+                "modelo": "sonnet",
+                "rol": "escritura-codigo",
+                "grupo_paralelo": "ola-1",
+                "es_revision": false,
+                "aprobacion_antes": null,
+                "opcional": true,
+                "solo_si_hay_preguntas": false
+              },
+              {
+                "id": "herramientas",
+                "tipo": "agente",
+                "agente": "ingeniero-herramientas-mcp",
+                "nombre": "Ingeniero de herramientas MCP",
+                "modelo": "sonnet",
+                "rol": "escritura-codigo",
+                "grupo_paralelo": "ola-1",
+                "es_revision": false,
+                "aprobacion_antes": null,
+                "opcional": true,
+                "solo_si_hay_preguntas": false
+              },
+              {
+                "id": "automatizacion",
+                "tipo": "agente",
+                "agente": "ingeniero-automatizacion",
+                "nombre": "Ingeniero de automatización",
+                "modelo": "sonnet",
+                "rol": "escritura-codigo",
+                "grupo_paralelo": "ola-1",
+                "es_revision": false,
+                "aprobacion_antes": "Aprobar que la automatización opere un sistema en un entorno aislado",
+                "opcional": true,
+                "solo_si_hay_preguntas": false
+              },
+              {
+                "id": "documentos",
+                "tipo": "agente",
+                "agente": "ingeniero-documentos-multimodal",
+                "nombre": "Ingeniero de documentos y multimodal",
+                "modelo": "sonnet",
+                "rol": "escritura-codigo",
+                "grupo_paralelo": "ola-1",
+                "es_revision": false,
+                "aprobacion_antes": null,
+                "opcional": true,
+                "solo_si_hay_preguntas": false
+              },
+              {
+                "id": "prompts",
+                "tipo": "agente",
+                "agente": "ingeniero-prompts",
+                "nombre": "Ingeniero de prompts",
+                "modelo": "sonnet",
+                "rol": "escritura-codigo",
+                "grupo_paralelo": "ola-2",
+                "es_revision": false,
+                "aprobacion_antes": null,
+                "opcional": true,
+                "solo_si_hay_preguntas": false
+              },
+              {
+                "id": "busqueda",
+                "tipo": "agente",
+                "agente": "ingeniero-busqueda-citas",
+                "nombre": "Ingeniero de búsqueda y citas",
+                "modelo": "sonnet",
+                "rol": "escritura-codigo",
+                "grupo_paralelo": "ola-2",
+                "es_revision": false,
+                "aprobacion_antes": null,
+                "opcional": true,
+                "solo_si_hay_preguntas": false
+              },
+              {
+                "id": "agentes",
+                "tipo": "agente",
+                "agente": "ingeniero-agentes",
+                "nombre": "Ingeniero de agentes",
+                "modelo": "sonnet",
+                "rol": "escritura-codigo",
+                "grupo_paralelo": "ola-2",
+                "es_revision": false,
+                "aprobacion_antes": null,
+                "opcional": true,
+                "solo_si_hay_preguntas": false
+              },
+              {
+                "id": "evaluacion",
+                "tipo": "agente",
+                "agente": "evaluador-ia",
+                "nombre": "Evaluador de IA",
+                "modelo": "sonnet",
+                "rol": "pruebas",
+                "grupo_paralelo": "revisar",
+                "es_revision": true,
+                "aprobacion_antes": null,
+                "opcional": false,
+                "solo_si_hay_preguntas": false
+              },
+              {
+                "id": "seguridad-costos",
+                "tipo": "agente",
+                "agente": "revisor-seguridad-costos-ia",
+                "nombre": "Revisor de seguridad y costos de IA",
+                "modelo": "opus",
+                "rol": "solo-lectura",
+                "grupo_paralelo": "revisar",
+                "es_revision": true,
+                "aprobacion_antes": null,
+                "opcional": false,
+                "solo_si_hay_preguntas": false
+              },
+              {
+                "id": "resumen",
+                "tipo": "agente",
+                "agente": "lider-ai-engineering",
+                "nombre": "Líder AI Engineering",
+                "modelo": "opus",
+                "rol": "lider",
+                "grupo_paralelo": null,
+                "es_revision": false,
+                "aprobacion_antes": null,
+                "opcional": false,
+                "solo_si_hay_preguntas": false
+              },
+              {
+                "id": "aprobacion",
+                "tipo": "aprobacion",
+                "agente": null,
+                "nombre": "Aprobar el trabajo de AI Engineering",
+                "modelo": null,
+                "rol": null,
+                "grupo_paralelo": null,
+                "es_revision": false,
+                "aprobacion_antes": null,
+                "opcional": false,
+                "solo_si_hay_preguntas": false
+              }
+            ],
+            "aristas": [
+              {
+                "de": "diagnostico",
+                "a": "preguntas",
+                "tipo": "secuencia"
+              },
+              {
+                "de": "preguntas",
+                "a": "responder-preguntas",
+                "tipo": "secuencia"
+              },
+              {
+                "de": "responder-preguntas",
+                "a": "plan",
+                "tipo": "secuencia"
+              },
+              {
+                "de": "plan",
+                "a": "diseno",
+                "tipo": "secuencia"
+              },
+              {
+                "de": "diseno",
+                "a": "linea-base",
+                "tipo": "secuencia"
+              },
+              {
+                "de": "linea-base",
+                "a": "modelo",
+                "tipo": "paralelo"
+              },
+              {
+                "de": "linea-base",
+                "a": "ingesta",
+                "tipo": "paralelo"
+              },
+              {
+                "de": "linea-base",
+                "a": "herramientas",
+                "tipo": "paralelo"
+              },
+              {
+                "de": "linea-base",
+                "a": "automatizacion",
+                "tipo": "paralelo"
+              },
+              {
+                "de": "linea-base",
+                "a": "documentos",
+                "tipo": "paralelo"
+              },
+              {
+                "de": "modelo",
+                "a": "prompts",
+                "tipo": "paralelo"
+              },
+              {
+                "de": "modelo",
+                "a": "busqueda",
+                "tipo": "paralelo"
+              },
+              {
+                "de": "modelo",
+                "a": "agentes",
+                "tipo": "paralelo"
+              },
+              {
+                "de": "ingesta",
+                "a": "prompts",
+                "tipo": "paralelo"
+              },
+              {
+                "de": "ingesta",
+                "a": "busqueda",
+                "tipo": "paralelo"
+              },
+              {
+                "de": "ingesta",
+                "a": "agentes",
+                "tipo": "paralelo"
+              },
+              {
+                "de": "herramientas",
+                "a": "prompts",
+                "tipo": "paralelo"
+              },
+              {
+                "de": "herramientas",
+                "a": "busqueda",
+                "tipo": "paralelo"
+              },
+              {
+                "de": "herramientas",
+                "a": "agentes",
+                "tipo": "paralelo"
+              },
+              {
+                "de": "automatizacion",
+                "a": "prompts",
+                "tipo": "paralelo"
+              },
+              {
+                "de": "automatizacion",
+                "a": "busqueda",
+                "tipo": "paralelo"
+              },
+              {
+                "de": "automatizacion",
+                "a": "agentes",
+                "tipo": "paralelo"
+              },
+              {
+                "de": "documentos",
+                "a": "prompts",
+                "tipo": "paralelo"
+              },
+              {
+                "de": "documentos",
+                "a": "busqueda",
+                "tipo": "paralelo"
+              },
+              {
+                "de": "documentos",
+                "a": "agentes",
+                "tipo": "paralelo"
+              },
+              {
+                "de": "prompts",
+                "a": "evaluacion",
+                "tipo": "paralelo"
+              },
+              {
+                "de": "prompts",
+                "a": "seguridad-costos",
+                "tipo": "paralelo"
+              },
+              {
+                "de": "busqueda",
+                "a": "evaluacion",
+                "tipo": "paralelo"
+              },
+              {
+                "de": "busqueda",
+                "a": "seguridad-costos",
+                "tipo": "paralelo"
+              },
+              {
+                "de": "agentes",
+                "a": "evaluacion",
+                "tipo": "paralelo"
+              },
+              {
+                "de": "agentes",
+                "a": "seguridad-costos",
+                "tipo": "paralelo"
+              },
+              {
+                "de": "evaluacion",
+                "a": "resumen",
+                "tipo": "paralelo"
+              },
+              {
+                "de": "seguridad-costos",
+                "a": "resumen",
+                "tipo": "paralelo"
+              },
+              {
+                "de": "resumen",
+                "a": "aprobacion",
+                "tipo": "secuencia"
+              },
+              {
+                "de": "evaluacion",
+                "a": "agentes",
+                "tipo": "correccion",
+                "vueltas_maximas": 3,
+                "responsables": [
+                  "ingeniero-agentes"
+                ]
+              },
+              {
+                "de": "evaluacion",
+                "a": "automatizacion",
+                "tipo": "correccion",
+                "vueltas_maximas": 3,
+                "responsables": [
+                  "ingeniero-automatizacion"
+                ]
+              },
+              {
+                "de": "evaluacion",
+                "a": "busqueda",
+                "tipo": "correccion",
+                "vueltas_maximas": 3,
+                "responsables": [
+                  "ingeniero-busqueda-citas"
+                ]
+              },
+              {
+                "de": "evaluacion",
+                "a": "diseno",
+                "tipo": "correccion",
+                "vueltas_maximas": 3,
+                "responsables": [
+                  "arquitecto-soluciones-ia"
+                ]
+              },
+              {
+                "de": "evaluacion",
+                "a": "documentos",
+                "tipo": "correccion",
+                "vueltas_maximas": 3,
+                "responsables": [
+                  "ingeniero-documentos-multimodal"
+                ]
+              },
+              {
+                "de": "evaluacion",
+                "a": "herramientas",
+                "tipo": "correccion",
+                "vueltas_maximas": 3,
+                "responsables": [
+                  "ingeniero-herramientas-mcp"
+                ]
+              },
+              {
+                "de": "evaluacion",
+                "a": "ingesta",
+                "tipo": "correccion",
+                "vueltas_maximas": 3,
+                "responsables": [
+                  "ingeniero-ingesta-troceado"
+                ]
+              },
+              {
+                "de": "evaluacion",
+                "a": "modelo",
+                "tipo": "correccion",
+                "vueltas_maximas": 3,
+                "responsables": [
+                  "ingeniero-modelo-costo"
+                ]
+              },
+              {
+                "de": "evaluacion",
+                "a": "prompts",
+                "tipo": "correccion",
+                "vueltas_maximas": 3,
+                "responsables": [
+                  "ingeniero-prompts"
+                ]
+              },
+              {
+                "de": "seguridad-costos",
+                "a": "agentes",
+                "tipo": "correccion",
+                "vueltas_maximas": 3,
+                "responsables": [
+                  "ingeniero-agentes"
+                ]
+              },
+              {
+                "de": "seguridad-costos",
+                "a": "automatizacion",
+                "tipo": "correccion",
+                "vueltas_maximas": 3,
+                "responsables": [
+                  "ingeniero-automatizacion"
+                ]
+              },
+              {
+                "de": "seguridad-costos",
+                "a": "busqueda",
+                "tipo": "correccion",
+                "vueltas_maximas": 3,
+                "responsables": [
+                  "ingeniero-busqueda-citas"
+                ]
+              },
+              {
+                "de": "seguridad-costos",
+                "a": "diseno",
+                "tipo": "correccion",
+                "vueltas_maximas": 3,
+                "responsables": [
+                  "arquitecto-soluciones-ia"
+                ]
+              },
+              {
+                "de": "seguridad-costos",
+                "a": "documentos",
+                "tipo": "correccion",
+                "vueltas_maximas": 3,
+                "responsables": [
+                  "ingeniero-documentos-multimodal"
+                ]
+              },
+              {
+                "de": "seguridad-costos",
+                "a": "herramientas",
+                "tipo": "correccion",
+                "vueltas_maximas": 3,
+                "responsables": [
+                  "ingeniero-herramientas-mcp"
+                ]
+              },
+              {
+                "de": "seguridad-costos",
+                "a": "ingesta",
+                "tipo": "correccion",
+                "vueltas_maximas": 3,
+                "responsables": [
+                  "ingeniero-ingesta-troceado"
+                ]
+              },
+              {
+                "de": "seguridad-costos",
+                "a": "modelo",
+                "tipo": "correccion",
+                "vueltas_maximas": 3,
+                "responsables": [
+                  "ingeniero-modelo-costo"
+                ]
+              },
+              {
+                "de": "seguridad-costos",
+                "a": "prompts",
+                "tipo": "correccion",
+                "vueltas_maximas": 3,
+                "responsables": [
+                  "ingeniero-prompts"
+                ]
+              },
+              {
+                "de": "aprobacion",
+                "a": "plan",
+                "tipo": "rechazo",
+                "vueltas_maximas": 3,
+                "responsables": []
+              }
+            ]
+          },
+          "corrida": null,
+          "indicadores": [],
+          "sugerencias": [],
+          "notas": [
+            "Todavía no hay corridas."
+          ]
+        }
+      ]
     },
     {
       "piso": "backend-apis",
@@ -1214,12 +1807,12 @@
             "linea_de_tiempo": [
               {
                 "seq": 1,
-                "ts": "2026-11-06T21:37:28.072+00:00",
+                "ts": "2026-11-06T21:54:30.990+00:00",
                 "tipo": "corrida_iniciada"
               },
               {
                 "seq": 2,
-                "ts": "2026-11-06T21:37:28.072+00:00",
+                "ts": "2026-11-06T21:54:30.990+00:00",
                 "tipo": "paso_iniciado",
                 "paso": "encargo",
                 "agente": "lider-marketing-digital",
@@ -1229,7 +1822,7 @@
               },
               {
                 "seq": 3,
-                "ts": "2026-11-06T21:37:28.072+00:00",
+                "ts": "2026-11-06T21:54:30.990+00:00",
                 "tipo": "paso_terminado",
                 "paso": "encargo",
                 "agente": "lider-marketing-digital",
@@ -1241,7 +1834,7 @@
               },
               {
                 "seq": 4,
-                "ts": "2026-11-06T21:37:28.072+00:00",
+                "ts": "2026-11-06T21:54:30.990+00:00",
                 "tipo": "paso_iniciado",
                 "paso": "curaduria",
                 "agente": "curador-contenido",
@@ -1251,7 +1844,7 @@
               },
               {
                 "seq": 5,
-                "ts": "2026-11-06T21:37:28.072+00:00",
+                "ts": "2026-11-06T21:54:30.990+00:00",
                 "tipo": "paso_terminado",
                 "paso": "curaduria",
                 "agente": "curador-contenido",
@@ -1263,7 +1856,7 @@
               },
               {
                 "seq": 6,
-                "ts": "2026-11-06T21:37:28.072+00:00",
+                "ts": "2026-11-06T21:54:30.990+00:00",
                 "tipo": "paso_iniciado",
                 "paso": "plano",
                 "agente": "arquitecto-libros",
@@ -1273,7 +1866,7 @@
               },
               {
                 "seq": 7,
-                "ts": "2026-11-06T21:37:28.072+00:00",
+                "ts": "2026-11-06T21:54:30.990+00:00",
                 "tipo": "paso_terminado",
                 "paso": "plano",
                 "agente": "arquitecto-libros",
@@ -1285,7 +1878,7 @@
               },
               {
                 "seq": 8,
-                "ts": "2026-11-06T21:37:28.072+00:00",
+                "ts": "2026-11-06T21:54:30.990+00:00",
                 "tipo": "paso_iniciado",
                 "paso": "redaccion",
                 "agente": "redactor-libros",
@@ -1295,7 +1888,7 @@
               },
               {
                 "seq": 9,
-                "ts": "2026-11-06T21:37:28.072+00:00",
+                "ts": "2026-11-06T21:54:30.990+00:00",
                 "tipo": "paso_terminado",
                 "paso": "redaccion",
                 "agente": "redactor-libros",
@@ -1307,7 +1900,7 @@
               },
               {
                 "seq": 10,
-                "ts": "2026-11-06T21:37:28.072+00:00",
+                "ts": "2026-11-06T21:54:30.990+00:00",
                 "tipo": "paso_iniciado",
                 "paso": "edicion",
                 "agente": "editor-libros",
@@ -1317,7 +1910,7 @@
               },
               {
                 "seq": 11,
-                "ts": "2026-11-06T21:37:28.072+00:00",
+                "ts": "2026-11-06T21:54:30.990+00:00",
                 "tipo": "paso_terminado",
                 "paso": "edicion",
                 "agente": "editor-libros",
@@ -1329,7 +1922,7 @@
               },
               {
                 "seq": 12,
-                "ts": "2026-11-06T21:37:28.072+00:00",
+                "ts": "2026-11-06T21:54:30.990+00:00",
                 "tipo": "paso_iniciado",
                 "paso": "cumplimiento",
                 "agente": "revisor-cumplimiento",
@@ -1339,7 +1932,7 @@
               },
               {
                 "seq": 13,
-                "ts": "2026-11-06T21:37:28.072+00:00",
+                "ts": "2026-11-06T21:54:30.990+00:00",
                 "tipo": "paso_terminado",
                 "paso": "cumplimiento",
                 "agente": "revisor-cumplimiento",
@@ -1351,7 +1944,7 @@
               },
               {
                 "seq": 14,
-                "ts": "2026-11-06T21:37:28.072+00:00",
+                "ts": "2026-11-06T21:54:30.990+00:00",
                 "tipo": "correccion",
                 "paso": "cumplimiento",
                 "vuelta": 1,
@@ -1364,7 +1957,7 @@
               },
               {
                 "seq": 15,
-                "ts": "2026-11-06T21:37:28.072+00:00",
+                "ts": "2026-11-06T21:54:30.990+00:00",
                 "tipo": "paso_iniciado",
                 "paso": "plano",
                 "agente": "arquitecto-libros",
@@ -1374,7 +1967,7 @@
               },
               {
                 "seq": 16,
-                "ts": "2026-11-06T21:37:28.072+00:00",
+                "ts": "2026-11-06T21:54:30.990+00:00",
                 "tipo": "paso_terminado",
                 "paso": "plano",
                 "agente": "arquitecto-libros",
@@ -1386,7 +1979,7 @@
               },
               {
                 "seq": 17,
-                "ts": "2026-11-06T21:37:28.072+00:00",
+                "ts": "2026-11-06T21:54:30.990+00:00",
                 "tipo": "paso_iniciado",
                 "paso": "cumplimiento",
                 "agente": "revisor-cumplimiento",
@@ -1396,7 +1989,7 @@
               },
               {
                 "seq": 18,
-                "ts": "2026-11-06T21:37:28.072+00:00",
+                "ts": "2026-11-06T21:54:30.990+00:00",
                 "tipo": "paso_terminado",
                 "paso": "cumplimiento",
                 "agente": "revisor-cumplimiento",
@@ -1408,13 +2001,13 @@
               },
               {
                 "seq": 19,
-                "ts": "2026-11-06T21:37:28.072+00:00",
+                "ts": "2026-11-06T21:54:30.990+00:00",
                 "tipo": "aprobacion_pedida",
                 "etiqueta": "Aprobar el libro"
               },
               {
                 "seq": 20,
-                "ts": "2026-11-06T21:37:28.072+00:00",
+                "ts": "2026-11-06T21:54:30.990+00:00",
                 "tipo": "aprobacion_respondida",
                 "aprobada": true,
                 "desde": "terminal",
@@ -1422,7 +2015,7 @@
               },
               {
                 "seq": 21,
-                "ts": "2026-11-06T21:37:28.072+00:00",
+                "ts": "2026-11-06T21:54:30.990+00:00",
                 "tipo": "paso_iniciado",
                 "paso": "paquete",
                 "agente": "lider-marketing-digital",
@@ -1432,7 +2025,7 @@
               },
               {
                 "seq": 22,
-                "ts": "2026-11-06T21:37:28.072+00:00",
+                "ts": "2026-11-06T21:54:30.990+00:00",
                 "tipo": "paso_terminado",
                 "paso": "paquete",
                 "agente": "lider-marketing-digital",
@@ -1444,7 +2037,7 @@
               },
               {
                 "seq": 23,
-                "ts": "2026-11-06T21:37:28.072+00:00",
+                "ts": "2026-11-06T21:54:30.990+00:00",
                 "tipo": "corrida_terminada",
                 "estado": "aprobada"
               }
@@ -1752,12 +2345,12 @@
             "linea_de_tiempo": [
               {
                 "seq": 1,
-                "ts": "2026-11-06T21:37:28.080+00:00",
+                "ts": "2026-11-06T21:54:30.990+00:00",
                 "tipo": "corrida_iniciada"
               },
               {
                 "seq": 2,
-                "ts": "2026-11-06T21:37:28.080+00:00",
+                "ts": "2026-11-06T21:54:30.990+00:00",
                 "tipo": "paso_iniciado",
                 "paso": "encargo",
                 "agente": "lider-marketing-digital",
@@ -1767,7 +2360,7 @@
               },
               {
                 "seq": 3,
-                "ts": "2026-11-06T21:37:28.080+00:00",
+                "ts": "2026-11-06T21:54:30.990+00:00",
                 "tipo": "paso_terminado",
                 "paso": "encargo",
                 "agente": "lider-marketing-digital",
@@ -1779,7 +2372,7 @@
               },
               {
                 "seq": 4,
-                "ts": "2026-11-06T21:37:28.080+00:00",
+                "ts": "2026-11-06T21:54:30.990+00:00",
                 "tipo": "paso_iniciado",
                 "paso": "plan",
                 "agente": "estratega-contenido",
@@ -1789,7 +2382,7 @@
               },
               {
                 "seq": 5,
-                "ts": "2026-11-06T21:37:28.080+00:00",
+                "ts": "2026-11-06T21:54:30.990+00:00",
                 "tipo": "paso_terminado",
                 "paso": "plan",
                 "agente": "estratega-contenido",
@@ -1801,7 +2394,7 @@
               },
               {
                 "seq": 6,
-                "ts": "2026-11-06T21:37:28.081+00:00",
+                "ts": "2026-11-06T21:54:31.004+00:00",
                 "tipo": "paso_iniciado",
                 "paso": "guion",
                 "agente": "guionista",
@@ -1811,7 +2404,7 @@
               },
               {
                 "seq": 7,
-                "ts": "2026-11-06T21:37:28.081+00:00",
+                "ts": "2026-11-06T21:54:31.004+00:00",
                 "tipo": "paso_terminado",
                 "paso": "guion",
                 "agente": "guionista",
@@ -1823,7 +2416,7 @@
               },
               {
                 "seq": 8,
-                "ts": "2026-11-06T21:37:28.081+00:00",
+                "ts": "2026-11-06T21:54:31.004+00:00",
                 "tipo": "paso_iniciado",
                 "paso": "revision-guion",
                 "agente": "revisor-guion",
@@ -1833,7 +2426,7 @@
               },
               {
                 "seq": 9,
-                "ts": "2026-11-06T21:37:28.081+00:00",
+                "ts": "2026-11-06T21:54:31.004+00:00",
                 "tipo": "paso_terminado",
                 "paso": "revision-guion",
                 "agente": "revisor-guion",
@@ -1845,7 +2438,7 @@
               },
               {
                 "seq": 10,
-                "ts": "2026-11-06T21:37:28.081+00:00",
+                "ts": "2026-11-06T21:54:31.004+00:00",
                 "tipo": "paso_iniciado",
                 "paso": "produccion",
                 "agente": "productor-video",
@@ -1855,7 +2448,7 @@
               },
               {
                 "seq": 11,
-                "ts": "2026-11-06T21:37:28.081+00:00",
+                "ts": "2026-11-06T21:54:31.004+00:00",
                 "tipo": "paso_terminado",
                 "paso": "produccion",
                 "agente": "productor-video",
@@ -1867,7 +2460,7 @@
               },
               {
                 "seq": 12,
-                "ts": "2026-11-06T21:37:28.081+00:00",
+                "ts": "2026-11-06T21:54:31.004+00:00",
                 "tipo": "paso_iniciado",
                 "paso": "revision-video",
                 "agente": "revisor-video",
@@ -1877,7 +2470,7 @@
               },
               {
                 "seq": 13,
-                "ts": "2026-11-06T21:37:28.081+00:00",
+                "ts": "2026-11-06T21:54:31.004+00:00",
                 "tipo": "paso_terminado",
                 "paso": "revision-video",
                 "agente": "revisor-video",
@@ -1889,13 +2482,13 @@
               },
               {
                 "seq": 14,
-                "ts": "2026-11-06T21:37:28.081+00:00",
+                "ts": "2026-11-06T21:54:31.004+00:00",
                 "tipo": "aprobacion_pedida",
                 "etiqueta": "Aprobar el video"
               },
               {
                 "seq": 15,
-                "ts": "2026-11-06T21:37:28.081+00:00",
+                "ts": "2026-11-06T21:54:31.004+00:00",
                 "tipo": "aprobacion_respondida",
                 "aprobada": false,
                 "desde": "terminal",
@@ -1903,7 +2496,7 @@
               },
               {
                 "seq": 16,
-                "ts": "2026-11-06T21:37:28.081+00:00",
+                "ts": "2026-11-06T21:54:31.004+00:00",
                 "tipo": "corrida_terminada",
                 "estado": "rechazada"
               }
@@ -1993,7 +2586,7 @@
             {
               "id": "latencia_p95",
               "nombre": "Latencia p95",
-              "valor": 0.001,
+              "valor": 0.014,
               "unidad": "segundos",
               "formula": "tiempo que no supera el 95% de las corridas",
               "categoria": "Efficiency"
@@ -2209,12 +2802,12 @@
             "linea_de_tiempo": [
               {
                 "seq": 1,
-                "ts": "2026-11-06T21:37:28.060+00:00",
+                "ts": "2026-11-06T21:54:30.979+00:00",
                 "tipo": "corrida_iniciada"
               },
               {
                 "seq": 2,
-                "ts": "2026-11-06T21:37:28.060+00:00",
+                "ts": "2026-11-06T21:54:30.979+00:00",
                 "tipo": "paso_iniciado",
                 "paso": "entrada",
                 "agente": "lider-recepcion",
@@ -2224,7 +2817,7 @@
               },
               {
                 "seq": 3,
-                "ts": "2026-11-06T21:37:28.060+00:00",
+                "ts": "2026-11-06T21:54:30.979+00:00",
                 "tipo": "paso_terminado",
                 "paso": "entrada",
                 "agente": "lider-recepcion",
@@ -2236,7 +2829,7 @@
               },
               {
                 "seq": 4,
-                "ts": "2026-11-06T21:37:28.060+00:00",
+                "ts": "2026-11-06T21:54:30.979+00:00",
                 "tipo": "paso_iniciado",
                 "paso": "analisis",
                 "agente": "analista-repositorio",
@@ -2246,7 +2839,7 @@
               },
               {
                 "seq": 5,
-                "ts": "2026-11-06T21:37:28.060+00:00",
+                "ts": "2026-11-06T21:54:30.979+00:00",
                 "tipo": "paso_terminado",
                 "paso": "analisis",
                 "agente": "analista-repositorio",
@@ -2258,7 +2851,7 @@
               },
               {
                 "seq": 6,
-                "ts": "2026-11-06T21:37:28.060+00:00",
+                "ts": "2026-11-06T21:54:30.979+00:00",
                 "tipo": "paso_iniciado",
                 "paso": "encargo",
                 "agente": "redactor-encargo",
@@ -2268,7 +2861,7 @@
               },
               {
                 "seq": 7,
-                "ts": "2026-11-06T21:37:28.060+00:00",
+                "ts": "2026-11-06T21:54:30.979+00:00",
                 "tipo": "paso_terminado",
                 "paso": "encargo",
                 "agente": "redactor-encargo",
@@ -2280,7 +2873,7 @@
               },
               {
                 "seq": 8,
-                "ts": "2026-11-06T21:37:28.060+00:00",
+                "ts": "2026-11-06T21:54:30.979+00:00",
                 "tipo": "paso_iniciado",
                 "paso": "preguntas",
                 "agente": "lider-recepcion",
@@ -2290,7 +2883,7 @@
               },
               {
                 "seq": 9,
-                "ts": "2026-11-06T21:37:28.060+00:00",
+                "ts": "2026-11-06T21:54:30.979+00:00",
                 "tipo": "paso_terminado",
                 "paso": "preguntas",
                 "agente": "lider-recepcion",
@@ -2302,7 +2895,7 @@
               },
               {
                 "seq": 10,
-                "ts": "2026-11-06T21:37:28.060+00:00",
+                "ts": "2026-11-06T21:54:30.979+00:00",
                 "tipo": "paso_iniciado",
                 "paso": "ruta",
                 "agente": "lider-recepcion",
@@ -2312,7 +2905,7 @@
               },
               {
                 "seq": 11,
-                "ts": "2026-11-06T21:37:28.060+00:00",
+                "ts": "2026-11-06T21:54:30.979+00:00",
                 "tipo": "paso_terminado",
                 "paso": "ruta",
                 "agente": "lider-recepcion",
@@ -2324,7 +2917,7 @@
               },
               {
                 "seq": 12,
-                "ts": "2026-11-06T21:37:28.060+00:00",
+                "ts": "2026-11-06T21:54:30.979+00:00",
                 "tipo": "paso_iniciado",
                 "paso": "programacion",
                 "agente": "lider-recepcion",
@@ -2334,7 +2927,7 @@
               },
               {
                 "seq": 13,
-                "ts": "2026-11-06T21:37:28.060+00:00",
+                "ts": "2026-11-06T21:54:30.979+00:00",
                 "tipo": "paso_terminado",
                 "paso": "programacion",
                 "agente": "lider-recepcion",
@@ -2346,7 +2939,7 @@
               },
               {
                 "seq": 14,
-                "ts": "2026-11-06T21:37:28.060+00:00",
+                "ts": "2026-11-06T21:54:30.979+00:00",
                 "tipo": "paso_iniciado",
                 "paso": "revision",
                 "agente": "revisor-ruta",
@@ -2356,7 +2949,7 @@
               },
               {
                 "seq": 15,
-                "ts": "2026-11-06T21:37:28.060+00:00",
+                "ts": "2026-11-06T21:54:30.979+00:00",
                 "tipo": "paso_terminado",
                 "paso": "revision",
                 "agente": "revisor-ruta",
@@ -2368,13 +2961,13 @@
               },
               {
                 "seq": 16,
-                "ts": "2026-11-06T21:37:28.060+00:00",
+                "ts": "2026-11-06T21:54:30.979+00:00",
                 "tipo": "aprobacion_pedida",
                 "etiqueta": "Aprobar la ficha de ruta"
               },
               {
                 "seq": 17,
-                "ts": "2026-11-06T21:37:28.060+00:00",
+                "ts": "2026-11-06T21:54:30.979+00:00",
                 "tipo": "aprobacion_respondida",
                 "aprobada": false,
                 "desde": "terminal",
@@ -2382,7 +2975,7 @@
               },
               {
                 "seq": 18,
-                "ts": "2026-11-06T21:37:28.060+00:00",
+                "ts": "2026-11-06T21:54:30.979+00:00",
                 "tipo": "corrida_terminada",
                 "estado": "rechazada"
               }
@@ -2472,7 +3065,7 @@
             {
               "id": "latencia_p95",
               "nombre": "Latencia p95",
-              "valor": 0.003,
+              "valor": 0.001,
               "unidad": "segundos",
               "formula": "tiempo que no supera el 95% de las corridas",
               "categoria": "Efficiency"

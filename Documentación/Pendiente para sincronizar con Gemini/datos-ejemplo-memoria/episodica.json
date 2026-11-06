@@ -1,11 +1,205 @@
 {
   "version": 1,
-  "generado": "2026-11-06T21:37:28+00:00",
+  "generado": "2026-11-06T21:54:31+00:00",
   "alcance": "todas las oficinas",
   "pisos": [
     {
       "piso": "ai-engineering",
-      "orquestaciones": [],
+      "orquestaciones": [
+        {
+          "orquestacion": "ai-engineering",
+          "corridas": [],
+          "agentes": [
+            {
+              "agente": "analista-ia",
+              "nombre": "Analista de IA",
+              "rol": "solo-lectura",
+              "modelo": "sonnet",
+              "llamadas": 0,
+              "tokens": 0,
+              "corridas": 0,
+              "correcciones": 0,
+              "anotaciones": {
+                "bien": 0,
+                "mal": 0
+              }
+            },
+            {
+              "agente": "arquitecto-soluciones-ia",
+              "nombre": "Arquitecto de soluciones de IA",
+              "rol": "diseno",
+              "modelo": "opus",
+              "llamadas": 0,
+              "tokens": 0,
+              "corridas": 0,
+              "correcciones": 0,
+              "anotaciones": {
+                "bien": 0,
+                "mal": 0
+              }
+            },
+            {
+              "agente": "evaluador-ia",
+              "nombre": "Evaluador de IA",
+              "rol": "pruebas",
+              "modelo": "sonnet",
+              "llamadas": 0,
+              "tokens": 0,
+              "corridas": 0,
+              "correcciones": 0,
+              "anotaciones": {
+                "bien": 0,
+                "mal": 0
+              }
+            },
+            {
+              "agente": "ingeniero-agentes",
+              "nombre": "Ingeniero de agentes",
+              "rol": "escritura-codigo",
+              "modelo": "sonnet",
+              "llamadas": 0,
+              "tokens": 0,
+              "corridas": 0,
+              "correcciones": 0,
+              "anotaciones": {
+                "bien": 0,
+                "mal": 0
+              }
+            },
+            {
+              "agente": "ingeniero-automatizacion",
+              "nombre": "Ingeniero de automatización",
+              "rol": "escritura-codigo",
+              "modelo": "sonnet",
+              "llamadas": 0,
+              "tokens": 0,
+              "corridas": 0,
+              "correcciones": 0,
+              "anotaciones": {
+                "bien": 0,
+                "mal": 0
+              }
+            },
+            {
+              "agente": "ingeniero-busqueda-citas",
+              "nombre": "Ingeniero de búsqueda y citas",
+              "rol": "escritura-codigo",
+              "modelo": "sonnet",
+              "llamadas": 0,
+              "tokens": 0,
+              "corridas": 0,
+              "correcciones": 0,
+              "anotaciones": {
+                "bien": 0,
+                "mal": 0
+              }
+            },
+            {
+              "agente": "ingeniero-documentos-multimodal",
+              "nombre": "Ingeniero de documentos y multimodal",
+              "rol": "escritura-codigo",
+              "modelo": "sonnet",
+              "llamadas": 0,
+              "tokens": 0,
+              "corridas": 0,
+              "correcciones": 0,
+              "anotaciones": {
+                "bien": 0,
+                "mal": 0
+              }
+            },
+            {
+              "agente": "ingeniero-herramientas-mcp",
+              "nombre": "Ingeniero de herramientas MCP",
+              "rol": "escritura-codigo",
+              "modelo": "sonnet",
+              "llamadas": 0,
+              "tokens": 0,
+              "corridas": 0,
+              "correcciones": 0,
+              "anotaciones": {
+                "bien": 0,
+                "mal": 0
+              }
+            },
+            {
+              "agente": "ingeniero-ingesta-troceado",
+              "nombre": "Ingeniero de ingesta y troceado",
+              "rol": "escritura-codigo",
+              "modelo": "sonnet",
+              "llamadas": 0,
+              "tokens": 0,
+              "corridas": 0,
+              "correcciones": 0,
+              "anotaciones": {
+                "bien": 0,
+                "mal": 0
+              }
+            },
+            {
+              "agente": "ingeniero-modelo-costo",
+              "nombre": "Ingeniero de modelo y costo",
+              "rol": "escritura-codigo",
+              "modelo": "sonnet",
+              "llamadas": 0,
+              "tokens": 0,
+              "corridas": 0,
+              "correcciones": 0,
+              "anotaciones": {
+                "bien": 0,
+                "mal": 0
+              }
+            },
+            {
+              "agente": "ingeniero-prompts",
+              "nombre": "Ingeniero de prompts",
+              "rol": "escritura-codigo",
+              "modelo": "sonnet",
+              "llamadas": 0,
+              "tokens": 0,
+              "corridas": 0,
+              "correcciones": 0,
+              "anotaciones": {
+                "bien": 0,
+                "mal": 0
+              }
+            },
+            {
+              "agente": "lider-ai-engineering",
+              "nombre": "Líder AI Engineering",
+              "rol": "lider",
+              "modelo": "opus",
+              "llamadas": 0,
+              "tokens": 0,
+              "corridas": 0,
+              "correcciones": 0,
+              "anotaciones": {
+                "bien": 0,
+                "mal": 0
+              }
+            },
+            {
+              "agente": "revisor-seguridad-costos-ia",
+              "nombre": "Revisor de seguridad y costos de IA",
+              "rol": "solo-lectura",
+              "modelo": "opus",
+              "llamadas": 0,
+              "tokens": 0,
+              "corridas": 0,
+              "correcciones": 0,
+              "anotaciones": {
+                "bien": 0,
+                "mal": 0
+              }
+            }
+          ],
+          "totales": {
+            "corridas": 0,
+            "tokens": 0,
+            "estados": {}
+          }
+        }
+      ],
       "totales": {
         "corridas": 0,
         "tokens": 0
@@ -378,8 +572,8 @@
               "repositorio": "tema-ficticio-jardin",
               "estado": "aprobada",
               "archivo": "crudas/marketing-digital/libros/ejemplo-libro-002.jsonl",
-              "inicio": "2026-11-06T21:37:28.072+00:00",
-              "fin": "2026-11-06T21:37:28.072+00:00",
+              "inicio": "2026-11-06T21:54:30.990+00:00",
+              "fin": "2026-11-06T21:54:30.990+00:00",
               "vueltas": 1,
               "tokens": 20500,
               "agentes": [
@@ -401,8 +595,8 @@
               "repositorio": "tema-ficticio-jardin",
               "estado": "aprobada",
               "archivo": "crudas/marketing-digital/libros/ejemplo-libro-001.jsonl",
-              "inicio": "2026-11-06T21:37:28.068+00:00",
-              "fin": "2026-11-06T21:37:28.068+00:00",
+              "inicio": "2026-11-06T21:54:30.988+00:00",
+              "fin": "2026-11-06T21:54:30.988+00:00",
               "vueltas": 0,
               "tokens": 17500,
               "agentes": [
@@ -522,8 +716,8 @@
               "repositorio": "tema-ficticio-jardin",
               "estado": "rechazada",
               "archivo": "crudas/marketing-digital/videos/ejemplo-video-002.jsonl",
-              "inicio": "2026-11-06T21:37:28.080+00:00",
-              "fin": "2026-11-06T21:37:28.081+00:00",
+              "inicio": "2026-11-06T21:54:30.990+00:00",
+              "fin": "2026-11-06T21:54:31.004+00:00",
               "vueltas": 0,
               "tokens": 15000,
               "agentes": [
@@ -545,8 +739,8 @@
               "repositorio": "tema-ficticio-jardin",
               "estado": "aprobada",
               "archivo": "crudas/marketing-digital/videos/ejemplo-video-001.jsonl",
-              "inicio": "2026-11-06T21:37:28.075+00:00",
-              "fin": "2026-11-06T21:37:28.075+00:00",
+              "inicio": "2026-11-06T21:54:30.990+00:00",
+              "fin": "2026-11-06T21:54:30.990+00:00",
               "vueltas": 1,
               "tokens": 23000,
               "agentes": [
@@ -706,8 +900,8 @@
               "repositorio": "cliente-ficticio-app",
               "estado": "rechazada",
               "archivo": "crudas/recepcion-triaje/principal/ejemplo-004.jsonl",
-              "inicio": "2026-11-06T21:37:28.060+00:00",
-              "fin": "2026-11-06T21:37:28.060+00:00",
+              "inicio": "2026-11-06T21:54:30.979+00:00",
+              "fin": "2026-11-06T21:54:30.979+00:00",
               "vueltas": 0,
               "tokens": 10500,
               "agentes": [
@@ -727,8 +921,8 @@
               "repositorio": "cliente-ficticio-api",
               "estado": "escalada",
               "archivo": "crudas/recepcion-triaje/principal/ejemplo-003.jsonl",
-              "inicio": "2026-11-06T21:37:28.055+00:00",
-              "fin": "2026-11-06T21:37:28.055+00:00",
+              "inicio": "2026-11-06T21:54:30.973+00:00",
+              "fin": "2026-11-06T21:54:30.974+00:00",
               "vueltas": 4,
               "tokens": 15500,
               "agentes": [
@@ -748,8 +942,8 @@
               "repositorio": "cliente-ficticio-blog",
               "estado": "aprobada",
               "archivo": "crudas/recepcion-triaje/principal/ejemplo-002.jsonl",
-              "inicio": "2026-11-06T21:37:28.052+00:00",
-              "fin": "2026-11-06T21:37:28.052+00:00",
+              "inicio": "2026-11-06T21:54:30.957+00:00",
+              "fin": "2026-11-06T21:54:30.957+00:00",
               "vueltas": 1,
               "tokens": 12500,
               "agentes": [
@@ -769,8 +963,8 @@
               "repositorio": "cliente-ficticio-tienda",
               "estado": "aprobada",
               "archivo": "crudas/recepcion-triaje/principal/ejemplo-001.jsonl",
-              "inicio": "2026-11-06T21:37:28.045+00:00",
-              "fin": "2026-11-06T21:37:28.048+00:00",
+              "inicio": "2026-11-06T21:54:30.957+00:00",
+              "fin": "2026-11-06T21:54:30.957+00:00",
               "vueltas": 0,
               "tokens": 10500,
               "agentes": [
