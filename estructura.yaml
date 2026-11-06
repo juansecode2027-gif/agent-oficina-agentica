@@ -115,6 +115,18 @@ carpetas:
   - ruta: 3-claude/departamentos/recepcion-triaje/compartidos
     para: Reglas del piso y formatos de la ficha de ruta y del encargo
 
+  - ruta: 3-claude/departamentos/marketing-digital
+    para: Piso marketing-digital: 13 agentes en dos orquestaciones, Libros y Videos y canal (decisión A23): libros digitales para Hotmart y videos cortos para YouTube, con aprobación de Juanse antes de publicar
+
+  - ruta: 3-claude/departamentos/marketing-digital/orquestaciones
+    para: Las orquestaciones Libros y Videos y canal
+
+  - ruta: 3-claude/departamentos/marketing-digital/agentes
+    para: Un perfil por agente del piso marketing-digital
+
+  - ruta: 3-claude/departamentos/marketing-digital/compartidos
+    para: Reglas del piso: contenido propio, honestidad comercial y plataformas
+
   - ruta: 3-claude/departamentos/frontend-ux
     para: Piso frontend-ux: 7 agentes: interfaces, componentes, accesibilidad y rendimiento web. Lleva LEEME.md, proceso.md, orquestaciones/, agentes/ y compartidos/
 
@@ -179,7 +191,7 @@ carpetas:
     para: Documentos que cada agente del piso costos-eficiencia deja para que el siguiente continúe
 
   - ruta: 3-claude/departamentos/_pendientes
-    para: Pisos por agentizar: QA y pruebas, seguridad, arquitectura y calidad, documentación y producto, marketing digital y blockchain
+    para: Pisos por agentizar: QA y pruebas y ciberseguridad (marketing digital ya tiene su piso; blockchain salió de la torre)
 
   - ruta: 3-claude/memoria
     para: Memoria del proyecto en tres tipos (hangar 11): semántica, episódica y procedimental. Lo que cambia en cada corrida (trazas) no se sube a Git

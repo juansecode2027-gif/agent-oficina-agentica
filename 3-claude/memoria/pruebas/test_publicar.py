@@ -58,8 +58,8 @@ class Procedimental(unittest.TestCase):
         p = publicar.procedimental()
         pisos = {x["piso"]: x for x in p["pisos"]}
         self.assertEqual({k: v["agentes_total"] for k, v in pisos.items() if v["agentes_total"]},
-                         {"recepcion-triaje": 4, "frontend-ux": 7, "backend-apis": 8, "datos-sql": 5})
-        self.assertEqual(p["agentes_total"], 24)
+                         {"recepcion-triaje": 4, "frontend-ux": 7, "backend-apis": 8, "datos-sql": 5, "marketing-digital": 13})
+        self.assertEqual(p["agentes_total"], 37)
         self.assertEqual(pisos["devops-cloud"]["estado"], "sin construir")
         self.assertEqual(pisos["backend-apis"]["por_modelo"], {"opus": 3, "sonnet": 5})
         self.assertEqual(pisos["recepcion-triaje"]["grafo"], "3-claude/arnes/grafo/recepcion-triaje.json")
@@ -194,6 +194,15 @@ class Episodica(unittest.TestCase):
         self.assertIsNone(fe["corrida"])
         self.assertEqual(fe["indicadores"], [])
         self.assertEqual(len(fe["notas"]), 2)
+
+    def test_una_oficina_con_dos_loops_trae_el_grafo_de_cada_uno(self):
+        md = [p for p in self.loop()["pisos"] if p["piso"] == "marketing-digital"][0]
+        orqs = {o["orquestacion"]: o for o in md["orquestaciones"]}
+        self.assertEqual(set(orqs), {"marketing-digital/libros", "marketing-digital/videos"})
+        self.assertEqual(orqs["marketing-digital/libros"]["grafo"]["nodos"][-1]["id"], "paquete")
+        corr = [a for a in orqs["marketing-digital/libros"]["grafo"]["aristas"] if a["tipo"] == "correccion"]
+        self.assertEqual({(a["de"], a["a"]) for a in corr}, {("edicion", "redaccion"), ("cumplimiento", "redaccion"), ("cumplimiento", "plano")})
+        self.assertEqual(len(orqs["marketing-digital/videos"]["grafo"]["nodos"]), 9)
 
     def test_el_loop_de_una_oficina_solo_trae_esa_oficina(self):
         self.assertEqual([p["piso"] for p in self.loop("recepcion-triaje")["pisos"]], ["recepcion-triaje"])

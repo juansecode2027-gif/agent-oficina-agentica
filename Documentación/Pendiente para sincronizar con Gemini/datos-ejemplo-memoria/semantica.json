@@ -1,14 +1,14 @@
 {
   "version": 1,
-  "generado": "2026-11-06T01:46:20+00:00",
+  "generado": "2026-11-06T01:29:58+00:00",
   "alcance": "este proyecto",
-  "total": 27,
+  "total": 28,
   "por_zona": {
     "raiz": 5,
     "1-gemini": 2,
     "2-contrato": 2,
     "3-claude": 4,
-    "Documentación": 13,
+    "Documentación": 14,
     "reglas": 1
   },
   "archivos": [
@@ -29,8 +29,8 @@
       "titulo": "Decisiones del proyecto",
       "resumen": "Registro de qué se aceptó, qué se rechazó y qué quedó aplazado, cada una con su motivo y su condición de activación. Una carpeta vacía no es un error: casi siem",
       "derivado_de_html": null,
-      "bytes": 21415,
-      "modificado": "2026-11-06T01:45:59+00:00"
+      "bytes": 23099,
+      "modificado": "2026-11-06T01:24:26+00:00"
     },
     {
       "ruta": "ESTRUCTURA.md",
@@ -39,8 +39,8 @@
       "titulo": "Estructura del proyecto — Oficina agéntica DevMinus Dubái",
       "resumen": "Generado por `scripts/estructura.py`. No editar a mano: se sobrescribe.",
       "derivado_de_html": null,
-      "bytes": 10797,
-      "modificado": "2026-11-06T01:46:01+00:00"
+      "bytes": 11415,
+      "modificado": "2026-11-06T01:24:26+00:00"
     },
     {
       "ruta": "LEEME.md",
@@ -140,7 +140,7 @@
       "resumen": "Tres tipos de memoria, con los nombres oficiales que lleva el letrero del hangar:",
       "derivado_de_html": null,
       "bytes": 4227,
-      "modificado": "2026-11-06T01:45:59+00:00"
+      "modificado": "2026-11-06T00:22:53+00:00"
     },
     {
       "ruta": "Documentación/Artefactos Candidatos/indice-artefactos_v1.1_2026-11-01.md",
@@ -183,6 +183,16 @@
       "modificado": "2026-11-05T02:18:51+00:00"
     },
     {
+      "ruta": "Documentación/Marketing digital/v1.0_2026-11-06_flujo-marketing-digital.md",
+      "zona": "Documentación",
+      "carpeta": "Documentación/Marketing digital",
+      "titulo": "Flujo de Marketing digital",
+      "resumen": "De tu contenido a la venta de un libro y a los videos que lo promocionan, paso a paso y de punta a punta. Dos orquestaciones en un mismo piso, con tus aprobacio",
+      "derivado_de_html": "Marketing digital/v1.0_2026-11-06_flujo-marketing-digital.html",
+      "bytes": 9606,
+      "modificado": "2026-11-06T01:20:50+00:00"
+    },
+    {
       "ruta": "Documentación/Pendiente para sincronizar con Gemini/v1.0_2026-11-03_estructura-para-sincronizar-con-gemini.md",
       "zona": "Documentación",
       "carpeta": "Documentación/Pendiente para sincronizar con Gemini",
@@ -190,7 +200,7 @@
       "resumen": "Qué debe mostrar la escena 3D en el piso de Recepción (el chat y la ruta programada), en el Centro de operaciones, en el hangar de Memoria (tres monitores), en ",
       "derivado_de_html": "Pendiente para sincronizar con Gemini/v1.0_2026-11-03_estructura-para-sincronizar-con-gemini.html",
       "bytes": 80337,
-      "modificado": "2026-11-06T01:46:01+00:00"
+      "modificado": "2026-11-06T00:22:55+00:00"
     },
     {
       "ruta": "Documentación/Planeación Visual Agente de inteligencia artificial/arquitectura-de-un-agente_v1_2026-11-01.md",

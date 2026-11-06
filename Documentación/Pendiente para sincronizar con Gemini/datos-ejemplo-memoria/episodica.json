@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generado": "2026-11-06T01:46:20+00:00",
+  "generado": "2026-11-06T01:29:58+00:00",
   "alcance": "todas las oficinas",
   "pisos": [
     {
@@ -368,6 +368,334 @@
       }
     },
     {
+      "piso": "marketing-digital",
+      "orquestaciones": [
+        {
+          "orquestacion": "marketing-digital/libros",
+          "corridas": [
+            {
+              "corrida": "ejemplo-libro-002",
+              "repositorio": "tema-ficticio-jardin",
+              "estado": "aprobada",
+              "archivo": "crudas/marketing-digital/libros/ejemplo-libro-002.jsonl",
+              "inicio": "2026-11-06T01:29:58.769+00:00",
+              "fin": "2026-11-06T01:29:58.769+00:00",
+              "vueltas": 1,
+              "tokens": 20500,
+              "agentes": [
+                "arquitecto-libros",
+                "curador-contenido",
+                "editor-libros",
+                "lider-marketing-digital",
+                "redactor-libros",
+                "revisor-cumplimiento"
+              ],
+              "eventos": 23,
+              "anotaciones": {
+                "bien": 0,
+                "mal": 0
+              }
+            },
+            {
+              "corrida": "ejemplo-libro-001",
+              "repositorio": "tema-ficticio-jardin",
+              "estado": "aprobada",
+              "archivo": "crudas/marketing-digital/libros/ejemplo-libro-001.jsonl",
+              "inicio": "2026-11-06T01:29:58.764+00:00",
+              "fin": "2026-11-06T01:29:58.766+00:00",
+              "vueltas": 0,
+              "tokens": 17500,
+              "agentes": [
+                "arquitecto-libros",
+                "curador-contenido",
+                "editor-libros",
+                "lider-marketing-digital",
+                "redactor-libros",
+                "revisor-cumplimiento"
+              ],
+              "eventos": 18,
+              "anotaciones": {
+                "bien": 0,
+                "mal": 0
+              }
+            }
+          ],
+          "agentes": [
+            {
+              "agente": "lider-marketing-digital",
+              "nombre": "Líder de marketing digital",
+              "rol": "lider",
+              "modelo": "opus",
+              "llamadas": 4,
+              "tokens": 10000,
+              "corridas": 2,
+              "correcciones": 0,
+              "anotaciones": {
+                "bien": 0,
+                "mal": 0
+              }
+            },
+            {
+              "agente": "arquitecto-libros",
+              "nombre": "Arquitecto de libros",
+              "rol": "diseno",
+              "modelo": "opus",
+              "llamadas": 3,
+              "tokens": 7500,
+              "corridas": 2,
+              "correcciones": 1,
+              "anotaciones": {
+                "bien": 0,
+                "mal": 0
+              }
+            },
+            {
+              "agente": "revisor-cumplimiento",
+              "nombre": "Revisor de cumplimiento",
+              "rol": "solo-lectura",
+              "modelo": "opus",
+              "llamadas": 3,
+              "tokens": 5500,
+              "corridas": 2,
+              "correcciones": 0,
+              "anotaciones": {
+                "bien": 0,
+                "mal": 0
+              }
+            },
+            {
+              "agente": "curador-contenido",
+              "nombre": "Curador de contenido",
+              "rol": "solo-lectura",
+              "modelo": "sonnet",
+              "llamadas": 2,
+              "tokens": 5000,
+              "corridas": 2,
+              "correcciones": 0,
+              "anotaciones": {
+                "bien": 0,
+                "mal": 0
+              }
+            },
+            {
+              "agente": "editor-libros",
+              "nombre": "Editor de libros",
+              "rol": "solo-lectura",
+              "modelo": "sonnet",
+              "llamadas": 2,
+              "tokens": 5000,
+              "corridas": 2,
+              "correcciones": 0,
+              "anotaciones": {
+                "bien": 0,
+                "mal": 0
+              }
+            },
+            {
+              "agente": "redactor-libros",
+              "nombre": "Redactor de libros",
+              "rol": "escritura-contenido",
+              "modelo": "sonnet",
+              "llamadas": 2,
+              "tokens": 5000,
+              "corridas": 2,
+              "correcciones": 0,
+              "anotaciones": {
+                "bien": 0,
+                "mal": 0
+              }
+            }
+          ],
+          "totales": {
+            "corridas": 2,
+            "tokens": 38000,
+            "estados": {
+              "aprobada": 2
+            }
+          }
+        },
+        {
+          "orquestacion": "marketing-digital/videos",
+          "corridas": [
+            {
+              "corrida": "ejemplo-video-002",
+              "repositorio": "tema-ficticio-jardin",
+              "estado": "rechazada",
+              "archivo": "crudas/marketing-digital/videos/ejemplo-video-002.jsonl",
+              "inicio": "2026-11-06T01:29:58.780+00:00",
+              "fin": "2026-11-06T01:29:58.782+00:00",
+              "vueltas": 0,
+              "tokens": 15000,
+              "agentes": [
+                "estratega-contenido",
+                "guionista",
+                "lider-marketing-digital",
+                "productor-video",
+                "revisor-guion",
+                "revisor-video"
+              ],
+              "eventos": 16,
+              "anotaciones": {
+                "bien": 0,
+                "mal": 0
+              }
+            },
+            {
+              "corrida": "ejemplo-video-001",
+              "repositorio": "tema-ficticio-jardin",
+              "estado": "aprobada",
+              "archivo": "crudas/marketing-digital/videos/ejemplo-video-001.jsonl",
+              "inicio": "2026-11-06T01:29:58.769+00:00",
+              "fin": "2026-11-06T01:29:58.769+00:00",
+              "vueltas": 1,
+              "tokens": 23000,
+              "agentes": [
+                "analista-rendimiento",
+                "estratega-contenido",
+                "guionista",
+                "lider-marketing-digital",
+                "productor-video",
+                "publicador-promotor",
+                "revisor-guion",
+                "revisor-video"
+              ],
+              "eventos": 25,
+              "anotaciones": {
+                "bien": 0,
+                "mal": 0
+              }
+            }
+          ],
+          "agentes": [
+            {
+              "agente": "guionista",
+              "nombre": "Guionista",
+              "rol": "escritura-contenido",
+              "modelo": "sonnet",
+              "llamadas": 3,
+              "tokens": 7500,
+              "corridas": 2,
+              "correcciones": 1,
+              "anotaciones": {
+                "bien": 0,
+                "mal": 0
+              }
+            },
+            {
+              "agente": "revisor-guion",
+              "nombre": "Revisor de guion",
+              "rol": "solo-lectura",
+              "modelo": "opus",
+              "llamadas": 3,
+              "tokens": 5500,
+              "corridas": 2,
+              "correcciones": 0,
+              "anotaciones": {
+                "bien": 0,
+                "mal": 0
+              }
+            },
+            {
+              "agente": "estratega-contenido",
+              "nombre": "Estratega de contenido",
+              "rol": "diseno",
+              "modelo": "opus",
+              "llamadas": 2,
+              "tokens": 5000,
+              "corridas": 2,
+              "correcciones": 0,
+              "anotaciones": {
+                "bien": 0,
+                "mal": 0
+              }
+            },
+            {
+              "agente": "lider-marketing-digital",
+              "nombre": "Líder de marketing digital",
+              "rol": "lider",
+              "modelo": "opus",
+              "llamadas": 2,
+              "tokens": 5000,
+              "corridas": 2,
+              "correcciones": 0,
+              "anotaciones": {
+                "bien": 0,
+                "mal": 0
+              }
+            },
+            {
+              "agente": "productor-video",
+              "nombre": "Productor de video",
+              "rol": "produccion",
+              "modelo": "sonnet",
+              "llamadas": 2,
+              "tokens": 5000,
+              "corridas": 2,
+              "correcciones": 0,
+              "anotaciones": {
+                "bien": 0,
+                "mal": 0
+              }
+            },
+            {
+              "agente": "revisor-video",
+              "nombre": "Revisor de video",
+              "rol": "solo-lectura",
+              "modelo": "sonnet",
+              "llamadas": 2,
+              "tokens": 5000,
+              "corridas": 2,
+              "correcciones": 0,
+              "anotaciones": {
+                "bien": 0,
+                "mal": 0
+              }
+            },
+            {
+              "agente": "analista-rendimiento",
+              "nombre": "Analista de rendimiento",
+              "rol": "solo-lectura",
+              "modelo": "sonnet",
+              "llamadas": 1,
+              "tokens": 2500,
+              "corridas": 1,
+              "correcciones": 0,
+              "anotaciones": {
+                "bien": 0,
+                "mal": 0
+              }
+            },
+            {
+              "agente": "publicador-promotor",
+              "nombre": "Publicador y promotor",
+              "rol": "publicacion",
+              "modelo": "sonnet",
+              "llamadas": 1,
+              "tokens": 2500,
+              "corridas": 1,
+              "correcciones": 0,
+              "anotaciones": {
+                "bien": 0,
+                "mal": 0
+              }
+            }
+          ],
+          "totales": {
+            "corridas": 2,
+            "tokens": 38000,
+            "estados": {
+              "rechazada": 1,
+              "aprobada": 1
+            }
+          }
+        }
+      ],
+      "totales": {
+        "corridas": 4,
+        "tokens": 76000
+      }
+    },
+    {
       "piso": "recepcion-triaje",
       "orquestaciones": [
         {
@@ -378,8 +706,8 @@
               "repositorio": "cliente-ficticio-app",
               "estado": "rechazada",
               "archivo": "crudas/recepcion-triaje/principal/ejemplo-004.jsonl",
-              "inicio": "2026-11-06T01:46:20.433+00:00",
-              "fin": "2026-11-06T01:46:20.435+00:00",
+              "inicio": "2026-11-06T01:29:58.750+00:00",
+              "fin": "2026-11-06T01:29:58.750+00:00",
               "vueltas": 0,
               "tokens": 10500,
               "agentes": [
@@ -399,8 +727,8 @@
               "repositorio": "cliente-ficticio-api",
               "estado": "escalada",
               "archivo": "crudas/recepcion-triaje/principal/ejemplo-003.jsonl",
-              "inicio": "2026-11-06T01:46:20.425+00:00",
-              "fin": "2026-11-06T01:46:20.425+00:00",
+              "inicio": "2026-11-06T01:29:58.734+00:00",
+              "fin": "2026-11-06T01:29:58.750+00:00",
               "vueltas": 4,
               "tokens": 15500,
               "agentes": [
@@ -420,8 +748,8 @@
               "repositorio": "cliente-ficticio-blog",
               "estado": "aprobada",
               "archivo": "crudas/recepcion-triaje/principal/ejemplo-002.jsonl",
-              "inicio": "2026-11-06T01:46:20.418+00:00",
-              "fin": "2026-11-06T01:46:20.418+00:00",
+              "inicio": "2026-11-06T01:29:58.734+00:00",
+              "fin": "2026-11-06T01:29:58.734+00:00",
               "vueltas": 1,
               "tokens": 12500,
               "agentes": [
@@ -441,8 +769,8 @@
               "repositorio": "cliente-ficticio-tienda",
               "estado": "aprobada",
               "archivo": "crudas/recepcion-triaje/principal/ejemplo-001.jsonl",
-              "inicio": "2026-11-06T01:46:20.409+00:00",
-              "fin": "2026-11-06T01:46:20.417+00:00",
+              "inicio": "2026-11-06T01:29:58.734+00:00",
+              "fin": "2026-11-06T01:29:58.734+00:00",
               "vueltas": 0,
               "tokens": 10500,
               "agentes": [

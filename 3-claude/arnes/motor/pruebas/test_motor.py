@@ -47,7 +47,7 @@ class PerfilesReales(unittest.TestCase):
             total += len(perfiles)
             for p in perfiles.values():
                 self.assertEqual(p.tope_tokens_por_llamada, 40_000)
-        self.assertEqual(total, 24)  # recepción 4 + frontend 7 + backend 8 + datos 5
+        self.assertEqual(total, 37)  # recepción 4 + frontend 7 + backend 8 + datos 5 + marketing digital 13
 
     def test_modelo_invalido_se_rechaza(self):
         with tempfile.TemporaryDirectory() as d:
@@ -55,6 +55,62 @@ class PerfilesReales(unittest.TestCase):
             f.write_text("---\nid: x\nrol: lider\nmodelo: gpt\n---\n", encoding="utf-8")
             with self.assertRaises(PerfilInvalido):
                 cargar_perfil(f)
+
+
+class GrafosReales(unittest.TestCase):
+    def test_todos_los_grafos_son_validos_contra_los_perfiles_de_su_piso(self):
+        grafos = sorted((RAIZ_CLAUDE / "arnes" / "grafo").glob("*.json"))
+        self.assertGreaterEqual(len(grafos), 3)
+        for f in grafos:
+            g = cargar_grafo(f)
+            validar_grafo(g, cargar_perfiles(RAIZ_CLAUDE / "departamentos" / g["piso"] / "agentes"))
+            self.assertTrue(f.stem == g["piso"] or f.stem == g["id"].replace("/", "--"), f.name)
+
+
+class MarketingDigital(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.raiz = Path(self.tmp.name)
+        self.perfiles = cargar_perfiles(RAIZ_CLAUDE / "departamentos" / "marketing-digital" / "agentes")
+
+    def correr(self, orq, guion=None, aprueba=True, corrida="m1"):
+        g = cargar_grafo(RAIZ_CLAUDE / "arnes" / "grafo" / f"marketing-digital--{orq}.json")
+        self.ejecutor = EjecutorSimulado(guion)
+        self.trazas = Trazas.de_grafo(g, corrida, self.raiz)
+        self.aprobador = AprobadorFijo(aprueba)
+        return Motor(g, self.perfiles, self.ejecutor, self.trazas, self.aprobador).correr("tema-de-prueba")
+
+    def test_libros_de_punta_a_punta_con_la_aprobacion_de_juanse(self):
+        r = self.correr("libros")
+        self.assertEqual(r.estado, "aprobada")
+        self.assertEqual(self.aprobador.pedidas, ["Aprobar el libro"])
+        pasos = [p for (p, _, _) in self.ejecutor.llamadas]
+        self.assertEqual(pasos, ["encargo", "curaduria", "plano", "redaccion", "edicion", "cumplimiento", "paquete"])
+        self.assertTrue((self.raiz / "crudas" / "marketing-digital" / "libros" / "m1.jsonl").exists())
+
+    def test_si_cumplimiento_culpa_al_plano_vuelve_al_arquitecto(self):
+        malo = Resultado(tokens_entrada=100, tokens_salida=100, hallazgos=[{"gravedad": "bloquea", "responsable": "arquitecto-libros"}])
+        r = self.correr("libros", {("cumplimiento", 1): malo})
+        self.assertEqual(r.estado, "aprobada")
+        pasos = [p for (p, _, _) in self.ejecutor.llamadas]
+        self.assertEqual(pasos.count("plano"), 2)
+        self.assertEqual(pasos.count("cumplimiento"), 2)
+        self.assertEqual(pasos.count("curaduria"), 1)
+
+    def test_videos_no_publica_si_juanse_no_aprueba(self):
+        r = self.correr("videos", aprueba=False)
+        self.assertEqual(r.estado, "rechazada")
+        pasos = [p for (p, _, _) in self.ejecutor.llamadas]
+        self.assertNotIn("publicacion", pasos)
+        self.assertNotIn("analisis", pasos)
+        self.assertEqual(pasos[-1], "revision-video")
+
+    def test_un_guion_que_no_se_corrige_en_tres_vueltas_escala(self):
+        malo = Resultado(tokens_entrada=100, tokens_salida=100, hallazgos=[{"gravedad": "bloquea", "responsable": "guionista"}])
+        r = self.correr("videos", {("revision-guion", i): malo for i in (1, 2, 3, 4)})
+        self.assertEqual(r.estado, "escalada")
+        self.assertEqual(self.aprobador.pedidas, [])
 
 
 class FlujoNormal(Base):

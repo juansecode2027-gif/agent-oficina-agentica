@@ -5,6 +5,7 @@ Uso (desde la raíz del repositorio):
     python 3-claude/arnes/motor/simular.py recepcion-triaje --auto     # aprueba sola
     python 3-claude/arnes/motor/simular.py recepcion-triaje --auto --falla-revision 2
     python 3-claude/arnes/motor/simular.py recepcion-triaje --por-estado   # espera la respuesta de estado_cli.py
+    python 3-claude/arnes/motor/simular.py marketing-digital --orquestacion libros --auto   # pisos con varios loops
 
 `--falla-revision N` hace que el revisor encuentre un hallazgo que bloquea en sus primeros N
 intentos, para ver los loops de corrección y el escalamiento (con N = 3 o más escala).
@@ -29,6 +30,7 @@ from trazas import RAIZ_CLAUDE, Trazas, leer  # noqa: E402
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("piso", help="identificador del piso, por ejemplo recepcion-triaje")
+    ap.add_argument("--orquestacion", help="para pisos con varios loops: usa el grafo <piso>--<orquestacion>.json (por ejemplo libros)")
     ap.add_argument("--auto", action="store_true", help="aprobar sin preguntar")
     ap.add_argument("--falla-revision", type=int, default=0, help="cuántas veces el revisor bloquea antes de aprobar")
     ap.add_argument("--por-estado", action="store_true", help="dejar la aprobación pendiente en SQLite y esperar a que otro canal la responda (60 s)")
@@ -36,7 +38,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--corrida", help="id de la corrida (por defecto, piso + fecha y hora)")
     args = ap.parse_args(argv)
 
-    grafo = cargar_grafo(RAIZ_CLAUDE / "arnes" / "grafo" / f"{args.piso}.json")
+    nombre = f"{args.piso}--{args.orquestacion}" if args.orquestacion else args.piso
+    grafo = cargar_grafo(RAIZ_CLAUDE / "arnes" / "grafo" / f"{nombre}.json")
     perfiles = cargar_perfiles(RAIZ_CLAUDE / "departamentos" / args.piso / "agentes")
 
     guion = {}
@@ -47,7 +50,7 @@ def main(argv: list[str] | None = None) -> int:
                 tokens_entrada=300, tokens_salida=200, resumen="[simulado] hallazgo que bloquea",
                 hallazgos=[{"gravedad": "bloquea", "responsable": revisor["corrige"].get("por_defecto") and next(iter(revisor["corrige"]["vuelve"]))}])
 
-    corrida = args.corrida or f"{args.piso}-{datetime.now():%Y%m%d-%H%M%S}"
+    corrida = args.corrida or f"{nombre}-{datetime.now():%Y%m%d-%H%M%S}"
     estado = Estado(Path(args.db) if args.db else None)
     if args.por_estado:
         aprobador = AprobadorEstado(estado, corrida, args.piso, espera_max=60)

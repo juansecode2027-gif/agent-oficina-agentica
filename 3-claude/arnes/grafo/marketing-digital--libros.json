@@ -1,0 +1,57 @@
+{
+  "id": "marketing-digital/libros",
+  "piso": "marketing-digital",
+  "version_arnes": "1.1",
+  "vueltas_maximas": 3,
+  "fuente": "3-claude/departamentos/marketing-digital/orquestaciones/libros.md",
+  "pasos": [
+    {
+      "id": "encargo",
+      "agente": "lider-marketing-digital"
+    },
+    {
+      "id": "curaduria",
+      "agente": "curador-contenido"
+    },
+    {
+      "id": "plano",
+      "agente": "arquitecto-libros"
+    },
+    {
+      "id": "redaccion",
+      "agente": "redactor-libros"
+    },
+    {
+      "id": "edicion",
+      "agente": "editor-libros",
+      "corrige": {
+        "max": 3,
+        "vuelve": {
+          "redactor-libros": "redaccion"
+        },
+        "por_defecto": "redaccion"
+      }
+    },
+    {
+      "id": "cumplimiento",
+      "agente": "revisor-cumplimiento",
+      "corrige": {
+        "max": 3,
+        "vuelve": {
+          "redactor-libros": "redaccion",
+          "arquitecto-libros": "plano"
+        },
+        "por_defecto": "redaccion"
+      }
+    },
+    {
+      "id": "aprobacion",
+      "aprobacion": "Aprobar el libro",
+      "detalle": "Juanse ve el libro, la ficha de venta y los reportes de edición y de cumplimiento."
+    },
+    {
+      "id": "paquete",
+      "agente": "lider-marketing-digital"
+    }
+  ]
+}

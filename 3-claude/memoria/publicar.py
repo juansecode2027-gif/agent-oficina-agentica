@@ -401,17 +401,18 @@ def _corrida_en_vivo(estado: Estado, corrida: str) -> dict:
 def loop(estado: Estado, raiz_claude: Path = RAIZ_CLAUDE, alcance: str | None = None) -> dict:
     """El monitor del loop de cada oficina: grafo, partes, la corrida más reciente paso a paso e indicadores."""
     from motor import cargar_grafo
+    # un grafo por orquestación: <piso>.json o <piso>--<orquestación>.json, indexados por su id
+    carpeta = raiz_claude / "arnes" / "grafo"
+    grafos = {g["id"]: g for g in (cargar_grafo(f) for f in sorted(carpeta.glob("*.json")))} if carpeta.is_dir() else {}
     pisos = []
     for pi in procedimental(raiz_claude)["pisos"]:
         piso = pi["piso"]
         if alcance and piso != alcance:
             continue
         perfiles = cargar_perfiles(raiz_claude / "departamentos" / piso / "agentes") if (raiz_claude / "departamentos" / piso / "agentes").is_dir() else {}
-        ruta_grafo = raiz_claude / "arnes" / "grafo" / f"{piso}.json"
-        grafo = cargar_grafo(ruta_grafo) if ruta_grafo.exists() else None
         orqs = []
         for o in pi["orquestaciones"]:
-            g = grafo if grafo and grafo["id"] == o["id"] else None
+            g = grafos.get(o["id"])
             minimo = len({x["id"] for x in g["pasos"] if x.get("agente")}) if g else None
             ind, sug = _indicadores(estado, piso, o["id"], minimo)
             ultima = estado._filas("SELECT corrida FROM eventos WHERE piso=? AND orquestacion=? AND tipo='corrida_iniciada' ORDER BY ts DESC, rowid DESC LIMIT 1", (piso, o["id"]))
@@ -480,6 +481,15 @@ def _ejemplo(destino: Path) -> dict:
                                               ("ejemplo-003", "cliente-ficticio-api", mala(4), True),
                                               ("ejemplo-004", "cliente-ficticio-app", {}, False)]:
             Motor(grafo, perfiles, EjecutorSimulado(guion, tokens_por_paso=1500), Trazas.de_grafo(grafo, corrida, raiz_ep), AprobadorFijo(aprueba)).correr(repo)
+            estado.indexar(corrida, raiz_ep)
+        md = cargar_perfiles(RAIZ_CLAUDE / "departamentos" / "marketing-digital" / "agentes")
+        culpa = lambda paso, quien: {(paso, 1): Resultado(tokens_entrada=300, tokens_salida=200, hallazgos=[{"gravedad": "bloquea", "responsable": quien}])}
+        for orq, corrida, guion, aprueba in [("libros", "ejemplo-libro-001", {}, True),
+                                             ("libros", "ejemplo-libro-002", culpa("cumplimiento", "arquitecto-libros"), True),
+                                             ("videos", "ejemplo-video-001", culpa("revision-guion", "guionista"), True),
+                                             ("videos", "ejemplo-video-002", {}, False)]:
+            g = cargar_grafo(RAIZ_CLAUDE / "arnes" / "grafo" / f"marketing-digital--{orq}.json")
+            Motor(g, md, EjecutorSimulado(guion, tokens_por_paso=2500), Trazas.de_grafo(g, corrida, raiz_ep), AprobadorFijo(aprueba)).correr("tema-ficticio-jardin")
             estado.indexar(corrida, raiz_ep)
         anotar("ejemplo-002", 18, "bien", "corrigió a la primera vuelta", raiz_ep)
         anotar("ejemplo-003", 18, "mal", "escaló: el líder repitió el mismo error", raiz_ep)

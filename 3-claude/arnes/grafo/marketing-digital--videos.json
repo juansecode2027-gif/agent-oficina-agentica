@@ -1,0 +1,60 @@
+{
+  "id": "marketing-digital/videos",
+  "piso": "marketing-digital",
+  "version_arnes": "1.1",
+  "vueltas_maximas": 3,
+  "fuente": "3-claude/departamentos/marketing-digital/orquestaciones/videos.md",
+  "pasos": [
+    {
+      "id": "encargo",
+      "agente": "lider-marketing-digital"
+    },
+    {
+      "id": "plan",
+      "agente": "estratega-contenido"
+    },
+    {
+      "id": "guion",
+      "agente": "guionista"
+    },
+    {
+      "id": "revision-guion",
+      "agente": "revisor-guion",
+      "corrige": {
+        "max": 3,
+        "vuelve": {
+          "guionista": "guion"
+        },
+        "por_defecto": "guion"
+      }
+    },
+    {
+      "id": "produccion",
+      "agente": "productor-video"
+    },
+    {
+      "id": "revision-video",
+      "agente": "revisor-video",
+      "corrige": {
+        "max": 3,
+        "vuelve": {
+          "productor-video": "produccion"
+        },
+        "por_defecto": "produccion"
+      }
+    },
+    {
+      "id": "aprobacion",
+      "aprobacion": "Aprobar el video",
+      "detalle": "Juanse ve el video, el título, la descripción con el enlace y el aviso de promoción, y el horario."
+    },
+    {
+      "id": "publicacion",
+      "agente": "publicador-promotor"
+    },
+    {
+      "id": "analisis",
+      "agente": "analista-rendimiento"
+    }
+  ]
+}
