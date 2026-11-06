@@ -163,6 +163,8 @@ class Motor:
             reabierto = False
             for p in grupo:
                 etiqueta = p.get("aprobacion_antes")
+                if p.get("opcional") and p["id"] not in self._activados:
+                    etiqueta = None  # un paso opcional que nadie activó no pide su aprobación previa
                 if etiqueta and not self._aprobar(etiqueta, f"Antes del paso {p['id']}"):
                     return self._terminar("rechazada", etiqueta)
                 if "aprobacion" in p and "agente" not in p:
@@ -228,6 +230,7 @@ class Motor:
                     return self._terminar("escalada", f"{maximo} vueltas sin resolver en {ids}")
                 destinos = {c.get("vuelve", {}).get(h.get("responsable", ""), c.get("por_defecto")) for _, c, bl in bloqueos for h in bl}
                 destinos.discard(None)
+                self._activados.update(destinos)  # si un revisor pide el trabajo de un opcional, ese opcional ya hace falta
                 self._ev("correccion", paso=ids, vuelta=self.vueltas, responsables=responsables, vuelve_a=sorted(destinos))
                 # vuelven a trabajar los responsables, y después se vuelve a correr a TODOS los revisores del grupo:
                 # la corrección pudo romper algo que otro revisor ya había dado por bueno
