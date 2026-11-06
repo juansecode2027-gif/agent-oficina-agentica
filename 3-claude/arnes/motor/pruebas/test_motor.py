@@ -113,6 +113,59 @@ class MarketingDigital(unittest.TestCase):
         self.assertEqual(self.aprobador.pedidas, [])
 
 
+class RevisoresEnParalelo(unittest.TestCase):
+    """Dos revisores que corren al mismo tiempo (como el Tester y el Revisor de Frontend y Backend)."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.raiz = Path(self.tmp.name)
+        self.perfiles = cargar_perfiles(RAIZ_CLAUDE / "departamentos" / "recepcion-triaje" / "agentes")
+        corrige = {"max": 3, "vuelve": {"redactor-encargo": "hacer"}, "por_defecto": "hacer"}
+        self.grafo = {"id": "prueba-paralelo", "piso": "recepcion-triaje", "vueltas_maximas": 3, "pasos": [
+            {"id": "hacer", "agente": "redactor-encargo"},
+            {"id": "rev1", "agente": "analista-repositorio", "grupo_paralelo": "rev", "corrige": corrige},
+            {"id": "rev2", "agente": "revisor-ruta", "grupo_paralelo": "rev", "corrige": corrige},
+            {"id": "aprobacion", "aprobacion": "Aprobar"}]}
+
+    def correr(self, guion, corrida="p1"):
+        self.ejecutor = EjecutorSimulado(guion)
+        self.trazas = Trazas.de_grafo(self.grafo, corrida, self.raiz)
+        self.aprobador = AprobadorFijo(True)
+        r = Motor(self.grafo, self.perfiles, self.ejecutor, self.trazas, self.aprobador).correr()
+        return r, [p for (p, _, _) in self.ejecutor.llamadas]
+
+    def test_si_los_dos_revisores_bloquean_se_atienden_los_dos_en_una_sola_vuelta(self):
+        guion = {("rev1", 1): BLOQUEA("redactor-encargo"), ("rev2", 1): BLOQUEA("redactor-encargo")}
+        r, pasos = self.correr(guion)
+        self.assertEqual(r.estado, "aprobada")
+        self.assertEqual(r.vueltas, 1)  # una sola vuelta, no una por revisor
+        self.assertEqual(pasos.count("hacer"), 2)  # el responsable trabaja una vez más, no dos
+        self.assertEqual((pasos.count("rev1"), pasos.count("rev2")), (2, 2))  # y los dos revisores vuelven a revisar
+        ev = [e for e in leer("p1", self.raiz) if e["tipo"] == "correccion"]
+        self.assertEqual(len(ev), 1)
+        self.assertEqual(ev[0]["paso"], "rev1+rev2")
+
+    def test_si_solo_bloquea_el_segundo_tambien_vuelve_a_correr_el_primero(self):
+        r, pasos = self.correr({("rev2", 1): BLOQUEA("redactor-encargo")})
+        self.assertEqual(r.estado, "aprobada")
+        self.assertEqual((pasos.count("rev1"), pasos.count("rev2")), (2, 2))  # el primero había dado el visto bueno antes de la corrección
+
+    def test_el_hallazgo_del_segundo_revisor_ya_no_se_pierde(self):
+        # antes de la corrección, el motor se detenía en el primero y el segundo nunca llegaba a corregirse
+        guion = {("rev1", 1): BLOQUEA("redactor-encargo"), ("rev2", 1): BLOQUEA("redactor-encargo"), ("rev2", 2): BLOQUEA("redactor-encargo")}
+        r, pasos = self.correr(guion)
+        self.assertEqual(r.vueltas, 2)  # el bloqueo que quedaba del segundo se atendió en su propia vuelta
+        self.assertEqual(r.estado, "aprobada")
+
+    def test_tres_vueltas_se_aceptan_y_a_la_cuarta_escala(self):
+        guion = {(rev, i): BLOQUEA("redactor-encargo") for rev in ("rev1", "rev2") for i in (1, 2, 3, 4)}
+        r, _ = self.correr(guion)
+        self.assertEqual(r.estado, "escalada")
+        self.assertEqual(r.vueltas, 4)
+        self.assertEqual(self.aprobador.pedidas, [])
+
+
 class FlujoNormal(Base):
     def test_recepcion_completa_sin_fallas(self):
         r = self.motor().correr("repo")
