@@ -1,6 +1,6 @@
 # Estructura del proyecto — Oficina agéntica DevMinus Dubái
 
-**Avance:** 41 de 75 carpetas con contenido.
+**Avance:** 44 de 75 carpetas con contenido.
 
 Generado por `scripts/estructura.py`. No editar a mano: se sobrescribe.
 
@@ -30,13 +30,13 @@ Generado por `scripts/estructura.py`. No editar a mano: se sobrescribe.
 | ✅ | `3-claude/arnes/` | Arnés compartido: lo que hace funcionar a todos los agentes (no debe depender del modelo) |
 | ⬜ | `3-claude/arnes/versiones/` | Versión vigente del arnés, copia de la anterior y registro de cambios |
 | ⬜ | `3-claude/arnes/perfiles/` | Perfil de cada departamento: equipo, líder, herramientas por rol y orden de pantallas |
-| ⬜ | `3-claude/arnes/permisos-por-rol/` | Qué herramienta puede usar cada rol; quien escribe nunca revisa |
+| ✅ | `3-claude/arnes/permisos-por-rol/` | Qué herramienta puede usar cada rol; quien escribe nunca revisa |
 | ⬜ | `3-claude/arnes/topes/` | Máximo de vueltas, de tiempo y de costo por trabajo |
 | ✅ | `3-claude/arnes/grafo/` | Mapa de quién le entrega trabajo a quién en cada loop |
 | ✅ | `3-claude/arnes/motor/` | Motor mínimo del arnés (decisión A18): corre un loop paso a paso con paralelo, correcciones de máximo 3 vueltas, topes, pausa, cola de 3 repos, aprobación y trazas. Sin llamar a Claude: el ejecutor real va aparte |
 | ✅ | `3-claude/arnes/motor/pruebas/` | Pruebas del motor con agentes simulados, sin gastar tokens |
-| ⬜ | `3-claude/catalogo-herramientas/` | Catálogo único de herramientas que los repos pueden usar; si no está, no se usa |
-| ⬜ | `3-claude/catalogo-herramientas/herramientas/` | Una ficha por herramienta: tipo, qué permite, quién la usa, cómo se accede (sin secretos) y estado |
+| ✅ | `3-claude/catalogo-herramientas/` | Catálogo único de herramientas que los repos pueden usar; si no está, no se usa |
+| ✅ | `3-claude/catalogo-herramientas/herramientas/` | Una ficha por herramienta: tipo, qué permite, quién la usa, cómo se accede (sin secretos) y estado |
 | ⬜ | `3-claude/catalogo-herramientas/solicitudes/` | Herramientas pedidas que no están en el catálogo, con contador de frecuencia |
 | ✅ | `3-claude/departamentos/` | Un equipo de agentes por piso; el identificador es la función, no el número |
 | ✅ | `3-claude/departamentos/_plantilla/` | Molde de un piso (decisión A15): LEEME.md, agente.md y orquestacion.md. Cada piso lleva LEEME.md, proceso.md, orquestaciones/, agentes/ y compartidos/ |

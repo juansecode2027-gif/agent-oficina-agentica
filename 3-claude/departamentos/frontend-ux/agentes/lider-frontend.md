@@ -26,6 +26,7 @@ Coordina el piso: fija el objetivo, reparte el trabajo, junta las preguntas para
 - `necesidades-backend.md`, cuando la interfaz pide datos o endpoints nuevos.
 
 ## 4. Qué puede hacer
+- **Herramientas del arnés:** leer archivo, buscar archivos, buscar texto, escribir documento, ver cambios (ver `3-claude/arnes/permisos-por-rol/frontend-ux.json`).
 - Leer todos los documentos del piso.
 - Repartir tareas y decidir el orden si dos agentes tocan lo mismo.
 - Preguntar a Juanse por medio del arnés.

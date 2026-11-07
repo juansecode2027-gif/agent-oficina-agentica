@@ -23,6 +23,7 @@ Prueba que todo funcione como lo usará una persona. Encuentra las fallas antes 
 - `reporte-pruebas.md`: qué se probó, qué pasó y qué falló, con el responsable de cada falla.
 
 ## 4. Qué puede hacer
+- **Herramientas del arnés:** leer archivo, buscar archivos, buscar texto, escribir documento, editar pruebas, correr pruebas, instalar dependencias, ver cambios, guardar cambios (ver `3-claude/arnes/permisos-por-rol/frontend-ux.json`).
 - Escribir y ejecutar pruebas de componentes y de recorridos completos.
 
 ## 5. Qué no puede hacer
