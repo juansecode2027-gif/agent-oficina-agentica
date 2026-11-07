@@ -8,13 +8,14 @@ Corre el loop de **un piso** (nivel 2 del arnés, decisión A18). Es código det
 | `perfil.py` | Lee el encabezado de un perfil de agente (id, rol, modelo, tope) |
 | `topes.py` | Tope por llamada (40.000) y por trabajo `(agentes + 6) × 40.000` |
 | `trazas.py` | Escribe la memoria episódica en tres capas y tapa secretos |
+| `permisos.py` | Permisos por rol: qué herramientas del catálogo lleva cada agente, qué rutas puede editar y la validación de las reglas (quien escribe nunca verifica, rutas sin pisarse) |
 | `aprobacion.py` | Aprobación humana: terminal, fija (pruebas) o por el estado (la responde otro canal) |
 | `estado.py` | SQLite: cola, aprobaciones pendientes con «gana la primera respuesta», índice de trazas y consultas |
 | `cola.py` | Cola de repositorios, máximo 3 activos, sobre SQLite |
 | `estado_cli.py` | Consola: ver y responder aprobaciones, ver la cola, indexar y consultar trazas |
 | `ejecutor.py` | Interfaz del ejecutor y el ejecutor simulado |
 | `simular.py` | Corre un piso completo con agentes simulados |
-| `pruebas/` | 55 pruebas sin gastar tokens |
+| `pruebas/` | 64 pruebas sin gastar tokens |
 
 El grafo de cada piso vive en `3-claude/arnes/grafo/<piso>.json` y se escribe a partir de su `orquestaciones/*.md`. Existen los de `recepcion-triaje`, `marketing-digital` (libros y videos), `frontend-ux`, `backend-apis`, `datos-sql` y `ai-engineering`.
 

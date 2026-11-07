@@ -1,0 +1,122 @@
+"""Permisos por rol: qué herramientas del catálogo lleva cada agente y qué rutas puede editar.
+
+El ejecutor real le pasará a cada agente SOLO sus herramientas; este módulo carga los permisos, responde
+si un agente puede usar una herramienta sobre una ruta y valida que las reglas del arnés se cumplan:
+
+  1. cada herramienta asignada existe en el catálogo;
+  2. quien edita código no corre pruebas, y quien corre pruebas no edita código (quien escribe nunca verifica);
+  3. los roles de solo lectura y los líderes no editan código;
+  4. las rutas de dos agentes que escriben no se pisan;
+  5. solo quien edita tiene `guardar-cambios`.
+
+No llama a Claude ni ejecuta comandos.
+"""
+from __future__ import annotations
+
+import json
+import re
+from functools import lru_cache
+from pathlib import Path
+
+from perfil import Perfil
+from trazas import RAIZ_CLAUDE
+
+CATALOGO = RAIZ_CLAUDE / "catalogo-herramientas" / "herramientas" / "herramientas.json"
+CARPETA_PERMISOS = RAIZ_CLAUDE / "arnes" / "permisos-por-rol"
+EDITAN = {"editar-codigo", "editar-pruebas"}
+SIN_EDICION = {"solo-lectura", "lider", "diseno"}
+
+# rutas de muestra para comprobar que dos agentes no pueden editar el mismo archivo
+MUESTRAS = ["src/App.tsx", "src/main.tsx", "src/index.css", "src/pages/Inicio.tsx", "src/components/Boton.tsx",
+            "src/components/Boton.module.css", "src/home/tokens.css", "src/stores/authStore.ts", "src/store/x.ts",
+            "src/services/api.ts", "src/lib/fechas.ts", "src/contexts/Sesion.tsx", "src/hooks/useDatos.ts",
+            "src/types/tipos.ts", "src/supabaseClient.ts", "src/blog/blogStore.ts", "src/blog/postService.ts",
+            "src/components/Boton.test.tsx", "src/lib/fechas.test.ts", "src/test/setup.ts", "src/setupTests.ts",
+            "vitest.config.ts", "index.html", "public/logo.png", "tailwind.config.js", "postcss.config.js",
+            "package.json", "vite.config.ts", "tsconfig.json", ".env", "src/.env.local"]
+
+
+class PermisoInvalido(ValueError):
+    pass
+
+
+@lru_cache(maxsize=None)
+def _regex(patron: str) -> re.Pattern:
+    """Convierte un patrón de rutas (**, *, ?) en una expresión regular de ruta completa."""
+    i, out = 0, ""
+    while i < len(patron):
+        if patron.startswith("**/", i):
+            out += "(?:.*/)?"; i += 3
+        elif patron.startswith("**", i):
+            out += ".*"; i += 2
+        elif patron[i] == "*":
+            out += "[^/]*"; i += 1
+        elif patron[i] == "?":
+            out += "[^/]"; i += 1
+        else:
+            out += re.escape(patron[i]); i += 1
+    return re.compile(out + r"\Z")
+
+
+def coincide(ruta: str, patrones: list[str]) -> bool:
+    ruta = ruta.replace("\\", "/").lstrip("./")
+    return any(_regex(p).match(ruta) for p in patrones)
+
+
+def cargar_catalogo(ruta: Path = CATALOGO) -> dict[str, dict]:
+    datos = json.loads(Path(ruta).read_text(encoding="utf-8"))
+    return {h["id"]: h for h in datos["herramientas"]}
+
+
+def cargar_permisos(piso: str, carpeta: Path = CARPETA_PERMISOS) -> dict:
+    return json.loads((Path(carpeta) / f"{piso}.json").read_text(encoding="utf-8"))
+
+
+def herramientas_de(permisos: dict, agente: str) -> list[str]:
+    return list(permisos["agentes"][agente]["herramientas"])
+
+
+def puede_editar(permisos: dict, agente: str, ruta: str) -> bool:
+    """¿Puede este agente editar esa ruta? Nunca `.env` ni `.git`."""
+    a = permisos["agentes"].get(agente)
+    r = ruta.replace("\\", "/")
+    if not a or not EDITAN & set(a["herramientas"]) or "rutas" not in a:
+        return False
+    if coincide(r, ["**/.env", "**/.env.*", ".env", ".env.*", "**/.git/**", ".git/**"]):
+        return False
+    return coincide(r, a["rutas"].get("incluye", [])) and not coincide(r, a["rutas"].get("excluye", []))
+
+
+def puede_instalar(permisos: dict, agente: str, paquete: str) -> bool:
+    """Los paquetes fuera de la lista del agente piden la aprobación de Juanse (aquí responde False)."""
+    a = permisos["agentes"].get(agente, {})
+    return "instalar-dependencias" in a.get("herramientas", []) and paquete in a.get("paquetes", [])
+
+
+def validar_permisos(permisos: dict, perfiles: dict[str, Perfil], catalogo: dict[str, dict] | None = None) -> None:
+    catalogo = catalogo if catalogo is not None else cargar_catalogo()
+    agentes = permisos["agentes"]
+    faltan = set(perfiles) - set(agentes)
+    if faltan:
+        raise PermisoInvalido(f"agentes sin permisos: {sorted(faltan)}")
+    for nombre, a in agentes.items():
+        if nombre not in perfiles:
+            raise PermisoInvalido(f"permiso para '{nombre}', que no tiene perfil en el piso")
+        hs = set(a["herramientas"])
+        for h in hs:
+            if h not in catalogo:
+                raise PermisoInvalido(f"{nombre}: la herramienta '{h}' no está en el catálogo")
+        if "editar-codigo" in hs and "correr-pruebas" in hs:
+            raise PermisoInvalido(f"{nombre}: quien edita código no corre pruebas")
+        if "correr-pruebas" in hs and "editar-codigo" in hs:
+            raise PermisoInvalido(f"{nombre}: quien corre pruebas no edita código")
+        if perfiles[nombre].rol in SIN_EDICION and hs & EDITAN:
+            raise PermisoInvalido(f"{nombre}: el rol {perfiles[nombre].rol} no edita código")
+        if "guardar-cambios" in hs and not hs & EDITAN:
+            raise PermisoInvalido(f"{nombre}: guardar-cambios solo para quien edita")
+        if hs & EDITAN and not a.get("rutas", {}).get("incluye"):
+            raise PermisoInvalido(f"{nombre}: edita pero no tiene rutas asignadas")
+    for ruta in MUESTRAS:
+        dueños = [n for n in agentes if puede_editar(permisos, n, ruta)]
+        if len(dueños) > 1:
+            raise PermisoInvalido(f"la ruta {ruta} la pueden editar varios agentes: {dueños}")

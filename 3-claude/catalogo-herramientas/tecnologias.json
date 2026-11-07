@@ -1,0 +1,64 @@
+{
+  "version": "0.1.0",
+  "fecha": "2026-11-06",
+  "base": "hellominus.com",
+  "hangar": "H1 · Stack tecnológico por defecto (decisión A35)",
+  "areas": [
+    {
+      "id": "frontend",
+      "por_defecto": "React 18 + Vite 5",
+      "acompana": [
+        "TypeScript",
+        "React Router 6",
+        "Zustand (un store por dominio)",
+        "Tailwind + CSS Modules",
+        "Supabase JS"
+      ],
+      "alternativas": [
+        "Next.js",
+        "Vue"
+      ]
+    },
+    {
+      "id": "backend",
+      "por_defecto": "Node + Express",
+      "acompana": [
+        "pg",
+        "JWT",
+        "multer",
+        "nodemailer"
+      ],
+      "alternativas": [
+        "FastAPI",
+        "Supabase Edge Functions"
+      ]
+    },
+    {
+      "id": "bases-de-datos",
+      "por_defecto": "Supabase con PostgreSQL",
+      "acompana": [
+        "Migraciones solo de agregar",
+        "Multi-tenant",
+        "Desarrollo y producción separados"
+      ],
+      "alternativas": [
+        "Redis",
+        "MongoDB"
+      ]
+    },
+    {
+      "id": "deploy",
+      "por_defecto": "Vercel",
+      "proximo": "Cloudflare",
+      "acompana": [
+        "vercel.json",
+        "npm run build"
+      ],
+      "alternativas": [
+        "Docker",
+        "GitHub Actions",
+        "Sentry"
+      ]
+    }
+  ]
+}

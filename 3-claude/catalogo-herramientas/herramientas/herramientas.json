@@ -1,0 +1,204 @@
+{
+  "version": "0.1.0",
+  "fecha": "2026-11-06",
+  "estado": "borrador",
+  "alcances": {
+    "copia": "La copia de trabajo de la corrida, nunca el repositorio original.",
+    "corrida": "Los documentos de la corrida en el Archivador (todas las carpetas de esa corrida), solo para leer.",
+    "carpeta-propia": "La carpeta del propio agente en el Archivador: <archivador>/<edificio>/<oficina>/<corrida>/<agente>/.",
+    "rutas": "Solo las rutas que su permiso le asigna.",
+    "paquetes": "Solo los paquetes de la lista permitida del piso."
+  },
+  "reglas": [
+    "Ninguna herramienta acepta combinaciones libres de comandos: nada de `;`, `&&`, `|`, redirecciones ni comandos que no estén en su lista.",
+    "Todo comando corre dentro de la copia de trabajo y con su tiempo máximo.",
+    "Nunca se leen ni se escriben archivos `.env` ni carpetas `.git` a mano.",
+    "Ninguna herramienta sube a un remoto (`git push`) ni abre internet, salvo el registro de paquetes de npm para instalar los permitidos.",
+    "Lo que no está en este catálogo no se usa: se registra una solicitud en `solicitudes/` y Juanse decide."
+  ],
+  "herramientas": [
+    {
+      "id": "leer-archivo",
+      "nombre": "Leer archivo",
+      "tipo": "lectura",
+      "sdk": "Read",
+      "hace": "Abre un archivo para leerlo.",
+      "alcance": [
+        "copia",
+        "corrida"
+      ],
+      "comandos": []
+    },
+    {
+      "id": "buscar-archivos",
+      "nombre": "Buscar archivos",
+      "tipo": "lectura",
+      "sdk": "Glob",
+      "hace": "Encuentra archivos por nombre o patrón.",
+      "alcance": [
+        "copia",
+        "corrida"
+      ],
+      "comandos": []
+    },
+    {
+      "id": "buscar-texto",
+      "nombre": "Buscar texto",
+      "tipo": "lectura",
+      "sdk": "Grep",
+      "hace": "Busca palabras o patrones dentro de los archivos.",
+      "alcance": [
+        "copia",
+        "corrida"
+      ],
+      "comandos": []
+    },
+    {
+      "id": "escribir-documento",
+      "nombre": "Escribir documento",
+      "tipo": "documento",
+      "sdk": "Write",
+      "hace": "Crea o reescribe los documentos de su paso (diagnóstico, plan, maqueta, cambios, reportes, resumen).",
+      "alcance": [
+        "carpeta-propia"
+      ],
+      "comandos": []
+    },
+    {
+      "id": "editar-codigo",
+      "nombre": "Editar código",
+      "tipo": "escritura",
+      "sdk": "Edit, Write",
+      "hace": "Crea o cambia archivos de la aplicación, solo en las rutas de su especialidad.",
+      "alcance": [
+        "copia",
+        "rutas"
+      ],
+      "comandos": []
+    },
+    {
+      "id": "editar-pruebas",
+      "nombre": "Editar pruebas",
+      "tipo": "escritura",
+      "sdk": "Edit, Write",
+      "hace": "Crea o cambia archivos de prueba y la configuración de Vitest; nunca el código de la aplicación.",
+      "alcance": [
+        "copia",
+        "rutas"
+      ],
+      "comandos": []
+    },
+    {
+      "id": "comprobar-tipos",
+      "nombre": "Comprobar tipos",
+      "tipo": "comando",
+      "sdk": "Bash",
+      "hace": "Revisa que el código TypeScript no tenga errores de tipos.",
+      "alcance": [
+        "copia"
+      ],
+      "comandos": [
+        "npm run typecheck",
+        "npx tsc --noEmit"
+      ],
+      "tiempo_max_s": 180
+    },
+    {
+      "id": "compilar",
+      "nombre": "Compilar",
+      "tipo": "comando",
+      "sdk": "Bash",
+      "hace": "Compila la aplicación para comprobar que se construye.",
+      "alcance": [
+        "copia"
+      ],
+      "comandos": [
+        "npm run build"
+      ],
+      "tiempo_max_s": 300
+    },
+    {
+      "id": "correr-pruebas",
+      "nombre": "Correr pruebas",
+      "tipo": "comando",
+      "sdk": "Bash",
+      "hace": "Ejecuta las pruebas con Vitest.",
+      "alcance": [
+        "copia"
+      ],
+      "comandos": [
+        "npx vitest run"
+      ],
+      "tiempo_max_s": 300
+    },
+    {
+      "id": "instalar-dependencias",
+      "nombre": "Instalar dependencias",
+      "tipo": "comando",
+      "sdk": "Bash",
+      "hace": "Instala las dependencias del proyecto o un paquete de la lista permitida. Un paquete fuera de la lista pide aprobación de Juanse.",
+      "alcance": [
+        "copia",
+        "paquetes"
+      ],
+      "comandos": [
+        "npm install",
+        "npm install <paquete>"
+      ],
+      "tiempo_max_s": 600
+    },
+    {
+      "id": "ver-cambios",
+      "nombre": "Ver cambios",
+      "tipo": "lectura",
+      "sdk": "Bash",
+      "hace": "Muestra qué cambió en la copia, sin modificar nada.",
+      "alcance": [
+        "copia"
+      ],
+      "comandos": [
+        "git status",
+        "git diff",
+        "git log --oneline -20"
+      ],
+      "tiempo_max_s": 30
+    },
+    {
+      "id": "guardar-cambios",
+      "nombre": "Guardar cambios",
+      "tipo": "escritura",
+      "sdk": "Bash",
+      "hace": "Deja un punto de control en el Git local de la copia al terminar cada vuelta. Nunca sube nada a un remoto.",
+      "alcance": [
+        "copia"
+      ],
+      "comandos": [
+        "git add -A",
+        "git commit -m \"<agente>: <paso> (vuelta <n>)\""
+      ],
+      "tiempo_max_s": 30
+    }
+  ],
+  "en_evaluacion": [
+    {
+      "id": "revisar-estilo",
+      "nombre": "Revisar estilo (ESLint)",
+      "por_que": "Solo hellominus.com lo usa; se añade si Juanse lo aprueba."
+    },
+    {
+      "id": "capturas-de-pantalla",
+      "nombre": "Capturas de pantalla (Playwright)",
+      "por_que": "Permitiría comparar la pantalla real con la maqueta; hoy solo se usa Vitest."
+    },
+    {
+      "id": "abrir-app",
+      "nombre": "Abrir la aplicación (vite dev)",
+      "por_que": "Va junto con las capturas de pantalla."
+    },
+    {
+      "id": "buscar-documentacion",
+      "nombre": "Buscar documentación en la web",
+      "por_que": "Abre internet; necesita la decisión de Juanse."
+    }
+  ]
+}
