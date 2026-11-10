@@ -42,7 +42,7 @@ export class Concept4Builder extends Concept3Builder {
     // Sede DevMinus 120 × 120 m en (0, 0, 0) -> helipuerto en voladizo a 547 m en cara sur (0, 548.2, 84)
     this.helicopterState.basePosition.set(0, 548.2, 84);
     this.helicopterState.flightRadius = 340;
-    this.towerLODState = null;
+    this.towerInteriorStats = { drawCalls: 0, triangles: 0 };
   }
 
   buildAll() {
@@ -667,46 +667,128 @@ export class Concept4Builder extends Concept3Builder {
   }
 
   /**
-   * Auxiliar para fusionar varias cajas en un único BufferGeometry estilizado (agente / escritorio)
+   * Auxiliar para crear el atlas único (1024 × 2048 px) con los 13 nombres de departamento
+   * en tono de alto contraste y letra >= 8 m en fachada.
    */
-  mergeStylizedBoxes(parts) {
+  createTowerDeptAtlasTexture(departments) {
+    const W = 1024;
+    const H = 2048;
+    const canvas = document.createElement('canvas');
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext('2d');
+
+    ctx.clearRect(0, 0, W, H);
+    const bandH = H / departments.length;
+
+    departments.forEach((dept, i) => {
+      const y0 = i * bandH;
+      const pad = 10;
+
+      // Fondo oscuro translúcido de alto contraste frente al vidrio y las luminarias cálidas
+      ctx.fillStyle = 'rgba(6, 10, 20, 0.78)';
+      ctx.beginPath();
+      ctx.roundRect(12, y0 + pad, W - 24, bandH - pad * 2, 16);
+      ctx.fill();
+
+      // Acento lateral del color oficial del departamento
+      ctx.fillStyle = dept.color;
+      ctx.beginPath();
+      ctx.roundRect(12, y0 + pad, 20, bandH - pad * 2, 10);
+      ctx.fill();
+
+      ctx.strokeStyle = 'rgba(226, 232, 240, 0.28)';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.roundRect(12, y0 + pad, W - 24, bandH - pad * 2, 16);
+      ctx.stroke();
+
+      // Texto de alto contraste (blanco puro) usando pStart/pEnd/pisos/nombre oficiales
+      const label = `${dept.pisos} · ${dept.nombre.toUpperCase()}`;
+      let fontSize = 86;
+      ctx.font = `800 ${fontSize}px "Space Grotesk", "Segoe UI", sans-serif`;
+      while (ctx.measureText(label).width > W - 110 && fontSize > 46) {
+        fontSize -= 4;
+        ctx.font = `800 ${fontSize}px "Space Grotesk", "Segoe UI", sans-serif`;
+      }
+
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.9)';
+      ctx.shadowBlur = 8;
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillText(label, W * 0.5 + 10, y0 + bandH * 0.5 + 2);
+      ctx.shadowBlur = 0;
+    });
+
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = Math.min(8, this.maxAnisotropy || 4);
+    tex.needsUpdate = true;
+    return tex;
+  }
+
+  /**
+   * Construye un BufferGeometry combinado de quads verticales en las 3 caras visibles (Sur, Este, Oeste)
+   * mapeados a las bandas UV de createTowerDeptAtlasTexture.
+   */
+  buildDeptSignsGeometry(entries, totalDepts, towerW, towerD, width = 64, height = 10.6) {
     const positions = [];
     const normals = [];
     const uvs = [];
     const indices = [];
-    let vertexOffset = 0;
+    let vOff = 0;
 
-    parts.forEach(({ w, h, d, x = 0, y = 0, z = 0 }) => {
-      const box = new THREE.BoxGeometry(w, h, d);
-      box.translate(x, y, z);
-      const posAttr = box.attributes.position;
-      const normAttr = box.attributes.normal;
-      const uvAttr = box.attributes.uv;
-      const idx = box.index;
+    const pushFace = (cx, cy, cz, nx, ny, nz, rx, ry, rz, ux, uy, uz, u0, v0, u1, v1) => {
+      const hw = width * 0.5;
+      const hh = height * 0.5;
+      const corners = [
+        [-hw, -hh],
+        [hw, -hh],
+        [hw, hh],
+        [-hw, hh]
+      ];
+      corners.forEach(([lx, ly]) => {
+        positions.push(
+          cx + rx * lx + ux * ly,
+          cy + ry * lx + uy * ly,
+          cz + rz * lx + uz * ly
+        );
+        normals.push(nx, ny, nz);
+      });
+      uvs.push(u0, v0, u1, v0, u1, v1, u0, v1);
+      indices.push(vOff, vOff + 1, vOff + 2, vOff, vOff + 2, vOff + 3);
+      vOff += 4;
+    };
 
-      for (let i = 0; i < posAttr.count; i++) {
-        positions.push(posAttr.getX(i), posAttr.getY(i), posAttr.getZ(i));
-        normals.push(normAttr.getX(i), normAttr.getY(i), normAttr.getZ(i));
-        uvs.push(uvAttr.getX(i), uvAttr.getY(i));
-      }
-      for (let i = 0; i < idx.count; i++) {
-        indices.push(idx.getX(i) + vertexOffset);
-      }
-      vertexOffset += posAttr.count;
-      box.dispose();
+    const offsetOut = 0.48;
+    entries.forEach(({ deptIndex, y }) => {
+      // En CanvasTexture flipY = true: banda i arriba (y0=i*bandH) corresponde a V near 1 - i/N
+      const vTop = 1 - deptIndex / totalDepts - 0.002;
+      const vBot = 1 - (deptIndex + 1) / totalDepts + 0.002;
+      const uMin = 0.01;
+      const uMax = 0.99;
+
+      // Cara Sur (+Z)
+      pushFace(0, y, towerD * 0.5 + offsetOut, 0, 0, 1, 1, 0, 0, 0, 1, 0, uMin, vBot, uMax, vTop);
+      // Cara Este (+X)
+      pushFace(towerW * 0.5 + offsetOut, y, 0, 1, 0, 0, 0, 0, -1, 0, 1, 0, uMin, vBot, uMax, vTop);
+      // Cara Oeste (-X)
+      pushFace(-towerW * 0.5 - offsetOut, y, 0, -1, 0, 0, 0, 0, 1, 0, 1, 0, uMin, vBot, uMax, vTop);
     });
 
-    const merged = new THREE.BufferGeometry();
-    merged.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-    merged.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
-    merged.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
-    merged.setIndex(indices);
-    return merged;
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+    geo.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
+    geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+    geo.setIndex(indices);
+    return geo;
   }
 
   /**
    * 9. SEDE DEVMINUS EN (0, 0): PRISMA CONSTANTE 120 × 120 m × 770 m,
-   *    140 PISOS / 13 DEPARTAMENTOS OFICIALES, VIDRIO TRANSPARENTE Y AGENTES IA CON LOD GPU (< 400 m)
+   *    140 PISOS REALES ESTÁTICOS (12 TRANSICIÓN DE 7,10 m + 128 OFICINAS DE 3,94375 m = 590 m),
+   *    13 DEPARTAMENTOS OFICIALES VISIBLES A TRAVÉS DEL VIDRIO DESDE CUALQUIER DISTANCIA
    */
   buildDevMinusHeadquarters() {
     const hqStage = this.stages.find((s) => s.id === 'rascacielos-corporativo');
@@ -718,11 +800,19 @@ export class Concept4Builder extends Concept3Builder {
     const crownH = 25;   // 590 -> 615 m
     const totalH = 770;  // 615 -> 770 m aguja
     const numFloors = 140;
-    const floorH = bodyH / numFloors; // 4.2143 m por piso
+    const numTransitionFloors = 12;
+    const transFloorH = 7.10; // 12 × 7.10 = 85.20 m
+    const normFloorH = (bodyH - numTransitionFloors * transFloorH) / (numFloors - numTransitionFloors); // 3.94375 m (~3,94 m)
 
     const hqGroup = new THREE.Group();
     hqGroup.position.set(0, 0, 0);
     hqGroup.userData = { stageId: hqStage.id, stageData: hqStage };
+
+    const markStatic = (obj) => {
+      obj.matrixAutoUpdate = false;
+      obj.updateMatrix();
+      return obj;
+    };
 
     const devMinusBlueMat = new THREE.MeshStandardMaterial({
       color: 0x4b8dff,
@@ -741,6 +831,7 @@ export class Concept4Builder extends Concept3Builder {
     podiumPlinth.position.y = 1.6;
     podiumPlinth.receiveShadow = true;
     podiumPlinth.userData = { stageId: hqStage.id };
+    markStatic(podiumPlinth);
     hqGroup.add(podiumPlinth);
     this.pickableMeshes.push(podiumPlinth);
 
@@ -750,88 +841,506 @@ export class Concept4Builder extends Concept3Builder {
     );
     podiumGlowRing.rotation.x = Math.PI / 2;
     podiumGlowRing.position.y = 4.2;
+    markStatic(podiumGlowRing);
     hqGroup.add(podiumGlowRing);
 
-    // Núcleo estructural interior central (40 × 588 × 40 m) con franjas verticales DevMinus
+    // ------------------------------------------------------------------------
+    // PASO 3A: NÚCLEO CENTRAL OPACO Y OSCURO (36 × 36 m × 588 m) SIN LUCES DE NEÓN
+    // ------------------------------------------------------------------------
+    const coreMat = new THREE.MeshStandardMaterial({
+      color: 0x0b111e,
+      roughness: 0.92,
+      metalness: 0.08
+    });
     const innerCore = new THREE.Mesh(
-      new THREE.BoxGeometry(40, bodyH - 2, 40),
-      this.materials.darkCarbon
+      new THREE.BoxGeometry(36, bodyH - 2, 36),
+      coreMat
     );
     innerCore.position.y = bodyH * 0.5;
+    innerCore.renderOrder = 0;
     innerCore.userData = { stageId: hqStage.id };
+    markStatic(innerCore);
     hqGroup.add(innerCore);
     this.pickableMeshes.push(innerCore);
 
-    [[-19.5, -19.5], [19.5, -19.5], [-19.5, 19.5], [19.5, 19.5]].forEach(([cx, cz]) => {
-      const coreBeacon = new THREE.Mesh(new THREE.BoxGeometry(1.6, bodyH - 6, 1.6), devMinusBlueMat);
-      coreBeacon.position.set(cx, bodyH * 0.5, cz);
-      hqGroup.add(coreBeacon);
-    });
+    // Mapeo exacto piso (1..140) -> departamento oficial usando pStart / pEnd
+    const getDeptInfo = (floorNum) => {
+      for (let i = 0; i < TORRE_DEPARTMENTS_4.length; i++) {
+        const d = TORRE_DEPARTMENTS_4[i];
+        if (floorNum >= d.pStart && floorNum <= d.pEnd) {
+          return { dept: d, deptIndex: i };
+        }
+      }
+      return { dept: TORRE_DEPARTMENTS_4[0], deptIndex: 0 };
+    };
 
-    // 140 losas de piso (InstancedMesh) + parteluces horizontales por piso
-    const slabGeo = new THREE.BoxGeometry(towerW - 3.2, 0.38, towerD - 3.2);
+    const floorsMeta = [];
+    let cursorY = 0;
+    for (let f = 0; f < numFloors; f++) {
+      const floorNum = f + 1;
+      const { dept, deptIndex } = getDeptInfo(floorNum);
+      const isTransition = floorNum > 1 && floorNum === dept.pStart;
+      const h = isTransition ? transFloorH : normFloorH;
+      const yBottom = cursorY;
+      cursorY += h;
+      floorsMeta.push({
+        f,
+        floorNum,
+        dept,
+        deptIndex,
+        isTransition,
+        h,
+        yBottom,
+        yTop: cursorY
+      });
+    }
+
+    // Geometría unitaria compartida para todo el interior instanciado (12 tris/caja)
+    const unitBoxGeo = new THREE.BoxGeometry(1, 1, 1);
+
+    // ------------------------------------------------------------------------
+    // PASO 3B: 140 LOSAS CON CANTO CLARO (0,68 m) + 560 LUMINARIAS DE CIELO RASO
+    // ------------------------------------------------------------------------
     const slabMat = new THREE.MeshStandardMaterial({
       color: 0xffffff,
       roughness: 0.72,
-      metalness: 0.25
+      metalness: 0.14
     });
-    const slabInst = new THREE.InstancedMesh(slabGeo, slabMat, numFloors);
+    const slabInst = new THREE.InstancedMesh(unitBoxGeo, slabMat, numFloors);
     slabInst.receiveShadow = true;
+    slabInst.renderOrder = 0;
 
-    const transomBarGeo = new THREE.BoxGeometry(towerW + 0.5, 0.32, 0.45);
-    const transomMat = new THREE.MeshStandardMaterial({
-      color: 0x334155,
-      roughness: 0.35,
-      metalness: 0.85
+    const ceilingLightMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+    const ceilingLightsInst = new THREE.InstancedMesh(unitBoxGeo, ceilingLightMat, numFloors * 4);
+    ceilingLightsInst.renderOrder = 0;
+
+    // ------------------------------------------------------------------------
+    // PASO 3C: 12 PISOS DE TRANSICIÓN RETRANQUEADOS CON PERSIANAS (7,10 m ALTURA)
+    // ------------------------------------------------------------------------
+    const transFloors = floorsMeta.filter((fm) => fm.isTransition);
+    const transCoreMat = new THREE.MeshStandardMaterial({
+      color: 0x0f172a,
+      roughness: 0.85,
+      metalness: 0.18
     });
-    const transomInst = new THREE.InstancedMesh(transomBarGeo, transomMat, numFloors * 4);
+    const transitionCoreInst = new THREE.InstancedMesh(
+      unitBoxGeo,
+      transCoreMat,
+      transFloors.length
+    );
+    transitionCoreInst.renderOrder = 0;
 
-    // Mapeo piso -> departamento oficial (1..140)
-    const getDeptForFloor = (floorNum) =>
-      TORRE_DEPARTMENTS_4.find((d) => floorNum >= d.pMin && floorNum <= d.pMax) || TORRE_DEPARTMENTS_4[0];
+    const louverMat = new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      roughness: 0.42,
+      metalness: 0.68
+    });
+    const transitionLouverInst = new THREE.InstancedMesh(
+      unitBoxGeo,
+      louverMat,
+      transFloors.length * 16 // 4 lamas horizontales × 4 caras
+    );
+    transitionLouverInst.renderOrder = 0;
+
+    // ------------------------------------------------------------------------
+    // PASO 3D: MOBILIARIO Y DIVISIONES ESTÁTICAS CON CARÁCTER POR DEPARTAMENTO
+    // ------------------------------------------------------------------------
+    const deskEntries = [];
+    const partEntries = [];
+
+    const layoutStyleForDept = (deptId) => {
+      if (deptId === 'frontend-ux' || deptId === 'backend-apis' || deptId === 'ai-engineering') {
+        return 'islands';
+      }
+      if (
+        deptId === 'datos-sql' ||
+        deptId === 'seguridad' ||
+        deptId === 'devops-cloud' ||
+        deptId === 'costos-eficiencia'
+      ) {
+        return 'rows';
+      }
+      if (deptId === 'reserva') {
+        return 'reserve';
+      }
+      return 'executive';
+    };
 
     const dummy = new THREE.Object3D();
     const tmpColor = new THREE.Color();
-    let tIdx = 0;
+    const warmWhite = new THREE.Color(0xffe9c4);
+    const slabFloorTone = new THREE.Color(0x3a4659);
+    const deptColorObj = new THREE.Color();
 
-    for (let f = 0; f < numFloors; f++) {
-      const floorNum = f + 1;
-      const y = f * floorH + 0.2;
-      const dept = getDeptForFloor(floorNum);
+    let clIdx = 0;
+    let tcIdx = 0;
+    let lvIdx = 0;
 
-      dummy.position.set(0, y, 0);
+    floorsMeta.forEach((fm) => {
+      const { f, floorNum, dept, deptIndex, isTransition, h, yBottom, yTop } = fm;
+      deptColorObj.set(dept.color);
+
+      // Losa estructural de 0,68 m de espesor (piso medio oscuro interior para resaltar muebles y canto claro perimetral)
+      const slabSpan = isTransition ? 112.0 : towerW - 2.2;
+      dummy.position.set(0, yBottom + 0.34, 0);
       dummy.rotation.set(0, 0, 0);
-      dummy.scale.set(1, 1, 1);
+      dummy.scale.set(slabSpan, 0.68, slabSpan);
       dummy.updateMatrix();
       slabInst.setMatrixAt(f, dummy.matrix);
 
-      // Tinte sutil de la losa según el color del departamento
-      tmpColor.set('#2b3648').lerp(new THREE.Color(dept.color), 0.22);
+      if (isTransition) {
+        tmpColor.set(0x273244).lerp(deptColorObj, 0.18);
+      } else {
+        tmpColor.copy(slabFloorTone).lerp(deptColorObj, 0.24);
+      }
       slabInst.setColorAt(f, tmpColor);
 
-      // Parteluces perimetrales del piso
-      const halfW = towerW * 0.5;
-      const halfD = towerD * 0.5;
-      const transomFaces = [
-        { x: 0, z: halfD + 0.1, rotY: 0 },
-        { x: 0, z: -halfD - 0.1, rotY: 0 },
-        { x: halfW + 0.1, z: 0, rotY: Math.PI / 2 },
-        { x: -halfW - 0.1, z: 0, rotY: Math.PI / 2 }
+      // Regla de intensidad por piso (garantizando >= 25% reserva y >= 20% en todo departamento)
+      let intensity;
+      if (isTransition) {
+        intensity = 0.22;
+      } else if (dept.id === 'reserva') {
+        const localIdx = floorNum - dept.pStart;
+        const mod4 = localIdx % 4;
+        if (mod4 === 0) intensity = 0.56;       // 25% luz tenue clara
+        else if (mod4 === 2) intensity = 0.42;  // 25% luz tenue suave
+        else if (mod4 === 1) intensity = 0.28;  // 25% tenue mínima
+        else intensity = 0.14;                  // 25% casi apagado (75% activo/tenue)
+      } else {
+        const tier = (floorNum * 7 + deptIndex * 3) % 10;
+        if (tier < 5) intensity = 0.90 + (tier % 3) * 0.05; // 50% muy iluminados
+        else if (tier < 8) intensity = 0.55 + (tier % 2) * 0.12; // 30% luz media/tenue
+        else if (tier === 8) intensity = 0.32; // 10% tenue
+        else intensity = 0.13;                 // 10% casi apagado
+      }
+
+      // Color cálido de oficina mezclado claramente con el tono del departamento (50% cálido / 50% depto)
+      const panelY = yTop - 0.54;
+      const bayOffset = isTransition ? 33.0 : 39.5;
+      const bayLong = isTransition ? 72.0 : 88.0;
+      const bayShort = isTransition ? 50.0 : 58.0;
+      const bayWidth = isTransition ? 11.0 : 17.0;
+
+      const ceilingBays = [
+        { x: 0, z: bayOffset, sx: bayLong, sz: bayWidth },
+        { x: 0, z: -bayOffset, sx: bayLong, sz: bayWidth },
+        { x: bayOffset, z: 0, sx: bayWidth, sz: bayShort },
+        { x: -bayOffset, z: 0, sx: bayWidth, sz: bayShort }
       ];
-      transomFaces.forEach((tf) => {
-        dummy.position.set(tf.x, y + 0.15, tf.z);
-        dummy.rotation.set(0, tf.rotY, 0);
+
+      ceilingBays.forEach((bay, bIdx) => {
+        const bayGain = bIdx % 2 === 0 ? 1.0 : 0.90;
+        dummy.position.set(bay.x, panelY, bay.z);
+        dummy.rotation.set(0, 0, 0);
+        dummy.scale.set(bay.sx, 0.38, bay.sz);
+        dummy.updateMatrix();
+        ceilingLightsInst.setMatrixAt(clIdx, dummy.matrix);
+
+        tmpColor.copy(warmWhite).lerp(deptColorObj, 0.52).multiplyScalar(intensity * bayGain);
+        ceilingLightsInst.setColorAt(clIdx, tmpColor);
+        clIdx++;
+      });
+
+      // Pisos de transición: núcleo retranqueado + 4 bandas de persianas por cada una de las 4 caras
+      if (isTransition) {
+        dummy.position.set(0, yBottom + h * 0.5 + 0.15, 0);
+        dummy.rotation.set(0, 0, 0);
+        dummy.scale.set(110.5, h - 1.1, 110.5);
+        dummy.updateMatrix();
+        transitionCoreInst.setMatrixAt(tcIdx++, dummy.matrix);
+
+        const louverColor = new THREE.Color(0x64748b).lerp(deptColorObj, 0.28);
+        for (let bar = 0; bar < 4; bar++) {
+          const ly = yBottom + 1.35 + bar * 1.45;
+          const faces = [
+            { x: 0, z: 58.2, sx: 117.2, sz: 1.0 },
+            { x: 0, z: -58.2, sx: 117.2, sz: 1.0 },
+            { x: 58.2, z: 0, sx: 1.0, sz: 115.2 },
+            { x: -58.2, z: 0, sx: 1.0, sz: 115.2 }
+          ];
+          faces.forEach((fc) => {
+            dummy.position.set(fc.x, ly, fc.z);
+            dummy.rotation.set(0, 0, 0);
+            dummy.scale.set(fc.sx, 0.42, fc.sz);
+            dummy.updateMatrix();
+            transitionLouverInst.setMatrixAt(lvIdx, dummy.matrix);
+            transitionLouverInst.setColorAt(lvIdx, louverColor);
+            lvIdx++;
+          });
+        }
+        return; // sin mobiliario de oficinas en pisos mecánicos de transición
+      }
+
+      // Bloques estáticos de escritorios y divisiones distintas según el departamento
+      const style = layoutStyleForDept(dept.id);
+      const baseFloorY = yBottom + 0.68;
+      const deskCol = new THREE.Color(0x1f293b).lerp(deptColorObj, 0.16);
+      const partCol = new THREE.Color(0x475569).lerp(deptColorObj, 0.18);
+
+      if (style === 'islands') {
+        // Isletas colaborativas abiertas alrededor del núcleo
+        const islandSpots = [
+          [-26, 36], [26, 36], [-26, -36], [26, -36],
+          [-38, -12], [-38, 12], [38, -12], [38, 12]
+        ];
+        islandSpots.forEach(([ix, iz]) => {
+          const alongX = Math.abs(iz) > Math.abs(ix);
+          deskEntries.push({
+            x: ix,
+            y: baseFloorY + 0.42,
+            z: iz,
+            sx: alongX ? 9.5 : 4.2,
+            sy: 0.84,
+            sz: alongX ? 4.2 : 9.5,
+            color: deskCol
+          });
+        });
+        [[-14, 38], [14, -38], [-38, 0], [38, 0]].forEach(([px, pz]) => {
+          const alongX = Math.abs(pz) > Math.abs(px);
+          partEntries.push({
+            x: px,
+            y: baseFloorY + 0.82,
+            z: pz,
+            sx: alongX ? 11.0 : 0.35,
+            sy: 1.64,
+            sz: alongX ? 0.35 : 11.0,
+            color: partCol
+          });
+        });
+      } else if (style === 'rows') {
+        // Hileras paralelas de racks/consolas de alta densidad
+        [-42, -28, 28, 42].forEach((rx) => {
+          [-34, 0, 34].forEach((rz) => {
+            deskEntries.push({
+              x: rx,
+              y: baseFloorY + 0.62,
+              z: rz,
+              sx: 3.4,
+              sy: 1.24,
+              sz: 12.0,
+              color: deskCol
+            });
+          });
+        });
+        [[-35, 0], [35, 0], [0, 38], [0, -38]].forEach(([px, pz]) => {
+          partEntries.push({
+            x: px,
+            y: baseFloorY + 0.92,
+            z: pz,
+            sx: Math.abs(px) > Math.abs(pz) ? 0.38 : 16.0,
+            sy: 1.84,
+            sz: Math.abs(px) > Math.abs(pz) ? 18.0 : 0.38,
+            color: partCol
+          });
+        });
+      } else if (style === 'reserve') {
+        // Poca densidad en pisos de reserva para mantener lectura limpia y ordenada
+        [[-34, 34], [34, 34], [-34, -34], [34, -34]].forEach(([rx, rz]) => {
+          deskEntries.push({
+            x: rx,
+            y: baseFloorY + 0.40,
+            z: rz,
+            sx: 6.5,
+            sy: 0.80,
+            sz: 3.6,
+            color: deskCol
+          });
+        });
+        [[-40, 0], [40, 0]].forEach(([px, pz]) => {
+          partEntries.push({
+            x: px,
+            y: baseFloorY + 0.78,
+            z: pz,
+            sx: 0.35,
+            sy: 1.56,
+            sz: 12.0,
+            color: partCol
+          });
+        });
+      } else {
+        // Oficinas perimetrales y mesas largas de dirección/salas
+        [[0, 40], [0, -40], [-40, 0], [40, 0]].forEach(([rx, rz]) => {
+          const alongX = Math.abs(rz) > Math.abs(rx);
+          deskEntries.push({
+            x: rx,
+            y: baseFloorY + 0.44,
+            z: rz,
+            sx: alongX ? 16.0 : 5.2,
+            sy: 0.88,
+            sz: alongX ? 5.2 : 16.0,
+            color: deskCol
+          });
+        });
+        [[-22, 39], [22, 39], [-22, -39], [22, -39], [-39, -22], [39, 22]].forEach(([px, pz]) => {
+          partEntries.push({
+            x: px,
+            y: baseFloorY + 1.05,
+            z: pz,
+            sx: Math.abs(pz) > Math.abs(px) ? 0.35 : 15.5,
+            sy: 2.1,
+            sz: Math.abs(pz) > Math.abs(px) ? 15.5 : 0.35,
+            color: partCol
+          });
+        });
+      }
+    });
+
+    slabInst.instanceMatrix.needsUpdate = true;
+    if (slabInst.instanceColor) slabInst.instanceColor.needsUpdate = true;
+    ceilingLightsInst.instanceMatrix.needsUpdate = true;
+    if (ceilingLightsInst.instanceColor) ceilingLightsInst.instanceColor.needsUpdate = true;
+    transitionCoreInst.instanceMatrix.needsUpdate = true;
+    transitionLouverInst.instanceMatrix.needsUpdate = true;
+    if (transitionLouverInst.instanceColor) transitionLouverInst.instanceColor.needsUpdate = true;
+
+    [slabInst, ceilingLightsInst, transitionCoreInst, transitionLouverInst].forEach((inst) => {
+      markStatic(inst);
+      hqGroup.add(inst);
+    });
+
+    // InstancedMesh de escritorios y tabiques estáticos
+    const desksInst = new THREE.InstancedMesh(
+      unitBoxGeo,
+      new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.65, metalness: 0.22 }),
+      Math.max(1, deskEntries.length)
+    );
+    desksInst.renderOrder = 0;
+    deskEntries.forEach((d, idx) => {
+      dummy.position.set(d.x, d.y, d.z);
+      dummy.rotation.set(0, 0, 0);
+      dummy.scale.set(d.sx, d.sy, d.sz);
+      dummy.updateMatrix();
+      desksInst.setMatrixAt(idx, dummy.matrix);
+      desksInst.setColorAt(idx, d.color);
+    });
+    desksInst.instanceMatrix.needsUpdate = true;
+    if (desksInst.instanceColor) desksInst.instanceColor.needsUpdate = true;
+    markStatic(desksInst);
+    hqGroup.add(desksInst);
+
+    const partitionsInst = new THREE.InstancedMesh(
+      unitBoxGeo,
+      new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.55, metalness: 0.15 }),
+      Math.max(1, partEntries.length)
+    );
+    partitionsInst.renderOrder = 0;
+    partEntries.forEach((p, idx) => {
+      dummy.position.set(p.x, p.y, p.z);
+      dummy.rotation.set(0, 0, 0);
+      dummy.scale.set(p.sx, p.sy, p.sz);
+      dummy.updateMatrix();
+      partitionsInst.setMatrixAt(idx, dummy.matrix);
+      partitionsInst.setColorAt(idx, p.color);
+    });
+    partitionsInst.instanceMatrix.needsUpdate = true;
+    if (partitionsInst.instanceColor) partitionsInst.instanceColor.needsUpdate = true;
+    markStatic(partitionsInst);
+    hqGroup.add(partitionsInst);
+
+    // ------------------------------------------------------------------------
+    // NOMBRES DISCRETOS DE LOS 13 DEPARTAMENTOS (LETRAS >= 8 M EN ATLAS ÚNICO)
+    // ------------------------------------------------------------------------
+    const atlasTex = this.createTowerDeptAtlasTexture(TORRE_DEPARTMENTS_4);
+    const atlasSignMat = new THREE.MeshBasicMaterial({
+      map: atlasTex,
+      transparent: true,
+      depthWrite: false
+    });
+    this.emissiveSignMaterials.push(atlasSignMat);
+
+    const standardSignEntries = [];
+    let aiSignEntry = null;
+    TORRE_DEPARTMENTS_4.forEach((dept, idx) => {
+      const startFloor = floorsMeta[dept.pStart - 1];
+      if (!startFloor) return;
+      // Ubicar en el primer piso de oficinas del departamento (evitando riostras del helipuerto en P126-P131)
+      const yOffset =
+        dept.id === 'sala-resultados'
+          ? transFloorH + 3.2
+          : startFloor.isTransition
+          ? transFloorH + 5.2
+          : 9.2;
+      const signY = startFloor.yBottom + yOffset;
+      if (dept.id === 'ai-engineering') {
+        aiSignEntry = { deptIndex: idx, y: signY };
+      } else {
+        standardSignEntries.push({ deptIndex: idx, y: signY });
+      }
+    });
+
+    const stdSignsGeo = this.buildDeptSignsGeometry(
+      standardSignEntries,
+      TORRE_DEPARTMENTS_4.length,
+      towerW,
+      towerD,
+      78,
+      11.4
+    );
+    const deptSignsMesh = new THREE.Mesh(stdSignsGeo, atlasSignMat);
+    deptSignsMesh.renderOrder = 3;
+    markStatic(deptSignsMesh);
+    hqGroup.add(deptSignsMesh);
+
+    const aiSignsGeo = this.buildDeptSignsGeometry(
+      aiSignEntry ? [aiSignEntry] : [],
+      TORRE_DEPARTMENTS_4.length,
+      towerW,
+      towerD,
+      78,
+      11.4
+    );
+    const aiEngSignMesh = new THREE.Mesh(aiSignsGeo, atlasSignMat);
+    aiEngSignMesh.renderOrder = 3;
+    aiEngSignMesh.userData = {
+      stageId: hqStage.id,
+      openConceptId: 'oficina-ai'
+    };
+    markStatic(aiEngSignMesh);
+    hqGroup.add(aiEngSignMesh);
+    this.pickableMeshes.push(aiEngSignMesh);
+
+    // ------------------------------------------------------------------------
+    // PARTELUCES Y CANTOS CLAROS DE LOSA EN FACHADA (HORIZONTALES 0,60 m + 48 VERTICALES)
+    // ------------------------------------------------------------------------
+    const slabEdgeMat = new THREE.MeshStandardMaterial({
+      color: 0xd5dfec,
+      roughness: 0.45,
+      metalness: 0.35
+    });
+    const transomMat = new THREE.MeshStandardMaterial({
+      color: 0x334155,
+      roughness: 0.35,
+      metalness: 0.82
+    });
+    const transomInst = new THREE.InstancedMesh(unitBoxGeo, slabEdgeMat, numFloors * 4);
+    transomInst.renderOrder = 1;
+
+    let tIdx = 0;
+    const halfW = towerW * 0.5;
+    const halfD = towerD * 0.5;
+    floorsMeta.forEach((fm) => {
+      const ty = fm.yBottom + 0.34;
+      const edgeH = fm.isTransition ? 0.46 : 0.62;
+      const outPos = fm.isTransition ? 56.4 : halfW + 0.1;
+      const spanLen = fm.isTransition ? 113.2 : towerW + 0.5;
+      const faces = [
+        { x: 0, z: outPos, sx: spanLen, sz: 0.42 },
+        { x: 0, z: -outPos, sx: spanLen, sz: 0.42 },
+        { x: outPos, z: 0, sx: 0.42, sz: spanLen },
+        { x: -outPos, z: 0, sx: 0.42, sz: spanLen }
+      ];
+      faces.forEach((fc) => {
+        dummy.position.set(fc.x, ty, fc.z);
+        dummy.rotation.set(0, 0, 0);
+        dummy.scale.set(fc.sx, edgeH, fc.sz);
         dummy.updateMatrix();
         transomInst.setMatrixAt(tIdx++, dummy.matrix);
       });
-    }
-    slabInst.instanceMatrix.needsUpdate = true;
-    if (slabInst.instanceColor) slabInst.instanceColor.needsUpdate = true;
+    });
     transomInst.instanceMatrix.needsUpdate = true;
-    hqGroup.add(slabInst);
+    markStatic(transomInst);
     hqGroup.add(transomInst);
 
-    // 48 parteluces verticales metálicos en un único InstancedMesh
     const vMullionCoords = [];
     for (let m = -50; m <= 50; m += 10) {
       vMullionCoords.push({ x: m, z: towerD * 0.5 + 0.12 });
@@ -839,12 +1348,12 @@ export class Concept4Builder extends Concept3Builder {
       vMullionCoords.push({ x: towerW * 0.5 + 0.12, z: m });
       vMullionCoords.push({ x: -towerW * 0.5 - 0.12, z: m });
     }
-    // Esquinas estructurales
     [[-60, 60], [60, 60], [-60, -60], [60, -60]].forEach(([cx, cz]) => {
       vMullionCoords.push({ x: cx, z: cz });
     });
     const vMullionGeo = new THREE.BoxGeometry(0.42, bodyH, 0.42);
     const vMullionInst = new THREE.InstancedMesh(vMullionGeo, transomMat, vMullionCoords.length);
+    vMullionInst.renderOrder = 1;
     vMullionCoords.forEach((mc, i) => {
       dummy.position.set(mc.x, bodyH * 0.5, mc.z);
       dummy.rotation.set(0, 0, 0);
@@ -853,335 +1362,31 @@ export class Concept4Builder extends Concept3Builder {
       vMullionInst.setMatrixAt(i, dummy.matrix);
     });
     vMullionInst.instanceMatrix.needsUpdate = true;
+    markStatic(vMullionInst);
     hqGroup.add(vMullionInst);
 
-    // Identificación discreta de los 13 departamentos oficiales (banda sutil de piso inicio + placa en fachada sur)
-    TORRE_DEPARTMENTS_4.forEach((dept) => {
-      const bandY = (dept.pMin - 1) * floorH + 0.42;
-      const bandMat = new THREE.MeshStandardMaterial({
-        color: dept.color,
-        emissive: dept.color,
-        emissiveIntensity: 0.42,
-        roughness: 0.28,
-        metalness: 0.72
-      });
-      this.emissiveSignMaterials.push(bandMat);
-
-      const frontBand = new THREE.Mesh(new THREE.BoxGeometry(towerW + 0.8, 0.55, 0.55), bandMat);
-      frontBand.position.set(0, bandY, towerD * 0.5 + 0.2);
-      hqGroup.add(frontBand);
-
-      const backBand = frontBand.clone();
-      backBand.position.set(0, bandY, -towerD * 0.5 - 0.2);
-      hqGroup.add(backBand);
-
-      const eastBand = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.55, towerD + 0.8), bandMat);
-      eastBand.position.set(towerW * 0.5 + 0.2, bandY, 0);
-      hqGroup.add(eastBand);
-
-      const westBand = eastBand.clone();
-      westBand.position.set(-towerW * 0.5 - 0.2, bandY, 0);
-      hqGroup.add(westBand);
-
-      const plaqueTex = this.createMonumentalWordSignTexture(
-        `${dept.range} · ${dept.label}`,
-        'TORRE DEVMINUS · DEPARTAMENTO OFICIAL',
-        dept.color
-      );
-      const plaqueMat = this.createEmissiveSignMaterial(plaqueTex);
-      const plaque = new THREE.Mesh(new THREE.PlaneGeometry(25, 3.6), plaqueMat);
-      // Columna discreta en el extremo izquierdo de la fachada sur para dejar libre todo el ventanal central
-      plaque.position.set(-44, bandY + 2.1, towerD * 0.5 + 0.55);
-      plaque.userData = {
-        stageId: hqStage.id,
-        openConceptId: dept.id === 'ai-engineering' ? 'oficina-ai' : null
-      };
-      hqGroup.add(plaque);
-      this.pickableMeshes.push(plaque);
-    });
-
-    // Uniformes GPU compartidos para los 2 niveles de LOD de agentes IA en la torre
-    const towerUniforms = {
-      uTime: { value: 0 },
-      uFocusY: { value: 180 },
-      uFocusHalfSpan: { value: 155 },
-      uCloseActive: { value: 0 }
-    };
-
-    // NIVEL LEJANO (dist >= 400 m, o pisos fuera de la ventana activa en vista cercana):
-    // Pantalla interior perimetral animada enteramente en GPU con siluetas de agentes y monitores
-    const farBackdropMat = new THREE.MeshBasicMaterial({
-      color: 0x0f172a,
-      transparent: true,
-      opacity: 0.88,
-      depthWrite: true
-    });
-    farBackdropMat.customProgramCacheKey = () => 'devminus-tower-far-v1';
-    farBackdropMat.onBeforeCompile = (shader) => {
-      shader.uniforms.uTime = towerUniforms.uTime;
-      shader.uniforms.uFocusY = towerUniforms.uFocusY;
-      shader.uniforms.uFocusHalfSpan = towerUniforms.uFocusHalfSpan;
-      shader.uniforms.uCloseActive = towerUniforms.uCloseActive;
-      shader.vertexShader = shader.vertexShader
-        .replace(
-          '#include <common>',
-          `#include <common>
-          varying vec3 vTowerLocalPos;`
-        )
-        .replace(
-          '#include <begin_vertex>',
-          `#include <begin_vertex>
-          vTowerLocalPos = position;`
-        );
-      shader.fragmentShader = shader.fragmentShader
-        .replace(
-          '#include <common>',
-          `#include <common>
-          uniform float uTime;
-          uniform float uFocusY;
-          uniform float uFocusHalfSpan;
-          uniform float uCloseActive;
-          varying vec3 vTowerLocalPos;`
-        )
-        .replace(
-          '#include <dithering_fragment>',
-          `#include <dithering_fragment>
-          if (uCloseActive > 0.5 && abs(vTowerLocalPos.y + ${(bodyH * 0.5).toFixed(1)} - uFocusY) < uFocusHalfSpan) {
-            discard;
-          }
-          float worldY = vTowerLocalPos.y + ${(bodyH * 0.5).toFixed(1)};
-          float floorIdx = floor(worldY / ${floorH.toFixed(4)});
-          float floorLocal = fract(worldY / ${floorH.toFixed(4)});
-          float horizCoord = (abs(vTowerLocalPos.x) > abs(vTowerLocalPos.z)) ? vTowerLocalPos.z : vTowerLocalPos.x;
-          float speed = 1.6 + 1.4 * fract(sin(floorIdx * 12.9898) * 43758.5453);
-          float phase = fract(sin(floorIdx * 78.233) * 19341.23) * 40.0;
-          float agentCell1 = mod(horizCoord + uTime * speed + phase, 26.0) - 13.0;
-          float agentCell2 = mod(horizCoord - uTime * (speed * 0.85) + phase * 1.7, 32.0) - 16.0;
-          float sil1 = step(abs(agentCell1), 1.15) * step(0.08, floorLocal) * step(floorLocal, 0.55);
-          float sil2 = step(abs(agentCell2), 1.05) * step(0.08, floorLocal) * step(floorLocal, 0.52);
-          float warmWindow = step(0.14, floorLocal) * step(floorLocal, 0.82);
-          float deskGlow = warmWindow * (0.14 + 0.16 * step(0.45, fract(horizCoord * 0.08 + floorIdx * 0.37)));
-          vec3 col = mix(vec3(0.05, 0.08, 0.14), vec3(0.24, 0.45, 0.72), deskGlow);
-          col = mix(col, vec3(0.75, 0.90, 1.0), clamp(sil1 + sil2, 0.0, 1.0) * 0.78);
-          gl_FragColor = vec4(col, 0.84);`
-        );
-    };
-
-    const farBackdropMesh = new THREE.Mesh(
-      new THREE.BoxGeometry(towerW - 14, bodyH - 4, towerD - 14),
-      farBackdropMat
-    );
-    farBackdropMesh.position.y = bodyH * 0.5;
-    hqGroup.add(farBackdropMesh);
-
-    // NIVEL CERCANO (dist < 400 m): Escritorios, monitores y agentes IA 3D animados en GPU
-    const closeInteriorGroup = new THREE.Group();
-    closeInteriorGroup.visible = false;
-
-    const addGpuFloorCullShader = (material, animatedWalk = false, seatedBob = false) => {
-      material.customProgramCacheKey = () =>
-        `devminus-tower-${animatedWalk ? 'walk' : seatedBob ? 'seat' : 'desk'}-v1`;
-      material.onBeforeCompile = (shader) => {
-        shader.uniforms.uTime = towerUniforms.uTime;
-        shader.uniforms.uFocusY = towerUniforms.uFocusY;
-        shader.uniforms.uFocusHalfSpan = towerUniforms.uFocusHalfSpan;
-        shader.vertexShader = shader.vertexShader
-          .replace(
-            '#include <common>',
-            `#include <common>
-            attribute float aFloorY;
-            attribute float aSeed;
-            ${animatedWalk ? 'attribute vec2 aWalkSpan;' : ''}
-            uniform float uTime;
-            uniform float uFocusY;
-            uniform float uFocusHalfSpan;`
-          )
-          .replace(
-            '#include <begin_vertex>',
-            `#include <begin_vertex>
-            if (abs(aFloorY - uFocusY) > uFocusHalfSpan) {
-              transformed = vec3(0.0);
-            } else {
-              ${
-                animatedWalk
-                  ? `float spd = 0.11 + 0.05 * fract(aSeed);
-                     float ping = abs(mod(uTime * spd + aSeed, 2.0) - 1.0) * 2.0 - 1.0;
-                     transformed.x += ping * aWalkSpan.x;
-                     transformed.z += ping * aWalkSpan.y;
-                     transformed.y += abs(sin(uTime * 6.8 + aSeed * 12.0)) * 0.14;`
-                  : seatedBob
-                  ? `transformed.y += sin(uTime * 3.4 + aSeed * 19.0) * 0.06;`
-                  : ''
-              }
-            }`
-          );
-      };
-    };
-
-    const deskCountPerFloor = 8;
-    const totalDesks = numFloors * deskCountPerFloor;
-
-    const deskGeo = this.mergeStylizedBoxes([
-      { w: 4.4, h: 0.24, d: 2.0, y: 0.92 },
-      { w: 0.28, h: 0.92, d: 1.8, x: -2.0, y: 0.46 },
-      { w: 0.28, h: 0.92, d: 1.8, x: 2.0, y: 0.46 }
-    ]);
-    const deskMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.55, metalness: 0.5 });
-    addGpuFloorCullShader(deskMat, false, false);
-    const deskInst = new THREE.InstancedMesh(deskGeo, deskMat, totalDesks);
-
-    const monitorGeo = new THREE.BoxGeometry(2.6, 0.9, 0.14);
-    monitorGeo.translate(0, 1.5, -0.4);
-    const monitorMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
-    addGpuFloorCullShader(monitorMat, false, false);
-    const monitorInst = new THREE.InstancedMesh(monitorGeo, monitorMat, totalDesks);
-
-    const agentGeo = this.mergeStylizedBoxes([
-      { w: 0.62, h: 0.85, d: 0.42, y: 1.15 }, // torso
-      { w: 0.44, h: 0.44, d: 0.44, y: 1.82 }, // cabeza
-      { w: 0.26, h: 0.72, d: 0.28, x: -0.16, y: 0.36 },
-      { w: 0.26, h: 0.72, d: 0.28, x: 0.16, y: 0.36 }
-    ]);
-    const seatedMat = new THREE.MeshStandardMaterial({
-      color: 0xffffff,
-      emissive: 0x38bdf8,
-      emissiveIntensity: 0.45,
-      roughness: 0.35
-    });
-    addGpuFloorCullShader(seatedMat, false, true);
-    const seatedInst = new THREE.InstancedMesh(agentGeo, seatedMat, totalDesks);
-
-    const walkMat = new THREE.MeshStandardMaterial({
-      color: 0xffffff,
-      emissive: 0x93c5fd,
-      emissiveIntensity: 0.55,
-      roughness: 0.3
-    });
-    addGpuFloorCullShader(walkMat, true, false);
-    const walkInst = new THREE.InstancedMesh(agentGeo, walkMat, totalDesks);
-
-    const deskFloorY = new Float32Array(totalDesks);
-    const deskSeed = new Float32Array(totalDesks);
-    const walkFloorY = new Float32Array(totalDesks);
-    const walkSeed = new Float32Array(totalDesks);
-    const walkSpan = new Float32Array(totalDesks * 2);
-
-    const deskSlots = [
-      { x: -34, z: 36, rotY: 0 },
-      { x: 34, z: 36, rotY: 0 },
-      { x: -34, z: -36, rotY: Math.PI },
-      { x: 34, z: -36, rotY: Math.PI },
-      { x: -38, z: 0, rotY: Math.PI / 2 },
-      { x: 38, z: 0, rotY: -Math.PI / 2 },
-      { x: 0, z: 38, rotY: 0 },
-      { x: 0, z: -38, rotY: Math.PI }
-    ];
-
-    const walkPaths = [
-      { x: -16, z: 50, dx: 28, dz: 0 },
-      { x: 18, z: 50, dx: -26, dz: 0 },
-      { x: -16, z: -50, dx: 28, dz: 0 },
-      { x: 18, z: -50, dx: -26, dz: 0 },
-      { x: 50, z: -16, dx: 0, dz: 28 },
-      { x: 50, z: 18, dx: 0, dz: -26 },
-      { x: -50, z: -16, dx: 0, dz: 28 },
-      { x: -50, z: 18, dx: 0, dz: -26 }
-    ];
-
-    let aIdx = 0;
-    const monitorCol = new THREE.Color();
-    const agentCol = new THREE.Color();
-
-    for (let f = 0; f < numFloors; f++) {
-      const floorNum = f + 1;
-      const baseY = f * floorH + 0.40;
-      const dept = getDeptForFloor(floorNum);
-
-      for (let s = 0; s < deskCountPerFloor; s++) {
-        const slot = deskSlots[s];
-        const wp = walkPaths[s];
-
-        deskFloorY[aIdx] = baseY;
-        deskSeed[aIdx] = (f * 7 + s * 13) * 0.137;
-        walkFloorY[aIdx] = baseY;
-        walkSeed[aIdx] = ((f * 11 + s * 17) % 97) / 48.5;
-        walkSpan[aIdx * 2] = wp.dx;
-        walkSpan[aIdx * 2 + 1] = wp.dz;
-
-        // Escritorio + monitor
-        dummy.position.set(slot.x, baseY, slot.z);
-        dummy.rotation.set(0, slot.rotY, 0);
-        dummy.scale.set(1, 1, 1);
-        dummy.updateMatrix();
-        deskInst.setMatrixAt(aIdx, dummy.matrix);
-        monitorInst.setMatrixAt(aIdx, dummy.matrix);
-
-        monitorCol.set(dept.color).lerp(new THREE.Color(0x93c5fd), 0.45);
-        monitorInst.setColorAt(aIdx, monitorCol);
-
-        // Agente sentado frente al escritorio
-        const offZ = Math.cos(slot.rotY) * 1.1;
-        const offX = Math.sin(slot.rotY) * 1.1;
-        dummy.position.set(slot.x + offX, baseY, slot.z + offZ);
-        dummy.rotation.set(0, slot.rotY, 0);
-        dummy.updateMatrix();
-        seatedInst.setMatrixAt(aIdx, dummy.matrix);
-        agentCol.set(0xe2e8f0).lerp(new THREE.Color(dept.color), 0.35);
-        seatedInst.setColorAt(aIdx, agentCol);
-
-        // Agente caminando cerca de la fachada vidriada (rotación 0 -> desplazamiento GPU exacto)
-        dummy.position.set(wp.x, baseY, wp.z);
-        dummy.rotation.set(0, 0, 0);
-        dummy.updateMatrix();
-        walkInst.setMatrixAt(aIdx, dummy.matrix);
-        agentCol.set(0xf8fafc).lerp(new THREE.Color(dept.color), 0.45);
-        walkInst.setColorAt(aIdx, agentCol);
-
-        aIdx++;
-      }
-    }
-
-    deskGeo.setAttribute('aFloorY', new THREE.InstancedBufferAttribute(deskFloorY, 1));
-    deskGeo.setAttribute('aSeed', new THREE.InstancedBufferAttribute(deskSeed, 1));
-    monitorGeo.setAttribute('aFloorY', new THREE.InstancedBufferAttribute(deskFloorY, 1));
-    monitorGeo.setAttribute('aSeed', new THREE.InstancedBufferAttribute(deskSeed, 1));
-
-    const seatedGeo = agentGeo.clone();
-    seatedGeo.setAttribute('aFloorY', new THREE.InstancedBufferAttribute(deskFloorY, 1));
-    seatedGeo.setAttribute('aSeed', new THREE.InstancedBufferAttribute(deskSeed, 1));
-    seatedInst.geometry = seatedGeo;
-
-    const walkGeo = agentGeo.clone();
-    walkGeo.setAttribute('aFloorY', new THREE.InstancedBufferAttribute(walkFloorY, 1));
-    walkGeo.setAttribute('aSeed', new THREE.InstancedBufferAttribute(walkSeed, 1));
-    walkGeo.setAttribute('aWalkSpan', new THREE.InstancedBufferAttribute(walkSpan, 2));
-    walkInst.geometry = walkGeo;
-
-    [deskInst, monitorInst, seatedInst, walkInst].forEach((inst) => {
-      inst.instanceMatrix.needsUpdate = true;
-      if (inst.instanceColor) inst.instanceColor.needsUpdate = true;
-      inst.frustumCulled = false;
-      closeInteriorGroup.add(inst);
-    });
-    hqGroup.add(closeInteriorGroup);
-
-    // Muro cortina transparente perimetral (120 × 120 × 590 m) que refleja el cielo
+    // ------------------------------------------------------------------------
+    // PASO 4: MURO CORTINA DE VIDRIO DE BAJA OPACIDAD (0,12) Y BAJA METALICIDAD (0,24)
+    //         CON RENDERORDER = 2 PARA NO TAPAR EL INTERIOR REAL
+    // ------------------------------------------------------------------------
     const glassMat = new THREE.MeshStandardMaterial({
-      color: 0xa6d8ff,
+      color: 0xaad8ff,
       transparent: true,
-      opacity: 0.26,
-      metalness: 0.88,
-      roughness: 0.06,
-      envMapIntensity: 1.65,
+      opacity: 0.12,
+      metalness: 0.24,
+      roughness: 0.12,
+      envMapIntensity: 0.9,
       depthWrite: false,
-      side: THREE.DoubleSide
+      side: THREE.FrontSide
     });
     const glassEnvelope = new THREE.Mesh(
       new THREE.BoxGeometry(towerW, bodyH, towerD),
       glassMat
     );
     glassEnvelope.position.y = bodyH * 0.5;
+    glassEnvelope.renderOrder = 2;
     glassEnvelope.userData = { stageId: hqStage.id };
+    markStatic(glassEnvelope);
     hqGroup.add(glassEnvelope);
     this.pickableMeshes.push(glassEnvelope);
 
@@ -1192,6 +1397,7 @@ export class Concept4Builder extends Concept3Builder {
     );
     crownFrame.position.y = bodyH + crownH * 0.5;
     crownFrame.userData = { stageId: hqStage.id };
+    markStatic(crownFrame);
     hqGroup.add(crownFrame);
     this.pickableMeshes.push(crownFrame);
 
@@ -1200,6 +1406,8 @@ export class Concept4Builder extends Concept3Builder {
       glassMat
     );
     crownGlass.position.y = bodyH + crownH * 0.5;
+    crownGlass.renderOrder = 2;
+    markStatic(crownGlass);
     hqGroup.add(crownGlass);
 
     const crownBeaconBand = new THREE.Mesh(
@@ -1207,6 +1415,7 @@ export class Concept4Builder extends Concept3Builder {
       devMinusBlueMat
     );
     crownBeaconBand.position.y = bodyH + crownH - 1.5;
+    markStatic(crownBeaconBand);
     hqGroup.add(crownBeaconBand);
 
     const spireBase = new THREE.Mesh(
@@ -1214,6 +1423,7 @@ export class Concept4Builder extends Concept3Builder {
       this.materials.darkCarbon
     );
     spireBase.position.y = bodyH + crownH + 21;
+    markStatic(spireBase);
     hqGroup.add(spireBase);
 
     const spireNeedle = new THREE.Mesh(
@@ -1221,13 +1431,15 @@ export class Concept4Builder extends Concept3Builder {
       this.materials.mechaArmorSteel
     );
     spireNeedle.position.y = bodyH + crownH + 42 + (totalH - (bodyH + crownH + 42)) * 0.5;
+    markStatic(spireNeedle);
     hqGroup.add(spireNeedle);
 
     const spireTipBeacon = new THREE.Mesh(new THREE.SphereGeometry(2.2, 12, 12), devMinusBlueMat);
     spireTipBeacon.position.y = totalH;
+    markStatic(spireTipBeacon);
     hqGroup.add(spireTipBeacon);
 
-    // Helipuerto H1 en voladizo a 547 m fuera de la fachada sur (z = +84 m, fuera de z = +60 m)
+    // Helipuerto H1 en voladizo a 547 m fuera de la fachada sur (z = +84 m)
     const heliCenterZ = 84;
     const heliY = 547;
 
@@ -1235,6 +1447,7 @@ export class Concept4Builder extends Concept3Builder {
       const strut = new THREE.Mesh(new THREE.BoxGeometry(2.4, 2.4, 34), this.materials.darkCarbon);
       strut.position.set(bx, heliY - 8.5, 68);
       strut.rotation.x = -0.45;
+      markStatic(strut);
       hqGroup.add(strut);
     });
 
@@ -1244,12 +1457,14 @@ export class Concept4Builder extends Concept3Builder {
     );
     heliPadDeck.position.set(0, heliY, heliCenterZ);
     heliPadDeck.userData = { stageId: hqStage.id };
+    markStatic(heliPadDeck);
     hqGroup.add(heliPadDeck);
     this.pickableMeshes.push(heliPadDeck);
 
     const heliPadRing = new THREE.Mesh(new THREE.TorusGeometry(19.5, 0.75, 10, 40), devMinusBlueMat);
     heliPadRing.rotation.x = Math.PI / 2;
     heliPadRing.position.set(0, heliY + 1.15, heliCenterZ);
+    markStatic(heliPadRing);
     hqGroup.add(heliPadRing);
 
     // Helicóptero posado o en despegue en (0, 548.2, 84)
@@ -1278,10 +1493,32 @@ export class Concept4Builder extends Concept3Builder {
     this.scene.add(hqGroup);
     this.buildingGroups.set(hqStage.id, hqGroup);
 
-    this.towerLODState = {
-      uniforms: towerUniforms,
-      closeInteriorGroup,
-      farBackdropMesh
+    // Cálculo exacto de draw calls y triángulos del interior + señalización departamental
+    const interiorMeshes = [
+      innerCore,
+      slabInst,
+      ceilingLightsInst,
+      transitionCoreInst,
+      transitionLouverInst,
+      desksInst,
+      partitionsInst,
+      deptSignsMesh,
+      aiEngSignMesh
+    ];
+    let interiorTriangles = 0;
+    interiorMeshes.forEach((m) => {
+      const geoTris = m.geometry.index
+        ? m.geometry.index.count / 3
+        : m.geometry.attributes.position.count / 3;
+      const instances = m.isInstancedMesh ? m.count : 1;
+      interiorTriangles += geoTris * instances;
+    });
+    this.towerInteriorStats = {
+      drawCalls: interiorMeshes.length,
+      triangles: Math.round(interiorTriangles),
+      floors: numFloors,
+      transitionFloors: transFloors.length,
+      bodyHeight: Number(cursorY.toFixed(2))
     };
   }
 
@@ -2705,25 +2942,9 @@ export class Concept4Builder extends Concept3Builder {
   }
 
   /**
-   * 14. ACTUALIZACIÓN POR FRAME (INCLUYE LOD GPU < 400 M PARA AGENTES IA DENTRO DE LA TORRE)
+   * 14. ACTUALIZACIÓN POR FRAME (TORRE 100 % ESTÁTICA SIN LOD POR DISTANCIA)
    */
-  update(delta, elapsed, cameraPos = null) {
+  update(delta, elapsed) {
     super.update(delta, elapsed);
-
-    if (this.towerLODState) {
-      const { uniforms, closeInteriorGroup } = this.towerLODState;
-      uniforms.uTime.value = elapsed;
-
-      if (cameraPos) {
-        const clampedTowerY = THREE.MathUtils.clamp(cameraPos.y, 0, 590);
-        const towerDist = Math.hypot(cameraPos.x, cameraPos.y - clampedTowerY, cameraPos.z);
-        const isClose = towerDist < 400;
-        closeInteriorGroup.visible = isClose;
-        uniforms.uCloseActive.value = isClose ? 1.0 : 0.0;
-        if (isClose) {
-          uniforms.uFocusY.value = THREE.MathUtils.clamp(cameraPos.y, 45, 550);
-        }
-      }
-    }
   }
 }

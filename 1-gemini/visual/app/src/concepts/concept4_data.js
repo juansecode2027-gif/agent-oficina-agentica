@@ -661,22 +661,22 @@ export const PIPELINE_STAGES_4 = [
     displayName: 'Sede DevMinus',
     signTitle: 'TORRE DEVMINUS',
     name: 'Sede DevMinus',
-    subtitle: 'Prisma constante 120 × 120 m, 770 m, muro cortina transparente, 140 pisos en 13 departamentos y agentes GPU',
+    subtitle: 'Prisma constante 120 × 120 m, 770 m, muro cortina cristalino (140 pisos estáticos en 13 departamentos, 12 pisos técnicos de transición)',
     category: 'Sede Central · Azul DevMinus #4b8dff',
     color: '#4b8dff',
     accentHex: 0x4b8dff,
     position: { x: 0, y: 0, z: 0 },
     dimensions: { width: 120, height: 770, depth: 120 },
-    cameraOffset: { x: 0, y: 245, z: 680 },
-    lookAtOffset: { x: 0, y: 280, z: 0 },
+    cameraOffset: { x: 220, y: 315, z: 850 },
+    lookAtOffset: { x: 0, y: 310, z: 0 },
     interiorCameraOffset: { x: 45, y: 175, z: 245 },
     interiorLookAtOffset: { x: 0, y: 185, z: 0 },
     machinery: [
       'Huella prismática constante 120 × 120 m hasta los 590 m (sin angostarse), corona discreta y aguja hasta 770 m',
-      '140 pisos organizados en los 13 departamentos oficiales (P1–P5 Podio hasta P132–P140 Dirección) con rótulos y tono interior propio',
-      'Agentes de IA GPU con LOD: textura animada lejos (≥400 m) e InstancedMesh 3D en pisos visibles de cerca (<400 m)'
+      '140 pisos reales estáticos con InstancedMesh: 128 pisos de oficinas (3,94 m) + 12 pisos de transición retranqueados con persianas (7,10 m)',
+      'Núcleo central opaco (36 × 36 m), cielo raso iluminado por departamento y letrero interactivo en AI Engineering (P105–P125)'
     ],
-    pipelineRole: 'la sede central (120×120×770 m) con 13 departamentos y agentes'
+    pipelineRole: 'la sede central (120×120×770 m) con 140 pisos y 13 departamentos estáticos'
   },
 
   // =========================================================================

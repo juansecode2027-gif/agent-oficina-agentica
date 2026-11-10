@@ -745,7 +745,16 @@ class DubaiMegafactoryApp {
         false
       );
     } else if (preset === 'tower') {
-      this.selectStage('rascacielos-corporativo', false);
+      if (isC4) {
+        this.closeContextCard();
+        this.flyToView(
+          new THREE.Vector3(220, 315, 850),
+          new THREE.Vector3(0, 310, 0),
+          false
+        );
+      } else {
+        this.selectStage('rascacielos-corporativo', false);
+      }
     } else if (preset === 'tower-agents') {
       this.closeContextCard();
       this.flyToView(
@@ -2026,5 +2035,5 @@ class DubaiMegafactoryApp {
 }
 
 window.addEventListener('DOMContentLoaded', () => {
-  new DubaiMegafactoryApp();
+  window.__devminusApp = new DubaiMegafactoryApp();
 });
