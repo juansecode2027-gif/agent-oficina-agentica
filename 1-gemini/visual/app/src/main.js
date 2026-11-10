@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 
 import { CONCEPTS } from './concepts/registry.js';
+import { getCommandIconSvg } from './offices/themes/ai_engineering_theme.js';
 
 /**
  * ============================================================================
@@ -526,8 +527,26 @@ class DubaiMegafactoryApp {
 
     this.renderer.shadowMap.needsUpdate = true;
 
+    const isOffice = Boolean(this.conceptConfig.isDepartmentOffice);
+    if (this.controls) {
+      this.controls.minDistance = isOffice ? 2.2 : 15;
+      this.controls.maxDistance = isOffice ? 55 : 5200;
+    }
+
+    const officeBar = document.getElementById('office-command-bar');
+    if (officeBar) officeBar.classList.toggle('hidden', !isOffice);
+    const bottomHeliBar = document.getElementById('bottom-action-bar');
+    if (bottomHeliBar) bottomHeliBar.classList.toggle('hidden', isOffice);
+    const minimapWidget = document.getElementById('minimap-widget');
+    if (minimapWidget) minimapWidget.classList.toggle('hidden', isOffice);
+
     this.initLabelsAndHUD();
+    const labelsContainer = document.getElementById('floating-labels-container');
+    if (labelsContainer) {
+      labelsContainer.style.display = !isOffice && !this.cinematicMode && this.showLabels ? 'block' : 'none';
+    }
     this.buildMinimapPoints();
+    this.syncOfficeCommandHUD();
 
     if (isInitialLoad) {
       this.camera.position.copy(this.conceptConfig.initialCamera);
@@ -1120,7 +1139,17 @@ class DubaiMegafactoryApp {
       const intersects = this.raycaster.intersectObjects(this.builder.pickableMeshes, false);
 
       if (intersects.length > 0) {
-        const hitStageId = intersects[0].object.userData.stageId;
+        const hitObj = intersects[0].object;
+        if (hitObj.userData?.commandScreenMode) {
+          this.setOfficeScreenMode(hitObj.userData.commandScreenMode);
+          return;
+        }
+        if (hitObj.userData?.openConceptId && CONCEPTS[hitObj.userData.openConceptId]) {
+          this.closeContextCard();
+          this.loadConcept(hitObj.userData.openConceptId, false);
+          return;
+        }
+        const hitStageId = hitObj.userData.stageId;
         if (hitStageId) {
           this.selectStage(hitStageId, false);
         }
@@ -1332,6 +1361,115 @@ class DubaiMegafactoryApp {
     if (lbl) lbl.textContent = 'General';
   }
 
+  syncOfficeCommandHUD() {
+    const isOffice = Boolean(this.conceptConfig?.isDepartmentOffice);
+    if (!isOffice) return;
+
+    const btnContainer = document.getElementById('office-mode-buttons');
+    if (btnContainer) {
+      const buttons = this.builder?.data?.commandButtons || [
+        { id: 'harness', label: 'Arnés', iconId: 'harness' },
+        { id: 'orchestration', label: 'Orquestación', iconId: 'orchestration' },
+        { id: 'loop', label: 'Bucle', iconId: 'loop' },
+        { id: 'repo', label: 'Repositorio', iconId: 'repo' },
+        { id: 'metrics', label: 'Métricas', iconId: 'metrics' }
+      ];
+      const activeMode = this.builder?.currentScreenMode || 'harness';
+
+      btnContainer.innerHTML = buttons
+        .map((b) => {
+          const active = b.id === activeMode;
+          const svg = getCommandIconSvg(b.iconId || b.id, active ? '#93c5fd' : '#cbd5e1');
+          return `
+            <button
+              data-office-mode="${b.id}"
+              class="office-mode-btn px-2.5 py-1.5 rounded-xl border text-xs font-medium flex items-center gap-1.5 transition ${
+                active
+                  ? 'bg-[#4b8dff]/30 border-[#4b8dff] text-white shadow-lg'
+                  : 'bg-slate-900/75 hover:bg-white/10 border-white/15 text-slate-300'
+              }"
+            >
+              <span class="w-4 h-4 inline-flex items-center justify-center shrink-0">${svg}</span>
+              <span>${b.label}</span>
+            </button>
+          `;
+        })
+        .join('');
+
+      btnContainer.querySelectorAll('.office-mode-btn').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const modeId = btn.getAttribute('data-office-mode');
+          if (modeId) this.setOfficeScreenMode(modeId);
+        });
+      });
+    }
+
+    if (!this._officeHudEventsBound) {
+      this._officeHudEventsBound = true;
+
+      document.querySelectorAll('.office-cam-btn').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const preset = btn.getAttribute('data-office-cam');
+          if (preset) this.applyOfficeCameraPreset(preset);
+        });
+      });
+
+      const sendBtn = document.getElementById('office-creator-send');
+      const inputEl = document.getElementById('office-creator-input');
+      const triggerSend = () => {
+        const val = inputEl?.value?.trim();
+        if (!val) return;
+        this.builder?.injectCreatorInstruction?.(val);
+        this.syncOfficeCommandHUD();
+        inputEl.value = '';
+      };
+      sendBtn?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        triggerSend();
+      });
+      inputEl?.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          triggerSend();
+        }
+      });
+    }
+  }
+
+  setOfficeScreenMode(modeId) {
+    if (!this.builder || typeof this.builder.setScreenMode !== 'function') return;
+    this.builder.setScreenMode(modeId);
+    this.syncOfficeCommandHUD();
+  }
+
+  applyOfficeCameraPreset(preset) {
+    if (!this.conceptConfig?.isDepartmentOffice) return;
+    this.closeContextCard();
+    let pos = null;
+    let target = null;
+    if (preset === 'general') {
+      pos = new THREE.Vector3(2.5, 11.8, 18.2);
+      target = new THREE.Vector3(2.0, 1.5, -1.5);
+    } else if (preset === 'creator') {
+      pos = new THREE.Vector3(-2.8, 2.8, 5.8);
+      target = new THREE.Vector3(-3.6, 1.65, 1.6);
+    } else if (preset === 'screen') {
+      pos = new THREE.Vector3(-2.0, 3.35, -0.4);
+      target = new THREE.Vector3(-2.0, 3.35, -9.8);
+    } else if (preset === 'gamecenter') {
+      pos = new THREE.Vector3(16.5, 5.2, 6.2);
+      target = new THREE.Vector3(16.5, 1.4, -4.5);
+    }
+    if (pos && target) {
+      this.isFlying = false;
+      this.camera.position.copy(pos);
+      this.controls.target.copy(target);
+      this.controls.update();
+    }
+  }
+
   /**
    * 3. Actualiza y muestra la Ficha Contextual derecha (la Torre DevMinus no lleva número de hangar)
    */
@@ -1506,7 +1644,7 @@ class DubaiMegafactoryApp {
   }
 
   updateFloatingLabels() {
-    if (!this.showLabels || this.cinematicMode) return;
+    if (!this.showLabels || this.cinematicMode || this.conceptConfig?.isDepartmentOffice) return;
     if (this.frameCounter % 2 !== 0) return;
 
     const W = window.innerWidth;

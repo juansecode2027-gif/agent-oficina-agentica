@@ -892,7 +892,10 @@ export class Concept4Builder extends Concept3Builder {
       const plaque = new THREE.Mesh(new THREE.PlaneGeometry(25, 3.6), plaqueMat);
       // Columna discreta en el extremo izquierdo de la fachada sur para dejar libre todo el ventanal central
       plaque.position.set(-44, bandY + 2.1, towerD * 0.5 + 0.55);
-      plaque.userData = { stageId: hqStage.id };
+      plaque.userData = {
+        stageId: hqStage.id,
+        openConceptId: dept.id === 'ai-engineering' ? 'oficina-ai' : null
+      };
       hqGroup.add(plaque);
       this.pickableMeshes.push(plaque);
     });

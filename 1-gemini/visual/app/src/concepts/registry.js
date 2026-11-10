@@ -9,6 +9,14 @@ import { Concept3Builder as Builder3 } from './concept3_builder.js';
 
 import { PIPELINE_STAGES_4 as stages4 } from './concept4_data.js';
 import { Concept4Builder as Builder4 } from './concept4_builder.js';
+import { AI_ENGINEERING_DATA, buildOfficeStagesList } from '../offices/departments/ai_engineering_data.js';
+import { AI_ENGINEERING_THEME } from '../offices/themes/ai_engineering_theme.js';
+import { createDepartmentOfficeBuilderClass } from '../offices/engine/DepartmentOfficeBuilder.js';
+
+const AIEngineeringOfficeBuilder = createDepartmentOfficeBuilderClass(
+  AI_ENGINEERING_DATA,
+  AI_ENGINEERING_THEME
+);
 
 export const CONCEPTS = {
   concept1: {
@@ -58,5 +66,20 @@ export const CONCEPTS = {
     BuilderClass: Builder4,
     initialCamera: { x: 55, y: 385, z: 1850 },
     initialTarget: { x: 55, y: 155, z: 220 }
+  },
+  'oficina-ai': {
+    id: 'oficina-ai',
+    number: 5,
+    isDepartmentOffice: true,
+    officeData: AI_ENGINEERING_DATA,
+    officeTheme: AI_ENGINEERING_THEME,
+    title: 'Oficina 3D · AI Engineering · Sede DevMinus',
+    badge: 'OFICINA PILOTO // AI ENGINEERING · 13 AGENTES 3-CLAUDE',
+    subtitle: 'Sala de AI Engineering (12 especialistas + Líder Orion), Pantalla Gigante de Arnés en 5 modos, Pantalla del Creador Juan y Centro de Juegos (Nintendo Switch 2 · GTA 6 recreación estilizada)',
+    presetAtmosphere: 'night',
+    stages: buildOfficeStagesList(AI_ENGINEERING_DATA),
+    BuilderClass: AIEngineeringOfficeBuilder,
+    initialCamera: { x: 2.5, y: 11.8, z: 18.2 },
+    initialTarget: { x: 2.0, y: 1.5, z: -1.5 }
   }
 };
