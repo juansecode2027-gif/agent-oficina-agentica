@@ -522,6 +522,117 @@ export class Concept3Builder {
     return mat;
   }
 
+  /**
+   * Genera la textura luminosa de alta resolución para la Pantalla Grande de flujo interior de cada Hangar
+   */
+  createFlowScreenTexture(stage) {
+    const canvas = document.createElement('canvas');
+    canvas.width = 1024;
+    canvas.height = 360;
+    const ctx = canvas.getContext('2d');
+
+    // Fondo oscuro con rejilla sutil
+    ctx.fillStyle = '#060a14';
+    ctx.fillRect(0, 0, 1024, 360);
+
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.07)';
+    ctx.lineWidth = 1;
+    for (let x = 0; x < 1024; x += 32) {
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, 360);
+      ctx.stroke();
+    }
+    for (let y = 0; y < 360; y += 32) {
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(1024, y);
+      ctx.stroke();
+    }
+
+    // Cabecera
+    const color = stage.color || '#3b82f6';
+    ctx.fillStyle = color;
+    ctx.fillRect(36, 26, 10, 42);
+
+    ctx.font = '700 26px "Unbounded", system-ui, sans-serif';
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(`${stage.codeNumber || '00'} · ${stage.displayName || stage.name || 'HANGAR'}`, 58, 52);
+
+    ctx.font = '500 13px "IBM Plex Mono", monospace';
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.65)';
+    ctx.fillText('PIPELINE WORKFLOW // FLUJO EN VIVO', 58, 76);
+
+    // Pasos del flujo
+    const steps = stage.flowSteps || ['Entrada', 'Proceso', 'Revisión', 'Salida'];
+    const totalSteps = steps.length;
+    const startX = 40;
+    const availW = 944;
+    const stepW = Math.min(205, (availW - (totalSteps - 1) * 36) / totalSteps);
+    const stepH = 170;
+    const startY = 125;
+
+    steps.forEach((step, idx) => {
+      const sx = startX + idx * (stepW + 36);
+
+      // Caja del paso
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+      ctx.strokeStyle = idx === 0 ? color : 'rgba(255, 255, 255, 0.22)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(sx, startY, stepW, stepH, 10);
+      ctx.fill();
+      ctx.stroke();
+
+      // Número de paso
+      ctx.fillStyle = color;
+      ctx.font = '700 14px "IBM Plex Mono", monospace';
+      ctx.fillText(`ETAPA 0${idx + 1}`, sx + 16, startY + 32);
+
+      // Franja de paso
+      ctx.fillStyle = color;
+      ctx.fillRect(sx + 16, startY + 42, 40, 3);
+
+      // Texto del paso
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = '600 15px "IBM Plex Sans", sans-serif';
+
+      const words = step.split(' ');
+      let line = '';
+      let lineY = startY + 76;
+      words.forEach((w) => {
+        const testLine = line + w + ' ';
+        if (ctx.measureText(testLine).width > stepW - 32 && line !== '') {
+          ctx.fillText(line, sx + 16, lineY);
+          line = w + ' ';
+          lineY += 24;
+        } else {
+          line = testLine;
+        }
+      });
+      ctx.fillText(line, sx + 16, lineY);
+
+      // Flecha indicadora hacia el siguiente
+      if (idx < totalSteps - 1) {
+        const arrowX = sx + stepW + 6;
+        const arrowY = startY + stepH / 2;
+        ctx.fillStyle = color;
+        ctx.font = '700 28px "IBM Plex Sans", sans-serif';
+        ctx.fillText('→', arrowX + 4, arrowY + 9);
+      }
+    });
+
+    // Franja inferior con el color de acento
+    ctx.fillStyle = color;
+    ctx.fillRect(0, 352, 1024, 8);
+
+    const tex = new THREE.CanvasTexture(canvas);
+    if (THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 8;
+    tex.needsUpdate = true;
+    return tex;
+  }
+
   buildAll() {
     this.buildOpenExpansiveTerrain();
     this.buildDistrictSlabsAndCornerSigns();
@@ -532,6 +643,7 @@ export class Concept3Builder {
     this.buildDistantDubaiLandmarks();
     this.buildIndependentHangars();
     this.buildDevMinusSupertallSkyscraper();
+    this.buildCampusAdditions();
   }
 
   /**
@@ -1320,11 +1432,87 @@ export class Concept3Builder {
   }
 
   /**
+   * PANTALLA GIGANTE DENTRO DE LA NAVE MADRE
+   * Muestra los pasos del flujo con flechas, visible cuando se abre o transparenta el techo (X-Ray)
+   */
+  buildInteriorFlowScreen(group, stage, w, h, d, accentMat) {
+    const screenW = Math.min(w * 0.76, 68);
+    const screenH = Math.min(h * 0.44, 22);
+    const screenY = h * 0.48;
+    // Ubicada en la pared interior de fondo de la nave madre, mirando hacia el frente (-X local)
+    const screenX = w * 0.38;
+
+    const screenBacking = new THREE.Mesh(
+      new THREE.BoxGeometry(1.6, screenH + 2.0, screenW + 2.0),
+      this.materials.darkCarbon
+    );
+    screenBacking.position.set(screenX, screenY, 0);
+    group.add(screenBacking);
+
+    const screenFrame = new THREE.Mesh(
+      new THREE.BoxGeometry(1.2, screenH + 3.2, screenW + 3.2),
+      accentMat
+    );
+    screenFrame.position.set(screenX - 0.2, screenY, 0);
+    group.add(screenFrame);
+
+    const screenTex = this.createFlowScreenTexture(stage);
+    const screenMat = this.createEmissiveSignMaterial(screenTex);
+    const screenFace = new THREE.Mesh(
+      new THREE.PlaneGeometry(screenW, screenH),
+      screenMat
+    );
+    screenFace.rotation.y = -Math.PI / 2; // mira hacia -X (frente de la nave madre)
+    screenFace.position.set(screenX - 0.9, screenY, 0);
+    screenFace.userData = { stageId: stage.id };
+    group.add(screenFace);
+    this.pickableMeshes.push(screenFace);
+  }
+
+  /**
+   * FILA SIMÉTRICA DE NAVES MENORES DETRÁS DE LA NAVE MADRE
+   * Hacia afuera de la U (local +X).
+   * La herramienta principal va al centro de la fila y un poco más grande; las demás a los lados.
+   */
+  buildMinorNavesRowForHangar(group, stage, w, h, d, accentMat) {
+    const row = stage.minorNavesRow || [];
+    if (!row || row.length === 0) return;
+
+    const count = row.length;
+    const spacing = 50; // distancia entre centros a lo largo de Z
+    const rowBackX = w * 0.5 + 38; // detrás de la nave madre (hacia afuera de la U)
+
+    row.forEach((tool, idx) => {
+      const zOffset = (idx - (count - 1) / 2) * spacing;
+      const isPrimary = tool.isPrimary === true;
+
+      const mw = isPrimary ? 38 : 30;
+      const mh = isPrimary ? 28 : 22; // 20..30m
+      const md = isPrimary ? 44 : 36;
+
+      this.buildMinorNaveStructure(
+        group,
+        stage,
+        {
+          width: mw,
+          height: mh,
+          depth: md,
+          localX: rowBackX,
+          localZ: zOffset,
+          signTitle: tool.signTitle || tool.name
+        },
+        accentMat,
+        true
+      );
+    });
+  }
+
+  /**
    * 7. LOS 10 HANGARES EN LOS 4 BARRIOS DE LA HERRADURA (NAVES MADRE 40-60M + NAVES MENORES 20-30M)
    */
   buildIndependentHangars() {
     this.stages.forEach((stage) => {
-      if (stage.id === 'rascacielos-corporativo') return;
+      if (stage.id === 'rascacielos-corporativo' || stage.isPartnerTower) return;
 
       if (stage.id === 'bodega-harness') {
         this.buildHarnessCathedralAndGiantRobot(stage);
@@ -1463,69 +1651,11 @@ export class Concept3Builder {
         openY: h + 62
       });
 
-      // Nave menor anexa (20 a 30 m de altura) en la parte posterior de los hangares de los brazos (01..04, 07..10)
-      if (stage.minorNave) {
-        this.buildMinorNaveStructure(
-          group,
-          stage,
-          {
-            width: stage.minorNave.width,
-            height: stage.minorNave.height,
-            depth: stage.minorNave.depth,
-            localX: stage.minorNave.offsetX,
-            localZ: stage.minorNave.offsetZ
-          },
-          accentMat,
-          false
-        );
-      }
+      // Pantalla gigante de flujo interior
+      this.buildInteriorFlowScreen(group, stage, w, h, d, accentMat);
 
-      // En 05 Frameworks de agentes de IA: construir la nave menor "RAG y vectores" (26 m) con su maquinaria y letrero
-      if (stage.id === 'bodega-frameworks' && stage.minorNaves) {
-        stage.minorNaves.forEach((mn) => {
-          // Con group.rotation.y = +Math.PI/2, local +Z apunta a +X mundo, local -Z apunta a -X mundo
-          const dxWorld = mn.worldX - stage.position.x;
-          const dzWorld = mn.worldZ - stage.position.z;
-          const localX = -dzWorld;
-          const localZ = dxWorld;
-          const ragGroup = this.buildMinorNaveStructure(
-            group,
-            stage,
-            {
-              width: mn.width,
-              height: mn.height,
-              depth: mn.depth,
-              localX,
-              localZ,
-              signTitle: mn.signTitle
-            },
-            accentMat,
-            true
-          );
-
-          // Maquinaria de SEC-03 RAG dentro de la nave menor "RAG y vectores"
-          const accelerator = new THREE.Mesh(
-            new THREE.CylinderGeometry(6.8, 6.8, 28, 20, 1, true),
-            accentMat
-          );
-          accelerator.rotation.z = Math.PI / 2;
-          accelerator.position.set(-10, 11, -12);
-          ragGroup.add(accelerator);
-
-          const hnswCube = new THREE.Mesh(
-            new THREE.BoxGeometry(12, 12, 12),
-            new THREE.MeshStandardMaterial({
-              color: stage.accentHex,
-              emissive: stage.accentHex,
-              emissiveIntensity: 0.55,
-              wireframe: true
-            })
-          );
-          hnswCube.position.set(12, 12, 14);
-          ragGroup.add(hnswCube);
-          this.animatedObjects.push({ type: 'rotate-xyz', mesh: hnswCube, speed: 0.85 });
-        });
-      }
+      // Fila simétrica de naves menores (detrás de la nave madre, hacia afuera de la U)
+      this.buildMinorNavesRowForHangar(group, stage, w, h, d, accentMat);
 
       this.buildHighContrastMachinery(group, stage, accentMat);
 
@@ -1719,103 +1849,11 @@ export class Concept3Builder {
     // Letrero físico "06 ARNÉS + AGENTE" en la fachada sur de la nave madre
     this.buildFrontSignboardPortal(hangarSubGroup, stage, w, h, d, intelVioletMat);
 
-    // =========================================================================
-    // NAVES MENORES DENTRO DE 06 ARNÉS + AGENTE (26 M DE ALTURA):
-    // 1. "Herramientas MCP" (antiguo SEC-04 Tools MCP)
-    // 2. "Guardrails y topes" (antiguo SEC-07 Guardrails)
-    // =========================================================================
-    if (stage.minorNaves) {
-      stage.minorNaves.forEach((mn) => {
-        const dxWorld = mn.worldX - stage.position.x;
-        const dzWorld = mn.worldZ - stage.position.z;
-        const localX = -dzWorld;
-        const localZ = dxWorld;
+    // Pantalla gigante de flujo interior para 06 Arnés + agente
+    this.buildInteriorFlowScreen(hangarSubGroup, stage, w, h, d, intelVioletMat);
 
-        const mnGroup = this.buildMinorNaveStructure(
-          hangarSubGroup,
-          stage,
-          {
-            width: mn.width,
-            height: mn.height,
-            depth: mn.depth,
-            localX,
-            localZ,
-            signTitle: mn.signTitle
-          },
-          intelVioletMat,
-          true
-        );
-
-        if (mn.name === 'Herramientas MCP') {
-          // Brazos robóticos articulados y sandboxes de SEC-04 Tools MCP
-          const cells = [
-            [-18, -16], [0, -16], [18, -16],
-            [-18, 16], [0, 16], [18, 16]
-          ];
-          cells.forEach(([bx, bz], idx) => {
-            const base = new THREE.Mesh(
-              new THREE.CylinderGeometry(3.5, 4.4, 3.6, 14),
-              this.materials.darkCarbon
-            );
-            base.position.set(bx, 3.1, bz);
-            mnGroup.add(base);
-
-            const armGroup = new THREE.Group();
-            armGroup.position.set(bx, 5.0, bz);
-
-            const lower = new THREE.Mesh(
-              new THREE.BoxGeometry(2.0, 10.5, 2.0),
-              intelVioletMat
-            );
-            lower.position.set(0, 5, 0);
-            lower.rotation.z = 0.3;
-            armGroup.add(lower);
-
-            const upper = new THREE.Mesh(
-              new THREE.BoxGeometry(8.5, 1.5, 1.5),
-              this.materials.darkTitanium
-            );
-            upper.position.set(3.5, 10, 0);
-            armGroup.add(upper);
-
-            mnGroup.add(armGroup);
-            this.animatedObjects.push({
-              type: 'robot-arm',
-              mesh: armGroup,
-              phase: idx * 0.9,
-              speed: 1.7
-            });
-          });
-        } else if (mn.name === 'Guardrails y topes') {
-          // Pórticos de barrido láser volumétrico de SEC-07 Guardrails
-          for (let gx = -24; gx <= 24; gx += 12) {
-            const portal = new THREE.Mesh(
-              new THREE.BoxGeometry(2.0, 18, 42),
-              intelVioletMat
-            );
-            portal.position.set(gx, 10.5, 0);
-            mnGroup.add(portal);
-          }
-          const laser = new THREE.Mesh(
-            new THREE.BoxGeometry(56, 0.45, 38),
-            new THREE.MeshBasicMaterial({
-              color: stage.accentHex,
-              transparent: true,
-              opacity: 0.65
-            })
-          );
-          laser.position.set(0, 10, 0);
-          mnGroup.add(laser);
-          this.animatedObjects.push({
-            type: 'y-oscillate',
-            mesh: laser,
-            baseY: 10,
-            amplitude: 6,
-            speed: 2.4
-          });
-        }
-      });
-    }
+    // Fila simétrica de naves menores detrás de la nave madre: Herramientas MCP, Guardrails y topes, Aprobación humana
+    this.buildMinorNavesRowForHangar(hangarSubGroup, stage, w, h, d, intelVioletMat);
 
     // =========================================================================
     // EL ROBOT GIGANTE EN (+330, -400), CON SU PROPIA PLAZA CIRCULAR DE PIEDRA,
@@ -2008,9 +2046,17 @@ export class Concept3Builder {
     robotGroup.add(chestReactorRing);
     this.animatedObjects.push({ type: 'rotate-xyz', mesh: chestReactorRing, speed: 1.5 });
 
+    const loopTurquoiseMat = new THREE.MeshStandardMaterial({
+      color: 0x2dd4bf,
+      emissive: 0x2dd4bf,
+      emissiveIntensity: 0.95,
+      roughness: 0.2
+    });
+    this.emissiveSignMaterials.push(loopTurquoiseMat);
+
     const chestReactorCore = new THREE.Mesh(
       new THREE.SphereGeometry(10.5, 24, 24),
-      orangeAccentMat
+      loopTurquoiseMat
     );
     chestReactorCore.position.set(0, 254, 25);
     robotGroup.add(chestReactorCore);
@@ -2298,8 +2344,137 @@ export class Concept3Builder {
     brainContainer.add(llmsPlateBack);
 
     // =========================================================================
-    // TORRE DE ARNÉS, ANILLOS Y LOOP DE CABLES QUE UNEN EL ROBOT (+330, -400)
-    // A SU HANGAR 06 (+430, -560)
+    // 2. LOOP · EL HALO (ANILLO VERTICAL TURQUESA CON 4 MARCAS Y CÁPSULA ORBITAL)
+    // =========================================================================
+    const loopHaloGroup = new THREE.Group();
+    // Centro a 62 % de la altura del robot (210.8 m), z = -28 (detrás del robot)
+    loopHaloGroup.position.set(0, 210.8, -28);
+
+    // Halo vertical gigante (radio 38 % = 129.2 m, grosor 2.5 % = 8.5 m)
+    const haloRadius = 129.2;
+    const haloRing = new THREE.Mesh(
+      new THREE.TorusGeometry(haloRadius, 4.6, 16, 64),
+      loopTurquoiseMat
+    );
+    loopHaloGroup.add(haloRing);
+
+    // Soportes del anillo al pedestal del robot
+    [-48, 48].forEach((sx) => {
+      const leg = new THREE.Mesh(
+        new THREE.CylinderGeometry(3.5, 4.2, 210, 12),
+        this.materials.darkCarbon
+      );
+      leg.position.set(sx, -105, 0);
+      leg.castShadow = true;
+      loopHaloGroup.add(leg);
+    });
+
+    // Cuatro marcas en sentido horario: PLANEAR (arriba), ACTUAR (derecha), REVISAR (abajo), APROBAR (izquierda)
+    const haloMarkers = [
+      { label: 'PLANEAR', x: 0, y: haloRadius, z: 2 },
+      { label: 'ACTUAR', x: haloRadius, y: 0, z: 2 },
+      { label: 'REVISAR', x: 0, y: -haloRadius, z: 2 },
+      { label: 'APROBAR', x: -haloRadius, y: 0, z: 2 }
+    ];
+
+    haloMarkers.forEach((mk) => {
+      const badgeBox = new THREE.Mesh(
+        new THREE.BoxGeometry(42, 14, 4),
+        this.materials.darkCarbon
+      );
+      badgeBox.position.set(mk.x, mk.y, mk.z);
+      loopHaloGroup.add(badgeBox);
+
+      const badgeTrim = new THREE.Mesh(
+        new THREE.BoxGeometry(44, 16, 2),
+        loopTurquoiseMat
+      );
+      badgeTrim.position.set(mk.x, mk.y, mk.z - 1);
+      loopHaloGroup.add(badgeTrim);
+
+      const signTex = this.createMonumentalWordSignTexture(mk.label, 'FASE LOOP', '#2dd4bf');
+      const signMat = this.createEmissiveSignMaterial(signTex);
+      const signMesh = new THREE.Mesh(new THREE.PlaneGeometry(40, 12), signMat);
+      signMesh.position.set(mk.x, mk.y, mk.z + 2.2);
+      loopHaloGroup.add(signMesh);
+    });
+
+    // Cápsula orbital de luz turquesa (da una vuelta cada 8s en sentido horario)
+    const orbitCapsule = new THREE.Mesh(
+      new THREE.SphereGeometry(9.0, 16, 16),
+      new THREE.MeshStandardMaterial({
+        color: 0x5eead4,
+        emissive: 0x2dd4bf,
+        emissiveIntensity: 1.4,
+        roughness: 0.1
+      })
+    );
+    loopHaloGroup.add(orbitCapsule);
+    this.animatedObjects.push({
+      type: 'loop-orbit',
+      mesh: orbitCapsule,
+      centerX: 0,
+      centerY: 0,
+      radius: haloRadius,
+      z: 2
+    });
+
+    // Letrero monumental "LOOP" sobre un brazo corto arriba a la izquierda
+    const loopArm = new THREE.Mesh(
+      new THREE.BoxGeometry(36, 4.2, 4.2),
+      this.materials.darkTitanium
+    );
+    loopArm.position.set(-haloRadius * 0.72 - 14, haloRadius * 0.72 + 10, 0);
+    loopArm.rotation.z = Math.PI / 4;
+    loopHaloGroup.add(loopArm);
+
+    const loopSignTex = this.createMonumentalWordSignTexture('LOOP', 'AGENTIC ITERATIVE LOOP // PLANEAR · ACTUAR · REVISAR · APROBAR', '#2dd4bf');
+    const loopSignMat = this.createEmissiveSignMaterial(loopSignTex);
+    const loopSignFrame = new THREE.Mesh(
+      new THREE.BoxGeometry(94, 26, 2.6),
+      loopTurquoiseMat
+    );
+    loopSignFrame.position.set(-haloRadius * 0.72 - 32, haloRadius * 0.72 + 26, 2);
+    loopHaloGroup.add(loopSignFrame);
+
+    const loopSignPlate = new THREE.Mesh(new THREE.PlaneGeometry(90, 22), loopSignMat);
+    loopSignPlate.position.set(-haloRadius * 0.72 - 32, haloRadius * 0.72 + 26, 3.6);
+    loopHaloGroup.add(loopSignPlate);
+
+    robotGroup.add(loopHaloGroup);
+
+    // =========================================================================
+    // 4. PLACA EN LA BASE DEL ROBOT: "AGENTE = LLM + LOOP + ARNÉS"
+    // =========================================================================
+    const plaqueBacking = new THREE.Mesh(
+      new THREE.BoxGeometry(116, 18, 3.6),
+      this.materials.darkCarbon
+    );
+    plaqueBacking.position.set(0, 8.5, 62);
+    plaqueBacking.rotation.x = -0.22;
+    robotGroup.add(plaqueBacking);
+
+    const plaqueTrim = new THREE.Mesh(
+      new THREE.BoxGeometry(118, 20, 2.2),
+      goldAccentMat
+    );
+    plaqueTrim.position.set(0, 8.5, 61.2);
+    plaqueTrim.rotation.x = -0.22;
+    robotGroup.add(plaqueTrim);
+
+    const plaqueTex = this.createMonumentalWordSignTexture(
+      'AGENTE',
+      'LLM (CEREBRO) + LOOP (ITERACIÓN) + ARNÉS (LÍMITES Y CONTROL)',
+      '#2dd4bf'
+    );
+    const plaqueMat = this.createEmissiveSignMaterial(plaqueTex);
+    const plaqueMesh = new THREE.Mesh(new THREE.PlaneGeometry(112, 16), plaqueMat);
+    plaqueMesh.position.set(0, 8.5, 63.9);
+    plaqueMesh.rotation.x = -0.22;
+    robotGroup.add(plaqueMesh);
+
+    // =========================================================================
+    // 3. ARNÉS: TORRE DE CELOSÍA, ANILLOS Y BRAZOS MECATRÓNICOS
     // =========================================================================
     const harnessRigGroup = new THREE.Group();
     complexGroup.add(harnessRigGroup);
@@ -2307,6 +2482,37 @@ export class Concept3Builder {
     const gantryX = -56;
     const gantryZ = 92;
     const gantryH = 305;
+
+    // Letrero monumental "ARNÉS" en la punta de la torre de celosía
+    const arnesSignTex = this.createMonumentalWordSignTexture(
+      'ARNÉS',
+      'HARNESS CONTROL RIG // GUARDRAILS · TOOLS MCP · APPROVAL',
+      '#d9a521'
+    );
+    const arnesSignMat = this.createEmissiveSignMaterial(arnesSignTex);
+
+    const arnesSignFrame = new THREE.Mesh(
+      new THREE.BoxGeometry(84, 24, 2.6),
+      goldAccentMat
+    );
+    arnesSignFrame.position.set(gantryX, gantryH + 14, gantryZ + 18);
+    harnessRigGroup.add(arnesSignFrame);
+
+    const arnesSignPlate = new THREE.Mesh(new THREE.PlaneGeometry(80, 20), arnesSignMat);
+    arnesSignPlate.position.set(gantryX, gantryH + 14, gantryZ + 19.5);
+    harnessRigGroup.add(arnesSignPlate);
+
+    // Balizas rojas de aviación en la punta de la torre
+    [-14, 14].forEach((bx) => {
+      [-14, 14].forEach((bz) => {
+        const beacon = new THREE.Mesh(
+          new THREE.SphereGeometry(2.4, 8, 8),
+          new THREE.MeshBasicMaterial({ color: 0xff1111 })
+        );
+        beacon.position.set(gantryX + bx, gantryH + 4, gantryZ + bz);
+        harnessRigGroup.add(beacon);
+      });
+    });
 
     [
       [-14, -14],
@@ -3003,6 +3209,2465 @@ export class Concept3Builder {
     };
   }
 
+  /**
+   * EDIFICIOS ADICIONALES DEL CAMPUS (PROTOTIPO Y PLANO CLAUDE DECISIONES A24-A35):
+   * 1. H18 · Centro de Operaciones en (0, 0) en el centro de la plaza central
+   * 2. H19 · Documentación y Archivador junto al Centro de Operaciones
+   * 3. MINUS Blockchain (-160, 640) y MINUS Marketing Digital (+160, 640) en el acceso sur (231 m)
+   * 4. Fila Norte de gigantes tecnológicos detrás de la laguna (385 m): Binance, Anthropic, Google, OpenAI, SpaceX
+   */
+  buildCampusAdditions() {
+    const campusGroup = new THREE.Group();
+
+    // -------------------------------------------------------------------------
+    // 1. H18 · CENTRO DE OPERACIONES EN (0, 0)
+    // -------------------------------------------------------------------------
+    const h18Group = new THREE.Group();
+    h18Group.position.set(0, 0, 0);
+
+    const h18Pad = new THREE.Mesh(
+      new THREE.CylinderGeometry(58, 62, 1.4, 32),
+      this.materials.compoundPadDark
+    );
+    h18Pad.position.y = 0.7;
+    h18Pad.receiveShadow = true;
+    h18Group.add(h18Pad);
+
+    const h18Curb = new THREE.Mesh(
+      new THREE.TorusGeometry(60, 1.6, 12, 32),
+      new THREE.MeshStandardMaterial({
+        color: 0x38bdf8,
+        emissive: 0x38bdf8,
+        emissiveIntensity: 0.5,
+        roughness: 0.2
+      })
+    );
+    h18Curb.rotation.x = Math.PI / 2;
+    h18Curb.position.y = 1.3;
+    h18Group.add(h18Curb);
+
+    // Edificio octagonal / cilíndrico de 38 m de altura
+    const h18Building = new THREE.Mesh(
+      new THREE.CylinderGeometry(46, 50, 36, 16),
+      this.materials.darkTitanium
+    );
+    h18Building.position.y = 1.4 + 18;
+    h18Building.castShadow = true;
+    h18Building.receiveShadow = true;
+    h18Group.add(h18Building);
+
+    const h18Glass = new THREE.Mesh(
+      new THREE.CylinderGeometry(47, 47, 18, 16),
+      this.materials.obsidianGlass
+    );
+    h18Glass.position.y = 1.4 + 20;
+    h18Group.add(h18Glass);
+
+    // Helipuerto en el techo
+    const h18Heli = new THREE.Mesh(
+      new THREE.CylinderGeometry(20, 20, 1.2, 24),
+      this.materials.darkCarbon
+    );
+    h18Heli.position.y = 1.4 + 36.6;
+    h18Group.add(h18Heli);
+
+    // Letrero físico
+    const h18SignTex = this.createMonumentalWordSignTexture(
+      'OPERACIONES',
+      'H18 · CENTRO DE OPERACIONES Y COMANDO GLOBAL // CONSOLA GENERAL',
+      '#38bdf8'
+    );
+    const h18SignMat = this.createEmissiveSignMaterial(h18SignTex);
+
+    [0, Math.PI].forEach((ry) => {
+      const sFace = new THREE.Mesh(new THREE.PlaneGeometry(64, 16), h18SignMat);
+      sFace.rotation.y = ry;
+      sFace.position.set(0, 24, ry === 0 ? 51.5 : -51.5);
+      h18Group.add(sFace);
+    });
+
+    campusGroup.add(h18Group);
+
+    // -------------------------------------------------------------------------
+    // 2. H19 · DOCUMENTACIÓN Y ARCHIVADOR EN (78, 0, -32)
+    // -------------------------------------------------------------------------
+    const h19Group = new THREE.Group();
+    h19Group.position.set(78, 0, -32);
+
+    const h19Body = new THREE.Mesh(
+      new THREE.BoxGeometry(42, 26, 42),
+      this.materials.darkTitanium
+    );
+    h19Body.position.y = 13;
+    h19Body.castShadow = true;
+    h19Group.add(h19Body);
+
+    const h19Glass = new THREE.Mesh(
+      new THREE.BoxGeometry(43.5, 10, 43.5),
+      this.materials.obsidianGlass
+    );
+    h19Glass.position.y = 14;
+    h19Group.add(h19Glass);
+
+    const h19SignTex = this.createMonumentalWordSignTexture(
+      'ARCHIVADOR',
+      'H19 · DOCUMENTACIÓN, ARTEFACTOS Y ARCHIVADOR GENERAL',
+      '#eab308'
+    );
+    const h19SignMat = this.createEmissiveSignMaterial(h19SignTex);
+    const h19Sign = new THREE.Mesh(new THREE.PlaneGeometry(38, 10), h19SignMat);
+    h19Sign.position.set(0, 20, 21.8);
+    h19Group.add(h19Sign);
+
+    campusGroup.add(h19Group);
+
+    // -------------------------------------------------------------------------
+    // 3. ENTRADA SUR (231 m): MINUS BLOCKCHAIN (-160, 640) Y MINUS MARKETING (+160, 640)
+    // -------------------------------------------------------------------------
+    const entranceTowers = [
+      { name: 'MINUS BLOCKCHAIN', sub: 'CAMPUS BLOCKCHAIN // WEB3', x: -160, z: 640, color: '#3b82f6' },
+      { name: 'MINUS MARKETING', sub: 'FÁBRICA DE CONTENIDOS Y VENTAS // YOUTUBE & HOTMART', x: 160, z: 640, color: '#ec4899' }
+    ];
+
+    entranceTowers.forEach((t) => {
+      const tGroup = new THREE.Group();
+      tGroup.position.set(t.x, 0, t.z);
+
+      const baseW = 64;
+      const hTotal = 231;
+
+      // Nivel 1 (0..90 m)
+      const sec1 = new THREE.Mesh(
+        new THREE.BoxGeometry(baseW, 90, baseW),
+        this.materials.darkTitanium
+      );
+      sec1.position.y = 45;
+      sec1.castShadow = true;
+      tGroup.add(sec1);
+
+      const sec1Glass = new THREE.Mesh(
+        new THREE.BoxGeometry(baseW - 1, 86, baseW - 1),
+        this.materials.obsidianGlass
+      );
+      sec1Glass.position.y = 45;
+      tGroup.add(sec1Glass);
+
+      // Nivel 2 (90..165 m)
+      const sec2 = new THREE.Mesh(
+        new THREE.BoxGeometry(baseW * 0.8, 75, baseW * 0.8),
+        this.materials.darkTitanium
+      );
+      sec2.position.y = 90 + 37.5;
+      sec2.castShadow = true;
+      tGroup.add(sec2);
+
+      // Nivel 3 (165..231 m)
+      const sec3 = new THREE.Mesh(
+        new THREE.BoxGeometry(baseW * 0.6, 66, baseW * 0.6),
+        this.materials.darkCarbon
+      );
+      sec3.position.y = 165 + 33;
+      sec3.castShadow = true;
+      tGroup.add(sec3);
+
+      // Aguja superior
+      const spire = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.8, 3.2, 34, 12),
+        this.materials.darkBronze
+      );
+      spire.position.y = hTotal + 17;
+      tGroup.add(spire);
+
+      // Letrero en la corona
+      const crownTex = this.createMonumentalWordSignTexture(t.name, t.sub, t.color);
+      const crownMat = this.createEmissiveSignMaterial(crownTex);
+
+      [0, Math.PI].forEach((ry) => {
+        const cPlate = new THREE.Mesh(new THREE.PlaneGeometry(48, 13), crownMat);
+        cPlate.rotation.y = ry;
+        cPlate.position.set(0, hTotal - 14, ry === 0 ? (baseW * 0.3 + 0.6) : -(baseW * 0.3 + 0.6));
+        tGroup.add(cPlate);
+      });
+
+      campusGroup.add(tGroup);
+    });
+
+    // -------------------------------------------------------------------------
+    // 4. FILA NORTE (385 m): EDIFICIOS CORPORATIVOS REALISTAS CON GLOBOS DE IA
+    //    BINANCE, ANTHROPIC (CLAUDE), GOOGLE (GEMINI), OPENAI (CHATGPT), xAI/SPACEX (z = -920)
+    // -------------------------------------------------------------------------
+    this.buildRealisticBinanceTower(campusGroup);
+    this.buildRealisticAnthropicTower(campusGroup);
+    this.buildRealisticGoogleTower(campusGroup);
+    this.buildRealisticOpenAITower(campusGroup);
+
+    // Quinta torre de la fila norte: xAI / SPACEX en x = 560
+    const xaiTower = { name: 'xAI / SPACEX', sub: 'GROK SYSTEM // ORBITAL COMPUTATION', x: 560, color: '#ef4444' };
+    const tGroup = new THREE.Group();
+    tGroup.position.set(xaiTower.x, 0, -920);
+
+    const hTotal = 385;
+    const wBase = 72;
+
+    const body = new THREE.Mesh(
+      new THREE.BoxGeometry(wBase, hTotal, wBase),
+      this.materials.darkTitanium
+    );
+    body.position.y = hTotal / 2;
+    body.castShadow = true;
+    body.receiveShadow = true;
+    tGroup.add(body);
+
+    const glass = new THREE.Mesh(
+      new THREE.BoxGeometry(wBase - 1.5, hTotal - 8, wBase - 1.5),
+      this.materials.obsidianGlass
+    );
+    glass.position.y = hTotal / 2;
+    tGroup.add(glass);
+
+    // Aguja
+    const spire = new THREE.Mesh(
+      new THREE.CylinderGeometry(1.0, 4.0, 48, 12),
+      this.materials.darkBronze
+    );
+    spire.position.y = hTotal + 24;
+    tGroup.add(spire);
+
+    // Letrero de la torre
+    const signTex = this.createMonumentalWordSignTexture(xaiTower.name, xaiTower.sub, xaiTower.color);
+    const signMat = this.createEmissiveSignMaterial(signTex);
+
+    const signFace = new THREE.Mesh(new THREE.PlaneGeometry(62, 16), signMat);
+    signFace.position.set(0, hTotal - 18, wBase / 2 + 0.8);
+    tGroup.add(signFace);
+
+    campusGroup.add(tGroup);
+
+    this.scene.add(campusGroup);
+  }
+
+  /**
+   * Genera texturas PBR (diffuse + emissiveMap) de alta resolución (2048x2048) con anisotropía máxima
+   * para el muro cortina de oficinas del Edificio Binance:
+   * - Cristal arquitectónico azul-acero reflectante con variaciones por ventana
+   * - Plafones de techo internos en perspectiva con matrices de paneles LED cuadrados/rectangulares (cálidos y fríos)
+   * - Bandas de entrepiso (spandrel glass oscuro) y carpintería de aluminio negro
+   */
+  createBinanceOfficeCurtainWallTextures(repeatX = 3, repeatY = 12) {
+    const W = 2048;
+    const H = 2048;
+
+    const diffCanvas = document.createElement('canvas');
+    diffCanvas.width = W;
+    diffCanvas.height = H;
+    const dCtx = diffCanvas.getContext('2d');
+
+    const emiCanvas = document.createElement('canvas');
+    emiCanvas.width = W;
+    emiCanvas.height = H;
+    const eCtx = emiCanvas.getContext('2d');
+
+    // Fondo base azul acero oscuro de cristal reflectante
+    dCtx.fillStyle = '#1f3347';
+    dCtx.fillRect(0, 0, W, H);
+
+    eCtx.fillStyle = '#000000';
+    eCtx.fillRect(0, 0, W, H);
+
+    const cols = 8;
+    const floors = 8;
+    const cellW = W / cols;
+    const floorH = H / floors;
+    const spandrelH = floorH * 0.22; // Banda opaca de entrepiso
+
+    for (let f = 0; f < floors; f++) {
+      const fy = f * floorH;
+
+      // 1. Banda de entrepiso (spandrel glass carbón azulado)
+      const spandrelGrad = dCtx.createLinearGradient(0, fy, 0, fy + spandrelH);
+      spandrelGrad.addColorStop(0, '#0f1722');
+      spandrelGrad.addColorStop(0.5, '#192534');
+      spandrelGrad.addColorStop(1, '#0c121b');
+      dCtx.fillStyle = spandrelGrad;
+      dCtx.fillRect(0, fy, W, spandrelH);
+
+      // Perfil horizontal plateado/aluminio entre entrepiso y ventana
+      dCtx.fillStyle = '#64748b';
+      dCtx.fillRect(0, fy + spandrelH - 3, W, 3);
+      dCtx.fillStyle = '#94a3b8';
+      dCtx.fillRect(0, fy, W, 2);
+
+      for (let c = 0; c < cols; c++) {
+        const cx = c * cellW;
+        const winY = fy + spandrelH;
+        const winH = floorH - spandrelH;
+
+        const seed = ((f * 41 + c * 29 + (f ^ c) * 17) % 100) / 100;
+        const isLit = seed < 0.84;
+        const isWarm = ((f * 19 + c * 31) % 100) < 68;
+
+        // 2. Cristal con gradiente cielo/interior como en la foto de referencia
+        const glassGrad = dCtx.createLinearGradient(cx, winY, cx, winY + winH);
+        if (isLit) {
+          glassGrad.addColorStop(0, isWarm ? '#496882' : '#436987');
+          glassGrad.addColorStop(0.38, isWarm ? '#5a788f' : '#537c9c');
+          glassGrad.addColorStop(0.75, '#2b4257');
+          glassGrad.addColorStop(1, '#182635');
+        } else {
+          glassGrad.addColorStop(0, '#2a4359');
+          glassGrad.addColorStop(0.5, '#1e3246');
+          glassGrad.addColorStop(1, '#121f2d');
+        }
+        dCtx.fillStyle = glassGrad;
+        dCtx.fillRect(cx + 6, winY + 4, cellW - 12, winH - 8);
+
+        // Reflejo diagonal suave de rascacielos vecinos en el vidrio
+        dCtx.fillStyle = 'rgba(186, 218, 245, 0.08)';
+        dCtx.beginPath();
+        dCtx.moveTo(cx + 8, winY + 6);
+        dCtx.lineTo(cx + cellW * 0.65, winY + 6);
+        dCtx.lineTo(cx + cellW * 0.35, winY + winH - 6);
+        dCtx.lineTo(cx + 8, winY + winH - 6);
+        dCtx.closePath();
+        dCtx.fill();
+
+        // 3. Plafón interior con luminarias LED cuadradas en escorzo (como en la foto de Binance)
+        if (isLit) {
+          const ceilingH = winH * 0.46;
+          const ceilGrad = dCtx.createLinearGradient(cx, winY + 4, cx, winY + 4 + ceilingH);
+          ceilGrad.addColorStop(0, isWarm ? 'rgba(255, 232, 185, 0.42)' : 'rgba(220, 238, 255, 0.36)');
+          ceilGrad.addColorStop(1, 'rgba(30, 45, 62, 0.05)');
+          dCtx.fillStyle = ceilGrad;
+          dCtx.fillRect(cx + 10, winY + 6, cellW - 20, ceilingH);
+
+          // Emissive suave del plafón
+          eCtx.fillStyle = isWarm ? 'rgba(180, 135, 68, 0.48)' : 'rgba(110, 155, 195, 0.38)';
+          eCtx.fillRect(cx + 12, winY + 8, cellW - 24, ceilingH * 0.85);
+
+          // Matriz de 2x2 o 3x2 paneles LED cuadrados en el techo de cada oficina
+          const ledCols = 2;
+          const ledRows = 2;
+          for (let lr = 0; lr < ledRows; lr++) {
+            for (let lc = 0; lc < ledCols; lc++) {
+              const lx = cx + 38 + lc * ((cellW - 76) / ledCols) + lr * 6;
+              const ly = winY + 14 + lr * (ceilingH * 0.42);
+              const lw = 38 - lr * 5;
+              const lh = 13 - lr * 2;
+
+              dCtx.fillStyle = isWarm ? '#fff7e0' : '#f0f8ff';
+              dCtx.fillRect(lx, ly, lw, lh);
+
+              eCtx.fillStyle = isWarm ? '#ffe299' : '#d6ecff';
+              eCtx.fillRect(lx - 2, ly - 1, lw + 4, lh + 2);
+            }
+          }
+
+          // Silueta sutil de escritorios / monitores en la parte baja de la ventana
+          dCtx.fillStyle = 'rgba(12, 18, 28, 0.65)';
+          dCtx.fillRect(cx + 22, winY + winH - 28, cellW - 44, 18);
+          if (seed < 0.45) {
+            // Pantalla de monitor encendida
+            eCtx.fillStyle = 'rgba(243, 186, 47, 0.45)';
+            eCtx.fillRect(cx + cellW * 0.42, winY + winH - 38, 28, 12);
+          }
+        }
+
+        // 4. Montante vertical de aluminio negro (mullion)
+        dCtx.fillStyle = '#0d1117';
+        dCtx.fillRect(cx, fy, 8, floorH);
+        dCtx.fillRect(cx + cellW - 8, fy, 8, floorH);
+        // Brillo fino en el filo del montante
+        dCtx.fillStyle = '#334155';
+        dCtx.fillRect(cx + 6, fy, 2, floorH);
+      }
+    }
+
+    const maxAniso = this.maxAnisotropy || 8;
+
+    const diffTex = new THREE.CanvasTexture(diffCanvas);
+    diffTex.wrapS = THREE.RepeatWrapping;
+    diffTex.wrapT = THREE.RepeatWrapping;
+    diffTex.repeat.set(repeatX, repeatY);
+    diffTex.anisotropy = maxAniso;
+    if (THREE.SRGBColorSpace) diffTex.colorSpace = THREE.SRGBColorSpace;
+
+    const emiTex = new THREE.CanvasTexture(emiCanvas);
+    emiTex.wrapS = THREE.RepeatWrapping;
+    emiTex.wrapT = THREE.RepeatWrapping;
+    emiTex.repeat.set(repeatX, repeatY);
+    emiTex.anisotropy = maxAniso;
+    if (THREE.SRGBColorSpace) emiTex.colorSpace = THREE.SRGBColorSpace;
+
+    return { diffTex, emiTex };
+  }
+
+  /**
+   * Genera la textura para la faja negra/antracita mate con juntas verticales de paneles de aluminio
+   */
+  createDarkFasciaPanelTexture(repeatX = 6) {
+    const canvas = document.createElement('canvas');
+    canvas.width = 1024;
+    canvas.height = 256;
+    const ctx = canvas.getContext('2d');
+
+    const grad = ctx.createLinearGradient(0, 0, 0, 256);
+    grad.addColorStop(0, '#222731');
+    grad.addColorStop(0.12, '#181c24');
+    grad.addColorStop(0.88, '#14171f');
+    grad.addColorStop(1, '#0d1016');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 1024, 256);
+
+    // Juntas verticales de paneles compuestos de aluminio (como en la foto de Binance)
+    const panels = 8;
+    const pw = 1024 / panels;
+    for (let i = 0; i <= panels; i++) {
+      const x = i * pw;
+      ctx.fillStyle = '#080a0e';
+      ctx.fillRect(x - 2, 0, 4, 256);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.05)';
+      ctx.fillRect(x + 2, 0, 2, 256);
+    }
+
+    // Borde metálico superior e inferior
+    ctx.fillStyle = '#64748b';
+    ctx.fillRect(0, 0, 1024, 6);
+    ctx.fillStyle = '#334155';
+    ctx.fillRect(0, 250, 1024, 6);
+
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.ClampToEdgeWrapping;
+    tex.repeat.set(repeatX, 1);
+    tex.anisotropy = this.maxAnisotropy || 8;
+    if (THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  }
+
+  /**
+   * Construye el LOGO OFICIAL DE BINANCE EN RELIEVE 3D REAL (Isotipo Diamante 45° + Wordmark "BINANCE")
+   * - Isotipo geométrico exacto a 45°:
+   *   1 rombo central + 2 rombos laterales (izquierdo y derecho) + 2 chevrons en V (superior e inferior)
+   * - Letras "BINANCE" en relieve corpóreo 3D con frente dorado #F3BA2F y canto lateral oscuro
+   */
+  buildBinance3DLogoAssembly(totalWidth = 34, depth = 0.72) {
+    const group = new THREE.Group();
+
+    const goldFaceMat = new THREE.MeshStandardMaterial({
+      color: 0xf3ba2f,
+      emissive: 0xf3ba2f,
+      emissiveIntensity: 0.36,
+      roughness: 0.22,
+      metalness: 0.78
+    });
+    this.emissiveSignMaterials.push(goldFaceMat);
+
+    const darkReturnMat = new THREE.MeshStandardMaterial({
+      color: 0x8a640f,
+      roughness: 0.4,
+      metalness: 0.85
+    });
+
+    const scale = totalWidth / 34;
+
+    // -------------------------------------------------------------------------
+    // A. ISOTIPO DIAMANTE BINANCE EN GEOMETRÍA 3D PURA (rotado 45°)
+    // -------------------------------------------------------------------------
+    const isoGroup = new THREE.Group();
+    isoGroup.position.set(-11.6 * scale, 0, 0);
+    isoGroup.rotation.z = Math.PI / 4; // 45° exactos
+
+    const S = 2.95 * scale; // Semilado del cuadrado antes de rotar 45° (diagonal total = 2 * S * sqrt(2) ≈ 8.34m)
+    const t = 0.68 * scale; // Grosor de las barras y rombos
+    const L = 1.66 * scale; // Longitud de brazo de los chevrons superior e inferior
+    const ext = depth;
+
+    const addIsoPart = (w, h, u, v) => {
+      // Cuerpo 3D con bisel frontal dorado y canto bronce oscuro
+      const backMesh = new THREE.Mesh(
+        new THREE.BoxGeometry(w, h, ext * 0.75),
+        darkReturnMat
+      );
+      backMesh.position.set(u, v, ext * 0.375);
+      isoGroup.add(backMesh);
+
+      const frontMesh = new THREE.Mesh(
+        new THREE.BoxGeometry(w * 0.98, h * 0.98, ext * 0.3),
+        goldFaceMat
+      );
+      frontMesh.position.set(u, v, ext * 0.85);
+      isoGroup.add(frontMesh);
+    };
+
+    // 1. Rombo central en (0, 0)
+    addIsoPart(t, t, 0, 0);
+
+    // 2. Rombo lateral izquierdo: esquina (-S, +S) apunta a (-X, 0) al rotar +45°
+    addIsoPart(t, t, -S + t / 2, S - t / 2);
+
+    // 3. Rombo lateral derecho: esquina (+S, -S) apunta a (+X, 0) al rotar +45°
+    addIsoPart(t, t, S - t / 2, -S + t / 2);
+
+    // 4. Chevron superior (esquina +S, +S apunta a +Y arriba al rotar +45°)
+    addIsoPart(t, L, S - t / 2, S - L / 2);
+    addIsoPart(L, t, S - L / 2, S - t / 2);
+
+    // 5. Chevron inferior (esquina -S, -S apunta a -Y abajo al rotar +45°)
+    addIsoPart(t, L, -S + t / 2, -S + L / 2);
+    addIsoPart(L, t, -S + L / 2, -S + t / 2);
+
+    group.add(isoGroup);
+
+    // -------------------------------------------------------------------------
+    // B. TIPOGRAFÍA CORPÓREA "BINANCE" EN RELIEVE 3D MULTICAPA (6 CAPAS EXTRUIDAS)
+    // -------------------------------------------------------------------------
+    const wordCanvas = document.createElement('canvas');
+    wordCanvas.width = 2048;
+    wordCanvas.height = 512;
+    const ctx = wordCanvas.getContext('2d');
+    ctx.clearRect(0, 0, 2048, 512);
+
+    ctx.font = '900 355px "IBM Plex Sans", "Montserrat", "Arial Black", sans-serif';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+
+    // Sombra/reborde de extrusión para las capas traseras
+    const sideCanvas = document.createElement('canvas');
+    sideCanvas.width = 2048;
+    sideCanvas.height = 512;
+    const sCtx = sideCanvas.getContext('2d');
+    sCtx.font = ctx.font;
+    sCtx.textAlign = 'left';
+    sCtx.textBaseline = 'middle';
+    sCtx.fillStyle = '#926b12';
+    sCtx.fillText('BINANCE', 48, 266);
+
+    // Cara frontal amarillo oro oficial Binance (#F3BA2F)
+    const grad = ctx.createLinearGradient(0, 80, 0, 440);
+    grad.addColorStop(0, '#ffe07d');
+    grad.addColorStop(0.35, '#f3ba2f');
+    grad.addColorStop(0.85, '#e5a91f');
+    grad.addColorStop(1, '#c48b11');
+    ctx.fillStyle = grad;
+    ctx.fillText('BINANCE', 48, 266);
+
+    ctx.lineWidth = 6;
+    ctx.strokeStyle = '#fff3c4';
+    ctx.strokeText('BINANCE', 48, 266);
+
+    const maxAniso = this.maxAnisotropy || 8;
+    const frontTex = new THREE.CanvasTexture(wordCanvas);
+    frontTex.anisotropy = maxAniso;
+    if (THREE.SRGBColorSpace) frontTex.colorSpace = THREE.SRGBColorSpace;
+
+    const sideTex = new THREE.CanvasTexture(sideCanvas);
+    sideTex.anisotropy = maxAniso;
+    if (THREE.SRGBColorSpace) sideTex.colorSpace = THREE.SRGBColorSpace;
+
+    const wordFrontMat = new THREE.MeshStandardMaterial({
+      map: frontTex,
+      emissiveMap: frontTex,
+      emissive: new THREE.Color(0xf3ba2f),
+      emissiveIntensity: 0.42,
+      roughness: 0.22,
+      metalness: 0.72,
+      transparent: true,
+      alphaTest: 0.08
+    });
+    this.emissiveSignMaterials.push(wordFrontMat);
+
+    const wordSideMat = new THREE.MeshStandardMaterial({
+      map: sideTex,
+      roughness: 0.45,
+      metalness: 0.8,
+      transparent: true,
+      alphaTest: 0.08
+    });
+
+    const wordW = 24.5 * scale;
+    const wordH = 6.125 * scale;
+    const wordGeo = new THREE.PlaneGeometry(wordW, wordH);
+
+    // Capas de relieve 3D para dar grosor físico real al verse en escorzo desde la calle
+    const layers = 6;
+    for (let i = 0; i < layers; i++) {
+      const zOff = (i / layers) * (depth * 0.82) + 0.06;
+      const slice = new THREE.Mesh(wordGeo, i === layers - 1 ? wordFrontMat : wordSideMat);
+      slice.position.set(4.5 * scale, 0, zOff);
+      group.add(slice);
+    }
+
+    return group;
+  }
+
+  /**
+   * Construye el EDIFICIO CORPORATIVO REALISTA DE BINANCE (385 m) en (-560, 0, -920)
+   * inspirado directamente en la fotografía de referencia:
+   * 1. Lobby corporativo de doble altura (0–16 m) con cristal transparente de piso a techo,
+   *    interior cálido iluminado (#ffdfa8), plafones LED cuadrados en el techo, mostrador de recepción,
+   *    columnas interiores, escritorios de trading, vestíbulo de entrada sobresaliente y jardineras con arbustos.
+   * 2. Marquesina / Faja corporativa en negro carbón mate (16–25.5 m) con paneles compuestos y el
+   *    Logo Oficial de Binance (Isotipo Diamante 45° + "BINANCE" en #F3BA2F) en relieve 3D real.
+   * 3. Torre de oficinas de muro cortina reflectante azul-acero (25.5–385 m) con parteluces 3D (InstancedMesh),
+   *    plafones LED interiores visibles a través del cristal y corona monumental con el logo 3D de Binance.
+   */
+  buildRealisticBinanceTower(campusGroup) {
+    const bx = -560;
+    const bz = -920;
+    const hTotal = 385;
+
+    const bGroup = new THREE.Group();
+    bGroup.position.set(bx, 0, bz);
+    bGroup.userData = { stageId: 'edificio-binance' };
+
+    const markPickable = (obj) => {
+      obj.userData = { ...(obj.userData || {}), stageId: 'edificio-binance' };
+      obj.traverse((child) => {
+        if (child.isMesh) {
+          child.userData = { ...(child.userData || {}), stageId: 'edificio-binance' };
+        }
+      });
+    };
+
+    // Materiales arquitectónicos dedicados para el Edificio Binance
+    const blackMullionMat = new THREE.MeshStandardMaterial({
+      color: 0x11151c,
+      roughness: 0.28,
+      metalness: 0.88
+    });
+
+    const silverTrimMat = new THREE.MeshStandardMaterial({
+      color: 0xcbd5e1,
+      roughness: 0.2,
+      metalness: 0.92
+    });
+
+    const fasciaTex = this.createDarkFasciaPanelTexture(6);
+    const charcoalFasciaMat = new THREE.MeshStandardMaterial({
+      map: fasciaTex,
+      color: 0x1b2029,
+      roughness: 0.42,
+      metalness: 0.65
+    });
+
+    const warmFloorMat = new THREE.MeshStandardMaterial({
+      color: 0xd6c5a9,
+      roughness: 0.18,
+      metalness: 0.15
+    });
+
+    const warmInteriorWallMat = new THREE.MeshStandardMaterial({
+      color: 0xf5e3c3,
+      emissive: 0xffd28a,
+      emissiveIntensity: 0.45,
+      roughness: 0.4,
+      metalness: 0.1
+    });
+
+    const warmCeilingCofferMat = new THREE.MeshStandardMaterial({
+      color: 0xfff8e7,
+      emissive: 0xffdf9e,
+      emissiveIntensity: 0.95,
+      roughness: 0.15,
+      metalness: 0.05
+    });
+
+    const lobbyClearGlassMat = new THREE.MeshStandardMaterial({
+      color: 0xa8c7df,
+      roughness: 0.06,
+      metalness: 0.25,
+      transparent: true,
+      opacity: 0.34,
+      depthWrite: false
+    });
+
+    const planterStoneMat = new THREE.MeshStandardMaterial({
+      color: 0x1e242d,
+      roughness: 0.75,
+      metalness: 0.15
+    });
+
+    const hedgeGreenMat = new THREE.MeshStandardMaterial({
+      color: 0x2d5a27,
+      roughness: 0.85,
+      metalness: 0.05
+    });
+
+    // -------------------------------------------------------------------------
+    // 1. EXPLANADA DE ACCESO, ACERA EJECUTIVA Y JARDINERAS DE PIEDRA CON ARBUSTOS
+    // -------------------------------------------------------------------------
+    const plazaBase = new THREE.Mesh(
+      new THREE.BoxGeometry(118, 0.7, 118),
+      this.materials.travertinePlaza
+    );
+    plazaBase.position.set(0, 0.35, 6);
+    plazaBase.receiveShadow = true;
+    bGroup.add(plazaBase);
+
+    // Jardineras bajas con setos verdes frente a la fachada sur (como en la esquina inferior derecha de la foto)
+    [-27, 27].forEach((px) => {
+      const planterBox = new THREE.Mesh(
+        new THREE.BoxGeometry(26, 1.35, 4.4),
+        planterStoneMat
+      );
+      planterBox.position.set(px, 1.0, 50.5);
+      planterBox.castShadow = true;
+      planterBox.receiveShadow = true;
+      bGroup.add(planterBox);
+
+      const hedge = new THREE.Mesh(
+        new THREE.BoxGeometry(24.6, 1.45, 3.4),
+        hedgeGreenMat
+      );
+      hedge.position.set(px, 2.1, 50.5);
+      hedge.castShadow = true;
+      bGroup.add(hedge);
+    });
+
+    // -------------------------------------------------------------------------
+    // 2. PODIO DE DOBLE ALTURA (0–16 m): LOBBY TRANSPARENTE ILUMINADO EN CÁLIDO
+    // -------------------------------------------------------------------------
+    const podiumW = 86;
+    const podiumD = 84;
+    const lobbyH = 16.0;
+
+    // Piso interior de mármol cálido pulido
+    const lobbyFloor = new THREE.Mesh(
+      new THREE.BoxGeometry(podiumW - 1.2, 0.6, podiumD - 1.2),
+      warmFloorMat
+    );
+    lobbyFloor.position.set(0, 0.6, 0);
+    lobbyFloor.receiveShadow = true;
+    bGroup.add(lobbyFloor);
+
+    // Núcleo interior iluminado cálido (pared de fondo del lobby y oficinas de planta baja)
+    const lobbyCore = new THREE.Mesh(
+      new THREE.BoxGeometry(podiumW - 14, lobbyH - 0.8, podiumD - 18),
+      warmInteriorWallMat
+    );
+    lobbyCore.position.set(0, lobbyH / 2, -3);
+    bGroup.add(lobbyCore);
+
+    // Mostrador principal de recepción en el lobby + muro corporativo interior con emblema Binance
+    const receptionDesk = new THREE.Mesh(
+      new THREE.BoxGeometry(22, 1.4, 3.2),
+      charcoalFasciaMat
+    );
+    receptionDesk.position.set(0, 1.5, 29);
+    bGroup.add(receptionDesk);
+
+    const deskGoldStrip = new THREE.Mesh(
+      new THREE.BoxGeometry(22.2, 0.28, 3.3),
+      this.materials.goldTrim
+    );
+    deskGoldStrip.position.set(0, 2.15, 29);
+    bGroup.add(deskGoldStrip);
+
+    // Gran panel luminoso cálido detrás de la recepción (visible a través de los cristales de planta baja)
+    const backdropWall = new THREE.Mesh(
+      new THREE.BoxGeometry(34, 8.5, 1.2),
+      warmCeilingCofferMat
+    );
+    backdropWall.position.set(0, 6.2, 22.5);
+    bGroup.add(backdropWall);
+
+    // Islas de escritorios y estaciones de trabajo en el lobby (izquierda y derecha)
+    [-24, -14, 14, 24].forEach((dx) => {
+      const deskIsland = new THREE.Mesh(
+        new THREE.BoxGeometry(6.5, 1.05, 4.2),
+        blackMullionMat
+      );
+      deskIsland.position.set(dx, 1.2, 33.5);
+      bGroup.add(deskIsland);
+
+      // Pantallas encendidas sobre los escritorios
+      const monitorBar = new THREE.Mesh(
+        new THREE.BoxGeometry(4.8, 0.9, 0.25),
+        warmCeilingCofferMat
+      );
+      monitorBar.position.set(dx, 2.15, 33.5);
+      bGroup.add(monitorBar);
+    });
+
+    // Columnas estructurales interiores oscuras detrás de la fachada de cristal
+    for (let cx = -32; cx <= 32; cx += 16) {
+      const col = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.75, 0.75, lobbyH - 0.6, 12),
+        blackMullionMat
+      );
+      col.position.set(cx, lobbyH / 2, 37.5);
+      bGroup.add(col);
+    }
+
+    // Plafones luminosos rectangulares en el techo del lobby (visibles desde la calle mirando hacia arriba)
+    const cofferGeo = new THREE.BoxGeometry(6.8, 0.28, 4.2);
+    for (let cx = -32; cx <= 32; cx += 10.6) {
+      for (let cz = 26; cz <= 39; cz += 6.2) {
+        const coffer = new THREE.Mesh(cofferGeo, warmCeilingCofferMat);
+        coffer.position.set(cx, lobbyH - 0.45, cz);
+        bGroup.add(coffer);
+      }
+    }
+
+    // Cristales transparentes de doble altura en las 4 caras del lobby
+    const southLobbyGlass = new THREE.Mesh(
+      new THREE.BoxGeometry(podiumW, lobbyH, 0.35),
+      lobbyClearGlassMat
+    );
+    southLobbyGlass.position.set(0, lobbyH / 2, podiumD / 2);
+    bGroup.add(southLobbyGlass);
+
+    const eastWestLobbyGlassGeo = new THREE.BoxGeometry(0.35, lobbyH, podiumD);
+    [-podiumW / 2, podiumW / 2].forEach((xSide) => {
+      const sideGlass = new THREE.Mesh(eastWestLobbyGlassGeo, lobbyClearGlassMat);
+      sideGlass.position.set(xSide, lobbyH / 2, 0);
+      bGroup.add(sideGlass);
+    });
+
+    // Carpintería de aluminio negro del lobby (10 vanos en fachada sur + travesaño intermedio a 5.2 m y 10.8 m)
+    const lobbyBays = 10;
+    const bayStep = podiumW / lobbyBays;
+    for (let i = 0; i <= lobbyBays; i++) {
+      const mx = -podiumW / 2 + i * bayStep;
+      const mullion = new THREE.Mesh(
+        new THREE.BoxGeometry(0.42, lobbyH, 0.65),
+        blackMullionMat
+      );
+      mullion.position.set(mx, lobbyH / 2, podiumD / 2 + 0.12);
+      bGroup.add(mullion);
+    }
+    [5.4, 11.2].forEach((ty) => {
+      const transom = new THREE.Mesh(
+        new THREE.BoxGeometry(podiumW + 0.4, 0.36, 0.68),
+        blackMullionMat
+      );
+      transom.position.set(0, ty, podiumD / 2 + 0.14);
+      bGroup.add(transom);
+    });
+
+    // Vestíbulo central de entrada de cristal sobresaliente (puertas dobles con marco negro y dintel plateado)
+    const vestibuleW = 14.5;
+    const vestibuleH = 6.2;
+    const vestibuleD = 3.6;
+    const vestZ = podiumD / 2 + vestibuleD / 2;
+
+    const vestGlass = new THREE.Mesh(
+      new THREE.BoxGeometry(vestibuleW, vestibuleH, vestibuleD),
+      lobbyClearGlassMat
+    );
+    vestGlass.position.set(0, vestibuleH / 2 + 0.3, vestZ);
+    bGroup.add(vestGlass);
+
+    // Marco superior plateado/acero del vestíbulo de entrada (idéntico al portal de entrada en la foto)
+    const vestCanopy = new THREE.Mesh(
+      new THREE.BoxGeometry(vestibuleW + 0.8, 0.65, vestibuleD + 0.6),
+      silverTrimMat
+    );
+    vestCanopy.position.set(0, vestibuleH + 0.5, vestZ);
+    bGroup.add(vestCanopy);
+
+    // Columnas y marcos de las puertas dobles de entrada
+    [-vestibuleW / 2, -2.4, 0, 2.4, vestibuleW / 2].forEach((vx) => {
+      const doorFrame = new THREE.Mesh(
+        new THREE.BoxGeometry(0.32, vestibuleH, 0.45),
+        blackMullionMat
+      );
+      doorFrame.position.set(vx, vestibuleH / 2 + 0.3, podiumD / 2 + vestibuleD);
+      bGroup.add(doorFrame);
+    });
+
+    // -------------------------------------------------------------------------
+    // 3. FAJA CORPORATIVA / MARQUESINA ANTRACITA MATE (16–25.5 m) + LOGO 3D BINANCE
+    // -------------------------------------------------------------------------
+    const fasciaH = 9.6;
+    const fasciaY = lobbyH + fasciaH / 2; // 20.8 m
+    const fasciaW = podiumW + 2.8;
+    const fasciaD = podiumD + 2.8;
+
+    const fasciaBox = new THREE.Mesh(
+      new THREE.BoxGeometry(fasciaW, fasciaH, fasciaD),
+      charcoalFasciaMat
+    );
+    fasciaBox.position.set(0, fasciaY, 0);
+    fasciaBox.castShadow = true;
+    fasciaBox.receiveShadow = true;
+    bGroup.add(fasciaBox);
+
+    // Cornisa metálica plateada superior e inferior de la marquesina
+    [lobbyH + 0.2, lobbyH + fasciaH - 0.2].forEach((trimY) => {
+      const trim = new THREE.Mesh(
+        new THREE.BoxGeometry(fasciaW + 0.5, 0.42, fasciaD + 0.5),
+        silverTrimMat
+      );
+      trim.position.set(0, trimY, 0);
+      bGroup.add(trim);
+    });
+
+    // LOGO OFICIAL 3D "❖ BINANCE" EN LA MARQUESINA DE ENTRADA (cara sur, justo encima del lobby)
+    const podiumLogo3D = this.buildBinance3DLogoAssembly(44, 0.85);
+    podiumLogo3D.position.set(0, fasciaY + 0.15, fasciaD / 2 + 0.08);
+    bGroup.add(podiumLogo3D);
+
+    // Logo también en la cara este (que da hacia el eje norte-sur y la plaza)
+    const eastPodiumLogo3D = this.buildBinance3DLogoAssembly(36, 0.7);
+    eastPodiumLogo3D.rotation.y = Math.PI / 2;
+    eastPodiumLogo3D.position.set(fasciaW / 2 + 0.08, fasciaY + 0.15, 0);
+    bGroup.add(eastPodiumLogo3D);
+
+    // -------------------------------------------------------------------------
+    // 4. CUERPO DE LA TORRE DE OFICINAS DE MURO CORTINA (25.5–385 m)
+    // -------------------------------------------------------------------------
+    const { diffTex: cwDiffLow, emiTex: cwEmiLow } = this.createBinanceOfficeCurtainWallTextures(3, 14);
+    const { diffTex: cwDiffMid, emiTex: cwEmiMid } = this.createBinanceOfficeCurtainWallTextures(3, 11);
+    const { diffTex: cwDiffTop, emiTex: cwEmiTop } = this.createBinanceOfficeCurtainWallTextures(2, 8);
+
+    const createCurtainWallMat = (diffTex, emiTex) => {
+      const mat = new THREE.MeshStandardMaterial({
+        map: diffTex,
+        emissiveMap: emiTex,
+        emissive: new THREE.Color(0xffffff),
+        emissiveIntensity: 0.72,
+        roughness: 0.09,
+        metalness: 0.84,
+        envMapIntensity: 1.35
+      });
+      this.emissiveSignMaterials.push(mat);
+      return mat;
+    };
+
+    const cwMatLow = createCurtainWallMat(cwDiffLow, cwEmiLow);
+    const cwMatMid = createCurtainWallMat(cwDiffMid, cwEmiMid);
+    const cwMatTop = createCurtainWallMat(cwDiffTop, cwEmiTop);
+
+    // Tramo 1 de oficinas (25.6 m a 178 m) — justo encima de la marquesina con el logo Binance
+    const t1Bottom = lobbyH + fasciaH; // 25.6 m
+    const t1H = 152.4;
+    const t1W = 82;
+    const t1D = 78;
+    const tier1Mesh = new THREE.Mesh(
+      new THREE.BoxGeometry(t1W, t1H, t1D),
+      cwMatLow
+    );
+    tier1Mesh.position.set(0, t1Bottom + t1H / 2, -1.0);
+    tier1Mesh.castShadow = true;
+    tier1Mesh.receiveShadow = true;
+    bGroup.add(tier1Mesh);
+
+    // Parteluces verticales 3D e impostas horizontales en el tramo 1 (InstancedMesh para 60 FPS en RTX 3050)
+    const mullionCols = 11;
+    const floorRowsT1 = 18;
+    const vMullionGeo = new THREE.BoxGeometry(0.38, t1H, 0.55);
+    const vMullionInst = new THREE.InstancedMesh(vMullionGeo, blackMullionMat, (mullionCols + 1) * 2);
+    const dummy = new THREE.Object3D();
+    let idx = 0;
+    for (let c = 0; c <= mullionCols; c++) {
+      const mx = -t1W / 2 + (c / mullionCols) * t1W;
+      // Fachada sur
+      dummy.position.set(mx, t1Bottom + t1H / 2, -1.0 + t1D / 2 + 0.15);
+      dummy.rotation.set(0, 0, 0);
+      dummy.updateMatrix();
+      vMullionInst.setMatrixAt(idx++, dummy.matrix);
+      // Fachada norte
+      dummy.position.set(mx, t1Bottom + t1H / 2, -1.0 - t1D / 2 - 0.15);
+      dummy.updateMatrix();
+      vMullionInst.setMatrixAt(idx++, dummy.matrix);
+    }
+    vMullionInst.instanceMatrix.needsUpdate = true;
+    bGroup.add(vMullionInst);
+
+    // Perfiles horizontales plateados de entrepiso en la fachada sur y laterales (como en la foto de Binance)
+    const hLedgeGeo = new THREE.BoxGeometry(t1W + 0.7, 0.28, t1D + 0.7);
+    const hLedgeInst = new THREE.InstancedMesh(hLedgeGeo, silverTrimMat, floorRowsT1);
+    for (let r = 0; r < floorRowsT1; r++) {
+      const ly = t1Bottom + 8.4 * (r + 1);
+      dummy.position.set(0, ly, -1.0);
+      dummy.rotation.set(0, 0, 0);
+      dummy.updateMatrix();
+      hLedgeInst.setMatrixAt(r, dummy.matrix);
+    }
+    hLedgeInst.instanceMatrix.needsUpdate = true;
+    bGroup.add(hLedgeInst);
+
+    // Sky-Lobby / Terraza técnica intermedia (178 m a 184 m)
+    const skyBelt1 = new THREE.Mesh(
+      new THREE.BoxGeometry(t1W + 1.8, 6.0, t1D + 1.8),
+      charcoalFasciaMat
+    );
+    skyBelt1.position.set(0, 181.0, -1.0);
+    bGroup.add(skyBelt1);
+
+    // Tramo 2 de oficinas con retranqueo arquitectónico (184 m a 298 m)
+    const t2Bottom = 184.0;
+    const t2H = 114.0;
+    const t2W = 72;
+    const t2D = 68;
+    const tier2Mesh = new THREE.Mesh(
+      new THREE.BoxGeometry(t2W, t2H, t2D),
+      cwMatMid
+    );
+    tier2Mesh.position.set(0, t2Bottom + t2H / 2, -1.0);
+    tier2Mesh.castShadow = true;
+    tier2Mesh.receiveShadow = true;
+    bGroup.add(tier2Mesh);
+
+    const skyBelt2 = new THREE.Mesh(
+      new THREE.BoxGeometry(t2W + 1.6, 5.0, t2D + 1.6),
+      charcoalFasciaMat
+    );
+    skyBelt2.position.set(0, 300.5, -1.0);
+    bGroup.add(skyBelt2);
+
+    // Tramo 3 superior de oficinas (303 m a 358 m)
+    const t3Bottom = 303.0;
+    const t3H = 55.0;
+    const t3W = 64;
+    const t3D = 60;
+    const tier3Mesh = new THREE.Mesh(
+      new THREE.BoxGeometry(t3W, t3H, t3D),
+      cwMatTop
+    );
+    tier3Mesh.position.set(0, t3Bottom + t3H / 2, -1.0);
+    tier3Mesh.castShadow = true;
+    tier3Mesh.receiveShadow = true;
+    bGroup.add(tier3Mesh);
+
+    // -------------------------------------------------------------------------
+    // 5. CORONA EJECUTIVA MONUMENTAL (358–385 m) CON LOGO 3D BINANCE Y BALIZA
+    // -------------------------------------------------------------------------
+    const crownH = 22.0;
+    const crownY = 358.0 + crownH / 2; // 369 m
+    const crownBox = new THREE.Mesh(
+      new THREE.BoxGeometry(t3W + 2.0, crownH, t3D + 2.0),
+      charcoalFasciaMat
+    );
+    crownBox.position.set(0, crownY, -1.0);
+    crownBox.castShadow = true;
+    bGroup.add(crownBox);
+
+    // Molduras doradas/plateadas de coronamiento
+    [358.2, 379.8].forEach((cy) => {
+      const crownTrim = new THREE.Mesh(
+        new THREE.BoxGeometry(t3W + 3.0, 0.8, t3D + 3.0),
+        this.materials.goldTrim
+      );
+      crownTrim.position.set(0, cy, -1.0);
+      bGroup.add(crownTrim);
+    });
+
+    // Remate de cubierta y aguja de telecomunicaciones hasta 385 m (+ aguja)
+    const roofPenthouse = new THREE.Mesh(
+      new THREE.BoxGeometry(t3W - 10, 5.0, t3D - 10),
+      blackMullionMat
+    );
+    roofPenthouse.position.set(0, 382.5, -1.0);
+    bGroup.add(roofPenthouse);
+
+    const spire = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.85, 3.2, 42, 12),
+      this.materials.goldTrim
+    );
+    spire.position.set(0, hTotal + 21, -1.0);
+    bGroup.add(spire);
+
+    // Logo 3D monumental "❖ BINANCE" en la corona superior (visible desde toda la Herradura de Distritos)
+    const crownLogoSouth = this.buildBinance3DLogoAssembly(54, 1.1);
+    crownLogoSouth.position.set(0, crownY, -1.0 + (t3D + 2.0) / 2 + 0.2);
+    bGroup.add(crownLogoSouth);
+
+    const crownLogoNorth = this.buildBinance3DLogoAssembly(54, 1.1);
+    crownLogoNorth.rotation.y = Math.PI;
+    crownLogoNorth.position.set(0, crownY, -1.0 - (t3D + 2.0) / 2 - 0.2);
+    bGroup.add(crownLogoNorth);
+
+    // -------------------------------------------------------------------------
+    // 6. REGISTRO INTERACTIVO Y SILUETA DE SELECCIÓN
+    // -------------------------------------------------------------------------
+    markPickable(bGroup);
+    this.pickableMeshes.push(
+      fasciaBox,
+      tier1Mesh,
+      tier2Mesh,
+      tier3Mesh,
+      crownBox,
+      southLobbyGlass
+    );
+
+    // Halo de selección en la base y corona cuando se selecciona el Edificio Binance
+    const highlightGroup = new THREE.Group();
+    const edgeMat = new THREE.LineBasicMaterial({
+      color: 0xf3ba2f,
+      transparent: true,
+      opacity: 0.95
+    });
+    const baseOutline = new THREE.LineSegments(
+      new THREE.EdgesGeometry(new THREE.BoxGeometry(fasciaW + 1.2, lobbyH + fasciaH + 0.6, fasciaD + 1.2)),
+      edgeMat
+    );
+    baseOutline.position.set(0, (lobbyH + fasciaH) / 2, 0);
+    highlightGroup.add(baseOutline);
+
+    const towerOutline = new THREE.LineSegments(
+      new THREE.EdgesGeometry(new THREE.BoxGeometry(t1W + 1.2, t1H + 0.6, t1D + 1.2)),
+      edgeMat
+    );
+    towerOutline.position.set(0, t1Bottom + t1H / 2, -1.0);
+    highlightGroup.add(towerOutline);
+
+    highlightGroup.visible = false;
+    bGroup.add(highlightGroup);
+    this.stageHighlightGroups.set('edificio-binance', highlightGroup);
+
+    campusGroup.add(bGroup);
+  }
+
+  /**
+   * Genera la textura de piedra arenisca/travertino cálido para el marco monumental de Anthropic
+   */
+  createSandstoneMarqueeTexture() {
+    const canvas = document.createElement('canvas');
+    canvas.width = 1024;
+    canvas.height = 512;
+    const ctx = canvas.getContext('2d');
+
+    const grad = ctx.createLinearGradient(0, 0, 1024, 512);
+    grad.addColorStop(0, '#dfcfb3');
+    grad.addColorStop(0.35, '#cfbe9f');
+    grad.addColorStop(0.7, '#d6c6a8');
+    grad.addColorStop(1, '#c2b08f');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 1024, 512);
+
+    // Estrías y granulado de cantería
+    for (let y = 0; y < 512; y += 4) {
+      const alpha = 0.03 + Math.random() * 0.05;
+      ctx.fillStyle = `rgba(120, 95, 65, ${alpha})`;
+      ctx.fillRect(0, y, 1024, 2);
+    }
+
+    // Juntas de sillería de piedra (bloques de fachada)
+    ctx.strokeStyle = 'rgba(75, 55, 35, 0.45)';
+    ctx.lineWidth = 3;
+    [128, 256, 384].forEach((hy) => {
+      ctx.beginPath();
+      ctx.moveTo(0, hy);
+      ctx.lineTo(1024, hy);
+      ctx.stroke();
+    });
+    [256, 512, 768].forEach((vx) => {
+      ctx.beginPath();
+      ctx.moveTo(vx, 0);
+      ctx.lineTo(vx, 512);
+      ctx.stroke();
+    });
+
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.anisotropy = this.maxAnisotropy || 8;
+    if (THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  }
+
+  /**
+   * Construye el LOGO MONUMENTAL DE ANTHROPIC EN RELIEVE 3D REAL (con marco de piedra arenisca y placa cepillada)
+   * inspirado directamente en la fotografía de referencia:
+   * - Marco arquitectónico de piedra arenisca beige (#cfbe9f)
+   * - Placa central encastrada de aluminio cepillado (#e2e8f0)
+   * - Letras corpóreas 3D en carbón mate con la emblemática barra invertida en la 'I': ANTHROP\C
+   */
+  buildAnthropic3DLogoAssembly(totalWidth = 38, depth = 0.85) {
+    const group = new THREE.Group();
+    const scale = totalWidth / 38;
+
+    const stoneTex = this.createSandstoneMarqueeTexture();
+    const stoneMat = new THREE.MeshStandardMaterial({
+      map: stoneTex,
+      color: 0xdfcfb3,
+      roughness: 0.65,
+      metalness: 0.12
+    });
+
+    const brushedSilverMat = new THREE.MeshStandardMaterial({
+      color: 0xe2e8f0,
+      roughness: 0.22,
+      metalness: 0.88
+    });
+
+    const darkCharcoalFaceMat = new THREE.MeshStandardMaterial({
+      color: 0x14171d,
+      roughness: 0.35,
+      metalness: 0.65
+    });
+
+    const darkReturnMat = new THREE.MeshStandardMaterial({
+      color: 0x090b0e,
+      roughness: 0.5,
+      metalness: 0.85
+    });
+
+    // 1. Marco exterior de piedra arenisca (bloque arquitectónico de fachada)
+    const frameW = 38 * scale;
+    const frameH = 22 * scale;
+    const frameMesh = new THREE.Mesh(
+      new THREE.BoxGeometry(frameW, frameH, depth),
+      stoneMat
+    );
+    frameMesh.castShadow = true;
+    frameMesh.receiveShadow = true;
+    group.add(frameMesh);
+
+    // Bisel saliente del marco
+    const trimMesh = new THREE.Mesh(
+      new THREE.BoxGeometry(frameW + 0.6, frameH + 0.6, depth * 0.4),
+      stoneMat
+    );
+    trimMesh.position.z = -depth * 0.25;
+    group.add(trimMesh);
+
+    // 2. Placa central encastrada de aluminio cepillado (fondo donde se montan las letras)
+    const plateW = 31 * scale;
+    const plateH = 16.5 * scale;
+    const plateMesh = new THREE.Mesh(
+      new THREE.BoxGeometry(plateW, plateH, 0.2),
+      brushedSilverMat
+    );
+    plateMesh.position.set(0, 0, depth / 2 + 0.08);
+    group.add(plateMesh);
+
+    // 3. Tipografía corpórea 3D "ANTHROP\C" en relieve (con su barra invertida distintiva)
+    const textCanvas = document.createElement('canvas');
+    textCanvas.width = 2048;
+    textCanvas.height = 512;
+    const ctx = textCanvas.getContext('2d');
+    ctx.clearRect(0, 0, 2048, 512);
+
+    ctx.font = '900 295px "IBM Plex Sans", "Montserrat", "Arial Black", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#14171d';
+    // Tipografía oficial con barra invertida característica en la I
+    ctx.fillText('ANTHROP\\C', 1024, 266);
+
+    const sideCanvas = document.createElement('canvas');
+    sideCanvas.width = 2048;
+    sideCanvas.height = 512;
+    const sCtx = sideCanvas.getContext('2d');
+    sCtx.font = ctx.font;
+    sCtx.textAlign = 'center';
+    sCtx.textBaseline = 'middle';
+    sCtx.fillStyle = '#080a0e';
+    sCtx.fillText('ANTHROP\\C', 1024, 266);
+
+    const maxAniso = this.maxAnisotropy || 8;
+    const frontTex = new THREE.CanvasTexture(textCanvas);
+    frontTex.anisotropy = maxAniso;
+    if (THREE.SRGBColorSpace) frontTex.colorSpace = THREE.SRGBColorSpace;
+
+    const sideTex = new THREE.CanvasTexture(sideCanvas);
+    sideTex.anisotropy = maxAniso;
+    if (THREE.SRGBColorSpace) sideTex.colorSpace = THREE.SRGBColorSpace;
+
+    const textFrontMat = new THREE.MeshStandardMaterial({
+      map: frontTex,
+      roughness: 0.32,
+      metalness: 0.65,
+      transparent: true,
+      alphaTest: 0.1
+    });
+
+    const textSideMat = new THREE.MeshStandardMaterial({
+      map: sideTex,
+      roughness: 0.55,
+      metalness: 0.8,
+      transparent: true,
+      alphaTest: 0.1
+    });
+
+    // 5 capas de relieve 3D para dar grosor físico real al verse en perspectiva angular desde la calle
+    const wordGeo = new THREE.PlaneGeometry(plateW * 0.94, plateH * 0.58);
+    const layers = 5;
+    for (let i = 0; i < layers; i++) {
+      const zOff = depth / 2 + 0.19 + (i / layers) * 0.38;
+      const slice = new THREE.Mesh(wordGeo, i === layers - 1 ? textFrontMat : textSideMat);
+      slice.position.set(0, 0, zOff);
+      group.add(slice);
+    }
+
+    return group;
+  }
+
+  /**
+   * Genera la textura de lamas horizontales / fachada acanalada (louvers) en gris pizarra oscuro para OpenAI
+   */
+  createFlutedLouversTexture() {
+    const canvas = document.createElement('canvas');
+    canvas.width = 1024;
+    canvas.height = 256;
+    const ctx = canvas.getContext('2d');
+
+    ctx.fillStyle = '#181e26';
+    ctx.fillRect(0, 0, 1024, 256);
+
+    // Lamas horizontales de aluminio extruido cada 8px (como en la foto de OpenAI)
+    for (let y = 0; y < 256; y += 8) {
+      ctx.fillStyle = '#0e1217';
+      ctx.fillRect(0, y, 1024, 2);
+      ctx.fillStyle = '#262f3c';
+      ctx.fillRect(0, y + 2, 1024, 4);
+      ctx.fillStyle = '#425166';
+      ctx.fillRect(0, y + 6, 1024, 2);
+    }
+
+    // Perfiles verticales de junta cada 256px
+    for (let x = 0; x <= 1024; x += 256) {
+      ctx.fillStyle = '#090c0f';
+      ctx.fillRect(x - 2, 0, 4, 256);
+      ctx.fillStyle = '#64748b';
+      ctx.fillRect(x + 2, 0, 2, 256);
+    }
+
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.ClampToEdgeWrapping;
+    tex.repeat.set(4, 1);
+    tex.anisotropy = this.maxAnisotropy || 8;
+    if (THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  }
+
+  /**
+   * Construye el LOGO OFICIAL DE OPENAI EN RELIEVE 3D REAL (Isotipo Nudo/Flor espiral + Wordmark "OpenAI")
+   * inspirado directamente en la fotografía de referencia:
+   * - Marquesina acanalada horizontal en gris pizarra oscuro (#181e26)
+   * - Isotipo de espiral/nudo continuo de OpenAI en 3D blanco puro con suave brillo emisivo
+   * - Tipografía corpórea OpenAI en 3D blanco puro en relieve
+   */
+  buildOpenAI3DLogoAssembly(totalWidth = 40, depth = 0.85) {
+    const group = new THREE.Group();
+    const scale = totalWidth / 40;
+
+    const flutedTex = this.createFlutedLouversTexture();
+    const flutedMat = new THREE.MeshStandardMaterial({
+      map: flutedTex,
+      color: 0x1f2733,
+      roughness: 0.42,
+      metalness: 0.68
+    });
+
+    const whiteEmissiveMat = new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      emissive: 0xffffff,
+      emissiveIntensity: 0.42,
+      roughness: 0.18,
+      metalness: 0.35
+    });
+    this.emissiveSignMaterials.push(whiteEmissiveMat);
+
+    const darkReturnMat = new THREE.MeshStandardMaterial({
+      color: 0x334155,
+      roughness: 0.45,
+      metalness: 0.8
+    });
+
+    // 1. Marquesina horizontal acanalada (louver panel)
+    const fasciaW = 40 * scale;
+    const fasciaH = 17 * scale;
+    const fasciaMesh = new THREE.Mesh(
+      new THREE.BoxGeometry(fasciaW, fasciaH, depth),
+      flutedMat
+    );
+    fasciaMesh.castShadow = true;
+    fasciaMesh.receiveShadow = true;
+    group.add(fasciaMesh);
+
+    // Marco perimetral de hormigón/aluminio arquitectónico
+    const borderMesh = new THREE.Mesh(
+      new THREE.BoxGeometry(fasciaW + 0.6, fasciaH + 0.6, depth * 0.35),
+      this.materials.darkTitanium
+    );
+    borderMesh.position.z = -depth * 0.25;
+    group.add(borderMesh);
+
+    // 2. Isotipo Roseta / Nudo de OpenAI en relieve 3D puro
+    const isoCanvas = document.createElement('canvas');
+    isoCanvas.width = 1024;
+    isoCanvas.height = 1024;
+    const iCtx = isoCanvas.getContext('2d');
+    iCtx.clearRect(0, 0, 1024, 1024);
+
+    // Dibujo geométrico del nudo OpenAI de 6 lazos continuos
+    iCtx.translate(512, 512);
+    iCtx.strokeStyle = '#ffffff';
+    iCtx.lineWidth = 68;
+    iCtx.lineCap = 'round';
+    iCtx.lineJoin = 'round';
+
+    for (let p = 0; p < 6; p++) {
+      iCtx.save();
+      iCtx.rotate((p * Math.PI) / 3);
+      iCtx.beginPath();
+      iCtx.moveTo(0, -90);
+      iCtx.lineTo(0, -260);
+      iCtx.arc(95, -260, 95, Math.PI, 0, false);
+      iCtx.lineTo(190, -110);
+      iCtx.stroke();
+      iCtx.restore();
+    }
+
+    const isoTex = new THREE.CanvasTexture(isoCanvas);
+    isoTex.anisotropy = this.maxAnisotropy || 8;
+    if (THREE.SRGBColorSpace) isoTex.colorSpace = THREE.SRGBColorSpace;
+
+    const isoMat = new THREE.MeshStandardMaterial({
+      map: isoTex,
+      emissiveMap: isoTex,
+      emissive: new THREE.Color(0xffffff),
+      emissiveIntensity: 0.45,
+      roughness: 0.2,
+      metalness: 0.3,
+      transparent: true,
+      alphaTest: 0.12
+    });
+    this.emissiveSignMaterials.push(isoMat);
+
+    const isoSize = 12.0 * scale;
+    const isoGeo = new THREE.PlaneGeometry(isoSize, isoSize);
+    for (let i = 0; i < 5; i++) {
+      const zOff = depth / 2 + 0.08 + (i / 5) * 0.45;
+      const isoSlice = new THREE.Mesh(isoGeo, isoMat);
+      isoSlice.position.set(-11.2 * scale, 0, zOff);
+      group.add(isoSlice);
+    }
+
+    // 3. Tipografía corpórea 3D "OpenAI"
+    const wordCanvas = document.createElement('canvas');
+    wordCanvas.width = 2048;
+    wordCanvas.height = 512;
+    const wCtx = wordCanvas.getContext('2d');
+    wCtx.clearRect(0, 0, 2048, 512);
+
+    wCtx.font = '900 375px "IBM Plex Sans", "Montserrat", "Arial Black", sans-serif';
+    wCtx.textAlign = 'left';
+    wCtx.textBaseline = 'middle';
+    wCtx.fillStyle = '#ffffff';
+    wCtx.fillText('OpenAI', 48, 266);
+
+    const wordTex = new THREE.CanvasTexture(wordCanvas);
+    wordTex.anisotropy = this.maxAnisotropy || 8;
+    if (THREE.SRGBColorSpace) wordTex.colorSpace = THREE.SRGBColorSpace;
+
+    const wordMat = new THREE.MeshStandardMaterial({
+      map: wordTex,
+      emissiveMap: wordTex,
+      emissive: new THREE.Color(0xffffff),
+      emissiveIntensity: 0.45,
+      roughness: 0.2,
+      metalness: 0.3,
+      transparent: true,
+      alphaTest: 0.12
+    });
+    this.emissiveSignMaterials.push(wordMat);
+
+    const wordW = 23.5 * scale;
+    const wordH = 5.875 * scale;
+    const wordGeo = new THREE.PlaneGeometry(wordW, wordH);
+    for (let i = 0; i < 5; i++) {
+      const zOff = depth / 2 + 0.08 + (i / 5) * 0.45;
+      const wordSlice = new THREE.Mesh(wordGeo, wordMat);
+      wordSlice.position.set(6.4 * scale, 0, zOff);
+      group.add(wordSlice);
+    }
+
+    return group;
+  }
+
+  /**
+   * Construye el LOGO MONUMENTAL DE GOOGLE EN RELIEVE 3D
+   */
+  buildGoogle3DLogoAssembly(totalWidth = 38, depth = 0.85) {
+    const group = new THREE.Group();
+    const scale = totalWidth / 38;
+
+    const darkMat = new THREE.MeshStandardMaterial({
+      color: 0x111622,
+      roughness: 0.35,
+      metalness: 0.75
+    });
+
+    const fasciaW = 38 * scale;
+    const fasciaH = 16 * scale;
+    const fasciaMesh = new THREE.Mesh(
+      new THREE.BoxGeometry(fasciaW, fasciaH, depth),
+      darkMat
+    );
+    group.add(fasciaMesh);
+
+    const canvas = document.createElement('canvas');
+    canvas.width = 2048;
+    canvas.height = 512;
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, 2048, 512);
+
+    ctx.font = '900 360px "IBM Plex Sans", "Montserrat", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+
+    // Colores de Google: G(azul) o(rojo) o(amarillo) g(azul) l(verde) e(rojo)
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText('Google', 1024, 266);
+
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.anisotropy = this.maxAnisotropy || 8;
+    if (THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;
+
+    const textMat = new THREE.MeshStandardMaterial({
+      map: tex,
+      emissiveMap: tex,
+      emissive: new THREE.Color(0x38bdf8),
+      emissiveIntensity: 0.42,
+      roughness: 0.2,
+      metalness: 0.4,
+      transparent: true,
+      alphaTest: 0.12
+    });
+    this.emissiveSignMaterials.push(textMat);
+
+    const wordGeo = new THREE.PlaneGeometry(28 * scale, 7 * scale);
+    for (let i = 0; i < 5; i++) {
+      const zOff = depth / 2 + 0.08 + (i / 5) * 0.4;
+      const slice = new THREE.Mesh(wordGeo, textMat);
+      slice.position.set(0, 0, zOff);
+      group.add(slice);
+    }
+
+    return group;
+  }
+
+  /**
+   * Genera el medallón circular de alta resolución para el Gran Globo Aerostático de IA
+   * (CLAUDE, CHATGPT, GEMINI) con sus respectivos isotipos oficiales
+   */
+  createAIGlobeBadgeTexture({ modelName, subtitle, brandHex, logoType }) {
+    const canvas = document.createElement('canvas');
+    canvas.width = 1024;
+    canvas.height = 1024;
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, 1024, 1024);
+
+    // Fondo circular tecnológico translúcido
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(512, 512, 470, 0, Math.PI * 2);
+    ctx.fillStyle = '#0a0d14';
+    ctx.fill();
+
+    ctx.lineWidth = 14;
+    ctx.strokeStyle = brandHex;
+    ctx.stroke();
+
+    ctx.lineWidth = 4;
+    ctx.setLineDash([16, 12]);
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Título superior del medallón
+    ctx.font = '700 32px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = brandHex;
+    ctx.fillText(`${modelName.toUpperCase()} · ADVANCED AI FOUNDRY`, 512, 160);
+
+    // ISOTIPO SEGÚN MODELO
+    const cy = 450;
+    if (logoType === 'claude') {
+      // Isotipo Claude / Anthropic: Asterisco solar de 8 puntas con extremos redondeados
+      ctx.fillStyle = '#fff4eb';
+      ctx.strokeStyle = '#fff4eb';
+      ctx.lineWidth = 26;
+      ctx.lineCap = 'round';
+
+      for (let a = 0; a < 8; a++) {
+        const ang = (a * Math.PI) / 4;
+        ctx.beginPath();
+        ctx.moveTo(512, cy);
+        ctx.lineTo(512 + Math.cos(ang) * 145, cy + Math.sin(ang) * 145);
+        ctx.stroke();
+      }
+
+      ctx.beginPath();
+      ctx.arc(512, cy, 48, 0, Math.PI * 2);
+      ctx.fillStyle = brandHex;
+      ctx.fill();
+      ctx.fillStyle = '#fff4eb';
+      ctx.beginPath();
+      ctx.arc(512, cy, 28, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (logoType === 'chatgpt') {
+      // Isotipo OpenAI / ChatGPT: Nudo / espiral de 6 lazos en blanco puro
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 26;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      ctx.save();
+      ctx.translate(512, cy);
+      for (let p = 0; p < 6; p++) {
+        ctx.save();
+        ctx.rotate((p * Math.PI) / 3);
+        ctx.beginPath();
+        ctx.moveTo(0, -38);
+        ctx.lineTo(0, -115);
+        ctx.arc(42, -115, 42, Math.PI, 0, false);
+        ctx.lineTo(84, -48);
+        ctx.stroke();
+        ctx.restore();
+      }
+      ctx.restore();
+    } else if (logoType === 'gemini') {
+      // Isotipo Gemini / Google: Estrella cuádruple centelleante (astroid 4 puntas)
+      ctx.fillStyle = '#e0f2fe';
+      ctx.beginPath();
+      const rOuter = 160;
+      const rInner = 28;
+      ctx.moveTo(512, cy - rOuter);
+      ctx.quadraticCurveTo(512, cy, 512 + rOuter, cy);
+      ctx.quadraticCurveTo(512, cy, 512, cy + rOuter);
+      ctx.quadraticCurveTo(512, cy, 512 - rOuter, cy);
+      ctx.quadraticCurveTo(512, cy, 512, cy - rOuter);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // Nombre grande del modelo (CLAUDE / ChatGPT / GEMINI)
+    ctx.font = '900 135px "IBM Plex Sans", "Montserrat", "Arial Black", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(modelName, 512, 690);
+
+    // Subtítulo inferior
+    ctx.font = '700 28px monospace';
+    ctx.fillStyle = brandHex;
+    ctx.fillText(subtitle, 512, 770);
+
+    ctx.restore();
+
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.anisotropy = this.maxAnisotropy || 8;
+    if (THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  }
+
+  /**
+   * Construye el GRAN GLOBO FLOTANTE DE IA ("Globo grande sobre la edificación")
+   * que sobrevuela la corona del rascacielos indicando el modelo con el que opera:
+   * - Esfera aerostática luminosa de 24 m de diámetro con atmósfera suave
+   * - Medallones heráldicos en las caras Sur y Norte con el isotipo y nombre del modelo
+   * - Anillos orbitales / giroscópicos con rotación continua en tiempo real
+   * - Cables tensores de anclaje de carbono anclados a la cubierta y pilar de energía
+   * - Animación de oscilación vertical ("respiración / flotación") y giro continuo
+   */
+  buildFloatingAIModelGlobe({
+    modelName,
+    subtitle,
+    brandHex,
+    logoType,
+    positionY = 414,
+    globeRadius = 14
+  }) {
+    const globeGroup = new THREE.Group();
+    globeGroup.position.set(0, positionY, 0);
+
+    // 1. Esfera aerostática central luminosa
+    const sphereGeo = new THREE.SphereGeometry(globeRadius, 36, 24);
+    const globeMat = new THREE.MeshStandardMaterial({
+      color: brandHex,
+      emissive: brandHex,
+      emissiveIntensity: 0.62,
+      roughness: 0.22,
+      metalness: 0.42
+    });
+    this.emissiveSignMaterials.push(globeMat);
+
+    const globeSphere = new THREE.Mesh(sphereGeo, globeMat);
+    globeGroup.add(globeSphere);
+
+    // Aura atmosférica exterior translúcida
+    const auraGeo = new THREE.SphereGeometry(globeRadius * 1.06, 24, 16);
+    const auraMat = new THREE.MeshBasicMaterial({
+      color: brandHex,
+      transparent: true,
+      opacity: 0.22,
+      side: THREE.BackSide
+    });
+    const auraSphere = new THREE.Mesh(auraGeo, auraMat);
+    globeGroup.add(auraSphere);
+
+    // 2. Medallones frontales y traseros (caras Sur y Norte) con el isotipo oficial del modelo
+    const badgeTex = this.createAIGlobeBadgeTexture({
+      modelName,
+      subtitle,
+      brandHex,
+      logoType
+    });
+    const badgeMat = new THREE.MeshStandardMaterial({
+      map: badgeTex,
+      emissiveMap: badgeTex,
+      emissive: new THREE.Color(brandHex),
+      emissiveIntensity: 0.48,
+      roughness: 0.2,
+      metalness: 0.35,
+      transparent: true
+    });
+    this.emissiveSignMaterials.push(badgeMat);
+
+    const badgeD = globeRadius * 1.76;
+    const badgeGeo = new THREE.PlaneGeometry(badgeD, badgeD);
+
+    const frontBadge = new THREE.Mesh(badgeGeo, badgeMat);
+    frontBadge.position.set(0, 0, globeRadius * 0.98);
+    globeGroup.add(frontBadge);
+
+    const backBadge = new THREE.Mesh(badgeGeo, badgeMat);
+    backBadge.rotation.y = Math.PI;
+    backBadge.position.set(0, 0, -globeRadius * 0.98);
+    globeGroup.add(backBadge);
+
+    // 3. Anillos orbitales giroscópicos con rotación continua
+    const ringGroup = new THREE.Group();
+    const ringGeo = new THREE.TorusGeometry(globeRadius * 1.34, 0.42, 12, 64);
+    const ringMat = new THREE.MeshStandardMaterial({
+      color: 0x334155,
+      emissive: brandHex,
+      emissiveIntensity: 0.25,
+      roughness: 0.25,
+      metalness: 0.88
+    });
+    const mainRing = new THREE.Mesh(ringGeo, ringMat);
+    mainRing.rotation.x = 0.32;
+    ringGroup.add(mainRing);
+
+    // Balizas luminosas en el anillo
+    [0, Math.PI / 2, Math.PI, (3 * Math.PI) / 2].forEach((ang) => {
+      const node = new THREE.Mesh(
+        new THREE.SphereGeometry(0.72, 8, 8),
+        new THREE.MeshBasicMaterial({ color: 0xffffff })
+      );
+      node.position.set(
+        Math.cos(ang) * globeRadius * 1.34,
+        Math.sin(ang) * globeRadius * 1.34 * Math.sin(0.32),
+        Math.sin(ang) * globeRadius * 1.34 * Math.cos(0.32)
+      );
+      ringGroup.add(node);
+    });
+
+    globeGroup.add(ringGroup);
+
+    // 4. Cables de anclaje de carbono y columna de luz hacia la azotea (382 m)
+    const cableMat = new THREE.MeshStandardMaterial({
+      color: 0x111622,
+      roughness: 0.6,
+      metalness: 0.9
+    });
+    const dH = positionY - 382.5;
+    const cableGeo = new THREE.CylinderGeometry(0.14, 0.14, Math.sqrt(dH * dH + 22 * 22), 8);
+
+    [
+      [-22, -22],
+      [-22, 22],
+      [22, -22],
+      [22, 22]
+    ].forEach(([cx, cz]) => {
+      const cable = new THREE.Mesh(cableGeo, cableMat);
+      cable.position.set(cx / 2, -dH / 2, cz / 2);
+      cable.lookAt(cx, -dH, cz);
+      cable.rotateX(Math.PI / 2);
+      globeGroup.add(cable);
+    });
+
+    // Haz de energía central
+    const beamGeo = new THREE.CylinderGeometry(0.5, 1.2, dH - globeRadius, 12);
+    const beamMat = new THREE.MeshStandardMaterial({
+      color: brandHex,
+      emissive: brandHex,
+      emissiveIntensity: 0.85,
+      transparent: true,
+      opacity: 0.45
+    });
+    const beam = new THREE.Mesh(beamGeo, beamMat);
+    beam.position.y = -(dH - globeRadius) / 2 - globeRadius;
+    globeGroup.add(beam);
+
+    // Baliza superior
+    const beacon = new THREE.Mesh(
+      new THREE.SphereGeometry(0.9, 10, 10),
+      this.materials.aviationLightRed
+    );
+    beacon.position.y = globeRadius + 1.2;
+    globeGroup.add(beacon);
+
+    // 5. Registro en animaciones del bucle de render (oscilación vertical suave y giro continuo)
+    this.animatedObjects.push({
+      type: 'y-oscillate',
+      mesh: globeGroup,
+      baseY: positionY,
+      speed: 1.08,
+      amplitude: 2.4
+    });
+
+    this.animatedObjects.push({
+      type: 'rotate-y',
+      mesh: ringGroup,
+      speed: 0.2
+    });
+
+    return globeGroup;
+  }
+
+  /**
+   * Construye el EDIFICIO CORPORATIVO DE ANTHROPIC (385 m) en (-280, 0, -920)
+   * con su fachada de piedra arenisca y logotipo ANTHROP\C, coronado por el Gran Globo de CLAUDE
+   */
+  buildRealisticAnthropicTower(campusGroup) {
+    const bx = -280;
+    const bz = -920;
+    const hTotal = 385;
+
+    const bGroup = new THREE.Group();
+    bGroup.position.set(bx, 0, bz);
+    bGroup.userData = { stageId: 'edificio-anthropic' };
+
+    const markPickable = (obj) => {
+      obj.userData = { ...(obj.userData || {}), stageId: 'edificio-anthropic' };
+      obj.traverse((child) => {
+        if (child.isMesh) {
+          child.userData = { ...(child.userData || {}), stageId: 'edificio-anthropic' };
+        }
+      });
+    };
+
+    const blackMullionMat = new THREE.MeshStandardMaterial({
+      color: 0x11151c,
+      roughness: 0.28,
+      metalness: 0.88
+    });
+    const silverTrimMat = new THREE.MeshStandardMaterial({
+      color: 0xcbd5e1,
+      roughness: 0.2,
+      metalness: 0.92
+    });
+
+    // 1. Explanada de acceso y jardineras
+    const plazaBase = new THREE.Mesh(
+      new THREE.BoxGeometry(118, 0.7, 118),
+      this.materials.travertinePlaza
+    );
+    plazaBase.position.set(0, 0.35, 6);
+    plazaBase.receiveShadow = true;
+    bGroup.add(plazaBase);
+
+    [-27, 27].forEach((px) => {
+      const planterBox = new THREE.Mesh(
+        new THREE.BoxGeometry(26, 1.35, 4.4),
+        this.materials.darkTitanium
+      );
+      planterBox.position.set(px, 1.0, 50.5);
+      bGroup.add(planterBox);
+      const hedge = new THREE.Mesh(
+        new THREE.BoxGeometry(24.6, 1.45, 3.4),
+        new THREE.MeshStandardMaterial({ color: 0x2d5a27, roughness: 0.85 })
+      );
+      hedge.position.set(px, 2.1, 50.5);
+      bGroup.add(hedge);
+    });
+
+    // 2. Lobby de doble altura transparente (0–16 m)
+    const podiumW = 86;
+    const podiumD = 84;
+    const lobbyH = 16.0;
+
+    const lobbyFloor = new THREE.Mesh(
+      new THREE.BoxGeometry(podiumW - 1.2, 0.6, podiumD - 1.2),
+      new THREE.MeshStandardMaterial({ color: 0xdfcfb3, roughness: 0.2 })
+    );
+    lobbyFloor.position.set(0, 0.6, 0);
+    bGroup.add(lobbyFloor);
+
+    const lobbyCore = new THREE.Mesh(
+      new THREE.BoxGeometry(podiumW - 14, lobbyH - 0.8, podiumD - 18),
+      new THREE.MeshStandardMaterial({
+        color: 0xfdecd8,
+        emissive: 0xd97757,
+        emissiveIntensity: 0.35,
+        roughness: 0.4
+      })
+    );
+    lobbyCore.position.set(0, lobbyH / 2, -3);
+    bGroup.add(lobbyCore);
+
+    // Muro cortina de vidrio transparente
+    const southLobbyGlass = new THREE.Mesh(
+      new THREE.BoxGeometry(podiumW, lobbyH, 0.35),
+      new THREE.MeshStandardMaterial({
+        color: 0xbad8e8,
+        roughness: 0.06,
+        metalness: 0.25,
+        transparent: true,
+        opacity: 0.35,
+        depthWrite: false
+      })
+    );
+    southLobbyGlass.position.set(0, lobbyH / 2, podiumD / 2);
+    bGroup.add(southLobbyGlass);
+
+    // Vestíbulo central sobresaliente
+    const vestGlass = new THREE.Mesh(
+      new THREE.BoxGeometry(14.5, 6.2, 3.6),
+      southLobbyGlass.material
+    );
+    vestGlass.position.set(0, 3.4, podiumD / 2 + 1.8);
+    bGroup.add(vestGlass);
+
+    // 3. Marquesina de fachada monumental con marco de piedra arenisca y logotipo ANTHROP\C
+    const fasciaH = 12.0;
+    const fasciaY = lobbyH + fasciaH / 2; // 22 m
+    const fasciaW = podiumW + 2.8;
+    const fasciaD = podiumD + 2.8;
+
+    const baseFasciaBox = new THREE.Mesh(
+      new THREE.BoxGeometry(fasciaW, fasciaH, fasciaD),
+      this.materials.darkTitanium
+    );
+    baseFasciaBox.position.set(0, fasciaY, 0);
+    bGroup.add(baseFasciaBox);
+
+    // Logotipo 3D ANTHROP\C en la fachada Sur
+    const anthropicLogo3D = this.buildAnthropic3DLogoAssembly(44, 0.9);
+    anthropicLogo3D.position.set(0, fasciaY, fasciaD / 2 + 0.1);
+    bGroup.add(anthropicLogo3D);
+
+    // 4. Cuerpo de la torre de muro cortina de oficinas (28–385 m)
+    const { diffTex: cwDiff, emiTex: cwEmi } = this.createBinanceOfficeCurtainWallTextures(3, 13);
+    const anthropicGlassMat = new THREE.MeshStandardMaterial({
+      map: cwDiff,
+      emissiveMap: cwEmi,
+      emissive: new THREE.Color(0xd97757),
+      emissiveIntensity: 0.55,
+      roughness: 0.09,
+      metalness: 0.84,
+      envMapIntensity: 1.35
+    });
+    this.emissiveSignMaterials.push(anthropicGlassMat);
+
+    const t1Bottom = lobbyH + fasciaH; // 28 m
+    const t1H = 150.0;
+    const t1W = 82;
+    const t1D = 78;
+    const tier1Mesh = new THREE.Mesh(
+      new THREE.BoxGeometry(t1W, t1H, t1D),
+      anthropicGlassMat
+    );
+    tier1Mesh.position.set(0, t1Bottom + t1H / 2, -1.0);
+    tier1Mesh.castShadow = true;
+    bGroup.add(tier1Mesh);
+
+    // Parteluces verticales 3D (InstancedMesh para 60 FPS)
+    const mullionCols = 11;
+    const vMullionGeo = new THREE.BoxGeometry(0.38, t1H, 0.55);
+    const vMullionInst = new THREE.InstancedMesh(vMullionGeo, blackMullionMat, (mullionCols + 1) * 2);
+    const dummy = new THREE.Object3D();
+    let idx = 0;
+    for (let c = 0; c <= mullionCols; c++) {
+      const mx = -t1W / 2 + (c / mullionCols) * t1W;
+      dummy.position.set(mx, t1Bottom + t1H / 2, -1.0 + t1D / 2 + 0.15);
+      dummy.updateMatrix();
+      vMullionInst.setMatrixAt(idx++, dummy.matrix);
+      dummy.position.set(mx, t1Bottom + t1H / 2, -1.0 - t1D / 2 - 0.15);
+      dummy.updateMatrix();
+      vMullionInst.setMatrixAt(idx++, dummy.matrix);
+    }
+    vMullionInst.instanceMatrix.needsUpdate = true;
+    bGroup.add(vMullionInst);
+
+    // Tramo 2 (184–298 m) y Tramo 3 (303–358 m)
+    const tier2Mesh = new THREE.Mesh(
+      new THREE.BoxGeometry(72, 114, 68),
+      anthropicGlassMat
+    );
+    tier2Mesh.position.set(0, 184 + 57, -1.0);
+    tier2Mesh.castShadow = true;
+    bGroup.add(tier2Mesh);
+
+    const tier3Mesh = new THREE.Mesh(
+      new THREE.BoxGeometry(64, 55, 60),
+      anthropicGlassMat
+    );
+    tier3Mesh.position.set(0, 303 + 27.5, -1.0);
+    tier3Mesh.castShadow = true;
+    bGroup.add(tier3Mesh);
+
+    // 5. Corona ejecutiva (358–385 m)
+    const crownBox = new THREE.Mesh(
+      new THREE.BoxGeometry(66, 22, 62),
+      this.materials.darkTitanium
+    );
+    crownBox.position.set(0, 369, -1.0);
+    bGroup.add(crownBox);
+
+    const crownLogoSouth = this.buildAnthropic3DLogoAssembly(48, 0.9);
+    crownLogoSouth.position.set(0, 369, 30.2);
+    bGroup.add(crownLogoSouth);
+
+    const crownLogoNorth = this.buildAnthropic3DLogoAssembly(48, 0.9);
+    crownLogoNorth.rotation.y = Math.PI;
+    crownLogoNorth.position.set(0, 369, -32.2);
+    bGroup.add(crownLogoNorth);
+
+    const spire = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.85, 3.2, 42, 12),
+      this.materials.darkBronze
+    );
+    spire.position.set(0, hTotal + 21, -1.0);
+    bGroup.add(spire);
+
+    // 6. GRAN GLOBO FLOTANTE DE CLAUDE (y = 414 m)
+    const claudeGlobe = this.buildFloatingAIModelGlobe({
+      modelName: 'CLAUDE',
+      subtitle: 'ANTHROPIC AI // CONSTITUTIONAL INTELLIGENCE',
+      brandHex: '#D97757',
+      logoType: 'claude',
+      positionY: 416,
+      globeRadius: 14
+    });
+    bGroup.add(claudeGlobe);
+
+    // 7. Registro interactivo
+    markPickable(bGroup);
+    this.pickableMeshes.push(
+      baseFasciaBox,
+      tier1Mesh,
+      tier2Mesh,
+      tier3Mesh,
+      crownBox,
+      southLobbyGlass
+    );
+
+    const highlightGroup = new THREE.Group();
+    const edgeMat = new THREE.LineBasicMaterial({
+      color: 0xd97757,
+      transparent: true,
+      opacity: 0.95
+    });
+    const baseOutline = new THREE.LineSegments(
+      new THREE.EdgesGeometry(new THREE.BoxGeometry(fasciaW + 1.2, lobbyH + fasciaH + 0.6, fasciaD + 1.2)),
+      edgeMat
+    );
+    baseOutline.position.set(0, (lobbyH + fasciaH) / 2, 0);
+    highlightGroup.add(baseOutline);
+
+    highlightGroup.visible = false;
+    bGroup.add(highlightGroup);
+    this.stageHighlightGroups.set('edificio-anthropic', highlightGroup);
+
+    campusGroup.add(bGroup);
+  }
+
+  /**
+   * Construye el EDIFICIO CORPORATIVO DE OPENAI (385 m) en (+280, 0, -920)
+   * con marquesina de lamas pizarra, isotipo en espiral y letras OpenAI en 3D blanco puro,
+   * coronado por el Gran Globo de CHATGPT
+   */
+  buildRealisticOpenAITower(campusGroup) {
+    const bx = 280;
+    const bz = -920;
+    const hTotal = 385;
+
+    const bGroup = new THREE.Group();
+    bGroup.position.set(bx, 0, bz);
+    bGroup.userData = { stageId: 'edificio-openai' };
+
+    const markPickable = (obj) => {
+      obj.userData = { ...(obj.userData || {}), stageId: 'edificio-openai' };
+      obj.traverse((child) => {
+        if (child.isMesh) {
+          child.userData = { ...(child.userData || {}), stageId: 'edificio-openai' };
+        }
+      });
+    };
+
+    const blackMullionMat = new THREE.MeshStandardMaterial({
+      color: 0x11151c,
+      roughness: 0.28,
+      metalness: 0.88
+    });
+
+    // 1. Explanada y jardineras
+    const plazaBase = new THREE.Mesh(
+      new THREE.BoxGeometry(118, 0.7, 118),
+      this.materials.travertinePlaza
+    );
+    plazaBase.position.set(0, 0.35, 6);
+    plazaBase.receiveShadow = true;
+    bGroup.add(plazaBase);
+
+    [-27, 27].forEach((px) => {
+      const planterBox = new THREE.Mesh(
+        new THREE.BoxGeometry(26, 1.35, 4.4),
+        this.materials.darkTitanium
+      );
+      planterBox.position.set(px, 1.0, 50.5);
+      bGroup.add(planterBox);
+      const hedge = new THREE.Mesh(
+        new THREE.BoxGeometry(24.6, 1.45, 3.4),
+        new THREE.MeshStandardMaterial({ color: 0x2d5a27, roughness: 0.85 })
+      );
+      hedge.position.set(px, 2.1, 50.5);
+      bGroup.add(hedge);
+    });
+
+    // 2. Lobby de doble altura transparente (0–16 m)
+    const podiumW = 86;
+    const podiumD = 84;
+    const lobbyH = 16.0;
+
+    const lobbyFloor = new THREE.Mesh(
+      new THREE.BoxGeometry(podiumW - 1.2, 0.6, podiumD - 1.2),
+      new THREE.MeshStandardMaterial({ color: 0xd8e2dc, roughness: 0.2 })
+    );
+    lobbyFloor.position.set(0, 0.6, 0);
+    bGroup.add(lobbyFloor);
+
+    const lobbyCore = new THREE.Mesh(
+      new THREE.BoxGeometry(podiumW - 14, lobbyH - 0.8, podiumD - 18),
+      new THREE.MeshStandardMaterial({
+        color: 0xe6f7f2,
+        emissive: 0x10a37f,
+        emissiveIntensity: 0.38,
+        roughness: 0.4
+      })
+    );
+    lobbyCore.position.set(0, lobbyH / 2, -3);
+    bGroup.add(lobbyCore);
+
+    const southLobbyGlass = new THREE.Mesh(
+      new THREE.BoxGeometry(podiumW, lobbyH, 0.35),
+      new THREE.MeshStandardMaterial({
+        color: 0xb4e0d4,
+        roughness: 0.06,
+        metalness: 0.25,
+        transparent: true,
+        opacity: 0.35,
+        depthWrite: false
+      })
+    );
+    southLobbyGlass.position.set(0, lobbyH / 2, podiumD / 2);
+    bGroup.add(southLobbyGlass);
+
+    // 3. Marquesina acanalada con isotipo de espiral y letras OpenAI en 3D blanco puro
+    const fasciaH = 11.0;
+    const fasciaY = lobbyH + fasciaH / 2; // 21.5 m
+    const fasciaW = podiumW + 2.8;
+    const fasciaD = podiumD + 2.8;
+
+    const baseFasciaBox = new THREE.Mesh(
+      new THREE.BoxGeometry(fasciaW, fasciaH, fasciaD),
+      this.materials.darkTitanium
+    );
+    baseFasciaBox.position.set(0, fasciaY, 0);
+    bGroup.add(baseFasciaBox);
+
+    const openaiLogo3D = this.buildOpenAI3DLogoAssembly(44, 0.9);
+    openaiLogo3D.position.set(0, fasciaY, fasciaD / 2 + 0.1);
+    bGroup.add(openaiLogo3D);
+
+    // 4. Torre de oficinas en muro cortina verde esmeralda reflectivo (28–385 m)
+    const { diffTex: cwDiff, emiTex: cwEmi } = this.createBinanceOfficeCurtainWallTextures(3, 13);
+    const openaiGlassMat = new THREE.MeshStandardMaterial({
+      map: cwDiff,
+      emissiveMap: cwEmi,
+      emissive: new THREE.Color(0x10a37f),
+      emissiveIntensity: 0.55,
+      roughness: 0.08,
+      metalness: 0.86,
+      envMapIntensity: 1.35
+    });
+    this.emissiveSignMaterials.push(openaiGlassMat);
+
+    const t1Bottom = lobbyH + fasciaH;
+    const t1H = 150.0;
+    const t1W = 82;
+    const t1D = 78;
+    const tier1Mesh = new THREE.Mesh(
+      new THREE.BoxGeometry(t1W, t1H, t1D),
+      openaiGlassMat
+    );
+    tier1Mesh.position.set(0, t1Bottom + t1H / 2, -1.0);
+    tier1Mesh.castShadow = true;
+    bGroup.add(tier1Mesh);
+
+    const mullionCols = 11;
+    const vMullionGeo = new THREE.BoxGeometry(0.38, t1H, 0.55);
+    const vMullionInst = new THREE.InstancedMesh(vMullionGeo, blackMullionMat, (mullionCols + 1) * 2);
+    const dummy = new THREE.Object3D();
+    let idx = 0;
+    for (let c = 0; c <= mullionCols; c++) {
+      const mx = -t1W / 2 + (c / mullionCols) * t1W;
+      dummy.position.set(mx, t1Bottom + t1H / 2, -1.0 + t1D / 2 + 0.15);
+      dummy.updateMatrix();
+      vMullionInst.setMatrixAt(idx++, dummy.matrix);
+      dummy.position.set(mx, t1Bottom + t1H / 2, -1.0 - t1D / 2 - 0.15);
+      dummy.updateMatrix();
+      vMullionInst.setMatrixAt(idx++, dummy.matrix);
+    }
+    vMullionInst.instanceMatrix.needsUpdate = true;
+    bGroup.add(vMullionInst);
+
+    const tier2Mesh = new THREE.Mesh(
+      new THREE.BoxGeometry(72, 114, 68),
+      openaiGlassMat
+    );
+    tier2Mesh.position.set(0, 184 + 57, -1.0);
+    tier2Mesh.castShadow = true;
+    bGroup.add(tier2Mesh);
+
+    const tier3Mesh = new THREE.Mesh(
+      new THREE.BoxGeometry(64, 55, 60),
+      openaiGlassMat
+    );
+    tier3Mesh.position.set(0, 303 + 27.5, -1.0);
+    tier3Mesh.castShadow = true;
+    bGroup.add(tier3Mesh);
+
+    // 5. Corona ejecutiva (358–385 m)
+    const crownBox = new THREE.Mesh(
+      new THREE.BoxGeometry(66, 22, 62),
+      this.materials.darkTitanium
+    );
+    crownBox.position.set(0, 369, -1.0);
+    bGroup.add(crownBox);
+
+    const crownLogoSouth = this.buildOpenAI3DLogoAssembly(48, 0.9);
+    crownLogoSouth.position.set(0, 369, 30.2);
+    bGroup.add(crownLogoSouth);
+
+    const crownLogoNorth = this.buildOpenAI3DLogoAssembly(48, 0.9);
+    crownLogoNorth.rotation.y = Math.PI;
+    crownLogoNorth.position.set(0, 369, -32.2);
+    bGroup.add(crownLogoNorth);
+
+    const spire = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.85, 3.2, 42, 12),
+      this.materials.darkBronze
+    );
+    spire.position.set(0, hTotal + 21, -1.0);
+    bGroup.add(spire);
+
+    // 6. GRAN GLOBO FLOTANTE DE CHATGPT (y = 414 m)
+    const chatgptGlobe = this.buildFloatingAIModelGlobe({
+      modelName: 'ChatGPT',
+      subtitle: 'OPENAI // REASONING & SYNTHESIS FOUNDRY',
+      brandHex: '#10a37f',
+      logoType: 'chatgpt',
+      positionY: 416,
+      globeRadius: 14
+    });
+    bGroup.add(chatgptGlobe);
+
+    // 7. Registro interactivo
+    markPickable(bGroup);
+    this.pickableMeshes.push(
+      baseFasciaBox,
+      tier1Mesh,
+      tier2Mesh,
+      tier3Mesh,
+      crownBox,
+      southLobbyGlass
+    );
+
+    const highlightGroup = new THREE.Group();
+    const edgeMat = new THREE.LineBasicMaterial({
+      color: 0x10a37f,
+      transparent: true,
+      opacity: 0.95
+    });
+    const baseOutline = new THREE.LineSegments(
+      new THREE.EdgesGeometry(new THREE.BoxGeometry(fasciaW + 1.2, lobbyH + fasciaH + 0.6, fasciaD + 1.2)),
+      edgeMat
+    );
+    baseOutline.position.set(0, (lobbyH + fasciaH) / 2, 0);
+    highlightGroup.add(baseOutline);
+
+    highlightGroup.visible = false;
+    bGroup.add(highlightGroup);
+    this.stageHighlightGroups.set('edificio-openai', highlightGroup);
+
+    campusGroup.add(bGroup);
+  }
+
+  /**
+   * Construye el EDIFICIO CORPORATIVO DE GOOGLE (385 m) en (0, 0, -920)
+   * coronado por el Gran Globo de GEMINI
+   */
+  buildRealisticGoogleTower(campusGroup) {
+    const bx = 0;
+    const bz = -920;
+    const hTotal = 385;
+
+    const bGroup = new THREE.Group();
+    bGroup.position.set(bx, 0, bz);
+    bGroup.userData = { stageId: 'edificio-google' };
+
+    const markPickable = (obj) => {
+      obj.userData = { ...(obj.userData || {}), stageId: 'edificio-google' };
+      obj.traverse((child) => {
+        if (child.isMesh) {
+          child.userData = { ...(child.userData || {}), stageId: 'edificio-google' };
+        }
+      });
+    };
+
+    const podiumW = 86;
+    const podiumD = 84;
+    const lobbyH = 16.0;
+
+    const plazaBase = new THREE.Mesh(
+      new THREE.BoxGeometry(118, 0.7, 118),
+      this.materials.travertinePlaza
+    );
+    plazaBase.position.set(0, 0.35, 6);
+    bGroup.add(plazaBase);
+
+    // Lobby
+    const southLobbyGlass = new THREE.Mesh(
+      new THREE.BoxGeometry(podiumW, lobbyH, 0.35),
+      new THREE.MeshStandardMaterial({
+        color: 0x9bc2e6,
+        roughness: 0.06,
+        metalness: 0.25,
+        transparent: true,
+        opacity: 0.35,
+        depthWrite: false
+      })
+    );
+    southLobbyGlass.position.set(0, lobbyH / 2, podiumD / 2);
+    bGroup.add(southLobbyGlass);
+
+    // Marquesina
+    const fasciaH = 11.0;
+    const fasciaY = lobbyH + fasciaH / 2;
+    const fasciaW = podiumW + 2.8;
+    const fasciaD = podiumD + 2.8;
+
+    const baseFasciaBox = new THREE.Mesh(
+      new THREE.BoxGeometry(fasciaW, fasciaH, fasciaD),
+      this.materials.darkTitanium
+    );
+    baseFasciaBox.position.set(0, fasciaY, 0);
+    bGroup.add(baseFasciaBox);
+
+    const googleLogo3D = this.buildGoogle3DLogoAssembly(44, 0.9);
+    googleLogo3D.position.set(0, fasciaY, fasciaD / 2 + 0.1);
+    bGroup.add(googleLogo3D);
+
+    // Torre de muro cortina azul zafiro reflectivo
+    const { diffTex: cwDiff, emiTex: cwEmi } = this.createBinanceOfficeCurtainWallTextures(3, 13);
+    const googleGlassMat = new THREE.MeshStandardMaterial({
+      map: cwDiff,
+      emissiveMap: cwEmi,
+      emissive: new THREE.Color(0x38bdf8),
+      emissiveIntensity: 0.55,
+      roughness: 0.08,
+      metalness: 0.88,
+      envMapIntensity: 1.35
+    });
+    this.emissiveSignMaterials.push(googleGlassMat);
+
+    const t1Bottom = lobbyH + fasciaH;
+    const tier1Mesh = new THREE.Mesh(
+      new THREE.BoxGeometry(82, 150, 78),
+      googleGlassMat
+    );
+    tier1Mesh.position.set(0, t1Bottom + 75, -1.0);
+    tier1Mesh.castShadow = true;
+    bGroup.add(tier1Mesh);
+
+    const tier2Mesh = new THREE.Mesh(
+      new THREE.BoxGeometry(72, 114, 68),
+      googleGlassMat
+    );
+    tier2Mesh.position.set(0, 184 + 57, -1.0);
+    bGroup.add(tier2Mesh);
+
+    const tier3Mesh = new THREE.Mesh(
+      new THREE.BoxGeometry(64, 55, 60),
+      googleGlassMat
+    );
+    tier3Mesh.position.set(0, 303 + 27.5, -1.0);
+    bGroup.add(tier3Mesh);
+
+    // Corona y aguja
+    const crownBox = new THREE.Mesh(
+      new THREE.BoxGeometry(66, 22, 62),
+      this.materials.darkTitanium
+    );
+    crownBox.position.set(0, 369, -1.0);
+    bGroup.add(crownBox);
+
+    const crownLogoSouth = this.buildGoogle3DLogoAssembly(48, 0.9);
+    crownLogoSouth.position.set(0, 369, 30.2);
+    bGroup.add(crownLogoSouth);
+
+    const crownLogoNorth = this.buildGoogle3DLogoAssembly(48, 0.9);
+    crownLogoNorth.rotation.y = Math.PI;
+    crownLogoNorth.position.set(0, 369, -32.2);
+    bGroup.add(crownLogoNorth);
+
+    const spire = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.85, 3.2, 42, 12),
+      this.materials.darkBronze
+    );
+    spire.position.set(0, hTotal + 21, -1.0);
+    bGroup.add(spire);
+
+    // GRAN GLOBO FLOTANTE DE GEMINI (y = 414 m)
+    const geminiGlobe = this.buildFloatingAIModelGlobe({
+      modelName: 'GEMINI',
+      subtitle: 'GOOGLE RESEARCH // ADVANCED MULTIMODAL INTELLIGENCE',
+      brandHex: '#38bdf8',
+      logoType: 'gemini',
+      positionY: 416,
+      globeRadius: 14
+    });
+    bGroup.add(geminiGlobe);
+
+    // Registro interactivo
+    markPickable(bGroup);
+    this.pickableMeshes.push(
+      baseFasciaBox,
+      tier1Mesh,
+      tier2Mesh,
+      tier3Mesh,
+      crownBox,
+      southLobbyGlass
+    );
+
+    const highlightGroup = new THREE.Group();
+    const edgeMat = new THREE.LineBasicMaterial({
+      color: 0x38bdf8,
+      transparent: true,
+      opacity: 0.95
+    });
+    const baseOutline = new THREE.LineSegments(
+      new THREE.EdgesGeometry(new THREE.BoxGeometry(fasciaW + 1.2, lobbyH + fasciaH + 0.6, fasciaD + 1.2)),
+      edgeMat
+    );
+    baseOutline.position.set(0, (lobbyH + fasciaH) / 2, 0);
+    highlightGroup.add(baseOutline);
+
+    highlightGroup.visible = false;
+    bGroup.add(highlightGroup);
+    this.stageHighlightGroups.set('edificio-google', highlightGroup);
+
+    campusGroup.add(bGroup);
+  }
+
   setRoofCutaway(targetStageId, forceAllOpen = false) {
     this.roofMeshes.forEach((roofData, stageId) => {
       const shouldOpen = forceAllOpen || stageId === targetStageId;
@@ -3078,6 +5743,13 @@ export class Concept3Builder {
         item.mesh.position.y = item.baseY + Math.sin(elapsed * item.speed) * item.amplitude;
       } else if (item.type === 'robot-arm') {
         item.mesh.rotation.z = Math.sin(elapsed * item.speed + item.phase) * 0.12;
+      } else if (item.type === 'loop-orbit') {
+        const ang = -(elapsed / 8.0) * Math.PI * 2;
+        item.mesh.position.set(
+          item.centerX + Math.sin(ang) * item.radius,
+          item.centerY + Math.cos(ang) * item.radius,
+          item.z
+        );
       }
     });
 

@@ -155,7 +155,7 @@ class DubaiMegafactoryApp {
     this.renderer = new THREE.WebGLRenderer({
       canvas: this.canvas,
       antialias: true,
-      powerPreference: 'default',
+      powerPreference: 'high-performance',
       preserveDrawingBuffer: false,
       logarithmicDepthBuffer: true,
       stencil: false,
@@ -508,6 +508,7 @@ class DubaiMegafactoryApp {
 
     this.clock = new THREE.Clock();
     this.builder = new this.conceptConfig.BuilderClass(this.conceptRootGroup, this.stages);
+    this.builder.maxAnisotropy = this.renderer.capabilities.getMaxAnisotropy();
     this.builder.buildAll();
     if (typeof this.builder.setTimeOfDay === 'function') {
       this.builder.setTimeOfDay(this.lightingPreset);
@@ -557,18 +558,21 @@ class DubaiMegafactoryApp {
     });
     layer.appendChild(robotGroup);
 
-    // Puntos de los 10 hangares + Torre DevMinus (sin número de hangar)
+    // Puntos de los 10 hangares + Torre DevMinus + Edificio Binance
     this.stages.forEach((stage) => {
-      const cx = toMapX(stage.position.x);
-      const cy = toMapY(stage.position.z);
+      const cx = Math.max(18, Math.min(202, toMapX(stage.position.x)));
+      const cy = Math.max(14, Math.min(206, toMapY(stage.position.z)));
       const isTower = Boolean(stage.isTower || stage.id === 'rascacielos-corporativo');
-      const r = isTower ? 7.5 : 5.6;
-      const numBadge = isTower ? 'DM' : this.formatStageNum(stage);
-      const shortLbl = isTower
-        ? 'TORRE DEVMINUS'
-        : stage.displayName.length > 12
-          ? stage.displayName.slice(0, 11) + '.'
-          : stage.displayName;
+      const isPartnerTower = Boolean(stage.isPartnerTower);
+      const r = isPartnerTower ? 6.2 : isTower ? 7.5 : 5.6;
+      const numBadge = isPartnerTower ? (stage.codeNumber || 'BN') : isTower ? 'DM' : this.formatStageNum(stage);
+      const shortLbl = isPartnerTower
+        ? (stage.signTitle || 'BINANCE')
+        : isTower
+          ? 'TORRE DEVMINUS'
+          : stage.displayName.length > 12
+            ? stage.displayName.slice(0, 11) + '.'
+            : stage.displayName;
 
       const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
       g.setAttribute('id', `mm-point-${stage.id}`);
@@ -576,7 +580,11 @@ class DubaiMegafactoryApp {
       g.setAttribute('class', 'minimap-point cursor-pointer transition-transform');
 
       const labelOffsetY = cy < 55 ? cy + r + 8 : cy - r - 3.5;
-      const titleStr = isTower ? 'Torre DevMinus' : `${numBadge}. ${stage.displayName}`;
+      const titleStr = isPartnerTower
+        ? stage.displayName
+        : isTower
+          ? 'Torre DevMinus'
+          : `${numBadge}. ${stage.displayName}`;
 
       g.innerHTML = `
         <title>${titleStr}</title>
@@ -641,6 +649,9 @@ class DubaiMegafactoryApp {
       helipad: 'Helipuerto',
       plaza: 'Plaza',
       'harness-robot': '06 Arnés y robot',
+      binance: 'Edificio Binance',
+      anthropic: 'Anthropic (Claude)',
+      openai: 'OpenAI (ChatGPT)',
       topdown: 'Desde arriba'
     };
 
@@ -674,6 +685,12 @@ class DubaiMegafactoryApp {
       );
     } else if (preset === 'harness-robot') {
       this.selectStage('bodega-harness', false);
+    } else if (preset === 'binance') {
+      this.selectStage('edificio-binance', false);
+    } else if (preset === 'anthropic') {
+      this.selectStage('edificio-anthropic', false);
+    } else if (preset === 'openai') {
+      this.selectStage('edificio-openai', false);
     } else if (preset === 'topdown') {
       this.closeContextCard();
       this.flyToView(
@@ -700,9 +717,10 @@ class DubaiMegafactoryApp {
 
     this.stages.forEach((stage) => {
       const isTower = Boolean(stage.isTower || stage.id === 'rascacielos-corporativo');
+      const isPartnerTower = Boolean(stage.isPartnerTower);
       const icon = isTower ? SECTOR_ICONS.tower : SECTOR_ICONS[stage.step] || '🏢';
       const numStr = this.formatStageNum(stage);
-      const railBadge = isTower ? 'DM' : numStr;
+      const railBadge = isPartnerTower ? (stage.codeNumber || 'BN') : isTower ? 'DM' : numStr;
       const cleanName = stage.displayName || stage.name;
       const signTitle = (stage.signTitle || cleanName).toUpperCase();
 
@@ -793,11 +811,13 @@ class DubaiMegafactoryApp {
       const pillEl = labelEl.querySelector('.label-pill');
       const roleSpanEl = labelEl.querySelector('.label-role-span');
 
-      const topRoofY = isTower
-        ? 592
-        : stage.id === 'bodega-harness'
-          ? stage.dimensions.height + 6
-          : stage.dimensions.height + 4;
+      const topRoofY = isPartnerTower
+        ? 392
+        : isTower
+          ? 592
+          : stage.id === 'bodega-harness'
+            ? stage.dimensions.height + 6
+            : stage.dimensions.height + 4;
 
       this.floatingLabels.push({
         element: labelEl,
@@ -809,7 +829,7 @@ class DubaiMegafactoryApp {
         topRoofY,
         buildingCenter: new THREE.Vector3(
           stage.position.x,
-          isTower ? 250 : stage.dimensions.height * 0.5,
+          isPartnerTower ? 190 : isTower ? 250 : stage.dimensions.height * 0.5,
           stage.position.z
         ),
         worldPos: new THREE.Vector3(stage.position.x, topRoofY, stage.position.z),
@@ -1164,8 +1184,9 @@ class DubaiMegafactoryApp {
     const nextPos = new THREE.Vector3(offset.x, offset.y, offset.z);
     const nextTarget = new THREE.Vector3();
 
-    if (!enterInterior && stage.lookAtOffset) {
-      nextTarget.set(stage.lookAtOffset.x, stage.lookAtOffset.y, stage.lookAtOffset.z);
+    const lookAtCfg = enterInterior ? stage.interiorLookAtOffset : stage.lookAtOffset;
+    if (lookAtCfg) {
+      nextTarget.set(lookAtCfg.x, lookAtCfg.y, lookAtCfg.z);
     } else {
       const lookAtY =
         stage.id === 'rascacielos-corporativo'
@@ -1251,9 +1272,15 @@ class DubaiMegafactoryApp {
 
     const interiorBtnLabel = document.getElementById('interior-btn-label');
     if (interiorBtnLabel) {
-      interiorBtnLabel.textContent = this.interiorMode
-        ? 'Salir a fachada'
-        : 'Ver interior (X-Ray)';
+      if (stage.isPartnerTower) {
+        interiorBtnLabel.textContent = this.interiorMode
+          ? 'Ver lobby y logo de cerca'
+          : 'Ver torre completa (385 m)';
+      } else {
+        interiorBtnLabel.textContent = this.interiorMode
+          ? 'Salir a fachada'
+          : 'Ver interior (X-Ray)';
+      }
     }
   }
 
