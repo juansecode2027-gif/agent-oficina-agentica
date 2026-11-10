@@ -23,13 +23,16 @@ const SECTOR_ICONS = {
   8: '🛡️',
   9: '🚀',
   10: '📊',
+  11: '🎛️',
+  12: '🗄️',
   tower: '🏙️'
 };
 
 class DubaiMegafactoryApp {
   constructor() {
     this.canvas = document.getElementById('cad-viewport');
-    this.currentConceptId = 'concept3';
+    const urlConcept = new URLSearchParams(window.location.search).get('concept');
+    this.currentConceptId = urlConcept && CONCEPTS[urlConcept] ? urlConcept : 'concept3';
     this.conceptConfig = CONCEPTS[this.currentConceptId];
     this.stages = this.conceptConfig.stages;
 
@@ -526,6 +529,11 @@ class DubaiMegafactoryApp {
     } else {
       this.resetOverview();
     }
+
+    document.querySelectorAll('.concept-switch-btn').forEach((btn) => {
+      const isActive = btn.getAttribute('data-concept-switch') === conceptId;
+      btn.classList.toggle('bg-white/15', isActive);
+    });
   }
 
   /**
@@ -536,17 +544,51 @@ class DubaiMegafactoryApp {
     if (!layer) return;
     layer.innerHTML = '';
 
-    // Mapeo de coordenadas de mundo (x, z) al viewBox 0..220 del minimapa:
-    // u = 110 + x * 0.125, v = 112 + z * 0.125
-    const toMapX = (x) => Math.round((110 + x * 0.125) * 10) / 10;
-    const toMapY = (z) => Math.round((112 + z * 0.125) * 10) / 10;
+    const isC4 = this.currentConceptId === 'concept4';
+    const bgC3 = document.getElementById('minimap-bg-concept3');
+    const bgC4 = document.getElementById('minimap-bg-concept4');
+    if (bgC3) bgC3.classList.toggle('hidden', isC4);
+    if (bgC4) {
+      bgC4.classList.toggle('hidden', !isC4);
+      if (isC4 && !bgC4.innerHTML.trim()) {
+        // Fondo simétrico de Concepto 4 (U = 132 m; escala 0.125, origen (0,0) en (110, 82))
+        const toX4 = (x) => (110 + x * 0.125).toFixed(1);
+        const toY4 = (z) => (82 + z * 0.125).toFixed(1);
+        bgC4.innerHTML = `
+          <!-- Plaza circular (0,0) radio 165m -->
+          <circle cx="${toX4(0)}" cy="${toY4(0)}" r="20.6" fill="rgba(75,141,255,0.12)" stroke="#4b8dff" stroke-width="1.2" />
+          <!-- Bulevar central de 0 a +540m -->
+          <line x1="${toX4(0)}" y1="${toY4(0)}" x2="${toX4(0)}" y2="${toY4(540)}" stroke="rgba(75,141,255,0.55)" stroke-width="2.2" />
+          <!-- Columnas de hangares (±274.56) -->
+          <rect x="${toX4(-340)}" y="${toY4(-170)}" width="16.5" height="86" rx="2" fill="rgba(59,130,246,0.15)" stroke="rgba(59,130,246,0.5)" stroke-width="0.9" />
+          <rect x="${toX4(208)}" y="${toY4(-170)}" width="16.5" height="86" rx="2" fill="rgba(249,115,22,0.15)" stroke="rgba(249,115,22,0.5)" stroke-width="0.9" />
+          <!-- Franjas verdes (±405.24) -->
+          <line x1="${toX4(-405.24)}" y1="${toY4(-171.6)}" x2="${toX4(-405.24)}" y2="${toY4(514.8)}" stroke="#22c55e" stroke-width="2.4" stroke-opacity="0.7" />
+          <line x1="${toX4(405.24)}" y1="${toY4(-171.6)}" x2="${toX4(405.24)}" y2="${toY4(514.8)}" stroke="#22c55e" stroke-width="2.4" stroke-opacity="0.7" />
+          <!-- Lote vacío (+597.96, +426.36) -->
+          <rect x="${toX4(472)}" y="${toY4(356)}" width="31" height="17.5" rx="1.5" fill="none" stroke="rgba(148,163,184,0.45)" stroke-width="0.9" stroke-dasharray="2 2" />
+          <!-- Entrada DEVMINUS -->
+          <rect x="96" y="${toY4(540)}" width="28" height="4.5" rx="2" fill="rgba(75,141,255,0.85)" />
+        `;
+      }
+    }
 
-    // Indicador del Robot Gigante IA en (+330, -400) unido al hangar 06 (+430, -560)
+    // Mapeo de coordenadas de mundo (x, z) al viewBox 0..220 del minimapa:
+    const originMapY = isC4 ? 82 : 112;
+    const toMapX = (x) => Math.round((110 + x * 0.125) * 10) / 10;
+    const toMapY = (z) => Math.round((originMapY + z * 0.125) * 10) / 10;
+
+    // Indicador del Robot Gigante IA
     const rx = toMapX(330);
     const ry = toMapY(-400);
     const robotGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
     robotGroup.setAttribute('class', 'cursor-pointer');
-    robotGroup.innerHTML = `
+    robotGroup.innerHTML = isC4
+      ? `
+      <circle cx="${rx}" cy="${ry}" r="6.5" fill="rgba(124, 58, 237, 0.2)" stroke="#7c3aed" stroke-width="1.2" />
+      <circle cx="${rx}" cy="${ry}" r="3.4" fill="#181c24" stroke="#7c3aed" stroke-width="1.4" />
+    `
+      : `
       <line x1="${rx}" y1="${ry}" x2="${toMapX(430)}" y2="${toMapY(-560)}" stroke="#7c3aed" stroke-width="1.5" stroke-dasharray="2 2" />
       <circle cx="${rx}" cy="${ry}" r="6.5" fill="rgba(124, 58, 237, 0.2)" stroke="#7c3aed" stroke-width="1.2" />
       <circle cx="${rx}" cy="${ry}" r="3.6" fill="#181c24" stroke="#7c3aed" stroke-width="1.4" />
@@ -629,8 +671,9 @@ class DubaiMegafactoryApp {
     const cone = document.getElementById('minimap-camera-cone');
     if (!cone) return;
 
+    const originMapY = this.currentConceptId === 'concept4' ? 82 : 112;
     const u = Math.max(12, Math.min(208, 110 + this.camera.position.x * 0.125));
-    const v = Math.max(12, Math.min(212, 112 + this.camera.position.z * 0.125));
+    const v = Math.max(12, Math.min(212, originMapY + this.camera.position.z * 0.125));
 
     const dx = this.controls.target.x - this.camera.position.x;
     const dz = this.controls.target.z - this.camera.position.z;
@@ -660,6 +703,8 @@ class DubaiMegafactoryApp {
       lbl.textContent = labelMap[preset];
     }
 
+    const isC4 = this.currentConceptId === 'concept4';
+
     if (preset === 'general') {
       this.closeContextCard();
       this.flyToView(
@@ -671,18 +716,34 @@ class DubaiMegafactoryApp {
       this.selectStage('rascacielos-corporativo', false);
     } else if (preset === 'helipad') {
       this.closeContextCard();
-      this.flyToView(
-        new THREE.Vector3(0, 562, -425),
-        new THREE.Vector3(0, 547, -526),
-        false
-      );
+      if (isC4) {
+        this.flyToView(
+          new THREE.Vector3(0, 562, 135),
+          new THREE.Vector3(0, 547, 34),
+          false
+        );
+      } else {
+        this.flyToView(
+          new THREE.Vector3(0, 562, -425),
+          new THREE.Vector3(0, 547, -526),
+          false
+        );
+      }
     } else if (preset === 'plaza') {
       this.closeContextCard();
-      this.flyToView(
-        new THREE.Vector3(0, 145, 520),
-        new THREE.Vector3(0, 12, -30),
-        false
-      );
+      if (isC4) {
+        this.flyToView(
+          new THREE.Vector3(0, 145, 360),
+          new THREE.Vector3(0, 12, 0),
+          false
+        );
+      } else {
+        this.flyToView(
+          new THREE.Vector3(0, 145, 520),
+          new THREE.Vector3(0, 12, -30),
+          false
+        );
+      }
     } else if (preset === 'harness-robot') {
       this.selectStage('bodega-harness', false);
     } else if (preset === 'binance') {
@@ -693,11 +754,19 @@ class DubaiMegafactoryApp {
       this.selectStage('edificio-openai', false);
     } else if (preset === 'topdown') {
       this.closeContextCard();
-      this.flyToView(
-        new THREE.Vector3(0, 2050, -75),
-        new THREE.Vector3(0, 0, -80),
-        false
-      );
+      if (isC4) {
+        this.flyToView(
+          new THREE.Vector3(0, 1980, 150),
+          new THREE.Vector3(0, 0, 140),
+          false
+        );
+      } else {
+        this.flyToView(
+          new THREE.Vector3(0, 2050, -75),
+          new THREE.Vector3(0, 0, -80),
+          false
+        );
+      }
     }
   }
 
@@ -811,13 +880,16 @@ class DubaiMegafactoryApp {
       const pillEl = labelEl.querySelector('.label-pill');
       const roleSpanEl = labelEl.querySelector('.label-role-span');
 
-      const topRoofY = isPartnerTower
-        ? 392
-        : isTower
-          ? 592
-          : stage.id === 'bodega-harness'
-            ? stage.dimensions.height + 6
-            : stage.dimensions.height + 4;
+      const isFactoryLab = Boolean(stage.isFactoryLab);
+      const topRoofY = isFactoryLab
+        ? stage.dimensions.height + 46
+        : isPartnerTower
+          ? 392
+          : isTower
+            ? 592
+            : stage.id === 'bodega-harness'
+              ? stage.dimensions.height + 6
+              : stage.dimensions.height + 4;
 
       this.floatingLabels.push({
         element: labelEl,
@@ -829,7 +901,7 @@ class DubaiMegafactoryApp {
         topRoofY,
         buildingCenter: new THREE.Vector3(
           stage.position.x,
-          isPartnerTower ? 190 : isTower ? 250 : stage.dimensions.height * 0.5,
+          isFactoryLab ? 52 : isPartnerTower ? 190 : isTower ? 250 : stage.dimensions.height * 0.5,
           stage.position.z
         ),
         worldPos: new THREE.Vector3(stage.position.x, topRoofY, stage.position.z),
@@ -1028,6 +1100,20 @@ class DubaiMegafactoryApp {
       e.stopPropagation();
       moreMenu?.classList.add('hidden');
       viewsMenu?.classList.toggle('hidden');
+    });
+
+    document.querySelectorAll('.concept-switch-btn').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const cid = btn.getAttribute('data-concept-switch');
+        closeDropdowns();
+        if (cid && CONCEPTS[cid] && cid !== this.currentConceptId) {
+          this.closeContextCard();
+          this.loadConcept(cid, false);
+          const lbl = document.getElementById('current-view-label');
+          if (lbl) lbl.textContent = cid === 'concept4' ? 'Concepto 4' : 'General';
+        }
+      });
     });
 
     document.querySelectorAll('.view-option-btn').forEach((btn) => {
@@ -1272,7 +1358,11 @@ class DubaiMegafactoryApp {
 
     const interiorBtnLabel = document.getElementById('interior-btn-label');
     if (interiorBtnLabel) {
-      if (stage.isPartnerTower) {
+      if (stage.isFactoryLab) {
+        interiorBtnLabel.textContent = this.interiorMode
+          ? 'Ver fachada y robot'
+          : 'Ver vista aérea (92 m)';
+      } else if (stage.isPartnerTower) {
         interiorBtnLabel.textContent = this.interiorMode
           ? 'Ver lobby y logo de cerca'
           : 'Ver torre completa (385 m)';
@@ -1448,7 +1538,7 @@ class DubaiMegafactoryApp {
       let anchorY = item.topRoofY;
       tempV.set(item.stage.position.x, anchorY, item.stage.position.z).project(this.camera);
 
-      if (item.isTower && tempV.z <= 1) {
+      if (item.isTower && !item.stage.isFactoryLab && tempV.z <= 1) {
         let testScreenY = -(tempV.y * halfH) + halfH;
         const testHeights = [460, 345, 230, 140];
         for (let i = 0; i < testHeights.length && testScreenY - 64 < safeTop; i++) {

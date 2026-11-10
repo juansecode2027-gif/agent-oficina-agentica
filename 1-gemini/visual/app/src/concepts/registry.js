@@ -7,6 +7,9 @@ import { MegafactoryBuilder as Builder2 } from './concept2_builder.js';
 import { PIPELINE_STAGES_3 as stages3, GIANT_ROBOT_HEIGHT_M } from './concept3_data.js';
 import { Concept3Builder as Builder3 } from './concept3_builder.js';
 
+import { PIPELINE_STAGES_4 as stages4 } from './concept4_data.js';
+import { Concept4Builder as Builder4 } from './concept4_builder.js';
+
 export const CONCEPTS = {
   concept1: {
     id: 'concept1',
@@ -43,5 +46,17 @@ export const CONCEPTS = {
     BuilderClass: Builder3,
     initialCamera: { x: 0, y: 420, z: 1350 },
     initialTarget: { x: 0, y: 150, z: -250 }
+  },
+  concept4: {
+    id: 'concept4',
+    number: 4,
+    title: 'Concepto 4: Distrito Simétrico · Laboratorios de IA y Empresas (U = 132 m)',
+    badge: 'CONCEPTO 04 // DISTRITO SIMÉTRICO (U = 132 M)',
+    subtitle: 'Sede DevMinus en (0, 0), plaza de 1.25 U, 12 hangares en 2 columnas, franja verde y 5 fábricas con robots (Gemini, ChatGPT, Claude, Grok)',
+    presetAtmosphere: 'noon',
+    stages: stages4,
+    BuilderClass: Builder4,
+    initialCamera: { x: 0, y: 225, z: 1180 },
+    initialTarget: { x: 0, y: 95, z: 130 }
   }
 };

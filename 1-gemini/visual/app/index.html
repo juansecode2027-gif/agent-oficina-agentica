@@ -167,8 +167,20 @@
 
       <div
         id="views-dropdown-menu"
-        class="hidden absolute left-1/2 -translate-x-1/2 mt-2 w-48 rounded-2xl hud-glass-strong p-1.5 shadow-2xl z-50 flex flex-col gap-0.5"
+        class="hidden absolute left-1/2 -translate-x-1/2 mt-2 w-56 rounded-2xl hud-glass-strong p-1.5 shadow-2xl z-50 flex flex-col gap-0.5"
       >
+        <div class="px-3 pt-1 pb-0.5 text-[10px] font-mono uppercase tracking-wider text-slate-400">
+          Escenas
+        </div>
+        <button data-concept-switch="concept3" class="concept-switch-btn w-full text-left px-3 py-1.5 rounded-xl hover:bg-white/10 text-xs font-medium text-white flex items-center justify-between transition">
+          <span>Concepto 3 · Herradura</span>
+          <span class="font-mono text-[10px] text-amber-300">C3</span>
+        </button>
+        <button data-concept-switch="concept4" class="concept-switch-btn w-full text-left px-3 py-1.5 rounded-xl hover:bg-white/10 text-xs font-medium text-white flex items-center justify-between transition">
+          <span>Concepto 4 · Labs IA</span>
+          <span class="font-mono text-[10px] text-sky-400">C4</span>
+        </button>
+        <div class="my-1 border-t border-white/10"></div>
         <button data-view-preset="general" class="view-option-btn w-full text-left px-3 py-2 rounded-xl hover:bg-white/10 text-xs font-medium text-white flex items-center justify-between transition">
           <span>General</span>
           <span class="font-mono text-[10px] text-amber-300">Sur</span>
@@ -469,6 +481,7 @@
         </defs>
         <rect width="220" height="220" fill="url(#mm-grid)" />
 
+        <g id="minimap-bg-concept3">
         <!-- Losas de los 4 Barrios en el minimapa (u = 110 + x*0.125, v = 112 + z*0.125) -->
         <!-- Barrio Construcción (brazo izquierdo, #3b82f6) -->
         <rect x="20" y="64.5" width="30" height="113.5" rx="2" fill="rgba(59, 130, 246, 0.14)" stroke="rgba(59, 130, 246, 0.55)" stroke-width="1" />
@@ -516,6 +529,8 @@
 
         <!-- Indicador de entrada sur (0, +620) -->
         <rect x="96" y="187" width="28" height="5" rx="2" fill="rgba(242, 107, 33, 0.85)" />
+        </g>
+        <g id="minimap-bg-concept4" class="hidden"></g>
 
         <!-- Cono / Indicador de hacia dónde mira la cámara -->
         <g id="minimap-camera-cone" transform="translate(110, 200) rotate(0)">
