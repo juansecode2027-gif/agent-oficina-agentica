@@ -2,22 +2,18 @@
  * ============================================================================
  * CONCEPTO 4: DISTRITO SIMÉTRICO "LABORATORIOS DE IA Y EMPRESAS" (U = 132 m)
  * ============================================================================
- * - Constante única SPACING = 1.25 para ajustar la separación global.
- * - Eje central simétrico Norte-Sur (X = 0):
- *   · Parqueaderos reales al frente en (±235, +760), más allá del letrero
- *   · Letrero DEVMINUS en (0, +615) flanqueado por Portal (±145, +615, máx. 92 m)
- *   · Centro de Operaciones en (0, +415) con GitHub/GitLab/Bitbucket alrededor
- *   · Archivador General en (0, +260) justo detrás del Centro de Operaciones
- *   · Plaza circular (0, 0) radio 1.25 U (165 m) con Sede DevMinus (770 m, #4b8dff)
- * - Columnas laterales de hangares a ±2.6 U (±343.20 m), pasillo libre 73.2 m (≥ 60 m):
- *   · Izquierda (entrada → fondo, 5): 01 Frontend, 02 Backend, 03 Bases de datos,
- *     04 Frameworks de agentes de IA, 05 Arnés + agente
- *   · Derecha (fondo → entrada, 4): 06 Pruebas, 07 Seguridad, 08 Deploy y monitoreo,
- *     09 Análisis de resultados (+ plaza pequeña con árboles en el frente derecho)
- *   · Naves menores agrupadas junto a cada hangar en el lado exterior (entre hangar y franja verde)
- *   · Catedral del Arnés y Robot Gigante junto a 05 Arnés + agente (izquierda al fondo)
- * - Franjas verdes con árboles y cerca a ±3.8 U (±501.60 m)
- * - Laboratorios tipo fábrica (2h = 92 m) a ±5.6 U (±739.20 m), pasillo libre 133.8 m (≥ 80 m)
+ * - Constante única SPACING = 1.25.
+ * - Eje central simétrico (X = 0):
+ *   · Parqueaderos reales al frente (±235, +765) con InstancedMesh
+ *   · Letrero DEVMINUS (0, +615) flanqueado por Portal (±145, +615, máx. 92 m)
+ *   · Centro de Operaciones (0, +415) con GitHub/GitLab/Bitbucket + Archivador (0, +260)
+ *   · Sede DevMinus en (0, 0): prisma constante 120 × 120 m, 770 m altura, 140 pisos en 13 departamentos
+ * - Columnas simétricas 4 y 4 a ±2.6 U (±343.20 m), alineadas fila a fila:
+ *   · Izquierda (entrada → fondo): 01 Frontend, 02 Backend, 03 Bases de datos, 04 Arnés + agente
+ *   · Derecha (fondo → entrada): 05 Pruebas, 06 Seguridad, 07 Deploy y monitoreo, 08 Análisis de resultados
+ * - Campus nuevo "FRAMEWORKS DE IA" junto a Binance (X: +590..+1145, Z: +385..+675):
+ *   · Hangar principal "FRAMEWORKS IA" (156 × 98 × 60 m) con techo doble bóveda + cumbrera de vidrio
+ *   · 4 hangares normales (132 × 81.84 × 46 m): LangChain, LangGraph, LangSmith y Langfuse (solo texto)
  */
 
 export const GIANT_ROBOT_HEIGHT_M = 340;
@@ -28,9 +24,9 @@ export const SPACING = 1.25;
 export const HANGAR_X = 2.08 * SPACING * UNIT_U; // 2.60 U = 343.20 m
 export const GREEN_X = 3.04 * SPACING * UNIT_U;  // 3.80 U = 501.60 m
 export const LAB_X = 4.48 * SPACING * UNIT_U;    // 5.60 U = 739.20 m
-export const ROBOT_X = GREEN_X + 74;             // ±575.60 m (entre franja verde y fachada lab)
+export const ROBOT_X = GREEN_X + 74;             // ±575.60 m
 
-// Tamaños fijos de edificios (sin alterar)
+// Tamaños fijos de edificios
 export const HANGAR_W = 132;
 export const HANGAR_D = 81.84; // 0.62 U
 export const HANGAR_H = 46;
@@ -38,34 +34,63 @@ export const LAB_W = 250.8;    // 1.9 U
 export const LAB_D = 141.24;   // 1.07 U
 export const LAB_H = 92;       // 2h = 92 m
 
-// Coordenadas Z por fila usando SPACING
-const ROW_STEP_HANGAR = 124 * SPACING; // 155 m -> pasillo libre = 73.16 m (>= 60 m)
-const Z_H_ROW5_BACK = -150;
-const Z_H_ROW4 = Z_H_ROW5_BACK + ROW_STEP_HANGAR;  // +5
-const Z_H_ROW3 = Z_H_ROW4 + ROW_STEP_HANGAR;       // +160
-const Z_H_ROW2 = Z_H_ROW3 + ROW_STEP_HANGAR;       // +315
-const Z_H_ROW1_FRONT = Z_H_ROW2 + ROW_STEP_HANGAR; // +470
+// Hangar principal del Campus de Frameworks de IA (~1.41x huella, 60 m altura)
+export const FW_MAIN_W = 156;
+export const FW_MAIN_D = 98;
+export const FW_MAIN_H = 60;
+
+// Coordenadas Z alineadas fila a fila para 4 hangares por columna (pasillo libre = 98.16 m >= 60 m)
+const Z_H_ROW4_BACK = -90;
+const Z_H_ROW3 = 90;
+const Z_H_ROW2 = 270;
+const Z_H_ROW1_FRONT = 450;
 
 const ROW_STEP_LAB = 220 * SPACING; // 275 m -> pasillo libre = 133.76 m (>= 80 m)
 const Z_LAB_BACK = -60;
-const Z_LAB_MID = Z_LAB_BACK + ROW_STEP_LAB;       // +215
-const Z_LAB_FRONT = Z_LAB_MID + ROW_STEP_LAB;      // +490
+const Z_LAB_MID = Z_LAB_BACK + ROW_STEP_LAB;  // +215
+const Z_LAB_FRONT = Z_LAB_MID + ROW_STEP_LAB; // +490
 
 export const PLAZA_RADIUS = 1.25 * UNIT_U; // 165 m
 export const ARCHIVADOR_Z = 260;
 export const OPERACIONES_Z = 415;
 export const ENTRANCE_Z = 615;
 export const PARKING_Z = 765;
-export const RIGHT_FRONT_PLAZA_POS = { x: HANGAR_X, z: Z_H_ROW1_FRONT };
+
+export const FRAMEWORKS_CAMPUS_BOUNDS = {
+  xMin: 590,
+  xMax: 1145,
+  zMin: 385,
+  zMax: 675
+};
+
+/**
+ * 13 departamentos oficiales de la Torre DevMinus (P1–P140) tomados de
+ * Documentación/Pendiente para sincronizar con Gemini/v1.0_2026-11-03_estructura-para-sincronizar-con-gemini.md
+ */
+export const TORRE_DEPARTMENTS_4 = [
+  { id: 'podio', pisos: 'P1–P5', pStart: 1, pEnd: 5, nombre: 'Podio · entrada', color: '#64748b' },
+  { id: 'recepcion-triaje', pisos: 'P6–P10', pStart: 6, pEnd: 10, nombre: 'Recepción y triaje', color: '#60a5fa' },
+  { id: 'frontend-ux', pisos: 'P11–P23', pStart: 11, pEnd: 23, nombre: 'Frontend', color: '#3b82f6' },
+  { id: 'datos-sql', pisos: 'P24–P31', pStart: 24, pEnd: 31, nombre: 'Datos', color: '#06b6d4' },
+  { id: 'backend-apis', pisos: 'P32–P44', pStart: 32, pEnd: 44, nombre: 'Backend', color: '#22c55e' },
+  { id: 'qa-pruebas', pisos: 'P45–P50', pStart: 45, pEnd: 50, nombre: 'QA y pruebas', color: '#84cc16' },
+  { id: 'seguridad', pisos: 'P51–P56', pStart: 51, pEnd: 56, nombre: 'Ciberseguridad', color: '#ef4444' },
+  { id: 'reserva', pisos: 'P57–P83', pStart: 57, pEnd: 83, nombre: 'Pisos de reserva', color: '#94a3b8' },
+  { id: 'costos-eficiencia', pisos: 'P84–P91', pStart: 84, pEnd: 91, nombre: 'Costos y eficiencia', color: '#eab308' },
+  { id: 'devops-cloud', pisos: 'P92–P104', pStart: 92, pEnd: 104, nombre: 'Producción (DevOps y LLMOps)', color: '#f97316' },
+  { id: 'ai-engineering', pisos: 'P105–P125', pStart: 105, pEnd: 125, nombre: 'AI Engineering', color: '#a855f7' },
+  { id: 'sala-resultados', pisos: 'P126–P131', pStart: 126, pEnd: 131, nombre: 'Sala de resultados', color: '#38bdf8' },
+  { id: 'direccion-ceo', pisos: 'P132–P140', pStart: 132, pEnd: 140, nombre: 'Dirección y suite presidencial', color: '#f59e0b' }
+];
 
 export const DISTRICTS_4 = [
   {
     id: 'hangares-izquierda',
-    name: 'HANGARES · FLUJO DE CONSTRUCCIÓN E IA',
+    name: 'HANGARES · CONSTRUCCIÓN Y ARNÉS',
     shortLabel: 'Construcción e IA',
     color: '#4f7cac',
     accentHex: 0x4f7cac,
-    bounds: { xMin: -(HANGAR_X + 140), xMax: -(HANGAR_X - 80), zMin: -215, zMax: 535 }
+    bounds: { xMin: -(HANGAR_X + 140), xMax: -(HANGAR_X - 80), zMin: -165, zMax: 515 }
   },
   {
     id: 'hangares-derecha',
@@ -73,7 +98,7 @@ export const DISTRICTS_4 = [
     shortLabel: 'Calidad y Deploy',
     color: '#c9854b',
     accentHex: 0xc9854b,
-    bounds: { xMin: HANGAR_X - 80, xMax: HANGAR_X + 140, zMin: -215, zMax: 535 }
+    bounds: { xMin: HANGAR_X - 80, xMax: HANGAR_X + 140, zMin: -165, zMax: 515 }
   },
   {
     id: 'labs-izquierda',
@@ -85,11 +110,11 @@ export const DISTRICTS_4 = [
   },
   {
     id: 'labs-derecha',
-    name: 'EMPRESAS & IA · ESTE',
-    shortLabel: 'Empresas Este',
+    name: 'EMPRESAS & CAMPUS FRAMEWORKS DE IA · ESTE',
+    shortLabel: 'Empresas y Frameworks',
     color: '#e0ae27',
     accentHex: 0xe0ae27,
-    bounds: { xMin: GREEN_X + 26, xMax: LAB_X + 145, zMin: -155, zMax: 585 }
+    bounds: { xMin: GREEN_X + 26, xMax: 1165, zMin: -155, zMax: 695 }
   }
 ];
 
@@ -128,7 +153,7 @@ export const PIPELINE_STAGES_4 = [
     interiorLookAtOffset: { x: 0, y: 22, z: OPERACIONES_Z - 20 },
     machinery: [
       'Ubicado sobre el eje central (0, +415 m) al entrar por el letrero DEVMINUS',
-      'Asume la recepción de repositorios (GitHub, GitLab y Bitbucket en naves perimetrales)',
+      'Asume la recepción de repositorios (GitHub, GitLab y Bitbucket alrededor)',
       'Consola general de orquestaciones, cola de trabajo e interruptor global del distrito'
     ],
     pipelineRole: 'recepción de repositorios y centro de control del distrito'
@@ -166,7 +191,7 @@ export const PIPELINE_STAGES_4 = [
   },
 
   // =========================================================================
-  // COLUMNA IZQUIERDA (X = -2.6 U = -343.20 m), DE ENTRADA (+470) AL FONDO (-150)
+  // COLUMNA IZQUIERDA 4 HANGARES (X = -2.6 U = -343.20 m), ENTRADA (+450) -> FONDO (-90)
   // =========================================================================
   {
     step: 1,
@@ -183,7 +208,7 @@ export const PIPELINE_STAGES_4 = [
     category: 'Etapa 01 · Construcción',
     color: '#4c86c6',
     accentHex: 0x4c86c6,
-    position: { x: -HANGAR_X, y: 0, z: Z_H_ROW1_FRONT }, // (-343.20, +470)
+    position: { x: -HANGAR_X, y: 0, z: Z_H_ROW1_FRONT }, // (-343.20, +450)
     dimensions: { width: HANGAR_W, height: HANGAR_H, depth: HANGAR_D },
     minorNavesRow: [
       { name: 'Next.js', signTitle: 'NEXT.JS', isPrimary: false },
@@ -198,7 +223,7 @@ export const PIPELINE_STAGES_4 = [
     interiorLookAtOffset: { x: -HANGAR_X - 24, y: 22, z: Z_H_ROW1_FRONT },
     machinery: [
       `Ubicado en X = -2.6 U (${(-HANGAR_X).toFixed(2)} m), Z = +${Z_H_ROW1_FRONT} m`,
-      'Naves de herramientas junto al lado exterior: React + Vite (principal), Next.js y Vue',
+      'Naves exteriores: React + Vite (principal), Next.js y Vue',
       'Pantalla interior: Diseño → Componentes → Build con Vite → Pantalla'
     ],
     pipelineRole: 'Diseño → Componentes → Build con Vite → Pantalla'
@@ -218,7 +243,7 @@ export const PIPELINE_STAGES_4 = [
     category: 'Etapa 02 · Construcción',
     color: '#3f9d78',
     accentHex: 0x3f9d78,
-    position: { x: -HANGAR_X, y: 0, z: Z_H_ROW2 }, // (-343.20, +315)
+    position: { x: -HANGAR_X, y: 0, z: Z_H_ROW2 }, // (-343.20, +270)
     dimensions: { width: HANGAR_W, height: HANGAR_H, depth: HANGAR_D },
     minorNavesRow: [
       { name: 'FastAPI', signTitle: 'FASTAPI', isPrimary: false },
@@ -233,7 +258,7 @@ export const PIPELINE_STAGES_4 = [
     interiorLookAtOffset: { x: -HANGAR_X - 24, y: 22, z: Z_H_ROW2 },
     machinery: [
       `Ubicado en X = -2.6 U (${(-HANGAR_X).toFixed(2)} m), Z = +${Z_H_ROW2} m`,
-      'Naves de herramientas junto al lado exterior: Node + Express (principal), FastAPI y Edge Functions',
+      'Naves exteriores: Node + Express (principal), FastAPI y Edge Functions',
       'Pantalla interior: Contrato de API → Endpoints → Lógica → Respuesta'
     ],
     pipelineRole: 'Contrato de API → Endpoints → Lógica → Respuesta'
@@ -253,7 +278,7 @@ export const PIPELINE_STAGES_4 = [
     category: 'Etapa 03 · Persistencia',
     color: '#3498ad',
     accentHex: 0x3498ad,
-    position: { x: -HANGAR_X, y: 0, z: Z_H_ROW3 }, // (-343.20, +160)
+    position: { x: -HANGAR_X, y: 0, z: Z_H_ROW3 }, // (-343.20, +90)
     dimensions: { width: HANGAR_W, height: HANGAR_H, depth: HANGAR_D },
     minorNavesRow: [
       { name: 'Redis', signTitle: 'REDIS', isPrimary: false },
@@ -268,7 +293,7 @@ export const PIPELINE_STAGES_4 = [
     interiorLookAtOffset: { x: -HANGAR_X - 24, y: 22, z: Z_H_ROW3 },
     machinery: [
       `Ubicado en X = -2.6 U (${(-HANGAR_X).toFixed(2)} m), Z = +${Z_H_ROW3} m`,
-      'Naves de herramientas junto al lado exterior: Supabase PG (principal), Redis y MongoDB',
+      'Naves exteriores: Supabase PG (principal), Redis y MongoDB',
       'Pantalla interior: Esquema → Migración → Consulta → Copia de seguridad'
     ],
     pipelineRole: 'Esquema → Migración → Consulta → Copia de seguridad'
@@ -276,60 +301,19 @@ export const PIPELINE_STAGES_4 = [
   {
     step: 4,
     codeNumber: '04',
-    id: 'bodega-frameworks',
-    groupName: 'Flujo Izquierdo · Agentes IA',
-    code: '04 // FRAMEWORKS DE AGENTES DE IA',
-    shortName: '04. Frameworks IA',
-    displayName: 'Frameworks de agentes de IA',
-    signTitle: 'FRAMEWORKS DE AGENTES DE IA',
-    roofTitle: '04 · FRAMEWORKS IA',
-    name: '04. Frameworks de agentes de IA',
-    subtitle: 'Naves exteriores: LangChain, LangGraph, LangSmith, RAG y vectores',
-    category: 'Etapa 04 · Inteligencia Artificial',
-    color: '#8e7cc3',
-    accentHex: 0x8e7cc3,
-    position: { x: -HANGAR_X, y: 0, z: Z_H_ROW4 }, // (-343.20, +5)
-    dimensions: { width: HANGAR_W, height: HANGAR_H, depth: HANGAR_D },
-    minorNavesRow: [
-      { name: 'LangChain', signTitle: 'LANGCHAIN', isPrimary: false },
-      { name: 'LangGraph', signTitle: 'LANGGRAPH', isPrimary: false },
-      { name: 'LangSmith', signTitle: 'LANGSMITH', isPrimary: false },
-      { name: 'RAG y vectores', signTitle: 'RAG Y VECTORES', isPrimary: false }
-    ],
-    flowSteps: [
-      'Componentes (LangChain)',
-      'Flujo del agente (LangGraph)',
-      'Conocimiento (RAG)',
-      'Observación (LangSmith)'
-    ],
-    flowText: 'Componentes (LangChain) → Flujo del agente (LangGraph) → Conocimiento (RAG) → Observación (LangSmith)',
-    cameraOffset: { x: -165, y: 46, z: Z_H_ROW4 },
-    lookAtOffset: { x: -HANGAR_X, y: 23, z: Z_H_ROW4 },
-    interiorCameraOffset: { x: -HANGAR_X + 42, y: 22, z: Z_H_ROW4 },
-    interiorLookAtOffset: { x: -HANGAR_X - 24, y: 22, z: Z_H_ROW4 },
-    machinery: [
-      `Ubicado en X = -2.6 U (${(-HANGAR_X).toFixed(2)} m), Z = +${Z_H_ROW4} m`,
-      'Naves exteriores (2×2): LangChain, LangGraph, LangSmith y RAG y vectores',
-      'Pantalla interior: Componentes → Flujo del agente → Conocimiento → Observación'
-    ],
-    pipelineRole: 'Componentes (LangChain) → Flujo del agente (LangGraph) → Conocimiento (RAG) → Observación (LangSmith)'
-  },
-  {
-    step: 5,
-    codeNumber: '05',
     id: 'bodega-harness',
     groupName: 'Flujo Izquierdo · Ejecución Autónoma',
-    code: '05 // ARNÉS + AGENTE',
-    shortName: '05. Arnés + agente',
+    code: '04 // ARNÉS + AGENTE',
+    shortName: '04. Arnés + agente',
     displayName: 'Arnés + agente',
     signTitle: 'ARNÉS + AGENTE',
-    roofTitle: '05 · ARNÉS + AGENTE',
-    name: '05. Arnés + agente',
-    subtitle: 'Naves exteriores: MCP, Guardrails, Aprobación humana · Catedral y Robot Gigante contiguos al fondo',
-    category: 'Etapa 05 · Arnés y Loop',
+    roofTitle: '04 · ARNÉS + AGENTE',
+    name: '04. Arnés + agente',
+    subtitle: 'Naves exteriores: MCP, Guardrails, Aprobación · Catedral y Robot Gigante contiguos al fondo',
+    category: 'Etapa 04 · Arnés y Loop',
     color: '#7c5cbf',
     accentHex: 0x7c5cbf,
-    position: { x: -HANGAR_X, y: 0, z: Z_H_ROW5_BACK }, // (-343.20, -150)
+    position: { x: -HANGAR_X, y: 0, z: Z_H_ROW4_BACK }, // (-343.20, -90)
     dimensions: { width: HANGAR_W, height: HANGAR_H, depth: HANGAR_D },
     minorNavesRow: [
       { name: 'Herramientas MCP', signTitle: 'HERRAMIENTAS MCP', isPrimary: false },
@@ -343,37 +327,37 @@ export const PIPELINE_STAGES_4 = [
       'Aprobación humana'
     ],
     flowText: 'Cola de repositorios (máximo 3) → El LLM piensa → Loop: planear, actuar, revisar, aprobar → Aprobación humana',
-    cameraOffset: { x: -145, y: 65, z: -20 },
-    lookAtOffset: { x: -HANGAR_X, y: 40, z: Z_H_ROW5_BACK - 40 },
-    interiorCameraOffset: { x: -HANGAR_X + 42, y: 22, z: Z_H_ROW5_BACK },
-    interiorLookAtOffset: { x: -HANGAR_X - 24, y: 22, z: Z_H_ROW5_BACK },
+    cameraOffset: { x: -145, y: 65, z: 30 },
+    lookAtOffset: { x: -HANGAR_X, y: 40, z: Z_H_ROW4_BACK - 40 },
+    interiorCameraOffset: { x: -HANGAR_X + 42, y: 22, z: Z_H_ROW4_BACK },
+    interiorLookAtOffset: { x: -HANGAR_X - 24, y: 22, z: Z_H_ROW4_BACK },
     machinery: [
-      `Ubicado en X = -2.6 U (${(-HANGAR_X).toFixed(2)} m), Z = ${Z_H_ROW5_BACK} m`,
+      `Ubicado en X = -2.6 U (${(-HANGAR_X).toFixed(2)} m), Z = ${Z_H_ROW4_BACK} m`,
       'Naves exteriores: Herramientas MCP, Guardrails y topes y Aprobación humana',
-      `Junto al fondo izquierdo están la Catedral del Arnés (-350, -345) y el Robot Gigante IA (${GIANT_ROBOT_HEIGHT_M} m) en (-265, -275)`
+      `Junto al fondo izquierdo están la Catedral del Arnés (-395, -420) y el Robot Gigante IA (${GIANT_ROBOT_HEIGHT_M} m) en (-270, -265)`
     ],
     pipelineRole: 'Cola de repositorios → El LLM piensa → Loop autónomo → Aprobación humana'
   },
 
   // =========================================================================
-  // COLUMNA DERECHA (X = +2.6 U = +343.20 m), DEL FONDO (-150) A LA ENTRADA (+315)
+  // COLUMNA DERECHA 4 HANGARES (X = +2.6 U = +343.20 m), FONDO (-90) -> ENTRADA (+450)
   // =========================================================================
   {
-    step: 6,
-    codeNumber: '06',
+    step: 5,
+    codeNumber: '05',
     id: 'hangar-pruebas',
     groupName: 'Flujo Derecho · Calidad',
-    code: '06 // PRUEBAS',
-    shortName: '06. Pruebas',
+    code: '05 // PRUEBAS',
+    shortName: '05. Pruebas',
     displayName: 'Pruebas',
     signTitle: 'PRUEBAS',
-    roofTitle: '06 · PRUEBAS',
-    name: '06. Pruebas',
+    roofTitle: '05 · PRUEBAS',
+    name: '05. Pruebas',
     subtitle: 'Naves exteriores: Vitest (principal), Playwright, pytest',
-    category: 'Etapa 06 · Pruebas y Calidad',
+    category: 'Etapa 05 · Pruebas y Calidad',
     color: '#7da842',
     accentHex: 0x7da842,
-    position: { x: HANGAR_X, y: 0, z: Z_H_ROW5_BACK }, // (+343.20, -150)
+    position: { x: HANGAR_X, y: 0, z: Z_H_ROW4_BACK }, // (+343.20, -90)
     dimensions: { width: HANGAR_W, height: HANGAR_H, depth: HANGAR_D },
     minorNavesRow: [
       { name: 'Playwright', signTitle: 'PLAYWRIGHT', isPrimary: false },
@@ -382,33 +366,33 @@ export const PIPELINE_STAGES_4 = [
     ],
     flowSteps: ['Unitarias', 'Integración', 'Extremo a extremo', 'Informe'],
     flowText: 'Unitarias → Integración → Extremo a extremo → Informe',
-    cameraOffset: { x: 165, y: 46, z: Z_H_ROW5_BACK },
-    lookAtOffset: { x: HANGAR_X, y: 23, z: Z_H_ROW5_BACK },
-    interiorCameraOffset: { x: HANGAR_X - 42, y: 22, z: Z_H_ROW5_BACK },
-    interiorLookAtOffset: { x: HANGAR_X + 24, y: 22, z: Z_H_ROW5_BACK },
+    cameraOffset: { x: 165, y: 46, z: Z_H_ROW4_BACK },
+    lookAtOffset: { x: HANGAR_X, y: 23, z: Z_H_ROW4_BACK },
+    interiorCameraOffset: { x: HANGAR_X - 42, y: 22, z: Z_H_ROW4_BACK },
+    interiorLookAtOffset: { x: HANGAR_X + 24, y: 22, z: Z_H_ROW4_BACK },
     machinery: [
-      `Ubicado en X = +2.6 U (+${HANGAR_X.toFixed(2)} m), Z = ${Z_H_ROW5_BACK} m`,
+      `Ubicado en X = +2.6 U (+${HANGAR_X.toFixed(2)} m), Z = ${Z_H_ROW4_BACK} m`,
       'Naves exteriores: Vitest (principal), Playwright y pytest',
       'Pantalla interior: Unitarias → Integración → Extremo a extremo → Informe'
     ],
     pipelineRole: 'Unitarias → Integración → Extremo a extremo → Informe'
   },
   {
-    step: 7,
-    codeNumber: '07',
+    step: 6,
+    codeNumber: '06',
     id: 'hangar-seguridad',
     groupName: 'Flujo Derecho · Revisión',
-    code: '07 // SEGURIDAD',
-    shortName: '07. Seguridad',
+    code: '06 // SEGURIDAD',
+    shortName: '06. Seguridad',
     displayName: 'Seguridad',
     signTitle: 'SEGURIDAD',
-    roofTitle: '07 · SEGURIDAD',
-    name: '07. Seguridad',
+    roofTitle: '06 · SEGURIDAD',
+    name: '06. Seguridad',
     subtitle: 'Naves exteriores: Supabase Auth + RLS (principal), Clerk, Dependabot',
-    category: 'Etapa 07 · Seguridad y Permisos',
+    category: 'Etapa 06 · Seguridad y Permisos',
     color: '#c95656',
     accentHex: 0xc95656,
-    position: { x: HANGAR_X, y: 0, z: Z_H_ROW4 }, // (+343.20, +5)
+    position: { x: HANGAR_X, y: 0, z: Z_H_ROW3 }, // (+343.20, +90)
     dimensions: { width: HANGAR_W, height: HANGAR_H, depth: HANGAR_D },
     minorNavesRow: [
       { name: 'Clerk', signTitle: 'CLERK', isPrimary: false },
@@ -417,33 +401,33 @@ export const PIPELINE_STAGES_4 = [
     ],
     flowSteps: ['Secretos', 'Dependencias', 'Permisos', 'Visto bueno'],
     flowText: 'Secretos → Dependencias → Permisos → Visto bueno',
-    cameraOffset: { x: 165, y: 46, z: Z_H_ROW4 },
-    lookAtOffset: { x: HANGAR_X, y: 23, z: Z_H_ROW4 },
-    interiorCameraOffset: { x: HANGAR_X - 42, y: 22, z: Z_H_ROW4 },
-    interiorLookAtOffset: { x: HANGAR_X + 24, y: 22, z: Z_H_ROW4 },
+    cameraOffset: { x: 165, y: 46, z: Z_H_ROW3 },
+    lookAtOffset: { x: HANGAR_X, y: 23, z: Z_H_ROW3 },
+    interiorCameraOffset: { x: HANGAR_X - 42, y: 22, z: Z_H_ROW3 },
+    interiorLookAtOffset: { x: HANGAR_X + 24, y: 22, z: Z_H_ROW3 },
     machinery: [
-      `Ubicado en X = +2.6 U (+${HANGAR_X.toFixed(2)} m), Z = +${Z_H_ROW4} m`,
+      `Ubicado en X = +2.6 U (+${HANGAR_X.toFixed(2)} m), Z = +${Z_H_ROW3} m`,
       'Naves exteriores: Supabase Auth + RLS (principal), Clerk y Dependabot',
       'Pantalla interior: Secretos → Dependencias → Permisos → Visto bueno'
     ],
     pipelineRole: 'Secretos → Dependencias → Permisos → Visto bueno'
   },
   {
-    step: 8,
-    codeNumber: '08',
+    step: 7,
+    codeNumber: '07',
     id: 'hangar-deploy',
     groupName: 'Flujo Derecho · Despliegue',
-    code: '08 // DEPLOY Y MONITOREO',
-    shortName: '08. Deploy y monitoreo',
+    code: '07 // DEPLOY Y MONITOREO',
+    shortName: '07. Deploy y monitoreo',
     displayName: 'Deploy y monitoreo',
     signTitle: 'DEPLOY Y MONITOREO',
-    roofTitle: '08 · DEPLOY Y MONITOREO',
-    name: '08. Deploy y monitoreo',
+    roofTitle: '07 · DEPLOY Y MONITOREO',
+    name: '07. Deploy y monitoreo',
     subtitle: 'Naves exteriores: GitHub Actions (principal), Docker, Vercel, Sentry',
-    category: 'Etapa 08 · Publicación',
+    category: 'Etapa 07 · Publicación',
     color: '#d47c3f',
     accentHex: 0xd47c3f,
-    position: { x: HANGAR_X, y: 0, z: Z_H_ROW3 }, // (+343.20, +160)
+    position: { x: HANGAR_X, y: 0, z: Z_H_ROW2 }, // (+343.20, +270)
     dimensions: { width: HANGAR_W, height: HANGAR_H, depth: HANGAR_D },
     minorNavesRow: [
       { name: 'Docker', signTitle: 'DOCKER', isPrimary: false },
@@ -453,33 +437,33 @@ export const PIPELINE_STAGES_4 = [
     ],
     flowSteps: ['Commit', 'Build', 'Aprobación', 'Producción', 'Monitoreo'],
     flowText: 'Commit → Build → Aprobación → Producción → Monitoreo',
-    cameraOffset: { x: 165, y: 46, z: Z_H_ROW3 },
-    lookAtOffset: { x: HANGAR_X, y: 23, z: Z_H_ROW3 },
-    interiorCameraOffset: { x: HANGAR_X - 42, y: 22, z: Z_H_ROW3 },
-    interiorLookAtOffset: { x: HANGAR_X + 24, y: 22, z: Z_H_ROW3 },
+    cameraOffset: { x: 165, y: 46, z: Z_H_ROW2 },
+    lookAtOffset: { x: HANGAR_X, y: 23, z: Z_H_ROW2 },
+    interiorCameraOffset: { x: HANGAR_X - 42, y: 22, z: Z_H_ROW2 },
+    interiorLookAtOffset: { x: HANGAR_X + 24, y: 22, z: Z_H_ROW2 },
     machinery: [
-      `Ubicado en X = +2.6 U (+${HANGAR_X.toFixed(2)} m), Z = +${Z_H_ROW3} m`,
+      `Ubicado en X = +2.6 U (+${HANGAR_X.toFixed(2)} m), Z = +${Z_H_ROW2} m`,
       'Naves exteriores (2×2): GitHub Actions (principal), Docker, Vercel y Sentry',
       'Pantalla interior: Commit → Build → Aprobación → Producción → Monitoreo'
     ],
     pipelineRole: 'Commit → Build → Aprobación → Producción → Monitoreo'
   },
   {
-    step: 9,
-    codeNumber: '09',
+    step: 8,
+    codeNumber: '08',
     id: 'hangar-resultados',
     groupName: 'Flujo Derecho · Cierre de Ciclo',
-    code: '09 // ANÁLISIS DE RESULTADOS',
-    shortName: '09. Análisis de resultados',
+    code: '08 // ANÁLISIS DE RESULTADOS',
+    shortName: '08. Análisis de resultados',
     displayName: 'Análisis de resultados',
     signTitle: 'ANÁLISIS DE RESULTADOS',
-    roofTitle: '09 · RESULTADOS',
-    name: '09. Análisis de resultados',
-    subtitle: 'Naves exteriores: Frontend, Backend, Datos, IA, Deploy · Cierra el ciclo hacia Centro de Operaciones',
-    category: 'Etapa 09 · Mejora Continua',
+    roofTitle: '08 · RESULTADOS',
+    name: '08. Análisis de resultados',
+    subtitle: 'Naves exteriores: Frontend, Backend, Datos, IA, Deploy · Cierra el ciclo al frente derecho',
+    category: 'Etapa 08 · Mejora Continua',
     color: '#4ea1c9',
     accentHex: 0x4ea1c9,
-    position: { x: HANGAR_X, y: 0, z: Z_H_ROW2 }, // (+343.20, +315)
+    position: { x: HANGAR_X, y: 0, z: Z_H_ROW1_FRONT }, // (+343.20, +450)
     dimensions: { width: HANGAR_W, height: HANGAR_H, depth: HANGAR_D },
     minorNavesRow: [
       { name: 'Frontend', signTitle: 'FRONTEND', isPrimary: false },
@@ -490,20 +474,181 @@ export const PIPELINE_STAGES_4 = [
     ],
     flowSteps: ['Resultado de cada etapa', 'Comparación', 'Mejora o aprobación'],
     flowText: 'Resultado de cada etapa → Comparación → Mejora o aprobación',
-    cameraOffset: { x: 165, y: 46, z: Z_H_ROW2 },
-    lookAtOffset: { x: HANGAR_X, y: 23, z: Z_H_ROW2 },
-    interiorCameraOffset: { x: HANGAR_X - 42, y: 22, z: Z_H_ROW2 },
-    interiorLookAtOffset: { x: HANGAR_X + 24, y: 22, z: Z_H_ROW2 },
+    cameraOffset: { x: 165, y: 46, z: Z_H_ROW1_FRONT },
+    lookAtOffset: { x: HANGAR_X, y: 23, z: Z_H_ROW1_FRONT },
+    interiorCameraOffset: { x: HANGAR_X - 42, y: 22, z: Z_H_ROW1_FRONT },
+    interiorLookAtOffset: { x: HANGAR_X + 24, y: 22, z: Z_H_ROW1_FRONT },
     machinery: [
-      `Ubicado en X = +2.6 U (+${HANGAR_X.toFixed(2)} m), Z = +${Z_H_ROW2} m (junto al Centro de Operaciones)`,
+      `Ubicado en X = +2.6 U (+${HANGAR_X.toFixed(2)} m), Z = +${Z_H_ROW1_FRONT} m (frente al Centro de Operaciones)`,
       'Naves exteriores (2+3): Frontend, Backend, Datos, IA y Deploy',
-      'Espacio frontal (+343.20, +470 m) reservado como plaza pequeña arbolada'
+      'Pantalla interior: Resultado de cada etapa → Comparación → Mejora o aprobación'
     ],
     pipelineRole: 'Resultado de cada etapa → Comparación → Mejora o aprobación'
   },
 
   // =========================================================================
-  // SEDE CENTRAL DEVMINUS EN (0, 0) · ÚNICA TORRE DEL DISTRITO
+  // CAMPUS NUEVO "FRAMEWORKS DE IA" JUNTO A BINANCE (X: +590..+1145, Z: +385..+675)
+  // =========================================================================
+  {
+    step: null,
+    codeNumber: 'FW',
+    isCampusFramework: true,
+    isMainFrameworkHangar: true,
+    id: 'campus-frameworks-main',
+    groupName: 'Campus Frameworks de IA · Sede Principal',
+    code: 'FW // FRAMEWORKS IA (60M)',
+    shortName: 'Frameworks IA',
+    displayName: 'Frameworks IA (Campus Principal)',
+    signTitle: 'FRAMEWORKS IA',
+    roofTitle: 'FRAMEWORKS IA',
+    name: 'Frameworks IA',
+    subtitle: 'Hangar principal de 60 m con techo doble bóveda + vidrio, RAG y vectores y observabilidad',
+    category: 'Campus Frameworks de IA · Principal',
+    color: '#8e7cc3',
+    accentHex: 0x8e7cc3,
+    position: { x: 695, y: 0, z: 530 },
+    dimensions: { width: FW_MAIN_W, height: FW_MAIN_H, depth: FW_MAIN_D }, // 156 x 60 x 98
+    minorNavesRow: [],
+    flowSteps: ['RAG y vectores', 'Orquestación', 'Observabilidad', 'Trazas y evals'],
+    flowText: 'RAG y vectores → Orquestación → Observabilidad → Trazas y evals',
+    cameraOffset: { x: 505, y: 78, z: 530 },
+    lookAtOffset: { x: 740, y: 32, z: 530 },
+    interiorCameraOffset: { x: 635, y: 28, z: 530 },
+    interiorLookAtOffset: { x: 720, y: 26, z: 530 },
+    machinery: [
+      'Ubicado en (+695, +530 m), huella 156 × 98 m (~1.41× hangar normal) y altura 60 m con techo doble bóveda y cumbrera de vidrio',
+      'Contiene RAG y vectores (ingesta, embeddings, búsqueda HNSW) y observabilidad general del campus',
+      'Rodeado por los 4 hangares propios: LangChain, LangGraph, LangSmith y Langfuse'
+    ],
+    pipelineRole: 'RAG, vectores, observabilidad y núcleo del Campus Frameworks de IA'
+  },
+  {
+    step: null,
+    codeNumber: 'LC',
+    isCampusFramework: true,
+    id: 'campus-langchain',
+    groupName: 'Campus Frameworks de IA',
+    code: 'FW // LANGCHAIN',
+    shortName: 'LangChain',
+    displayName: 'LangChain',
+    signTitle: 'LANGCHAIN',
+    roofTitle: 'LANGCHAIN',
+    name: 'LangChain',
+    subtitle: 'Componentes, prompts, modelos e interfaces estándar de agentes (solo texto)',
+    category: 'Campus Frameworks de IA',
+    color: '#a78bfa',
+    accentHex: 0xa78bfa,
+    position: { x: 880, y: 0, z: 455 },
+    dimensions: { width: HANGAR_W, height: HANGAR_H, depth: HANGAR_D },
+    minorNavesRow: [],
+    flowSteps: ['Prompts', 'Modelos LLM', 'Cadenas', 'Salida estructurada'],
+    flowText: 'Prompts → Modelos LLM → Cadenas → Salida estructurada',
+    cameraOffset: { x: 745, y: 65, z: 455 },
+    lookAtOffset: { x: 880, y: 23, z: 455 },
+    interiorCameraOffset: { x: 840, y: 22, z: 455 },
+    interiorLookAtOffset: { x: 900, y: 22, z: 455 },
+    machinery: [
+      'Hangar propio en (+880, +455 m), tamaño normal 132 × 81.8 × 46 m',
+      'Capa base de componentes, plantillas e interfaz común de modelos (sin logos oficiales)'
+    ],
+    pipelineRole: 'componentes, prompts e interfaz de modelos'
+  },
+  {
+    step: null,
+    codeNumber: 'LG',
+    isCampusFramework: true,
+    id: 'campus-langgraph',
+    groupName: 'Campus Frameworks de IA',
+    code: 'FW // LANGGRAPH',
+    shortName: 'LangGraph',
+    displayName: 'LangGraph',
+    signTitle: 'LANGGRAPH',
+    roofTitle: 'LANGGRAPH',
+    name: 'LangGraph',
+    subtitle: 'Grafos de estado, nodos, memoria de corto plazo y control de flujo de agentes',
+    category: 'Campus Frameworks de IA',
+    color: '#818cf8',
+    accentHex: 0x818cf8,
+    position: { x: 880, y: 0, z: 595 },
+    dimensions: { width: HANGAR_W, height: HANGAR_H, depth: HANGAR_D },
+    minorNavesRow: [],
+    flowSteps: ['Estado', 'Nodos', 'Aristas condicionales', 'Checkpoints'],
+    flowText: 'Estado → Nodos → Aristas condicionales → Checkpoints',
+    cameraOffset: { x: 745, y: 65, z: 595 },
+    lookAtOffset: { x: 880, y: 23, z: 595 },
+    interiorCameraOffset: { x: 840, y: 22, z: 595 },
+    interiorLookAtOffset: { x: 900, y: 22, z: 595 },
+    machinery: [
+      'Hangar propio en (+880, +595 m), tamaño normal 132 × 81.8 × 46 m',
+      'Orquestación de grafos dirigidos, ciclos y checkpointing de estado'
+    ],
+    pipelineRole: 'orquestación de grafos y flujo de estado de agentes'
+  },
+  {
+    step: null,
+    codeNumber: 'LS',
+    isCampusFramework: true,
+    id: 'campus-langsmith',
+    groupName: 'Campus Frameworks de IA',
+    code: 'FW // LANGSMITH',
+    shortName: 'LangSmith',
+    displayName: 'LangSmith',
+    signTitle: 'LANGSMITH',
+    roofTitle: 'LANGSMITH',
+    name: 'LangSmith',
+    subtitle: 'Trazabilidad, evaluación automática de prompts y depuración de corridas',
+    category: 'Campus Frameworks de IA',
+    color: '#c084fc',
+    accentHex: 0xc084fc,
+    position: { x: 1050, y: 0, z: 455 },
+    dimensions: { width: HANGAR_W, height: HANGAR_H, depth: HANGAR_D },
+    minorNavesRow: [],
+    flowSteps: ['Captura de traza', 'Árbol de llamadas', 'Evals', 'Comparativa'],
+    flowText: 'Captura de traza → Árbol de llamadas → Evals → Comparativa',
+    cameraOffset: { x: 915, y: 65, z: 455 },
+    lookAtOffset: { x: 1050, y: 23, z: 455 },
+    interiorCameraOffset: { x: 1010, y: 22, z: 455 },
+    interiorLookAtOffset: { x: 1070, y: 22, z: 455 },
+    machinery: [
+      'Hangar propio en (+1050, +455 m), tamaño normal 132 × 81.8 × 46 m',
+      'Observabilidad, inspección de spans y evaluación de calidad'
+    ],
+    pipelineRole: 'trazas, depuración y evaluación de agentes'
+  },
+  {
+    step: null,
+    codeNumber: 'LF',
+    isCampusFramework: true,
+    id: 'campus-langfuse',
+    groupName: 'Campus Frameworks de IA',
+    code: 'FW // LANGFUSE',
+    shortName: 'Langfuse',
+    displayName: 'Langfuse',
+    signTitle: 'LANGFUSE',
+    roofTitle: 'LANGFUSE',
+    name: 'Langfuse',
+    subtitle: 'Observabilidad abierta de LLMs, métricas de costo/latencia y trazas de producción',
+    category: 'Campus Frameworks de IA',
+    color: '#67e8f9',
+    accentHex: 0x67e8f9,
+    position: { x: 1050, y: 0, z: 595 },
+    dimensions: { width: HANGAR_W, height: HANGAR_H, depth: HANGAR_D },
+    minorNavesRow: [],
+    flowSteps: ['Telemetría LLM', 'Latencia y tokens', 'Scores', 'Mejora continua'],
+    flowText: 'Telemetría LLM → Latencia y tokens → Scores → Mejora continua',
+    cameraOffset: { x: 915, y: 65, z: 595 },
+    lookAtOffset: { x: 1050, y: 23, z: 595 },
+    interiorCameraOffset: { x: 1010, y: 22, z: 595 },
+    interiorLookAtOffset: { x: 1070, y: 22, z: 595 },
+    machinery: [
+      'Hangar propio en (+1050, +595 m), tamaño normal 132 × 81.8 × 46 m',
+      'Telemetría abierta de LLMOps, consumo por modelo y puntuación de corridas'
+    ],
+    pipelineRole: 'observabilidad abierta LLMOps, tokens y costos'
+  },
+
+  // =========================================================================
+  // SEDE CENTRAL DEVMINUS EN (0, 0) · 120 × 120 × 770 M · 140 PISOS / 13 DEPTOS
   // =========================================================================
   {
     step: null,
@@ -516,22 +661,22 @@ export const PIPELINE_STAGES_4 = [
     displayName: 'Sede DevMinus',
     signTitle: 'TORRE DEVMINUS',
     name: 'Sede DevMinus',
-    subtitle: 'Centro del distrito en (0, 0): única torre de 770 m en plaza circular de 1.25 U (165 m)',
+    subtitle: 'Prisma constante 120 × 120 m, 770 m, muro cortina transparente, 140 pisos en 13 departamentos y agentes GPU',
     category: 'Sede Central · Azul DevMinus #4b8dff',
     color: '#4b8dff',
     accentHex: 0x4b8dff,
     position: { x: 0, y: 0, z: 0 },
-    dimensions: { width: 92, height: 770, depth: 92 },
-    cameraOffset: { x: 0, y: 230, z: 620 },
-    lookAtOffset: { x: 0, y: 255, z: 0 },
-    interiorCameraOffset: { x: 0, y: 558, z: 120 },
-    interiorLookAtOffset: { x: 0, y: 547, z: 0 },
+    dimensions: { width: 120, height: 770, depth: 120 },
+    cameraOffset: { x: 0, y: 245, z: 680 },
+    lookAtOffset: { x: 0, y: 280, z: 0 },
+    interiorCameraOffset: { x: 45, y: 175, z: 245 },
+    interiorLookAtOffset: { x: 0, y: 185, z: 0 },
     machinery: [
-      'Sede DevMinus en el origen (0, 0, 0) con visibilidad libre por encima del Centro de Operaciones y Archivador (46 m)',
-      'Helipuerto H1 a 547 m y Helicóptero Ejecutivo DevMinus activo',
-      'Única torre de gran altura del distrito (770 m); azul propio #4b8dff distinto del de Google (#3f7fe0)'
+      'Huella prismática constante 120 × 120 m hasta los 590 m (sin angostarse), corona discreta y aguja hasta 770 m',
+      '140 pisos organizados en los 13 departamentos oficiales (P1–P5 Podio hasta P132–P140 Dirección) con rótulos y tono interior propio',
+      'Agentes de IA GPU con LOD: textura animada lejos (≥400 m) e InstancedMesh 3D en pisos visibles de cerca (<400 m)'
     ],
-    pipelineRole: 'la sede central en (0, 0) y única torre del distrito'
+    pipelineRole: 'la sede central (120×120×770 m) con 13 departamentos y agentes'
   },
 
   // =========================================================================
@@ -555,7 +700,7 @@ export const PIPELINE_STAGES_4 = [
     category: 'Laboratorio IA · Azul #3f7fe0',
     color: '#3f7fe0',
     accentHex: 0x3f7fe0,
-    position: { x: -LAB_X, y: 0, z: Z_LAB_BACK }, // (-739.20, -60)
+    position: { x: -LAB_X, y: 0, z: Z_LAB_BACK },
     dimensions: { width: LAB_W, height: LAB_H, depth: LAB_D },
     cameraOffset: { x: -420, y: 95, z: Z_LAB_BACK },
     lookAtOffset: { x: -LAB_X + 35, y: 54, z: Z_LAB_BACK },
@@ -586,7 +731,7 @@ export const PIPELINE_STAGES_4 = [
     category: 'Laboratorio IA · Verde Esmeralda #139a80',
     color: '#139a80',
     accentHex: 0x139a80,
-    position: { x: -LAB_X, y: 0, z: Z_LAB_MID }, // (-739.20, +215)
+    position: { x: -LAB_X, y: 0, z: Z_LAB_MID },
     dimensions: { width: LAB_W, height: LAB_H, depth: LAB_D },
     cameraOffset: { x: -420, y: 95, z: Z_LAB_MID },
     lookAtOffset: { x: -LAB_X + 35, y: 54, z: Z_LAB_MID },
@@ -617,7 +762,7 @@ export const PIPELINE_STAGES_4 = [
     category: 'Laboratorio IA · Terracota #c97350',
     color: '#c97350',
     accentHex: 0xc97350,
-    position: { x: -LAB_X, y: 0, z: Z_LAB_FRONT }, // (-739.20, +490)
+    position: { x: -LAB_X, y: 0, z: Z_LAB_FRONT },
     dimensions: { width: LAB_W, height: LAB_H, depth: LAB_D },
     cameraOffset: { x: -420, y: 95, z: Z_LAB_FRONT },
     lookAtOffset: { x: -LAB_X + 35, y: 54, z: Z_LAB_FRONT },
@@ -648,7 +793,7 @@ export const PIPELINE_STAGES_4 = [
     category: 'Empresa & IA · Acero Titanio #a7b1c2',
     color: '#a7b1c2',
     accentHex: 0xa7b1c2,
-    position: { x: LAB_X, y: 0, z: Z_LAB_BACK }, // (+739.20, -60)
+    position: { x: LAB_X, y: 0, z: Z_LAB_BACK },
     dimensions: { width: LAB_W, height: LAB_H, depth: LAB_D },
     cameraOffset: { x: 420, y: 95, z: Z_LAB_BACK },
     lookAtOffset: { x: LAB_X - 35, y: 54, z: Z_LAB_BACK },
@@ -679,7 +824,7 @@ export const PIPELINE_STAGES_4 = [
     category: 'Empresa & Cripto · Dorado #e0ae27',
     color: '#e0ae27',
     accentHex: 0xe0ae27,
-    position: { x: LAB_X, y: 0, z: Z_LAB_MID }, // (+739.20, +215)
+    position: { x: LAB_X, y: 0, z: Z_LAB_MID },
     dimensions: { width: LAB_W, height: LAB_H, depth: LAB_D },
     cameraOffset: { x: 420, y: 95, z: Z_LAB_MID },
     lookAtOffset: { x: LAB_X - 35, y: 54, z: Z_LAB_MID },
@@ -688,7 +833,7 @@ export const PIPELINE_STAGES_4 = [
     machinery: [
       `Fábrica en X = +5.6 U (+${LAB_X.toFixed(2)} m), Z = +${Z_LAB_MID} m`,
       'Techo en diente de sierra, chimenea y franja dorada Binance (#e0ae27)',
-      'Sin robot propio; lote contiguo (+739.20, +490 m) reservado como lote vacío'
+      'Al sur queda el Campus independiente de Frameworks de IA (+590..+1145)'
     ],
     pipelineRole: 'planta Binance sin robot (92 m)'
   }

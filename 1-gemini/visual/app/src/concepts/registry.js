@@ -51,12 +51,12 @@ export const CONCEPTS = {
     id: 'concept4',
     number: 4,
     title: 'Concepto 4: Distrito Simétrico · Laboratorios de IA y Empresas (U = 132 m)',
-    badge: 'CONCEPTO 04 // DISTRITO SIMÉTRICO (U = 132 M, SPACING = 1.25)',
-    subtitle: 'Sede DevMinus en (0, 0), Centro de Operaciones y Archivador en el eje, 9 hangares en U, franja verde, parqueaderos frontales y 5 fábricas con robots',
+    badge: 'CONCEPTO 04 // CAMPUS FRAMEWORKS IA · TORRE 120×120×770M',
+    subtitle: 'Sede DevMinus 120×120 m (140 pisos, 13 deptos y agentes IA GPU), 8 hangares en U (4+4), Campus Frameworks de IA junto a Binance, franja verde y 5 fábricas',
     presetAtmosphere: 'noon',
     stages: stages4,
     BuilderClass: Builder4,
-    initialCamera: { x: 0, y: 335, z: 1680 },
-    initialTarget: { x: 0, y: 85, z: 240 }
+    initialCamera: { x: 55, y: 385, z: 1850 },
+    initialTarget: { x: 55, y: 155, z: 220 }
   }
 };

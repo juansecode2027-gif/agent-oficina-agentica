@@ -552,10 +552,11 @@ class DubaiMegafactoryApp {
     layer.innerHTML = '';
 
     const isC4 = this.currentConceptId === 'concept4';
-    const scale4 = 0.095;
-    const originMapY = isC4 ? 72 : 112;
+    const scale4 = 0.076;
+    const originMapX = isC4 ? 102 : 110;
+    const originMapY = isC4 ? 74 : 112;
     const mapScale = isC4 ? scale4 : 0.125;
-    const toMapX = (x) => Math.round((110 + x * mapScale) * 10) / 10;
+    const toMapX = (x) => Math.round((originMapX + x * mapScale) * 10) / 10;
     const toMapY = (z) => Math.round((originMapY + z * mapScale) * 10) / 10;
 
     const bgC3 = document.getElementById('minimap-bg-concept3');
@@ -564,8 +565,8 @@ class DubaiMegafactoryApp {
     if (bgC4) {
       bgC4.classList.toggle('hidden', !isC4);
       if (isC4) {
-        const toX4 = (x) => (110 + x * scale4).toFixed(1);
-        const toY4 = (z) => (72 + z * scale4).toFixed(1);
+        const toX4 = (x) => (originMapX + x * scale4).toFixed(1);
+        const toY4 = (z) => (originMapY + z * scale4).toFixed(1);
         bgC4.innerHTML = `
           <!-- Plaza circular (0,0) radio 165m -->
           <circle cx="${toX4(0)}" cy="${toY4(0)}" r="${(165 * scale4).toFixed(1)}" fill="rgba(75,141,255,0.12)" stroke="#4b8dff" stroke-width="1.2" />
@@ -575,24 +576,24 @@ class DubaiMegafactoryApp {
           <rect x="${toX4(-340)}" y="${toY4(700)}" width="${(210 * scale4).toFixed(1)}" height="${(130 * scale4).toFixed(1)}" rx="1.5" fill="rgba(148,163,184,0.18)" stroke="rgba(148,163,184,0.45)" stroke-width="0.8" />
           <rect x="${toX4(130)}" y="${toY4(700)}" width="${(210 * scale4).toFixed(1)}" height="${(130 * scale4).toFixed(1)}" rx="1.5" fill="rgba(148,163,184,0.18)" stroke="rgba(148,163,184,0.45)" stroke-width="0.8" />
           <!-- Franjas verdes (±501.60 m) -->
-          <line x1="${toX4(-501.6)}" y1="${toY4(-220)}" x2="${toX4(-501.6)}" y2="${toY4(575)}" stroke="#22c55e" stroke-width="2.2" stroke-opacity="0.72" />
-          <line x1="${toX4(501.6)}" y1="${toY4(-220)}" x2="${toX4(501.6)}" y2="${toY4(575)}" stroke="#22c55e" stroke-width="2.2" stroke-opacity="0.72" />
-          <!-- Lote vacío (+739.20, +490) -->
-          <rect x="${toX4(614)}" y="${toY4(420)}" width="${(250.8 * scale4).toFixed(1)}" height="${(141.2 * scale4).toFixed(1)}" rx="1.5" fill="none" stroke="rgba(148,163,184,0.45)" stroke-width="0.9" stroke-dasharray="2 2" />
+          <line x1="${toX4(-501.6)}" y1="${toY4(-180)}" x2="${toX4(-501.6)}" y2="${toY4(555)}" stroke="#22c55e" stroke-width="2.2" stroke-opacity="0.72" />
+          <line x1="${toX4(501.6)}" y1="${toY4(-180)}" x2="${toX4(501.6)}" y2="${toY4(555)}" stroke="#22c55e" stroke-width="2.2" stroke-opacity="0.72" />
+          <!-- Campus Frameworks de IA (+590..+1145, +385..+675) -->
+          <rect x="${toX4(590)}" y="${toY4(385)}" width="${((1145 - 590) * scale4).toFixed(1)}" height="${((675 - 385) * scale4).toFixed(1)}" rx="2" fill="rgba(142,124,195,0.18)" stroke="#8e7cc3" stroke-width="1.0" />
           <!-- Entrada DEVMINUS (+615) -->
-          <rect x="97" y="${toY4(615)}" width="26" height="4" rx="1.5" fill="rgba(75,141,255,0.85)" />
+          <rect x="${(originMapX - 11).toFixed(1)}" y="${toY4(615)}" width="22" height="3.5" rx="1.5" fill="rgba(75,141,255,0.85)" />
         `;
       }
     }
 
-    // Indicador del Robot Gigante IA (en Concept 4 junto a 05 Arnés en la izquierda: -275, -305)
-    const rx = toMapX(isC4 ? -275 : 330);
-    const ry = toMapY(isC4 ? -305 : -400);
+    // Indicador del Robot Gigante IA (en Concept 4 junto a 04 Arnés en la izquierda: -270, -265)
+    const rx = toMapX(isC4 ? -270 : 330);
+    const ry = toMapY(isC4 ? -265 : -400);
     const robotGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
     robotGroup.setAttribute('class', 'cursor-pointer');
     robotGroup.innerHTML = isC4
       ? `
-      <line x1="${rx}" y1="${ry}" x2="${toMapX(-343.2)}" y2="${toMapY(-150)}" stroke="#7c5cbf" stroke-width="1.3" stroke-dasharray="2 2" />
+      <line x1="${rx}" y1="${ry}" x2="${toMapX(-343.2)}" y2="${toMapY(-90)}" stroke="#7c5cbf" stroke-width="1.3" stroke-dasharray="2 2" />
       <circle cx="${rx}" cy="${ry}" r="6.0" fill="rgba(124, 92, 191, 0.25)" stroke="#7c5cbf" stroke-width="1.2" />
       <circle cx="${rx}" cy="${ry}" r="3.2" fill="#181c24" stroke="#7c5cbf" stroke-width="1.3" />
     `
@@ -680,9 +681,10 @@ class DubaiMegafactoryApp {
     if (!cone) return;
 
     const isC4 = this.currentConceptId === 'concept4';
-    const mapScale = isC4 ? 0.095 : 0.125;
-    const originMapY = isC4 ? 72 : 112;
-    const u = Math.max(12, Math.min(208, 110 + this.camera.position.x * mapScale));
+    const mapScale = isC4 ? 0.076 : 0.125;
+    const originMapX = isC4 ? 102 : 110;
+    const originMapY = isC4 ? 74 : 112;
+    const u = Math.max(12, Math.min(208, originMapX + this.camera.position.x * mapScale));
     const v = Math.max(12, Math.min(212, originMapY + this.camera.position.z * mapScale));
 
     const dx = this.controls.target.x - this.camera.position.x;
@@ -699,6 +701,7 @@ class DubaiMegafactoryApp {
     const labelMap = {
       general: 'General',
       tower: 'Torre',
+      'tower-agents': 'Torre · Pisos y agentes',
       helipad: 'Helipuerto',
       plaza: 'Plaza',
       'harness-robot': '06 Arnés y robot',
@@ -724,12 +727,19 @@ class DubaiMegafactoryApp {
       );
     } else if (preset === 'tower') {
       this.selectStage('rascacielos-corporativo', false);
+    } else if (preset === 'tower-agents') {
+      this.closeContextCard();
+      this.flyToView(
+        isC4 ? new THREE.Vector3(42, 165, 235) : new THREE.Vector3(45, 195, -310),
+        isC4 ? new THREE.Vector3(0, 175, 0) : new THREE.Vector3(0, 195, -560),
+        false
+      );
     } else if (preset === 'helipad') {
       this.closeContextCard();
       if (isC4) {
         this.flyToView(
-          new THREE.Vector3(0, 562, 135),
-          new THREE.Vector3(0, 547, 34),
+          new THREE.Vector3(0, 565, 190),
+          new THREE.Vector3(0, 548, 84),
           false
         );
       } else {
@@ -766,8 +776,8 @@ class DubaiMegafactoryApp {
       this.closeContextCard();
       if (isC4) {
         this.flyToView(
-          new THREE.Vector3(0, 2380, 225),
-          new THREE.Vector3(0, 0, 200),
+          new THREE.Vector3(110, 2650, 260),
+          new THREE.Vector3(110, 0, 240),
           false
         );
       } else {
@@ -858,9 +868,10 @@ class DubaiMegafactoryApp {
       }
 
       // C. Etiqueta 3D flotante unida a su edificio con una línea fina vertical
-      // En Concepto 4 (Paso 5): sin etiquetas flotantes grandes para hangares; solo laboratorios y sede
+      // En Concepto 4: etiquetas para Sede DevMinus, Laboratorios y sede principal del Campus Frameworks de IA
       const isFactoryLab = Boolean(stage.isFactoryLab);
-      if (this.currentConceptId === 'concept4' && !isTower && !isFactoryLab) {
+      const isMainFrameworkHangar = Boolean(stage.isMainFrameworkHangar);
+      if (this.currentConceptId === 'concept4' && !isTower && !isFactoryLab && !isMainFrameworkHangar) {
         return;
       }
 
@@ -1827,7 +1838,7 @@ class DubaiMegafactoryApp {
     const elapsed = this.clock.getElapsedTime();
 
     if (this.builder) {
-      this.builder.update(delta, elapsed);
+      this.builder.update(delta, elapsed, this.camera.position);
     }
 
     if (this.isFlying) {

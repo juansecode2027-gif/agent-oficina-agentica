@@ -14,12 +14,16 @@ import {
   LAB_W,
   LAB_D,
   LAB_H,
+  FW_MAIN_W,
+  FW_MAIN_D,
+  FW_MAIN_H,
   PLAZA_RADIUS,
   ARCHIVADOR_Z,
   OPERACIONES_Z,
   ENTRANCE_Z,
   PARKING_Z,
-  RIGHT_FRONT_PLAZA_POS
+  FRAMEWORKS_CAMPUS_BOUNDS,
+  TORRE_DEPARTMENTS_4
 } from './concept4_data.js';
 
 /**
@@ -27,18 +31,18 @@ import {
  * CONCEPTO 4: DISTRITO SIMÉTRICO "LABORATORIOS DE IA Y EMPRESAS" (U = 132 m)
  * ============================================================================
  * - SPACING = 1.25 centralizado en concept4_data.js
- * - Parqueaderos reales al frente con InstancedMesh de vehículos
- * - Bulevar bifurcado rodeando Centro de Operaciones y Archivador General
- * - Recorrido en U sutil en el suelo (Centro -> 01..05 izq -> 06..09 der -> Centro)
- * - Naves menores junto a cada hangar entre hangar y franja verde (y 01 Repo en Centro)
- * - Catedral del Arnés y Robot Gigante junto a 05 Arnés + agente en la izquierda al fondo
+ * - Sede DevMinus en (0, 0): prisma 120 × 120 m, 770 m, 140 pisos / 13 departamentos + agentes IA GPU
+ * - Columnas simétricas 4 y 4 de hangares (01..04 izq, 05..08 der) + flujo en U
+ * - Campus nuevo "FRAMEWORKS DE IA" junto a Binance (Hangar doble bóveda + 4 hangares solo texto)
+ * - Catedral del Arnés y Robot Gigante junto a 04 Arnés + agente en la izquierda al fondo
  */
 export class Concept4Builder extends Concept3Builder {
   constructor(scene, stages) {
     super(scene, stages);
-    // Sede DevMinus en (0, 0, 0) -> helipuerto a 547 m en cara sur (0, 547.2, 34)
-    this.helicopterState.basePosition.set(0, 547.2, 34);
-    this.helicopterState.flightRadius = 320;
+    // Sede DevMinus 120 × 120 m en (0, 0, 0) -> helipuerto en voladizo a 547 m en cara sur (0, 548.2, 84)
+    this.helicopterState.basePosition.set(0, 548.2, 84);
+    this.helicopterState.flightRadius = 340;
+    this.towerLODState = null;
   }
 
   buildAll() {
@@ -53,7 +57,7 @@ export class Concept4Builder extends Concept3Builder {
     this.buildDistantDubaiLandmarks();
     this.buildDevMinusHeadquarters();
     this.buildSymmetricHangarsAndCentralBuildings();
-    this.buildRightFrontCornerPlaza();
+    this.buildFrameworksIACampus();
     this.buildGreenStripsWithTreesAndFence();
     this.buildFactoryLaboratoriesAndRobots();
     this.buildLeftHarnessCathedralAndGiantRobot();
@@ -72,7 +76,7 @@ export class Concept4Builder extends Concept3Builder {
     for (let i = 0; i < pos.count; i++) {
       const x = pos.getX(i);
       const z = pos.getZ(i);
-      const inDistrictX = x > -1280 && x < 1280;
+      const inDistrictX = x > -1280 && x < 1380;
       const inDistrictZ = z > -950 && z < 1180;
       if (!inDistrictX && !inDistrictZ && x > -1100) {
         const wave = Math.sin(x * 0.0018 + z * 0.0014) * 16 + Math.cos(x * 0.003 - z * 0.0025) * 8;
@@ -277,7 +281,7 @@ export class Concept4Builder extends Concept3Builder {
 
   /**
    * 4. FLUJO SUTIL DEL PROYECTO EN EL SUELO (LÍNEA Y FLECHAS EN U DESDE CENTRO DE OPERACIONES)
-   *    Centro de Operaciones -> 01..05 (izq entrada->fondo) -> 06..09 (der fondo->entrada) -> Centro
+   *    Centro de Operaciones -> 01..04 (izq entrada->fondo) -> 05..08 (der fondo->entrada) -> Centro
    */
   buildSubtleWorkflowPath() {
     const xL = -(HANGAR_X - 96); // -247.20 m (pasillo frontal frente a los hangares izq.)
@@ -285,18 +289,17 @@ export class Concept4Builder extends Concept3Builder {
 
     const flowPts = [
       new THREE.Vector3(-148, 0, OPERACIONES_Z), // Salida izquierda del Centro de Operaciones
-      new THREE.Vector3(xL, 0, 470),             // 01 Frontend
-      new THREE.Vector3(xL, 0, 315),             // 02 Backend
-      new THREE.Vector3(xL, 0, 160),             // 03 Bases de datos
-      new THREE.Vector3(xL, 0, 5),               // 04 Frameworks de agentes de IA
-      new THREE.Vector3(xL, 0, -150),            // 05 Arnés + agente
+      new THREE.Vector3(xL, 0, 450),             // 01 Frontend
+      new THREE.Vector3(xL, 0, 270),             // 02 Backend
+      new THREE.Vector3(xL, 0, 90),              // 03 Bases de datos
+      new THREE.Vector3(xL, 0, -90),             // 04 Arnés + agente
       new THREE.Vector3(-135, 0, -205),          // Paso detrás de la plaza circular
       new THREE.Vector3(0, 0, -215),
       new THREE.Vector3(135, 0, -205),
-      new THREE.Vector3(xR, 0, -150),            // 06 Pruebas
-      new THREE.Vector3(xR, 0, 5),               // 07 Seguridad
-      new THREE.Vector3(xR, 0, 160),             // 08 Deploy y monitoreo
-      new THREE.Vector3(xR, 0, 315),             // 09 Análisis de resultados
+      new THREE.Vector3(xR, 0, -90),             // 05 Pruebas
+      new THREE.Vector3(xR, 0, 90),              // 06 Seguridad
+      new THREE.Vector3(xR, 0, 270),             // 07 Deploy y monitoreo
+      new THREE.Vector3(xR, 0, 450),             // 08 Análisis de resultados
       new THREE.Vector3(148, 0, OPERACIONES_Z)   // Retorno al Centro de Operaciones (cierre de ciclo)
     ];
 
@@ -664,22 +667,82 @@ export class Concept4Builder extends Concept3Builder {
   }
 
   /**
-   * 9. SEDE DEVMINUS EN (0, 0): MODELO CONSERVADO + BRILLO AZUL DEVMINUS (#4b8dff)
+   * Auxiliar para fusionar varias cajas en un único BufferGeometry estilizado (agente / escritorio)
+   */
+  mergeStylizedBoxes(parts) {
+    const positions = [];
+    const normals = [];
+    const uvs = [];
+    const indices = [];
+    let vertexOffset = 0;
+
+    parts.forEach(({ w, h, d, x = 0, y = 0, z = 0 }) => {
+      const box = new THREE.BoxGeometry(w, h, d);
+      box.translate(x, y, z);
+      const posAttr = box.attributes.position;
+      const normAttr = box.attributes.normal;
+      const uvAttr = box.attributes.uv;
+      const idx = box.index;
+
+      for (let i = 0; i < posAttr.count; i++) {
+        positions.push(posAttr.getX(i), posAttr.getY(i), posAttr.getZ(i));
+        normals.push(normAttr.getX(i), normAttr.getY(i), normAttr.getZ(i));
+        uvs.push(uvAttr.getX(i), uvAttr.getY(i));
+      }
+      for (let i = 0; i < idx.count; i++) {
+        indices.push(idx.getX(i) + vertexOffset);
+      }
+      vertexOffset += posAttr.count;
+      box.dispose();
+    });
+
+    const merged = new THREE.BufferGeometry();
+    merged.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+    merged.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
+    merged.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+    merged.setIndex(indices);
+    return merged;
+  }
+
+  /**
+   * 9. SEDE DEVMINUS EN (0, 0): PRISMA CONSTANTE 120 × 120 m × 770 m,
+   *    140 PISOS / 13 DEPARTAMENTOS OFICIALES, VIDRIO TRANSPARENTE Y AGENTES IA CON LOD GPU (< 400 m)
    */
   buildDevMinusHeadquarters() {
-    this.buildDevMinusSupertallSkyscraper();
+    const hqStage = this.stages.find((s) => s.id === 'rascacielos-corporativo');
+    if (!hqStage) return;
 
-    const hqGroup = this.buildingGroups.get('rascacielos-corporativo');
-    if (!hqGroup) return;
+    const towerW = 120;
+    const towerD = 120;
+    const bodyH = 590;
+    const crownH = 25;   // 590 -> 615 m
+    const totalH = 770;  // 615 -> 770 m aguja
+    const numFloors = 140;
+    const floorH = bodyH / numFloors; // 4.2143 m por piso
+
+    const hqGroup = new THREE.Group();
+    hqGroup.position.set(0, 0, 0);
+    hqGroup.userData = { stageId: hqStage.id, stageData: hqStage };
 
     const devMinusBlueMat = new THREE.MeshStandardMaterial({
       color: 0x4b8dff,
       emissive: 0x4b8dff,
-      emissiveIntensity: 0.78,
-      roughness: 0.2,
-      metalness: 0.75
+      emissiveIntensity: 0.72,
+      roughness: 0.22,
+      metalness: 0.78
     });
     this.emissiveSignMaterials.push(devMinusBlueMat);
+
+    // Zócalo base discreto y anillo luminoso sobre la plaza circular
+    const podiumPlinth = new THREE.Mesh(
+      new THREE.BoxGeometry(towerW + 8, 3.2, towerD + 8),
+      this.materials.darkCarbon
+    );
+    podiumPlinth.position.y = 1.6;
+    podiumPlinth.receiveShadow = true;
+    podiumPlinth.userData = { stageId: hqStage.id };
+    hqGroup.add(podiumPlinth);
+    this.pickableMeshes.push(podiumPlinth);
 
     const podiumGlowRing = new THREE.Mesh(
       new THREE.TorusGeometry(96.5, 1.3, 10, 48),
@@ -689,30 +752,534 @@ export class Concept4Builder extends Concept3Builder {
     podiumGlowRing.position.y = 4.2;
     hqGroup.add(podiumGlowRing);
 
-    const bodyScaleY = 590 / 491.5;
-    [
-      { w: 84, y: 107 * bodyScaleY, rot: 0 },
-      { w: 70, y: 212 * bodyScaleY, rot: 0.06 },
-      { w: 56, y: 317 * bodyScaleY, rot: 0.12 },
-      { w: 44, y: 417 * bodyScaleY, rot: 0.18 },
-      { w: 32, y: 491 * bodyScaleY, rot: 0.24 }
-    ].forEach((b) => {
-      const blueBelt = new THREE.Mesh(
-        new THREE.BoxGeometry(b.w + 3.4, 1.3, b.w + 3.4),
-        devMinusBlueMat
-      );
-      blueBelt.position.y = b.y;
-      blueBelt.rotation.y = b.rot;
-      hqGroup.add(blueBelt);
+    // Núcleo estructural interior central (40 × 588 × 40 m) con franjas verticales DevMinus
+    const innerCore = new THREE.Mesh(
+      new THREE.BoxGeometry(40, bodyH - 2, 40),
+      this.materials.darkCarbon
+    );
+    innerCore.position.y = bodyH * 0.5;
+    innerCore.userData = { stageId: hqStage.id };
+    hqGroup.add(innerCore);
+    this.pickableMeshes.push(innerCore);
+
+    [[-19.5, -19.5], [19.5, -19.5], [-19.5, 19.5], [19.5, 19.5]].forEach(([cx, cz]) => {
+      const coreBeacon = new THREE.Mesh(new THREE.BoxGeometry(1.6, bodyH - 6, 1.6), devMinusBlueMat);
+      coreBeacon.position.set(cx, bodyH * 0.5, cz);
+      hqGroup.add(coreBeacon);
     });
 
-    const crownBeaconRing = new THREE.Mesh(
-      new THREE.TorusGeometry(13.5, 0.85, 10, 32),
+    // 140 losas de piso (InstancedMesh) + parteluces horizontales por piso
+    const slabGeo = new THREE.BoxGeometry(towerW - 3.2, 0.38, towerD - 3.2);
+    const slabMat = new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      roughness: 0.72,
+      metalness: 0.25
+    });
+    const slabInst = new THREE.InstancedMesh(slabGeo, slabMat, numFloors);
+    slabInst.receiveShadow = true;
+
+    const transomBarGeo = new THREE.BoxGeometry(towerW + 0.5, 0.32, 0.45);
+    const transomMat = new THREE.MeshStandardMaterial({
+      color: 0x334155,
+      roughness: 0.35,
+      metalness: 0.85
+    });
+    const transomInst = new THREE.InstancedMesh(transomBarGeo, transomMat, numFloors * 4);
+
+    // Mapeo piso -> departamento oficial (1..140)
+    const getDeptForFloor = (floorNum) =>
+      TORRE_DEPARTMENTS_4.find((d) => floorNum >= d.pMin && floorNum <= d.pMax) || TORRE_DEPARTMENTS_4[0];
+
+    const dummy = new THREE.Object3D();
+    const tmpColor = new THREE.Color();
+    let tIdx = 0;
+
+    for (let f = 0; f < numFloors; f++) {
+      const floorNum = f + 1;
+      const y = f * floorH + 0.2;
+      const dept = getDeptForFloor(floorNum);
+
+      dummy.position.set(0, y, 0);
+      dummy.rotation.set(0, 0, 0);
+      dummy.scale.set(1, 1, 1);
+      dummy.updateMatrix();
+      slabInst.setMatrixAt(f, dummy.matrix);
+
+      // Tinte sutil de la losa según el color del departamento
+      tmpColor.set('#2b3648').lerp(new THREE.Color(dept.color), 0.22);
+      slabInst.setColorAt(f, tmpColor);
+
+      // Parteluces perimetrales del piso
+      const halfW = towerW * 0.5;
+      const halfD = towerD * 0.5;
+      const transomFaces = [
+        { x: 0, z: halfD + 0.1, rotY: 0 },
+        { x: 0, z: -halfD - 0.1, rotY: 0 },
+        { x: halfW + 0.1, z: 0, rotY: Math.PI / 2 },
+        { x: -halfW - 0.1, z: 0, rotY: Math.PI / 2 }
+      ];
+      transomFaces.forEach((tf) => {
+        dummy.position.set(tf.x, y + 0.15, tf.z);
+        dummy.rotation.set(0, tf.rotY, 0);
+        dummy.updateMatrix();
+        transomInst.setMatrixAt(tIdx++, dummy.matrix);
+      });
+    }
+    slabInst.instanceMatrix.needsUpdate = true;
+    if (slabInst.instanceColor) slabInst.instanceColor.needsUpdate = true;
+    transomInst.instanceMatrix.needsUpdate = true;
+    hqGroup.add(slabInst);
+    hqGroup.add(transomInst);
+
+    // 48 parteluces verticales metálicos en un único InstancedMesh
+    const vMullionCoords = [];
+    for (let m = -50; m <= 50; m += 10) {
+      vMullionCoords.push({ x: m, z: towerD * 0.5 + 0.12 });
+      vMullionCoords.push({ x: m, z: -towerD * 0.5 - 0.12 });
+      vMullionCoords.push({ x: towerW * 0.5 + 0.12, z: m });
+      vMullionCoords.push({ x: -towerW * 0.5 - 0.12, z: m });
+    }
+    // Esquinas estructurales
+    [[-60, 60], [60, 60], [-60, -60], [60, -60]].forEach(([cx, cz]) => {
+      vMullionCoords.push({ x: cx, z: cz });
+    });
+    const vMullionGeo = new THREE.BoxGeometry(0.42, bodyH, 0.42);
+    const vMullionInst = new THREE.InstancedMesh(vMullionGeo, transomMat, vMullionCoords.length);
+    vMullionCoords.forEach((mc, i) => {
+      dummy.position.set(mc.x, bodyH * 0.5, mc.z);
+      dummy.rotation.set(0, 0, 0);
+      dummy.scale.set(1, 1, 1);
+      dummy.updateMatrix();
+      vMullionInst.setMatrixAt(i, dummy.matrix);
+    });
+    vMullionInst.instanceMatrix.needsUpdate = true;
+    hqGroup.add(vMullionInst);
+
+    // Identificación discreta de los 13 departamentos oficiales (banda sutil de piso inicio + placa en fachada sur)
+    TORRE_DEPARTMENTS_4.forEach((dept) => {
+      const bandY = (dept.pMin - 1) * floorH + 0.42;
+      const bandMat = new THREE.MeshStandardMaterial({
+        color: dept.color,
+        emissive: dept.color,
+        emissiveIntensity: 0.42,
+        roughness: 0.28,
+        metalness: 0.72
+      });
+      this.emissiveSignMaterials.push(bandMat);
+
+      const frontBand = new THREE.Mesh(new THREE.BoxGeometry(towerW + 0.8, 0.55, 0.55), bandMat);
+      frontBand.position.set(0, bandY, towerD * 0.5 + 0.2);
+      hqGroup.add(frontBand);
+
+      const backBand = frontBand.clone();
+      backBand.position.set(0, bandY, -towerD * 0.5 - 0.2);
+      hqGroup.add(backBand);
+
+      const eastBand = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.55, towerD + 0.8), bandMat);
+      eastBand.position.set(towerW * 0.5 + 0.2, bandY, 0);
+      hqGroup.add(eastBand);
+
+      const westBand = eastBand.clone();
+      westBand.position.set(-towerW * 0.5 - 0.2, bandY, 0);
+      hqGroup.add(westBand);
+
+      const plaqueTex = this.createMonumentalWordSignTexture(
+        `${dept.range} · ${dept.label}`,
+        'TORRE DEVMINUS · DEPARTAMENTO OFICIAL',
+        dept.color
+      );
+      const plaqueMat = this.createEmissiveSignMaterial(plaqueTex);
+      const plaque = new THREE.Mesh(new THREE.PlaneGeometry(25, 3.6), plaqueMat);
+      // Columna discreta en el extremo izquierdo de la fachada sur para dejar libre todo el ventanal central
+      plaque.position.set(-44, bandY + 2.1, towerD * 0.5 + 0.55);
+      plaque.userData = { stageId: hqStage.id };
+      hqGroup.add(plaque);
+      this.pickableMeshes.push(plaque);
+    });
+
+    // Uniformes GPU compartidos para los 2 niveles de LOD de agentes IA en la torre
+    const towerUniforms = {
+      uTime: { value: 0 },
+      uFocusY: { value: 180 },
+      uFocusHalfSpan: { value: 155 },
+      uCloseActive: { value: 0 }
+    };
+
+    // NIVEL LEJANO (dist >= 400 m, o pisos fuera de la ventana activa en vista cercana):
+    // Pantalla interior perimetral animada enteramente en GPU con siluetas de agentes y monitores
+    const farBackdropMat = new THREE.MeshBasicMaterial({
+      color: 0x0f172a,
+      transparent: true,
+      opacity: 0.88,
+      depthWrite: true
+    });
+    farBackdropMat.customProgramCacheKey = () => 'devminus-tower-far-v1';
+    farBackdropMat.onBeforeCompile = (shader) => {
+      shader.uniforms.uTime = towerUniforms.uTime;
+      shader.uniforms.uFocusY = towerUniforms.uFocusY;
+      shader.uniforms.uFocusHalfSpan = towerUniforms.uFocusHalfSpan;
+      shader.uniforms.uCloseActive = towerUniforms.uCloseActive;
+      shader.vertexShader = shader.vertexShader
+        .replace(
+          '#include <common>',
+          `#include <common>
+          varying vec3 vTowerLocalPos;`
+        )
+        .replace(
+          '#include <begin_vertex>',
+          `#include <begin_vertex>
+          vTowerLocalPos = position;`
+        );
+      shader.fragmentShader = shader.fragmentShader
+        .replace(
+          '#include <common>',
+          `#include <common>
+          uniform float uTime;
+          uniform float uFocusY;
+          uniform float uFocusHalfSpan;
+          uniform float uCloseActive;
+          varying vec3 vTowerLocalPos;`
+        )
+        .replace(
+          '#include <dithering_fragment>',
+          `#include <dithering_fragment>
+          if (uCloseActive > 0.5 && abs(vTowerLocalPos.y + ${(bodyH * 0.5).toFixed(1)} - uFocusY) < uFocusHalfSpan) {
+            discard;
+          }
+          float worldY = vTowerLocalPos.y + ${(bodyH * 0.5).toFixed(1)};
+          float floorIdx = floor(worldY / ${floorH.toFixed(4)});
+          float floorLocal = fract(worldY / ${floorH.toFixed(4)});
+          float horizCoord = (abs(vTowerLocalPos.x) > abs(vTowerLocalPos.z)) ? vTowerLocalPos.z : vTowerLocalPos.x;
+          float speed = 1.6 + 1.4 * fract(sin(floorIdx * 12.9898) * 43758.5453);
+          float phase = fract(sin(floorIdx * 78.233) * 19341.23) * 40.0;
+          float agentCell1 = mod(horizCoord + uTime * speed + phase, 26.0) - 13.0;
+          float agentCell2 = mod(horizCoord - uTime * (speed * 0.85) + phase * 1.7, 32.0) - 16.0;
+          float sil1 = step(abs(agentCell1), 1.15) * step(0.08, floorLocal) * step(floorLocal, 0.55);
+          float sil2 = step(abs(agentCell2), 1.05) * step(0.08, floorLocal) * step(floorLocal, 0.52);
+          float warmWindow = step(0.14, floorLocal) * step(floorLocal, 0.82);
+          float deskGlow = warmWindow * (0.14 + 0.16 * step(0.45, fract(horizCoord * 0.08 + floorIdx * 0.37)));
+          vec3 col = mix(vec3(0.05, 0.08, 0.14), vec3(0.24, 0.45, 0.72), deskGlow);
+          col = mix(col, vec3(0.75, 0.90, 1.0), clamp(sil1 + sil2, 0.0, 1.0) * 0.78);
+          gl_FragColor = vec4(col, 0.84);`
+        );
+    };
+
+    const farBackdropMesh = new THREE.Mesh(
+      new THREE.BoxGeometry(towerW - 14, bodyH - 4, towerD - 14),
+      farBackdropMat
+    );
+    farBackdropMesh.position.y = bodyH * 0.5;
+    hqGroup.add(farBackdropMesh);
+
+    // NIVEL CERCANO (dist < 400 m): Escritorios, monitores y agentes IA 3D animados en GPU
+    const closeInteriorGroup = new THREE.Group();
+    closeInteriorGroup.visible = false;
+
+    const addGpuFloorCullShader = (material, animatedWalk = false, seatedBob = false) => {
+      material.customProgramCacheKey = () =>
+        `devminus-tower-${animatedWalk ? 'walk' : seatedBob ? 'seat' : 'desk'}-v1`;
+      material.onBeforeCompile = (shader) => {
+        shader.uniforms.uTime = towerUniforms.uTime;
+        shader.uniforms.uFocusY = towerUniforms.uFocusY;
+        shader.uniforms.uFocusHalfSpan = towerUniforms.uFocusHalfSpan;
+        shader.vertexShader = shader.vertexShader
+          .replace(
+            '#include <common>',
+            `#include <common>
+            attribute float aFloorY;
+            attribute float aSeed;
+            ${animatedWalk ? 'attribute vec2 aWalkSpan;' : ''}
+            uniform float uTime;
+            uniform float uFocusY;
+            uniform float uFocusHalfSpan;`
+          )
+          .replace(
+            '#include <begin_vertex>',
+            `#include <begin_vertex>
+            if (abs(aFloorY - uFocusY) > uFocusHalfSpan) {
+              transformed = vec3(0.0);
+            } else {
+              ${
+                animatedWalk
+                  ? `float spd = 0.11 + 0.05 * fract(aSeed);
+                     float ping = abs(mod(uTime * spd + aSeed, 2.0) - 1.0) * 2.0 - 1.0;
+                     transformed.x += ping * aWalkSpan.x;
+                     transformed.z += ping * aWalkSpan.y;
+                     transformed.y += abs(sin(uTime * 6.8 + aSeed * 12.0)) * 0.14;`
+                  : seatedBob
+                  ? `transformed.y += sin(uTime * 3.4 + aSeed * 19.0) * 0.06;`
+                  : ''
+              }
+            }`
+          );
+      };
+    };
+
+    const deskCountPerFloor = 8;
+    const totalDesks = numFloors * deskCountPerFloor;
+
+    const deskGeo = this.mergeStylizedBoxes([
+      { w: 4.4, h: 0.24, d: 2.0, y: 0.92 },
+      { w: 0.28, h: 0.92, d: 1.8, x: -2.0, y: 0.46 },
+      { w: 0.28, h: 0.92, d: 1.8, x: 2.0, y: 0.46 }
+    ]);
+    const deskMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.55, metalness: 0.5 });
+    addGpuFloorCullShader(deskMat, false, false);
+    const deskInst = new THREE.InstancedMesh(deskGeo, deskMat, totalDesks);
+
+    const monitorGeo = new THREE.BoxGeometry(2.6, 0.9, 0.14);
+    monitorGeo.translate(0, 1.5, -0.4);
+    const monitorMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+    addGpuFloorCullShader(monitorMat, false, false);
+    const monitorInst = new THREE.InstancedMesh(monitorGeo, monitorMat, totalDesks);
+
+    const agentGeo = this.mergeStylizedBoxes([
+      { w: 0.62, h: 0.85, d: 0.42, y: 1.15 }, // torso
+      { w: 0.44, h: 0.44, d: 0.44, y: 1.82 }, // cabeza
+      { w: 0.26, h: 0.72, d: 0.28, x: -0.16, y: 0.36 },
+      { w: 0.26, h: 0.72, d: 0.28, x: 0.16, y: 0.36 }
+    ]);
+    const seatedMat = new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      emissive: 0x38bdf8,
+      emissiveIntensity: 0.45,
+      roughness: 0.35
+    });
+    addGpuFloorCullShader(seatedMat, false, true);
+    const seatedInst = new THREE.InstancedMesh(agentGeo, seatedMat, totalDesks);
+
+    const walkMat = new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      emissive: 0x93c5fd,
+      emissiveIntensity: 0.55,
+      roughness: 0.3
+    });
+    addGpuFloorCullShader(walkMat, true, false);
+    const walkInst = new THREE.InstancedMesh(agentGeo, walkMat, totalDesks);
+
+    const deskFloorY = new Float32Array(totalDesks);
+    const deskSeed = new Float32Array(totalDesks);
+    const walkFloorY = new Float32Array(totalDesks);
+    const walkSeed = new Float32Array(totalDesks);
+    const walkSpan = new Float32Array(totalDesks * 2);
+
+    const deskSlots = [
+      { x: -34, z: 36, rotY: 0 },
+      { x: 34, z: 36, rotY: 0 },
+      { x: -34, z: -36, rotY: Math.PI },
+      { x: 34, z: -36, rotY: Math.PI },
+      { x: -38, z: 0, rotY: Math.PI / 2 },
+      { x: 38, z: 0, rotY: -Math.PI / 2 },
+      { x: 0, z: 38, rotY: 0 },
+      { x: 0, z: -38, rotY: Math.PI }
+    ];
+
+    const walkPaths = [
+      { x: -16, z: 50, dx: 28, dz: 0 },
+      { x: 18, z: 50, dx: -26, dz: 0 },
+      { x: -16, z: -50, dx: 28, dz: 0 },
+      { x: 18, z: -50, dx: -26, dz: 0 },
+      { x: 50, z: -16, dx: 0, dz: 28 },
+      { x: 50, z: 18, dx: 0, dz: -26 },
+      { x: -50, z: -16, dx: 0, dz: 28 },
+      { x: -50, z: 18, dx: 0, dz: -26 }
+    ];
+
+    let aIdx = 0;
+    const monitorCol = new THREE.Color();
+    const agentCol = new THREE.Color();
+
+    for (let f = 0; f < numFloors; f++) {
+      const floorNum = f + 1;
+      const baseY = f * floorH + 0.40;
+      const dept = getDeptForFloor(floorNum);
+
+      for (let s = 0; s < deskCountPerFloor; s++) {
+        const slot = deskSlots[s];
+        const wp = walkPaths[s];
+
+        deskFloorY[aIdx] = baseY;
+        deskSeed[aIdx] = (f * 7 + s * 13) * 0.137;
+        walkFloorY[aIdx] = baseY;
+        walkSeed[aIdx] = ((f * 11 + s * 17) % 97) / 48.5;
+        walkSpan[aIdx * 2] = wp.dx;
+        walkSpan[aIdx * 2 + 1] = wp.dz;
+
+        // Escritorio + monitor
+        dummy.position.set(slot.x, baseY, slot.z);
+        dummy.rotation.set(0, slot.rotY, 0);
+        dummy.scale.set(1, 1, 1);
+        dummy.updateMatrix();
+        deskInst.setMatrixAt(aIdx, dummy.matrix);
+        monitorInst.setMatrixAt(aIdx, dummy.matrix);
+
+        monitorCol.set(dept.color).lerp(new THREE.Color(0x93c5fd), 0.45);
+        monitorInst.setColorAt(aIdx, monitorCol);
+
+        // Agente sentado frente al escritorio
+        const offZ = Math.cos(slot.rotY) * 1.1;
+        const offX = Math.sin(slot.rotY) * 1.1;
+        dummy.position.set(slot.x + offX, baseY, slot.z + offZ);
+        dummy.rotation.set(0, slot.rotY, 0);
+        dummy.updateMatrix();
+        seatedInst.setMatrixAt(aIdx, dummy.matrix);
+        agentCol.set(0xe2e8f0).lerp(new THREE.Color(dept.color), 0.35);
+        seatedInst.setColorAt(aIdx, agentCol);
+
+        // Agente caminando cerca de la fachada vidriada (rotación 0 -> desplazamiento GPU exacto)
+        dummy.position.set(wp.x, baseY, wp.z);
+        dummy.rotation.set(0, 0, 0);
+        dummy.updateMatrix();
+        walkInst.setMatrixAt(aIdx, dummy.matrix);
+        agentCol.set(0xf8fafc).lerp(new THREE.Color(dept.color), 0.45);
+        walkInst.setColorAt(aIdx, agentCol);
+
+        aIdx++;
+      }
+    }
+
+    deskGeo.setAttribute('aFloorY', new THREE.InstancedBufferAttribute(deskFloorY, 1));
+    deskGeo.setAttribute('aSeed', new THREE.InstancedBufferAttribute(deskSeed, 1));
+    monitorGeo.setAttribute('aFloorY', new THREE.InstancedBufferAttribute(deskFloorY, 1));
+    monitorGeo.setAttribute('aSeed', new THREE.InstancedBufferAttribute(deskSeed, 1));
+
+    const seatedGeo = agentGeo.clone();
+    seatedGeo.setAttribute('aFloorY', new THREE.InstancedBufferAttribute(deskFloorY, 1));
+    seatedGeo.setAttribute('aSeed', new THREE.InstancedBufferAttribute(deskSeed, 1));
+    seatedInst.geometry = seatedGeo;
+
+    const walkGeo = agentGeo.clone();
+    walkGeo.setAttribute('aFloorY', new THREE.InstancedBufferAttribute(walkFloorY, 1));
+    walkGeo.setAttribute('aSeed', new THREE.InstancedBufferAttribute(walkSeed, 1));
+    walkGeo.setAttribute('aWalkSpan', new THREE.InstancedBufferAttribute(walkSpan, 2));
+    walkInst.geometry = walkGeo;
+
+    [deskInst, monitorInst, seatedInst, walkInst].forEach((inst) => {
+      inst.instanceMatrix.needsUpdate = true;
+      if (inst.instanceColor) inst.instanceColor.needsUpdate = true;
+      inst.frustumCulled = false;
+      closeInteriorGroup.add(inst);
+    });
+    hqGroup.add(closeInteriorGroup);
+
+    // Muro cortina transparente perimetral (120 × 120 × 590 m) que refleja el cielo
+    const glassMat = new THREE.MeshStandardMaterial({
+      color: 0xa6d8ff,
+      transparent: true,
+      opacity: 0.26,
+      metalness: 0.88,
+      roughness: 0.06,
+      envMapIntensity: 1.65,
+      depthWrite: false,
+      side: THREE.DoubleSide
+    });
+    const glassEnvelope = new THREE.Mesh(
+      new THREE.BoxGeometry(towerW, bodyH, towerD),
+      glassMat
+    );
+    glassEnvelope.position.y = bodyH * 0.5;
+    glassEnvelope.userData = { stageId: hqStage.id };
+    hqGroup.add(glassEnvelope);
+    this.pickableMeshes.push(glassEnvelope);
+
+    // Corona discreta (590 -> 615 m) y aguja hasta 770 m manteniendo la sección constante
+    const crownFrame = new THREE.Mesh(
+      new THREE.BoxGeometry(towerW + 0.6, crownH, towerD + 0.6),
+      this.materials.darkCarbon
+    );
+    crownFrame.position.y = bodyH + crownH * 0.5;
+    crownFrame.userData = { stageId: hqStage.id };
+    hqGroup.add(crownFrame);
+    this.pickableMeshes.push(crownFrame);
+
+    const crownGlass = new THREE.Mesh(
+      new THREE.BoxGeometry(towerW - 4, crownH - 2, towerD - 4),
+      glassMat
+    );
+    crownGlass.position.y = bodyH + crownH * 0.5;
+    hqGroup.add(crownGlass);
+
+    const crownBeaconBand = new THREE.Mesh(
+      new THREE.BoxGeometry(towerW + 1.8, 1.8, towerD + 1.8),
       devMinusBlueMat
     );
-    crownBeaconRing.rotation.x = Math.PI / 2;
-    crownBeaconRing.position.y = 592;
-    hqGroup.add(crownBeaconRing);
+    crownBeaconBand.position.y = bodyH + crownH - 1.5;
+    hqGroup.add(crownBeaconBand);
+
+    const spireBase = new THREE.Mesh(
+      new THREE.CylinderGeometry(3.2, 6.2, 42, 16),
+      this.materials.darkCarbon
+    );
+    spireBase.position.y = bodyH + crownH + 21;
+    hqGroup.add(spireBase);
+
+    const spireNeedle = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.45, 3.0, totalH - (bodyH + crownH + 42), 12),
+      this.materials.mechaArmorSteel
+    );
+    spireNeedle.position.y = bodyH + crownH + 42 + (totalH - (bodyH + crownH + 42)) * 0.5;
+    hqGroup.add(spireNeedle);
+
+    const spireTipBeacon = new THREE.Mesh(new THREE.SphereGeometry(2.2, 12, 12), devMinusBlueMat);
+    spireTipBeacon.position.y = totalH;
+    hqGroup.add(spireTipBeacon);
+
+    // Helipuerto H1 en voladizo a 547 m fuera de la fachada sur (z = +84 m, fuera de z = +60 m)
+    const heliCenterZ = 84;
+    const heliY = 547;
+
+    [-14, 14].forEach((bx) => {
+      const strut = new THREE.Mesh(new THREE.BoxGeometry(2.4, 2.4, 34), this.materials.darkCarbon);
+      strut.position.set(bx, heliY - 8.5, 68);
+      strut.rotation.x = -0.45;
+      hqGroup.add(strut);
+    });
+
+    const heliPadDeck = new THREE.Mesh(
+      new THREE.CylinderGeometry(21, 18, 2.2, 32),
+      this.materials.compoundPadDark
+    );
+    heliPadDeck.position.set(0, heliY, heliCenterZ);
+    heliPadDeck.userData = { stageId: hqStage.id };
+    hqGroup.add(heliPadDeck);
+    this.pickableMeshes.push(heliPadDeck);
+
+    const heliPadRing = new THREE.Mesh(new THREE.TorusGeometry(19.5, 0.75, 10, 40), devMinusBlueMat);
+    heliPadRing.rotation.x = Math.PI / 2;
+    heliPadRing.position.set(0, heliY + 1.15, heliCenterZ);
+    hqGroup.add(heliPadRing);
+
+    // Helicóptero posado o en despegue en (0, 548.2, 84)
+    if (typeof this.buildExecutiveHelicopter === 'function') {
+      this.buildExecutiveHelicopter();
+    }
+
+    // Contorno de selección de la torre
+    const highlightGroup = new THREE.Group();
+    highlightGroup.visible = false;
+    const shell = new THREE.Mesh(
+      new THREE.BoxGeometry(towerW + 8, bodyH + crownH + 6, towerD + 8),
+      new THREE.MeshBasicMaterial({
+        color: hqStage.accentHex,
+        side: THREE.BackSide,
+        transparent: true,
+        opacity: 0.25,
+        depthWrite: false
+      })
+    );
+    shell.position.y = (bodyH + crownH) * 0.5;
+    highlightGroup.add(shell);
+    hqGroup.add(highlightGroup);
+    this.stageHighlightGroups.set(hqStage.id, highlightGroup);
+
+    this.scene.add(hqGroup);
+    this.buildingGroups.set(hqStage.id, hqGroup);
+
+    this.towerLODState = {
+      uniforms: towerUniforms,
+      closeInteriorGroup,
+      farBackdropMesh
+    };
   }
 
   /**
@@ -784,117 +1351,190 @@ export class Concept4Builder extends Concept3Builder {
   }
 
   /**
-   * 10. LOS 9 HANGARES EN COLUMNAS + CENTRO DE OPERACIONES Y ARCHIVADOR EN EL EJE CENTRAL
-   *     CON NOMBRE/ETAPA PINTADOS EN EL TECHO, FRANJA FINA, LETRERO JUNTO A LA PUERTA
-   *     Y SUS NAVES MENORES AGRUPADAS EN EL LADO EXTERIOR
+   * 10. LOS 8 HANGARES EN COLUMNAS (4+4) + CENTRO DE OPERACIONES Y ARCHIVADOR EN EL EJE CENTRAL
    */
   buildSymmetricHangarsAndCentralBuildings() {
     this.stages.forEach((stage) => {
-      if (stage.isTower || stage.isPartnerTower || stage.isFactoryLab) return;
+      if (stage.isTower || stage.isPartnerTower || stage.isFactoryLab || stage.isCampusFramework) return;
+      this.buildSingleHangarStage(stage);
+    });
+  }
 
-      const group = new THREE.Group();
-      group.position.set(stage.position.x, stage.position.y, stage.position.z);
+  /**
+   * Construye un hangar estándar (o con techo doble bóveda + cumbrera de vidrio si `isDoubleVault: true`)
+   * Compartido entre las columnas laterales, eje central y el Campus Frameworks de IA
+   */
+  buildSingleHangarStage(stage, options = {}) {
+    const { isDoubleVault = false } = options;
 
-      // Orientación ortogonal:
-      // - Eje central (X=0): mira al Sur (+Z -> -X local rotado -Math.PI/2)
-      // - Columna izq (X<0): mira al Este (+X -> Math.PI)
-      // - Columna der (X>0): mira al Oeste (-X -> 0)
-      if (stage.isCentralAxis) {
-        group.rotation.y = -Math.PI / 2;
-      } else {
-        group.rotation.y = stage.position.x < 0 ? Math.PI : 0;
-      }
-      group.userData = { stageId: stage.id, stageData: stage };
+    const group = new THREE.Group();
+    group.position.set(stage.position.x, stage.position.y, stage.position.z);
 
-      const { width: w, height: h, depth: d } = stage.dimensions; // 132 x 46 x 81.84
-      const accentMat = new THREE.MeshStandardMaterial({
-        color: stage.accentHex,
-        emissive: stage.accentHex,
-        emissiveIntensity: 0.35,
-        roughness: 0.3,
-        metalness: 0.72
+    // Orientación ortogonal:
+    // - Eje central (X=0): mira al Sur (+Z -> -X local rotado -Math.PI/2)
+    // - Columna izq (X<0): mira al Este (+X -> Math.PI)
+    // - Columna der / Campus Frameworks (X>0): mira al Oeste (-X -> 0)
+    if (stage.isCentralAxis) {
+      group.rotation.y = -Math.PI / 2;
+    } else {
+      group.rotation.y = stage.position.x < 0 ? Math.PI : 0;
+    }
+    group.userData = { stageId: stage.id, stageData: stage };
+
+    const { width: w, height: h, depth: d } = stage.dimensions;
+    const accentMat = new THREE.MeshStandardMaterial({
+      color: stage.accentHex,
+      emissive: stage.accentHex,
+      emissiveIntensity: 0.38,
+      roughness: 0.3,
+      metalness: 0.72
+    });
+    this.emissiveSignMaterials.push(accentMat);
+
+    const compoundPad = new THREE.Mesh(
+      new THREE.BoxGeometry(w + 10, 1.2, d + 10),
+      this.materials.compoundPadDark
+    );
+    compoundPad.position.y = 0.85;
+    compoundPad.receiveShadow = true;
+    group.add(compoundPad);
+
+    const floor = new THREE.Mesh(
+      new THREE.BoxGeometry(w, 1.2, d),
+      this.materials.compoundPadDark
+    );
+    floor.position.y = 1.3;
+    floor.receiveShadow = true;
+    floor.userData = { stageId: stage.id };
+    group.add(floor);
+    this.pickableMeshes.push(floor);
+
+    const wallTopH = isDoubleVault ? h * 0.72 : h;
+    const lowerH = wallTopH * 0.50;
+    const wallThick = 1.8;
+
+    const wallN = new THREE.Mesh(new THREE.BoxGeometry(w, lowerH, wallThick), this.materials.darkTitanium);
+    wallN.position.set(0, 1.3 + lowerH / 2, -d / 2);
+    wallN.castShadow = true;
+    wallN.userData = { stageId: stage.id };
+    group.add(wallN);
+    this.pickableMeshes.push(wallN);
+
+    const wallS = wallN.clone();
+    wallS.position.set(0, 1.3 + lowerH / 2, d / 2);
+    wallS.userData = { stageId: stage.id };
+    group.add(wallS);
+    this.pickableMeshes.push(wallS);
+
+    const wallW = new THREE.Mesh(new THREE.BoxGeometry(wallThick, lowerH, d), this.materials.darkTitanium);
+    wallW.position.set(-w / 2, 1.3 + lowerH / 2, 0);
+    wallW.castShadow = true;
+    wallW.userData = { stageId: stage.id };
+    group.add(wallW);
+    this.pickableMeshes.push(wallW);
+
+    const wallE = wallW.clone();
+    wallE.position.set(w / 2, 1.3 + lowerH / 2, 0);
+    wallE.userData = { stageId: stage.id };
+    group.add(wallE);
+    this.pickableMeshes.push(wallE);
+
+    const glassH = isDoubleVault ? wallTopH - lowerH : h * 0.46;
+    const glassBox = new THREE.Mesh(
+      new THREE.BoxGeometry(w - 0.6, glassH, d - 0.6),
+      this.materials.obsidianGlass
+    );
+    glassBox.position.y = 1.3 + lowerH + glassH / 2;
+    glassBox.userData = { stageId: stage.id };
+    group.add(glassBox);
+    this.pickableMeshes.push(glassBox);
+
+    // Franja de color fina y coherente en la fachada (alrededor de las 4 caras)
+    const fineStripe = new THREE.Mesh(
+      new THREE.BoxGeometry(w + 1.4, isDoubleVault ? 2.8 : 2.2, d + 1.4),
+      accentMat
+    );
+    fineStripe.position.y = isDoubleVault ? wallTopH - 1.2 : h - 3.0;
+    group.add(fineStripe);
+
+    // Puerta frontal + letrero pequeño junto a la puerta
+    const doorFrame = new THREE.Mesh(
+      new THREE.BoxGeometry(1.6, 16, 18),
+      this.materials.darkCarbon
+    );
+    doorFrame.position.set(-w / 2 - 0.4, 9.3, -10);
+    group.add(doorFrame);
+
+    this.buildSmallHangarDoorSign(group, stage, w, h, d, accentMat);
+
+    // Techo (plano estándar ó doble bóveda + cumbrera de vidrio)
+    const roofGroup = new THREE.Group();
+    const roofBaseY = isDoubleVault ? wallTopH + 1.3 : h + 1.3;
+    roofGroup.position.y = roofBaseY;
+
+    if (isDoubleVault) {
+      const vaultRise = h - wallTopH; // ~16.8 m hasta llegar a 60 m
+      const vaultSpanZ = (d - 10) * 0.5;
+      const archShape = new THREE.Shape();
+      archShape.moveTo(-vaultSpanZ * 0.5, 0);
+      archShape.absarc(0, 0, vaultSpanZ * 0.5, Math.PI, 0, true);
+      archShape.lineTo(vaultSpanZ * 0.5, 0);
+      archShape.closePath();
+
+      const archGeo = new THREE.ExtrudeGeometry(archShape, {
+        depth: w + 2.0,
+        bevelEnabled: false,
+        curveSegments: 24
       });
-      this.emissiveSignMaterials.push(accentMat);
+      archGeo.rotateY(Math.PI / 2);
+      archGeo.translate(-(w + 2.0) * 0.5, 0, 0);
 
-      const compoundPad = new THREE.Mesh(
-        new THREE.BoxGeometry(w + 10, 1.2, d + 10),
-        this.materials.compoundPadDark
+      [-d * 0.26, d * 0.26].forEach((vz) => {
+        const vaultMesh = new THREE.Mesh(archGeo, this.materials.darkTitanium);
+        vaultMesh.scale.set(1, vaultRise / (vaultSpanZ * 0.5), 1);
+        vaultMesh.position.set(0, 0, vz);
+        vaultMesh.castShadow = true;
+        vaultMesh.receiveShadow = true;
+        vaultMesh.userData = { stageId: stage.id };
+        roofGroup.add(vaultMesh);
+        this.pickableMeshes.push(vaultMesh);
+      });
+
+      // Cumbrera central de vidrio luminoso entre ambas bóvedas
+      const ridgeGlass = new THREE.Mesh(
+        new THREE.BoxGeometry(w + 1.0, 5.2, 10.5),
+        new THREE.MeshStandardMaterial({
+          color: 0xbfe2ff,
+          emissive: stage.accentHex,
+          emissiveIntensity: 0.35,
+          transparent: true,
+          opacity: 0.72,
+          roughness: 0.1,
+          metalness: 0.75
+        })
       );
-      compoundPad.position.y = 0.85;
-      compoundPad.receiveShadow = true;
-      group.add(compoundPad);
+      ridgeGlass.position.set(0, vaultRise * 0.62, 0);
+      ridgeGlass.userData = { stageId: stage.id };
+      roofGroup.add(ridgeGlass);
+      this.pickableMeshes.push(ridgeGlass);
 
-      const floor = new THREE.Mesh(
-        new THREE.BoxGeometry(w, 1.2, d),
-        this.materials.compoundPadDark
+      // Nombre "FRAMEWORKS IA" pintado sobre un cartel plano en la cumbrera para lectura aérea
+      const roofLabelTex = this.createSubtleHangarRoofTexture(
+        stage.roofTitle || stage.signTitle,
+        stage.color
       );
-      floor.position.y = 1.3;
-      floor.receiveShadow = true;
-      floor.userData = { stageId: stage.id };
-      group.add(floor);
-      this.pickableMeshes.push(floor);
-
-      const lowerH = h * 0.46;
-      const wallThick = 1.8;
-
-      const wallN = new THREE.Mesh(new THREE.BoxGeometry(w, lowerH, wallThick), this.materials.darkTitanium);
-      wallN.position.set(0, 1.3 + lowerH / 2, -d / 2);
-      wallN.castShadow = true;
-      wallN.userData = { stageId: stage.id };
-      group.add(wallN);
-      this.pickableMeshes.push(wallN);
-
-      const wallS = wallN.clone();
-      wallS.position.set(0, 1.3 + lowerH / 2, d / 2);
-      wallS.userData = { stageId: stage.id };
-      group.add(wallS);
-      this.pickableMeshes.push(wallS);
-
-      const wallW = new THREE.Mesh(new THREE.BoxGeometry(wallThick, lowerH, d), this.materials.darkTitanium);
-      wallW.position.set(-w / 2, 1.3 + lowerH / 2, 0);
-      wallW.castShadow = true;
-      wallW.userData = { stageId: stage.id };
-      group.add(wallW);
-      this.pickableMeshes.push(wallW);
-
-      const wallE = wallW.clone();
-      wallE.position.set(w / 2, 1.3 + lowerH / 2, 0);
-      wallE.userData = { stageId: stage.id };
-      group.add(wallE);
-      this.pickableMeshes.push(wallE);
-
-      const glassH = h * 0.46;
-      const glassBox = new THREE.Mesh(
-        new THREE.BoxGeometry(w - 0.6, glassH, d - 0.6),
-        this.materials.obsidianGlass
-      );
-      glassBox.position.y = 1.3 + lowerH + glassH / 2;
-      glassBox.userData = { stageId: stage.id };
-      group.add(glassBox);
-      this.pickableMeshes.push(glassBox);
-
-      // Franja de color fina y coherente en la fachada (alrededor de las 4 caras)
-      const fineStripe = new THREE.Mesh(
-        new THREE.BoxGeometry(w + 1.2, 2.2, d + 1.2),
-        accentMat
-      );
-      fineStripe.position.y = h - 3.0;
-      group.add(fineStripe);
-
-      // Puerta frontal + letrero pequeño junto a la puerta (Paso 5)
-      const doorFrame = new THREE.Mesh(
-        new THREE.BoxGeometry(1.6, 16, 18),
-        this.materials.darkCarbon
-      );
-      doorFrame.position.set(-w / 2 - 0.4, 9.3, -10);
-      group.add(doorFrame);
-
-      this.buildSmallHangarDoorSign(group, stage, w, h, d, accentMat);
-
-      // Techo con pintura sutil de número y nombre legible desde la vista aérea (Paso 5)
-      const roofGroup = new THREE.Group();
-      roofGroup.position.y = h + 1.3;
-
+      const roofPaintMat = new THREE.MeshStandardMaterial({
+        map: roofLabelTex,
+        roughness: 0.55,
+        metalness: 0.25
+      });
+      const roofBanner = new THREE.Mesh(new THREE.PlaneGeometry(w * 0.72, d * 0.34), roofPaintMat);
+      roofBanner.rotation.x = -Math.PI / 2;
+      roofBanner.position.set(0, vaultRise + 0.5, 0);
+      roofBanner.userData = { stageId: stage.id };
+      roofGroup.add(roofBanner);
+      this.pickableMeshes.push(roofBanner);
+    } else {
       const roofSlab = new THREE.Mesh(
         new THREE.BoxGeometry(w + 3.0, 2.4, d + 3.0),
         this.materials.darkTitanium
@@ -916,7 +1556,6 @@ export class Concept4Builder extends Concept3Builder {
       });
       const roofPaintPlane = new THREE.Mesh(new THREE.PlaneGeometry(w - 4, d - 4), roofPaintMat);
       roofPaintPlane.rotation.x = -Math.PI / 2;
-      // Asegura orientación legible desde la cámara aérea (Sur arriba = -Z, Oeste izquierda = -X)
       if (stage.isCentralAxis) {
         roofPaintPlane.rotation.z = Math.PI / 2;
       } else if (stage.position.x < 0) {
@@ -926,59 +1565,57 @@ export class Concept4Builder extends Concept3Builder {
       roofPaintPlane.userData = { stageId: stage.id };
       roofGroup.add(roofPaintPlane);
       this.pickableMeshes.push(roofPaintPlane);
+    }
 
-      group.add(roofGroup);
-      this.roofMeshes.set(stage.id, {
-        group: roofGroup,
-        closedY: h + 1.3,
-        openY: h + 62
-      });
-
-      this.buildInteriorFlowScreen(group, stage, w, h, d, accentMat);
-      this.buildHangarInteriorMachinery4(group, stage, accentMat);
-
-      // Naves menores de herramientas:
-      // - Centro de Operaciones: GitLab, GitHub, Bitbucket alrededor de él
-      // - Hangares 01..09: agrupadas junto a su hangar en el lado exterior (entre hangar y franja verde)
-      if (Array.isArray(stage.minorNavesRow) && stage.minorNavesRow.length > 0) {
-        if (stage.isCentralAxis) {
-          this.buildRepoMinorNavesAroundControlCenter(stage, accentMat);
-        } else {
-          this.buildExteriorClusterMinorNaves(group, stage, w, accentMat);
-        }
-      }
-
-      // Contorno de selección
-      const highlightGroup = new THREE.Group();
-      highlightGroup.visible = false;
-      const shellMat = new THREE.MeshBasicMaterial({
-        color: stage.accentHex,
-        side: THREE.BackSide,
-        transparent: true,
-        opacity: 0.34,
-        depthWrite: false
-      });
-      const edgeMat = new THREE.LineBasicMaterial({ color: stage.accentHex });
-      const silhouetteShell = new THREE.Mesh(
-        new THREE.BoxGeometry(w + 7.5, h + 6.5, d + 7.5),
-        shellMat
-      );
-      silhouetteShell.position.set(0, 1.3 + (h + 2.5) / 2, 0);
-      highlightGroup.add(silhouetteShell);
-
-      const silhouetteEdges = new THREE.LineSegments(
-        new THREE.EdgesGeometry(new THREE.BoxGeometry(w + 5.0, h + 4.8, d + 5.0)),
-        edgeMat
-      );
-      silhouetteEdges.position.set(0, 1.3 + (h + 2.5) / 2, 0);
-      highlightGroup.add(silhouetteEdges);
-
-      group.add(highlightGroup);
-      this.stageHighlightGroups.set(stage.id, highlightGroup);
-
-      this.scene.add(group);
-      this.buildingGroups.set(stage.id, group);
+    group.add(roofGroup);
+    this.roofMeshes.set(stage.id, {
+      group: roofGroup,
+      closedY: roofBaseY,
+      openY: roofBaseY + 62
     });
+
+    this.buildInteriorFlowScreen(group, stage, w, wallTopH, d, accentMat);
+    this.buildHangarInteriorMachinery4(group, stage, accentMat);
+
+    // Naves menores de herramientas (si aplican)
+    if (Array.isArray(stage.minorNavesRow) && stage.minorNavesRow.length > 0) {
+      if (stage.isCentralAxis) {
+        this.buildRepoMinorNavesAroundControlCenter(stage, accentMat);
+      } else {
+        this.buildExteriorClusterMinorNaves(group, stage, w, accentMat);
+      }
+    }
+
+    // Contorno de selección
+    const highlightGroup = new THREE.Group();
+    highlightGroup.visible = false;
+    const shellMat = new THREE.MeshBasicMaterial({
+      color: stage.accentHex,
+      side: THREE.BackSide,
+      transparent: true,
+      opacity: 0.34,
+      depthWrite: false
+    });
+    const edgeMat = new THREE.LineBasicMaterial({ color: stage.accentHex });
+    const silhouetteShell = new THREE.Mesh(
+      new THREE.BoxGeometry(w + 7.5, h + 6.5, d + 7.5),
+      shellMat
+    );
+    silhouetteShell.position.set(0, 1.3 + (h + 2.5) / 2, 0);
+    highlightGroup.add(silhouetteShell);
+
+    const silhouetteEdges = new THREE.LineSegments(
+      new THREE.EdgesGeometry(new THREE.BoxGeometry(w + 5.0, h + 4.8, d + 5.0)),
+      edgeMat
+    );
+    silhouetteEdges.position.set(0, 1.3 + (h + 2.5) / 2, 0);
+    highlightGroup.add(silhouetteEdges);
+
+    group.add(highlightGroup);
+    this.stageHighlightGroups.set(stage.id, highlightGroup);
+
+    this.scene.add(group);
+    this.buildingGroups.set(stage.id, group);
   }
 
   /**
@@ -1073,66 +1710,162 @@ export class Concept4Builder extends Concept3Builder {
   }
 
   /**
-   * Plaza pequeña con árboles en el espacio libre de la columna derecha (+343.20, +470)
-   * sin ningún edificio
+   * 10B. CAMPUS PROPIO "FRAMEWORKS DE IA" JUNTO A BINANCE (X: +590..+1145, Z: +385..+675)
+   *      - Losa de tono propio (#1e2438), seto verde bajo perimetral y pórtico "FRAMEWORKS DE IA"
+   *      - Hangar principal "FRAMEWORKS IA" (156 × 98 × 60 m) con techo doble bóveda + cumbrera de vidrio
+   *      - 4 hangares normales solo texto (132 × 81.84 × 46 m): LangChain, LangGraph, LangSmith, Langfuse
    */
-  buildRightFrontCornerPlaza() {
-    const px = RIGHT_FRONT_PLAZA_POS.x;
-    const pz = RIGHT_FRONT_PLAZA_POS.z;
+  buildFrameworksIACampus() {
+    const { xMin, xMax, zMin, zMax } = FRAMEWORKS_CAMPUS_BOUNDS;
+    const w = xMax - xMin;
+    const d = zMax - zMin;
+    const cx = (xMin + xMax) * 0.5;
+    const cz = (zMin + zMax) * 0.5;
 
-    const plazaGroup = new THREE.Group();
-    plazaGroup.position.set(px, 0, pz);
+    const campusGroup = new THREE.Group();
 
-    const pad = new THREE.Mesh(
-      new THREE.BoxGeometry(HANGAR_W + 6, 0.7, HANGAR_D + 6),
-      this.materials.districtSlabStone
+    // Suelo diferenciado del campus (pizarra azul-violeta sutil)
+    const campusPad = new THREE.Mesh(
+      new THREE.BoxGeometry(w, 0.55, d),
+      new THREE.MeshStandardMaterial({ color: 0x1e2438, roughness: 0.78, metalness: 0.18 })
     );
-    pad.position.y = 0.35;
-    pad.receiveShadow = true;
-    plazaGroup.add(pad);
+    campusPad.position.set(cx, 0.275, cz);
+    campusPad.receiveShadow = true;
+    campusGroup.add(campusPad);
 
-    const innerCircle = new THREE.Mesh(
-      new THREE.CylinderGeometry(28, 30, 0.9, 32),
-      this.materials.compoundPadDark
-    );
-    innerCircle.position.y = 0.45;
-    innerCircle.receiveShadow = true;
-    plazaGroup.add(innerCircle);
+    // Bordillo y seto verde bajo perimetral (con acceso abierto de 60 m en cara oeste z ∈ [500..560])
+    const hedgeMat = new THREE.MeshStandardMaterial({ color: 0x2f6f36, roughness: 0.85 });
+    const curbMat = new THREE.MeshStandardMaterial({
+      color: 0x8e7cc3,
+      emissive: 0x8e7cc3,
+      emissiveIntensity: 0.28,
+      roughness: 0.35,
+      metalness: 0.65
+    });
+    this.emissiveSignMaterials.push(curbMat);
 
-    const ringBorder = new THREE.Mesh(
-      new THREE.TorusGeometry(29, 0.8, 8, 32),
-      new THREE.MeshStandardMaterial({ color: 0x3b8252, roughness: 0.6 })
-    );
-    ringBorder.rotation.x = Math.PI / 2;
-    ringBorder.position.y = 0.95;
-    plazaGroup.add(ringBorder);
+    // Bordes Norte, Sur y Este continuos
+    [
+      { x: cx, z: zMin, bw: w, bd: 3.2 },
+      { x: cx, z: zMax, bw: w, bd: 3.2 },
+      { x: xMax, z: cz, bw: 3.2, bd: d }
+    ].forEach((b) => {
+      const curb = new THREE.Mesh(new THREE.BoxGeometry(b.bw, 0.85, b.bd * 0.65), curbMat);
+      curb.position.set(b.x, 0.45, b.z);
+      campusGroup.add(curb);
 
-    // Árboles en la plaza pequeña
-    const trunkMat = new THREE.MeshStandardMaterial({ color: 0x6b4c35, roughness: 0.9 });
-    const leafMat = new THREE.MeshStandardMaterial({ color: 0x3b8a3e, roughness: 0.75 });
-    const treeCoords = [
-      [-46, -26], [-46, 26], [46, -26], [46, 26],
-      [-20, -28], [20, -28], [-20, 28], [20, 28], [0, 0]
-    ];
-    treeCoords.forEach(([tx, tz]) => {
-      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.9, 10, 7), trunkMat);
-      trunk.position.set(tx, 5.4, tz);
-      trunk.castShadow = true;
-      plazaGroup.add(trunk);
-
-      const crown = new THREE.Mesh(new THREE.DodecahedronGeometry(5.6, 1), leafMat);
-      crown.position.set(tx, 12.6, tz);
-      crown.castShadow = true;
-      plazaGroup.add(crown);
+      const hedge = new THREE.Mesh(new THREE.BoxGeometry(b.bw, 2.2, b.bd), hedgeMat);
+      hedge.position.set(b.x, 1.35, b.z);
+      hedge.castShadow = true;
+      campusGroup.add(hedge);
     });
 
-    this.scene.add(plazaGroup);
+    // Borde Oeste dividido en dos tramos para dejar el paso central hacia el campus (z = 500..560)
+    const westNorthLen = 500 - zMin; // 115 m
+    const westSouthLen = zMax - 560; // 115 m
+    [
+      { z: zMin + westNorthLen * 0.5, len: westNorthLen },
+      { z: 560 + westSouthLen * 0.5, len: westSouthLen }
+    ].forEach((seg) => {
+      const curb = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.85, seg.len), curbMat);
+      curb.position.set(xMin, 0.45, seg.z);
+      campusGroup.add(curb);
+
+      const hedge = new THREE.Mesh(new THREE.BoxGeometry(3.2, 2.2, seg.len), hedgeMat);
+      hedge.position.set(xMin, 1.35, seg.z);
+      hedge.castShadow = true;
+      campusGroup.add(hedge);
+    });
+
+    // Sendero interno del campus conectando la entrada oeste con los 5 hangares
+    const campusAisle = new THREE.Mesh(
+      new THREE.BoxGeometry(w - 30, 0.65, 22),
+      this.materials.serviceRoad
+    );
+    campusAisle.position.set(cx, 0.35, cz);
+    campusAisle.receiveShadow = true;
+    campusGroup.add(campusAisle);
+
+    // Letrero de entrada del campus "FRAMEWORKS DE IA" en el acceso oeste (586, 0, 530)
+    const gateGroup = new THREE.Group();
+    gateGroup.position.set(xMin - 4, 0, cz);
+    [ -24, 24 ].forEach((pz) => {
+      const pylon = new THREE.Mesh(new THREE.BoxGeometry(4.2, 25, 4.2), this.materials.darkCarbon);
+      pylon.position.set(0, 12.5, pz);
+      pylon.castShadow = true;
+      gateGroup.add(pylon);
+    });
+    const gateBeam = new THREE.Mesh(new THREE.BoxGeometry(4.6, 8.8, 56), this.materials.darkTitanium);
+    gateBeam.position.set(0, 23, 0);
+    gateBeam.castShadow = true;
+    gateGroup.add(gateBeam);
+
+    const gateTex = this.createMonumentalWordSignTexture(
+      'FRAMEWORKS DE IA',
+      'CAMPUS DE ORQUESTACIÓN · TRAZAS · RAG',
+      '#8e7cc3'
+    );
+    const gateMat = this.createEmissiveSignMaterial(gateTex);
+    const gateWestFace = new THREE.Mesh(new THREE.PlaneGeometry(52, 8.0), gateMat);
+    gateWestFace.rotation.y = -Math.PI / 2;
+    gateWestFace.position.set(-2.5, 23, 0);
+    gateGroup.add(gateWestFace);
+
+    const gateSouthPlaque = new THREE.Mesh(new THREE.PlaneGeometry(34, 7.0), gateMat);
+    gateSouthPlaque.position.set(16, 7.5, 34);
+    gateGroup.add(gateSouthPlaque);
+
+    campusGroup.add(gateGroup);
+    this.scene.add(campusGroup);
+
+    // Hangar principal "FRAMEWORKS IA" (156 × 98 × 60 m, techo doble bóveda + vidrio)
+    const mainStage = this.stages.find((s) => s.id === 'campus-frameworks-main');
+    if (mainStage) {
+      this.buildSingleHangarStage(mainStage, { isDoubleVault: true });
+    }
+
+    // 4 hangares propios de tamaño normal (132 × 81.84 × 46 m), solo texto
+    ['campus-langchain', 'campus-langgraph', 'campus-langsmith', 'campus-langfuse'].forEach((id) => {
+      const st = this.stages.find((s) => s.id === id);
+      if (st) this.buildSingleHangarStage(st);
+    });
   }
 
   /**
    * Maquinaria interior de los hangares
    */
   buildHangarInteriorMachinery4(group, stage, accentMat) {
+    if (stage.id === 'campus-frameworks-main') {
+      // Bloque RAG & Vectores (racks luminosos de embeddings HNSW)
+      for (let rx = -46; rx <= -12; rx += 17) {
+        const vecRack = new THREE.Mesh(
+          new THREE.BoxGeometry(8, 22, 26),
+          this.materials.darkCarbon
+        );
+        vecRack.position.set(rx, 12.3, -12);
+        group.add(vecRack);
+
+        const vecGlow = new THREE.Mesh(new THREE.BoxGeometry(8.5, 2.2, 26.5), accentMat);
+        vecGlow.position.set(rx, 21, -12);
+        group.add(vecGlow);
+      }
+
+      // Núcleo de Observabilidad y trazas del campus en el ala derecha interior
+      const obsDesk = new THREE.Mesh(
+        new THREE.CylinderGeometry(14, 16, 4.5, 16),
+        this.materials.darkCarbon
+      );
+      obsDesk.position.set(32, 3.6, 8);
+      group.add(obsDesk);
+
+      const obsRing = new THREE.Mesh(new THREE.TorusGeometry(13, 1.0, 12, 32), accentMat);
+      obsRing.rotation.x = Math.PI / 2;
+      obsRing.position.set(32, 16, 8);
+      group.add(obsRing);
+      this.animatedObjects.push({ type: 'rotate-y', mesh: obsRing, speed: 0.9 });
+      return;
+    }
+
     if (stage.id === 'bodega-harness') {
       for (let gx = -38; gx <= 38; gx += 38) {
         const reactorCore = new THREE.Mesh(
@@ -1196,9 +1929,9 @@ export class Concept4Builder extends Concept3Builder {
    */
   buildGreenStripsWithTreesAndFence() {
     const stripXPositions = [-GREEN_X, GREEN_X];
-    const zMin = -220;
-    const zMax = 575;
-    const lenZ = zMax - zMin; // 795 m
+    const zMin = -180;
+    const zMax = 555;
+    const lenZ = zMax - zMin; // 735 m
     const centerZ = (zMin + zMax) * 0.5;
     const stripW = 24;
 
@@ -1346,9 +2079,6 @@ export class Concept4Builder extends Concept3Builder {
         this.buildLabCompanionRobot(cfg);
       }
     });
-
-    // Lote vacío en (+5.6 U, +490 m) — SIN EDIFICIO
-    this.buildEmptyReservedLot(LAB_X, 490);
   }
 
   buildSawtoothFactoryLab(cfg) {
@@ -1749,48 +2479,16 @@ export class Concept4Builder extends Concept3Builder {
     return tex;
   }
 
-  buildEmptyReservedLot(x, z) {
-    const lotGroup = new THREE.Group();
-    lotGroup.position.set(x, 0, z);
-
-    const lotPad = new THREE.Mesh(
-      new THREE.BoxGeometry(LAB_W, 0.5, LAB_D),
-      this.materials.districtSlabStone
-    );
-    lotPad.position.y = 0.25;
-    lotPad.receiveShadow = true;
-    lotGroup.add(lotPad);
-
-    const borderMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.6, metalness: 0.4 });
-    const t = 1.6;
-    const h = 0.9;
-    const topBar = new THREE.Mesh(new THREE.BoxGeometry(LAB_W, h, t), borderMat);
-    topBar.position.set(0, h / 2, -LAB_D / 2);
-    lotGroup.add(topBar);
-    const botBar = topBar.clone();
-    botBar.position.set(0, h / 2, LAB_D / 2);
-    lotGroup.add(botBar);
-
-    const leftBar = new THREE.Mesh(new THREE.BoxGeometry(t, h, LAB_D), borderMat);
-    leftBar.position.set(-LAB_W / 2, h / 2, 0);
-    lotGroup.add(leftBar);
-    const rightBar = leftBar.clone();
-    rightBar.position.set(LAB_W / 2, h / 2, 0);
-    lotGroup.add(rightBar);
-
-    this.scene.add(lotGroup);
-  }
-
   /**
-   * 13. CATEDRAL DEL ARNÉS Y ROBOT GIGANTE (340 m) JUNTO A 05 ARNÉS + AGENTE (-343.20, -150)
+   * 13. CATEDRAL DEL ARNÉS Y ROBOT GIGANTE (340 m) JUNTO A 04 ARNÉS + AGENTE (-343.20, -90)
    *     DEL LADO IZQUIERDO HACIA EL FONDO, SIN TAPAR LA SEDE DEVMINUS DESDE LA CÁMARA DE ENTRADA
    */
   buildLeftHarnessCathedralAndGiantRobot() {
     const harnessStage = this.stages.find((s) => s.id === 'bodega-harness');
     if (!harnessStage) return;
 
-    const cathedralPos = { x: -395, z: -455 };
-    const robotPos = { x: -275, z: -305 };
+    const cathedralPos = { x: -395, z: -420 };
+    const robotPos = { x: -270, z: -265 };
 
     const violetMat = new THREE.MeshStandardMaterial({
       color: harnessStage.accentHex,
@@ -1849,12 +2547,20 @@ export class Concept4Builder extends Concept3Builder {
     catGroup.add(catSign);
     group.add(catGroup);
 
-    // Calzada que une 05 Arnés + agente (-343.2, -150) -> Robot (-275, -305) -> Catedral (-395, -455)
-    const link1 = new THREE.Mesh(new THREE.BoxGeometry(36, 0.8, 175), this.materials.compoundPadDark);
-    link1.position.set((robotPos.x - HANGAR_X) * 0.5, 0.4, (robotPos.z - 150) * 0.5);
-    link1.rotation.y = Math.atan2(robotPos.x - (-HANGAR_X), robotPos.z - (-150));
+    // Calzada que une 04 Arnés + agente (-343.2, -90) -> Robot (-270, -265) -> Catedral (-395, -420)
+    const link1Len = Math.hypot(robotPos.x - (-HANGAR_X), robotPos.z - (-90));
+    const link1 = new THREE.Mesh(new THREE.BoxGeometry(36, 0.8, link1Len), this.materials.compoundPadDark);
+    link1.position.set((robotPos.x - HANGAR_X) * 0.5, 0.4, (robotPos.z - 90) * 0.5);
+    link1.rotation.y = Math.atan2(robotPos.x - (-HANGAR_X), robotPos.z - (-90));
     link1.receiveShadow = true;
     group.add(link1);
+
+    const link2Len = Math.hypot(cathedralPos.x - robotPos.x, cathedralPos.z - robotPos.z);
+    const link2 = new THREE.Mesh(new THREE.BoxGeometry(32, 0.8, link2Len), this.materials.compoundPadDark);
+    link2.position.set((cathedralPos.x + robotPos.x) * 0.5, 0.4, (cathedralPos.z + robotPos.z) * 0.5);
+    link2.rotation.y = Math.atan2(cathedralPos.x - robotPos.x, cathedralPos.z - robotPos.z);
+    link2.receiveShadow = true;
+    group.add(link2);
 
     // B. Plaza circular del Robot Gigante en (-275, -305)
     const robotBaseUnits = 170 * 2;
@@ -1984,7 +2690,7 @@ export class Concept4Builder extends Concept3Builder {
     // Placa "AGENTE = LLM + LOOP + ARNÉS" al pie del pedestal
     const plaqueTex = this.createMonumentalWordSignTexture(
       'AGENTE = LLM + LOOP + ARNÉS',
-      `ROBOT GIGANTE IA (${GIANT_ROBOT_HEIGHT_M}M) · JUNTO A 05 ARNÉS + AGENTE`,
+      `ROBOT GIGANTE IA (${GIANT_ROBOT_HEIGHT_M}M) · JUNTO A 04 ARNÉS + AGENTE`,
       '#7c5cbf'
     );
     const plaque = new THREE.Mesh(new THREE.PlaneGeometry(116, 24), this.createEmissiveSignMaterial(plaqueTex));
@@ -1993,5 +2699,28 @@ export class Concept4Builder extends Concept3Builder {
     robotGroup.add(plaque);
 
     this.scene.add(group);
+  }
+
+  /**
+   * 14. ACTUALIZACIÓN POR FRAME (INCLUYE LOD GPU < 400 M PARA AGENTES IA DENTRO DE LA TORRE)
+   */
+  update(delta, elapsed, cameraPos = null) {
+    super.update(delta, elapsed);
+
+    if (this.towerLODState) {
+      const { uniforms, closeInteriorGroup } = this.towerLODState;
+      uniforms.uTime.value = elapsed;
+
+      if (cameraPos) {
+        const clampedTowerY = THREE.MathUtils.clamp(cameraPos.y, 0, 590);
+        const towerDist = Math.hypot(cameraPos.x, cameraPos.y - clampedTowerY, cameraPos.z);
+        const isClose = towerDist < 400;
+        closeInteriorGroup.visible = isClose;
+        uniforms.uCloseActive.value = isClose ? 1.0 : 0.0;
+        if (isClose) {
+          uniforms.uFocusY.value = THREE.MathUtils.clamp(cameraPos.y, 45, 550);
+        }
+      }
+    }
   }
 }
