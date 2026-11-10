@@ -13,6 +13,7 @@ import { CONCEPTS } from './concepts/registry.js';
  */
 
 const SECTOR_ICONS = {
+  0: '🎛️',
   1: '📦',
   2: '🖥️',
   3: '⚙️',
@@ -82,7 +83,13 @@ class DubaiMegafactoryApp {
   }
 
   formatStageNum(stage) {
-    if (!stage || stage.isTower || stage.step === null || stage.step === undefined) {
+    if (!stage || stage.isTower) {
+      return '';
+    }
+    if (stage.codeNumber) {
+      return stage.codeNumber;
+    }
+    if (stage.step === null || stage.step === undefined) {
       return '';
     }
     return String(stage.step).padStart(2, '0');
@@ -545,48 +552,49 @@ class DubaiMegafactoryApp {
     layer.innerHTML = '';
 
     const isC4 = this.currentConceptId === 'concept4';
+    const scale4 = 0.095;
+    const originMapY = isC4 ? 72 : 112;
+    const mapScale = isC4 ? scale4 : 0.125;
+    const toMapX = (x) => Math.round((110 + x * mapScale) * 10) / 10;
+    const toMapY = (z) => Math.round((originMapY + z * mapScale) * 10) / 10;
+
     const bgC3 = document.getElementById('minimap-bg-concept3');
     const bgC4 = document.getElementById('minimap-bg-concept4');
     if (bgC3) bgC3.classList.toggle('hidden', isC4);
     if (bgC4) {
       bgC4.classList.toggle('hidden', !isC4);
-      if (isC4 && !bgC4.innerHTML.trim()) {
-        // Fondo simétrico de Concepto 4 (U = 132 m; escala 0.125, origen (0,0) en (110, 82))
-        const toX4 = (x) => (110 + x * 0.125).toFixed(1);
-        const toY4 = (z) => (82 + z * 0.125).toFixed(1);
+      if (isC4) {
+        const toX4 = (x) => (110 + x * scale4).toFixed(1);
+        const toY4 = (z) => (72 + z * scale4).toFixed(1);
         bgC4.innerHTML = `
           <!-- Plaza circular (0,0) radio 165m -->
-          <circle cx="${toX4(0)}" cy="${toY4(0)}" r="20.6" fill="rgba(75,141,255,0.12)" stroke="#4b8dff" stroke-width="1.2" />
-          <!-- Bulevar central de 0 a +540m -->
-          <line x1="${toX4(0)}" y1="${toY4(0)}" x2="${toX4(0)}" y2="${toY4(540)}" stroke="rgba(75,141,255,0.55)" stroke-width="2.2" />
-          <!-- Columnas de hangares (±274.56) -->
-          <rect x="${toX4(-340)}" y="${toY4(-170)}" width="16.5" height="86" rx="2" fill="rgba(59,130,246,0.15)" stroke="rgba(59,130,246,0.5)" stroke-width="0.9" />
-          <rect x="${toX4(208)}" y="${toY4(-170)}" width="16.5" height="86" rx="2" fill="rgba(249,115,22,0.15)" stroke="rgba(249,115,22,0.5)" stroke-width="0.9" />
-          <!-- Franjas verdes (±405.24) -->
-          <line x1="${toX4(-405.24)}" y1="${toY4(-171.6)}" x2="${toX4(-405.24)}" y2="${toY4(514.8)}" stroke="#22c55e" stroke-width="2.4" stroke-opacity="0.7" />
-          <line x1="${toX4(405.24)}" y1="${toY4(-171.6)}" x2="${toX4(405.24)}" y2="${toY4(514.8)}" stroke="#22c55e" stroke-width="2.4" stroke-opacity="0.7" />
-          <!-- Lote vacío (+597.96, +426.36) -->
-          <rect x="${toX4(472)}" y="${toY4(356)}" width="31" height="17.5" rx="1.5" fill="none" stroke="rgba(148,163,184,0.45)" stroke-width="0.9" stroke-dasharray="2 2" />
-          <!-- Entrada DEVMINUS -->
-          <rect x="96" y="${toY4(540)}" width="28" height="4.5" rx="2" fill="rgba(75,141,255,0.85)" />
+          <circle cx="${toX4(0)}" cy="${toY4(0)}" r="${(165 * scale4).toFixed(1)}" fill="rgba(75,141,255,0.12)" stroke="#4b8dff" stroke-width="1.2" />
+          <!-- Bulevar central y bifurcación -->
+          <line x1="${toX4(0)}" y1="${toY4(0)}" x2="${toX4(0)}" y2="${toY4(840)}" stroke="rgba(75,141,255,0.55)" stroke-width="2.0" />
+          <!-- Parqueaderos frontales (±235, +765) -->
+          <rect x="${toX4(-340)}" y="${toY4(700)}" width="${(210 * scale4).toFixed(1)}" height="${(130 * scale4).toFixed(1)}" rx="1.5" fill="rgba(148,163,184,0.18)" stroke="rgba(148,163,184,0.45)" stroke-width="0.8" />
+          <rect x="${toX4(130)}" y="${toY4(700)}" width="${(210 * scale4).toFixed(1)}" height="${(130 * scale4).toFixed(1)}" rx="1.5" fill="rgba(148,163,184,0.18)" stroke="rgba(148,163,184,0.45)" stroke-width="0.8" />
+          <!-- Franjas verdes (±501.60 m) -->
+          <line x1="${toX4(-501.6)}" y1="${toY4(-220)}" x2="${toX4(-501.6)}" y2="${toY4(575)}" stroke="#22c55e" stroke-width="2.2" stroke-opacity="0.72" />
+          <line x1="${toX4(501.6)}" y1="${toY4(-220)}" x2="${toX4(501.6)}" y2="${toY4(575)}" stroke="#22c55e" stroke-width="2.2" stroke-opacity="0.72" />
+          <!-- Lote vacío (+739.20, +490) -->
+          <rect x="${toX4(614)}" y="${toY4(420)}" width="${(250.8 * scale4).toFixed(1)}" height="${(141.2 * scale4).toFixed(1)}" rx="1.5" fill="none" stroke="rgba(148,163,184,0.45)" stroke-width="0.9" stroke-dasharray="2 2" />
+          <!-- Entrada DEVMINUS (+615) -->
+          <rect x="97" y="${toY4(615)}" width="26" height="4" rx="1.5" fill="rgba(75,141,255,0.85)" />
         `;
       }
     }
 
-    // Mapeo de coordenadas de mundo (x, z) al viewBox 0..220 del minimapa:
-    const originMapY = isC4 ? 82 : 112;
-    const toMapX = (x) => Math.round((110 + x * 0.125) * 10) / 10;
-    const toMapY = (z) => Math.round((originMapY + z * 0.125) * 10) / 10;
-
-    // Indicador del Robot Gigante IA
-    const rx = toMapX(330);
-    const ry = toMapY(-400);
+    // Indicador del Robot Gigante IA (en Concept 4 junto a 05 Arnés en la izquierda: -275, -305)
+    const rx = toMapX(isC4 ? -275 : 330);
+    const ry = toMapY(isC4 ? -305 : -400);
     const robotGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
     robotGroup.setAttribute('class', 'cursor-pointer');
     robotGroup.innerHTML = isC4
       ? `
-      <circle cx="${rx}" cy="${ry}" r="6.5" fill="rgba(124, 58, 237, 0.2)" stroke="#7c3aed" stroke-width="1.2" />
-      <circle cx="${rx}" cy="${ry}" r="3.4" fill="#181c24" stroke="#7c3aed" stroke-width="1.4" />
+      <line x1="${rx}" y1="${ry}" x2="${toMapX(-343.2)}" y2="${toMapY(-150)}" stroke="#7c5cbf" stroke-width="1.3" stroke-dasharray="2 2" />
+      <circle cx="${rx}" cy="${ry}" r="6.0" fill="rgba(124, 92, 191, 0.25)" stroke="#7c5cbf" stroke-width="1.2" />
+      <circle cx="${rx}" cy="${ry}" r="3.2" fill="#181c24" stroke="#7c5cbf" stroke-width="1.3" />
     `
       : `
       <line x1="${rx}" y1="${ry}" x2="${toMapX(430)}" y2="${toMapY(-560)}" stroke="#7c3aed" stroke-width="1.5" stroke-dasharray="2 2" />
@@ -671,9 +679,11 @@ class DubaiMegafactoryApp {
     const cone = document.getElementById('minimap-camera-cone');
     if (!cone) return;
 
-    const originMapY = this.currentConceptId === 'concept4' ? 82 : 112;
-    const u = Math.max(12, Math.min(208, 110 + this.camera.position.x * 0.125));
-    const v = Math.max(12, Math.min(212, originMapY + this.camera.position.z * 0.125));
+    const isC4 = this.currentConceptId === 'concept4';
+    const mapScale = isC4 ? 0.095 : 0.125;
+    const originMapY = isC4 ? 72 : 112;
+    const u = Math.max(12, Math.min(208, 110 + this.camera.position.x * mapScale));
+    const v = Math.max(12, Math.min(212, originMapY + this.camera.position.z * mapScale));
 
     const dx = this.controls.target.x - this.camera.position.x;
     const dz = this.controls.target.z - this.camera.position.z;
@@ -756,8 +766,8 @@ class DubaiMegafactoryApp {
       this.closeContextCard();
       if (isC4) {
         this.flyToView(
-          new THREE.Vector3(0, 1980, 150),
-          new THREE.Vector3(0, 0, 140),
+          new THREE.Vector3(0, 2380, 225),
+          new THREE.Vector3(0, 0, 200),
           false
         );
       } else {
@@ -848,7 +858,12 @@ class DubaiMegafactoryApp {
       }
 
       // C. Etiqueta 3D flotante unida a su edificio con una línea fina vertical
-      // La Torre DevMinus no lleva número de hangar ("TORRE DEVMINUS")
+      // En Concepto 4 (Paso 5): sin etiquetas flotantes grandes para hangares; solo laboratorios y sede
+      const isFactoryLab = Boolean(stage.isFactoryLab);
+      if (this.currentConceptId === 'concept4' && !isTower && !isFactoryLab) {
+        return;
+      }
+
       const labelEl = document.createElement('div');
       labelEl.className = 'floating-3d-label pointer-events-auto cursor-pointer select-none';
       const prefixHTML = isTower
@@ -880,16 +895,20 @@ class DubaiMegafactoryApp {
       const pillEl = labelEl.querySelector('.label-pill');
       const roleSpanEl = labelEl.querySelector('.label-role-span');
 
-      const isFactoryLab = Boolean(stage.isFactoryLab);
-      const topRoofY = isFactoryLab
-        ? stage.dimensions.height + 46
-        : isPartnerTower
-          ? 392
-          : isTower
-            ? 592
-            : stage.id === 'bodega-harness'
-              ? stage.dimensions.height + 6
-              : stage.dimensions.height + 4;
+      const anchorOff = stage.labelAnchorOffset || null;
+      const anchorX = stage.position.x + (anchorOff?.x || 0);
+      const anchorZ = stage.position.z + (anchorOff?.z || 0);
+      const topRoofY = anchorOff?.y
+        ? anchorOff.y
+        : isFactoryLab
+          ? stage.dimensions.height + 46
+          : isPartnerTower
+            ? 392
+            : isTower
+              ? 592
+              : stage.id === 'bodega-harness'
+                ? stage.dimensions.height + 6
+                : stage.dimensions.height + 4;
 
       this.floatingLabels.push({
         element: labelEl,
@@ -899,12 +918,14 @@ class DubaiMegafactoryApp {
         stageId: stage.id,
         isTower,
         topRoofY,
+        anchorX,
+        anchorZ,
         buildingCenter: new THREE.Vector3(
           stage.position.x,
           isFactoryLab ? 52 : isPartnerTower ? 190 : isTower ? 250 : stage.dimensions.height * 0.5,
           stage.position.z
         ),
-        worldPos: new THREE.Vector3(stage.position.x, topRoofY, stage.position.z),
+        worldPos: new THREE.Vector3(anchorX, topRoofY, anchorZ),
         isVisible: true,
         currentLod: 'medium'
       });
@@ -1536,14 +1557,16 @@ class DubaiMegafactoryApp {
       }
 
       let anchorY = item.topRoofY;
-      tempV.set(item.stage.position.x, anchorY, item.stage.position.z).project(this.camera);
+      const ax = item.anchorX ?? item.stage.position.x;
+      const az = item.anchorZ ?? item.stage.position.z;
+      tempV.set(ax, anchorY, az).project(this.camera);
 
       if (item.isTower && !item.stage.isFactoryLab && tempV.z <= 1) {
         let testScreenY = -(tempV.y * halfH) + halfH;
         const testHeights = [460, 345, 230, 140];
         for (let i = 0; i < testHeights.length && testScreenY - 64 < safeTop; i++) {
           anchorY = testHeights[i];
-          tempV.set(item.stage.position.x, anchorY, item.stage.position.z).project(this.camera);
+          tempV.set(ax, anchorY, az).project(this.camera);
           testScreenY = -(tempV.y * halfH) + halfH;
         }
       }
@@ -1625,13 +1648,31 @@ class DubaiMegafactoryApp {
           }
           return;
         }
-        y -= 36;
-        rect = {
-          left: x - estWidth / 2,
-          right: x + estWidth / 2,
-          top: y - totalHeight,
-          bottom: y
-        };
+        // Resolución iterativa de colisión para que ninguna etiqueta se monte sobre otra (Paso 6)
+        const baseX = x;
+        const baseY = y;
+        const shifts = [
+          [0, -48], [0, -96], [-85, -48], [85, -48],
+          [0, 56], [-110, 0], [110, 0], [0, -144]
+        ];
+        for (let sIdx = 0; sIdx < shifts.length; sIdx++) {
+          const candX = baseX + shifts[sIdx][0];
+          const candY = baseY + shifts[sIdx][1];
+          const candRect = {
+            left: candX - estWidth / 2,
+            right: candX + estWidth / 2,
+            top: candY - totalHeight,
+            bottom: candY
+          };
+          const outB =
+            candRect.left < 6 || candRect.right > W - 6 || candRect.top < safeTop || candRect.bottom > H - 6;
+          if (!outB && !acceptedRects.some((acc) => this.rectsOverlap(candRect, acc)) && !uiRects.some((ui) => this.rectsOverlap(candRect, ui))) {
+            x = candX;
+            y = candY;
+            rect = candRect;
+            break;
+          }
+        }
       }
 
       acceptedRects.push(rect);
