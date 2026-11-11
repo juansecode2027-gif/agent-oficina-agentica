@@ -16,12 +16,18 @@ from pathlib import Path
 from perfil import cargar_perfiles
 
 VERSION_PANEL = 1
+RAIZ_CLAUDE = Path(__file__).resolve().parents[1]
 COLORES = {"agente": "#7F77DD", "verificacion": "#1D9E75", "eventos": "#D4537E", "mejora": "#7A8B00",
            "persona": "#D85A30", "registro": "#378ADD", "limites": "#BA7517", "entrada": "#8a8f99"}
 BOTONES = {"ai-engineering": "AI ENGINEER", "frontend-ux": "AGENTES FRONTEND"}
 LOOPS = {1: ("Loop 1 · agente", "agente"), 2: ("Loop 2 · verificación", "verificacion"),
          3: ("Loop 3 · eventos", "eventos"), 4: ("Loop 4 · mejora", "mejora")}
 ORDEN_SECCIONES = ["Rol", "Qué recibe", "Qué entrega", "Qué puede hacer", "Qué no puede hacer", "Cuándo escala", "Revisión", "Instrucciones"]
+
+
+def ejecutor_real_existe() -> bool:
+    """El ejecutor que llama a Claude Code (agentes-sdk/ejecutor_claude_code.py): lo que separa «diseñado» de «construido» en el Loop 1."""
+    return (RAIZ_CLAUDE / "agentes-sdk" / "ejecutor_claude_code.py").is_file()
 
 
 def _json(ruta: Path) -> dict:
@@ -108,8 +114,10 @@ def _loop1(a: dict, mejora: str) -> dict:
               "Cada llamada y cada herramienta queda anotada.", "Evento por llamada con tokens, tope y responsable.",
               "Se escribe la traza de la corrida.", "Sin trazas no hay evals ni mejora (Loop 4).", "Anotar en la traza el motivo de cada herramienta pedida."),
     ]
-    return {"n": 1, "nombre": LOOPS[1][0], "color": COLORES["agente"], "estado": "diseñado",
-            "por_que_estado": "La ficha, los permisos y el motor están hechos y probados con agentes simulados; falta el ejecutor real que llame a Claude.",
+    real = ejecutor_real_existe()
+    return {"n": 1, "nombre": LOOPS[1][0], "color": COLORES["agente"], "estado": "construido" if real else "diseñado",
+            "por_que_estado": ("La ficha, los permisos, el motor y el ejecutor real (Claude Code) están hechos; el ejecutor se probó con un paso mínimo por agente. Falta la primera corrida completa."
+                               if real else "La ficha, los permisos y el motor están hechos y probados con agentes simulados; falta el ejecutor real que llame a Claude."),
             "piezas": piezas, "aristas": _aristas(aristas), "pasos": pasos}
 
 
@@ -136,7 +144,8 @@ def _loop2(a: dict) -> dict:
               "El trabajo queda esperando su visto bueno.", "Es una regla del proyecto, no una opción.", "Medir cuántos rechazos hay y en qué paso para afinar la rúbrica."),
     ]
     return {"n": 2, "nombre": LOOPS[2][0], "color": COLORES["verificacion"], "estado": "diseñado",
-            "por_que_estado": "El motor ya aplica correcciones y aprobación (probado con agentes simulados); falta el ejecutor real y medir las rúbricas con corridas reales.",
+            "por_que_estado": ("El motor aplica correcciones y aprobación y el ejecutor real le entrega a cada revisor su rúbrica cuando el piso tiene una; falta medir las rúbricas con una corrida real."
+                               if ejecutor_real_existe() else "El motor ya aplica correcciones y aprobación (probado con agentes simulados); falta el ejecutor real y medir las rúbricas con corridas reales."),
             "piezas": piezas, "aristas": _aristas(aristas), "pasos": pasos}
 
 
