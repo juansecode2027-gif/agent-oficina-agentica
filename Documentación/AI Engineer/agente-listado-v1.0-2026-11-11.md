@@ -29,6 +29,22 @@ Listado completo de punta a punta de lo que debe tener un agente: 88 conceptos n
 - 14. Deployment & Operations (despliegue y operación)
 - 15. Business Integration (integración con el negocio)
 - 16. Resumen y jerarquía
+- 17. Checklist para el proyecto
+   - 17.1 Resumen y cómo leerlo
+   - 17.2 Definición del agente (conceptos 1 a 5)
+   - 17.3 LLM (conceptos 6 a 10)
+   - 17.4 Los cuatro loops (conceptos 11 a 26)
+   - 17.5 Ingeniería de contexto (conceptos 27 a 32)
+   - 17.6 RAG (conceptos 33 a 42)
+   - 17.7 Herramientas (conceptos 43 a 49)
+   - 17.8 Memoria (conceptos 50 a 54)
+   - 17.9 Planeación y multiagente (conceptos 55 a 59)
+   - 17.10 Control humano y seguridad (conceptos 60 a 66)
+   - 17.11 Observabilidad (conceptos 67 a 71)
+   - 17.12 Evals (conceptos 72 a 77)
+   - 17.13 Despliegue y operación (conceptos 78 a 84)
+   - 17.14 Integración con el negocio (conceptos 85 a 88)
+   - 17.15 Lo necesario que falta, por grupos
 
 ## 1. Cómo leer este listado
 
@@ -251,3 +267,236 @@ La lógica: el modelo no conoce tus documentos; se los buscas y se los pasas jus
 | Previo | 5 de 88 |
 
 La suma supera 88 porque un concepto puede tener más de una etiqueta.
+
+## 17. Checklist para el proyecto
+
+Estado de los 88 conceptos para la parte del proyecto que construye los agentes: el departamento **AI Engineering** (la fábrica de agentes), corriendo en la máquina local de Juanse. Es una foto del **2026-11-11** y cambia a medida que avanza el proyecto. Para actualizarla se cambia aquí y se regenera el `.md`. El criterio de «necesario» es del proyecto y se puede discutir.
+
+### 17.1 Resumen y cómo leerlo
+
+| Marca | Qué significa |
+|---|---|
+| ✅ Llevamos | Ya lo tenemos y funciona. |
+| ❌ Falta | No existe, o lo que hay no alcanza. |
+| 🔴 Necesario | Lo necesita esta parte del proyecto en esta etapa: la fábrica de agentes corriendo en la máquina de Juanse, con Juanse como único usuario. |
+| ⚪ No necesario | Todavía no hace falta. Puede pasar a necesario más adelante. |
+
+**Cuántos llevamos**
+
+| Grupo | Conceptos | Llevamos | Faltan |
+|---|---|---|---|
+| **Necesarios** | 63 | 41 | **22** |
+| No necesarios | 25 | 1 | 24 |
+| **Todos** | 88 | **42** | 46 |
+
+**Avance por sección**
+
+| Sección | Conceptos | Llevamos | Necesarios | Necesarios que llevamos | Necesarios que faltan |
+|---|---|---|---|---|---|
+| Definición del agente | 1 a 5 | 3 de 5 | 5 | 3 | 2 |
+| LLM | 6 a 10 | 2 de 5 | 2 | 2 | 0 |
+| Los cuatro loops | 11 a 26 | 5 de 16 | 13 | 5 | 8 |
+| Ingeniería de contexto | 27 a 32 | 3 de 6 | 4 | 3 | 1 |
+| RAG | 33 a 42 | 7 de 10 | 8 | 7 | 1 |
+| Herramientas | 43 a 49 | 5 de 7 | 6 | 5 | 1 |
+| Memoria | 50 a 54 | 3 de 5 | 5 | 3 | 2 |
+| Planeación y multiagente | 55 a 59 | 3 de 5 | 3 | 3 | 0 |
+| Control humano y seguridad | 60 a 66 | 5 de 7 | 6 | 5 | 1 |
+| Observabilidad | 67 a 71 | 3 de 5 | 2 | 2 | 0 |
+| Evals | 72 a 77 | 0 de 6 | 4 | 0 | 4 |
+| Despliegue y operación | 78 a 84 | 2 de 7 | 3 | 2 | 1 |
+| Integración con el negocio | 85 a 88 | 1 de 4 | 2 | 1 | 1 |
+
+### 17.2 Definición del agente (conceptos 1 a 5)
+
+| Estado | ¿Necesario? | Nº | Concepto | Nota |
+|---|---|---|---|---|
+| ✅ Llevamos | 🔴 Necesario | **1** | Objetivo y alcance | Está en CLAUDE.md y en cada ficha |
+| ❌ Falta | 🔴 Necesario | **2** | Criterio de éxito con número | El RAG lo tiene (hit ≥ 0,8); la fábrica no |
+| ✅ Llevamos | 🔴 Necesario | **3** | Nivel de autonomía | Nada se aplica sin aprobación de Juanse |
+| ✅ Llevamos | 🔴 Necesario | **4** | Agente libre o workflow | Grafo fijo; el agente decide dentro de su paso |
+| ❌ Falta | 🔴 Necesario | **5** | Canales | Hoy solo terminal; falta el chat de Recepción |
+
+### 17.3 LLM (conceptos 6 a 10)
+
+| Estado | ¿Necesario? | Nº | Concepto | Nota |
+|---|---|---|---|---|
+| ✅ Llevamos | 🔴 Necesario | **6** | Elección de modelo | Opus para 3 agentes, Sonnet para 9 |
+| ❌ Falta | ⚪ No necesario | **7** | Enrutamiento de modelos | El modelo va fijo por rol; alcanza |
+| ❌ Falta | ⚪ No necesario | **8** | Parámetros (temperature, max_tokens) | Hay tope de tokens; la temperature no se puede fijar |
+| ✅ Llevamos | 🔴 Necesario | **9** | Salida estructurada | Resultado en JSON con esquema |
+| ❌ Falta | ⚪ No necesario | **10** | Modelo de respaldo | Si algo falla, la corrida termina «fallida» |
+
+### 17.4 Los cuatro loops (conceptos 11 a 26)
+
+| Estado | ¿Necesario? | Nº | Concepto | Nota |
+|---|---|---|---|---|
+| ✅ Llevamos | 🔴 Necesario | **11** | ReAct (pensar, usar herramienta, repetir) | Lo hace Claude Code; visto en las 12 pruebas |
+| ✅ Llevamos | 🔴 Necesario | **12** | Condición de parada | El agente entrega el resultado y termina |
+| ❌ Falta | 🔴 Necesario | **13** | Tope de vueltas del loop | Hay tiempo máximo; falta tope de turnos |
+| ✅ Llevamos | 🔴 Necesario | **14** | Hooks / middleware | La guardia revisa cada uso de herramienta |
+| ❌ Falta | 🔴 Necesario | **15** | Grader (quien califica) | Hay revisores en el grafo, sin rúbrica ni medición |
+| ❌ Falta | 🔴 Necesario | **16** | Rúbrica | Ninguna escrita |
+| ✅ Llevamos | 🔴 Necesario | **17** | Reintento con notas | Máx. 3 vueltas; probado solo con simulación |
+| ❌ Falta | ⚪ No necesario | **18** | Autocorrección | Choca con la regla: quien escribe no revisa |
+| ❌ Falta | ⚪ No necesario | **19** | Triggers (algo despierta al agente) | La fábrica arranca por encargo de Juanse |
+| ✅ Llevamos | 🔴 Necesario | **20** | Colas | Cola de repositorios, máx. 3 activos |
+| ❌ Falta | 🔴 Necesario | **21** | Efectos en el mundo | Falta integrar la rama que Juanse aprueba |
+| ❌ Falta | ⚪ No necesario | **22** | Idempotencia | Solo importa cuando haya eventos |
+| ❌ Falta | 🔴 Necesario | **23** | Analizar trazas | Hay trazas y monitor; falta el analista |
+| ❌ Falta | 🔴 Necesario | **24** | Encontrar fallas repetidas | Depende del anterior |
+| ❌ Falta | 🔴 Necesario | **25** | Corregir la pieza del arnés | Depende del anterior |
+| ❌ Falta | 🔴 Necesario | **26** | Evals de regresión | Sin evals de agentes |
+
+### 17.5 Ingeniería de contexto (conceptos 27 a 32)
+
+| Estado | ¿Necesario? | Nº | Concepto | Nota |
+|---|---|---|---|---|
+| ✅ Llevamos | 🔴 Necesario | **27** | System prompt | Ficha + reglas del piso, por agente |
+| ❌ Falta | 🔴 Necesario | **28** | Ingeniería de contexto | Pasa resúmenes; sin estrategia medida |
+| ❌ Falta | ⚪ No necesario | **29** | Resumir o recortar | Pasos cortos; Claude Code compacta solo |
+| ✅ Llevamos | 🔴 Necesario | **30** | Sacar contexto afuera | Documentos a su carpeta; pasa el resumen |
+| ✅ Llevamos | 🔴 Necesario | **31** | Caché de prompt | Lo hace Claude Code; se vieron 14 a 42 mil leídos |
+| ❌ Falta | ⚪ No necesario | **32** | Ejemplos (few-shot) | Se agregan si una rúbrica los pide |
+
+### 17.6 RAG (conceptos 33 a 42)
+
+| Estado | ¿Necesario? | Nº | Concepto | Nota |
+|---|---|---|---|---|
+| ✅ Llevamos | 🔴 Necesario | **33** | Ingesta | 118 documentos .md |
+| ✅ Llevamos | 🔴 Necesario | **34** | Troceado | Por títulos, sin cortar tablas |
+| ✅ Llevamos | 🔴 Necesario | **35** | Embeddings | bge-m3, en tu máquina |
+| ✅ Llevamos | 🔴 Necesario | **36** | Almacén vectorial | SQLite |
+| ✅ Llevamos | 🔴 Necesario | **37** | Recuperación | Mixta: texto + significado |
+| ❌ Falta | ⚪ No necesario | **38** | Re-ranking | Solo si el RAG sigue fallando |
+| ❌ Falta | ⚪ No necesario | **39** | Reescribir la pregunta | Igual que el anterior |
+| ✅ Llevamos | 🔴 Necesario | **40** | RAG agéntico | El agente consulta con buscar-conocimiento |
+| ✅ Llevamos | 🔴 Necesario | **41** | Fundamentar y citar | Cita o responde «no sé» |
+| ❌ Falta | 🔴 Necesario | **42** | Evaluación del RAG | Mide recuperación (hit 0,81); falta la fidelidad |
+
+### 17.7 Herramientas (conceptos 43 a 49)
+
+| Estado | ¿Necesario? | Nº | Concepto | Nota |
+|---|---|---|---|---|
+| ✅ Llevamos | 🔴 Necesario | **43** | Definición de herramientas | Catálogo de 18 |
+| ✅ Llevamos | 🔴 Necesario | **44** | Salida de la herramienta | La búsqueda devuelve 5 trozos con cita |
+| ✅ Llevamos | 🔴 Necesario | **45** | Errores de herramienta | La guardia explica por qué niega |
+| ❌ Falta | 🔴 Necesario | **46** | Timeouts y reintentos | Hay tiempo máximo por paso; sin reintentos |
+| ❌ Falta | ⚪ No necesario | **47** | MCP | Las herramientas son comandos locales |
+| ✅ Llevamos | 🔴 Necesario | **48** | Ejecución de código aislada | Copia aparte y comandos exactos; no es contenedor |
+| ✅ Llevamos | 🔴 Necesario | **49** | Herramientas de lectura y de escritura | Lectura libre; escritura por rutas |
+
+### 17.8 Memoria (conceptos 50 a 54)
+
+| Estado | ¿Necesario? | Nº | Concepto | Nota |
+|---|---|---|---|---|
+| ✅ Llevamos | 🔴 Necesario | **50** | Memoria corta | El historial pasa entre pasos |
+| ❌ Falta | 🔴 Necesario | **51** | Memoria larga | La memoria episódica de las corridas está vacía |
+| ✅ Llevamos | 🔴 Necesario | **52** | Tipos: semántica, episódica, procedimental | Los tres existen y tienen monitor |
+| ✅ Llevamos | 🔴 Necesario | **53** | Estado | SQLite + resultado de cada paso |
+| ❌ Falta | 🔴 Necesario | **54** | Ejecución duradera | Si se corta, no retoma |
+
+### 17.9 Planeación y multiagente (conceptos 55 a 59)
+
+| Estado | ¿Necesario? | Nº | Concepto | Nota |
+|---|---|---|---|---|
+| ✅ Llevamos | 🔴 Necesario | **55** | Planeación | Paso «plan» del Líder |
+| ✅ Llevamos | 🔴 Necesario | **56** | Subagentes | 12 agentes, cada uno en su llamada |
+| ✅ Llevamos | 🔴 Necesario | **57** | Patrones (supervisor, relevos) | Supervisor: el Líder |
+| ❌ Falta | ⚪ No necesario | **58** | Deep Agents | Es un marco de LangChain; usamos el propio |
+| ❌ Falta | ⚪ No necesario | **59** | Tareas largas | Con pausa y topes alcanza por ahora |
+
+### 17.10 Control humano y seguridad (conceptos 60 a 66)
+
+| Estado | ¿Necesario? | Nº | Concepto | Nota |
+|---|---|---|---|---|
+| ✅ Llevamos | 🔴 Necesario | **60** | Aprobación humana | Puertas de Juanse; se responde desde terminal u oficina |
+| ❌ Falta | 🔴 Necesario | **61** | Filtros de entrada (prompt injection) | Clave cuando entren repos de clientes |
+| ✅ Llevamos | 🔴 Necesario | **62** | Filtros de salida | Formato, rutas y secretos; no datos personales |
+| ✅ Llevamos | 🔴 Necesario | **63** | Mínimo privilegio | Permisos por rol y por ruta |
+| ✅ Llevamos | 🔴 Necesario | **64** | Manejo de secretos | Sin claves en archivos; usa tu plan |
+| ✅ Llevamos | 🔴 Necesario | **65** | Registro de auditoría | Trazas + registro de la guardia + aprobaciones |
+| ❌ Falta | ⚪ No necesario | **66** | Cumplimiento (Habeas Data) | Sí cuando entren repos con datos personales |
+
+### 17.11 Observabilidad (conceptos 67 a 71)
+
+| Estado | ¿Necesario? | Nº | Concepto | Nota |
+|---|---|---|---|---|
+| ✅ Llevamos | 🔴 Necesario | **67** | Trazas | Siempre encendidas |
+| ✅ Llevamos | 🔴 Necesario | **68** | Métricas | Tokens, turnos, tiempo y costo estimado |
+| ❌ Falta | ⚪ No necesario | **69** | Opinión del usuario | Aún no hay usuarios |
+| ❌ Falta | ⚪ No necesario | **70** | Alertas | Por ahora se ve en el panel |
+| ✅ Llevamos | ⚪ No necesario | **71** | Colas de anotación | Se pueden anotar trazas; la cola no hace falta |
+
+### 17.12 Evals (conceptos 72 a 77)
+
+| Estado | ¿Necesario? | Nº | Concepto | Nota |
+|---|---|---|---|---|
+| ❌ Falta | 🔴 Necesario | **72** | Dataset de oro | Solo existe el del RAG (32 preguntas) |
+| ❌ Falta | 🔴 Necesario | **73** | Evals antes de producción | Solo las del RAG |
+| ❌ Falta | ⚪ No necesario | **74** | Evals en producción | Aún no hay producción |
+| ❌ Falta | 🔴 Necesario | **75** | Evals de trayectoria | Revisar que use las herramientas correctas |
+| ❌ Falta | 🔴 Necesario | **76** | Pruebas de regresión | Sin evals de agentes |
+| ❌ Falta | ⚪ No necesario | **77** | Experimentos A/B | Una perilla por ciclo contra la línea base basta |
+
+### 17.13 Despliegue y operación (conceptos 78 a 84)
+
+| Estado | ¿Necesario? | Nº | Concepto | Nota |
+|---|---|---|---|---|
+| ❌ Falta | ⚪ No necesario | **78** | Despliegue | Todo corre local |
+| ❌ Falta | ⚪ No necesario | **79** | Streaming | Nadie mira la respuesta en vivo |
+| ❌ Falta | ⚪ No necesario | **80** | Escala y concurrencia | Un solo usuario; los pasos en paralelo ya funcionan |
+| ✅ Llevamos | 🔴 Necesario | **81** | Control de costo | Topes por llamada y por trabajo; pausa |
+| ❌ Falta | 🔴 Necesario | **82** | Versionado | Las trazas no guardan la versión del arnés |
+| ❌ Falta | ⚪ No necesario | **83** | CI/CD con evals | Cuando existan evals de agentes |
+| ✅ Llevamos | 🔴 Necesario | **84** | Degradación elegante | Si falla, la corrida termina «fallida»; no inventa |
+
+### 17.14 Integración con el negocio (conceptos 85 a 88)
+
+| Estado | ¿Necesario? | Nº | Concepto | Nota |
+|---|---|---|---|---|
+| ❌ Falta | ⚪ No necesario | **85** | Conectores | Hoy solo repositorios locales |
+| ✅ Llevamos | 🔴 Necesario | **86** | Contratos de datos | Resultado con esquema; JSON del panel con versión |
+| ❌ Falta | 🔴 Necesario | **87** | UX del agente | Panel y oficina 3D en construcción (Gemini) |
+| ❌ Falta | ⚪ No necesario | **88** | Medir el impacto | Cuando haya corridas reales |
+
+### 17.15 Lo necesario que falta, por grupos
+
+Son los 22 conceptos con ❌ y 🔴, agrupados por para qué sirven.
+
+**Para poder correr la fábrica completa**
+
+- **13 · Tope de vueltas del loop:** Hay tiempo máximo; falta tope de turnos.
+- **21 · Efectos en el mundo:** Falta integrar la rama que Juanse aprueba.
+- **46 · Timeouts y reintentos:** Hay tiempo máximo por paso; sin reintentos.
+- **54 · Ejecución duradera:** Si se corta, no retoma.
+
+**Para saber si funciona**
+
+- **2 · Criterio de éxito con número:** El RAG lo tiene (hit ≥ 0,8); la fábrica no.
+- **15 · Grader (quien califica):** Hay revisores en el grafo, sin rúbrica ni medición.
+- **16 · Rúbrica:** Ninguna escrita.
+- **42 · Evaluación del RAG:** Mide recuperación (hit 0,81); falta la fidelidad.
+- **72 · Dataset de oro:** Solo existe el del RAG (32 preguntas).
+- **73 · Evals antes de producción:** Solo las del RAG.
+- **75 · Evals de trayectoria:** Revisar que use las herramientas correctas.
+- **76 · Pruebas de regresión:** Sin evals de agentes.
+
+**Para que mejore sola (Loop 4)**
+
+- **23 · Analizar trazas:** Hay trazas y monitor; falta el analista.
+- **24 · Encontrar fallas repetidas:** Depende del anterior.
+- **25 · Corregir la pieza del arnés:** Depende del anterior.
+- **26 · Evals de regresión:** Sin evals de agentes.
+- **28 · Ingeniería de contexto:** Pasa resúmenes; sin estrategia medida.
+- **51 · Memoria larga:** La memoria episódica de las corridas está vacía.
+- **82 · Versionado:** Las trazas no guardan la versión del arnés.
+
+**Seguridad**
+
+- **61 · Filtros de entrada (prompt injection):** Clave cuando entren repos de clientes.
+
+**La cara del producto**
+
+- **5 · Canales:** Hoy solo terminal; falta el chat de Recepción.
+- **87 · UX del agente:** Panel y oficina 3D en construcción (Gemini).
