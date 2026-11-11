@@ -214,6 +214,8 @@ class EjecutorClaudeCode:
             raise EjecutorFallo(f"no pude lanzar Claude Code: {e}") from None
         if r.returncode != 0 and not (r.stdout or "").strip():
             raise EjecutorFallo(f"Claude Code salió con código {r.returncode}: {(r.stderr or '').strip()[:300]}")
+        # la salida cruda queda en la carpeta del agente: sirve para diagnosticar sin volver a gastar
+        (orden.docs_agente / f"salida-{paso['id']}-{intento}.json").write_text(r.stdout or "", encoding="utf-8")
         entrega, meta = interpretar_salida(r.stdout)
 
         eventos = self._eventos_de_la_guardia(orden.registro)
@@ -223,7 +225,9 @@ class EjecutorClaudeCode:
         leidos = int(uso.get("cache_read_input_tokens", 0))
         eventos.append({"tipo": "uso_claude_code", "turnos": meta.get("num_turns"), "duracion_ms": meta.get("duration_ms"),
                         "tokens_cache_lectura": leidos, "costo_estimado_usd": meta.get("total_cost_usd"),
-                        "modelo_pedido": perfil.modelo})
+                        "modelo_pedido": perfil.modelo,
+                        "modelos_usados": sorted((meta.get("modelUsage") or meta.get("model_usage") or {}).keys()),
+                        "sesion": meta.get("session_id")})
         hallazgos = [h for h in entrega.get("hallazgos", []) if paso.get("corrige")]
         documento = entrega.get("documento")
         if documento and not (orden.docs_agente / documento).is_file():

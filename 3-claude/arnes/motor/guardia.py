@@ -90,6 +90,8 @@ def decidir(permisos: dict, catalogo: dict[str, dict], agente: str, herramienta:
     a = permisos.get("agentes", {}).get(agente)
     if not a:
         return False, f"{agente} no tiene permisos escritos"
+    if herramienta == "StructuredOutput":  # con --json-schema, así entrega Claude Code el resultado; no toca archivos ni comandos
+        return True, "entrega del resultado"
     hs = a["herramientas"]
     disponibles = tools_sdk(catalogo, hs)
     if herramienta not in disponibles:

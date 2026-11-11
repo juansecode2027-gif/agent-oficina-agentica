@@ -9,7 +9,7 @@ El motor del arnés (`3-claude/arnes/motor/`) no llama a Claude: recibe un **eje
 | Archivo | Quién hace el trabajo | Estado |
 |---|---|---|
 | `EjecutorSimulado` (en el motor) | Agentes de mentira, sin gastar tokens | Hecho, para las pruebas |
-| `ejecutor_claude_code.py` | Claude Code (`claude -p`) con la sesión del plan de Juanse | **Hecho y probado con un Claude Code de mentira.** Falta la primera corrida real (decisión A41) |
+| `ejecutor_claude_code.py` | Claude Code (`claude -p`) con la sesión del plan de Juanse | **Hecho y verificado con Claude Code de verdad:** los 12 agentes de AI Engineering pasan la prueba de humo (decisión A41) |
 | `ejecutor_sdk.py` | `claude_agent_sdk` con clave de API | Aplazado (P29) |
 
 ## Cómo corre un paso con Claude Code
@@ -39,9 +39,27 @@ python -I -m unittest discover -s 3-claude/agentes-sdk/pruebas -v
 
 Usan un Claude Code de mentira: no gastan tokens ni usan el plan. Incluyen la fábrica completa (15 pasos) corriendo de punta a punta con el motor.
 
-## Pendiente de verificar en la primera corrida real
+## Prueba de humo real de cada agente
 
-- Que el hook `PreToolUse` use el protocolo esperado (código 2 niega).
-- Que `--setting-sources ""` desactive la configuración personal.
-- Que el plan permita este uso automatizado y cuánto de sus límites consume una corrida.
-- El tope por paso (ver «Pendientes por decidir» en `DECISIONES.md`).
+`prueba_de_humo.py` llama a Claude Code de verdad, una vez por agente, en una copia desechable. Comprueba que arranca con el modelo de su ficha, que lee, que escribe su documento en su carpeta, que lo que está fuera de sus rutas se niega y que entrega el resultado en el formato pedido. Gasta del plan, por eso exige `--real`.
+
+```
+python -I 3-claude/agentes-sdk/prueba_de_humo.py ai-engineering analista-ia --real
+python -I 3-claude/agentes-sdk/prueba_de_humo.py ai-engineering todos --real
+```
+
+**Resultado del 2026-11-11 (AI Engineering): 12 de 12 agentes con el arnés funcionando.**
+
+- Cada paso tardó entre 9 y 18 segundos (Opus ~15 s, Sonnet ~9 s) y usó 5 turnos.
+- Tokens nuevos por paso mínimo: de 10.720 (Analista) a 17.755; los 12 juntos, 172.178. Además se leyeron de caché entre 14.000 y 42.000 por paso. Costo estimado de Claude Code por paso: de US$ 0,05 (Sonnet) a US$ 0,15 (Opus); es una estimación, con el plan no se cobra aparte.
+- Claude Code usó también `claude-haiku-5-5` por dentro, para sus tareas auxiliares. No lo elige el arnés.
+- La guardia negó en todos los agentes la escritura fuera de rutas, y la revisión con Git no tuvo nada que deshacer.
+
+Lo que la prueba descubrió: con `--json-schema`, Claude Code entrega el resultado por una herramienta interna (`StructuredOutput`). La guardia la negaba por no estar en el catálogo y el agente no podía terminar. Ahora se permite siempre, y hay prueba.
+
+## Todavía sin verificar
+
+- Que `--setting-sources ""` apague por completo la configuración personal (los agentes funcionan, pero no se midió qué más se cargó).
+- Cuánto del límite del plan consume una corrida completa de la fábrica.
+- El tope por paso: un paso mínimo ya gasta de 10.000 a 18.000 tokens nuevos solo de arranque, contra los 40.000 de las fichas (ver «Pendientes por decidir» en `DECISIONES.md`).
+- Una corrida de la fábrica completa sobre un encargo real.

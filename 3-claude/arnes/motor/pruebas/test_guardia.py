@@ -98,6 +98,12 @@ class Guardia(unittest.TestCase):
         self.assertFalse(comando_permitido("npm install a b", ["npm install <paquete>"])[0])
 
     # ----- lo demás
+    def test_entregar_el_resultado_siempre_se_permite_a_quien_tiene_permisos(self):
+        # con --json-schema Claude Code entrega por la herramienta StructuredOutput; negarla impide terminar el paso
+        for agente in ("analista-ia", "lider-ai-engineering", "revisor-seguridad-costos-ia"):
+            self.assertTrue(self.d(agente, "StructuredOutput", {"resumen": "x"}), agente)
+        self.assertFalse(self.d("agente-que-no-existe", "StructuredOutput", {}))
+
     def test_lo_que_no_esta_en_el_catalogo_se_niega(self):
         for h in ("WebFetch", "WebSearch", "Task", "NotebookEdit"):
             self.assertFalse(self.d("ingeniero-memoria-rag", h, {}), h)
