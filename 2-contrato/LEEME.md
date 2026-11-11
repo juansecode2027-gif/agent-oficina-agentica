@@ -10,6 +10,9 @@ Esta carpeta es lo único que Gemini y Claude comparten. Ninguna de las dos herr
 |---|---|---|
 | `estructura-edificio.json` | Pisos, departamentos y puestos, con identificadores por función | Por escribir. Los pisos de la sección 6.11 de la planeación son una propuesta por confirmar |
 | `eventos.schema.json` | Formato fijo de cada evento: los de la sección 6.6 y los de costos y herramientas | Por escribir |
+| `decisiones.md` y `decisiones.schema.json` | Contrato del widget de decisiones: pedidos, respuestas, avisos y mensajes entre Juanse y el sistema | Borrador v1 (2026-11-11), pendiente de aprobación |
+| `datos-ejemplo/decisiones.ejemplo.json` | Bandeja de ejemplo para construir el widget sin motor | Borrador v1 |
+| `datos-ejemplo/paneles-proyecto.ejemplo.json` | Datos del Tablero del proyecto: la fábrica (objetivo 1) y los repositorios (objetivo 2), cada uno con Agentes, Arnés, LLM, LLMOps y Evals | Borrador v1 (2026-11-11) |
 | `cliente/` | Librería con versión simulada y versión real | Por escribir (la redacta Claude) |
 | `datos-ejemplo/` | Eventos simulados para que lo visual funcione solo | Por escribir |
 | `prompts-gemini/` | Prompts para Gemini, redactados por Claude y aprobados por el dueño | Por escribir |
