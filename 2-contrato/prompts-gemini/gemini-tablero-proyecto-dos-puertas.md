@@ -56,7 +56,7 @@ Un marco con franja del color del objetivo, una cabecera con botón «← Dos ob
 ### Panel 1 · La fábrica
 - **Resumen** (al hacer clic en el título): 4 tarjetas de cifras (agentes con reparto, tokens medidos, recuperación del RAG frente a su meta, conceptos listos del checklist) y una barra «Gasto frente al tope de un trabajo» (`tokens_medidos` de `tope_trabajo`).
 - **Agentes**: una ficha por agente con avatar de iniciales, nombre, función, insignia de modelo, el paso y el tope de tokens. Los datos de los agentes son los de `panel-agentes.ejemplo.json` (departamento `ai-engineering`). **Al hacer clic se abre la ficha que ya existe** (Panel para agentes con sus 6 vistas); no la reconstruyas.
-- **Arnés**: tres tarjetas que se abren al tocarlas: **Loops** (los cuatro con estado activo, pendiente o no aplica), **Proceso** (los pasos en cadena) y **Permisos y topes** (las capas y los topes). Abajo una tarjeta de Memoria y RAG.
+- **Arnés**: tres tarjetas que se abren al tocarlas: **Loops** (los cuatro, con su estado `construido`, `diseñado`, `pendiente` o `no-aplica` y su `detalle`), **Proceso** (los pasos reales del grafo, en cadena; son unos 17, así que deja que la cadena baje en filas) y **Permisos y topes** (las capas y los topes). Abajo una tarjeta de Memoria y RAG.
 - **LLM**: una barra apilada con el reparto de modelos, y tres cifras grandes (costo de un paso mínimo con cada modelo y el tope por llamada). Muestra `nota` como texto pequeño.
 - **LLMOps**: cuatro cifras grandes (tokens en las pruebas, segundos por paso, tokens de caché leídos por paso, trazas) y la barra del gasto frente al tope.
 - **Evals**: tarjeta de rúbricas (id, criterios, versión y estado) y tarjeta del RAG con un medidor de la recuperación y una marca en su meta, más las preguntas que fallan.
@@ -84,7 +84,7 @@ Dime qué archivos creaste y cambiaste, con qué dirección se abre cada vista, 
 ```json
 {
  "version": 1,
- "generado": "2026-11-11T16:00:00+00:00",
+ "generado": "2026-11-11T18:00:00+00:00",
  "ejemplo": true,
  "estados_repositorio": {
   "cola": "En cola",
@@ -99,48 +99,58 @@ Dime qué archivos creaste y cambiaste, con qué dirección se abre cada vista, 
    "agentes_opus": 3,
    "agentes_sonnet": 9,
    "tokens_medidos": 172178,
+   "tokens_origen": "pruebas de los 12 agentes",
    "tope_trabajo": 720000,
    "tope_llamada": 40000,
    "checklist": {
     "necesarios": 63,
     "listos": 44
    },
-   "rag_hit": 0.81,
-   "rag_meta": 0.9,
+   "rag_hit": 0.812,
+   "rag_meta": 0.8,
    "rubricas": 2
   },
   "arnes": {
    "loops": [
     {
-     "nombre": "Loop 1 · Agente",
-     "estado": "activo",
-     "detalle": "Cada agente piensa, usa herramientas y entrega su resultado"
+     "nombre": "Loop 1 · agente",
+     "estado": "construido",
+     "detalle": "La ficha, los permisos, el motor y el ejecutor real (Claude Code) están hechos; el ejecutor se probó con un paso mínimo por agente. Falta la primera corrida completa."
     },
     {
-     "nombre": "Loop 2 · Verificación",
-     "estado": "activo",
-     "detalle": "Dos revisores con rúbrica; máximo 3 vueltas"
+     "nombre": "Loop 2 · verificación",
+     "estado": "diseñado",
+     "detalle": "El motor aplica correcciones y aprobación y el ejecutor real le entrega a cada revisor su rúbrica cuando el piso tiene una; falta medir las rúbricas con una corrida real."
     },
     {
-     "nombre": "Loop 3 · Eventos",
+     "nombre": "Loop 3 · eventos",
      "estado": "no-aplica",
-     "detalle": "La fábrica arranca por encargo, no por un evento"
+     "detalle": "La ficha de este agente no declara este loop."
     },
     {
-     "nombre": "Loop 4 · Mejora",
-     "estado": "pendiente",
-     "detalle": "Falta el analista de trazas"
+     "nombre": "Loop 4 · mejora",
+     "estado": "no-aplica",
+     "detalle": "La ficha de este agente no declara este loop."
     }
    ],
    "pasos": [
-    "Escaneo",
-    "Preguntas",
-    "Tus respuestas",
-    "Plan",
-    "Diseño",
-    "Construcción",
-    "Revisión",
-    "Tu aprobación"
+    "escaneo",
+    "preguntas",
+    "Responder las preguntas del piso",
+    "plan",
+    "diseno",
+    "linea-base",
+    "modelo",
+    "herramientas",
+    "memoria-rag",
+    "trazas",
+    "prompts",
+    "arnes",
+    "orquestacion",
+    "evaluacion",
+    "seguridad-costos",
+    "resumen",
+    "Aprobar el trabajo de la fábrica de agentes"
    ],
    "capas": [
     {
@@ -207,7 +217,11 @@ Dime qué archivos creaste y cambiaste, con qué dirección se abre cada vista, 
     14000,
     42000
    ],
-   "trazas": "siempre encendidas"
+   "trazas": "siempre encendidas",
+   "corridas_reales": 0,
+   "tokens_corridas_reales": 0,
+   "medido": "2026-11-11",
+   "fuente": "pruebas reales con Claude Code 2.1.322 (prueba_de_humo.py --real y la prueba del Analista)"
   },
   "evals": {
    "rubricas": [
@@ -227,8 +241,8 @@ Dime qué archivos creaste y cambiaste, con qué dirección se abre cada vista, 
     }
    ],
    "rag": {
-    "hit": 0.81,
-    "meta": 0.9,
+    "hit": 0.812,
+    "meta": 0.8,
     "ahorro_pct": 90,
     "fallan": [
      "q01",
@@ -237,7 +251,8 @@ Dime qué archivos creaste y cambiaste, con qué dirección se abre cada vista, 
      "q18",
      "q27",
      "q29"
-    ]
+    ],
+    "medido": "2026-11-10T23:16:52"
    }
   }
  },
@@ -463,7 +478,8 @@ Dime qué archivos creaste y cambiaste, con qué dirección se abre cada vista, 
    "evals": null,
    "cambios": null
   }
- ]
+ ],
+ "objetivo_repositorios": "Traer repositorios y mejorarlos o construirlos con los agentes de la fábrica, midiendo también su gasto de tokens y sus procesos."
 }
 ```
 ~~~~
