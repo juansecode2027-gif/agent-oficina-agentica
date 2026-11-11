@@ -25,7 +25,7 @@ Decide cómo se ve y cómo se recorre la interfaz. Define el rumbo antes del có
 - En el loop de diseño: aprobación o lista de ajustes, con la pantalla y la diferencia.
 
 ## 4. Qué puede hacer
-- **Herramientas del arnés:** leer archivo, buscar archivos, buscar texto, escribir documento, ver cambios (ver `3-claude/arnes/permisos-por-rol/frontend-ux.json`).
+- **Herramientas del arnés:** leer archivo, buscar archivos, buscar texto, buscar conocimiento, escribir documento, ver cambios (ver `3-claude/arnes/permisos-por-rol/frontend-ux.json`).
 - Escribir documentos de diseño.
 - Leer el código para entender lo que existe.
 

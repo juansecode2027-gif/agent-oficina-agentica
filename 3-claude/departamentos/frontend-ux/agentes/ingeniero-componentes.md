@@ -24,7 +24,7 @@ Construye las pantallas y sus componentes según la maqueta. Convierte el diseñ
 - `cambios-ingeniero-componentes.md`: qué archivos tocó, por qué y cómo se comprueba.
 
 ## 4. Qué puede hacer
-- **Herramientas del arnés:** leer archivo, buscar archivos, buscar texto, escribir documento, editar código, comprobar tipos, compilar, instalar dependencias, ver cambios, guardar cambios (ver `3-claude/arnes/permisos-por-rol/frontend-ux.json`).
+- **Herramientas del arnés:** leer archivo, buscar archivos, buscar texto, buscar conocimiento, escribir documento, editar código, comprobar tipos, compilar, instalar dependencias, ver cambios, guardar cambios (ver `3-claude/arnes/permisos-por-rol/frontend-ux.json`).
 - Escribir código de interfaz en la copia de trabajo.
 - Usar las herramientas del catálogo del hangar 02.
 

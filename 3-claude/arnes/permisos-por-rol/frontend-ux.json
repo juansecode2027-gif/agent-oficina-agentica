@@ -10,6 +10,7 @@
         "leer-archivo",
         "buscar-archivos",
         "buscar-texto",
+        "buscar-conocimiento",
         "escribir-documento",
         "ver-cambios"
       ],
@@ -20,6 +21,7 @@
         "leer-archivo",
         "buscar-archivos",
         "buscar-texto",
+        "buscar-conocimiento",
         "escribir-documento"
       ],
       "por_que": "Solo lee y escribe su diagnóstico. No ejecuta código."
@@ -29,6 +31,7 @@
         "leer-archivo",
         "buscar-archivos",
         "buscar-texto",
+        "buscar-conocimiento",
         "escribir-documento",
         "ver-cambios"
       ],
@@ -39,6 +42,7 @@
         "leer-archivo",
         "buscar-archivos",
         "buscar-texto",
+        "buscar-conocimiento",
         "escribir-documento",
         "editar-codigo",
         "comprobar-tipos",
@@ -97,6 +101,7 @@
         "leer-archivo",
         "buscar-archivos",
         "buscar-texto",
+        "buscar-conocimiento",
         "escribir-documento",
         "editar-codigo",
         "comprobar-tipos",
@@ -148,6 +153,7 @@
         "leer-archivo",
         "buscar-archivos",
         "buscar-texto",
+        "buscar-conocimiento",
         "escribir-documento",
         "editar-pruebas",
         "correr-pruebas",
@@ -178,6 +184,7 @@
         "leer-archivo",
         "buscar-archivos",
         "buscar-texto",
+        "buscar-conocimiento",
         "escribir-documento",
         "comprobar-tipos",
         "compilar",

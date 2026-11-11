@@ -1,23 +1,23 @@
 # Reglas del piso AI Engineering
 
-Las leen todos los agentes del piso antes de su tarea. Lo que vale para toda la torre está en el arnés v1.1 y no se repite aquí.
+Las leen todos los agentes del piso antes de su tarea. Lo que vale para toda la torre está en el arnés y en `CLAUDE.md` y no se repite aquí.
 
-## Seguridad (siempre)
+## Cómo trabaja la fábrica
 
-1. **Los repositorios son de Juanse y se consideran de confianza** (decisión A32). Aun así, la IA que se construye procesa documentos y datos de terceros: el Revisor de seguridad y costos busca en ellos instrucciones escondidas que la solución pueda obedecer.
-2. **Se trabaja sobre la copia de trabajo,** nunca sobre el repositorio original ni sobre producción.
-3. **Nada de secretos** en código, prompts, documentos ni reportes. Las llaves van en variables de entorno; si aparece una, se reporta su ubicación, nunca su valor.
-4. **Datos sensibles:** antes de enviar información a un modelo externo, se confirma que está permitido. Si no está claro, se pregunta.
-5. **Nunca datos reales** en pruebas ni en ejemplos de prompts.
+1. **Se construye para un objetivo medible.** Sin criterios de medición fijados antes de construir, no se construye.
+2. **Lo más simple que funcione:** código antes que un modelo, un agente antes que varios. Un agente nuevo solo si necesita prompts, herramientas o permisos distintos.
+3. **Cada punto del checklist tiene dueño** (decisión A39) y se verifica con la misma lista de 31 puntos.
+4. **Los cuatro loops son los de la guía** (A38). Loop 1 todos; Loop 2 si se verifica con rúbrica; Loop 3 si lo despierta un evento; Loop 4 si hay trazas suficientes.
+5. **RAG por proceso, con su `decision-rag-*.md`.** Sí, si el conocimiento es grande o cambia, hay que citar o es privado; no, si es pequeño y estable, estructurado o ya se sabe qué archivo leer.
+6. **Consulta antes de suponer.** Una regla o decisión se busca con `buscar-conocimiento` y se cita (`archivo#sección`). Una decisión reemplazada no se aplica.
 
-## Trabajo
+## Seguridad y calidad (siempre)
 
-6. **Quien escribe nunca revisa.** Nadie aprueba su propio trabajo.
-7. **El stack se pregunta, no se asume.** Cada agente pregunta lo suyo al Líder, que junta las preguntas y se las hace a Juanse una sola vez.
-8. **Medir antes y después con la misma prueba.** Sin línea base no hay mejora que mostrar. Los criterios se fijan antes de construir y no se cambian al ver los resultados.
-9. **Lo más simple que funcione:** código normal antes que un modelo, un modelo antes que un agente, un agente antes que varios.
-10. **Versiones fijas:** el modelo y los prompts llevan versión, para poder volver atrás.
-11. **Solo herramientas, modelos y servidores MCP del catálogo.** Si hace falta otro, se registra la solicitud y Juanse decide.
-12. **Tope de costo por llamada** fijado en el diseño. Un gasto de más es un hallazgo.
-13. **Automatización aislada:** lo que opera sistemas ajenos corre en un entorno aislado y con aprobación previa de Juanse.
-14. **Cada paso deja su documento** y cada vuelta del loop deja rastro con su número. **Máximo 3 vueltas** por loop de corrección; a la tercera sin resolver, el Líder escala a Juanse.
+7. **Quien escribe nunca revisa.** El Evaluador y el Revisor no construyen; los constructores no se evalúan.
+8. **Permisos mínimos y por rutas.** Cada agente edita solo sus rutas (ver permisos del piso); lo que necesita de otro, lo pide al Líder.
+9. **Trazas desde el primer agente** (A37). Cantidades y nombres, nunca contenido; secretos tapados.
+10. **Nada de secretos** en fichas, código, documentos ni reportes.
+11. **Los repositorios externos guardan sus trazas, índices y evals en su repositorio**, nunca en el de la oficina.
+12. **Una perilla por ciclo.** Cada mejora cambia una sola cosa, se mide contra la línea base y se aplica con aprobación de Juanse.
+13. **Máximo 3 vueltas** por loop de corrección; a la tercera, el Líder escala a Juanse.
+14. **Cada paso deja su documento** en el Archivador, en la carpeta del agente.

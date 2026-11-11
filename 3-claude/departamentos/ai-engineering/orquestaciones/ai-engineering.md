@@ -1,6 +1,6 @@
 ---
 id: ai-engineering
-nombre: Núcleo de AI Engineering
+nombre: Fábrica de agentes (Núcleo de AI Engineering)
 departamento: ai-engineering
 lider: lider-ai-engineering
 version_arnes: "1.1"
@@ -8,72 +8,56 @@ vueltas_maximas: 3
 estado: borrador
 ---
 
-# Núcleo de AI Engineering
+# Fábrica de agentes
 
 ## 1. Equipo
 
-| Agente | Modelo | Rol | Paso del loop |
-|---|---|---|---|
-| `lider-ai-engineering` | Opus | Líder | 2, 3, resumen y aprobación |
-| `analista-ia` | Sonnet | Solo lectura | 1 |
-| `arquitecto-soluciones-ia` | Opus | Diseño | 4 |
-| `evaluador-ia` | Sonnet | Evaluación | 5 y 8 |
-| `revisor-seguridad-costos-ia` | Opus | Solo lectura | 8 |
-| `ingeniero-modelo-costo` | Sonnet | Escritura de código | 6 |
-| `ingeniero-prompts` | Sonnet | Escritura de código | 7 |
-| `ingeniero-ingesta-troceado` | Sonnet | Escritura de código | 6 |
-| `ingeniero-busqueda-citas` | Sonnet | Escritura de código | 7 |
-| `ingeniero-herramientas-mcp` | Sonnet | Escritura de código | 6 |
-| `ingeniero-agentes` | Sonnet | Escritura de código | 7 |
-| `ingeniero-automatizacion` | Sonnet | Escritura de código | 6, opcional |
-| `ingeniero-documentos-multimodal` | Sonnet | Escritura de código | 6, opcional |
+| Agente | Modelo | Rol |
+|---|---|---|
+| `lider-ai-engineering` | Opus | Líder |
+| `analista-ia` | Sonnet | Solo lectura |
+| `arquitecto-soluciones-ia` | Opus | Diseño |
+| `ingeniero-modelo-costo` | Sonnet | Escritura |
+| `ingeniero-prompts` | Sonnet | Escritura |
+| `ingeniero-herramientas-mcp` | Sonnet | Escritura |
+| `ingeniero-arnes` | Sonnet | Escritura |
+| `ingeniero-orquestacion` | Sonnet | Escritura |
+| `ingeniero-memoria-rag` | Sonnet | Escritura |
+| `evaluador-ia` | Sonnet | Evaluación |
+| `ingeniero-trazas-mejora` | Sonnet | Escritura |
+| `revisor-seguridad-costos-ia` | Opus | Solo lectura |
 
 ## 2. Entrada
 
-Por el arnés del proyecto: la copia de trabajo y la ficha de ruta. Si Datos preparó los datos que alimentan la búsqueda, también su entrega.
+Por el arnés del proyecto: el encargo de construir o mejorar un piso de la oficina (o un repositorio externo) y, si existe, su estado actual.
 
 ## 3. Loop principal
 
-1. **Diagnóstico.** El Analista escribe `diagnostico-ia.md`.
-2. **Preguntas.** El Líder junta lo que falta del stack en una sola pregunta para Juanse. El motor solo se detiene si hay preguntas.
-3. **Plan.** El Líder escribe `plan.md` y activa solo los especialistas que el trabajo necesita.
-4. **Diseño.** El Arquitecto escribe `diseno-ia.md`: enfoque, reparto, criterios de medición y tope de costo.
-5. **Línea base.** El Evaluador mide cómo está la solución hoy y escribe `linea-base.md`.
-6. **Construcción, primera ola (en paralelo).** Modelo y costo, ingesta y troceado, herramientas MCP y, si se activaron, automatización (con aprobación previa de Juanse) y documentos y multimodal.
-7. **Construcción, segunda ola (en paralelo).** Prompts, búsqueda y citas, y agentes. Cada uno depende de algo de la primera ola: el prompt del modelo, la búsqueda de la ingesta y los agentes de las herramientas.
-8. **Revisión (en paralelo).** El Evaluador compara contra la línea base con la misma prueba y el Revisor mira seguridad y costo.
-9. **Resumen y aprobación.** El Líder escribe `resumen-aprobacion.md` con el antes y el después, y Juanse aprueba.
+1. **Escaneo.** El Analista diagnostica el piso contra los 31 puntos y las 26 piezas.
+2. **Preguntas.** El Líder junta lo que falta; el motor solo se detiene si hay preguntas.
+3. **Plan.** El Líder escribe el plan y activa solo los especialistas necesarios.
+4. **Diseño y decisión de RAG.** El Arquitecto define agentes, contratos, puntos humanos, loops por agente, criterios de medición y, por proceso, si hace falta RAG.
+5. **Línea base.** El Evaluador mide cómo está hoy, con la misma prueba que usará al final.
+6. **Primera ola (en paralelo).** Modelo y costo, herramientas y permisos, memoria y RAG, trazas.
+7. **Segunda ola (en paralelo).** Prompts (las fichas) y arnés (el Loop 1).
+8. **Tercera ola.** Orquestación (grafos y loops 2 y 3): necesita los agentes y sus arneses listos.
+9. **Revisión (en paralelo).** Evaluador (calidad contra la línea base) y Revisor (seguridad y costo).
+10. **Resumen y aprobación.** Juanse ve el antes y el después; si rechaza, se reabre en el plan.
 
-## 4. Paralelo
+El Loop 4 de cada piso entra después, cuando haya trazas reales: lo construye el Ingeniero de trazas y mejora y lo opera Producción (LLMOps).
 
-- **Olas de construcción:** en cada ola, cada especialista trabaja en su parte. La segunda ola espera a la primera porque depende de ella.
-- **Revisión:** el Evaluador ejecuta pruebas de calidad y el Revisor solo lee, así que no se pisan.
+## 4. Loops de corrección
 
-## 5. Loops de corrección
+| Loop | Quién detecta | Vuelve a | Máximo |
+|---|---|---|---|
+| Calidad | Evaluador | El constructor responsable | 3 |
+| Costo | Revisor | Ingeniero de modelo y costo | 3 |
+| Seguridad | Revisor | El constructor responsable | 3 |
+| Diseño | Evaluador o Revisor | Arquitecto | 3 |
 
-| Loop | Quién detecta | Vuelve a | Máximo | Si no se resuelve |
-|---|---|---|---|---|
-| Calidad | Evaluador: no mejora frente a la línea base | Solo al especialista responsable | 3 vueltas | El Líder escala a Juanse |
-| Costo | Revisor: el gasto pasa el tope | Ingeniero de modelo y costo | 3 vueltas | El Líder escala a Juanse |
-| Seguridad | Revisor: instrucciones escondidas o fuga de datos | El especialista responsable | 3 vueltas | El Líder escala a Juanse |
-| Diseño | Evaluador o Revisor: el problema es de enfoque | Arquitecto de soluciones de IA | 3 vueltas | El Líder escala a Juanse |
+## 5. Topes
 
-Cada vuelta re-revisa con los dos revisores, porque una corrección puede romper algo que el otro ya había dado por bueno.
-
-## 6. Aprobación
-
-Juanse ve `resumen-aprobacion.md`: objetivo, qué se construyó, el antes y el después medidos con la misma prueba, el costo por llamada, los riesgos y lo pendiente. Es la única aprobación del piso, salvo la aprobación previa de la automatización. Si rechaza, el Líder registra el motivo y se vuelve al plan; esa vuelta cuenta para el tope.
-
-## 7. Salida
-
-Al arnés del proyecto, nunca directo a otro piso: el resumen aprobado y los cambios, con el modelo y los prompts versionados. La vigilancia en producción la hace LLMOps, en el piso Producción (LLMOps).
-
-## 8. Topes
-
-- 40.000 tokens por llamada a un agente.
-- 760.000 tokens por trabajo del piso: (13 agentes + 6) × 40.000.
-- 3 vueltas por loop de corrección.
-- Tiempo máximo: se define con el ejecutor real.
+40.000 tokens por llamada; 720.000 por trabajo: (12 + 6) × 40.000; 3 vueltas por loop.
 
 ---
-Historial: 0.1.0 (2026-11-06) borrador inicial desde planeación v1.9, sección 7.7; arnés v1.1, sección 5; decisiones A10, A14 y A31.
+Historial: 0.2.0 (2026-11-10) fábrica de agentes (A39). 0.1.0 (2026-11-06) Núcleo de AI Engineering (A31).

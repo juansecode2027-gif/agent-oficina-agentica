@@ -47,7 +47,7 @@ class PerfilesReales(unittest.TestCase):
             total += len(perfiles)
             for p in perfiles.values():
                 self.assertEqual(p.tope_tokens_por_llamada, 40_000)
-        self.assertEqual(total, 50)  # recepción 4 + frontend 7 + backend 8 + datos 5 + marketing digital 13 + AI Engineering 13
+        self.assertEqual(total, 49)  # recepción 4 + frontend 7 + backend 8 + datos 5 + marketing digital 13 + AI Engineering 12 (A39)
 
     def test_modelo_invalido_se_rechaza(self):
         with tempfile.TemporaryDirectory() as d:
@@ -418,6 +418,14 @@ class PuertasYPasosEspeciales(unittest.TestCase):
         r, llamadas = self.correr(pasos, guion={("rev", 1): BLOQUEA("redactor-encargo")})
         self.assertEqual(llamadas, ["plan", "rev", "extra", "rev"])  # el revisor pidió su trabajo: ya no se omite
         self.assertEqual(r.estado, "aprobada")
+
+    def test_el_motor_no_corre_sin_trazas(self):
+        pasos = [{"id": "plan", "agente": "lider-recepcion"}]
+        grafo = {"id": "prueba-especial", "piso": "recepcion-triaje", "vueltas_maximas": 3, "pasos": pasos}
+        with self.assertRaises(ValueError):
+            Motor(grafo, self.perfiles, EjecutorSimulado({}), None, AprobadorFijo(True))
+        with self.assertRaises(TypeError):
+            Motor(grafo, self.perfiles, EjecutorSimulado({}), aprobador=AprobadorFijo(True))  # ni siquiera sin pasar el argumento
 
     def test_un_grafo_con_rechazo_hacia_adelante_es_invalido(self):
         pasos = [{"id": "aprobacion", "aprobacion": "A", "si_rechaza": {"vuelve": "plan"}}, {"id": "plan", "agente": "lider-recepcion"}]

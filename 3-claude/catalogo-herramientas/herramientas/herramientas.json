@@ -7,7 +7,9 @@
     "corrida": "Los documentos de la corrida en el Archivador (todas las carpetas de esa corrida), solo para leer.",
     "carpeta-propia": "La carpeta del propio agente en el Archivador: <archivador>/<edificio>/<oficina>/<corrida>/<agente>/.",
     "rutas": "Solo las rutas que su permiso le asigna.",
-    "paquetes": "Solo los paquetes de la lista permitida del piso."
+    "paquetes": "Solo los paquetes de la lista permitida del piso.",
+    "corpus": "Solo los corpus del RAG que incluyen a la oficina del agente (3-claude/rag/corpus/).",
+    "repositorio": "El repositorio de la oficina, solo para leer y correr el comando indicado; no escribe."
   },
   "reglas": [
     "Ninguna herramienta acepta combinaciones libres de comandos: nada de `;`, `&&`, `|`, redirecciones ni comandos que no estén en su lista.",
@@ -52,6 +54,20 @@
         "corrida"
       ],
       "comandos": []
+    },
+    {
+      "id": "buscar-conocimiento",
+      "nombre": "Buscar conocimiento",
+      "tipo": "lectura",
+      "sdk": "Herramienta propia (3-claude/rag/buscador.py)",
+      "hace": "Busca en la biblioteca de la oficina (RAG) y devuelve los fragmentos que responden una pregunta, cada uno con su cita archivo#sección, su fecha y si sigue vigente; si no hay fuente, responde «no sé».",
+      "alcance": [
+        "corpus"
+      ],
+      "comandos": [
+        "python -I 3-claude/rag/buscador.py <corpus> \"<pregunta>\""
+      ],
+      "tiempo_max_s": 60
     },
     {
       "id": "escribir-documento",
@@ -177,6 +193,73 @@
         "git commit -m \"<agente>: <paso> (vuelta <n>)\""
       ],
       "tiempo_max_s": 30
+    },
+    {
+      "id": "editar-documentos",
+      "nombre": "Editar documentos de diseño",
+      "tipo": "escritura",
+      "sdk": "Edit, Write",
+      "hace": "Crea o cambia documentos de diseño del proyecto (decisiones de RAG, proceso y LEEME de un piso), solo en las rutas asignadas; nunca código.",
+      "alcance": [
+        "rutas"
+      ],
+      "comandos": []
+    },
+    {
+      "id": "simular-orquestacion",
+      "nombre": "Simular una orquestación",
+      "tipo": "comando",
+      "sdk": "Bash",
+      "hace": "Corre el motor con agentes simulados, sin gastar tokens, para validar un grafo y ver sus loops.",
+      "alcance": [
+        "repositorio"
+      ],
+      "comandos": [
+        "python -I 3-claude/arnes/motor/simular.py <piso> --auto"
+      ],
+      "tiempo_max_s": 120
+    },
+    {
+      "id": "indexar-rag",
+      "nombre": "Indexar el RAG",
+      "tipo": "comando",
+      "sdk": "Bash",
+      "hace": "Reindexa un corpus del RAG de forma incremental, con embeddings locales.",
+      "alcance": [
+        "corpus"
+      ],
+      "comandos": [
+        "python -I 3-claude/rag/indexador.py <corpus>"
+      ],
+      "tiempo_max_s": 3600
+    },
+    {
+      "id": "correr-pruebas-python",
+      "nombre": "Correr pruebas de Python",
+      "tipo": "comando",
+      "sdk": "Bash",
+      "hace": "Ejecuta las pruebas unitarias de una carpeta de pruebas de la oficina.",
+      "alcance": [
+        "repositorio"
+      ],
+      "comandos": [
+        "python -I -m unittest discover -s <carpeta>/pruebas"
+      ],
+      "tiempo_max_s": 600
+    },
+    {
+      "id": "medir-rag",
+      "nombre": "Medir el RAG",
+      "tipo": "comando",
+      "sdk": "Bash",
+      "hace": "Mide un corpus del RAG con su golden set (recuperación, operación y prueba de valor) y guarda el resultado con fecha.",
+      "alcance": [
+        "corpus"
+      ],
+      "comandos": [
+        "python -I 3-claude/rag/indicadores.py <corpus>"
+      ],
+      "tiempo_max_s": 600
     }
   ],
   "en_evaluacion": [

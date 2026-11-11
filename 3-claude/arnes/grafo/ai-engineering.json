@@ -6,7 +6,7 @@
   "fuente": "3-claude/departamentos/ai-engineering/orquestaciones/ai-engineering.md",
   "pasos": [
     {
-      "id": "diagnostico",
+      "id": "escaneo",
       "agente": "analista-ia"
     },
     {
@@ -17,7 +17,7 @@
       "id": "responder-preguntas",
       "aprobacion": "Responder las preguntas del piso",
       "si_preguntas": true,
-      "detalle": "Juanse responde lo que falta del stack: proveedor y modelo, base de vectores, framework de agentes, herramientas y qué datos pueden salir."
+      "detalle": "Juanse responde lo que falta del encargo."
     },
     {
       "id": "plan",
@@ -34,50 +34,42 @@
     {
       "id": "modelo",
       "agente": "ingeniero-modelo-costo",
-      "grupo_paralelo": "ola-1",
-      "opcional": true
-    },
-    {
-      "id": "ingesta",
-      "agente": "ingeniero-ingesta-troceado",
-      "grupo_paralelo": "ola-1",
-      "opcional": true
+      "opcional": true,
+      "grupo_paralelo": "ola-1"
     },
     {
       "id": "herramientas",
       "agente": "ingeniero-herramientas-mcp",
-      "grupo_paralelo": "ola-1",
-      "opcional": true
-    },
-    {
-      "id": "automatizacion",
-      "agente": "ingeniero-automatizacion",
-      "grupo_paralelo": "ola-1",
       "opcional": true,
-      "aprobacion_antes": "Aprobar que la automatización opere un sistema en un entorno aislado"
+      "grupo_paralelo": "ola-1"
     },
     {
-      "id": "documentos",
-      "agente": "ingeniero-documentos-multimodal",
-      "grupo_paralelo": "ola-1",
-      "opcional": true
+      "id": "memoria-rag",
+      "agente": "ingeniero-memoria-rag",
+      "opcional": true,
+      "grupo_paralelo": "ola-1"
+    },
+    {
+      "id": "trazas",
+      "agente": "ingeniero-trazas-mejora",
+      "opcional": true,
+      "grupo_paralelo": "ola-1"
     },
     {
       "id": "prompts",
       "agente": "ingeniero-prompts",
-      "grupo_paralelo": "ola-2",
-      "opcional": true
+      "opcional": true,
+      "grupo_paralelo": "ola-2"
     },
     {
-      "id": "busqueda",
-      "agente": "ingeniero-busqueda-citas",
-      "grupo_paralelo": "ola-2",
-      "opcional": true
+      "id": "arnes",
+      "agente": "ingeniero-arnes",
+      "opcional": true,
+      "grupo_paralelo": "ola-2"
     },
     {
-      "id": "agentes",
-      "agente": "ingeniero-agentes",
-      "grupo_paralelo": "ola-2",
+      "id": "orquestacion",
+      "agente": "ingeniero-orquestacion",
       "opcional": true
     },
     {
@@ -88,13 +80,12 @@
         "max": 3,
         "vuelve": {
           "ingeniero-modelo-costo": "modelo",
-          "ingeniero-ingesta-troceado": "ingesta",
           "ingeniero-herramientas-mcp": "herramientas",
-          "ingeniero-automatizacion": "automatizacion",
-          "ingeniero-documentos-multimodal": "documentos",
+          "ingeniero-memoria-rag": "memoria-rag",
+          "ingeniero-trazas-mejora": "trazas",
           "ingeniero-prompts": "prompts",
-          "ingeniero-busqueda-citas": "busqueda",
-          "ingeniero-agentes": "agentes",
+          "ingeniero-arnes": "arnes",
+          "ingeniero-orquestacion": "orquestacion",
           "arquitecto-soluciones-ia": "diseno"
         },
         "por_defecto": "diseno"
@@ -108,13 +99,12 @@
         "max": 3,
         "vuelve": {
           "ingeniero-modelo-costo": "modelo",
-          "ingeniero-ingesta-troceado": "ingesta",
           "ingeniero-herramientas-mcp": "herramientas",
-          "ingeniero-automatizacion": "automatizacion",
-          "ingeniero-documentos-multimodal": "documentos",
+          "ingeniero-memoria-rag": "memoria-rag",
+          "ingeniero-trazas-mejora": "trazas",
           "ingeniero-prompts": "prompts",
-          "ingeniero-busqueda-citas": "busqueda",
-          "ingeniero-agentes": "agentes",
+          "ingeniero-arnes": "arnes",
+          "ingeniero-orquestacion": "orquestacion",
           "arquitecto-soluciones-ia": "diseno"
         },
         "por_defecto": "diseno"
@@ -126,8 +116,8 @@
     },
     {
       "id": "aprobacion",
-      "aprobacion": "Aprobar el trabajo de AI Engineering",
-      "detalle": "Juanse ve el antes y el después medidos con la misma prueba, el costo por llamada, los riesgos y lo pendiente.",
+      "aprobacion": "Aprobar el trabajo de la fábrica de agentes",
+      "detalle": "Juanse ve qué se construyó, el antes y el después medidos, el costo, los riesgos y lo pendiente.",
       "si_rechaza": {
         "vuelve": "plan",
         "max": 3

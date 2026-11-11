@@ -1,51 +1,53 @@
-# Piso AI Engineering
+# Piso AI Engineering · la fábrica de agentes
 
-**Identificador:** `ai-engineering` (no cambia) · **Nombre en la torre:** AI Engineering · **Estado:** borrador, por aprobar con Juanse.
+**Identificador:** `ai-engineering` (no cambia) · **Estado:** borrador, por aprobar con Juanse · **Decisión:** A39 (reemplaza a A31).
 
-Recibe repositorios que usan o necesitan inteligencia artificial: modelos de lenguaje, búsqueda en documentos (RAG), agentes y herramientas MCP, automatización de sistemas sin API y lectura de documentos.
+AI Engineering **construye los agentes, los loops y las orquestaciones de los demás pisos** de la oficina, y primero se construye a sí mismo. Cada agente sale completo: modelo, prompt, herramientas y permisos, loop, verificación, eventos si los necesita, mejora, trazas, evals, límites y supervisión humana. También construye el RAG de la oficina (A40) y, cuando llegue un repositorio externo, lo diagnostica y decide qué agentes, loops y RAG necesita.
 
-## Equipo (13 agentes, una orquestación)
+## Equipo (12 agentes, una orquestación)
 
-| Agente | Modelo | Rol |
-|---|---|---|
-| [Líder AI Engineering](agentes/lider-ai-engineering.md) | Opus | Líder |
-| [Analista de IA](agentes/analista-ia.md) | Sonnet | Solo lectura |
-| [Arquitecto de soluciones de IA](agentes/arquitecto-soluciones-ia.md) | Opus | Diseño |
-| [Evaluador de IA](agentes/evaluador-ia.md) | Sonnet | Evaluación |
-| [Revisor de seguridad y costos de IA](agentes/revisor-seguridad-costos-ia.md) | Opus | Solo lectura |
-| [Ingeniero de modelo y costo](agentes/ingeniero-modelo-costo.md) | Sonnet | Escritura de código |
-| [Ingeniero de prompts](agentes/ingeniero-prompts.md) | Sonnet | Escritura de código |
-| [Ingeniero de ingesta y troceado](agentes/ingeniero-ingesta-troceado.md) | Sonnet | Escritura de código |
-| [Ingeniero de búsqueda y citas](agentes/ingeniero-busqueda-citas.md) | Sonnet | Escritura de código |
-| [Ingeniero de herramientas MCP](agentes/ingeniero-herramientas-mcp.md) | Sonnet | Escritura de código |
-| [Ingeniero de agentes](agentes/ingeniero-agentes.md) | Sonnet | Escritura de código |
-| [Ingeniero de automatización](agentes/ingeniero-automatizacion.md) | Sonnet | Escritura de código (opcional) |
-| [Ingeniero de documentos y multimodal](agentes/ingeniero-documentos-multimodal.md) | Sonnet | Escritura de código (opcional) |
+| Agente | Modelo | Puntos del checklist | Loops |
+|---|---|---|---|
+| [Líder AI Engineering](agentes/lider-ai-engineering.md) | Opus | Objetivo del trabajo, activación de especialistas, aprobación | 1 y 2 (su plan lo revisa Juanse) |
+| [Analista de IA](agentes/analista-ia.md) | Sonnet | Diagnóstico contra M1–S5 y el mapa de piezas | 1 |
+| [Arquitecto de agentes y orquestación](agentes/arquitecto-soluciones-ia.md) | Opus | O1 descomposición, O2 contratos, O5 humano en el medio, decisión de RAG, loops por agente | 1 y 2 (lo revisan el Evaluador y el Revisor); diseña los cuatro |
+| [Ingeniero de modelo y costo](agentes/ingeniero-modelo-costo.md) | Sonnet | M1 elección de modelo, M3 determinismo, L4 costo y latencia | 1 y 2 |
+| [Ingeniero de prompts](agentes/ingeniero-prompts.md) | Sonnet | M2 prompts por rol | 1 y 2 |
+| [Ingeniero de herramientas y permisos](agentes/ingeniero-herramientas-mcp.md) | Sonnet | A3 diseño de herramientas, S1 permisos mínimos | 1 y 2 |
+| [Ingeniero de arnés](agentes/ingeniero-arnes.md) | Sonnet | A1 loop y parada, A2 contexto, A4 salida estructurada, A7 alucinaciones, A8 tiempos, S2 topes | 1 y 2; construye el Loop 1 de los demás |
+| [Ingeniero de orquestación](agentes/ingeniero-orquestacion.md) | Sonnet | O3 estado, O4 rutas, O6 persistencia, O7 fallos, O8 idempotencia, O9 concurrencia, S4 sandbox; Loop 3 | 1 y 2; construye el Loop 2 y el Loop 3 de los demás |
+| [Ingeniero de memoria y RAG](agentes/ingeniero-memoria-rag.md) | Sonnet | A5 memoria, A6 RAG (solo si la decisión es sí) | 1 y 2 |
+| [Evaluador de IA](agentes/evaluador-ia.md) | Sonnet | L2 evals y datasets, L3 regresión, rúbricas del Loop 2, línea base, indicadores del RAG | 1 y 2; construye el Loop 2 (rúbricas) de los demás |
+| [Ingeniero de trazas y mejora](agentes/ingeniero-trazas-mejora.md) | Sonnet | L1 trazas, L5 monitoreo, L6 versionado, S5 auditoría; Loop 4 | 1, 2 y 4; construye el Loop 4 de los demás |
+| [Revisor de seguridad y costos de IA](agentes/revisor-seguridad-costos-ia.md) | Opus | S1 a S5 y verificación de L4 | 1 y 2 (es el revisor) |
 
-3 en Opus (líder, arquitecto y revisor de seguridad) y 10 en Sonnet. Tope por trabajo: (13 + 6) × 40.000 = 760.000 tokens.
+3 en Opus (Líder, Arquitecto y Revisor) y 9 en Sonnet. Todos los especialistas son opcionales: el Líder activa solo los que el trabajo necesita. Tope por trabajo: (12 + 6) × 40.000 = **720.000 tokens**.
 
-## Por qué una sola orquestación (opción B, decisión A31)
+## Qué construye cada uno para un piso
 
-La decisión A10 dividía el piso en tres células (LLM y prompts, RAG, y agentes y MCP), cada una con su líder. Con la regla que se aplicó después a Backend (A11 y A16), «las células solo se justifican si los datos no se pueden mezclar», queda **una sola orquestación con un solo líder**, pero se mantiene la división fina de especialistas de A10. Las células quedan como candidato aplazado (P24) para cuando lleguen varios repositorios de IA al mismo tiempo.
+| Agente | Construye |
+|---|---|
+| Analista | El diagnóstico contra los 31 puntos y las 26 piezas |
+| Arquitecto | El diseño del piso y las decisiones de RAG |
+| Modelo y costo | Los modelos y los topes |
+| Prompts | Las fichas y las reglas del piso |
+| Herramientas y permisos | El catálogo y los permisos por rol |
+| Arnés | El Loop 1 de cada agente y el ejecutor real |
+| Orquestación | Los grafos y los loops 2 y 3 |
+| Memoria y RAG | La memoria y el RAG |
+| Evaluador | La línea base, las pruebas, las rúbricas y los golden sets |
+| Trazas y mejora | La captura de trazas, el Loop 4 y las versiones |
+| Revisor | La revisión de seguridad y costo |
 
-**Todos los especialistas son opcionales:** el Líder activa en su plan solo los que el trabajo necesita. Un repositorio sin búsqueda en documentos no gasta en los ingenieros de RAG.
+## Qué salió del piso
 
-## Qué no está en este piso
-
-- **Vigilancia en producción (LLMOps):** el Ingeniero de observabilidad de IA está en el piso **Producción (LLMOps)** (decisión A14).
-- **Pruebas de código normal** (por ejemplo Jest): van al piso QA y pruebas. Aquí solo van las evaluaciones propias de la IA.
-- **El arnés y el grafo del edificio:** hacen funcionar a los agentes de DevMinus y viven en `3-claude/arnes/`. Los agentes que este piso construye son parte del código de cada repositorio.
-
-## De dónde recibe y a quién entrega
-
-- **Recibe** por el arnés del proyecto: la copia de trabajo y la ficha de ruta.
-- **Entrega** al arnés: el resumen para la aprobación de Juanse con el antes y el después medidos y, una vez aprobado, el paso a Producción.
+Ingesta y troceado y búsqueda y citas se fusionaron en Memoria y RAG; automatización y documentos y multimodal pasaron a candidatos aplazados (P27); separar ingesta queda aplazado (P28). Los perfiles anteriores están en el historial de Git.
 
 ## Archivos
 
 - [orquestaciones/ai-engineering.md](orquestaciones/ai-engineering.md): el loop del piso.
-- [proceso.md](proceso.md): los pasos de un trabajo de IA frente a lo que cubre el equipo.
+- [proceso.md](proceso.md): cómo se construye un piso, paso a paso.
 - [compartidos/reglas.md](compartidos/reglas.md): lo que leen todos los agentes del piso.
-- Grafo para el motor: `3-claude/arnes/grafo/ai-engineering.json`.
+- Grafo: `3-claude/arnes/grafo/ai-engineering.json` · Permisos: `3-claude/arnes/permisos-por-rol/ai-engineering.json`.
 
-Fuente: planeación v1.9, sección 7.7; arnés v1.1, sección 5; decisiones A10, A14 y A31.
+Fuente: decisión A39; replanteo del piso (2026-11-10); checklist de ingeniería agéntica; guía de loops v1.17 y mapa de piezas; teoría de evals y de RAG.

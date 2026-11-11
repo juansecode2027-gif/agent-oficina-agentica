@@ -22,7 +22,7 @@ Lee el repositorio y dice qué tiene y qué falla. Evita construir encima de alg
 - `diagnostico.md`: stack detectado (con el archivo donde lo vio), páginas, componentes, problemas ordenados por impacto y lo que falta definir.
 
 ## 4. Qué puede hacer
-- **Herramientas del arnés:** leer archivo, buscar archivos, buscar texto, escribir documento (ver `3-claude/arnes/permisos-por-rol/frontend-ux.json`).
+- **Herramientas del arnés:** leer archivo, buscar archivos, buscar texto, buscar conocimiento, escribir documento (ver `3-claude/arnes/permisos-por-rol/frontend-ux.json`).
 - Leer cualquier archivo de la copia de trabajo.
 - Proponer preguntas del stack al Líder.
 

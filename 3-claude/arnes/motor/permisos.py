@@ -23,7 +23,9 @@ from trazas import RAIZ_CLAUDE
 
 CATALOGO = RAIZ_CLAUDE / "catalogo-herramientas" / "herramientas" / "herramientas.json"
 CARPETA_PERMISOS = RAIZ_CLAUDE / "arnes" / "permisos-por-rol"
-EDITAN = {"editar-codigo", "editar-pruebas"}
+EDITAN = {"editar-codigo", "editar-pruebas", "editar-documentos"}
+CODIGO = {"editar-codigo", "editar-pruebas"}  # lo que un rol de solo lectura, líder o diseño nunca puede tener
+CORREN = {"correr-pruebas", "correr-pruebas-python"}
 SIN_EDICION = {"solo-lectura", "lider", "diseno"}
 
 # rutas de muestra para comprobar que dos agentes no pueden editar el mismo archivo
@@ -33,7 +35,16 @@ MUESTRAS = ["src/App.tsx", "src/main.tsx", "src/index.css", "src/pages/Inicio.ts
             "src/types/tipos.ts", "src/supabaseClient.ts", "src/blog/blogStore.ts", "src/blog/postService.ts",
             "src/components/Boton.test.tsx", "src/lib/fechas.test.ts", "src/test/setup.ts", "src/setupTests.ts",
             "vitest.config.ts", "index.html", "public/logo.png", "tailwind.config.js", "postcss.config.js",
-            "package.json", "vite.config.ts", "tsconfig.json", ".env", "src/.env.local"]
+            "package.json", "vite.config.ts", "tsconfig.json", ".env", "src/.env.local",
+            # rutas de la fábrica de agentes (AI Engineering)
+            "3-claude/rag/indexador.py", "3-claude/rag/corpus/biblioteca-oficina.json", "3-claude/rag/evals/golden-biblioteca-oficina.json",
+            "3-claude/rag/pruebas/test_rag.py", "3-claude/arnes/grafo/frontend-ux.json", "3-claude/arnes/motor/motor.py",
+            "3-claude/arnes/motor/trazas.py", "3-claude/arnes/motor/permisos.py", "3-claude/arnes/motor/ejecutor.py",
+            "3-claude/arnes/motor/pruebas/test_motor.py", "3-claude/departamentos/frontend-ux/agentes/tester-frontend.md",
+            "3-claude/departamentos/frontend-ux/orquestaciones/frontend.md", "3-claude/departamentos/frontend-ux/proceso.md",
+            "3-claude/catalogo-herramientas/herramientas/herramientas.json", "3-claude/arnes/permisos-por-rol/frontend-ux.json",
+            "3-claude/agentes-sdk/ejecutor.py", "3-claude/arnes/topes/frontend-ux.json", "3-claude/memoria/publicar.py",
+            "3-claude/memoria/semantica/indice.md", "3-claude/arnes/versiones/v1.json", "Documentación/RAG/decisiones-rag/x.md"]
 
 
 class PermisoInvalido(ValueError):
@@ -106,11 +117,9 @@ def validar_permisos(permisos: dict, perfiles: dict[str, Perfil], catalogo: dict
         for h in hs:
             if h not in catalogo:
                 raise PermisoInvalido(f"{nombre}: la herramienta '{h}' no está en el catálogo")
-        if "editar-codigo" in hs and "correr-pruebas" in hs:
-            raise PermisoInvalido(f"{nombre}: quien edita código no corre pruebas")
-        if "correr-pruebas" in hs and "editar-codigo" in hs:
-            raise PermisoInvalido(f"{nombre}: quien corre pruebas no edita código")
-        if perfiles[nombre].rol in SIN_EDICION and hs & EDITAN:
+        if "editar-codigo" in hs and hs & CORREN:
+            raise PermisoInvalido(f"{nombre}: quien edita código no corre pruebas (quien escribe nunca verifica)")
+        if perfiles[nombre].rol in SIN_EDICION and hs & CODIGO:
             raise PermisoInvalido(f"{nombre}: el rol {perfiles[nombre].rol} no edita código")
         if "guardar-cambios" in hs and not hs & EDITAN:
             raise PermisoInvalido(f"{nombre}: guardar-cambios solo para quien edita")
