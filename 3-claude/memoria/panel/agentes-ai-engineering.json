@@ -1,0 +1,21 @@
+{
+  "_nota": "Textos propios de cada agente de AI Engineering para el panel. Todo lo demás sale de la ficha, el grafo, los permisos y el catálogo. Una sola mejora por agente, anclada en algo que hoy falta o está medido.",
+  "agentes": {
+    "lider-ai-engineering": {"funcion": "Coordina la fábrica de agentes: reparte el encargo, junta los trabajos y presenta el plan a Juanse.", "mejora": "Medir cuántos planes rechaza Juanse y por qué, para ajustar la lista de chequeo del plan antes de presentarlo."},
+    "analista-ia": {"funcion": "Escanea el repositorio o el encargo y dice qué agentes, loops y arnés hacen falta.", "mejora": "Medir cuánto del escaneo cita archivos reales (precisión de citas) con preguntas de prueba propias."},
+    "arquitecto-soluciones-ia": {"funcion": "Diseña los agentes y las orquestaciones: quién hace qué, en qué orden y con qué loops.", "mejora": "Añadir un caso de prueba por decisión de diseño para detectar contradicciones entre decisiones (por ejemplo A39 frente a A31)."},
+    "ingeniero-modelo-costo": {"funcion": "Elige el modelo de cada agente y vigila el costo en tokens.", "mejora": "Todavía no hay precios por modelo definidos: medir costo real por agente cuando el ejecutor registre tokens de verdad."},
+    "ingeniero-prompts": {"funcion": "Escribe y afina las instrucciones de cada agente.", "mejora": "Cambiar una sola perilla por ciclo (A38) y comparar contra una línea base; hoy falta la línea base por agente."},
+    "ingeniero-herramientas-mcp": {"funcion": "Decide qué herramientas y qué rutas puede tocar cada agente.", "mejora": "Ampliar las rutas de muestra del validador de permisos cada vez que entre un piso nuevo."},
+    "ingeniero-arnes": {"funcion": "Construye el arnés de cada agente: el Loop 1 con sus herramientas, límites y trazas.", "mejora": "Falta el ejecutor real (claude_agent_sdk) y la copia de trabajo por corrida; sin eso el Loop 1 solo se prueba con agentes simulados."},
+    "ingeniero-orquestacion": {"funcion": "Conecta a los agentes en grafos: orden, paralelos, correcciones y puertas de aprobación.", "mejora": "Falta el disparador por evento (Loop 3): hoy cada corrida se lanza a mano."},
+    "ingeniero-memoria-rag": {"funcion": "Construye la memoria y el RAG de los agentes, con citas y embeddings locales.", "mejora": "Atacar las 6 preguntas que falla el RAG (q01, q11, q12, q18, q27, q29), una perilla por ciclo: troceado, umbral o candidatos."},
+    "evaluador-ia": {"funcion": "Escribe las rúbricas y los casos de prueba y mide si los agentes y el RAG funcionan.", "mejora": "El golden tiene 32 preguntas y mide recuperación; faltan las métricas de generación y de usuarios, que necesitan el ejecutor real."},
+    "ingeniero-trazas-mejora": {"funcion": "Lee las trazas y propone mejoras al arnés de los demás (Loop 4).", "mejora": "El Loop 4 espera volumen: sin trazas de corridas reales no hay patrones que repetir ni cambios que probar."},
+    "revisor-seguridad-costos-ia": {"funcion": "Revisa seguridad, permisos y costos antes de que el trabajo llegue a Juanse.", "mejora": "Automatizar el chequeo de rutas con el validador de permisos en cada corrida, en vez de depender solo de la lectura."}
+  },
+  "modelo_por_que": {
+    "opus": "Decide o revisa cosas difíciles de deshacer (diseño, plan, seguridad), así que se paga el modelo más capaz.",
+    "sonnet": "Escribe o revisa a buen volumen dentro del tope por llamada; el revisor siempre es otro agente distinto del que escribe."
+  }
+}

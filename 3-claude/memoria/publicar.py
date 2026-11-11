@@ -4,6 +4,7 @@
   episodica      las trazas, organizadas por oficina (piso) y, dentro, por orquestación
   procedimental  cómo trabajan los agentes: perfiles, reglas, orquestaciones, grafos y casos de prueba
   loop           el monitor del loop de cada oficina: el flujo paso a paso, sus partes, indicadores y sugerencias
+  panel-agentes  el panel de agentes de la oficina de AI Engineering: agentes, loops, arnés, modelo, prompt y repositorios
 
 Gemini dibuja los monitores; esto es lo que los alimenta. Cada monitor es un archivo JSON, más un
 `indice.json` que los lista. Solo usa la biblioteca estándar.
@@ -34,6 +35,7 @@ RAIZ_REPO = RAIZ_CLAUDE.parent
 sys.path.insert(0, str(RAIZ_CLAUDE / "arnes" / "motor"))
 
 from estado import Estado  # noqa: E402
+from panel_agentes import panel as panel_agentes  # noqa: E402
 from perfil import cargar_perfiles  # noqa: E402
 from trazas import RAIZ_EPISODICA, buscar, tapar_secretos  # noqa: E402
 
@@ -456,10 +458,12 @@ def publicar(salida: Path, estado: Estado, alcance: str | None = None, raiz_clau
         "episodica": episodica(estado, raiz_claude, alcance, raiz_episodica=raiz_episodica),
         "procedimental": procedimental(raiz_claude),
         "loop": loop(estado, raiz_claude, alcance),
+        "panel-agentes": panel_agentes(raiz_claude, alcance),
     }
-    titulos = {"semantica": "Semantic Memory", "episodica": "Episodic Memory", "procedimental": "Procedural Memory", "loop": "Loop en vivo"}
-    if alcance:  # una oficina solo recibe sus trazas y su monitor del loop
-        datos = {"episodica": datos["episodica"], "loop": datos["loop"]}
+    titulos = {"semantica": "Semantic Memory", "episodica": "Episodic Memory", "procedimental": "Procedural Memory", "loop": "Loop en vivo",
+               "panel-agentes": "Panel de agentes del proyecto"}
+    if alcance:  # una oficina solo recibe sus trazas, su monitor del loop y su panel de agentes
+        datos = {"episodica": datos["episodica"], "loop": datos["loop"], "panel-agentes": datos["panel-agentes"]}
     indice = {"version": VERSION_FEED, "generado": _ahora(), "alcance": alcance or "todas las oficinas",
               "monitores": [{"id": k, "titulo": titulos[k], "archivo": f"{k}.json"} for k in datos]}
     for k, v in datos.items():

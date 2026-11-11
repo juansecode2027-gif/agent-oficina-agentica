@@ -27,6 +27,16 @@ python -I -m unittest discover -s 3-claude/memoria/pruebas    # 16 pruebas
 
 También publica `loop.json`, los datos del monitor del loop de cada oficina: el grafo del loop (nodos y aristas, con el paralelo y la vuelta de corrección), sus partes según la teoría, la corrida más reciente paso a paso, indicadores de la teoría de evals y sugerencias de optimización y costo. El costo se mide en tokens.
 
+## Panel de agentes (`panel-agentes.json`)
+
+Cuarto monitor, para la pantalla «PANEL PARA AGENTES DEL PROYECTO» de la oficina de AI Engineering. Lo genera `panel_agentes.py` y sale de los archivos de Claude, sin inventar nada: fichas de los agentes, grafos, permisos por rol, catálogo de herramientas y `panel/agentes-ai-engineering.json` (función y una mejora por agente).
+
+- **Departamentos → agentes:** cada departamento con su botón; uno sin fichas sale con `agentes: []`.
+- **Cuatro loops por agente** con estado `construido`, `diseñado`, `pendiente` o `no-aplica`, y el motivo. Hoy ninguno está `construido`: falta el ejecutor real. Cada paso trae cinco textos: simple, técnico, qué se hizo, por qué y cómo mejorar.
+- **Arnés, modelo, prompt y proceso:** herramientas y rutas desde los permisos, topes, trazas, memoria, revisores (según el grafo) y las secciones de la ficha.
+- **Repositorios:** vacío hasta que entre uno. Los datos de ejemplo para construir la pantalla viven en `2-contrato/datos-ejemplo/` y llevan `"ejemplo": true`.
+- **Evals y métricas:** vacíos hasta que haya corridas reales.
+
 El alcance por piso se aplica al generar los datos. Una oficina no puede abrir las trazas de otro piso (`traza()` lo rechaza). La memoria privada de Claude, que vive fuera del repositorio, nunca se publica.
 
 ## Episódica: las tres capas
