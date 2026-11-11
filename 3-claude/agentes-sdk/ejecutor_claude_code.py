@@ -51,6 +51,11 @@ ESQUEMA_RESULTADO = {
             "required": ["gravedad", "responsable", "descripcion"]}},
         "preguntas": {"type": "array", "items": {"type": "string"}},
         "activar": {"type": "array", "items": {"type": "string"}},
+        "solicitudes": {"type": "array", "items": {"type": "object", "properties": {
+            "pedido": {"type": "string", "description": "Qué necesitabas: herramienta, comando, paquete o ruta."},
+            "para_que": {"type": "string"},
+            "parte_pendiente": {"type": "string", "description": "Qué parte de tu trabajo quedó sin hacer por no tenerlo."}},
+            "required": ["pedido"]}},
     },
     "required": ["resumen"],
 }
@@ -149,7 +154,10 @@ class EjecutorClaudeCode:
             "sigue con lo que sí puedes y cuéntalo en tu resumen.",
             "- Nunca leas ni escribas archivos `.env`. Nunca pegues secretos en documentos o resultados.",
             "\n# Cómo terminas\nTu última respuesta es SOLO el resultado en el formato pedido: `resumen`, `documento` (nombre del archivo "
-            "que dejaste en tu carpeta), `hallazgos` (solo si revisas), `preguntas` (lo que le falta saber a Juanse) y `activar`.",
+            "que dejaste en tu carpeta), `hallazgos` (solo si revisas), `preguntas` (lo que le falta saber a Juanse), `activar` y `solicitudes`.",
+            "\n# Si te falta algo\nSi se te niega una herramienta, un comando, un paquete o una ruta, o te falta algo necesario: no te detengas ni busques rodeos. "
+            "Sigue con lo que sí puedes hacer y decláralo en `solicitudes`: `pedido` (qué necesitabas), `para_que` y `parte_pendiente` "
+            "(qué parte de tu trabajo quedó sin hacer por eso). Si una duda te impide decidir, déjala en `preguntas`, sigue con tu mejor suposición y dila en el resumen.",
         ])
 
     def _tarea(self, paso: dict, intento: int, historial: list[dict], correcciones: list[dict]) -> str:
@@ -228,6 +236,7 @@ class EjecutorClaudeCode:
                         "modelo_pedido": perfil.modelo,
                         "modelos_usados": sorted((meta.get("modelUsage") or meta.get("model_usage") or {}).keys()),
                         "sesion": meta.get("session_id")})
+        solicitudes = self._solicitudes(orden.registro, perfil, paso, entrega)
         hallazgos = [h for h in entrega.get("hallazgos", []) if paso.get("corrige")]
         documento = entrega.get("documento")
         if documento and not (orden.docs_agente / documento).is_file():
@@ -237,12 +246,46 @@ class EjecutorClaudeCode:
         res = Resultado(tokens_entrada=nuevos_in + (leidos if self.contar_cache_lectura else 0),
                         tokens_salida=int(uso.get("output_tokens", 0)), resumen=str(entrega["resumen"]), documento=documento,
                         hallazgos=hallazgos, preguntas=[str(p) for p in entrega.get("preguntas", [])], activar=activar,
-                        eventos=eventos)
+                        eventos=eventos, solicitudes=solicitudes)
         with self._lock:
             self._historial.append({"paso": paso["id"], "agente": perfil.id, "resumen": res.resumen, "documento": documento})
             for h in hallazgos:
                 self._pendientes.setdefault(h.get("responsable", ""), []).append(h)
         return res
+
+    def _tipo_y_pedido(self, x: dict) -> tuple[str, str]:
+        herramienta, motivo = x.get("herramienta", ""), str(x.get("motivo", ""))
+        objetivo = str(x.get("objetivo", "")).replace("\\", "/")
+        for base in (self.copia.ruta.as_posix() + "/", self.docs.as_posix() + "/"):
+            objetivo = objetivo.replace(base, "")
+        if herramienta in ("Edit", "Write", "MultiEdit", "Read", "Glob", "Grep"):
+            return "ruta", objetivo or herramienta
+        if herramienta == "Bash":
+            return ("paquete" if "paquete" in motivo else "comando"), objetivo
+        return "herramienta", herramienta
+
+    def _solicitudes(self, registro: Path, perfil: Perfil, paso: dict, entrega: dict) -> list[dict]:
+        """Lo que se le negó al agente (hechos de la guardia) y lo que él dice que necesitaba. El trabajo sigue sin eso;
+        queda anotado qué parte del trabajo se quedó sin hacer, para completarla cuando Juanse decida."""
+        declaradas = [s for s in entrega.get("solicitudes", []) if str(s.get("pedido", "")).strip()]
+        junta = lambda campo: " | ".join(dict.fromkeys(str(s.get(campo, "")).strip() for s in declaradas if str(s.get(campo, "")).strip()))
+        parte, para = junta("parte_pendiente"), junta("para_que")
+        base = {"paso": paso["id"], "agente": perfil.id}
+        salida, vistos = [], set()
+        if registro.is_file():
+            for linea in registro.read_text(encoding="utf-8").splitlines():
+                x = json.loads(linea) if linea.strip() else None
+                if not x or x.get("permitido"):
+                    continue
+                tipo, pedido = self._tipo_y_pedido(x)
+                if (tipo, pedido) not in vistos:
+                    vistos.add((tipo, pedido))
+                    salida.append({**base, "tipo": tipo, "pedido": pedido, "motivo": x.get("motivo", ""), "origen": "guardia",
+                                   "para_que": para, "parte_pendiente": parte})
+        for s in declaradas:
+            salida.append({**base, "tipo": "otro", "pedido": str(s["pedido"]).strip(), "motivo": "lo declaró el agente", "origen": "agente",
+                           "para_que": str(s.get("para_que", "")).strip(), "parte_pendiente": str(s.get("parte_pendiente", "")).strip()})
+        return salida
 
     def _eventos_de_la_guardia(self, registro: Path) -> list[dict]:
         if not registro.is_file():

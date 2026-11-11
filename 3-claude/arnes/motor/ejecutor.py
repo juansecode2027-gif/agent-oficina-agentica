@@ -27,6 +27,9 @@ class Resultado:
     activar: list[str] = field(default_factory=list)
     # Hechos que el ejecutor quiere dejar en la traza (por ejemplo permisos negados): [{"tipo": "...", ...campos}]
     eventos: list[dict] = field(default_factory=list)
+    # Lo que el agente necesitó y no tenía: [{"tipo", "pedido", "motivo", "origen", "para_que", "parte_pendiente", "paso", "agente"}].
+    # No frena la corrida: llega a Juanse junto con la aprobación final y queda en `catalogo-herramientas/solicitudes/`
+    solicitudes: list[dict] = field(default_factory=list)
 
     @property
     def tokens(self) -> int:

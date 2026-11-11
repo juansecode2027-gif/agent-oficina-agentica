@@ -148,7 +148,7 @@ def _registrar(ruta: str | None, agente: str, herramienta: str, permitido: bool,
         return
     destino = entrada.get("file_path") or entrada.get("command") or entrada.get("path") or entrada.get("pattern") or ""
     linea = {"ts": datetime.now(timezone.utc).isoformat(timespec="seconds"), "agente": agente, "herramienta": herramienta,
-             "permitido": permitido, "motivo": motivo, "objetivo": str(destino)[:120]}
+             "permitido": permitido, "motivo": motivo, "objetivo": str(destino)[:200]}
     Path(ruta).parent.mkdir(parents=True, exist_ok=True)
     with open(ruta, "a", encoding="utf-8") as f:
         f.write(json.dumps(linea, ensure_ascii=False) + "\n")

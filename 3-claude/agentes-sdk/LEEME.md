@@ -19,7 +19,7 @@ El motor del arnés (`3-claude/arnes/motor/`) no llama a Claude: recibe un **eje
 3. **Solo sus herramientas** (`--tools`) en modo `dontAsk`: lo que no está permitido se niega.
 4. **La guardia** (`guardia.py`) corre como hook antes de cada uso de herramienta: rutas por agente, comandos exactos del catálogo (sin `;`, `&&`, `|`, redirecciones), paquetes permitidos, nunca `.env` ni `.git`. Cada decisión queda en un registro por paso.
 5. **Revisión con Git al terminar el paso:** lo que cambió fuera de las rutas de cualquier agente del piso se deshace y se anota en la traza. Se mira contra el commit de partida, así que también se ve lo que un agente guarde con `git commit`.
-6. **El resultado** vuelve en un formato fijo (`resumen`, `documento`, `hallazgos`, `preguntas`, `activar`). Los hallazgos solo cuentan en pasos de revisión y `activar` solo acepta pasos opcionales que existen.
+6. **El resultado** vuelve en un formato fijo (`resumen`, `documento`, `hallazgos`, `preguntas`, `activar`, `solicitudes`). Si algo se niega, el agente sigue y lo declara en `solicitudes` con la parte del trabajo que quedó sin hacer (decisión A42). Los hallazgos solo cuentan en pasos de revisión y `activar` solo acepta pasos opcionales que existen.
 7. **Trazas:** cada paso deja sus permisos negados, las herramientas usadas, los turnos, la lectura de caché y el costo estimado. Cantidades y nombres, nunca contenido.
 
 Si Claude Code falla, se pasa del tiempo o no entrega el formato pedido, la corrida termina como `fallida`. No se inventa un resultado.

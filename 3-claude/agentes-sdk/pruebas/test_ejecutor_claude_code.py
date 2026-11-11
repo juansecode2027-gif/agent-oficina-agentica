@@ -283,5 +283,54 @@ class ConElMotor(Base):
         self.assertEqual(motor.correr().estado, "fallida")
 
 
+class Solicitudes(Base):
+    """Lo que se le niega a un agente no frena su paso: sale como solicitud, con lo que quedó sin hacer."""
+
+    def corre(self, lineas_guardia, entrega=None, agente="ingeniero-prompts", paso="prompts"):
+        def escribe_registro(cwd, argv):
+            ruta = re.search(r'--registro "([^"]+)"', hook_de(argv)).group(1)
+            Path(ruta).write_text("\n".join(json.dumps(x) for x in lineas_guardia), encoding="utf-8")
+        ej = self.ejecutor(ClaudeCodeFalso(salida(entrega or {"resumen": "r"}), efecto=escribe_registro))
+        return ej.ejecutar(self.perfiles[agente], self.paso(paso), 1).solicitudes
+
+    def test_cada_negativa_de_la_guardia_se_vuelve_solicitud_con_su_tipo_y_la_ruta_relativa(self):
+        fuera = str(self.copia.ruta / "src" / "otro.py").replace("/", "\\")        # como llega en Windows
+        sol = self.corre([
+            {"herramienta": "Write", "permitido": False, "motivo": "ingeniero-prompts no puede editar src/otro.py", "objetivo": fuera},
+            {"herramienta": "Bash", "permitido": False, "motivo": "el paquete lodash pide la aprobación de Juanse", "objetivo": "npm install lodash"},
+            {"herramienta": "Bash", "permitido": False, "motivo": "comando fuera del catálogo", "objetivo": "npm run lint"},
+            {"herramienta": "WebFetch", "permitido": False, "motivo": "WebFetch no está en el catálogo", "objetivo": ""},
+            {"herramienta": "Read", "permitido": True, "motivo": "ok", "objetivo": "x"}])
+        self.assertEqual([(s["tipo"], s["pedido"]) for s in sol],
+                         [("ruta", "src/otro.py"), ("paquete", "npm install lodash"), ("comando", "npm run lint"), ("herramienta", "WebFetch")])
+        self.assertTrue(all(s["origen"] == "guardia" and s["agente"] == "ingeniero-prompts" and s["paso"] == "prompts" for s in sol))
+
+    def test_lo_que_el_agente_dice_que_le_faltaba_se_suma_y_explica_la_parte_que_quedo_sin_hacer(self):
+        entrega = {"resumen": "r", "solicitudes": [{"pedido": "acceso a la documentación de LangChain", "para_que": "revisar el patrón",
+                                                     "parte_pendiente": "comparar mi diseño con el patrón oficial"}]}
+        sol = self.corre([{"herramienta": "WebFetch", "permitido": False, "motivo": "WebFetch no está en el catálogo", "objetivo": ""}], entrega)
+        guardia = next(s for s in sol if s["origen"] == "guardia")
+        agente = next(s for s in sol if s["origen"] == "agente")
+        self.assertEqual(guardia["parte_pendiente"], "comparar mi diseño con el patrón oficial")   # el hecho lleva la explicación
+        self.assertEqual(agente["pedido"], "acceso a la documentación de LangChain")
+        self.assertEqual(agente["para_que"], "revisar el patrón")
+
+    def test_la_misma_negativa_repetida_es_una_sola_solicitud(self):
+        x = {"herramienta": "Bash", "permitido": False, "motivo": "comando fuera del catálogo", "objetivo": "npm run lint"}
+        self.assertEqual(len(self.corre([x, x, x])), 1)
+
+    def test_sin_negativas_no_hay_solicitudes(self):
+        self.assertEqual(self.corre([{"herramienta": "Read", "permitido": True, "motivo": "ok", "objetivo": "a"}]), [])
+
+    def test_al_agente_se_le_dice_que_no_se_detenga_y_que_deje_la_solicitud(self):
+        falso = ClaudeCodeFalso()
+        self.ejecutor(falso).ejecutar(self.perfiles["analista-ia"], self.paso("escaneo"), 1)
+        argv = falso.llamadas[0][0]
+        sistema = valor_de(argv, "--append-system-prompt")
+        self.assertIn("no te detengas", sistema)
+        self.assertIn("parte_pendiente", sistema)
+        self.assertIn("solicitudes", json.loads(valor_de(argv, "--json-schema"))["properties"])
+
+
 if __name__ == "__main__":
     unittest.main()

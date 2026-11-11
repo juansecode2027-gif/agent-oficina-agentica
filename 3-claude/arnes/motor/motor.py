@@ -22,6 +22,8 @@ from pathlib import Path
 
 from aprobacion import Aprobador
 from ejecutor import Ejecutor, EjecutorFallo, Resultado
+from solicitudes import registrar as registrar_solicitudes
+from solicitudes import texto_aprobacion
 from perfil import Perfil
 from topes import Presupuesto, TopeExcedido, tope_por_trabajo
 from trazas import Trazas
@@ -81,7 +83,8 @@ def validar_grafo(grafo: dict, perfiles: dict[str, Perfil]) -> None:
 
 class Motor:
     def __init__(self, grafo: dict, perfiles: dict[str, Perfil], ejecutor: Ejecutor, trazas: Trazas,
-                 aprobador: Aprobador, archivo_pausa: Path | None = None, presupuesto: Presupuesto | None = None):
+                 aprobador: Aprobador, archivo_pausa: Path | None = None, presupuesto: Presupuesto | None = None,
+                 carpeta_solicitudes: Path | None = None):
         validar_grafo(grafo, perfiles)
         if trazas is None:
             raise ValueError("las trazas siempre están encendidas: el motor no corre sin una traza (decisión A37)")
@@ -96,6 +99,8 @@ class Motor:
         self._intentos: dict[str, int] = {}
         self._activados: set[str] = set()   # pasos opcionales que algún resultado activó
         self._preguntas: list[str] = []     # preguntas pendientes para Juanse
+        self._solicitudes: list[dict] = []  # lo que los agentes necesitaron y no tenían (no frena la corrida)
+        self.carpeta_solicitudes = Path(carpeta_solicitudes) if carpeta_solicitudes else None
         self._lock = threading.Lock()
 
     # ---------- utilidades ----------
@@ -106,6 +111,11 @@ class Motor:
         return bool(self.archivo_pausa and self.archivo_pausa.exists())
 
     def _terminar(self, estado: str, detalle: str = "") -> Corrida:
+        if self._preguntas:  # preguntas que nadie llegó a mostrarle a Juanse: no se pierden en silencio
+            self._ev("preguntas_sin_mostrar", cantidad=len(self._preguntas))
+        if self._solicitudes and self.carpeta_solicitudes:
+            archivos = registrar_solicitudes(self._solicitudes, self.carpeta_solicitudes, self.trazas.corrida)
+            self._ev("solicitudes_registradas", cantidad=len(self._solicitudes), archivos=[a.name for a in archivos])
         self._ev("corrida_terminada", estado=estado, tokens=self.presupuesto.usado, vueltas=self.vueltas, resumen=detalle)
         self.trazas.cerrar()
         return Corrida(estado, self.trazas.corrida, self.vueltas, self.presupuesto.usado, detalle)
@@ -115,6 +125,19 @@ class Motor:
         ok = self.aprobador.pedir(etiqueta, detalle)
         self._ev("aprobacion_respondida", etiqueta=etiqueta, aprobada=ok, desde=getattr(self.aprobador, "desde", None))
         return ok
+
+    def _pendientes_para_decidir(self, es_final: bool) -> str:
+        """Lo que los agentes preguntaron o pidieron después de la puerta de preguntas. Se le muestra a Juanse en la
+        siguiente aprobación (las solicitudes, solo en la final) para que nada se pierda y nada frene el trabajo."""
+        partes = []
+        if self._preguntas:
+            partes.append("Preguntas de los agentes que quedaron sin responder (decide si cambian algo):\n" + "\n".join(f"- {q}" for q in self._preguntas))
+            self._ev("preguntas_en_aprobacion", cantidad=len(self._preguntas))
+            self._preguntas = []
+        if es_final and self._solicitudes:
+            partes.append(texto_aprobacion(self._solicitudes))
+            self._ev("solicitudes_en_aprobacion", cantidad=len(self._solicitudes))
+        return "\n\n".join(partes)
 
     def _ejecutar_paso(self, paso: dict) -> Resultado:
         perfil = self.perfiles[paso["agente"]]
@@ -179,6 +202,10 @@ class Motor:
                     detalle = p.get("detalle", "")
                     if p.get("si_preguntas"):
                         detalle += "\nPreguntas: " + " | ".join(self._preguntas)
+                    else:  # una aprobación cualquiera: Juanse ve también lo que quedó pendiente de decidir
+                        pendientes = self._pendientes_para_decidir(es_final=p["id"] == pasos[-1]["id"])
+                        if pendientes:
+                            detalle += "\n\n" + pendientes
                     ok = self._aprobar(p["aprobacion"], detalle)
                     if p.get("si_preguntas"):
                         self._preguntas = []
@@ -214,9 +241,11 @@ class Motor:
             except EjecutorFallo as e:
                 self._ev("paso_fallido", paso="+".join(p["id"] for p in ejecutables), resumen=str(e))
                 return self._terminar("fallida", str(e))
-            for res in resultados:
+            for p, res in zip(ejecutables, resultados):
                 self._activados.update(res.activar)
                 self._preguntas.extend(res.preguntas)
+                for s in res.solicitudes:
+                    self._solicitudes.append({"paso": p["id"], "agente": p["agente"], **s})
             # Revisores del mismo grupo (por ejemplo Tester y Revisor en paralelo): se juntan los hallazgos que
             # bloquean de TODOS, no solo del primero. Es una sola vuelta de corrección.
             bloqueos = []
