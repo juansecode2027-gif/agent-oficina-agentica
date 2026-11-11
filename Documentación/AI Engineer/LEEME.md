@@ -36,7 +36,7 @@ Cuántos conceptos tiene cada etiqueta: Arnés 47, LLMOps 32, LLM 17, RAG 11 y P
 La sección 17 marca, para cada uno de los 88 conceptos, si **ya lo llevamos** (✅ o ❌) y si **es necesario** para esta etapa (🔴 o ⚪). Está pensado para la parte del proyecto que construye los agentes: el departamento AI Engineering corriendo en la máquina local de Juanse.
 
 - Es una **foto del 2026-11-11** y es la única parte del listado que cambia con el proyecto. Se actualiza en el HTML y se regenera el `.md`.
-- **Estado de esa foto:** llevamos 42 de 88. De los 63 conceptos necesarios, llevamos 41 y faltan 22.
+- **Estado de esa foto:** llevamos 45 de 88. De los 63 conceptos necesarios, llevamos 44 y faltan 19.
 - Incluye el avance por sección y los 22 necesarios que faltan, agrupados por para qué sirven.
 - Cuenta lo que existe en el repositorio al momento de marcarlo, incluido el ejecutor con Claude Code (rama `claude/arnes-ejecutor-claude-code`).
 

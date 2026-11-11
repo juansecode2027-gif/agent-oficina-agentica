@@ -285,17 +285,17 @@ Estado de los 88 conceptos para la parte del proyecto que construye los agentes:
 
 | Grupo | Conceptos | Llevamos | Faltan |
 |---|---|---|---|
-| **Necesarios** | 63 | 41 | **22** |
+| **Necesarios** | 63 | 44 | **19** |
 | No necesarios | 25 | 1 | 24 |
-| **Todos** | 88 | **42** | 46 |
+| **Todos** | 88 | **45** | 43 |
 
 **Avance por sección**
 
 | Sección | Conceptos | Llevamos | Necesarios | Necesarios que llevamos | Necesarios que faltan |
 |---|---|---|---|---|---|
-| Definición del agente | 1 a 5 | 3 de 5 | 5 | 3 | 2 |
+| Definición del agente | 1 a 5 | 4 de 5 | 5 | 4 | 1 |
 | LLM | 6 a 10 | 2 de 5 | 2 | 2 | 0 |
-| Los cuatro loops | 11 a 26 | 5 de 16 | 13 | 5 | 8 |
+| Los cuatro loops | 11 a 26 | 7 de 16 | 13 | 7 | 6 |
 | Ingeniería de contexto | 27 a 32 | 3 de 6 | 4 | 3 | 1 |
 | RAG | 33 a 42 | 7 de 10 | 8 | 7 | 1 |
 | Herramientas | 43 a 49 | 5 de 7 | 6 | 5 | 1 |
@@ -312,10 +312,10 @@ Estado de los 88 conceptos para la parte del proyecto que construye los agentes:
 | Estado | ¿Necesario? | Nº | Concepto | Nota |
 |---|---|---|---|---|
 | ✅ Llevamos | 🔴 Necesario | **1** | Objetivo y alcance | Está en CLAUDE.md y en cada ficha |
-| ❌ Falta | 🔴 Necesario | **2** | Criterio de éxito con número | El RAG lo tiene (hit ≥ 0,8); la fábrica no |
+| ✅ Llevamos | 🔴 Necesario | **2** | Criterio de éxito con número | Seis criterios con número en criterios-de-exito.md; el lanzador los califica |
 | ✅ Llevamos | 🔴 Necesario | **3** | Nivel de autonomía | Nada se aplica sin aprobación de Juanse |
 | ✅ Llevamos | 🔴 Necesario | **4** | Agente libre o workflow | Grafo fijo; el agente decide dentro de su paso |
-| ❌ Falta | 🔴 Necesario | **5** | Canales | Hoy solo terminal; falta el chat de Recepción |
+| ❌ Falta | 🔴 Necesario | **5** | Canales | Terminal lista (correr_fabrica.py); falta el chat de Recepción |
 
 ### 17.3 LLM (conceptos 6 a 10)
 
@@ -333,10 +333,10 @@ Estado de los 88 conceptos para la parte del proyecto que construye los agentes:
 |---|---|---|---|---|
 | ✅ Llevamos | 🔴 Necesario | **11** | ReAct (pensar, usar herramienta, repetir) | Lo hace Claude Code; visto en las 12 pruebas |
 | ✅ Llevamos | 🔴 Necesario | **12** | Condición de parada | El agente entrega el resultado y termina |
-| ❌ Falta | 🔴 Necesario | **13** | Tope de vueltas del loop | Hay tiempo máximo; falta tope de turnos |
+| ✅ Llevamos | 🔴 Necesario | **13** | Tope de vueltas del loop | 30 turnos por paso; probado con Claude Code |
 | ✅ Llevamos | 🔴 Necesario | **14** | Hooks / middleware | La guardia revisa cada uso de herramienta |
-| ❌ Falta | 🔴 Necesario | **15** | Grader (quien califica) | Hay revisores en el grafo, sin rúbrica ni medición |
-| ❌ Falta | 🔴 Necesario | **16** | Rúbrica | Ninguna escrita |
+| ❌ Falta | 🔴 Necesario | **15** | Grader (quien califica) | Revisores con rúbrica escrita; falta medirlos en una corrida |
+| ✅ Llevamos | 🔴 Necesario | **16** | Rúbrica | Dos rúbricas v1.0.0 (borrador), versionadas |
 | ✅ Llevamos | 🔴 Necesario | **17** | Reintento con notas | Máx. 3 vueltas; probado solo con simulación |
 | ❌ Falta | ⚪ No necesario | **18** | Autocorrección | Choca con la regla: quien escribe no revisa |
 | ❌ Falta | ⚪ No necesario | **19** | Triggers (algo despierta al agente) | La fábrica arranca por encargo de Juanse |
@@ -346,7 +346,7 @@ Estado de los 88 conceptos para la parte del proyecto que construye los agentes:
 | ❌ Falta | 🔴 Necesario | **23** | Analizar trazas | Hay trazas y monitor; falta el analista |
 | ❌ Falta | 🔴 Necesario | **24** | Encontrar fallas repetidas | Depende del anterior |
 | ❌ Falta | 🔴 Necesario | **25** | Corregir la pieza del arnés | Depende del anterior |
-| ❌ Falta | 🔴 Necesario | **26** | Evals de regresión | Sin evals de agentes |
+| ❌ Falta | 🔴 Necesario | **26** | Evals de regresión | Sin evals de agentes; las rúbricas son su base |
 
 ### 17.5 Ingeniería de contexto (conceptos 27 a 32)
 
@@ -447,7 +447,7 @@ Estado de los 88 conceptos para la parte del proyecto que construye los agentes:
 | ❌ Falta | ⚪ No necesario | **79** | Streaming | Nadie mira la respuesta en vivo |
 | ❌ Falta | ⚪ No necesario | **80** | Escala y concurrencia | Un solo usuario; los pasos en paralelo ya funcionan |
 | ✅ Llevamos | 🔴 Necesario | **81** | Control de costo | Topes por llamada y por trabajo; pausa |
-| ❌ Falta | 🔴 Necesario | **82** | Versionado | Las trazas no guardan la versión del arnés |
+| ❌ Falta | 🔴 Necesario | **82** | Versionado | Rúbricas versionadas; las trazas aún no guardan la versión del arnés |
 | ❌ Falta | ⚪ No necesario | **83** | CI/CD con evals | Cuando existan evals de agentes |
 | ✅ Llevamos | 🔴 Necesario | **84** | Degradación elegante | Si falla, la corrida termina «fallida»; no inventa |
 
@@ -462,20 +462,17 @@ Estado de los 88 conceptos para la parte del proyecto que construye los agentes:
 
 ### 17.15 Lo necesario que falta, por grupos
 
-Son los 22 conceptos con ❌ y 🔴, agrupados por para qué sirven.
+Son los 19 conceptos con ❌ y 🔴, agrupados por para qué sirven.
 
 **Para poder correr la fábrica completa**
 
-- **13 · Tope de vueltas del loop:** Hay tiempo máximo; falta tope de turnos.
 - **21 · Efectos en el mundo:** Falta integrar la rama que Juanse aprueba.
 - **46 · Timeouts y reintentos:** Hay tiempo máximo por paso; sin reintentos.
 - **54 · Ejecución duradera:** Si se corta, no retoma.
 
 **Para saber si funciona**
 
-- **2 · Criterio de éxito con número:** El RAG lo tiene (hit ≥ 0,8); la fábrica no.
-- **15 · Grader (quien califica):** Hay revisores en el grafo, sin rúbrica ni medición.
-- **16 · Rúbrica:** Ninguna escrita.
+- **15 · Grader (quien califica):** Revisores con rúbrica escrita; falta medirlos en una corrida.
 - **42 · Evaluación del RAG:** Mide recuperación (hit 0,81); falta la fidelidad.
 - **72 · Dataset de oro:** Solo existe el del RAG (32 preguntas).
 - **73 · Evals antes de producción:** Solo las del RAG.
@@ -487,10 +484,10 @@ Son los 22 conceptos con ❌ y 🔴, agrupados por para qué sirven.
 - **23 · Analizar trazas:** Hay trazas y monitor; falta el analista.
 - **24 · Encontrar fallas repetidas:** Depende del anterior.
 - **25 · Corregir la pieza del arnés:** Depende del anterior.
-- **26 · Evals de regresión:** Sin evals de agentes.
+- **26 · Evals de regresión:** Sin evals de agentes; las rúbricas son su base.
 - **28 · Ingeniería de contexto:** Pasa resúmenes; sin estrategia medida.
 - **51 · Memoria larga:** La memoria episódica de las corridas está vacía.
-- **82 · Versionado:** Las trazas no guardan la versión del arnés.
+- **82 · Versionado:** Rúbricas versionadas; las trazas aún no guardan la versión del arnés.
 
 **Seguridad**
 
@@ -498,5 +495,5 @@ Son los 22 conceptos con ❌ y 🔴, agrupados por para qué sirven.
 
 **La cara del producto**
 
-- **5 · Canales:** Hoy solo terminal; falta el chat de Recepción.
+- **5 · Canales:** Terminal lista (correr_fabrica.py); falta el chat de Recepción.
 - **87 · UX del agente:** Panel y oficina 3D en construcción (Gemini).
