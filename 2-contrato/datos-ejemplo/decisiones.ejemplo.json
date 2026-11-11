@@ -1,0 +1,97 @@
+{
+  "version": 1,
+  "generado": "2026-11-11T15:00:00+00:00",
+  "ejemplo": true,
+  "alcance": "ai-engineering",
+  "pendientes": [
+    {
+      "id": "dec-0007",
+      "creada": "2026-11-11T14:52:10+00:00",
+      "estado": "pendiente",
+      "origen": {"agente": "lider-ai-engineering", "piso": "ai-engineering", "corrida": "2026-11-11-0003", "paso": "preguntas", "repositorio": "repo-ejemplo"},
+      "categoria": "rubrica",
+      "titulo": "¿Con qué enfoque mejoramos este repositorio?",
+      "contexto": "El Analista revisó el repositorio: tiene 14 llamadas a un modelo de IA sin caché y un flujo de 9 pasos con 3 que se repiten. Según el enfoque que elijas, los revisores calificarán el trabajo con unos criterios u otros. Los no negociables (sin secretos, zonas respetadas, tu aprobación antes de aplicar) siempre se aplican.",
+      "tipo": "varias",
+      "opciones": [
+        {"id": "tokens", "titulo": "Optimizar tokens", "detalle": "Gastar menos tokens por tarea completada.", "efecto": "Se califican tokens por tarea, caché, tamaño del contexto y modelo adecuado.", "icono": "ahorro"},
+        {"id": "procesos", "titulo": "Optimizar procesos", "detalle": "Menos pasos, vueltas, esperas y fallos.", "efecto": "Se califican pasos, tiempo, vueltas y pasos fallidos.", "icono": "flujo"},
+        {"id": "tokens-y-procesos", "titulo": "Tokens y procesos", "detalle": "Los dos a la vez, sin perder calidad.", "efecto": "Equivale a marcar los dos primeros. Es lo que más cabe en este repositorio.", "recomendada": true, "evidencia": ["14 llamadas al modelo sin caché de prompt", "3 pasos del flujo repiten la misma lectura"], "icono": "balanza"},
+        {"id": "objetivo", "titulo": "Cumplir el objetivo", "detalle": "Que el repositorio haga lo que debe hacer.", "efecto": "Se califican las pruebas de aceptación del repositorio y su meta.", "icono": "meta"},
+        {"id": "calidad-seguridad", "titulo": "Calidad y seguridad", "detalle": "Pruebas, seguridad y orden antes de producción.", "efecto": "Se califican pruebas, secretos y permisos con más peso.", "icono": "escudo"},
+        {"id": "otro", "titulo": "Otro", "detalle": "Lo describes tú con tus palabras.", "efecto": "El Líder lo convierte en criterios y te los muestra antes de empezar.", "icono": "lapiz"}
+      ],
+      "minimo": 1,
+      "maximo": 5,
+      "permite_otra": true,
+      "bloquea": true,
+      "si_vence": "rechazar",
+      "vence_en_segundos": null
+    },
+    {
+      "id": "dec-0008",
+      "creada": "2026-11-11T14:58:40+00:00",
+      "estado": "pendiente",
+      "origen": {"agente": "lider-ai-engineering", "piso": "ai-engineering", "corrida": "2026-11-11-0003", "paso": "aprobacion-final", "repositorio": "repo-ejemplo"},
+      "categoria": "aprobacion",
+      "titulo": "¿Aplicamos los cambios a la rama del repositorio?",
+      "contexto": "Los dos revisores aprobaron en la primera vuelta. Antes: 41.200 tokens por tarea. Después: 29.800 (−28 %). 12 de 12 pruebas en verde. Los cambios quedan en la rama claude/repo-ejemplo; nada se une a main solo.",
+      "tipo": "si-no",
+      "bloquea": true,
+      "si_vence": "rechazar",
+      "vence_en_segundos": null
+    },
+    {
+      "id": "dec-0009",
+      "creada": "2026-11-11T14:59:05+00:00",
+      "estado": "pendiente",
+      "origen": {"agente": "ingeniero-herramientas-mcp", "piso": "ai-engineering", "corrida": "2026-11-11-0003", "paso": "construccion", "repositorio": "repo-ejemplo"},
+      "categoria": "solicitud-herramienta",
+      "titulo": "Una herramienta que no tiene permitida",
+      "contexto": "Para medir cuántos tokens gasta el repositorio necesitaba ejecutar su script de medición, y ese comando no está en su lista. Quedó sin hacer la parte de medir la línea base.",
+      "tipo": "una",
+      "opciones": [
+        {"id": "permitir-esta-corrida", "titulo": "Permitirlo solo en esta corrida", "efecto": "Retoma solo la parte que quedó sin hacer. El permiso no se guarda."},
+        {"id": "seguir-sin-ella", "titulo": "No, seguir sin esa herramienta", "efecto": "La línea base se mide de otra forma o queda como pendiente.", "recomendada": true}
+      ],
+      "bloquea": false,
+      "si_vence": "dejar-sin-hacer",
+      "vence_en_segundos": 86400
+    },
+    {
+      "id": "dec-0010",
+      "creada": "2026-11-11T15:00:00+00:00",
+      "estado": "pendiente",
+      "origen": {"agente": "analista-ia", "piso": "ai-engineering", "corrida": "2026-11-11-0003", "paso": "escaneo", "repositorio": "repo-ejemplo"},
+      "categoria": "pregunta",
+      "titulo": "¿Qué es una «tarea completada» en este repositorio?",
+      "contexto": "Para medir tokens por tarea necesito saber qué cuenta como una tarea terminada (por ejemplo, una conversación resuelta o un documento procesado).",
+      "tipo": "texto",
+      "permite_otra": false,
+      "bloquea": true,
+      "si_vence": "rechazar",
+      "vence_en_segundos": null
+    }
+  ],
+  "avisos": [
+    {"id": "avi-0021", "ts": "2026-11-11T14:50:00+00:00", "nivel": "info", "de": "analista-ia", "piso": "ai-engineering", "texto": "Terminé de revisar el repositorio: encontré 14 llamadas al modelo."},
+    {"id": "avi-0022", "ts": "2026-11-11T14:58:00+00:00", "nivel": "exito", "de": "evaluador-ia", "piso": "ai-engineering", "texto": "Línea base medida: 41.200 tokens por tarea."},
+    {"id": "avi-0023", "ts": "2026-11-11T14:59:10+00:00", "nivel": "alerta", "de": "motor", "piso": "ai-engineering", "texto": "Un paso quedó sin hacer por falta de una herramienta.", "decision": "dec-0009"}
+  ],
+  "historial": [
+    {
+      "id": "dec-0006",
+      "creada": "2026-11-11T14:40:00+00:00",
+      "estado": "respondida",
+      "origen": {"agente": "lider-ai-engineering", "piso": "ai-engineering", "corrida": "2026-11-11-0003", "paso": "responder-preguntas", "repositorio": "repo-ejemplo"},
+      "categoria": "aprobacion",
+      "titulo": "¿Empezamos con el plan propuesto?",
+      "contexto": "Plan de 6 pasos, tope estimado de 720.000 tokens.",
+      "tipo": "si-no",
+      "bloquea": true,
+      "si_vence": "rechazar",
+      "vence_en_segundos": null,
+      "respuesta": {"decision": "dec-0006", "opciones": ["si"], "texto": null, "desde": "oficina", "piso": "ai-engineering", "respondida": "2026-11-11T14:41:30+00:00"}
+    }
+  ]
+}

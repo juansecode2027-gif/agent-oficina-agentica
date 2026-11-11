@@ -25,10 +25,20 @@ class Resultado:
     preguntas: list[str] = field(default_factory=list)
     # Ids de pasos opcionales que este resultado activa (el líder decide en su plan cuáles hacen falta)
     activar: list[str] = field(default_factory=list)
+    # Hechos que el ejecutor quiere dejar en la traza (por ejemplo permisos negados): [{"tipo": "...", ...campos}]
+    eventos: list[dict] = field(default_factory=list)
+    # Lo que el agente necesitó y no tenía: [{"tipo", "pedido", "motivo", "origen", "para_que", "parte_pendiente", "paso", "agente"}].
+    # No frena la corrida: llega a Juanse junto con la aprobación final y queda en `catalogo-herramientas/solicitudes/`
+    solicitudes: list[dict] = field(default_factory=list)
 
     @property
     def tokens(self) -> int:
         return self.tokens_entrada + self.tokens_salida
+
+
+class EjecutorFallo(RuntimeError):
+    """El ejecutor no pudo hacer el paso (la herramienta falló, se pasó del tiempo o contestó algo inservible).
+    El motor termina la corrida como «fallida»: no se inventa un resultado."""
 
 
 class Ejecutor(Protocol):

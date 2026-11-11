@@ -15,7 +15,7 @@ RAIZ_CLAUDE = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(MOTOR))
 
 from aprobacion import AprobadorFijo  # noqa: E402
-from ejecutor import EjecutorSimulado, Resultado  # noqa: E402
+from ejecutor import EjecutorFallo, EjecutorSimulado, Resultado  # noqa: E402
 from motor import GrafoInvalido, Motor, cargar_grafo, validar_grafo  # noqa: E402
 from perfil import PerfilInvalido, cargar_perfil, cargar_perfiles  # noqa: E402
 from topes import Presupuesto, TopeExcedido, tope_por_trabajo  # noqa: E402
@@ -439,6 +439,123 @@ class PuertasYPasosEspeciales(unittest.TestCase):
         for pasos in malos:
             with self.assertRaises(GrafoInvalido):
                 validar_grafo({"id": "x", "piso": "recepcion-triaje", "pasos": pasos}, self.perfiles)
+
+
+class EjecutorReal(Base):
+    """Lo que el motor hace con lo que trae un ejecutor real: eventos propios y fallos."""
+
+    def test_los_eventos_del_ejecutor_quedan_en_la_traza_con_su_paso_y_agente(self):
+        evento = {"tipo": "herramienta_negada", "herramienta": "Edit", "objetivo": "x.py", "resumen": "fuera de rutas"}
+        m = self.motor({("analisis", 1): Resultado(tokens_entrada=10, tokens_salida=10, eventos=[evento])})
+        m.correr()
+        negados = [e for e in leer("c1", self.raiz) if e["tipo"] == "herramienta_negada"]
+        self.assertEqual(len(negados), 1)
+        self.assertEqual((negados[0]["paso"], negados[0]["herramienta"]), ("analisis", "Edit"))
+        self.assertIn("agente", negados[0])
+
+    def test_un_fallo_del_ejecutor_termina_la_corrida_como_fallida_y_no_se_inventa_nada(self):
+        class Roto(EjecutorSimulado):
+            def ejecutar(self, perfil, paso, intento):
+                if paso["id"] == "analisis":
+                    raise EjecutorFallo("Claude Code salió con código 1")
+                return super().ejecutar(perfil, paso, intento)
+        m = self.motor()
+        m.ejecutor = Roto()
+        res = m.correr()
+        self.assertEqual(res.estado, "fallida")
+        tipos = [e["tipo"] for e in leer("c1", self.raiz)]
+        self.assertIn("paso_fallido", tipos)
+        self.assertEqual(tipos[-1], "corrida_terminada")
+
+
+class Pendientes(unittest.TestCase):
+    """Lo que un agente pregunta o necesita después de la puerta de preguntas no frena la corrida ni se pierde:
+    llega a Juanse junto con la aprobación final."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
+        self.addCleanup(self.tmp.cleanup)
+        self.raiz = Path(self.tmp.name)
+        self.grafo = cargar_grafo(RAIZ_CLAUDE / "arnes" / "grafo" / "ai-engineering.json")
+        self.perfiles = cargar_perfiles(RAIZ_CLAUDE / "departamentos" / "ai-engineering" / "agentes")
+        self.opcionales = [p["id"] for p in self.grafo["pasos"] if p.get("opcional")]
+        self.carpeta = self.raiz / "solicitudes"
+
+    def correr(self, guion, aprueba=True, ejecutor=None):
+        guion = {("plan", 1): Resultado(tokens_entrada=10, tokens_salida=10, activar=self.opcionales), **guion}
+        self.vistas = []
+        vistas = self.vistas
+
+        class Capturador(AprobadorFijo):
+            def pedir(self, etiqueta, detalle=""):
+                vistas.append((etiqueta, detalle))
+                return super().pedir(etiqueta, detalle)
+        ejecutor = ejecutor(guion) if ejecutor else EjecutorSimulado(guion)
+        self.trazas = Trazas.de_grafo(self.grafo, "p1", self.raiz)
+        m = Motor(self.grafo, self.perfiles, ejecutor, self.trazas, Capturador(aprueba), carpeta_solicitudes=self.carpeta)
+        return m.correr(), m
+
+    def tipos(self):
+        return [e["tipo"] for e in leer("p1", self.raiz)]
+
+    def test_una_pregunta_tardia_no_se_pierde_llega_en_la_aprobacion_final(self):
+        res, m = self.correr({("memoria-rag", 1): Resultado(preguntas=["¿Qué documentos entran al corpus?"])})
+        self.assertEqual(res.estado, "aprobada")                                # no frenó la corrida
+        etiqueta, detalle = self.vistas[-1]
+        self.assertIn("Aprobar el trabajo", etiqueta)
+        self.assertIn("¿Qué documentos entran al corpus?", detalle)
+        self.assertIn("sin responder", detalle)
+        self.assertIn("preguntas_en_aprobacion", self.tipos())
+        self.assertEqual(m._preguntas, [])
+
+    def test_una_pregunta_de_antes_de_la_puerta_se_responde_en_la_puerta_y_no_se_repite(self):
+        res, m = self.correr({("preguntas", 1): Resultado(preguntas=["¿Qué piso construimos?"])})
+        self.assertEqual(res.estado, "aprobada")
+        self.assertIn("¿Qué piso construimos?", self.vistas[0][1])
+        self.assertNotIn("¿Qué piso construimos?", self.vistas[-1][1])
+        self.assertNotIn("preguntas_en_aprobacion", self.tipos())
+
+    def test_las_solicitudes_llegan_a_la_aprobacion_final_con_la_parte_que_quedo_sin_hacer_y_se_guardan(self):
+        sol = {"tipo": "paquete", "pedido": "lodash", "origen": "guardia", "motivo": "pide aprobación",
+               "parte_pendiente": "formatear los ejemplos de las fichas", "para_que": "ordenar ejemplos"}
+        res, m = self.correr({("prompts", 1): Resultado(solicitudes=[sol])})
+        self.assertEqual(res.estado, "aprobada")                                # no frenó la corrida
+        detalle = self.vistas[-1][1]
+        self.assertIn("lodash", detalle)
+        self.assertIn("ingeniero-prompts (paso prompts)", detalle)               # el motor completa quién y en qué paso
+        self.assertIn("formatear los ejemplos de las fichas", detalle)
+        archivo = self.carpeta / "paquete-lodash.md"
+        self.assertTrue(archivo.is_file())
+        self.assertIn("formatear los ejemplos de las fichas", archivo.read_text(encoding="utf-8"))
+        tipos = self.tipos()
+        self.assertIn("solicitudes_en_aprobacion", tipos)
+        self.assertIn("solicitudes_registradas", tipos)
+
+    def test_las_solicitudes_se_guardan_aunque_la_corrida_termine_sin_aprobarse(self):
+        sol = {"tipo": "comando", "pedido": "npm run lint", "origen": "guardia"}
+        res, _ = self.correr({("evaluacion", 1): Resultado(solicitudes=[sol])}, aprueba=False)
+        self.assertEqual(res.estado, "escalada")                                # Juanse rechazó 3 veces
+        self.assertTrue((self.carpeta / "comando-npm-run-lint.md").is_file())
+
+    def test_si_la_corrida_se_corta_las_preguntas_que_nadie_vio_quedan_anotadas_en_la_traza(self):
+        class Roto(EjecutorSimulado):
+            def ejecutar(self, perfil, paso, intento):
+                if paso["id"] == "linea-base":
+                    raise EjecutorFallo("Claude Code salió con código 1")
+                return super().ejecutar(perfil, paso, intento)
+        res, _ = self.correr({("diseno", 1): Resultado(preguntas=["¿Qué framework usamos?"])}, ejecutor=Roto)
+        self.assertEqual(res.estado, "fallida")
+        ev = [e for e in leer("p1", self.raiz) if e["tipo"] == "preguntas_sin_mostrar"]
+        self.assertEqual(len(ev), 1)
+        self.assertEqual(ev[0]["cantidad"], 1)
+        self.assertNotIn("framework", str(ev[0]))                                # las trazas llevan cantidades, no contenido
+
+    def test_la_ficha_del_lider_junta_las_preguntas_de_todo_el_piso_en_una_ronda(self):
+        ficha = (RAIZ_CLAUDE / "departamentos" / "ai-engineering" / "agentes" / "lider-ai-engineering.md").read_text(encoding="utf-8")
+        for marca in ("alcance del encargo", "modelos, proveedores o herramientas", "framework o patrón", "presupuesto de costo",
+                      "herramientas o servidores", "corpus nuevo", "evento despierta", "trazas de un repositorio externo",
+                      "casos de prueba", "datos pueden salir", "una sola ronda"):
+            self.assertIn(marca, ficha, marca)
 
 
 if __name__ == "__main__":

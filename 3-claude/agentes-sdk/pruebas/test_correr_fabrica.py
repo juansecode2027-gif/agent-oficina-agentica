@@ -1,0 +1,158 @@
+"""Pruebas del lanzador de la fábrica y del tope de turnos (con un Claude Code de mentira: no gastan tokens ni usan el plan)."""
+import contextlib
+import io
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+SDK = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(SDK))
+sys.path.insert(0, str(SDK.parent / "arnes" / "motor"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import correr_fabrica as cf  # noqa: E402
+import ejecutor_claude_code as ecc  # noqa: E402
+from aprobacion import AprobadorFijo  # noqa: E402
+from ejecutor import EjecutorFallo  # noqa: E402
+from motor import cargar_grafo  # noqa: E402
+from perfil import cargar_perfiles  # noqa: E402
+from test_ejecutor_claude_code import ClaudeCodeFalso, hook_de, salida, valor_de  # noqa: E402
+
+ENTORNO_GIT = {"GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t", "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@t"}
+GRAFO = cargar_grafo(SDK.parent / "arnes" / "grafo" / "ai-engineering.json")
+OPCIONALES = sorted(p["id"] for p in GRAFO["pasos"] if p.get("opcional"))
+
+
+def repo_de_prueba(raiz: Path) -> Path:
+    repo = raiz / "repo"
+    repo.mkdir()
+    (repo / "LEEME.md").write_text("# repo de prueba\n", encoding="utf-8")
+    for args in (["init", "-q", "-b", "main"], ["add", "-A"], ["commit", "-q", "-m", "base"]):
+        subprocess.run(["git", "-C", str(repo), *args], check=True, capture_output=True, env={**os.environ, **ENTORNO_GIT})
+    return repo
+
+
+def texto_de_la_fabrica(argv, **uso):
+    lider = valor_de(argv, "--model") == "opus" and "lider-ai-engineering" in hook_de(argv)
+    extra = {"usage": {"input_tokens": 100, "cache_creation_input_tokens": 50, "cache_read_input_tokens": 0, "output_tokens": 30, **uso}} if uso else {}
+    return salida({"resumen": "ok", "activar": OPCIONALES if lider else []}, **extra)
+
+
+class Base(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
+        self.addCleanup(self.tmp.cleanup)
+        self.raiz = Path(self.tmp.name)
+        self.repo = repo_de_prueba(self.raiz)
+        self.lineas = []
+
+    def correr(self, falso, **kw):
+        base = dict(repo=self.repo, claude_exe="claude-falso", aprobador=AprobadorFijo(True), raiz_corridas=self.raiz / "corridas",
+                    raiz_trazas=self.raiz / "trazas", carpeta_solicitudes=self.raiz / "solicitudes", correr_pruebas=False,
+                    runner=falso, salida=self.lineas.append, sembrar=())
+        base.update(kw)
+        return cf.correr("ai-engineering", "Mejora el RAG", **base)
+
+
+class Lanzador(Base):
+    def test_la_fabrica_completa_corre_por_el_lanzador_y_la_corrida_se_califica(self):
+        falso = ClaudeCodeFalso(texto_de_la_fabrica)
+        res = self.correr(falso, corrida="f1")
+        self.assertEqual(res["estado"], "aprobada")
+        self.assertEqual(len(falso.llamadas), 15)                               # 8 pasos fijos + 7 opcionales que el plan activó
+        self.assertEqual(res["rama"], "corrida/f1")
+        self.assertTrue((Path(res["copia"]) / "LEEME.md").is_file())             # la copia sale del repositorio
+        criterios = {t["criterio"]: t for t in res["tablero"]}
+        self.assertTrue(criterios["Corrida aprobada por Juanse"]["ok"])
+        self.assertTrue(criterios["Vueltas de corrección"]["ok"])
+        self.assertTrue(criterios["Tokens por corrida"]["ok"])
+        self.assertTrue(criterios["Cambios fuera de las rutas permitidas"]["ok"])
+        self.assertEqual(criterios["Revisiones aprobadas al primer intento"]["valor"], "100%")
+        self.assertIsNone(criterios["Pruebas del proyecto en la copia"]["ok"])    # no se corrieron: no se finge un verde
+        avance = [l for l in self.lineas if l.startswith("  →")]
+        self.assertEqual(len(avance), 15)                                       # el avance se cuenta en vivo, paso a paso
+        self.assertIn("lider-ai-engineering", " ".join(" ".join(c[0]) for c in falso.llamadas) + hook_de(falso.llamadas[0][0]) + " ".join(hook_de(c[0]) for c in falso.llamadas))
+
+    def test_el_tope_por_paso_es_de_120000_y_el_de_40000_cortaria_un_paso_normal(self):
+        grande = lambda argv: texto_de_la_fabrica(argv, input_tokens=45_000)         # un paso que lee código: 45 mil tokens nuevos
+        self.assertEqual(self.correr(ClaudeCodeFalso(grande), corrida="g1")["estado"], "aprobada")
+        res = self.correr(ClaudeCodeFalso(grande), corrida="g2", tope_paso=40_000)
+        self.assertEqual(res["estado"], "tope")                                   # con el tope anterior, la corrida se detenía
+        self.assertEqual(cf.TOPE_PASO, 120_000)
+
+    def test_el_tope_de_turnos_viaja_a_cada_paso(self):
+        falso = ClaudeCodeFalso(texto_de_la_fabrica)
+        self.correr(falso, corrida="t1")
+        self.assertTrue(all(valor_de(c[0], "--max-turns") == "30" for c in falso.llamadas))
+        falso = ClaudeCodeFalso(texto_de_la_fabrica)
+        self.correr(falso, corrida="t2", max_turnos=7)
+        self.assertTrue(all(valor_de(c[0], "--max-turns") == "7" for c in falso.llamadas))
+
+    def test_si_un_agente_se_pasa_de_turnos_la_corrida_termina_fallida_con_un_mensaje_claro(self):
+        pasado = ClaudeCodeFalso(salida(is_error=True, subtype="error_max_turns", structured_output=None, result=None, num_turns=31))
+        res = self.correr(pasado, corrida="m1")
+        self.assertEqual(res["estado"], "fallida")
+        self.assertIn("se pasó del tope de 30 turnos", res["detalle"])
+
+    def test_las_solicitudes_de_la_corrida_quedan_en_la_carpeta(self):
+        def negada(argv):
+            return salida({"resumen": "ok", "activar": OPCIONALES if "lider-ai-engineering" in hook_de(argv) else [],
+                           "solicitudes": [{"pedido": "acceso a internet", "parte_pendiente": "comparar con la documentación oficial"}]})
+        res = self.correr(ClaudeCodeFalso(negada), corrida="s1")
+        self.assertEqual(res["estado"], "aprobada")
+        self.assertTrue(any(self.raiz.joinpath("solicitudes").glob("otro-acceso-a-internet.md")))
+        self.assertTrue(any(e["tipo"] == "solicitudes_registradas" for e in res["eventos"]))
+
+
+class Tablero(unittest.TestCase):
+    def tablero(self, estado="aprobada", vueltas=0, tokens=100_000, eventos=(), pruebas=None):
+        return {t["criterio"]: t for t in cf.tablero_de_exito(estado, vueltas, tokens, 720_000, list(eventos), GRAFO, pruebas)}
+
+    def test_una_corrida_sana_cumple_todo(self):
+        t = self.tablero(pruebas={"ok": True, "detalle": "4 de 4 grupos de pruebas en verde"})
+        self.assertTrue(all(x["ok"] for x in t.values()))
+
+    def test_cada_criterio_falla_por_su_cuenta(self):
+        self.assertFalse(self.tablero(estado="escalada")["Corrida aprobada por Juanse"]["ok"])
+        self.assertFalse(self.tablero(vueltas=2)["Vueltas de corrección"]["ok"])
+        self.assertFalse(self.tablero(tokens=800_000)["Tokens por corrida"]["ok"])
+        self.assertFalse(self.tablero(eventos=[{"tipo": "cambio_fuera_de_rutas_deshecho"}])["Cambios fuera de las rutas permitidas"]["ok"])
+        self.assertFalse(self.tablero(pruebas={"ok": False, "detalle": "fallan: x"})["Pruebas del proyecto en la copia"]["ok"])
+
+    def test_las_revisiones_al_primer_intento_se_cuentan_por_bloqueo(self):
+        bloqueo = [{"tipo": "correccion", "paso": "evaluacion+seguridad-costos", "vuelta": 1}]
+        self.assertEqual(self.tablero(eventos=bloqueo)["Revisiones aprobadas al primer intento"]["valor"], "0%")
+        un_bloqueo = [{"tipo": "correccion", "paso": "evaluacion", "vuelta": 1}]
+        t = self.tablero(eventos=un_bloqueo)["Revisiones aprobadas al primer intento"]
+        self.assertEqual((t["valor"], t["ok"]), ("50%", False))
+
+
+class Interfaz(unittest.TestCase):
+    def test_sin_real_solo_muestra_el_plan_y_no_crea_nada(self):
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            codigo = cf.main(["ai-engineering", "--encargo-de-prueba"])
+        texto = buf.getvalue()
+        self.assertEqual(codigo, 0)
+        self.assertIn("12 agentes, 17 pasos", texto)
+        self.assertIn("120.000", texto)
+        self.assertIn("Sin --real no se llama a Claude Code", texto)
+        self.assertIn("q01, q11, q12, q18, q27 y q29", texto)                    # el encargo de la primera prueba
+
+    def test_un_piso_sin_permisos_no_corre(self):
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            self.assertEqual(cf.main(["costos-eficiencia", "--encargo", "x"]), 2)
+        self.assertIn("no se puede correr", buf.getvalue())
+
+    def test_el_tope_de_turnos_es_un_error_con_nombre_propio(self):
+        with self.assertRaisesRegex(EjecutorFallo, "tope de 12 turnos"):
+            ecc.interpretar_salida(salida(is_error=True, subtype="error_max_turns", structured_output=None), 12)
+
+
+if __name__ == "__main__":
+    unittest.main()

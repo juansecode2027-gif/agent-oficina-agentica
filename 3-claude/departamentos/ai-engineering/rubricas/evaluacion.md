@@ -1,0 +1,41 @@
+---
+id: evaluacion
+nombre: Calidad frente a la línea base
+paso: evaluacion
+revisor: evaluador-ia
+version: 1.0.0
+fecha: 2026-11-11
+estado: borrador
+---
+
+# Rúbrica · Calidad frente a la línea base
+
+La usa el **Evaluador de IA** en el paso `evaluacion`, después de que los constructores terminaron sus dos olas. Califica si el trabajo mejoró lo que el encargo pedía, medido con la misma prueba de antes.
+
+## Cómo calificar
+
+- Cada criterio termina en **cumple** o **no cumple**, con su evidencia (comando, archivo o cifra). Sin evidencia no hay veredicto: si no puedes comprobarlo, dilo y no lo apruebes.
+- `bloquea` devuelve el trabajo al responsable; `importante` queda en el resumen para Juanse; `sugerencia` es opcional.
+- En `responsable` va el id del agente que hizo el cambio. Si no se puede saber, el `arquitecto-soluciones-ia` (el diseño).
+- No corrijas nada tú: quien escribe nunca verifica, y quien verifica nunca escribe.
+
+## Criterios
+
+| Id | Qué se mira | Cómo se comprueba | Si falla | Responsable habitual |
+|---|---|---|---|---|
+| E1 | **Hay línea base y es la misma prueba.** `linea-base.md` se hizo antes de construir, con la misma prueba y los mismos datos que se usan ahora | Leer `linea-base.md` y comparar prueba y corpus con los de la medición final | `bloquea` | `arquitecto-soluciones-ia` |
+| E2 | **La medida mejora, o al menos no empeora.** El indicador del encargo mejora frente a la línea base y ningún otro indicador baja | Repetir la medición del encargo (por ejemplo `medir-rag`) y comparar las cifras | `bloquea` si algún indicador empeora; `importante` si no mejora y no lo explica | El constructor del cambio |
+| E3 | **Las pruebas del proyecto pasan.** Motor, ejecutor, memoria y RAG, dentro de la copia de trabajo | Correr cada grupo de pruebas (`correr-pruebas-python`) | `bloquea` | El constructor del cambio |
+| E4 | **Una sola perilla por ciclo** (regla 12). Cada ciclo cambia una cosa y se mide | Comparar los cambios con el plan: una pieza o un parámetro por ciclo | `importante` | El constructor del cambio |
+| E5 | **Cada cambio está en la ruta de su dueño** (regla 8) | `ver-cambios` contra los permisos por rol del piso | `bloquea` | El agente que se salió de su ruta |
+| E6 | **Cada agente dejó su documento** `cambios-<agente>.md` con qué cambió y por qué | Que existan en la carpeta de cada agente que trabajó | `importante` | El agente que falta |
+| E7 | **Las cifras se pueden reproducir.** Cada número del resumen trae el comando y el archivo de donde sale | Rehacer una cifra al azar del resumen | `importante` | El autor del resumen |
+| E8 | **Los loops respetaron su tope** y no se saltó ningún paso que el plan activó | Leer la traza de la corrida: vueltas ≤ 3 y cada paso activado corrió | `importante` | `ingeniero-orquestacion` |
+
+## Qué entrega el revisor
+
+`hallazgos`: uno por criterio que no cumple, con su gravedad, el `responsable` y la evidencia en la descripción. Si todo cumple, la lista va vacía y el resumen dice qué criterios se comprobaron y con qué.
+
+## Historial
+
+- **1.0.0** (2026-11-11): primera versión, a partir del checklist de ingeniería agéntica (L2 evals y datasets, L3 regresión), las reglas del piso y los criterios de éxito (A43). En borrador: falta medirla en una corrida real.

@@ -1,0 +1,383 @@
+{
+  "version": 1,
+  "generado": "2026-11-11T16:00:00+00:00",
+  "ejemplo": true,
+  "estados_repositorio": {
+    "cola": "En cola",
+    "trabajando": "Trabajando",
+    "decision": "Esperando tu decisión",
+    "terminado": "Terminado"
+  },
+  "fabrica": {
+    "objetivo": "Construir la arquitectura de agentes y orquestaciones, y medir cuántos tokens gastan y qué tan bien funcionan sus procesos.",
+    "resumen": {
+      "agentes_total": 12,
+      "agentes_opus": 3,
+      "agentes_sonnet": 9,
+      "tokens_medidos": 172178,
+      "tope_trabajo": 720000,
+      "tope_llamada": 40000,
+      "checklist": {
+        "necesarios": 63,
+        "listos": 44
+      },
+      "rag_hit": 0.81,
+      "rag_meta": 0.9,
+      "rubricas": 2
+    },
+    "arnes": {
+      "loops": [
+        {
+          "nombre": "Loop 1 · Agente",
+          "estado": "activo",
+          "detalle": "Cada agente piensa, usa herramientas y entrega su resultado"
+        },
+        {
+          "nombre": "Loop 2 · Verificación",
+          "estado": "activo",
+          "detalle": "Dos revisores con rúbrica; máximo 3 vueltas"
+        },
+        {
+          "nombre": "Loop 3 · Eventos",
+          "estado": "no-aplica",
+          "detalle": "La fábrica arranca por encargo, no por un evento"
+        },
+        {
+          "nombre": "Loop 4 · Mejora",
+          "estado": "pendiente",
+          "detalle": "Falta el analista de trazas"
+        }
+      ],
+      "pasos": [
+        "Escaneo",
+        "Preguntas",
+        "Tus respuestas",
+        "Plan",
+        "Diseño",
+        "Construcción",
+        "Revisión",
+        "Tu aprobación"
+      ],
+      "capas": [
+        {
+          "nombre": "Herramientas y comandos",
+          "detalle": "Solo los de la lista de cada rol"
+        },
+        {
+          "nombre": "Guardia en cada uso",
+          "detalle": "Revisa antes de ejecutar"
+        },
+        {
+          "nombre": "Revisión de Git",
+          "detalle": "Deshace lo que cae fuera de sus rutas"
+        }
+      ],
+      "topes": {
+        "por_llamada": 40000,
+        "por_trabajo": 720000,
+        "vueltas_max": 3
+      },
+      "memoria": {
+        "tipos": [
+          "semántica",
+          "episódica",
+          "procedimental"
+        ],
+        "trozos_rag": 1703,
+        "embeddings": "en la máquina de Juanse"
+      }
+    },
+    "llm": {
+      "reparto": [
+        {
+          "modelo": "opus",
+          "agentes": 3,
+          "para": "Liderar, diseñar y revisar"
+        },
+        {
+          "modelo": "sonnet",
+          "agentes": 9,
+          "para": "Analizar, construir y evaluar"
+        }
+      ],
+      "costo_paso_minimo": [
+        {
+          "modelo": "opus",
+          "usd": "≈ 0,15"
+        },
+        {
+          "modelo": "sonnet",
+          "usd": "0,05 a 0,08"
+        }
+      ],
+      "nota": "Costos estimados por Claude Code con tu plan: sirven para comparar, no para facturar."
+    },
+    "llmops": {
+      "tokens_pruebas": 172178,
+      "tope_trabajo": 720000,
+      "segundos_por_paso": [
+        9,
+        18
+      ],
+      "cache_leida_por_paso": [
+        14000,
+        42000
+      ],
+      "trazas": "siempre encendidas"
+    },
+    "evals": {
+      "rubricas": [
+        {
+          "id": "evaluacion",
+          "criterios": 8,
+          "version": "1.0.0",
+          "estado": "borrador",
+          "revisor": "Evaluador de IA"
+        },
+        {
+          "id": "seguridad-costos",
+          "criterios": 11,
+          "version": "1.0.0",
+          "estado": "borrador",
+          "revisor": "Revisor de seguridad y costos de IA"
+        }
+      ],
+      "rag": {
+        "hit": 0.81,
+        "meta": 0.9,
+        "ahorro_pct": 90,
+        "fallan": [
+          "q01",
+          "q11",
+          "q12",
+          "q18",
+          "q27",
+          "q29"
+        ]
+      }
+    }
+  },
+  "repositorios": [
+    {
+      "id": "asistente",
+      "nombre": "repo-ejemplo-asistente",
+      "enfoque": "Tokens y procesos",
+      "estado": "trabajando",
+      "meta": "−15 % de tokens por tarea",
+      "indicador": {
+        "nombre": "tokens por tarea",
+        "antes": 41200,
+        "ahora": 29800
+      },
+      "rama": "claude/repo-ejemplo-asistente",
+      "objetivo": "Un asistente de soporte que responde con un modelo de IA. Se mejora el gasto de tokens y los pasos repetidos sin perder calidad.",
+      "agentes_fabrica": [
+        "Analista de IA",
+        "Evaluador de IA",
+        "Ingeniero de modelo y costo",
+        "Revisor de seguridad y costos de IA"
+      ],
+      "agentes": [
+        {
+          "nombre": "Asistente de soporte",
+          "modelo": "sonnet-5-5",
+          "detalle": "9 llamadas por tarea"
+        },
+        {
+          "nombre": "Clasificador de tickets",
+          "modelo": "opus-5-5",
+          "detalle": "5 llamadas por tarea"
+        }
+      ],
+      "arnes": [
+        {
+          "aspecto": "Caché de prompt",
+          "valor": "No usa",
+          "estado": "mal"
+        },
+        {
+          "aspecto": "Contexto por llamada",
+          "valor": "Historial completo",
+          "estado": "mal"
+        },
+        {
+          "aspecto": "Pasos del flujo",
+          "valor": "9 (3 repiten la misma lectura)",
+          "estado": "mal"
+        },
+        {
+          "aspecto": "Topes de tokens",
+          "valor": "Ninguno",
+          "estado": "mal"
+        },
+        {
+          "aspecto": "Trazas propias",
+          "valor": "Parciales",
+          "estado": "medio"
+        }
+      ],
+      "llm": [
+        {
+          "modelo": "sonnet-5-5",
+          "uso": "9 llamadas",
+          "nota": "Adecuado"
+        },
+        {
+          "modelo": "opus-5-5",
+          "uso": "5 llamadas",
+          "nota": "Probar con un modelo menor"
+        }
+      ],
+      "llmops": [
+        {
+          "nombre": "Tokens por tarea",
+          "antes": 41200,
+          "ahora": 29800
+        },
+        {
+          "nombre": "Pasos del flujo",
+          "antes": 9,
+          "ahora": 6
+        },
+        {
+          "nombre": "Tiempo por tarea (s)",
+          "antes": 38,
+          "ahora": 27
+        }
+      ],
+      "evals": [
+        {
+          "nombre": "Pruebas del repositorio",
+          "valor": "12 de 12 en verde",
+          "estado": "ok"
+        },
+        {
+          "nombre": "Calidad de respuestas",
+          "valor": "Sin cambio (±1 punto)",
+          "estado": "ok"
+        },
+        {
+          "nombre": "Línea base",
+          "valor": "Medida con la misma prueba",
+          "estado": "ok"
+        }
+      ],
+      "cambios": {
+        "estado": "Esperando revisión",
+        "archivos": 5,
+        "lista": [
+          "Activa el caché de prompt en 14 llamadas",
+          "Recorta el historial que pasa a cada llamada",
+          "Une 3 lecturas repetidas del flujo",
+          "Cambia el clasificador a un modelo menor"
+        ]
+      }
+    },
+    {
+      "id": "flujos",
+      "nombre": "repo-ejemplo-flujos",
+      "enfoque": "Procesos",
+      "estado": "decision",
+      "meta": "Menos pasos y menos vueltas",
+      "indicador": {
+        "nombre": "pasos del flujo",
+        "antes": 9,
+        "ahora": 6
+      },
+      "rama": "claude/repo-ejemplo-flujos",
+      "objetivo": "Automatización de documentos con varios pasos. Se busca menos pasos, menos esperas y menos fallos.",
+      "agentes_fabrica": [
+        "Analista de IA",
+        "Evaluador de IA",
+        "Ingeniero de orquestación",
+        "Revisor de seguridad y costos de IA"
+      ],
+      "agentes": [
+        {
+          "nombre": "Lector de documentos",
+          "modelo": "sonnet-5-5",
+          "detalle": "3 llamadas por tarea"
+        }
+      ],
+      "arnes": [
+        {
+          "aspecto": "Pasos del flujo",
+          "valor": "9",
+          "estado": "mal"
+        },
+        {
+          "aspecto": "Reintentos",
+          "valor": "Sin tope",
+          "estado": "mal"
+        },
+        {
+          "aspecto": "Trazas propias",
+          "valor": "No tiene",
+          "estado": "mal"
+        }
+      ],
+      "llm": [
+        {
+          "modelo": "sonnet-5-5",
+          "uso": "3 llamadas",
+          "nota": "Adecuado"
+        }
+      ],
+      "llmops": [
+        {
+          "nombre": "Pasos del flujo",
+          "antes": 9,
+          "ahora": 6
+        },
+        {
+          "nombre": "Vueltas por tarea",
+          "antes": 2.4,
+          "ahora": 1.1
+        },
+        {
+          "nombre": "Tiempo por tarea (s)",
+          "antes": 71,
+          "ahora": 44
+        }
+      ],
+      "evals": [
+        {
+          "nombre": "Pruebas del repositorio",
+          "valor": "7 de 8 en verde",
+          "estado": "medio"
+        },
+        {
+          "nombre": "Línea base",
+          "valor": "Medida con la misma prueba",
+          "estado": "ok"
+        }
+      ],
+      "cambios": {
+        "estado": "Esperando tu decisión",
+        "archivos": 4,
+        "lista": [
+          "Elimina 2 pasos que no producen nada",
+          "Pone tope de 3 reintentos",
+          "Corre dos pasos en paralelo"
+        ]
+      }
+    },
+    {
+      "id": "nuevo",
+      "nombre": "repo-ejemplo-nuevo",
+      "enfoque": "Cumplir el objetivo",
+      "estado": "cola",
+      "meta": "Terminar lo que falta",
+      "indicador": null,
+      "rama": null,
+      "objetivo": "Repositorio por construir. Todavía no se ha escaneado.",
+      "agentes_fabrica": [],
+      "agentes": null,
+      "arnes": null,
+      "llm": null,
+      "llmops": null,
+      "evals": null,
+      "cambios": null
+    }
+  ]
+}

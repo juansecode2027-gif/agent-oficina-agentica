@@ -13,7 +13,10 @@ Corre el loop de **un piso** (nivel 2 del arnés, decisión A18). Es código det
 | `estado.py` | SQLite: cola, aprobaciones pendientes con «gana la primera respuesta», índice de trazas y consultas |
 | `cola.py` | Cola de repositorios, máximo 3 activos, sobre SQLite |
 | `estado_cli.py` | Consola: ver y responder aprobaciones, ver la cola, indexar y consultar trazas |
-| `ejecutor.py` | Interfaz del ejecutor y el ejecutor simulado |
+| `ejecutor.py` | Interfaz del ejecutor, el ejecutor simulado y `EjecutorFallo` (la corrida termina como `fallida`; no se inventa un resultado). El resultado puede traer `eventos` que el motor deja en la traza |
+| `copia.py` | Copia de trabajo por corrida (`git worktree` con rama propia): los agentes nunca tocan el repositorio original. Ve y deshace cambios contra el commit de partida |
+| `solicitudes.py` | Registro de solicitudes: lo que un agente necesitó y no tenía. Un archivo por pedido, con contador y con la parte del trabajo que quedó sin hacer. No frena la corrida: llega a Juanse en la aprobación final |
+| `guardia.py` | Guardia de herramientas: decide por agente, ruta y comando exacto si puede usar una herramienta. Sirve de hook `PreToolUse` para Claude Code y deja un registro de cada decisión |
 | `simular.py` | Corre un piso completo con agentes simulados |
 | `pruebas/` | 65 pruebas sin gastar tokens |
 

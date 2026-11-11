@@ -184,6 +184,9 @@ carpetas:
   - ruta: 3-claude/departamentos/ai-engineering/orquestaciones
     para: El Núcleo de AI Engineering (ai-engineering.md); su grafo está en 3-claude/arnes/grafo/ai-engineering.json
 
+  - ruta: 3-claude/departamentos/ai-engineering/rubricas
+    para: Rúbricas del Loop 2 de AI Engineering, una por paso de revisión y versionadas (evaluacion.md, seguridad-costos.md); la traza guarda qué versión usó cada corrida
+
   - ruta: 3-claude/departamentos/costos-eficiencia
     para: Piso costos-eficiencia: 9 agentes: mide y reduce el gasto de los agentes del edificio. Lleva lider.md, loops.md, preguntas-stack.md, agentes/ y compartidos/
 
@@ -239,7 +242,10 @@ carpetas:
     para: Reservada para migraciones si el estado pasa a Postgres o Supabase. El esquema de SQLite se versiona con PRAGMA user_version
 
   - ruta: 3-claude/agentes-sdk
-    para: Scripts Python con claude_agent_sdk: loops y agentes de Claude que corren localmente (excepción a la plantilla, ver CLAUDE.md)
+    para: Lo que llama a Claude y corre en local. Hoy el ejecutor con Claude Code (usa el plan de Juanse); el del SDK está aplazado (P29)
+
+  - ruta: 3-claude/agentes-sdk/pruebas
+    para: Pruebas del ejecutor con un Claude Code de mentira (no gastan tokens)
 
   - ruta: reglas
     para: PROTEGIDA: reglas de cada herramienta. Ninguna herramienta edita sus propias reglas

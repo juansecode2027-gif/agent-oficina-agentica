@@ -1,6 +1,6 @@
 # Estructura del proyecto — Oficina agéntica DevMinus Dubái
 
-**Avance:** 48 de 81 carpetas con contenido.
+**Avance:** 52 de 83 carpetas con contenido.
 
 Generado por `scripts/estructura.py`. No editar a mano: se sobrescribe.
 
@@ -17,7 +17,7 @@ Generado por `scripts/estructura.py`. No editar a mano: se sobrescribe.
 | ✅ | `1-gemini/visual/app/` | App visual de Gemini (Vite + Three.js), con su propio package.json. Se corre con npm run dev dentro de esta carpeta |
 | ✅ | `2-contrato/` | Único punto de encuentro entre Gemini y Claude. Cambia solo con aprobación de los dueños |
 | ⬜ | `2-contrato/cliente/` | Librería cliente con dos versiones: simulada (eventos de ejemplo) y real (endpoint de Minus) |
-| ⬜ | `2-contrato/datos-ejemplo/` | Eventos y datos simulados para que la parte visual funcione sola desde el primer día |
+| ✅ | `2-contrato/datos-ejemplo/` | Eventos y datos simulados para que la parte visual funcione sola desde el primer día |
 | ✅ | `2-contrato/prompts-gemini/` | Prompts para Gemini escritos por Claude y aprobados por el dueño; Gemini solo los lee |
 | ✅ | `3-claude/` | TODO lo que se hace desde Claude. Gemini no edita aquí |
 | ⬜ | `3-claude/backend/` | Lógica de Minus: orquestación, cola, eventos, aprobaciones y conexión con repos |
@@ -67,6 +67,7 @@ Generado por `scripts/estructura.py`. No editar a mano: se sobrescribe.
 | ✅ | `3-claude/departamentos/ai-engineering/agentes/` | Un archivo por agente del piso ai-engineering: foco, permisos y entrega |
 | ✅ | `3-claude/departamentos/ai-engineering/compartidos/` | Lo que leen todos los agentes del piso ai-engineering (reglas.md) |
 | ✅ | `3-claude/departamentos/ai-engineering/orquestaciones/` | El Núcleo de AI Engineering (ai-engineering.md); su grafo está en 3-claude/arnes/grafo/ai-engineering.json |
+| ✅ | `3-claude/departamentos/ai-engineering/rubricas/` | Rúbricas del Loop 2 de AI Engineering, una por paso de revisión y versionadas (evaluacion.md, seguridad-costos.md); la traza guarda qué versión usó cada corrida |
 | ⬜ | `3-claude/departamentos/costos-eficiencia/` | Piso costos-eficiencia: 9 agentes: mide y reduce el gasto de los agentes del edificio. Lleva lider.md, loops.md, preguntas-stack.md, agentes/ y compartidos/ |
 | ⬜ | `3-claude/departamentos/costos-eficiencia/agentes/` | Un archivo por agente del piso costos-eficiencia: foco, permisos y entrega |
 | ⬜ | `3-claude/departamentos/costos-eficiencia/compartidos/` | Documentos que cada agente del piso costos-eficiencia deja para que el siguiente continúe |
@@ -85,7 +86,8 @@ Generado por `scripts/estructura.py`. No editar a mano: se sobrescribe.
 | ⬜ | `3-claude/memoria/procedimental/` | Cómo se hace: versiones aprobadas de perfiles, reglas, pasos de loop y casos de prueba. Solo cambia con aprobación de Juanse |
 | ⬜ | `3-claude/db/` | Base SQLite local del sistema (decisión del 2026-11-05): cola, aprobaciones pendientes e índice de trazas. Las trazas siguen en archivos. Git la ignora |
 | ⬜ | `3-claude/db/migrations/` | Reservada para migraciones si el estado pasa a Postgres o Supabase. El esquema de SQLite se versiona con PRAGMA user_version |
-| ⬜ | `3-claude/agentes-sdk/` | Scripts Python con claude_agent_sdk: loops y agentes de Claude que corren localmente (excepción a la plantilla, ver CLAUDE.md) |
+| ✅ | `3-claude/agentes-sdk/` | Lo que llama a Claude y corre en local. Hoy el ejecutor con Claude Code (usa el plan de Juanse); el del SDK está aplazado (P29) |
+| ✅ | `3-claude/agentes-sdk/pruebas/` | Pruebas del ejecutor con un Claude Code de mentira (no gastan tokens) |
 | ✅ | `reglas/` | PROTEGIDA: reglas de cada herramienta. Ninguna herramienta edita sus propias reglas |
 
 ✅ con contenido · ⬜ vacía, pendiente · ❌ no existe en disco

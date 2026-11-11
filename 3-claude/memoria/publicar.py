@@ -33,6 +33,7 @@ from pathlib import Path
 RAIZ_CLAUDE = Path(__file__).resolve().parents[1]
 RAIZ_REPO = RAIZ_CLAUDE.parent
 sys.path.insert(0, str(RAIZ_CLAUDE / "arnes" / "motor"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # con `python -I` el script no ve a sus vecinos
 
 from estado import Estado  # noqa: E402
 from panel_agentes import panel as panel_agentes  # noqa: E402

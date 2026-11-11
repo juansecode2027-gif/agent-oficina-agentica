@@ -1,0 +1,114 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "decisiones.schema.json",
+  "title": "Bandeja de la oficina: pedidos de decisión, avisos y respuestas (contrato v1, borrador)",
+  "type": "object",
+  "required": ["version", "generado", "alcance", "pendientes", "avisos"],
+  "additionalProperties": false,
+  "properties": {
+    "version": {"const": 1},
+    "generado": {"type": "string", "format": "date-time"},
+    "ejemplo": {"type": "boolean"},
+    "alcance": {"description": "Piso que ve esta bandeja (ej. ai-engineering). null = Centro de operaciones: ve todo.", "type": ["string", "null"]},
+    "pendientes": {"type": "array", "items": {"$ref": "#/$defs/decision"}},
+    "avisos": {"type": "array", "items": {"$ref": "#/$defs/aviso"}},
+    "historial": {"description": "Decisiones ya respondidas, vencidas o canceladas, las más recientes primero.", "type": "array", "items": {"$ref": "#/$defs/decision"}}
+  },
+  "$defs": {
+    "origen": {
+      "type": "object",
+      "required": ["agente", "piso"],
+      "additionalProperties": false,
+      "properties": {
+        "agente": {"type": "string"},
+        "piso": {"type": "string"},
+        "corrida": {"type": ["string", "null"]},
+        "paso": {"type": ["string", "null"]},
+        "repositorio": {"type": ["string", "null"]}
+      }
+    },
+    "opcion": {
+      "type": "object",
+      "required": ["id", "titulo", "efecto"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$"},
+        "titulo": {"type": "string", "maxLength": 60},
+        "detalle": {"description": "Una o dos frases de qué es.", "type": "string", "maxLength": 300},
+        "efecto": {"description": "Qué cambia en el trabajo si se elige.", "type": "string", "maxLength": 300},
+        "recomendada": {"type": "boolean"},
+        "evidencia": {"description": "Lo que encontró el agente que respalda la recomendación.", "type": "array", "items": {"type": "string"}},
+        "icono": {"description": "Nombre de un icono de la librería del widget; si no lo conoce, usa uno neutro.", "type": "string"}
+      }
+    },
+    "decision": {
+      "type": "object",
+      "required": ["id", "creada", "estado", "origen", "categoria", "titulo", "tipo", "bloquea"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"description": "Lo asigna el motor; el agente no lo inventa.", "type": "string", "pattern": "^dec-[0-9]+$"},
+        "creada": {"type": "string", "format": "date-time"},
+        "estado": {"enum": ["pendiente", "respondida", "vencida", "cancelada"]},
+        "origen": {"$ref": "#/$defs/origen"},
+        "categoria": {"enum": ["rubrica", "aprobacion", "solicitud-herramienta", "pregunta", "otro"]},
+        "titulo": {"type": "string", "maxLength": 90},
+        "contexto": {"description": "Por qué se pregunta, en lenguaje llano.", "type": "string", "maxLength": 1200},
+        "tipo": {"enum": ["una", "varias", "si-no", "texto"]},
+        "opciones": {"type": "array", "items": {"$ref": "#/$defs/opcion"}},
+        "minimo": {"type": "integer", "minimum": 1},
+        "maximo": {"type": "integer", "minimum": 1},
+        "permite_otra": {"description": "Deja escribir una respuesta propia además de las opciones.", "type": "boolean"},
+        "bloquea": {"description": "true: el motor espera esta respuesta para seguir. false: se registra y el trabajo sigue.", "type": "boolean"},
+        "si_vence": {"description": "Qué pasa si nadie responde a tiempo. Nunca se asume un sí.", "enum": ["rechazar", "dejar-sin-hacer"]},
+        "vence_en_segundos": {"type": ["integer", "null"], "minimum": 1},
+        "respuesta": {"$ref": "#/$defs/respuesta"}
+      },
+      "allOf": [
+        {"if": {"properties": {"tipo": {"enum": ["una", "varias"]}}}, "then": {"required": ["opciones"], "properties": {"opciones": {"minItems": 2}}}},
+        {"if": {"properties": {"tipo": {"const": "si-no"}}}, "then": {"properties": {"opciones": {"maxItems": 0}}}},
+        {"if": {"properties": {"estado": {"const": "respondida"}}}, "then": {"required": ["respuesta"]}}
+      ]
+    },
+    "respuesta": {
+      "description": "Lo que el widget envía al motor. La primera respuesta válida gana; las demás se ignoran.",
+      "type": "object",
+      "required": ["decision", "desde"],
+      "additionalProperties": false,
+      "properties": {
+        "decision": {"type": "string", "pattern": "^dec-[0-9]+$"},
+        "opciones": {"description": "Ids elegidos. En si-no: [\"si\"] o [\"no\"].", "type": "array", "items": {"type": "string"}},
+        "texto": {"type": ["string", "null"], "maxLength": 2000},
+        "desde": {"enum": ["oficina", "centro", "terminal"]},
+        "piso": {"type": ["string", "null"]},
+        "respondida": {"type": "string", "format": "date-time"}
+      }
+    },
+    "aviso": {
+      "type": "object",
+      "required": ["id", "ts", "nivel", "de", "texto"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"type": "string", "pattern": "^avi-[0-9]+$"},
+        "ts": {"type": "string", "format": "date-time"},
+        "nivel": {"enum": ["info", "exito", "alerta", "error"]},
+        "de": {"type": "string"},
+        "piso": {"type": ["string", "null"]},
+        "texto": {"type": "string", "maxLength": 400},
+        "decision": {"description": "Si el aviso habla de una decisión, su id.", "type": ["string", "null"]}
+      }
+    },
+    "mensaje": {
+      "description": "Lo que Juanse escribe a mano en el widget. Va al agente que recibe en ese piso (el Líder) por el motor; nunca directo a un agente.",
+      "type": "object",
+      "required": ["texto", "desde"],
+      "additionalProperties": false,
+      "properties": {
+        "texto": {"type": "string", "minLength": 1, "maxLength": 4000},
+        "para": {"description": "Agente destino; si falta, el líder del piso.", "type": ["string", "null"]},
+        "piso": {"type": ["string", "null"]},
+        "desde": {"enum": ["oficina", "centro", "terminal"]},
+        "enviado": {"type": "string", "format": "date-time"}
+      }
+    }
+  }
+}
