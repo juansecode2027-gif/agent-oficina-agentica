@@ -40,9 +40,17 @@ class PanelReal(unittest.TestCase):
                 self.assertTrue(l["por_que_estado"], a["id"])
 
     def test_no_finge_loops_que_no_corren(self):
+        """«construido» solo se dice del Loop 1 y solo si el ejecutor real existe; los demás loops nunca se fingen."""
         for a in self.ai["agentes"]:
             for l in a["loops"]:
-                self.assertNotEqual(l["estado"], "construido", f"{a['id']}: el ejecutor real aún no existe")
+                if l["n"] == 1 and panel_agentes.ejecutor_real_existe():
+                    continue
+                self.assertNotEqual(l["estado"], "construido", f"{a['id']}: loop {l['n']} no tiene con qué correr")
+
+    def test_el_loop_1_pasa_a_construido_solo_cuando_el_ejecutor_real_existe(self):
+        esperado = "construido" if (RAIZ_CLAUDE / "agentes-sdk" / "ejecutor_claude_code.py").is_file() else "diseñado"
+        for a in self.ai["agentes"]:
+            self.assertEqual(next(l for l in a["loops"] if l["n"] == 1)["estado"], esperado, a["id"])
 
     def test_los_pasos_traen_los_cinco_textos_y_solo_piezas_que_existen(self):
         for a in self.ai["agentes"]:
