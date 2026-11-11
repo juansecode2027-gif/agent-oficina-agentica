@@ -1,0 +1,2549 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Widget de decisiones · «Conversación» — AI Engineering</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Nunito:wght@400;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --bg-cream: #f6f1e8;
+      --paper-bone: #fffdf8;
+      --paper-soft: #f7f2e9;
+      --paper-border: #e6ddd0;
+      --paper-border-strong: #d4c8b6;
+
+      --ink: #1f2937;
+      --ink-soft: #4b5563;
+      --ink-muted: #6b7280;
+
+      /* Turquesa (Juanse y acciones) - tono AA para texto blanco en rellenos + #0f9d94 para bordes/acentos */
+      --turquoise: #0f9d94;
+      --turquoise-aa: #0b7c74;
+      --turquoise-aa-hover: #09665f;
+      --turquoise-soft: rgba(15, 157, 148, 0.12);
+      --turquoise-border: rgba(15, 157, 148, 0.36);
+
+      /* Coral para lo que espera respuesta */
+      --coral: #f26b4f;
+      --coral-aa: #b53a20;
+      --coral-soft: rgba(242, 107, 79, 0.12);
+      --coral-border: rgba(242, 107, 79, 0.36);
+
+      /* Categorías */
+      --cat-rubrica-bg: rgba(127, 119, 221, 0.14);
+      --cat-rubrica-text: #5248b5;
+      --cat-aprobacion-bg: rgba(29, 158, 117, 0.14);
+      --cat-aprobacion-text: #0f6e50;
+      --cat-herramienta-bg: rgba(186, 117, 23, 0.15);
+      --cat-herramienta-text: #85500a;
+      --cat-pregunta-bg: rgba(212, 83, 126, 0.14);
+      --cat-pregunta-text: #9d2952;
+      --cat-otro-bg: rgba(15, 157, 148, 0.14);
+      --cat-otro-text: #0b7c74;
+
+      /* Estados reservados: verde, ámbar, rojo */
+      --state-green: #1D9E75;
+      --state-green-bg: rgba(29, 158, 117, 0.13);
+      --state-green-text: #0f6e50;
+      --state-amber: #BA7517;
+      --state-amber-bg: rgba(186, 117, 23, 0.14);
+      --state-amber-text: #85500a;
+      --state-red: #dc2626;
+      --state-red-bg: rgba(220, 38, 38, 0.11);
+      --state-red-text: #991b1b;
+
+      --font-sans: 'Nunito', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-display: 'Fraunces', Georgia, serif;
+
+      --shadow-drawer: -16px 0 56px rgba(31, 41, 55, 0.13), -4px 0 18px rgba(31, 41, 55, 0.06);
+      --shadow-card: 0 2px 10px rgba(31, 41, 55, 0.045);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.5;
+      color: var(--ink);
+      background-color: var(--bg-cream);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    :focus-visible {
+      outline: 2.5px solid var(--turquoise-aa);
+      outline-offset: 2px;
+    }
+
+    /* Fondo ilustrado tenue simulando la oficina */
+    .paper-office-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 18% 20%, rgba(15, 157, 148, 0.08), transparent 46%),
+        radial-gradient(circle at 62% 76%, rgba(242, 107, 79, 0.07), transparent 44%),
+        var(--bg-cream);
+    }
+
+    .office-illustration-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0.48;
+    }
+
+    .stage-pill {
+      position: fixed;
+      top: 24px;
+      left: 28px;
+      z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 16px;
+      border-radius: 999px;
+      background: rgba(255, 253, 248, 0.85);
+      border: 1px solid var(--paper-border);
+      box-shadow: var(--shadow-card);
+      color: var(--ink-soft);
+      font-size: 15px;
+      font-weight: 700;
+      pointer-events: none;
+    }
+
+    .stage-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--state-green);
+    }
+
+    /* Interruptor de estados de prueba (abajo a la izquierda) */
+    .test-states-dock {
+      position: fixed;
+      left: 24px;
+      bottom: 24px;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .test-states-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--paper-border-strong);
+      background: var(--paper-bone);
+      box-shadow: 0 8px 22px rgba(31, 41, 55, 0.09);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 160ms ease, border-color 160ms ease;
+    }
+
+    .test-states-toggle:hover {
+      transform: translateY(-1px);
+      border-color: var(--turquoise);
+    }
+
+    .test-states-menu {
+      display: none;
+      flex-wrap: wrap;
+      gap: 7px;
+      max-width: 410px;
+      padding: 12px;
+      border-radius: 18px;
+      border: 1px solid var(--paper-border);
+      background: var(--paper-bone);
+      box-shadow: 0 18px 42px rgba(31, 41, 55, 0.14);
+    }
+
+    .test-states-menu.is-open {
+      display: flex;
+    }
+
+    .test-state-btn {
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--paper-border-strong);
+      background: var(--paper-soft);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 140ms ease, color 140ms ease, border-color 140ms ease;
+    }
+
+    .test-state-btn:hover {
+      border-color: var(--turquoise);
+    }
+
+    .test-state-btn.is-active {
+      background: var(--turquoise-aa);
+      border-color: var(--turquoise-aa);
+      color: #ffffff;
+    }
+
+    /* Cajón lateral derecho (400 px, esquinas 20 px izquierda) */
+    .drawer-shell {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 35;
+      width: 400px;
+      max-width: 100vw;
+      transform: translateX(0);
+      transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .drawer-shell.is-closed {
+      transform: translateX(100%);
+    }
+
+    /* Pestaña vertical "Mensajes" pegada al borde derecho */
+    .drawer-tab-handle {
+      position: absolute;
+      left: -48px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 48px;
+      padding: 16px 8px;
+      border-radius: 18px 0 0 18px;
+      border: 1px solid var(--paper-border);
+      border-right: none;
+      background: var(--paper-bone);
+      box-shadow: -8px 4px 24px rgba(31, 41, 55, 0.12);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      font-weight: 800;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: background 150ms ease, left 150ms ease;
+    }
+
+    .drawer-tab-handle:hover {
+      background: #ffffff;
+    }
+
+    .drawer-tab-text {
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      letter-spacing: 0.02em;
+    }
+
+    .drawer-tab-badge {
+      min-width: 26px;
+      height: 26px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: var(--coral);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .drawer-tab-badge.is-zero {
+      background: var(--state-green);
+    }
+
+    .drawer-tab-badge.is-blocking {
+      animation: badgePulse 2.2s ease-in-out infinite;
+    }
+
+    @keyframes badgePulse {
+      0%,
+      100% {
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(242, 107, 79, 0.52);
+      }
+      55% {
+        transform: scale(1.07);
+        box-shadow: 0 0 0 10px rgba(242, 107, 79, 0);
+      }
+    }
+
+    .drawer-panel {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      background: var(--paper-bone);
+      border-left: 1px solid var(--paper-border);
+      border-radius: 20px 0 0 20px;
+      box-shadow: var(--shadow-drawer);
+      overflow: hidden;
+    }
+
+    /* Cabecera */
+    .drawer-header {
+      padding: 18px 18px 14px;
+      border-bottom: 1px solid var(--paper-border);
+      background: var(--paper-bone);
+      flex-shrink: 0;
+    }
+
+    .header-top-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .drawer-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.2;
+    }
+
+    .drawer-sub {
+      margin: 4px 0 0;
+      font-size: 15px;
+      color: var(--ink-soft);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .header-pending-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: var(--coral-soft);
+      color: var(--coral-aa);
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .header-pending-tag.is-clear {
+      background: var(--state-green-bg);
+      color: var(--state-green-text);
+    }
+
+    .close-drawer-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid var(--paper-border-strong);
+      background: var(--paper-soft);
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 150ms ease;
+    }
+
+    .close-drawer-btn:hover {
+      background: #ede5d8;
+    }
+
+    /* Filtros tipo píldora: Todo, Por responder, Avisos */
+    .filter-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .filter-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--paper-border-strong);
+      background: var(--paper-soft);
+      color: var(--ink-soft);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 150ms ease, color 150ms ease, border-color 150ms ease;
+    }
+
+    .filter-pill:hover {
+      color: var(--ink);
+      border-color: var(--turquoise);
+    }
+
+    .filter-pill.is-active {
+      background: var(--turquoise-aa);
+      border-color: var(--turquoise-aa);
+      color: #ffffff;
+    }
+
+    .filter-count {
+      min-width: 22px;
+      height: 22px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: rgba(31, 41, 55, 0.08);
+      font-size: 15px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .filter-pill.is-active .filter-count {
+      background: rgba(255, 255, 255, 0.24);
+      color: #ffffff;
+    }
+
+    /* Cuerpo de conversación */
+    .chat-stream {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      padding: 16px 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--paper-border-strong) transparent;
+    }
+
+    .chat-stream::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .chat-stream::-webkit-scrollbar-thumb {
+      background: var(--paper-border-strong);
+      border-radius: 999px;
+    }
+
+    /* Avisos centrados entre mensajes */
+    .notice-divider {
+      align-self: center;
+      max-width: 94%;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: var(--paper-soft);
+      border: 1px solid var(--paper-border);
+      color: var(--ink-soft);
+      font-size: 15px;
+      text-align: center;
+      animation: msgBounceIn 200ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .notice-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .notice-dot--info {
+      background: var(--turquoise);
+    }
+
+    .notice-dot--exito {
+      background: var(--state-green);
+    }
+
+    .notice-dot--alerta {
+      background: var(--state-amber);
+    }
+
+    .notice-dot--error {
+      background: var(--state-red);
+    }
+
+    /* Banners de estado (enviando, respondida, error) */
+    .status-banner {
+      padding: 13px 15px;
+      border-radius: 16px;
+      font-size: 15px;
+      font-weight: 600;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .status-banner--sending {
+      background: var(--turquoise-soft);
+      border: 1px solid var(--turquoise-border);
+      color: var(--turquoise-aa);
+    }
+
+    .status-banner--success {
+      background: var(--state-green-bg);
+      border: 1px solid rgba(29, 158, 117, 0.35);
+      color: var(--state-green-text);
+    }
+
+    .status-banner--error {
+      background: var(--state-red-bg);
+      border: 1px solid rgba(220, 38, 38, 0.35);
+      color: var(--state-red-text);
+      flex-direction: column;
+    }
+
+    .paper-spinner {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 2.5px solid rgba(11, 124, 116, 0.22);
+      border-top-color: var(--turquoise-aa);
+      animation: spin 0.75s linear infinite;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .retry-btn {
+      padding: 9px 16px;
+      border-radius: 999px;
+      border: none;
+      background: var(--state-red);
+      color: #ffffff;
+      font-family: var(--font-sans);
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Bloque de mensaje de un agente */
+    .agent-message {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      animation: msgBounceIn 200ms cubic-bezier(0.22, 1, 0.36, 1);
+      transition: opacity 200ms ease;
+    }
+
+    .agent-message.is-answered {
+      opacity: 0.74;
+    }
+
+    @keyframes msgBounceIn {
+      0% {
+        opacity: 0;
+        transform: translateY(10px) scale(0.98);
+      }
+      70% {
+        transform: translateY(-2px) scale(1.005);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .agent-msg-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .robot-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      flex-shrink: 0;
+      box-shadow: 0 3px 10px rgba(31, 41, 55, 0.14);
+    }
+
+    .agent-msg-meta {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .agent-msg-name {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--ink);
+      word-break: break-word;
+    }
+
+    .agent-msg-sub {
+      font-size: 15px;
+      color: var(--ink-soft);
+    }
+
+    /* Burbuja grande del pedido */
+    .agent-bubble {
+      padding: 16px;
+      border-radius: 6px 20px 20px 20px;
+      background: #ffffff;
+      border: 1px solid var(--paper-border);
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .agent-bubble.is-blocking {
+      border-left: 4px solid var(--coral);
+    }
+
+    .bubble-tags-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .cat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .wait-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .wait-pill--blocking {
+      background: var(--coral-soft);
+      color: var(--coral-aa);
+    }
+
+    .wait-pill--free {
+      background: var(--state-green-bg);
+      color: var(--state-green-text);
+    }
+
+    .answered-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--state-green-bg);
+      color: var(--state-green-text);
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .expired-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--state-amber-bg);
+      color: var(--state-amber-text);
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .expiry-line {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink-soft);
+    }
+
+    .question-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 19px;
+      font-weight: 700;
+      line-height: 1.28;
+      color: var(--ink);
+    }
+
+    .question-context {
+      margin: 0;
+      font-size: 15px;
+      line-height: 1.5;
+      color: var(--ink-soft);
+    }
+
+    /* Respuestas rápidas redondeadas */
+    .quick-replies {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .quick-hint {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink-soft);
+    }
+
+    .quick-btn {
+      position: relative;
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 16px;
+      border: 1.5px solid var(--paper-border-strong);
+      background: #ffffff;
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: transform 160ms ease, border-color 160ms ease, background 160ms ease, box-shadow 160ms ease;
+    }
+
+    .quick-btn:hover {
+      transform: translateY(-2px);
+      border-color: var(--turquoise);
+      box-shadow: 0 6px 16px rgba(15, 157, 148, 0.12);
+    }
+
+    .quick-btn.is-selected {
+      border-color: var(--turquoise-aa);
+      background: var(--turquoise-soft);
+      box-shadow: 0 0 0 1px var(--turquoise-aa);
+    }
+
+    .quick-btn.is-disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .quick-btn-top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .quick-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: var(--paper-soft);
+      color: var(--turquoise-aa);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .quick-btn.is-selected .quick-icon {
+      background: var(--turquoise-aa);
+      color: #ffffff;
+    }
+
+    .quick-title {
+      font-weight: 800;
+      font-size: 16px;
+      color: var(--ink);
+      flex: 1 1 auto;
+    }
+
+    .star-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: rgba(186, 117, 23, 0.15);
+      color: var(--state-amber-text);
+      font-size: 15px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .quick-detail {
+      font-size: 15px;
+      color: var(--ink-soft);
+      padding-left: 42px;
+    }
+
+    .evidence-balloon {
+      margin-left: 42px;
+      padding: 9px 12px;
+      border-radius: 12px;
+      background: #f2fbfa;
+      border: 1px solid var(--turquoise-border);
+      color: var(--ink);
+      font-size: 15px;
+    }
+
+    .evidence-title {
+      font-weight: 800;
+      color: var(--turquoise-aa);
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    /* "Qué pasa si la eliges" al pasar ratón, enfocar o seleccionar */
+    .quick-effect {
+      display: none;
+      margin-left: 42px;
+      padding: 9px 12px;
+      border-radius: 12px;
+      background: var(--paper-soft);
+      border: 1px solid var(--paper-border-strong);
+      color: var(--ink);
+      font-size: 15px;
+    }
+
+    .quick-btn:hover .quick-effect,
+    .quick-btn:focus-visible .quick-effect,
+    .quick-btn.is-selected .quick-effect {
+      display: block;
+    }
+
+    .quick-effect-label {
+      font-weight: 800;
+      color: var(--turquoise-aa);
+      display: block;
+    }
+
+    /* Botones si-no: uno turquesa y otro gris */
+    .sino-pair {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .sino-action-btn {
+      padding: 14px 12px;
+      border-radius: 16px;
+      border: 2px solid transparent;
+      font-family: var(--font-sans);
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: transform 150ms ease, box-shadow 150ms ease, filter 150ms ease;
+    }
+
+    .sino-action-btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .sino-action-btn--approve {
+      background: var(--turquoise-aa);
+      color: #ffffff;
+    }
+
+    .sino-action-btn--reject {
+      background: #e5e7eb;
+      color: var(--ink);
+    }
+
+    .sino-action-btn.is-selected {
+      box-shadow: 0 0 0 3px rgba(15, 157, 148, 0.34);
+      border-color: var(--ink);
+    }
+
+    /* Confirmación breve ("¿Seguro?" / "Enviar selección (n)") */
+    .inline-confirm-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: var(--paper-soft);
+      border: 1px solid var(--paper-border-strong);
+    }
+
+    .inline-confirm-ask {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .inline-confirm-btns {
+      display: flex;
+      gap: 8px;
+      margin-left: auto;
+    }
+
+    .btn-turquoise {
+      padding: 9px 15px;
+      border-radius: 999px;
+      border: none;
+      background: var(--turquoise-aa);
+      color: #ffffff;
+      font-family: var(--font-sans);
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 150ms ease, opacity 150ms ease;
+    }
+
+    .btn-turquoise:hover:not(:disabled) {
+      background: var(--turquoise-aa-hover);
+    }
+
+    .btn-turquoise:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-paper-ghost {
+      padding: 9px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--paper-border-strong);
+      background: #ffffff;
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Campos de texto */
+    .paper-textarea {
+      width: 100%;
+      min-height: 84px;
+      padding: 11px 13px;
+      border-radius: 14px;
+      border: 1.5px solid var(--paper-border-strong);
+      background: #ffffff;
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.45;
+      resize: vertical;
+    }
+
+    .paper-textarea:focus {
+      outline: none;
+      border-color: var(--turquoise-aa);
+      box-shadow: 0 0 0 3px rgba(15, 157, 148, 0.18);
+    }
+
+    .other-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .other-label {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink-soft);
+    }
+
+    /* Burbuja turquesa de Juanse a la derecha */
+    .juanse-reply-row {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+      animation: msgBounceIn 200ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .juanse-bubble {
+      max-width: 88%;
+      padding: 11px 15px;
+      border-radius: 18px 18px 4px 18px;
+      background: var(--turquoise-aa);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 700;
+      box-shadow: 0 4px 14px rgba(11, 124, 116, 0.22);
+    }
+
+    .juanse-time {
+      font-size: 15px;
+      color: var(--ink-muted);
+    }
+
+    /* Indicador de "escribiendo..." */
+    .typing-bubble {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      align-self: flex-start;
+      padding: 10px 14px;
+      border-radius: 16px;
+      background: #ffffff;
+      border: 1px solid var(--paper-border);
+      color: var(--ink-soft);
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .typing-dots {
+      display: inline-flex;
+      gap: 4px;
+    }
+
+    .typing-dots span {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--turquoise);
+      animation: typingBounce 1s infinite ease-in-out;
+    }
+
+    .typing-dots span:nth-child(2) {
+      animation-delay: 0.16s;
+    }
+
+    .typing-dots span:nth-child(3) {
+      animation-delay: 0.32s;
+    }
+
+    @keyframes typingBounce {
+      0%,
+      80%,
+      100% {
+        transform: translateY(0);
+        opacity: 0.45;
+      }
+      40% {
+        transform: translateY(-4px);
+        opacity: 1;
+      }
+    }
+
+    /* Bandeja vacía */
+    .empty-paper-card {
+      padding: 28px 18px;
+      border-radius: 18px;
+      border: 1.5px dashed var(--paper-border-strong);
+      background: var(--paper-soft);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .empty-paper-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: var(--state-green-bg);
+      color: var(--state-green-text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .empty-paper-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .empty-paper-sub {
+      margin: 0;
+      font-size: 15px;
+      color: var(--ink-soft);
+    }
+
+    /* Bloque plegable: Lo que se enviaría al motor */
+    .payload-panel {
+      border-radius: 14px;
+      border: 1px solid var(--paper-border);
+      background: var(--paper-soft);
+      overflow: hidden;
+    }
+
+    .payload-toggle {
+      width: 100%;
+      padding: 10px 13px;
+      border: none;
+      background: transparent;
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+    }
+
+    .payload-pre {
+      display: none;
+      margin: 0;
+      padding: 0 13px 13px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 15px;
+      line-height: 1.45;
+      color: var(--ink);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .payload-pre.is-open {
+      display: block;
+    }
+
+    /* Pie: Escríbele al líder del piso */
+    .composer-footer {
+      padding: 12px 16px 14px;
+      border-top: 1px solid var(--paper-border);
+      background: var(--paper-bone);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .composer-input {
+      flex: 1 1 auto;
+      min-width: 0;
+      padding: 11px 15px;
+      border-radius: 999px;
+      border: 1.5px solid var(--paper-border-strong);
+      background: #ffffff;
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 15px;
+    }
+
+    .composer-input:focus {
+      outline: none;
+      border-color: var(--turquoise-aa);
+      box-shadow: 0 0 0 3px rgba(15, 157, 148, 0.16);
+    }
+
+    .composer-send-round {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: none;
+      background: var(--turquoise-aa);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 150ms ease, transform 150ms ease;
+    }
+
+    .composer-send-round:hover {
+      background: var(--turquoise-aa-hover);
+      transform: scale(1.05);
+    }
+
+    /* Móvil 390 px */
+    @media (max-width: 560px) {
+      .stage-pill {
+        display: none;
+      }
+
+      .drawer-shell {
+        width: 100vw;
+      }
+
+      .drawer-panel {
+        border-radius: 0;
+        border-left: none;
+      }
+
+      .drawer-shell.is-closed .drawer-tab-handle {
+        left: -44px;
+      }
+
+      .drawer-shell:not(.is-closed) .drawer-tab-handle {
+        display: none;
+      }
+
+      .test-states-dock {
+        left: 12px;
+        bottom: 76px;
+      }
+
+      .test-states-menu {
+        max-width: calc(100vw - 24px);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Fondo crema con ilustración suave de oficina -->
+  <div class="paper-office-bg" aria-hidden="true">
+    <svg class="office-illustration-svg" viewBox="0 0 1440 900" fill="none" preserveAspectRatio="xMidYMid slice">
+      <!-- Ventana y columnas arquitectónicas suaves -->
+      <rect x="80" y="90" width="760" height="520" rx="28" stroke="#d5cbb9" stroke-width="2" fill="#fcf9f2" fill-opacity="0.45" />
+      <line x1="330" y1="90" x2="330" y2="610" stroke="#e2d9c8" stroke-width="2" />
+      <line x1="590" y1="90" x2="590" y2="610" stroke="#e2d9c8" stroke-width="2" />
+      <!-- Pizarra de flujo -->
+      <rect x="130" y="150" width="240" height="145" rx="16" fill="#fffdf8" stroke="#d5cbb9" stroke-width="2" />
+      <circle cx="170" cy="215" r="14" stroke="#0f9d94" stroke-width="2" />
+      <circle cx="245" cy="215" r="14" stroke="#f26b4f" stroke-width="2" />
+      <circle cx="320" cy="215" r="14" stroke="#7F77DD" stroke-width="2" />
+      <line x1="184" y1="215" x2="231" y2="215" stroke="#cfc3b0" stroke-width="2" />
+      <line x1="259" y1="215" x2="306" y2="215" stroke="#cfc3b0" stroke-width="2" />
+      <!-- Escritorios suaves -->
+      <rect x="160" y="450" width="230" height="84" rx="18" fill="#efe7d8" stroke="#d5cbb9" stroke-width="2" />
+      <rect x="460" y="450" width="260" height="84" rx="18" fill="#efe7d8" stroke="#d5cbb9" stroke-width="2" />
+      <!-- Planta decorativa -->
+      <ellipse cx="755" cy="545" rx="34" ry="14" fill="#e5dccb" />
+      <path d="M755 535 C740 490, 710 475, 725 450 C742 465, 750 490, 755 535 Z" fill="#cbe5df" />
+      <path d="M755 535 C772 488, 798 472, 782 448 C766 462, 760 490, 755 535 Z" fill="#cbe5df" />
+    </svg>
+  </div>
+
+  <div class="stage-pill" aria-hidden="true">
+    <span class="stage-dot"></span>
+    <span>Oficina 3D simulada · Piso AI Engineering</span>
+  </div>
+
+  <!-- Interruptor de Estados de prueba abajo a la izquierda -->
+  <div class="test-states-dock">
+    <div id="testStatesMenu" class="test-states-menu" role="group" aria-label="Estados de prueba">
+      <button type="button" class="test-state-btn is-active" data-test-state="pendientes">Con pendientes</button>
+      <button type="button" class="test-state-btn" data-test-state="vacia">Bandeja vacía</button>
+      <button type="button" class="test-state-btn" data-test-state="enviando">Enviando</button>
+      <button type="button" class="test-state-btn" data-test-state="respondida">Respondida</button>
+      <button type="button" class="test-state-btn" data-test-state="vencida">Decisión vencida</button>
+      <button type="button" class="test-state-btn" data-test-state="error">Error de conexión</button>
+      <button type="button" class="test-state-btn" data-test-state="simular-nuevo">Simular pedido (1 s)</button>
+    </div>
+    <button
+      id="testStatesToggle"
+      type="button"
+      class="test-states-toggle"
+      aria-expanded="false"
+      aria-controls="testStatesMenu"
+    >
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path d="M12 3v3m0 12v3M4.93 4.93l2.12 2.12m9.9 9.9 2.12 2.12M3 12h3m12 0h3M4.93 19.07l2.12-2.12m9.9-9.9 2.12-2.12" />
+      </svg>
+      <span>Estados de prueba</span>
+    </button>
+  </div>
+
+  <!-- Cajón lateral derecho «Conversación» -->
+  <div id="drawerShell" class="drawer-shell">
+    <button
+      id="drawerHandleBtn"
+      type="button"
+      class="drawer-tab-handle"
+      aria-label="Abrir o cerrar mensajes de la oficina"
+      aria-expanded="true"
+      aria-controls="drawerPanel"
+    >
+      <span id="handleBadge" class="drawer-tab-badge">0</span>
+      <span class="drawer-tab-text">Mensajes</span>
+    </button>
+
+    <aside
+      id="drawerPanel"
+      class="drawer-panel"
+      role="dialog"
+      aria-modal="false"
+      aria-labelledby="drawerHeading"
+    >
+      <header class="drawer-header">
+        <div class="header-top-row">
+          <div>
+            <h1 id="drawerHeading" class="drawer-title">Mensajes de la oficina</h1>
+            <div class="drawer-sub">
+              <span>AI Engineering</span>
+              <span id="headerPendingTag" class="header-pending-tag">4 por responder</span>
+            </div>
+          </div>
+          <button id="closeDrawerBtn" type="button" class="close-drawer-btn" aria-label="Cerrar mensajes (Esc)">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <path d="M18 6 6 18M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <nav class="filter-pills" role="tablist" aria-label="Filtrar conversación">
+          <button type="button" class="filter-pill is-active" role="tab" aria-selected="true" data-filter="todo">
+            <span>Todo</span>
+            <span id="countTodo" class="filter-count">0</span>
+          </button>
+          <button type="button" class="filter-pill" role="tab" aria-selected="false" data-filter="pendientes">
+            <span>Por responder</span>
+            <span id="countPorResponder" class="filter-count">0</span>
+          </button>
+          <button type="button" class="filter-pill" role="tab" aria-selected="false" data-filter="avisos">
+            <span>Avisos</span>
+            <span id="countAvisos" class="filter-count">0</span>
+          </button>
+        </nav>
+      </header>
+
+      <main id="chatStream" class="chat-stream" tabindex="-1"></main>
+
+      <form id="leaderComposerForm" class="composer-footer">
+        <input
+          id="leaderComposerInput"
+          type="text"
+          class="composer-input"
+          placeholder="Escríbele al líder del piso…"
+          aria-label="Escríbele al líder del piso"
+          autocomplete="off"
+        />
+        <button type="submit" class="composer-send-round" aria-label="Enviar mensaje al líder del piso">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M22 2 11 13M22 2l-7 20-4-9-9-4Z" />
+          </svg>
+        </button>
+      </form>
+    </aside>
+  </div>
+
+  <script>
+    'use strict';
+
+    // Contrato real (copiado tal cual de DATOS)
+    const DATOS = {
+      "version": 1,
+      "generado": "2026-11-11T15:00:00+00:00",
+      "ejemplo": true,
+      "alcance": "ai-engineering",
+      "pendientes": [
+        {
+          "id": "dec-0007",
+          "creada": "2026-11-11T14:52:10+00:00",
+          "estado": "pendiente",
+          "origen": {"agente": "lider-ai-engineering", "piso": "ai-engineering", "corrida": "2026-11-11-0003", "paso": "preguntas", "repositorio": "repo-ejemplo"},
+          "categoria": "rubrica",
+          "titulo": "¿Con qué enfoque mejoramos este repositorio?",
+          "contexto": "El Analista revisó el repositorio: tiene 14 llamadas a un modelo de IA sin caché y un flujo de 9 pasos con 3 que se repiten. Según el enfoque que elijas, los revisores calificarán el trabajo con unos criterios u otros. Los no negociables (sin secretos, zonas respetadas, tu aprobación antes de aplicar) siempre se aplican.",
+          "tipo": "varias",
+          "opciones": [
+            {"id": "tokens", "titulo": "Optimizar tokens", "detalle": "Gastar menos tokens por tarea completada.", "efecto": "Se califican tokens por tarea, caché, tamaño del contexto y modelo adecuado.", "icono": "ahorro"},
+            {"id": "procesos", "titulo": "Optimizar procesos", "detalle": "Menos pasos, vueltas, esperas y fallos.", "efecto": "Se califican pasos, tiempo, vueltas y pasos fallidos.", "icono": "flujo"},
+            {"id": "tokens-y-procesos", "titulo": "Tokens y procesos", "detalle": "Los dos a la vez, sin perder calidad.", "efecto": "Equivale a marcar los dos primeros. Es lo que más cabe en este repositorio.", "recomendada": true, "evidencia": ["14 llamadas al modelo sin caché de prompt", "3 pasos del flujo repiten la misma lectura"], "icono": "balanza"},
+            {"id": "objetivo", "titulo": "Cumplir el objetivo", "detalle": "Que el repositorio haga lo que debe hacer.", "efecto": "Se califican las pruebas de aceptación del repositorio y su meta.", "icono": "meta"},
+            {"id": "calidad-seguridad", "titulo": "Calidad y seguridad", "detalle": "Pruebas, seguridad y orden antes de producción.", "efecto": "Se califican pruebas, secretos y permisos con más peso.", "icono": "escudo"},
+            {"id": "otro", "titulo": "Otro", "detalle": "Lo describes tú con tus palabras.", "efecto": "El Líder lo convierte en criterios y te los muestra antes de empezar.", "icono": "lapiz"}
+          ],
+          "minimo": 1,
+          "maximo": 5,
+          "permite_otra": true,
+          "bloquea": true,
+          "si_vence": "rechazar",
+          "vence_en_segundos": null
+        },
+        {
+          "id": "dec-0008",
+          "creada": "2026-11-11T14:58:40+00:00",
+          "estado": "pendiente",
+          "origen": {"agente": "lider-ai-engineering", "piso": "ai-engineering", "corrida": "2026-11-11-0003", "paso": "aprobacion-final", "repositorio": "repo-ejemplo"},
+          "categoria": "aprobacion",
+          "titulo": "¿Aplicamos los cambios a la rama del repositorio?",
+          "contexto": "Los dos revisores aprobaron en la primera vuelta. Antes: 41.200 tokens por tarea. Después: 29.800 (−28 %). 12 de 12 pruebas en verde. Los cambios quedan en la rama claude/repo-ejemplo; nada se une a main solo.",
+          "tipo": "si-no",
+          "bloquea": true,
+          "si_vence": "rechazar",
+          "vence_en_segundos": null
+        },
+        {
+          "id": "dec-0009",
+          "creada": "2026-11-11T14:59:05+00:00",
+          "estado": "pendiente",
+          "origen": {"agente": "ingeniero-herramientas-mcp", "piso": "ai-engineering", "corrida": "2026-11-11-0003", "paso": "construccion", "repositorio": "repo-ejemplo"},
+          "categoria": "solicitud-herramienta",
+          "titulo": "Una herramienta que no tiene permitida",
+          "contexto": "Para medir cuántos tokens gasta el repositorio necesitaba ejecutar su script de medición, y ese comando no está en su lista. Quedó sin hacer la parte de medir la línea base.",
+          "tipo": "una",
+          "opciones": [
+            {"id": "permitir-esta-corrida", "titulo": "Permitirlo solo en esta corrida", "efecto": "Retoma solo la parte que quedó sin hacer. El permiso no se guarda."},
+            {"id": "seguir-sin-ella", "titulo": "No, seguir sin esa herramienta", "efecto": "La línea base se mide de otra forma o queda como pendiente.", "recomendada": true}
+          ],
+          "bloquea": false,
+          "si_vence": "dejar-sin-hacer",
+          "vence_en_segundos": 86400
+        },
+        {
+          "id": "dec-0010",
+          "creada": "2026-11-11T15:00:00+00:00",
+          "estado": "pendiente",
+          "origen": {"agente": "analista-ia", "piso": "ai-engineering", "corrida": "2026-11-11-0003", "paso": "escaneo", "repositorio": "repo-ejemplo"},
+          "categoria": "pregunta",
+          "titulo": "¿Qué es una «tarea completada» en este repositorio?",
+          "contexto": "Para medir tokens por tarea necesito saber qué cuenta como una tarea terminada (por ejemplo, una conversación resuelta o un documento procesado).",
+          "tipo": "texto",
+          "permite_otra": false,
+          "bloquea": true,
+          "si_vence": "rechazar",
+          "vence_en_segundos": null
+        }
+      ],
+      "avisos": [
+        {"id": "avi-0021", "ts": "2026-11-11T14:50:00+00:00", "nivel": "info", "de": "analista-ia", "piso": "ai-engineering", "texto": "Terminé de revisar el repositorio: encontré 14 llamadas al modelo."},
+        {"id": "avi-0022", "ts": "2026-11-11T14:58:00+00:00", "nivel": "exito", "de": "evaluador-ia", "piso": "ai-engineering", "texto": "Línea base medida: 41.200 tokens por tarea."},
+        {"id": "avi-0023", "ts": "2026-11-11T14:59:10+00:00", "nivel": "alerta", "de": "motor", "piso": "ai-engineering", "texto": "Un paso quedó sin hacer por falta de una herramienta.", "decision": "dec-0009"}
+      ],
+      "historial": [
+        {
+          "id": "dec-0006",
+          "creada": "2026-11-11T14:40:00+00:00",
+          "estado": "respondida",
+          "origen": {"agente": "lider-ai-engineering", "piso": "ai-engineering", "corrida": "2026-11-11-0003", "paso": "responder-preguntas", "repositorio": "repo-ejemplo"},
+          "categoria": "aprobacion",
+          "titulo": "¿Empezamos con el plan propuesto?",
+          "contexto": "Plan de 6 pasos, tope estimado de 720.000 tokens.",
+          "tipo": "si-no",
+          "bloquea": true,
+          "si_vence": "rechazar",
+          "vence_en_segundos": null,
+          "respuesta": {"decision": "dec-0006", "opciones": ["si"], "texto": null, "desde": "oficina", "piso": "ai-engineering", "respondida": "2026-11-11T14:41:30+00:00"}
+        }
+      ]
+    };
+
+    const CATEGORY_STYLE = {
+      'rubrica': { label: 'Rúbrica', bg: 'var(--cat-rubrica-bg)', color: 'var(--cat-rubrica-text)', icon: 'rubrica' },
+      'aprobacion': { label: 'Aprobación', bg: 'var(--cat-aprobacion-bg)', color: 'var(--cat-aprobacion-text)', icon: 'aprobacion' },
+      'solicitud-herramienta': { label: 'Solicitud de herramienta', bg: 'var(--cat-herramienta-bg)', color: 'var(--cat-herramienta-text)', icon: 'solicitud-herramienta' },
+      'pregunta': { label: 'Pregunta', bg: 'var(--cat-pregunta-bg)', color: 'var(--cat-pregunta-text)', icon: 'pregunta' },
+      'otro': { label: 'Otro', bg: 'var(--cat-otro-bg)', color: 'var(--cat-otro-text)', icon: 'otro' }
+    };
+
+    const AGENT_PALETTE = ['#0b7c74', '#5b52c9', '#b53a20', '#85500a', '#9d2952'];
+
+    function deepClone(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    const state = {
+      isOpen: true,
+      filter: 'todo', // todo | pendientes | avisos
+      testMode: 'pendientes', // pendientes | vacia | enviando | respondida | vencida | error
+      pendientes: deepClone(DATOS.pendientes),
+      avisos: deepClone(DATOS.avisos),
+      historial: deepClone(DATOS.historial || []),
+      leaderMessages: [],
+      drafts: {}, // { [id]: { opciones: string[], texto: string } }
+      typingAgent: null, // nombre de agente cuando simula "escribiendo..." 1 s
+      transientStatus: null, // 'enviando' | 'respondida' | null
+      lastConfirmedSummary: '',
+      lastPayload: null,
+      payloadOpen: false,
+      elapsedSeconds: 0,
+      focusTextDecisionId: null
+    };
+
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+
+    function createIcon(name, size) {
+      const svg = document.createElementNS(SVG_NS, 'svg');
+      svg.setAttribute('width', String(size || 18));
+      svg.setAttribute('height', String(size || 18));
+      svg.setAttribute('viewBox', '0 0 24 24');
+      svg.setAttribute('fill', 'none');
+      svg.setAttribute('stroke', 'currentColor');
+      svg.setAttribute('stroke-width', '2');
+      svg.setAttribute('stroke-linecap', 'round');
+      svg.setAttribute('stroke-linejoin', 'round');
+      svg.setAttribute('aria-hidden', 'true');
+
+      const map = {
+        robot: [
+          ['rect', { x: '5', y: '8', width: '14', height: '11', rx: '4' }],
+          ['path', { d: 'M12 4v4M9 4h6' }],
+          ['circle', { cx: '9.5', cy: '13', r: '1.2', fill: 'currentColor', stroke: 'none' }],
+          ['circle', { cx: '14.5', cy: '13', r: '1.2', fill: 'currentColor', stroke: 'none' }],
+          ['path', { d: 'M9.5 16.2h5' }]
+        ],
+        ahorro: [
+          ['path', { d: 'M12 2v20' }],
+          ['path', { d: 'M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6' }]
+        ],
+        flujo: [
+          ['circle', { cx: '5', cy: '6', r: '2.5' }],
+          ['circle', { cx: '19', cy: '6', r: '2.5' }],
+          ['circle', { cx: '12', cy: '18', r: '2.5' }],
+          ['path', { d: 'M7.5 6h9M6.2 8.2l4.6 7.6M17.8 8.2l-4.6 7.6' }]
+        ],
+        balanza: [
+          ['path', { d: 'M12 3v18M5 7h14M8 21h8' }],
+          ['path', { d: 'M5 7 3 13a3 3 0 0 0 6 0L7 7M19 7l-2 6a3 3 0 0 0 6 0l-2-6' }]
+        ],
+        meta: [
+          ['circle', { cx: '12', cy: '12', r: '9' }],
+          ['circle', { cx: '12', cy: '12', r: '5' }],
+          ['circle', { cx: '12', cy: '12', r: '1.5' }]
+        ],
+        escudo: [
+          ['path', { d: 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z' }],
+          ['path', { d: 'm9 12 2 2 4-4' }]
+        ],
+        lapiz: [
+          ['path', { d: 'M12 20h9' }],
+          ['path', { d: 'M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z' }]
+        ],
+        rubrica: [
+          ['path', { d: 'M9 11l3 3L22 4' }],
+          ['path', { d: 'M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11' }]
+        ],
+        aprobacion: [
+          ['path', { d: 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z' }],
+          ['path', { d: 'm9 12 2 2 4-4' }]
+        ],
+        'solicitud-herramienta': [
+          ['path', { d: 'M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76Z' }]
+        ],
+        pregunta: [
+          ['circle', { cx: '12', cy: '12', r: '9' }],
+          ['path', { d: 'M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3' }],
+          ['path', { d: 'M12 17h.01' }]
+        ],
+        otro: [
+          ['circle', { cx: '12', cy: '12', r: '8' }],
+          ['path', { d: 'M12 8v8M8 12h8' }]
+        ],
+        neutro: [
+          ['rect', { x: '4', y: '4', width: '16', height: '16', rx: '4' }],
+          ['circle', { cx: '12', cy: '12', r: '3' }]
+        ],
+        estrella: [
+          ['polygon', { points: '12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2', fill: 'currentColor', stroke: 'none' }]
+        ],
+        reloj: [
+          ['circle', { cx: '12', cy: '12', r: '9' }],
+          ['path', { d: 'M12 7v5l3 2' }]
+        ],
+        check: [
+          ['path', { d: 'm5 12 5 5L20 7' }]
+        ],
+        x: [
+          ['path', { d: 'M18 6 6 18M6 6l12 12' }]
+        ],
+        chevron: [
+          ['path', { d: 'm6 9 6 6 6-6' }]
+        ]
+      };
+
+      const shapes = map[name] || map.neutro;
+      shapes.forEach(([tag, attrs]) => {
+        const el = document.createElementNS(SVG_NS, tag);
+        Object.keys(attrs).forEach((k) => el.setAttribute(k, attrs[k]));
+        svg.appendChild(el);
+      });
+      return svg;
+    }
+
+    function agentColor(agent) {
+      let hash = 0;
+      const str = String(agent || '');
+      for (let i = 0; i < str.length; i += 1) hash += str.charCodeAt(i);
+      return AGENT_PALETTE[hash % AGENT_PALETTE.length];
+    }
+
+    function formatTime(iso) {
+      if (!iso) return '';
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return String(iso);
+      return d.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function formatRemaining(total) {
+      const rem = Math.max(0, total - state.elapsedSeconds);
+      if (rem === 0) return 'Tiempo cumplido (no se aprueba solo)';
+      const h = Math.floor(rem / 3600);
+      const m = Math.floor((rem % 3600) / 60);
+      const s = rem % 60;
+      if (h >= 1) return 'Quedan ' + h + ' h ' + String(m).padStart(2, '0') + ' min';
+      if (m >= 1) return 'Quedan ' + m + ' min ' + String(s).padStart(2, '0') + ' s';
+      return 'Quedan ' + s + ' s';
+    }
+
+    function getDraft(decision) {
+      if (!state.drafts[decision.id]) {
+        state.drafts[decision.id] = { opciones: [], texto: '' };
+      }
+      return state.drafts[decision.id];
+    }
+
+    function isValidDraft(decision) {
+      if (!decision || state.transientStatus === 'enviando' || state.testMode === 'enviando') return false;
+      const d = getDraft(decision);
+      const txt = (d.texto || '').trim();
+      if (decision.tipo === 'si-no') {
+        return d.opciones.length === 1 && (d.opciones[0] === 'si' || d.opciones[0] === 'no');
+      }
+      if (decision.tipo === 'texto') {
+        return txt.length > 0;
+      }
+      if (decision.tipo === 'una') {
+        return d.opciones.length === 1 || Boolean(decision.permite_otra && txt.length > 0);
+      }
+      if (decision.tipo === 'varias') {
+        const min = Number.isInteger(decision.minimo) ? decision.minimo : 1;
+        const max = Number.isInteger(decision.maximo) ? decision.maximo : 99;
+        const n = d.opciones.length;
+        if (decision.permite_otra && txt.length > 0 && n === 0) return true;
+        if (d.opciones.includes('otro') && txt.length === 0) return false;
+        return n >= min && n <= max;
+      }
+      return false;
+    }
+
+    function buildPayload(decision) {
+      const d = getDraft(decision);
+      const txt = (d.texto || '').trim();
+      let opciones = [];
+      let texto = null;
+      if (decision.tipo === 'si-no') {
+        opciones = d.opciones.slice(0, 1);
+      } else if (decision.tipo === 'texto') {
+        opciones = [];
+        texto = txt;
+      } else {
+        opciones = d.opciones.slice();
+        texto = txt.length > 0 ? txt : null;
+      }
+      return {
+        decision: decision.id,
+        opciones: opciones,
+        texto: texto,
+        desde: 'oficina',
+        piso: (decision.origen && decision.origen.piso) || DATOS.alcance,
+        respondida: new Date().toISOString()
+      };
+    }
+
+    function summarizeChoice(decision, payload) {
+      if (!payload) return '';
+      if (decision.tipo === 'si-no') {
+        return payload.opciones[0] === 'si' ? 'Aprobar' : 'Rechazar';
+      }
+      if (decision.tipo === 'texto') {
+        return payload.texto || '';
+      }
+      const names = (payload.opciones || []).map((id) => {
+        const op = (decision.opciones || []).find((x) => x.id === id);
+        return op ? op.titulo : id;
+      });
+      if (payload.texto) names.push('"' + payload.texto + '"');
+      return names.join(', ');
+    }
+
+    function confirmDecision(decision) {
+      if (!isValidDraft(decision)) return;
+      const payload = buildPayload(decision);
+      state.lastPayload = payload;
+      state.lastConfirmedSummary = summarizeChoice(decision, payload);
+      state.transientStatus = 'enviando';
+      render();
+
+      window.setTimeout(() => {
+        const idx = state.pendientes.findIndex((p) => p.id === decision.id);
+        if (idx >= 0) {
+          const moved = state.pendientes.splice(idx, 1)[0];
+          moved.estado = 'respondida';
+          moved.respuesta = payload;
+          state.historial.unshift(moved);
+        }
+        delete state.drafts[decision.id];
+        state.transientStatus = 'respondida';
+        render();
+      }, 500);
+    }
+
+    function createPayloadPanel() {
+      const box = document.createElement('div');
+      box.className = 'payload-panel';
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'payload-toggle';
+      btn.setAttribute('aria-expanded', String(state.payloadOpen));
+      const lbl = document.createElement('span');
+      lbl.textContent = 'Lo que se enviaría al motor';
+      btn.appendChild(lbl);
+      btn.appendChild(createIcon('chevron', 16));
+
+      const pre = document.createElement('pre');
+      pre.className = 'payload-pre' + (state.payloadOpen ? ' is-open' : '');
+      const sample = state.lastPayload || {
+        decision: 'dec-0007',
+        opciones: ['tokens-y-procesos'],
+        texto: null,
+        desde: 'oficina',
+        piso: 'ai-engineering',
+        respondida: new Date().toISOString()
+      };
+      pre.textContent = JSON.stringify(sample, null, 2);
+
+      btn.addEventListener('click', () => {
+        state.payloadOpen = !state.payloadOpen;
+        btn.setAttribute('aria-expanded', String(state.payloadOpen));
+        pre.classList.toggle('is-open', state.payloadOpen);
+      });
+
+      box.appendChild(btn);
+      box.appendChild(pre);
+      return box;
+    }
+
+    function renderAgentMessage(decision, opts) {
+      const o = opts || {};
+      const isAnswered = decision.estado === 'respondida' && !o.expiredMode;
+      const isExpired = Boolean(o.expiredMode) || decision.estado === 'vencida';
+
+      const wrap = document.createElement('article');
+      wrap.className = 'agent-message' + (isAnswered ? ' is-answered' : '');
+      wrap.dataset.decisionId = decision.id;
+
+      // Encabezado del agente con avatar robot SVG
+      const head = document.createElement('div');
+      head.className = 'agent-msg-head';
+
+      const avatar = document.createElement('div');
+      avatar.className = 'robot-avatar';
+      const agentId = (decision.origen && decision.origen.agente) || 'agente';
+      avatar.style.background = agentColor(agentId);
+      avatar.appendChild(createIcon('robot', 22));
+
+      const meta = document.createElement('div');
+      meta.className = 'agent-msg-meta';
+      const nameEl = document.createElement('span');
+      nameEl.className = 'agent-msg-name';
+      nameEl.textContent = agentId;
+      const subEl = document.createElement('span');
+      subEl.className = 'agent-msg-sub';
+      const repo = (decision.origen && decision.origen.repositorio) || '';
+      const time = formatTime(decision.creada);
+      subEl.textContent = [time, repo].filter(Boolean).join(' · ');
+
+      meta.appendChild(nameEl);
+      meta.appendChild(subEl);
+      head.appendChild(avatar);
+      head.appendChild(meta);
+      wrap.appendChild(head);
+
+      // Burbuja grande del pedido
+      const bubble = document.createElement('div');
+      bubble.className = 'agent-bubble' + (!isAnswered && !isExpired && decision.bloquea ? ' is-blocking' : '');
+
+      const tagsRow = document.createElement('div');
+      tagsRow.className = 'bubble-tags-row';
+
+      const cat = CATEGORY_STYLE[decision.categoria] || CATEGORY_STYLE.otro;
+      const catPill = document.createElement('span');
+      catPill.className = 'cat-pill';
+      catPill.style.background = cat.bg;
+      catPill.style.color = cat.color;
+      catPill.appendChild(createIcon(cat.icon, 15));
+      const catTxt = document.createElement('span');
+      catTxt.textContent = cat.label;
+      catPill.appendChild(catTxt);
+      tagsRow.appendChild(catPill);
+
+      if (isAnswered) {
+        const mark = document.createElement('span');
+        mark.className = 'answered-mark';
+        mark.appendChild(createIcon('check', 15));
+        const mTxt = document.createElement('span');
+        mTxt.textContent = 'Respondida';
+        mark.appendChild(mTxt);
+        tagsRow.appendChild(mark);
+      } else if (isExpired) {
+        const exp = document.createElement('span');
+        exp.className = 'expired-mark';
+        exp.textContent = 'Vencida (' + (decision.si_vence || 'rechazar') + ')';
+        tagsRow.appendChild(exp);
+      } else {
+        const waitPill = document.createElement('span');
+        waitPill.className = 'wait-pill ' + (decision.bloquea ? 'wait-pill--blocking' : 'wait-pill--free');
+        waitPill.textContent = decision.bloquea
+          ? 'El trabajo espera tu respuesta'
+          : 'El trabajo sigue mientras decides';
+        tagsRow.appendChild(waitPill);
+      }
+
+      bubble.appendChild(tagsRow);
+
+      if (!isAnswered && !isExpired && typeof decision.vence_en_segundos === 'number') {
+        const expLine = document.createElement('div');
+        expLine.className = 'expiry-line';
+        expLine.dataset.expirySeconds = String(decision.vence_en_segundos);
+        expLine.appendChild(createIcon('reloj', 16));
+        const span = document.createElement('span');
+        span.className = 'expiry-label-text';
+        span.textContent = formatRemaining(decision.vence_en_segundos);
+        expLine.appendChild(span);
+        bubble.appendChild(expLine);
+      }
+
+      const title = document.createElement('h2');
+      title.className = 'question-title';
+      title.textContent = decision.titulo;
+      bubble.appendChild(title);
+
+      if (decision.contexto) {
+        const ctx = document.createElement('p');
+        ctx.className = 'question-context';
+        ctx.textContent = decision.contexto;
+        bubble.appendChild(ctx);
+      }
+
+      if (isExpired) {
+        const expNote = document.createElement('p');
+        expNote.className = 'question-context';
+        expNote.textContent = 'Nunca se aprueba nada sin ti: quedó registrada según la regla «' + (decision.si_vence || 'rechazar') + '».';
+        bubble.appendChild(expNote);
+      }
+
+      wrap.appendChild(bubble);
+
+      // Si ya fue respondida: mostrar burbuja turquesa a la derecha y terminar
+      if (isAnswered) {
+        const replyRow = document.createElement('div');
+        replyRow.className = 'juanse-reply-row';
+        const jBubble = document.createElement('div');
+        jBubble.className = 'juanse-bubble';
+        jBubble.textContent = 'Elegiste: ' + summarizeChoice(decision, decision.respuesta);
+        const jTime = document.createElement('span');
+        jTime.className = 'juanse-time';
+        jTime.textContent = formatTime(decision.respuesta && decision.respuesta.respondida);
+        replyRow.appendChild(jBubble);
+        replyRow.appendChild(jTime);
+        wrap.appendChild(replyRow);
+        return wrap;
+      }
+
+      if (isExpired) return wrap;
+
+      // Controles interactivos de respuesta rápida debajo de la burbuja
+      const draft = getDraft(decision);
+      const replies = document.createElement('div');
+      replies.className = 'quick-replies';
+
+      if (decision.tipo === 'una' || decision.tipo === 'varias') {
+        const hint = document.createElement('p');
+        hint.className = 'quick-hint';
+        if (decision.tipo === 'varias') {
+          const min = decision.minimo || 1;
+          const max = decision.maximo || (decision.opciones ? decision.opciones.length : 5);
+          hint.textContent = 'Elige entre ' + min + ' y ' + max + ' opciones (' + draft.opciones.length + ' marcada' + (draft.opciones.length === 1 ? '' : 's') + ')';
+        } else {
+          hint.textContent = 'Elige una respuesta rápida';
+        }
+        replies.appendChild(hint);
+
+        const maxAllowed = decision.tipo === 'varias' ? (decision.maximo || 99) : 1;
+
+        (decision.opciones || []).forEach((op, idx) => {
+          const isSelected = draft.opciones.includes(op.id);
+          const atMax = decision.tipo === 'varias' && !isSelected && draft.opciones.length >= maxAllowed;
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'quick-btn' + (isSelected ? ' is-selected' : '') + (atMax ? ' is-disabled' : '');
+          btn.dataset.optionCard = 'true';
+          btn.dataset.decisionId = decision.id;
+          btn.dataset.optionIndex = String(idx);
+          btn.setAttribute('aria-pressed', String(isSelected));
+          if (atMax) btn.setAttribute('aria-disabled', 'true');
+
+          const top = document.createElement('div');
+          top.className = 'quick-btn-top';
+
+          const ic = document.createElement('span');
+          ic.className = 'quick-icon';
+          ic.appendChild(createIcon(op.icono || 'neutro', 18));
+          top.appendChild(ic);
+
+          const ttl = document.createElement('span');
+          ttl.className = 'quick-title';
+          ttl.textContent = op.titulo;
+          top.appendChild(ttl);
+
+          if (op.recomendada) {
+            const star = document.createElement('span');
+            star.className = 'star-tag';
+            star.appendChild(createIcon('estrella', 14));
+            const sTxt = document.createElement('span');
+            sTxt.textContent = 'Recomendada';
+            star.appendChild(sTxt);
+            top.appendChild(star);
+          }
+
+          btn.appendChild(top);
+
+          if (op.detalle) {
+            const det = document.createElement('span');
+            det.className = 'quick-detail';
+            det.textContent = op.detalle;
+            btn.appendChild(det);
+          }
+
+          if (op.recomendada && Array.isArray(op.evidencia) && op.evidencia.length > 0) {
+            const ev = document.createElement('div');
+            ev.className = 'evidence-balloon';
+            const evTitle = document.createElement('span');
+            evTitle.className = 'evidence-title';
+            evTitle.textContent = 'Lo que encontré:';
+            ev.appendChild(evTitle);
+            const evList = document.createElement('span');
+            evList.textContent = op.evidencia.join(' · ');
+            ev.appendChild(evList);
+            btn.appendChild(ev);
+          }
+
+          if (op.efecto) {
+            const eff = document.createElement('div');
+            eff.className = 'quick-effect';
+            const eLbl = document.createElement('span');
+            eLbl.className = 'quick-effect-label';
+            eLbl.textContent = 'Qué pasa si la eliges';
+            const eTxt = document.createElement('span');
+            eTxt.textContent = op.efecto;
+            eff.appendChild(eLbl);
+            eff.appendChild(eTxt);
+            btn.appendChild(eff);
+          }
+
+          btn.addEventListener('click', () => {
+            if (state.transientStatus === 'enviando' || state.testMode === 'enviando') return;
+            if (decision.tipo === 'una') {
+              draft.opciones = isSelected ? [] : [op.id];
+            } else {
+              if (isSelected) {
+                draft.opciones = draft.opciones.filter((id) => id !== op.id);
+              } else if (draft.opciones.length < maxAllowed) {
+                draft.opciones = draft.opciones.concat(op.id);
+              }
+            }
+            render();
+            requestAnimationFrame(() => {
+              const target = document.querySelector(
+                '[data-decision-id="' + decision.id + '"][data-option-index="' + idx + '"]'
+              );
+              if (target) target.focus();
+            });
+          });
+
+          replies.appendChild(btn);
+        });
+
+        // Campo propio si permite_otra === true
+        if (decision.permite_otra) {
+          const otherWrap = document.createElement('div');
+          otherWrap.className = 'other-wrap';
+          const lbl = document.createElement('label');
+          lbl.className = 'other-label';
+          lbl.setAttribute('for', 'other-' + decision.id);
+          const needsOther = draft.opciones.includes('otro') && (draft.texto || '').trim().length === 0;
+          lbl.textContent = needsOther
+            ? 'Escribe tu opción (necesaria al elegir «Otro»)'
+            : 'O escribe tu propia indicación';
+          if (needsOther) lbl.style.color = 'var(--coral-aa)';
+
+          const ta = document.createElement('textarea');
+          ta.id = 'other-' + decision.id;
+          ta.className = 'paper-textarea';
+          ta.placeholder = 'Descríbela con tus palabras…';
+          ta.value = draft.texto || '';
+          ta.addEventListener('input', () => {
+            draft.texto = ta.value;
+            updateInlineConfirmButtons(decision);
+          });
+
+          otherWrap.appendChild(lbl);
+          otherWrap.appendChild(ta);
+          replies.appendChild(otherWrap);
+        }
+
+        // Confirmación según tipo
+        if (decision.tipo === 'una' && draft.opciones.length === 1) {
+          const chosen = (decision.opciones || []).find((x) => x.id === draft.opciones[0]);
+          const bar = document.createElement('div');
+          bar.className = 'inline-confirm-bar';
+          const ask = document.createElement('span');
+          ask.className = 'inline-confirm-ask';
+          ask.textContent = '¿Seguro? Elegiste: ' + (chosen ? chosen.titulo : draft.opciones[0]);
+          const btns = document.createElement('div');
+          btns.className = 'inline-confirm-btns';
+
+          const cancel = document.createElement('button');
+          cancel.type = 'button';
+          cancel.className = 'btn-paper-ghost';
+          cancel.textContent = 'Cambiar';
+          cancel.addEventListener('click', () => {
+            draft.opciones = [];
+            render();
+          });
+
+          const ok = document.createElement('button');
+          ok.type = 'button';
+          ok.className = 'btn-turquoise';
+          ok.dataset.confirmFor = decision.id;
+          ok.textContent = 'Confirmar';
+          ok.addEventListener('click', () => confirmDecision(decision));
+
+          btns.appendChild(cancel);
+          btns.appendChild(ok);
+          bar.appendChild(ask);
+          bar.appendChild(btns);
+          replies.appendChild(bar);
+        } else if (decision.tipo === 'varias') {
+          const bar = document.createElement('div');
+          bar.className = 'inline-confirm-bar';
+          const n = draft.opciones.length;
+          const sendBtn = document.createElement('button');
+          sendBtn.type = 'button';
+          sendBtn.className = 'btn-turquoise';
+          sendBtn.dataset.confirmFor = decision.id;
+          sendBtn.style.width = '100%';
+          sendBtn.disabled = !isValidDraft(decision);
+          sendBtn.textContent = 'Enviar selección (' + n + ')';
+          sendBtn.addEventListener('click', () => confirmDecision(decision));
+          bar.appendChild(sendBtn);
+          replies.appendChild(bar);
+        }
+      } else if (decision.tipo === 'si-no') {
+        const pair = document.createElement('div');
+        pair.className = 'sino-pair';
+
+        const approveBtn = document.createElement('button');
+        approveBtn.type = 'button';
+        approveBtn.className = 'sino-action-btn sino-action-btn--approve' + (draft.opciones[0] === 'si' ? ' is-selected' : '');
+        approveBtn.dataset.optionCard = 'true';
+        approveBtn.dataset.decisionId = decision.id;
+        approveBtn.dataset.optionIndex = '0';
+        approveBtn.setAttribute('aria-pressed', String(draft.opciones[0] === 'si'));
+        approveBtn.appendChild(createIcon('check', 18));
+        const aTxt = document.createElement('span');
+        aTxt.textContent = 'Aprobar';
+        approveBtn.appendChild(aTxt);
+
+        const rejectBtn = document.createElement('button');
+        rejectBtn.type = 'button';
+        rejectBtn.className = 'sino-action-btn sino-action-btn--reject' + (draft.opciones[0] === 'no' ? ' is-selected' : '');
+        rejectBtn.dataset.optionCard = 'true';
+        rejectBtn.dataset.decisionId = decision.id;
+        rejectBtn.dataset.optionIndex = '1';
+        rejectBtn.setAttribute('aria-pressed', String(draft.opciones[0] === 'no'));
+        rejectBtn.appendChild(createIcon('x', 18));
+        const rTxt = document.createElement('span');
+        rTxt.textContent = 'Rechazar';
+        rejectBtn.appendChild(rTxt);
+
+        approveBtn.addEventListener('click', () => {
+          draft.opciones = draft.opciones[0] === 'si' ? [] : ['si'];
+          render();
+        });
+        rejectBtn.addEventListener('click', () => {
+          draft.opciones = draft.opciones[0] === 'no' ? [] : ['no'];
+          render();
+        });
+
+        pair.appendChild(approveBtn);
+        pair.appendChild(rejectBtn);
+        replies.appendChild(pair);
+
+        if (draft.opciones.length === 1) {
+          const bar = document.createElement('div');
+          bar.className = 'inline-confirm-bar';
+          const ask = document.createElement('span');
+          ask.className = 'inline-confirm-ask';
+          ask.textContent = draft.opciones[0] === 'si' ? '¿Confirmas aprobar?' : '¿Confirmas rechazar?';
+          const ok = document.createElement('button');
+          ok.type = 'button';
+          ok.className = 'btn-turquoise';
+          ok.dataset.confirmFor = decision.id;
+          ok.textContent = 'Confirmar';
+          ok.addEventListener('click', () => confirmDecision(decision));
+          bar.appendChild(ask);
+          bar.appendChild(ok);
+          replies.appendChild(bar);
+        }
+      } else if (decision.tipo === 'texto') {
+        const ta = document.createElement('textarea');
+        ta.id = 'text-' + decision.id;
+        ta.className = 'paper-textarea';
+        ta.placeholder = 'Escribe tu respuesta para ' + agentId + '…';
+        ta.value = draft.texto || '';
+        ta.addEventListener('input', () => {
+          draft.texto = ta.value;
+          updateInlineConfirmButtons(decision);
+        });
+        replies.appendChild(ta);
+
+        const bar = document.createElement('div');
+        bar.className = 'inline-confirm-bar';
+        const sendBtn = document.createElement('button');
+        sendBtn.type = 'button';
+        sendBtn.className = 'btn-turquoise';
+        sendBtn.dataset.confirmFor = decision.id;
+        sendBtn.style.width = '100%';
+        sendBtn.disabled = !isValidDraft(decision);
+        sendBtn.textContent = 'Enviar respuesta';
+        sendBtn.addEventListener('click', () => confirmDecision(decision));
+        bar.appendChild(sendBtn);
+        replies.appendChild(bar);
+      }
+
+      wrap.appendChild(replies);
+      return wrap;
+    }
+
+    function updateInlineConfirmButtons(decision) {
+      const btn = document.querySelector('[data-confirm-for="' + decision.id + '"]');
+      if (btn) {
+        btn.disabled = !isValidDraft(decision);
+      }
+    }
+
+    function renderNoticeLine(aviso) {
+      const line = document.createElement('div');
+      line.className = 'notice-divider';
+      const dot = document.createElement('span');
+      dot.className = 'notice-dot notice-dot--' + (aviso.nivel || 'info');
+      dot.setAttribute('aria-hidden', 'true');
+      const txt = document.createElement('span');
+      txt.textContent = aviso.texto;
+      line.appendChild(dot);
+      line.appendChild(txt);
+      return line;
+    }
+
+    function updateChrome() {
+      const isEmptyMode = state.testMode === 'vacia';
+      const pendingCount = isEmptyMode ? 0 : state.pendientes.length;
+      const hasBlocking = !isEmptyMode && state.pendientes.some((p) => Boolean(p.bloquea));
+
+      const shell = document.getElementById('drawerShell');
+      shell.classList.toggle('is-closed', !state.isOpen);
+
+      const handleBtn = document.getElementById('drawerHandleBtn');
+      handleBtn.setAttribute('aria-expanded', String(state.isOpen));
+
+      const handleBadge = document.getElementById('handleBadge');
+      handleBadge.textContent = String(pendingCount);
+      handleBadge.classList.toggle('is-zero', pendingCount === 0);
+      handleBadge.classList.toggle('is-blocking', hasBlocking);
+
+      const headerTag = document.getElementById('headerPendingTag');
+      headerTag.textContent = pendingCount === 0 ? 'Al día' : pendingCount + ' por responder';
+      headerTag.classList.toggle('is-clear', pendingCount === 0);
+
+      document.getElementById('countTodo').textContent = String(
+        pendingCount + state.historial.length + state.avisos.length + state.leaderMessages.length
+      );
+      document.getElementById('countPorResponder').textContent = String(pendingCount);
+      document.getElementById('countAvisos').textContent = String(state.avisos.length + state.leaderMessages.length);
+
+      document.querySelectorAll('.filter-pill').forEach((btn) => {
+        const active = btn.dataset.filter === state.filter;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-selected', String(active));
+      });
+    }
+
+    function render() {
+      updateChrome();
+
+      const stream = document.getElementById('chatStream');
+      stream.textContent = '';
+
+      if (state.testMode === 'error') {
+        const err = document.createElement('div');
+        err.className = 'status-banner status-banner--error';
+        const txt = document.createElement('span');
+        txt.textContent = 'No pudimos conectar con el puente local de la oficina (127.0.0.1). Los mensajes siguen guardados en cola.';
+        const retry = document.createElement('button');
+        retry.type = 'button';
+        retry.className = 'retry-btn';
+        retry.textContent = 'Reintentar';
+        retry.addEventListener('click', () => setTestMode('pendientes'));
+        err.appendChild(txt);
+        err.appendChild(retry);
+        stream.appendChild(err);
+        return;
+      }
+
+      if (state.transientStatus === 'enviando' || state.testMode === 'enviando') {
+        const sb = document.createElement('div');
+        sb.className = 'status-banner status-banner--sending';
+        const sp = document.createElement('span');
+        sp.className = 'paper-spinner';
+        const t = document.createElement('span');
+        t.textContent = 'Enviando… entregando tu respuesta al motor.';
+        sb.appendChild(sp);
+        sb.appendChild(t);
+        stream.appendChild(sb);
+      }
+
+      if (state.transientStatus === 'respondida' || state.testMode === 'respondida') {
+        const ok = document.createElement('div');
+        ok.className = 'status-banner status-banner--success';
+        ok.appendChild(createIcon('check', 18));
+        const t = document.createElement('span');
+        t.textContent = state.lastConfirmedSummary
+          ? 'Respondida · Elegiste: ' + state.lastConfirmedSummary
+          : 'Respondida · Respuesta entregada al motor.';
+        ok.appendChild(t);
+        stream.appendChild(ok);
+      }
+
+      if (state.testMode === 'vacia') {
+        const empty = document.createElement('div');
+        empty.className = 'empty-paper-card';
+        const ic = document.createElement('div');
+        ic.className = 'empty-paper-icon';
+        ic.appendChild(createIcon('check', 24));
+        const h = document.createElement('h2');
+        h.className = 'empty-paper-title';
+        h.textContent = 'No hay nada pendiente. Los agentes siguen trabajando';
+        const p = document.createElement('p');
+        p.className = 'empty-paper-sub';
+        p.textContent = 'Cuando algún agente necesite que decidas algo, te escribirá en esta conversación.';
+        empty.appendChild(ic);
+        empty.appendChild(h);
+        empty.appendChild(p);
+        stream.appendChild(empty);
+        if (state.lastPayload) stream.appendChild(createPayloadPanel());
+        return;
+      }
+
+      if (state.testMode === 'vencida') {
+        const expDec = deepClone(DATOS.pendientes[2]);
+        expDec.estado = 'vencida';
+        stream.appendChild(renderAgentMessage(expDec, { expiredMode: true }));
+        return;
+      }
+
+      // Construir línea cronológica unificada
+      const timelineItems = [];
+
+      if (state.filter === 'todo') {
+        state.historial.forEach((h) => {
+          timelineItems.push({ ts: h.creada, kind: 'decision', item: h });
+        });
+      }
+
+      if (state.filter === 'todo' || state.filter === 'avisos') {
+        state.avisos.forEach((a) => {
+          timelineItems.push({ ts: a.ts, kind: 'aviso', item: a });
+        });
+        state.leaderMessages.forEach((m) => {
+          timelineItems.push({ ts: m.enviado, kind: 'leader-msg', item: m });
+        });
+      }
+
+      if (state.filter === 'todo' || state.filter === 'pendientes') {
+        state.pendientes.forEach((p) => {
+          timelineItems.push({ ts: p.creada, kind: 'decision', item: p });
+        });
+      }
+
+      timelineItems.sort((a, b) => new Date(a.ts).getTime() - new Date(b.ts).getTime());
+
+      if (timelineItems.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'empty-paper-card';
+        const h = document.createElement('h2');
+        h.className = 'empty-paper-title';
+        h.textContent = 'No hay nada pendiente. Los agentes siguen trabajando';
+        empty.appendChild(h);
+        stream.appendChild(empty);
+      } else {
+        timelineItems.forEach((entry) => {
+          if (entry.kind === 'aviso') {
+            stream.appendChild(renderNoticeLine(entry.item));
+          } else if (entry.kind === 'leader-msg') {
+            const row = document.createElement('div');
+            row.className = 'juanse-reply-row';
+            const b = document.createElement('div');
+            b.className = 'juanse-bubble';
+            b.textContent = entry.item.texto;
+            const tm = document.createElement('span');
+            tm.className = 'juanse-time';
+            tm.textContent = 'Para el líder · ' + formatTime(entry.item.enviado);
+            row.appendChild(b);
+            row.appendChild(tm);
+            stream.appendChild(row);
+          } else {
+            stream.appendChild(renderAgentMessage(entry.item, {}));
+          }
+        });
+      }
+
+      if (state.typingAgent) {
+        const typ = document.createElement('div');
+        typ.className = 'typing-bubble';
+        const txt = document.createElement('span');
+        txt.textContent = state.typingAgent + ' está escribiendo';
+        const dots = document.createElement('span');
+        dots.className = 'typing-dots';
+        dots.setAttribute('aria-hidden', 'true');
+        dots.appendChild(document.createElement('span'));
+        dots.appendChild(document.createElement('span'));
+        dots.appendChild(document.createElement('span'));
+        typ.appendChild(txt);
+        typ.appendChild(dots);
+        stream.appendChild(typ);
+      }
+
+      if (state.lastPayload || state.testMode === 'respondida') {
+        stream.appendChild(createPayloadPanel());
+      }
+
+      if (state.focusTextDecisionId) {
+        const targetId = 'text-' + state.focusTextDecisionId;
+        state.focusTextDecisionId = null;
+        requestAnimationFrame(() => {
+          const el = document.getElementById(targetId);
+          if (el) el.focus();
+        });
+      }
+    }
+
+    function simulateIncomingOrder() {
+      const sampleOrder = deepClone(DATOS.pendientes[3]);
+      sampleOrder.creada = new Date().toISOString();
+
+      state.testMode = 'pendientes';
+      state.filter = 'todo';
+      state.isOpen = true;
+      state.pendientes = state.pendientes.filter((p) => p.id !== sampleOrder.id);
+      state.typingAgent = sampleOrder.origen.agente;
+      render();
+
+      const stream = document.getElementById('chatStream');
+      stream.scrollTop = stream.scrollHeight;
+
+      window.setTimeout(() => {
+        state.typingAgent = null;
+        state.pendientes.push(sampleOrder);
+        state.focusTextDecisionId = sampleOrder.id;
+        render();
+        stream.scrollTop = stream.scrollHeight;
+      }, 1000);
+    }
+
+    function setTestMode(mode) {
+      if (mode === 'simular-nuevo') {
+        simulateIncomingOrder();
+        return;
+      }
+      state.testMode = mode;
+      state.transientStatus = null;
+      state.typingAgent = null;
+
+      if (mode === 'pendientes' && state.pendientes.length === 0) {
+        state.pendientes = deepClone(DATOS.pendientes);
+        state.historial = deepClone(DATOS.historial || []);
+        state.drafts = {};
+      }
+      if (mode === 'respondida' && !state.lastPayload) {
+        state.lastPayload = {
+          decision: 'dec-0007',
+          opciones: ['tokens-y-procesos'],
+          texto: null,
+          desde: 'oficina',
+          piso: 'ai-engineering',
+          respondida: new Date().toISOString()
+        };
+        state.lastConfirmedSummary = 'Tokens y procesos';
+        state.payloadOpen = true;
+      }
+
+      document.querySelectorAll('.test-state-btn').forEach((btn) => {
+        btn.classList.toggle('is-active', btn.dataset.testState === mode);
+      });
+
+      state.isOpen = true;
+      render();
+    }
+
+    // Eventos UI
+    document.getElementById('drawerHandleBtn').addEventListener('click', () => {
+      state.isOpen = !state.isOpen;
+      render();
+    });
+
+    document.getElementById('closeDrawerBtn').addEventListener('click', () => {
+      state.isOpen = false;
+      render();
+      document.getElementById('drawerHandleBtn').focus();
+    });
+
+    document.querySelectorAll('.filter-pill').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.filter = btn.dataset.filter;
+        render();
+      });
+    });
+
+    document.getElementById('leaderComposerForm').addEventListener('submit', (event) => {
+      event.preventDefault();
+      const input = document.getElementById('leaderComposerInput');
+      const clean = input.value.trim();
+      if (!clean) return;
+
+      const msgPayload = {
+        texto: clean,
+        para: null,
+        piso: DATOS.alcance,
+        desde: 'oficina',
+        enviado: new Date().toISOString()
+      };
+      state.leaderMessages.push(msgPayload);
+      state.lastPayload = msgPayload;
+      state.payloadOpen = true;
+      input.value = '';
+      render();
+      const stream = document.getElementById('chatStream');
+      stream.scrollTop = stream.scrollHeight;
+    });
+
+    const testToggle = document.getElementById('testStatesToggle');
+    const testMenu = document.getElementById('testStatesMenu');
+    testToggle.addEventListener('click', () => {
+      const open = !testMenu.classList.contains('is-open');
+      testMenu.classList.toggle('is-open', open);
+      testToggle.setAttribute('aria-expanded', String(open));
+    });
+
+    document.querySelectorAll('.test-state-btn').forEach((btn) => {
+      btn.addEventListener('click', () => setTestMode(btn.dataset.testState));
+    });
+
+    // Teclado accesible: Esc cierra, flechas navegan opciones, Espacio marca, Enter confirma
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        if (testMenu.classList.contains('is-open')) {
+          testMenu.classList.remove('is-open');
+          testToggle.setAttribute('aria-expanded', 'false');
+          testToggle.focus();
+          return;
+        }
+        if (state.isOpen) {
+          state.isOpen = false;
+          render();
+          document.getElementById('drawerHandleBtn').focus();
+        }
+        return;
+      }
+
+      if (!state.isOpen) return;
+
+      const active = document.activeElement;
+      const isText = active && (active.tagName === 'TEXTAREA' || active.tagName === 'INPUT');
+      const cards = Array.from(document.querySelectorAll('[data-option-card="true"]'));
+
+      if (
+        !isText &&
+        cards.length > 0 &&
+        (event.key === 'ArrowRight' || event.key === 'ArrowDown' || event.key === 'ArrowLeft' || event.key === 'ArrowUp')
+      ) {
+        event.preventDefault();
+        const curIdx = cards.indexOf(active);
+        const step = event.key === 'ArrowRight' || event.key === 'ArrowDown' ? 1 : -1;
+        const nextIdx = curIdx === -1 ? 0 : (curIdx + step + cards.length) % cards.length;
+        cards[nextIdx].focus();
+        return;
+      }
+
+      if (!isText && event.key === ' ' && active && active.dataset.optionCard === 'true') {
+        event.preventDefault();
+        active.click();
+        return;
+      }
+
+      if (event.key === 'Enter' && active && active.dataset.decisionId) {
+        const decId = active.dataset.decisionId;
+        const dec = state.pendientes.find((p) => p.id === decId);
+        if (dec && isValidDraft(dec)) {
+          event.preventDefault();
+          confirmDecision(dec);
+        }
+      }
+    });
+
+    // Reloj visual (solo lectura; nunca responde ni aprueba solo)
+    window.setInterval(() => {
+      state.elapsedSeconds += 1;
+      document.querySelectorAll('[data-expiry-seconds]').forEach((el) => {
+        const total = Number(el.dataset.expirySeconds);
+        const lbl = el.querySelector('.expiry-label-text');
+        if (lbl && Number.isFinite(total)) {
+          lbl.textContent = formatRemaining(total);
+        }
+      });
+    }, 1000);
+
+    render();
+  </script>
+</body>
+</html>

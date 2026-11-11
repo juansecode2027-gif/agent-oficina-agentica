@@ -1,0 +1,2958 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Widget de decisiones · «Cristal» — AI Engineering</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --bg-deep: #0b1020;
+      --bg-mid: #1a2340;
+      --glass-bg: rgba(13, 20, 40, 0.78);
+      --glass-card: rgba(255, 255, 255, 0.055);
+      --glass-card-hover: rgba(255, 255, 255, 0.09);
+      --glass-border: rgba(255, 255, 255, 0.14);
+      --glass-border-strong: rgba(255, 255, 255, 0.24);
+
+      --text-primary: #f4f7ff;
+      --text-secondary: #c3cee6;
+      --text-muted: #98a7c7;
+
+      --accent: #4b8dff;
+      --accent-solid: #2463eb;
+      --accent-solid-hover: #1d54d4;
+      --accent-soft: rgba(75, 141, 255, 0.16);
+      --accent-glow: rgba(75, 141, 255, 0.42);
+
+      /* Categorías */
+      --cat-rubrica: #7F77DD;
+      --cat-aprobacion: #1D9E75;
+      --cat-herramienta: #BA7517;
+      --cat-pregunta: #D4537E;
+      --cat-otro: #4b8dff;
+
+      /* Estados reservados */
+      --state-green: #1D9E75;
+      --state-green-bg: rgba(29, 158, 117, 0.18);
+      --state-green-text: #72e6be;
+      --state-amber: #BA7517;
+      --state-amber-bg: rgba(186, 117, 23, 0.2);
+      --state-amber-text: #fbbf58;
+      --state-red: #dc2626;
+      --state-red-bg: rgba(220, 38, 38, 0.2);
+      --state-red-text: #fca5a5;
+
+      --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-display: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+
+      --radius-panel: 24px;
+      --radius-card: 16px;
+      --radius-pill: 999px;
+      --shadow-glass: 0 28px 70px rgba(3, 7, 18, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.5;
+      color: var(--text-primary);
+      background: linear-gradient(145deg, var(--bg-deep) 0%, #121a33 48%, var(--bg-mid) 100%);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Escena de oficina 3D simulada al fondo */
+    .office-backdrop {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .office-glow {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(85px);
+      opacity: 0.45;
+    }
+
+    .office-glow--a {
+      width: 560px;
+      height: 560px;
+      top: -120px;
+      left: -80px;
+      background: radial-gradient(circle, rgba(75, 141, 255, 0.48), transparent 70%);
+    }
+
+    .office-glow--b {
+      width: 480px;
+      height: 480px;
+      bottom: -140px;
+      left: 30%;
+      background: radial-gradient(circle, rgba(127, 119, 221, 0.36), transparent 72%);
+    }
+
+    .office-glow--c {
+      width: 520px;
+      height: 520px;
+      top: 18%;
+      right: 14%;
+      background: radial-gradient(circle, rgba(29, 158, 117, 0.28), transparent 72%);
+    }
+
+    .office-silhouette {
+      position: absolute;
+      inset: 6% 8%;
+      border-radius: 32px;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.025) 0%, rgba(255, 255, 255, 0) 45%),
+        repeating-linear-gradient(
+          90deg,
+          rgba(255, 255, 255, 0.018) 0px,
+          rgba(255, 255, 255, 0.018) 1px,
+          transparent 1px,
+          transparent 96px
+        );
+      filter: blur(2px);
+      opacity: 0.85;
+    }
+
+    .office-desk {
+      position: absolute;
+      border-radius: 22px;
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.015));
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      filter: blur(5px);
+    }
+
+    .office-desk--1 {
+      width: 340px;
+      height: 150px;
+      left: 9%;
+      top: 22%;
+      transform: perspective(700px) rotateX(24deg) rotateZ(-8deg);
+    }
+
+    .office-desk--2 {
+      width: 420px;
+      height: 190px;
+      left: 26%;
+      bottom: 20%;
+      transform: perspective(700px) rotateX(28deg) rotateZ(4deg);
+    }
+
+    .office-desk--3 {
+      width: 260px;
+      height: 140px;
+      left: 14%;
+      bottom: 14%;
+      transform: perspective(700px) rotateX(22deg) rotateZ(-5deg);
+    }
+
+    .office-label-stage {
+      position: fixed;
+      top: 24px;
+      left: 28px;
+      z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 16px;
+      border-radius: var(--radius-pill);
+      background: rgba(13, 20, 40, 0.56);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      color: var(--text-secondary);
+      font-size: 15px;
+      pointer-events: none;
+    }
+
+    .office-label-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--state-green);
+      box-shadow: 0 0 10px rgba(29, 158, 117, 0.85);
+    }
+
+    /* Foco accesible global */
+    :focus-visible {
+      outline: 2.5px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* Interruptor de estados de prueba (abajo a la izquierda) */
+    .test-states-dock {
+      position: fixed;
+      left: 24px;
+      bottom: 24px;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .test-states-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 15px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--glass-border);
+      background: rgba(13, 20, 40, 0.8);
+      backdrop-filter: blur(16px);
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: border-color 160ms ease, background 160ms ease, color 160ms ease;
+    }
+
+    .test-states-toggle:hover {
+      border-color: var(--glass-border-strong);
+      color: var(--text-primary);
+      background: rgba(20, 30, 58, 0.9);
+    }
+
+    .test-states-menu {
+      display: none;
+      flex-wrap: wrap;
+      gap: 6px;
+      max-width: 380px;
+      padding: 10px;
+      border-radius: 18px;
+      border: 1px solid var(--glass-border);
+      background: rgba(11, 17, 34, 0.92);
+      backdrop-filter: blur(20px);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+    }
+
+    .test-states-menu.is-open {
+      display: flex;
+    }
+
+    .test-state-btn {
+      padding: 8px 12px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
+    }
+
+    .test-state-btn:hover {
+      background: rgba(255, 255, 255, 0.11);
+      color: var(--text-primary);
+    }
+
+    .test-state-btn.is-active {
+      background: var(--accent-solid);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    /* Burbuja lanzadora abajo a la derecha */
+    .launcher-btn {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      z-index: 40;
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      background: linear-gradient(145deg, #2b6ef5, #1b4fc7);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 14px 34px rgba(10, 22, 58, 0.65), 0 0 0 0 rgba(75, 141, 255, 0.55);
+      transition: transform 180ms ease, box-shadow 180ms ease, opacity 180ms ease;
+    }
+
+    .launcher-btn:hover {
+      transform: translateY(-2px) scale(1.04);
+    }
+
+    .launcher-btn.is-blocking {
+      animation: launcherPulse 2.4s ease-in-out infinite;
+    }
+
+    @keyframes launcherPulse {
+      0%,
+      100% {
+        box-shadow: 0 14px 34px rgba(10, 22, 58, 0.65), 0 0 0 0 rgba(75, 141, 255, 0.55);
+      }
+      55% {
+        box-shadow: 0 14px 34px rgba(10, 22, 58, 0.65), 0 0 0 14px rgba(75, 141, 255, 0);
+      }
+    }
+
+    .launcher-badge {
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      min-width: 26px;
+      height: 26px;
+      padding: 0 7px;
+      border-radius: var(--radius-pill);
+      background: var(--state-amber);
+      border: 2px solid #0e162c;
+      color: #ffffff;
+      font-family: var(--font-sans);
+      font-size: 15px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .launcher-badge.is-zero {
+      background: var(--state-green);
+    }
+
+    /* Panel flotante de cristal esmerilado */
+    .cristal-panel {
+      position: fixed;
+      top: 20px;
+      right: 24px;
+      bottom: 98px;
+      z-index: 35;
+      width: 440px;
+      max-width: calc(100vw - 32px);
+      display: flex;
+      flex-direction: column;
+      border-radius: var(--radius-panel);
+      background: var(--glass-bg);
+      backdrop-filter: blur(26px) saturate(145%);
+      -webkit-backdrop-filter: blur(26px) saturate(145%);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--shadow-glass);
+      overflow: hidden;
+      opacity: 0;
+      transform: translateY(18px) scale(0.98);
+      pointer-events: none;
+      transition: opacity 250ms cubic-bezier(0.22, 1, 0.36, 1), transform 250ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .cristal-panel.is-open {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    /* Cabecera */
+    .panel-header {
+      padding: 18px 20px 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0));
+      flex-shrink: 0;
+    }
+
+    .panel-header-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .panel-title-wrap {
+      min-width: 0;
+    }
+
+    .panel-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+      line-height: 1.25;
+    }
+
+    .panel-subtitle {
+      margin: 4px 0 0;
+      font-size: 15px;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pending-counter-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 2px 10px;
+      border-radius: var(--radius-pill);
+      background: var(--accent-soft);
+      border: 1px solid rgba(75, 141, 255, 0.34);
+      color: #a9c7ff;
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .icon-close-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 150ms ease, color 150ms ease;
+    }
+
+    .icon-close-btn:hover {
+      background: rgba(255, 255, 255, 0.14);
+      color: var(--text-primary);
+    }
+
+    /* Pestañas */
+    .panel-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      padding: 4px;
+      border-radius: 14px;
+      background: rgba(7, 11, 24, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .tab-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 160ms ease, color 160ms ease, border-color 160ms ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .tab-btn.is-active {
+      background: rgba(75, 141, 255, 0.22);
+      border-color: rgba(75, 141, 255, 0.45);
+      color: #ffffff;
+    }
+
+    .tab-count {
+      min-width: 24px;
+      height: 24px;
+      padding: 0 6px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.12);
+      font-size: 15px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .tab-btn.is-active .tab-count {
+      background: var(--accent-solid);
+      color: #ffffff;
+    }
+
+    /* Cuerpo desplazable */
+    .panel-body {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      padding: 18px 20px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255, 255, 255, 0.22) transparent;
+    }
+
+    .panel-body::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .panel-body::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 999px;
+    }
+
+    /* Transición al confirmar hacia historial */
+    .decision-stage {
+      transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 240ms ease;
+    }
+
+    .decision-stage.is-sliding-out {
+      transform: translateX(48px);
+      opacity: 0;
+    }
+
+    /* Paginador de puntos */
+    .pager-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .pager-dots {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pager-dot {
+      width: 10px;
+      height: 10px;
+      padding: 0;
+      border-radius: var(--radius-pill);
+      border: none;
+      background: rgba(255, 255, 255, 0.24);
+      cursor: pointer;
+      transition: width 180ms ease, background 180ms ease;
+    }
+
+    .pager-dot:hover {
+      background: rgba(255, 255, 255, 0.45);
+    }
+
+    .pager-dot.is-active {
+      width: 26px;
+      background: var(--accent);
+    }
+
+    .pager-step-text {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    /* Tarjeta principal de decisión */
+    .decision-card {
+      border-radius: 20px;
+      padding: 18px;
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .decision-meta-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .category-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      font-size: 15px;
+      font-weight: 600;
+      border: 1px solid transparent;
+    }
+
+    .block-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 11px;
+      border-radius: var(--radius-pill);
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .block-pill--wait {
+      background: var(--state-amber-bg);
+      color: var(--state-amber-text);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+
+    .block-pill--continue {
+      background: var(--state-green-bg);
+      color: var(--state-green-text);
+      border: 1px solid rgba(29, 158, 117, 0.38);
+    }
+
+    .block-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+      flex-shrink: 0;
+    }
+
+    .expiry-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--text-secondary);
+      font-size: 15px;
+      font-weight: 500;
+      margin-bottom: 12px;
+    }
+
+    /* Agente y repositorio */
+    .agent-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .agent-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-display);
+      font-size: 15px;
+      font-weight: 700;
+      color: #ffffff;
+      flex-shrink: 0;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .agent-info {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .agent-name {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-primary);
+      word-break: break-word;
+    }
+
+    .agent-repo {
+      font-size: 15px;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .decision-title {
+      margin: 0 0 12px;
+      font-family: var(--font-display);
+      font-size: 21px;
+      font-weight: 700;
+      line-height: 1.28;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+    }
+
+    /* Contexto plegable */
+    .context-box {
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      margin-bottom: 16px;
+      overflow: hidden;
+    }
+
+    .context-toggle {
+      width: 100%;
+      padding: 11px 14px;
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .context-toggle:hover {
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-primary);
+    }
+
+    .context-chevron {
+      transition: transform 180ms ease;
+      flex-shrink: 0;
+    }
+
+    .context-toggle[aria-expanded='true'] .context-chevron {
+      transform: rotate(180deg);
+    }
+
+    .context-content {
+      display: none;
+      padding: 0 14px 13px;
+      font-size: 15px;
+      line-height: 1.55;
+      color: var(--text-secondary);
+    }
+
+    .context-content.is-open {
+      display: block;
+    }
+
+    /* Cuadrícula de 2 columnas para opciones */
+    .selection-hint {
+      margin: 0 0 10px;
+      font-size: 15px;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .option-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+      width: 100%;
+      padding: 15px 14px;
+      border-radius: var(--radius-card);
+      border: 1.5px solid rgba(255, 255, 255, 0.13);
+      background: var(--glass-card);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      text-align: left;
+      cursor: pointer;
+      transition:
+        transform 180ms ease,
+        background 180ms ease,
+        border-color 180ms ease,
+        box-shadow 180ms ease;
+    }
+
+    .option-card:hover {
+      transform: translateY(-2px);
+      background: var(--glass-card-hover);
+      border-color: rgba(255, 255, 255, 0.28);
+    }
+
+    .option-card.is-selected {
+      border-color: var(--accent);
+      background: rgba(75, 141, 255, 0.16);
+      box-shadow: 0 0 0 1px var(--accent), 0 0 24px var(--accent-glow);
+      animation: cardHeartbeat 320ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .option-card.is-disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+
+    @keyframes cardHeartbeat {
+      0% {
+        transform: scale(1);
+      }
+      45% {
+        transform: scale(1.03);
+      }
+      100% {
+        transform: scale(1);
+      }
+    }
+
+    .option-card--full {
+      grid-column: 1 / -1;
+    }
+
+    .recommended-ribbon {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: var(--radius-pill);
+      background: rgba(75, 141, 255, 0.24);
+      border: 1px solid rgba(75, 141, 255, 0.52);
+      color: #bed6ff;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+
+    .option-icon-wrap {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #a9c7ff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .option-card.is-selected .option-icon-wrap {
+      background: var(--accent-solid);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .option-title {
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--text-primary);
+    }
+
+    .option-detail {
+      font-size: 15px;
+      line-height: 1.42;
+      color: var(--text-secondary);
+    }
+
+    .option-evidence {
+      width: 100%;
+      margin-top: 2px;
+      padding-top: 8px;
+      border-top: 1px dashed rgba(255, 255, 255, 0.16);
+      font-size: 15px;
+      line-height: 1.4;
+      color: #bed6ff;
+    }
+
+    .option-evidence-line {
+      display: block;
+    }
+
+    .option-effect {
+      display: none;
+      width: 100%;
+      margin-top: 4px;
+      padding: 10px 11px;
+      border-radius: 11px;
+      background: rgba(11, 18, 38, 0.68);
+      border: 1px solid rgba(75, 141, 255, 0.42);
+      font-size: 15px;
+      line-height: 1.42;
+      color: var(--text-primary);
+    }
+
+    .option-card.is-selected .option-effect {
+      display: block;
+    }
+
+    .option-effect-label {
+      display: block;
+      font-size: 15px;
+      font-weight: 700;
+      color: #9dc2ff;
+      margin-bottom: 3px;
+    }
+
+    /* Botones sí / no */
+    .sino-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .sino-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 18px 14px;
+      border-radius: var(--radius-card);
+      border: 1.5px solid rgba(255, 255, 255, 0.15);
+      background: var(--glass-card);
+      color: var(--text-primary);
+      font-family: var(--font-display);
+      font-size: 17px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 180ms ease, border-color 180ms ease, background 180ms ease, box-shadow 180ms ease;
+    }
+
+    .sino-btn:hover {
+      transform: translateY(-2px);
+      background: var(--glass-card-hover);
+    }
+
+    .sino-btn.is-selected {
+      border-color: var(--accent);
+      background: rgba(75, 141, 255, 0.18);
+      box-shadow: 0 0 0 1px var(--accent), 0 0 22px var(--accent-glow);
+      animation: cardHeartbeat 320ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .sino-btn--yes.is-selected {
+      border-color: var(--state-green);
+      background: var(--state-green-bg);
+      box-shadow: 0 0 0 1px var(--state-green), 0 0 22px rgba(29, 158, 117, 0.36);
+    }
+
+    .sino-btn--no.is-selected {
+      border-color: var(--state-red);
+      background: var(--state-red-bg);
+      box-shadow: 0 0 0 1px #ef4444, 0 0 22px rgba(220, 38, 38, 0.32);
+    }
+
+    /* Campo de texto libre */
+    .text-answer-wrap {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .text-answer-label {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .glass-textarea,
+    .glass-input {
+      width: 100%;
+      border-radius: 14px;
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
+      background: rgba(8, 13, 28, 0.68);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.45;
+      padding: 12px 14px;
+      transition: border-color 150ms ease, box-shadow 150ms ease;
+    }
+
+    .glass-textarea {
+      min-height: 92px;
+      resize: vertical;
+    }
+
+    .glass-textarea:focus,
+    .glass-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(75, 141, 255, 0.22);
+    }
+
+    .glass-textarea::placeholder,
+    .glass-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    /* Barra fija de acciones de decisión */
+    .decision-footer {
+      padding: 12px 20px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(11, 17, 36, 0.84);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .decision-footer-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-primary {
+      flex: 1 1 auto;
+      min-height: 46px;
+      padding: 11px 18px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: var(--accent-solid);
+      color: #ffffff;
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 160ms ease, transform 160ms ease, opacity 160ms ease;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-solid-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--text-secondary);
+      border-color: rgba(255, 255, 255, 0.1);
+    }
+
+    .btn-secondary {
+      min-height: 46px;
+      padding: 11px 15px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 150ms ease, border-color 150ms ease;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.28);
+    }
+
+    /* Caja Escríbele al líder del piso */
+    .leader-chat-box {
+      padding: 12px 20px 16px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(7, 12, 26, 0.9);
+      flex-shrink: 0;
+    }
+
+    .leader-chat-label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .leader-chat-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .btn-send {
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: 14px;
+      border: 1px solid rgba(75, 141, 255, 0.45);
+      background: var(--accent-solid);
+      color: #ffffff;
+      font-family: var(--font-sans);
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+      transition: background 150ms ease;
+    }
+
+    .btn-send:hover {
+      background: var(--accent-solid-hover);
+    }
+
+    /* Estados especiales */
+    .state-banner {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: 16px;
+      margin-bottom: 14px;
+      font-size: 15px;
+    }
+
+    .state-banner--sending {
+      background: var(--accent-soft);
+      border: 1px solid rgba(75, 141, 255, 0.45);
+      color: #d6e6ff;
+    }
+
+    .state-banner--success {
+      background: var(--state-green-bg);
+      border: 1px solid rgba(29, 158, 117, 0.48);
+      color: var(--state-green-text);
+    }
+
+    .state-banner--expired {
+      background: var(--state-amber-bg);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: var(--state-amber-text);
+    }
+
+    .state-banner--error {
+      background: var(--state-red-bg);
+      border: 1px solid rgba(239, 68, 68, 0.5);
+      color: var(--state-red-text);
+    }
+
+    .empty-state-card {
+      padding: 34px 22px;
+      border-radius: 20px;
+      border: 1px dashed rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.035);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .empty-state-icon {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: var(--state-green-bg);
+      border: 1px solid rgba(29, 158, 117, 0.45);
+      color: var(--state-green-text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .empty-state-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .empty-state-sub {
+      margin: 0;
+      font-size: 15px;
+      color: var(--text-secondary);
+    }
+
+    .spinner {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 2.5px solid rgba(255, 255, 255, 0.25);
+      border-top-color: #ffffff;
+      animation: spin 0.75s linear infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    /* Avisos: línea de tiempo vertical */
+    .timeline {
+      position: relative;
+      padding-left: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 7px;
+      top: 8px;
+      bottom: 8px;
+      width: 2px;
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 2px;
+    }
+
+    .timeline-item {
+      position: relative;
+      padding: 13px 15px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+    }
+
+    .timeline-dot {
+      position: absolute;
+      left: -24px;
+      top: 18px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 2.5px solid #0e162c;
+    }
+
+    .timeline-dot--info {
+      background: var(--accent);
+    }
+
+    .timeline-dot--exito {
+      background: var(--state-green);
+    }
+
+    .timeline-dot--alerta {
+      background: var(--state-amber);
+    }
+
+    .timeline-dot--error {
+      background: var(--state-red);
+    }
+
+    .timeline-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 5px;
+      font-size: 15px;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .timeline-text {
+      margin: 0;
+      font-size: 15px;
+      color: var(--text-primary);
+      line-height: 1.45;
+    }
+
+    .timeline-link-btn {
+      margin-top: 8px;
+      padding: 7px 13px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(75, 141, 255, 0.45);
+      background: var(--accent-soft);
+      color: #bfd6ff;
+      font-family: var(--font-sans);
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .timeline-link-btn:hover {
+      background: rgba(75, 141, 255, 0.28);
+    }
+
+    /* Historial compacto */
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .history-item {
+      padding: 13px 15px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .history-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .history-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .history-choice-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      align-self: flex-start;
+      padding: 4px 12px;
+      border-radius: var(--radius-pill);
+      background: var(--state-green-bg);
+      border: 1px solid rgba(29, 158, 117, 0.42);
+      color: var(--state-green-text);
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .history-choice-pill--expired {
+      background: var(--state-amber-bg);
+      border-color: rgba(245, 158, 11, 0.45);
+      color: var(--state-amber-text);
+    }
+
+    .history-time {
+      font-size: 15px;
+      color: var(--text-muted);
+    }
+
+    /* Hilo de mensajes al líder */
+    .leader-messages-box {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .section-mini-title {
+      margin: 0 0 10px;
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .chat-bubble-out {
+      padding: 11px 14px;
+      border-radius: 14px;
+      background: rgba(75, 141, 255, 0.16);
+      border: 1px solid rgba(75, 141, 255, 0.35);
+      color: var(--text-primary);
+      font-size: 15px;
+      margin-bottom: 8px;
+    }
+
+    .chat-bubble-meta {
+      display: block;
+      margin-top: 4px;
+      font-size: 15px;
+      color: #bed6ff;
+    }
+
+    /* Panel plegable: Lo que se enviaría al motor */
+    .payload-box {
+      margin-top: 16px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(5, 9, 20, 0.65);
+      overflow: hidden;
+    }
+
+    .payload-toggle {
+      width: 100%;
+      padding: 10px 14px;
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+    }
+
+    .payload-toggle:hover {
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-primary);
+    }
+
+    .payload-pre {
+      display: none;
+      margin: 0;
+      padding: 0 14px 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 15px;
+      line-height: 1.5;
+      color: #a9c7ff;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .payload-pre.is-open {
+      display: block;
+    }
+
+    /* Responsivo móvil 390 px */
+    @media (max-width: 560px) {
+      .office-label-stage {
+        display: none;
+      }
+
+      .cristal-panel {
+        top: 10px;
+        right: 10px;
+        left: 10px;
+        bottom: 88px;
+        width: auto;
+        max-width: none;
+        border-radius: 20px;
+      }
+
+      .panel-header,
+      .panel-body,
+      .decision-footer,
+      .leader-chat-box {
+        padding-left: 14px;
+        padding-right: 14px;
+      }
+
+      .tab-btn {
+        padding: 8px 4px;
+        gap: 4px;
+      }
+
+      .tab-count {
+        min-width: 20px;
+        height: 20px;
+        padding: 0 4px;
+      }
+
+      .options-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .launcher-btn {
+        right: 14px;
+        bottom: 14px;
+        width: 56px;
+        height: 56px;
+      }
+
+      .test-states-dock {
+        left: 14px;
+        bottom: 14px;
+      }
+
+      .test-states-menu {
+        max-width: calc(100vw - 92px);
+      }
+    }
+
+    /* Accesibilidad: apagar animaciones con prefers-reduced-motion */
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Escena de oficina 3D simulada -->
+  <div class="office-backdrop" aria-hidden="true">
+    <div class="office-glow office-glow--a"></div>
+    <div class="office-glow office-glow--b"></div>
+    <div class="office-glow office-glow--c"></div>
+    <div class="office-silhouette"></div>
+    <div class="office-desk office-desk--1"></div>
+    <div class="office-desk office-desk--2"></div>
+    <div class="office-desk office-desk--3"></div>
+  </div>
+
+  <div class="office-label-stage" aria-hidden="true">
+    <span class="office-label-dot"></span>
+    <span>Oficina 3D simulada · Piso AI Engineering</span>
+  </div>
+
+  <!-- Interruptor pequeño de Estados de prueba abajo a la izquierda -->
+  <div class="test-states-dock">
+    <div id="testStatesMenu" class="test-states-menu" role="group" aria-label="Estados de prueba">
+      <button type="button" class="test-state-btn is-active" data-test-state="pendientes">Con pendientes</button>
+      <button type="button" class="test-state-btn" data-test-state="vacia">Bandeja vacía</button>
+      <button type="button" class="test-state-btn" data-test-state="enviando">Enviando</button>
+      <button type="button" class="test-state-btn" data-test-state="respondida">Respondida</button>
+      <button type="button" class="test-state-btn" data-test-state="vencida">Decisión vencida</button>
+      <button type="button" class="test-state-btn" data-test-state="error">Error de conexión</button>
+    </div>
+    <button
+      id="testStatesToggle"
+      type="button"
+      class="test-states-toggle"
+      aria-expanded="false"
+      aria-controls="testStatesMenu"
+    >
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path d="M12 3v3m0 12v3M4.93 4.93l2.12 2.12m9.9 9.9 2.12 2.12M3 12h3m12 0h3M4.93 19.07l2.12-2.12m9.9-9.9 2.12-2.12" />
+      </svg>
+      <span>Estados de prueba</span>
+    </button>
+  </div>
+
+  <!-- Lanzador circular abajo a la derecha -->
+  <button
+    id="launcherBtn"
+    type="button"
+    class="launcher-btn"
+    aria-label="Abrir o cerrar bandeja de decisiones"
+    aria-expanded="true"
+    aria-controls="cristalPanel"
+  >
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+    </svg>
+    <span id="launcherBadge" class="launcher-badge">0</span>
+  </button>
+
+  <!-- Panel flotante Cristal -->
+  <aside
+    id="cristalPanel"
+    class="cristal-panel is-open"
+    role="dialog"
+    aria-modal="false"
+    aria-labelledby="panelHeading"
+  >
+    <header class="panel-header">
+      <div class="panel-header-top">
+        <div class="panel-title-wrap">
+          <h1 id="panelHeading" class="panel-title">Bandeja de la oficina · AI Engineering</h1>
+          <div class="panel-subtitle">
+            <span id="headerCounter" class="pending-counter-pill">4 pendientes</span>
+            <span id="headerFloorStatus">En espera de tu criterio</span>
+          </div>
+        </div>
+        <button id="closePanelBtn" type="button" class="icon-close-btn" aria-label="Cerrar panel (Esc)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <nav class="panel-tabs" role="tablist" aria-label="Secciones de la bandeja">
+        <button type="button" class="tab-btn is-active" role="tab" aria-selected="true" data-tab="pendientes">
+          <span>Pendientes</span>
+          <span id="tabCountPendientes" class="tab-count">0</span>
+        </button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="avisos">
+          <span>Avisos</span>
+          <span id="tabCountAvisos" class="tab-count">0</span>
+        </button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="historial">
+          <span>Historial</span>
+          <span id="tabCountHistorial" class="tab-count">0</span>
+        </button>
+      </nav>
+    </header>
+
+    <main id="panelBody" class="panel-body" tabindex="-1"></main>
+
+    <div id="decisionFooter" class="decision-footer">
+      <div class="decision-footer-actions">
+        <button id="laterBtn" type="button" class="btn-secondary">Decidir después</button>
+        <button id="confirmBtn" type="button" class="btn-primary" disabled>Confirmar</button>
+      </div>
+    </div>
+
+    <form id="leaderChatForm" class="leader-chat-box">
+      <label for="leaderChatInput" class="leader-chat-label">Escríbele al líder del piso</label>
+      <div class="leader-chat-row">
+        <input
+          id="leaderChatInput"
+          type="text"
+          class="glass-input"
+          placeholder="Escribe una indicación para el líder…"
+          autocomplete="off"
+        />
+        <button type="submit" class="btn-send">
+          <span>Enviar</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <path d="M22 2 11 13M22 2l-7 20-4-9-9-4Z" />
+          </svg>
+        </button>
+      </div>
+    </form>
+  </aside>
+
+  <script>
+    'use strict';
+
+    // Contrato real (copiado tal cual de DATOS)
+    const DATOS = {
+      "version": 1,
+      "generado": "2026-11-11T15:00:00+00:00",
+      "ejemplo": true,
+      "alcance": "ai-engineering",
+      "pendientes": [
+        {
+          "id": "dec-0007",
+          "creada": "2026-11-11T14:52:10+00:00",
+          "estado": "pendiente",
+          "origen": {"agente": "lider-ai-engineering", "piso": "ai-engineering", "corrida": "2026-11-11-0003", "paso": "preguntas", "repositorio": "repo-ejemplo"},
+          "categoria": "rubrica",
+          "titulo": "¿Con qué enfoque mejoramos este repositorio?",
+          "contexto": "El Analista revisó el repositorio: tiene 14 llamadas a un modelo de IA sin caché y un flujo de 9 pasos con 3 que se repiten. Según el enfoque que elijas, los revisores calificarán el trabajo con unos criterios u otros. Los no negociables (sin secretos, zonas respetadas, tu aprobación antes de aplicar) siempre se aplican.",
+          "tipo": "varias",
+          "opciones": [
+            {"id": "tokens", "titulo": "Optimizar tokens", "detalle": "Gastar menos tokens por tarea completada.", "efecto": "Se califican tokens por tarea, caché, tamaño del contexto y modelo adecuado.", "icono": "ahorro"},
+            {"id": "procesos", "titulo": "Optimizar procesos", "detalle": "Menos pasos, vueltas, esperas y fallos.", "efecto": "Se califican pasos, tiempo, vueltas y pasos fallidos.", "icono": "flujo"},
+            {"id": "tokens-y-procesos", "titulo": "Tokens y procesos", "detalle": "Los dos a la vez, sin perder calidad.", "efecto": "Equivale a marcar los dos primeros. Es lo que más cabe en este repositorio.", "recomendada": true, "evidencia": ["14 llamadas al modelo sin caché de prompt", "3 pasos del flujo repiten la misma lectura"], "icono": "balanza"},
+            {"id": "objetivo", "titulo": "Cumplir el objetivo", "detalle": "Que el repositorio haga lo que debe hacer.", "efecto": "Se califican las pruebas de aceptación del repositorio y su meta.", "icono": "meta"},
+            {"id": "calidad-seguridad", "titulo": "Calidad y seguridad", "detalle": "Pruebas, seguridad y orden antes de producción.", "efecto": "Se califican pruebas, secretos y permisos con más peso.", "icono": "escudo"},
+            {"id": "otro", "titulo": "Otro", "detalle": "Lo describes tú con tus palabras.", "efecto": "El Líder lo convierte en criterios y te los muestra antes de empezar.", "icono": "lapiz"}
+          ],
+          "minimo": 1,
+          "maximo": 5,
+          "permite_otra": true,
+          "bloquea": true,
+          "si_vence": "rechazar",
+          "vence_en_segundos": null
+        },
+        {
+          "id": "dec-0008",
+          "creada": "2026-11-11T14:58:40+00:00",
+          "estado": "pendiente",
+          "origen": {"agente": "lider-ai-engineering", "piso": "ai-engineering", "corrida": "2026-11-11-0003", "paso": "aprobacion-final", "repositorio": "repo-ejemplo"},
+          "categoria": "aprobacion",
+          "titulo": "¿Aplicamos los cambios a la rama del repositorio?",
+          "contexto": "Los dos revisores aprobaron en la primera vuelta. Antes: 41.200 tokens por tarea. Después: 29.800 (−28 %). 12 de 12 pruebas en verde. Los cambios quedan en la rama claude/repo-ejemplo; nada se une a main solo.",
+          "tipo": "si-no",
+          "bloquea": true,
+          "si_vence": "rechazar",
+          "vence_en_segundos": null
+        },
+        {
+          "id": "dec-0009",
+          "creada": "2026-11-11T14:59:05+00:00",
+          "estado": "pendiente",
+          "origen": {"agente": "ingeniero-herramientas-mcp", "piso": "ai-engineering", "corrida": "2026-11-11-0003", "paso": "construccion", "repositorio": "repo-ejemplo"},
+          "categoria": "solicitud-herramienta",
+          "titulo": "Una herramienta que no tiene permitida",
+          "contexto": "Para medir cuántos tokens gasta el repositorio necesitaba ejecutar su script de medición, y ese comando no está en su lista. Quedó sin hacer la parte de medir la línea base.",
+          "tipo": "una",
+          "opciones": [
+            {"id": "permitir-esta-corrida", "titulo": "Permitirlo solo en esta corrida", "efecto": "Retoma solo la parte que quedó sin hacer. El permiso no se guarda."},
+            {"id": "seguir-sin-ella", "titulo": "No, seguir sin esa herramienta", "efecto": "La línea base se mide de otra forma o queda como pendiente.", "recomendada": true}
+          ],
+          "bloquea": false,
+          "si_vence": "dejar-sin-hacer",
+          "vence_en_segundos": 86400
+        },
+        {
+          "id": "dec-0010",
+          "creada": "2026-11-11T15:00:00+00:00",
+          "estado": "pendiente",
+          "origen": {"agente": "analista-ia", "piso": "ai-engineering", "corrida": "2026-11-11-0003", "paso": "escaneo", "repositorio": "repo-ejemplo"},
+          "categoria": "pregunta",
+          "titulo": "¿Qué es una «tarea completada» en este repositorio?",
+          "contexto": "Para medir tokens por tarea necesito saber qué cuenta como una tarea terminada (por ejemplo, una conversación resuelta o un documento procesado).",
+          "tipo": "texto",
+          "permite_otra": false,
+          "bloquea": true,
+          "si_vence": "rechazar",
+          "vence_en_segundos": null
+        }
+      ],
+      "avisos": [
+        {"id": "avi-0021", "ts": "2026-11-11T14:50:00+00:00", "nivel": "info", "de": "analista-ia", "piso": "ai-engineering", "texto": "Terminé de revisar el repositorio: encontré 14 llamadas al modelo."},
+        {"id": "avi-0022", "ts": "2026-11-11T14:58:00+00:00", "nivel": "exito", "de": "evaluador-ia", "piso": "ai-engineering", "texto": "Línea base medida: 41.200 tokens por tarea."},
+        {"id": "avi-0023", "ts": "2026-11-11T14:59:10+00:00", "nivel": "alerta", "de": "motor", "piso": "ai-engineering", "texto": "Un paso quedó sin hacer por falta de una herramienta.", "decision": "dec-0009"}
+      ],
+      "historial": [
+        {
+          "id": "dec-0006",
+          "creada": "2026-11-11T14:40:00+00:00",
+          "estado": "respondida",
+          "origen": {"agente": "lider-ai-engineering", "piso": "ai-engineering", "corrida": "2026-11-11-0003", "paso": "responder-preguntas", "repositorio": "repo-ejemplo"},
+          "categoria": "aprobacion",
+          "titulo": "¿Empezamos con el plan propuesto?",
+          "contexto": "Plan de 6 pasos, tope estimado de 720.000 tokens.",
+          "tipo": "si-no",
+          "bloquea": true,
+          "si_vence": "rechazar",
+          "vence_en_segundos": null,
+          "respuesta": {"decision": "dec-0006", "opciones": ["si"], "texto": null, "desde": "oficina", "piso": "ai-engineering", "respondida": "2026-11-11T14:41:30+00:00"}
+        }
+      ]
+    };
+
+    const CATEGORY_META = {
+      'rubrica': {
+        label: 'Rúbrica',
+        color: '#7F77DD',
+        bg: 'rgba(127, 119, 221, 0.2)',
+        textColor: '#d0cbff',
+        border: 'rgba(127, 119, 221, 0.48)',
+        icon: 'rubrica'
+      },
+      'aprobacion': {
+        label: 'Aprobación',
+        color: '#1D9E75',
+        bg: 'rgba(29, 158, 117, 0.2)',
+        textColor: '#84ecc8',
+        border: 'rgba(29, 158, 117, 0.48)',
+        icon: 'aprobacion'
+      },
+      'solicitud-herramienta': {
+        label: 'Solicitud de herramienta',
+        color: '#BA7517',
+        bg: 'rgba(186, 117, 23, 0.22)',
+        textColor: '#fcc668',
+        border: 'rgba(186, 117, 23, 0.48)',
+        icon: 'solicitud-herramienta'
+      },
+      'pregunta': {
+        label: 'Pregunta',
+        color: '#D4537E',
+        bg: 'rgba(212, 83, 126, 0.22)',
+        textColor: '#fcb3cb',
+        border: 'rgba(212, 83, 126, 0.48)',
+        icon: 'pregunta'
+      },
+      'otro': {
+        label: 'Otro',
+        color: '#4b8dff',
+        bg: 'rgba(75, 141, 255, 0.2)',
+        textColor: '#bed6ff',
+        border: 'rgba(75, 141, 255, 0.48)',
+        icon: 'otro'
+      }
+    };
+
+    const AGENT_COLORS = ['#3b82f6', '#7F77DD', '#1D9E75', '#D4537E', '#BA7517'];
+
+    function deepClone(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    const appState = {
+      isOpen: true,
+      activeTab: 'pendientes',
+      testMode: 'pendientes', // pendientes | vacia | enviando | respondida | vencida | error
+      pendientes: deepClone(DATOS.pendientes),
+      avisos: deepClone(DATOS.avisos),
+      historial: deepClone(DATOS.historial || []),
+      leaderMessages: [],
+      activeIndex: 0,
+      drafts: {}, // { [id]: { opciones: string[], texto: string } }
+      contextOpen: {}, // { [id]: boolean }
+      payloadOpen: false,
+      lastPayload: null,
+      transientBanner: null, // 'enviando' | 'respondida' | null
+      lastConfirmedText: '',
+      isSlidingOut: false,
+      elapsedSeconds: 0
+    };
+
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+
+    function createSvgIcon(name, size) {
+      const svg = document.createElementNS(SVG_NS, 'svg');
+      svg.setAttribute('width', String(size || 20));
+      svg.setAttribute('height', String(size || 20));
+      svg.setAttribute('viewBox', '0 0 24 24');
+      svg.setAttribute('fill', 'none');
+      svg.setAttribute('stroke', 'currentColor');
+      svg.setAttribute('stroke-width', '2');
+      svg.setAttribute('stroke-linecap', 'round');
+      svg.setAttribute('stroke-linejoin', 'round');
+      svg.setAttribute('aria-hidden', 'true');
+
+      const pathsByIcon = {
+        // Íconos de opciones del contrato
+        ahorro: [
+          ['path', { d: 'M12 2v20' }],
+          ['path', { d: 'M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6' }]
+        ],
+        flujo: [
+          ['circle', { cx: '5', cy: '6', r: '2.5' }],
+          ['circle', { cx: '19', cy: '6', r: '2.5' }],
+          ['circle', { cx: '12', cy: '18', r: '2.5' }],
+          ['path', { d: 'M7.5 6h9M6.2 8.2l4.6 7.6M17.8 8.2l-4.6 7.6' }]
+        ],
+        balanza: [
+          ['path', { d: 'M12 3v18M5 7h14M8 21h8' }],
+          ['path', { d: 'M5 7 3 13a3 3 0 0 0 6 0L7 7M19 7l-2 6a3 3 0 0 0 6 0l-2-6' }]
+        ],
+        meta: [
+          ['circle', { cx: '12', cy: '12', r: '9' }],
+          ['circle', { cx: '12', cy: '12', r: '5' }],
+          ['circle', { cx: '12', cy: '12', r: '1.5' }]
+        ],
+        escudo: [
+          ['path', { d: 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z' }],
+          ['path', { d: 'm9 12 2 2 4-4' }]
+        ],
+        lapiz: [
+          ['path', { d: 'M12 20h9' }],
+          ['path', { d: 'M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z' }]
+        ],
+        // Íconos de categorías
+        rubrica: [
+          ['path', { d: 'M9 11l3 3L22 4' }],
+          ['path', { d: 'M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11' }]
+        ],
+        aprobacion: [
+          ['path', { d: 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z' }],
+          ['path', { d: 'm9 12 2 2 4-4' }]
+        ],
+        'solicitud-herramienta': [
+          ['path', { d: 'M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76Z' }]
+        ],
+        pregunta: [
+          ['circle', { cx: '12', cy: '12', r: '9' }],
+          ['path', { d: 'M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3' }],
+          ['path', { d: 'M12 17h.01' }]
+        ],
+        otro: [
+          ['circle', { cx: '12', cy: '12', r: '8' }],
+          ['path', { d: 'M12 8v8M8 12h8' }]
+        ],
+        neutro: [
+          ['rect', { x: '4', y: '4', width: '16', height: '16', rx: '4' }],
+          ['circle', { cx: '12', cy: '12', r: '3' }]
+        ],
+        reloj: [
+          ['circle', { cx: '12', cy: '12', r: '9' }],
+          ['path', { d: 'M12 7v5l3 2' }]
+        ],
+        check: [
+          ['path', { d: 'm5 12 5 5L20 7' }]
+        ],
+        x: [
+          ['path', { d: 'M18 6 6 18M6 6l12 12' }]
+        ],
+        chevron: [
+          ['path', { d: 'm6 9 6 6 6-6' }]
+        ]
+      };
+
+      const shapes = pathsByIcon[name] || pathsByIcon.neutro;
+      shapes.forEach(([tag, attrs]) => {
+        const el = document.createElementNS(SVG_NS, tag);
+        Object.keys(attrs).forEach((key) => {
+          el.setAttribute(key, attrs[key]);
+        });
+        svg.appendChild(el);
+      });
+
+      return svg;
+    }
+
+    function getInitials(agentId) {
+      const parts = String(agentId || 'AG')
+        .split(/[-_\s]+/)
+        .filter(Boolean);
+      if (parts.length === 1) {
+        return parts[0].slice(0, 2).toUpperCase();
+      }
+      return (parts[0][0] + parts[1][0]).toUpperCase();
+    }
+
+    function getAgentColor(agentId) {
+      const str = String(agentId || '');
+      let sum = 0;
+      for (let i = 0; i < str.length; i += 1) {
+        sum += str.charCodeAt(i);
+      }
+      return AGENT_COLORS[sum % AGENT_COLORS.length];
+    }
+
+    function formatClockTime(isoString) {
+      if (!isoString) return '';
+      const d = new Date(isoString);
+      if (Number.isNaN(d.getTime())) return String(isoString);
+      return d.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function formatRemainingSeconds(totalSeconds) {
+      const remaining = Math.max(0, totalSeconds - appState.elapsedSeconds);
+      if (remaining === 0) return 'Tiempo cumplido (no se aprueba solo)';
+      const hours = Math.floor(remaining / 3600);
+      const mins = Math.floor((remaining % 3600) / 60);
+      const secs = remaining % 60;
+      if (hours >= 1) {
+        return 'Quedan ' + hours + ' h ' + String(mins).padStart(2, '0') + ' min';
+      }
+      if (mins >= 1) {
+        return 'Quedan ' + mins + ' min ' + String(secs).padStart(2, '0') + ' s';
+      }
+      return 'Quedan ' + secs + ' s';
+    }
+
+    function getDraft(decision) {
+      if (!appState.drafts[decision.id]) {
+        appState.drafts[decision.id] = { opciones: [], texto: '' };
+      }
+      return appState.drafts[decision.id];
+    }
+
+    function isDraftValid(decision) {
+      if (!decision || appState.transientBanner === 'enviando' || appState.testMode === 'enviando') {
+        return false;
+      }
+      const draft = getDraft(decision);
+      const textClean = (draft.texto || '').trim();
+
+      if (decision.tipo === 'si-no') {
+        return draft.opciones.length === 1 && (draft.opciones[0] === 'si' || draft.opciones[0] === 'no');
+      }
+      if (decision.tipo === 'texto') {
+        return textClean.length > 0;
+      }
+      if (decision.tipo === 'una') {
+        if (draft.opciones.length === 1) return true;
+        return Boolean(decision.permite_otra && textClean.length > 0);
+      }
+      if (decision.tipo === 'varias') {
+        const min = Number.isInteger(decision.minimo) ? decision.minimo : 1;
+        const max = Number.isInteger(decision.maximo) ? decision.maximo : 99;
+        const count = draft.opciones.length;
+        const hasValidOptions = count >= min && count <= max;
+        if (decision.permite_otra && textClean.length > 0 && count === 0) {
+          return true;
+        }
+        if (draft.opciones.includes('otro') && textClean.length === 0) {
+          return false;
+        }
+        return hasValidOptions;
+      }
+      return false;
+    }
+
+    function buildPayloadFromDecision(decision) {
+      const draft = getDraft(decision);
+      const textClean = (draft.texto || '').trim();
+      let opciones = [];
+      let texto = null;
+
+      if (decision.tipo === 'si-no') {
+        opciones = draft.opciones.slice(0, 1);
+        texto = null;
+      } else if (decision.tipo === 'texto') {
+        opciones = [];
+        texto = textClean;
+      } else {
+        opciones = draft.opciones.slice();
+        texto = textClean.length > 0 ? textClean : null;
+      }
+
+      return {
+        decision: decision.id,
+        opciones: opciones,
+        texto: texto,
+        desde: 'oficina',
+        piso: (decision.origen && decision.origen.piso) || DATOS.alcance,
+        respondida: new Date().toISOString()
+      };
+    }
+
+    function summarizeRespuesta(decision, payload) {
+      if (!payload) return '';
+      if (decision.tipo === 'si-no') {
+        return payload.opciones[0] === 'si' ? 'Aprobada' : 'Rechazada';
+      }
+      if (decision.tipo === 'texto') {
+        return payload.texto || '';
+      }
+      const optionLabels = (payload.opciones || []).map((id) => {
+        const found = (decision.opciones || []).find((op) => op.id === id);
+        return found ? found.titulo : id;
+      });
+      if (payload.texto) {
+        optionLabels.push('"' + payload.texto + '"');
+      }
+      return optionLabels.join(', ');
+    }
+
+    function createCategoryBadge(categoria) {
+      const meta = CATEGORY_META[categoria] || CATEGORY_META.otro;
+      const badge = document.createElement('span');
+      badge.className = 'category-badge';
+      badge.style.background = meta.bg;
+      badge.style.color = meta.textColor;
+      badge.style.borderColor = meta.border;
+      badge.appendChild(createSvgIcon(meta.icon, 16));
+      const text = document.createElement('span');
+      text.textContent = meta.label;
+      badge.appendChild(text);
+      return badge;
+    }
+
+    function createPayloadCollapsible() {
+      const box = document.createElement('div');
+      box.className = 'payload-box';
+
+      const toggle = document.createElement('button');
+      toggle.type = 'button';
+      toggle.className = 'payload-toggle';
+      toggle.setAttribute('aria-expanded', String(appState.payloadOpen));
+
+      const label = document.createElement('span');
+      label.textContent = 'Lo que se enviaría al motor';
+      toggle.appendChild(label);
+      toggle.appendChild(createSvgIcon('chevron', 16));
+
+      const pre = document.createElement('pre');
+      pre.className = 'payload-pre' + (appState.payloadOpen ? ' is-open' : '');
+      const exampleJson = appState.lastPayload || {
+        decision: 'dec-0007',
+        opciones: ['tokens-y-procesos'],
+        texto: null,
+        desde: 'oficina',
+        piso: 'ai-engineering',
+        respondida: new Date().toISOString()
+      };
+      pre.textContent = JSON.stringify(exampleJson, null, 2);
+
+      toggle.addEventListener('click', () => {
+        appState.payloadOpen = !appState.payloadOpen;
+        toggle.setAttribute('aria-expanded', String(appState.payloadOpen));
+        pre.classList.toggle('is-open', appState.payloadOpen);
+      });
+
+      box.appendChild(toggle);
+      box.appendChild(pre);
+      return box;
+    }
+
+    function renderDecisionCard(decision, options) {
+      const opts = options || {};
+      const card = document.createElement('article');
+      card.className = 'decision-card';
+
+      // Fila superior: categoría + marca de bloqueo
+      const metaTop = document.createElement('div');
+      metaTop.className = 'decision-meta-top';
+      metaTop.appendChild(createCategoryBadge(decision.categoria));
+
+      const blockPill = document.createElement('span');
+      blockPill.className = 'block-pill ' + (decision.bloquea ? 'block-pill--wait' : 'block-pill--continue');
+      const blockDot = document.createElement('span');
+      blockDot.className = 'block-dot';
+      blockDot.setAttribute('aria-hidden', 'true');
+      const blockText = document.createElement('span');
+      blockText.textContent = decision.bloquea
+        ? 'El trabajo espera tu respuesta'
+        : 'El trabajo sigue mientras decides';
+      blockPill.appendChild(blockDot);
+      blockPill.appendChild(blockText);
+      metaTop.appendChild(blockPill);
+      card.appendChild(metaTop);
+
+      if (typeof decision.vence_en_segundos === 'number' && !opts.expiredMode) {
+        const expiry = document.createElement('div');
+        expiry.className = 'expiry-pill';
+        expiry.dataset.expirySeconds = String(decision.vence_en_segundos);
+        expiry.appendChild(createSvgIcon('reloj', 15));
+        const expText = document.createElement('span');
+        expText.className = 'expiry-label-text';
+        expText.textContent = formatRemainingSeconds(decision.vence_en_segundos);
+        expiry.appendChild(expText);
+        card.appendChild(expiry);
+      }
+
+      // Agente y repositorio
+      const agentRow = document.createElement('div');
+      agentRow.className = 'agent-row';
+      const avatar = document.createElement('div');
+      avatar.className = 'agent-avatar';
+      const agentName = (decision.origen && decision.origen.agente) || 'agente';
+      avatar.style.background = getAgentColor(agentName);
+      avatar.textContent = getInitials(agentName);
+
+      const agentInfo = document.createElement('div');
+      agentInfo.className = 'agent-info';
+      const nameEl = document.createElement('span');
+      nameEl.className = 'agent-name';
+      nameEl.textContent = agentName;
+
+      const repoEl = document.createElement('span');
+      repoEl.className = 'agent-repo';
+      const repoName = (decision.origen && decision.origen.repositorio) || 'sin-repositorio';
+      const stepName = (decision.origen && decision.origen.paso) || '';
+      const timeStr = formatClockTime(decision.creada);
+      repoEl.textContent = [repoName, stepName, timeStr].filter(Boolean).join(' · ');
+
+      agentInfo.appendChild(nameEl);
+      agentInfo.appendChild(repoEl);
+      agentRow.appendChild(avatar);
+      agentRow.appendChild(agentInfo);
+      card.appendChild(agentRow);
+
+      // Título grande
+      const titleEl = document.createElement('h2');
+      titleEl.className = 'decision-title';
+      titleEl.textContent = decision.titulo;
+      card.appendChild(titleEl);
+
+      // Contexto plegable
+      if (decision.contexto) {
+        const isCtxOpen = Boolean(appState.contextOpen[decision.id]);
+        const ctxBox = document.createElement('div');
+        ctxBox.className = 'context-box';
+
+        const ctxBtn = document.createElement('button');
+        ctxBtn.type = 'button';
+        ctxBtn.className = 'context-toggle';
+        ctxBtn.setAttribute('aria-expanded', String(isCtxOpen));
+
+        const ctxLabel = document.createElement('span');
+        ctxLabel.textContent = isCtxOpen ? 'Ocultar contexto' : 'Ver contexto del pedido';
+        const ctxChev = createSvgIcon('chevron', 16);
+        ctxChev.classList.add('context-chevron');
+        ctxBtn.appendChild(ctxLabel);
+        ctxBtn.appendChild(ctxChev);
+
+        const ctxBody = document.createElement('div');
+        ctxBody.className = 'context-content' + (isCtxOpen ? ' is-open' : '');
+        ctxBody.textContent = decision.contexto;
+
+        ctxBtn.addEventListener('click', () => {
+          const next = !appState.contextOpen[decision.id];
+          appState.contextOpen[decision.id] = next;
+          ctxBtn.setAttribute('aria-expanded', String(next));
+          ctxLabel.textContent = next ? 'Ocultar contexto' : 'Ver contexto del pedido';
+          ctxBody.classList.toggle('is-open', next);
+        });
+
+        ctxBox.appendChild(ctxBtn);
+        ctxBox.appendChild(ctxBody);
+        card.appendChild(ctxBox);
+      }
+
+      if (opts.expiredMode) {
+        const expNote = document.createElement('div');
+        expNote.className = 'state-banner state-banner--expired';
+        expNote.textContent =
+          'Esta decisión venció sin respuesta. Regla aplicada («' +
+          (decision.si_vence || 'rechazar') +
+          '»): nunca se aprueba nada sin ti.';
+        card.appendChild(expNote);
+        return card;
+      }
+
+      const draft = getDraft(decision);
+
+      // Selector según tipo
+      if (decision.tipo === 'varias' || decision.tipo === 'una') {
+        const hint = document.createElement('p');
+        hint.className = 'selection-hint';
+        if (decision.tipo === 'varias') {
+          const min = decision.minimo || 1;
+          const max = decision.maximo || (decision.opciones ? decision.opciones.length : 5);
+          hint.textContent =
+            'Elige entre ' + min + ' y ' + max + ' opciones (' + draft.opciones.length + ' marcada' + (draft.opciones.length === 1 ? '' : 's') + ')';
+        } else {
+          hint.textContent = 'Elige una opción para continuar';
+        }
+        card.appendChild(hint);
+
+        const grid = document.createElement('div');
+        grid.className = 'options-grid';
+        grid.setAttribute('role', decision.tipo === 'una' ? 'radiogroup' : 'group');
+
+        const maxAllowed = decision.tipo === 'varias' ? (decision.maximo || 99) : 1;
+
+        (decision.opciones || []).forEach((op, idx) => {
+          const isSelected = draft.opciones.includes(op.id);
+          const atMax = decision.tipo === 'varias' && !isSelected && draft.opciones.length >= maxAllowed;
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'option-card' + (isSelected ? ' is-selected' : '') + (atMax ? ' is-disabled' : '');
+          btn.dataset.optionCard = 'true';
+          btn.dataset.optionIndex = String(idx);
+          btn.setAttribute('aria-pressed', String(isSelected));
+          if (atMax) {
+            btn.setAttribute('aria-disabled', 'true');
+          }
+
+          if (op.recomendada) {
+            const ribbon = document.createElement('span');
+            ribbon.className = 'recommended-ribbon';
+            ribbon.textContent = 'Recomendada';
+            btn.appendChild(ribbon);
+          }
+
+          const iconWrap = document.createElement('span');
+          iconWrap.className = 'option-icon-wrap';
+          iconWrap.appendChild(createSvgIcon(op.icono || 'neutro', 22));
+          btn.appendChild(iconWrap);
+
+          const opTitle = document.createElement('span');
+          opTitle.className = 'option-title';
+          opTitle.textContent = op.titulo;
+          btn.appendChild(opTitle);
+
+          if (op.detalle) {
+            const opDetail = document.createElement('span');
+            opDetail.className = 'option-detail';
+            opDetail.textContent = op.detalle;
+            btn.appendChild(opDetail);
+          }
+
+          if (op.recomendada && Array.isArray(op.evidencia) && op.evidencia.length > 0) {
+            const evWrap = document.createElement('div');
+            evWrap.className = 'option-evidence';
+            op.evidencia.forEach((line) => {
+              const evLine = document.createElement('span');
+              evLine.className = 'option-evidence-line';
+              evLine.textContent = '• ' + line;
+              evWrap.appendChild(evLine);
+            });
+            btn.appendChild(evWrap);
+          }
+
+          if (op.efecto) {
+            const effBox = document.createElement('div');
+            effBox.className = 'option-effect';
+            const effLab = document.createElement('span');
+            effLab.className = 'option-effect-label';
+            effLab.textContent = 'Qué pasa si la eliges';
+            const effTxt = document.createElement('span');
+            effTxt.textContent = op.efecto;
+            effBox.appendChild(effLab);
+            effBox.appendChild(effTxt);
+            btn.appendChild(effBox);
+          }
+
+          btn.addEventListener('click', () => {
+            if (appState.transientBanner === 'enviando' || appState.testMode === 'enviando') return;
+            toggleOption(decision, op.id);
+          });
+
+          grid.appendChild(btn);
+        });
+
+        card.appendChild(grid);
+      } else if (decision.tipo === 'si-no') {
+        const hint = document.createElement('p');
+        hint.className = 'selection-hint';
+        hint.textContent = 'Elige una respuesta antes de confirmar';
+        card.appendChild(hint);
+
+        const grid = document.createElement('div');
+        grid.className = 'sino-grid';
+
+        const choices = [
+          { id: 'si', label: 'Aprobar', cls: 'sino-btn--yes', icon: 'check' },
+          { id: 'no', label: 'Rechazar', cls: 'sino-btn--no', icon: 'x' }
+        ];
+
+        choices.forEach((item, idx) => {
+          const isSelected = draft.opciones[0] === item.id;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'sino-btn ' + item.cls + (isSelected ? ' is-selected' : '');
+          btn.dataset.optionCard = 'true';
+          btn.dataset.optionIndex = String(idx);
+          btn.setAttribute('aria-pressed', String(isSelected));
+          btn.appendChild(createSvgIcon(item.icon, 24));
+          const span = document.createElement('span');
+          span.textContent = item.label;
+          btn.appendChild(span);
+
+          btn.addEventListener('click', () => {
+            if (appState.transientBanner === 'enviando' || appState.testMode === 'enviando') return;
+            draft.opciones = isSelected ? [] : [item.id];
+            render();
+            restoreFocusToCard(idx);
+          });
+
+          grid.appendChild(btn);
+        });
+
+        card.appendChild(grid);
+      } else if (decision.tipo === 'texto') {
+        const wrap = document.createElement('div');
+        wrap.className = 'text-answer-wrap';
+
+        const lbl = document.createElement('label');
+        lbl.className = 'text-answer-label';
+        lbl.setAttribute('for', 'decisionTextArea');
+        lbl.textContent = 'Tu respuesta para el agente';
+
+        const ta = document.createElement('textarea');
+        ta.id = 'decisionTextArea';
+        ta.className = 'glass-textarea';
+        ta.placeholder = 'Escribe aquí tu respuesta…';
+        ta.value = draft.texto || '';
+        ta.addEventListener('input', () => {
+          draft.texto = ta.value;
+          updateConfirmButtonState();
+        });
+
+        wrap.appendChild(lbl);
+        wrap.appendChild(ta);
+        card.appendChild(wrap);
+      }
+
+      // Campo propio adicional si permite_otra === true
+      if (decision.permite_otra && decision.tipo !== 'texto') {
+        const extraWrap = document.createElement('div');
+        extraWrap.className = 'text-answer-wrap';
+
+        const needsOtherText = draft.opciones.includes('otro') && (draft.texto || '').trim().length === 0;
+        const lbl = document.createElement('label');
+        lbl.className = 'text-answer-label';
+        lbl.setAttribute('for', 'decisionOtherText');
+        lbl.textContent = needsOtherText
+          ? 'Describe tu criterio propio (requerido al marcar «Otro»)'
+          : 'Tu descripción propia (opcional)';
+        if (needsOtherText) {
+          lbl.style.color = 'var(--state-amber-text)';
+        }
+
+        const ta = document.createElement('textarea');
+        ta.id = 'decisionOtherText';
+        ta.className = 'glass-textarea';
+        ta.placeholder = 'Describe tu criterio con tus palabras…';
+        ta.value = draft.texto || '';
+        ta.addEventListener('input', () => {
+          draft.texto = ta.value;
+          updateConfirmButtonState();
+        });
+
+        extraWrap.appendChild(lbl);
+        extraWrap.appendChild(ta);
+        card.appendChild(extraWrap);
+      }
+
+      return card;
+    }
+
+    function restoreFocusToCard(idx) {
+      requestAnimationFrame(() => {
+        const target = document.querySelector('[data-option-index="' + idx + '"]');
+        if (target) target.focus();
+      });
+    }
+
+    function toggleOption(decision, optionId) {
+      const draft = getDraft(decision);
+      const idx = (decision.opciones || []).findIndex((o) => o.id === optionId);
+
+      if (decision.tipo === 'una') {
+        draft.opciones = draft.opciones[0] === optionId ? [] : [optionId];
+      } else if (decision.tipo === 'varias') {
+        const exists = draft.opciones.includes(optionId);
+        if (exists) {
+          draft.opciones = draft.opciones.filter((id) => id !== optionId);
+        } else {
+          const max = decision.maximo || 99;
+          if (draft.opciones.length >= max) {
+            return;
+          }
+          draft.opciones = draft.opciones.concat(optionId);
+        }
+      }
+
+      render();
+      if (idx >= 0) restoreFocusToCard(idx);
+    }
+
+    function renderPendientesView(container) {
+      if (appState.testMode === 'error') {
+        const errBox = document.createElement('div');
+        errBox.className = 'state-banner state-banner--error';
+        errBox.style.flexDirection = 'column';
+
+        const msg = document.createElement('div');
+        msg.textContent = 'No pudimos conectar con el puente local de la oficina (127.0.0.1). Los agentes siguen esperando tu respuesta.';
+        errBox.appendChild(msg);
+
+        const retryBtn = document.createElement('button');
+        retryBtn.type = 'button';
+        retryBtn.className = 'btn-primary';
+        retryBtn.textContent = 'Reintentar';
+        retryBtn.addEventListener('click', () => {
+          setTestMode('pendientes');
+        });
+        errBox.appendChild(retryBtn);
+        container.appendChild(errBox);
+        return;
+      }
+
+      if (appState.transientBanner === 'enviando' || appState.testMode === 'enviando') {
+        const sendBanner = document.createElement('div');
+        sendBanner.className = 'state-banner state-banner--sending';
+        const sp = document.createElement('span');
+        sp.className = 'spinner';
+        const txt = document.createElement('span');
+        txt.textContent = 'Enviando… registrando tu decisión en el motor.';
+        sendBanner.appendChild(sp);
+        sendBanner.appendChild(txt);
+        container.appendChild(sendBanner);
+      }
+
+      if (appState.transientBanner === 'respondida' || appState.testMode === 'respondida') {
+        const okBanner = document.createElement('div');
+        okBanner.className = 'state-banner state-banner--success';
+        okBanner.appendChild(createSvgIcon('check', 20));
+        const txt = document.createElement('span');
+        txt.textContent = appState.lastConfirmedText
+          ? 'Respondida · Se envió al historial (' + appState.lastConfirmedText + ').'
+          : 'Respondida · Decisión registrada y enviada al motor.';
+        okBanner.appendChild(txt);
+        container.appendChild(okBanner);
+      }
+
+      if (appState.testMode === 'vacia' || appState.pendientes.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'empty-state-card';
+
+        const iconBox = document.createElement('div');
+        iconBox.className = 'empty-state-icon';
+        iconBox.appendChild(createSvgIcon('check', 26));
+
+        const title = document.createElement('h2');
+        title.className = 'empty-state-title';
+        title.textContent = 'No hay nada pendiente. Los agentes siguen trabajando';
+
+        const sub = document.createElement('p');
+        sub.className = 'empty-state-sub';
+        sub.textContent = 'Cuando un agente necesite tu aprobación o una respuesta, aparecerá aquí.';
+
+        empty.appendChild(iconBox);
+        empty.appendChild(title);
+        empty.appendChild(sub);
+        container.appendChild(empty);
+
+        if (appState.lastPayload || appState.testMode === 'respondida') {
+          container.appendChild(createPayloadCollapsible());
+        }
+        return;
+      }
+
+      if (appState.testMode === 'vencida') {
+        const expiredDecision = deepClone(DATOS.pendientes[2]);
+        expiredDecision.estado = 'vencida';
+        container.appendChild(renderDecisionCard(expiredDecision, { expiredMode: true }));
+        return;
+      }
+
+      if (appState.activeIndex >= appState.pendientes.length) {
+        appState.activeIndex = 0;
+      }
+      const current = appState.pendientes[appState.activeIndex];
+
+      // Paginador de puntos
+      const pager = document.createElement('div');
+      pager.className = 'pager-bar';
+
+      const dotsWrap = document.createElement('div');
+      dotsWrap.className = 'pager-dots';
+      dotsWrap.setAttribute('aria-label', 'Decisiones pendientes');
+
+      appState.pendientes.forEach((dec, index) => {
+        const dot = document.createElement('button');
+        dot.type = 'button';
+        dot.className = 'pager-dot' + (index === appState.activeIndex ? ' is-active' : '');
+        dot.setAttribute('aria-label', 'Ir a decisión ' + (index + 1) + ': ' + dec.titulo);
+        dot.addEventListener('click', () => {
+          appState.activeIndex = index;
+          render();
+        });
+        dotsWrap.appendChild(dot);
+      });
+
+      const stepTxt = document.createElement('span');
+      stepTxt.className = 'pager-step-text';
+      stepTxt.textContent = (appState.activeIndex + 1) + ' de ' + appState.pendientes.length;
+
+      pager.appendChild(dotsWrap);
+      pager.appendChild(stepTxt);
+      container.appendChild(pager);
+
+      const stage = document.createElement('div');
+      stage.className = 'decision-stage' + (appState.isSlidingOut ? ' is-sliding-out' : '');
+      stage.appendChild(renderDecisionCard(current, {}));
+      container.appendChild(stage);
+
+      if (appState.lastPayload || appState.testMode === 'respondida') {
+        container.appendChild(createPayloadCollapsible());
+      }
+    }
+
+    function renderAvisosView(container) {
+      const timeline = document.createElement('div');
+      timeline.className = 'timeline';
+
+      appState.avisos.forEach((aviso) => {
+        const item = document.createElement('article');
+        item.className = 'timeline-item';
+
+        const dot = document.createElement('span');
+        dot.className = 'timeline-dot timeline-dot--' + (aviso.nivel || 'info');
+        dot.setAttribute('aria-hidden', 'true');
+        item.appendChild(dot);
+
+        const meta = document.createElement('div');
+        meta.className = 'timeline-meta';
+        const fromSpan = document.createElement('span');
+        fromSpan.textContent = aviso.de;
+        const tsSpan = document.createElement('span');
+        tsSpan.textContent = formatClockTime(aviso.ts);
+        meta.appendChild(fromSpan);
+        meta.appendChild(tsSpan);
+        item.appendChild(meta);
+
+        const txt = document.createElement('p');
+        txt.className = 'timeline-text';
+        txt.textContent = aviso.texto;
+        item.appendChild(txt);
+
+        if (aviso.decision) {
+          const idx = appState.pendientes.findIndex((p) => p.id === aviso.decision);
+          if (idx >= 0) {
+            const linkBtn = document.createElement('button');
+            linkBtn.type = 'button';
+            linkBtn.className = 'timeline-link-btn';
+            linkBtn.textContent = 'Ver pedido pendiente (' + aviso.decision + ')';
+            linkBtn.addEventListener('click', () => {
+              appState.activeTab = 'pendientes';
+              appState.activeIndex = idx;
+              render();
+            });
+            item.appendChild(linkBtn);
+          }
+        }
+
+        timeline.appendChild(item);
+      });
+
+      container.appendChild(timeline);
+
+      if (appState.leaderMessages.length > 0) {
+        const msgBox = document.createElement('div');
+        msgBox.className = 'leader-messages-box';
+        const h = document.createElement('h2');
+        h.className = 'section-mini-title';
+        h.textContent = 'Mensajes al líder del piso';
+        msgBox.appendChild(h);
+
+        appState.leaderMessages.forEach((msg) => {
+          const b = document.createElement('div');
+          b.className = 'chat-bubble-out';
+          const t = document.createElement('span');
+          t.textContent = msg.texto;
+          const m = document.createElement('span');
+          m.className = 'chat-bubble-meta';
+          m.textContent = 'Para el líder · ' + formatClockTime(msg.enviado);
+          b.appendChild(t);
+          b.appendChild(m);
+          msgBox.appendChild(b);
+        });
+        container.appendChild(msgBox);
+      }
+
+      container.appendChild(createPayloadCollapsible());
+    }
+
+    function renderHistorialView(container) {
+      const list = document.createElement('div');
+      list.className = 'history-list';
+
+      appState.historial.forEach((item) => {
+        const row = document.createElement('article');
+        row.className = 'history-item';
+
+        const top = document.createElement('div');
+        top.className = 'history-top';
+        top.appendChild(createCategoryBadge(item.categoria));
+
+        const time = document.createElement('span');
+        time.className = 'history-time';
+        const timeSource = (item.respuesta && item.respuesta.respondida) || item.creada;
+        time.textContent = formatClockTime(timeSource);
+        top.appendChild(time);
+        row.appendChild(top);
+
+        const title = document.createElement('h3');
+        title.className = 'history-title';
+        title.textContent = item.titulo;
+        row.appendChild(title);
+
+        const choice = document.createElement('span');
+        const isExpired = item.estado === 'vencida';
+        choice.className = 'history-choice-pill' + (isExpired ? ' history-choice-pill--expired' : '');
+        choice.textContent = isExpired
+          ? 'Vencida · ' + (item.si_vence || 'rechazar')
+          : 'Elegiste: ' + summarizeRespuesta(item, item.respuesta);
+        row.appendChild(choice);
+
+        list.appendChild(row);
+      });
+
+      container.appendChild(list);
+
+      if (appState.leaderMessages.length > 0) {
+        const msgBox = document.createElement('div');
+        msgBox.className = 'leader-messages-box';
+        const h = document.createElement('h2');
+        h.className = 'section-mini-title';
+        h.textContent = 'Mensajes enviados al líder';
+        msgBox.appendChild(h);
+
+        appState.leaderMessages.forEach((msg) => {
+          const b = document.createElement('div');
+          b.className = 'chat-bubble-out';
+          const t = document.createElement('span');
+          t.textContent = msg.texto;
+          const m = document.createElement('span');
+          m.className = 'chat-bubble-meta';
+          m.textContent = 'Enviado · ' + formatClockTime(msg.enviado);
+          b.appendChild(t);
+          b.appendChild(m);
+          msgBox.appendChild(b);
+        });
+        container.appendChild(msgBox);
+      }
+
+      container.appendChild(createPayloadCollapsible());
+    }
+
+    function updateConfirmButtonState() {
+      const confirmBtn = document.getElementById('confirmBtn');
+      const laterBtn = document.getElementById('laterBtn');
+      const footer = document.getElementById('decisionFooter');
+
+      const showFooter =
+        appState.activeTab === 'pendientes' &&
+        appState.testMode !== 'vacia' &&
+        appState.testMode !== 'error' &&
+        appState.testMode !== 'vencida' &&
+        appState.pendientes.length > 0;
+
+      footer.style.display = showFooter ? 'flex' : 'none';
+      if (!showFooter) return;
+
+      const current = appState.pendientes[appState.activeIndex];
+      const valid = isDraftValid(current);
+      confirmBtn.disabled = !valid;
+      laterBtn.disabled =
+        appState.pendientes.length <= 1 ||
+        appState.transientBanner === 'enviando' ||
+        appState.testMode === 'enviando';
+    }
+
+    function updateChrome() {
+      const isEmptyMode = appState.testMode === 'vacia';
+      const pendingCount = isEmptyMode ? 0 : appState.pendientes.length;
+      const hasBlocking = !isEmptyMode && appState.pendientes.some((p) => Boolean(p.bloquea));
+
+      const badge = document.getElementById('launcherBadge');
+      badge.textContent = String(pendingCount);
+      badge.classList.toggle('is-zero', pendingCount === 0);
+
+      const launcher = document.getElementById('launcherBtn');
+      launcher.classList.toggle('is-blocking', hasBlocking);
+      launcher.setAttribute('aria-expanded', String(appState.isOpen));
+
+      const panel = document.getElementById('cristalPanel');
+      panel.classList.toggle('is-open', appState.isOpen);
+
+      const counterPill = document.getElementById('headerCounter');
+      counterPill.textContent = pendingCount + (pendingCount === 1 ? ' pendiente' : ' pendientes');
+
+      const floorStatus = document.getElementById('headerFloorStatus');
+      if (appState.testMode === 'error') {
+        floorStatus.textContent = 'Sin conexión local';
+      } else if (pendingCount === 0) {
+        floorStatus.textContent = 'Flujo libre';
+      } else if (hasBlocking) {
+        floorStatus.textContent = 'Hay tareas esperando';
+      } else {
+        floorStatus.textContent = 'Sin bloqueos activos';
+      }
+
+      document.getElementById('tabCountPendientes').textContent = String(pendingCount);
+      document.getElementById('tabCountAvisos').textContent = String(appState.avisos.length);
+      document.getElementById('tabCountHistorial').textContent = String(appState.historial.length);
+
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        const isTabActive = btn.dataset.tab === appState.activeTab;
+        btn.classList.toggle('is-active', isTabActive);
+        btn.setAttribute('aria-selected', String(isTabActive));
+      });
+    }
+
+    function render() {
+      updateChrome();
+
+      const body = document.getElementById('panelBody');
+      body.textContent = '';
+
+      if (appState.activeTab === 'pendientes') {
+        renderPendientesView(body);
+      } else if (appState.activeTab === 'avisos') {
+        renderAvisosView(body);
+      } else {
+        renderHistorialView(body);
+      }
+
+      updateConfirmButtonState();
+    }
+
+    function confirmCurrentDecision() {
+      const current = appState.pendientes[appState.activeIndex];
+      if (!isDraftValid(current)) return;
+
+      const payload = buildPayloadFromDecision(current);
+      appState.lastPayload = payload;
+      appState.transientBanner = 'enviando';
+      appState.lastConfirmedText = summarizeRespuesta(current, payload);
+      render();
+
+      window.setTimeout(() => {
+        appState.isSlidingOut = true;
+        render();
+
+        window.setTimeout(() => {
+          const moved = appState.pendientes.splice(appState.activeIndex, 1)[0];
+          moved.estado = 'respondida';
+          moved.respuesta = payload;
+          appState.historial.unshift(moved);
+
+          delete appState.drafts[moved.id];
+          if (appState.activeIndex >= appState.pendientes.length) {
+            appState.activeIndex = 0;
+          }
+          appState.isSlidingOut = false;
+          appState.transientBanner = 'respondida';
+          render();
+        }, 220);
+      }, 500);
+    }
+
+    function deferCurrentDecision() {
+      if (appState.pendientes.length <= 1) return;
+      const deferred = appState.pendientes.splice(appState.activeIndex, 1)[0];
+      appState.pendientes.push(deferred);
+      if (appState.activeIndex >= appState.pendientes.length) {
+        appState.activeIndex = 0;
+      }
+      appState.transientBanner = null;
+      render();
+    }
+
+    function setTestMode(mode) {
+      appState.testMode = mode;
+      appState.transientBanner = null;
+      appState.isSlidingOut = false;
+
+      if (mode === 'pendientes' && appState.pendientes.length === 0) {
+        appState.pendientes = deepClone(DATOS.pendientes);
+        appState.historial = deepClone(DATOS.historial || []);
+        appState.activeIndex = 0;
+        appState.drafts = {};
+      }
+      if (mode === 'respondida' && !appState.lastPayload) {
+        appState.lastPayload = {
+          decision: 'dec-0007',
+          opciones: ['tokens-y-procesos'],
+          texto: null,
+          desde: 'oficina',
+          piso: 'ai-engineering',
+          respondida: new Date().toISOString()
+        };
+        appState.lastConfirmedText = 'Tokens y procesos';
+      }
+
+      document.querySelectorAll('.test-state-btn').forEach((btn) => {
+        btn.classList.toggle('is-active', btn.dataset.testState === mode);
+      });
+
+      appState.activeTab = 'pendientes';
+      appState.isOpen = true;
+      render();
+    }
+
+    // Eventos UI
+    document.getElementById('launcherBtn').addEventListener('click', () => {
+      appState.isOpen = !appState.isOpen;
+      render();
+      if (appState.isOpen) {
+        document.getElementById('panelBody').focus();
+      }
+    });
+
+    document.getElementById('closePanelBtn').addEventListener('click', () => {
+      appState.isOpen = false;
+      render();
+      document.getElementById('launcherBtn').focus();
+    });
+
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        appState.activeTab = btn.dataset.tab;
+        render();
+      });
+    });
+
+    document.getElementById('confirmBtn').addEventListener('click', confirmCurrentDecision);
+    document.getElementById('laterBtn').addEventListener('click', deferCurrentDecision);
+
+    document.getElementById('leaderChatForm').addEventListener('submit', (event) => {
+      event.preventDefault();
+      const input = document.getElementById('leaderChatInput');
+      const clean = input.value.trim();
+      if (!clean) return;
+
+      const msgPayload = {
+        texto: clean,
+        para: null,
+        piso: DATOS.alcance,
+        desde: 'oficina',
+        enviado: new Date().toISOString()
+      };
+
+      appState.leaderMessages.unshift(msgPayload);
+      appState.avisos.unshift({
+        id: 'avi-local-' + Date.now(),
+        ts: msgPayload.enviado,
+        nivel: 'info',
+        de: 'tu -> lider-ai-engineering',
+        piso: DATOS.alcance,
+        texto: clean
+      });
+      appState.lastPayload = msgPayload;
+      appState.payloadOpen = true;
+      input.value = '';
+      appState.activeTab = 'avisos';
+      render();
+    });
+
+    const testToggle = document.getElementById('testStatesToggle');
+    const testMenu = document.getElementById('testStatesMenu');
+    testToggle.addEventListener('click', () => {
+      const open = !testMenu.classList.contains('is-open');
+      testMenu.classList.toggle('is-open', open);
+      testToggle.setAttribute('aria-expanded', String(open));
+    });
+
+    document.querySelectorAll('.test-state-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        setTestMode(btn.dataset.testState);
+      });
+    });
+
+    // Navegación con teclado: Esc cerrar, flechas entre tarjetas, Espacio marcar, Enter confirmar
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        if (testMenu.classList.contains('is-open')) {
+          testMenu.classList.remove('is-open');
+          testToggle.setAttribute('aria-expanded', 'false');
+          testToggle.focus();
+          return;
+        }
+        if (appState.isOpen) {
+          appState.isOpen = false;
+          render();
+          document.getElementById('launcherBtn').focus();
+        }
+        return;
+      }
+
+      if (!appState.isOpen || appState.activeTab !== 'pendientes') return;
+
+      const active = document.activeElement;
+      const isTextInput =
+        active && (active.tagName === 'TEXTAREA' || active.tagName === 'INPUT');
+      const cards = Array.from(document.querySelectorAll('[data-option-card="true"]'));
+
+      if (
+        !isTextInput &&
+        cards.length > 0 &&
+        (event.key === 'ArrowRight' ||
+          event.key === 'ArrowDown' ||
+          event.key === 'ArrowLeft' ||
+          event.key === 'ArrowUp')
+      ) {
+        event.preventDefault();
+        const currentIdx = cards.indexOf(active);
+        const step = event.key === 'ArrowRight' || event.key === 'ArrowDown' ? 1 : -1;
+        const nextIdx =
+          currentIdx === -1 ? 0 : (currentIdx + step + cards.length) % cards.length;
+        cards[nextIdx].focus();
+        return;
+      }
+
+      if (!isTextInput && event.key === ' ' && active && active.dataset.optionCard === 'true') {
+        event.preventDefault();
+        active.click();
+        return;
+      }
+
+      if (
+        event.key === 'Enter' &&
+        active &&
+        active.id !== 'leaderChatInput' &&
+        active.tagName !== 'TEXTAREA' &&
+        active.id !== 'laterBtn'
+      ) {
+        const confirmBtn = document.getElementById('confirmBtn');
+        if (confirmBtn && !confirmBtn.disabled) {
+          event.preventDefault();
+          confirmCurrentDecision();
+        }
+      }
+    });
+
+    // Contador visual de tiempo restante (solo lectura; nunca responde ni aprueba solo)
+    window.setInterval(() => {
+      appState.elapsedSeconds += 1;
+      document.querySelectorAll('[data-expiry-seconds]').forEach((el) => {
+        const total = Number(el.dataset.expirySeconds);
+        const label = el.querySelector('.expiry-label-text');
+        if (label && Number.isFinite(total)) {
+          label.textContent = formatRemainingSeconds(total);
+        }
+      });
+    }, 1000);
+
+    render();
+  </script>
+</body>
+</html>
