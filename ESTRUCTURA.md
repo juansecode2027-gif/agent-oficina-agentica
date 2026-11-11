@@ -1,6 +1,6 @@
 # Estructura del proyecto — Oficina agéntica DevMinus Dubái
 
-**Avance:** 48 de 81 carpetas con contenido.
+**Avance:** 49 de 81 carpetas con contenido.
 
 Generado por `scripts/estructura.py`. No editar a mano: se sobrescribe.
 
@@ -17,7 +17,7 @@ Generado por `scripts/estructura.py`. No editar a mano: se sobrescribe.
 | ✅ | `1-gemini/visual/app/` | App visual de Gemini (Vite + Three.js), con su propio package.json. Se corre con npm run dev dentro de esta carpeta |
 | ✅ | `2-contrato/` | Único punto de encuentro entre Gemini y Claude. Cambia solo con aprobación de los dueños |
 | ⬜ | `2-contrato/cliente/` | Librería cliente con dos versiones: simulada (eventos de ejemplo) y real (endpoint de Minus) |
-| ⬜ | `2-contrato/datos-ejemplo/` | Eventos y datos simulados para que la parte visual funcione sola desde el primer día |
+| ✅ | `2-contrato/datos-ejemplo/` | Eventos y datos simulados para que la parte visual funcione sola desde el primer día |
 | ✅ | `2-contrato/prompts-gemini/` | Prompts para Gemini escritos por Claude y aprobados por el dueño; Gemini solo los lee |
 | ✅ | `3-claude/` | TODO lo que se hace desde Claude. Gemini no edita aquí |
 | ⬜ | `3-claude/backend/` | Lógica de Minus: orquestación, cola, eventos, aprobaciones y conexión con repos |
