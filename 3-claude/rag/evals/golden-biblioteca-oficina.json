@@ -1,0 +1,412 @@
+{
+  "corpus": "biblioteca-oficina",
+  "version": "0.1.0",
+  "fecha": "2026-11-10",
+  "como_se_lee": "Una respuesta acierta si alguno de los trozos devueltos sale de un archivo esperado y contiene su clave.",
+  "preguntas": [
+    {
+      "id": "q01",
+      "pregunta": "¿Cuántas vueltas máximas tiene un loop de corrección antes de escalar?",
+      "categoria": "regla",
+      "fuentes": [
+        {
+          "archivo": "3-claude/arnes/motor/LEEME.md",
+          "contiene": "3 vueltas"
+        }
+      ]
+    },
+    {
+      "id": "q02",
+      "pregunta": "¿Los repositorios que analiza la oficina se consideran de confianza?",
+      "categoria": "decision",
+      "fuentes": [
+        {
+          "archivo": "DECISIONES.md",
+          "contiene": "A32"
+        },
+        {
+          "archivo": "CLAUDE.md",
+          "contiene": "de confianza"
+        }
+      ]
+    },
+    {
+      "id": "q03",
+      "pregunta": "¿Dónde se guardan las trazas crudas de una corrida?",
+      "categoria": "trazas",
+      "fuentes": [
+        {
+          "archivo": "3-claude/memoria/LEEME.md",
+          "contiene": "crudas/"
+        }
+      ]
+    },
+    {
+      "id": "q04",
+      "pregunta": "¿Las trazas se pueden apagar?",
+      "categoria": "trazas",
+      "fuentes": [
+        {
+          "archivo": "3-claude/memoria/LEEME.md",
+          "contiene": "Configuración de las trazas"
+        },
+        {
+          "archivo": "DECISIONES.md",
+          "contiene": "A37"
+        }
+      ]
+    },
+    {
+      "id": "q05",
+      "pregunta": "¿Qué agentes tiene el piso Frontend?",
+      "categoria": "piso",
+      "fuentes": [
+        {
+          "archivo": "3-claude/departamentos/frontend-ux/LEEME.md",
+          "contiene": "Ingeniero de componentes"
+        }
+      ]
+    },
+    {
+      "id": "q06",
+      "pregunta": "¿Quién puede correr las pruebas con Vitest en Frontend?",
+      "categoria": "permisos",
+      "fuentes": [
+        {
+          "archivo": "3-claude/arnes/permisos-por-rol/LEEME.md",
+          "contiene": "correr-pruebas"
+        }
+      ]
+    },
+    {
+      "id": "q07",
+      "pregunta": "¿Qué es el Loop 3 de un agente?",
+      "categoria": "teoria-loops",
+      "fuentes": [
+        {
+          "archivo": "Documentación/Loop y trazas/mapa-de-piezas-de-los-loops.md",
+          "contiene": "Eventos"
+        },
+        {
+          "archivo": "Documentación/Loop y trazas/guia-agent-loop-v1.17-2026-11-07.md",
+          "contiene": "Loop 3"
+        }
+      ]
+    },
+    {
+      "id": "q08",
+      "pregunta": "¿Qué es el hill climbing del Loop 4?",
+      "categoria": "teoria-loops",
+      "fuentes": [
+        {
+          "archivo": "Documentación/Loop y trazas/guia-agent-loop-v1.17-2026-11-07.md",
+          "contiene": "hill climbing"
+        },
+        {
+          "archivo": "Documentación/Loop y trazas/mapa-de-piezas-de-los-loops.md",
+          "contiene": "hill climbing"
+        }
+      ]
+    },
+    {
+      "id": "q09",
+      "pregunta": "¿Qué mide Context Precision en un RAG?",
+      "categoria": "teoria-rag",
+      "fuentes": [
+        {
+          "archivo": "Documentación/RAG/rag-manual-vs-frameworks.md",
+          "contiene": "Context Precision"
+        },
+        {
+          "archivo": "Documentación/RAG/rag-teoria.md",
+          "contiene": "Context Precision"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "pregunta": "¿Qué es el reranking en un RAG y es obligatorio?",
+      "categoria": "teoria-rag",
+      "fuentes": [
+        {
+          "archivo": "Documentación/RAG/rag-teoria.md",
+          "contiene": "Reordenar"
+        },
+        {
+          "archivo": "Documentación/RAG/rag-manual-vs-frameworks.md",
+          "contiene": "rerank"
+        }
+      ]
+    },
+    {
+      "id": "q11",
+      "pregunta": "¿Cuál es el tope de tokens por llamada a un agente?",
+      "categoria": "regla",
+      "fuentes": [
+        {
+          "archivo": "3-claude/departamentos/_plantilla/LEEME.md",
+          "contiene": "40.000 tokens por llamada"
+        }
+      ]
+    },
+    {
+      "id": "q12",
+      "pregunta": "¿Cómo se calcula el tope de tokens por trabajo de un piso?",
+      "categoria": "regla",
+      "fuentes": [
+        {
+          "archivo": "3-claude/departamentos/_plantilla/LEEME.md",
+          "contiene": "agentes del piso + 6"
+        }
+      ]
+    },
+    {
+      "id": "q13",
+      "pregunta": "¿Qué revisa el Revisor de seguridad y costos de IA?",
+      "categoria": "ficha",
+      "fuentes": [
+        {
+          "archivo": "3-claude/departamentos/ai-engineering/agentes/revisor-seguridad-costos-ia.md",
+          "contiene": "instrucciones escondidas"
+        }
+      ]
+    },
+    {
+      "id": "q14",
+      "pregunta": "¿Qué pasa si Juanse rechaza la aprobación final de un piso?",
+      "categoria": "motor",
+      "fuentes": [
+        {
+          "archivo": "3-claude/arnes/motor/LEEME.md",
+          "contiene": "si_rechaza"
+        },
+        {
+          "archivo": "DECISIONES.md",
+          "contiene": "A30"
+        }
+      ]
+    },
+    {
+      "id": "q15",
+      "pregunta": "¿Por qué Blockchain y Marketing digital son edificios independientes?",
+      "categoria": "decision",
+      "fuentes": [
+        {
+          "archivo": "DECISIONES.md",
+          "contiene": "A24"
+        }
+      ]
+    },
+    {
+      "id": "q16",
+      "pregunta": "¿Cuál es el stack tecnológico por defecto de la oficina?",
+      "categoria": "decision",
+      "fuentes": [
+        {
+          "archivo": "DECISIONES.md",
+          "contiene": "A35"
+        },
+        {
+          "archivo": "3-claude/catalogo-herramientas/LEEME.md",
+          "contiene": "hellominus"
+        }
+      ]
+    },
+    {
+      "id": "q17",
+      "pregunta": "¿En qué se diferencia el Archivador de la memoria?",
+      "categoria": "decision",
+      "fuentes": [
+        {
+          "archivo": "DECISIONES.md",
+          "contiene": "A34"
+        }
+      ]
+    },
+    {
+      "id": "q18",
+      "pregunta": "¿Qué herramientas de agente hay en el catálogo?",
+      "categoria": "herramientas",
+      "fuentes": [
+        {
+          "archivo": "3-claude/catalogo-herramientas/herramientas/LEEME.md",
+          "contiene": "guardar-cambios"
+        }
+      ]
+    },
+    {
+      "id": "q19",
+      "pregunta": "¿Qué es el first-pass rate?",
+      "categoria": "teoria-evals",
+      "fuentes": [
+        {
+          "archivo": "Documentación/Evals/evals-teoria.md",
+          "contiene": "first-pass"
+        }
+      ]
+    },
+    {
+      "id": "q20",
+      "pregunta": "¿Cuáles son las cinco capas del checklist de ingeniería agéntica?",
+      "categoria": "teoria-checklist",
+      "fuentes": [
+        {
+          "archivo": "Documentación/AI Engineer/checklist-ingenieria-agentica-teoria.md",
+          "contiene": "Seguridad y gobernanza"
+        }
+      ]
+    },
+    {
+      "id": "q21",
+      "pregunta": "¿Qué es la idempotencia en una orquestación?",
+      "categoria": "teoria-checklist",
+      "fuentes": [
+        {
+          "archivo": "Documentación/AI Engineer/checklist-ingenieria-agentica-teoria.md",
+          "contiene": "Idempotencia"
+        }
+      ]
+    },
+    {
+      "id": "q22",
+      "pregunta": "¿Qué hace el Ingeniero de migración de datos antes de tocar datos reales?",
+      "categoria": "ficha",
+      "fuentes": [
+        {
+          "archivo": "3-claude/departamentos/datos-sql/orquestaciones/nucleo-datos.md",
+          "contiene": "respaldo"
+        },
+        {
+          "archivo": "3-claude/departamentos/datos-sql/agentes/ingeniero-migracion-datos.md",
+          "contiene": "copia"
+        }
+      ]
+    },
+    {
+      "id": "q23",
+      "pregunta": "¿Quién escribe el contrato de API en Backend?",
+      "categoria": "orquestacion",
+      "fuentes": [
+        {
+          "archivo": "3-claude/departamentos/backend-apis/orquestaciones/nucleo-backend.md",
+          "contiene": "Contrato de API"
+        },
+        {
+          "archivo": "3-claude/departamentos/backend-apis/agentes/arquitecto-api.md",
+          "contiene": "contrato"
+        }
+      ]
+    },
+    {
+      "id": "q24",
+      "pregunta": "¿Cuándo hace falta un RAG y cuándo no?",
+      "categoria": "rag",
+      "fuentes": [
+        {
+          "archivo": "Documentación/Planeación del proyecto/claude-replanteo-piso-ai-engineering.md",
+          "contiene": "No hace falta"
+        },
+        {
+          "archivo": "Documentación/RAG/LEEME.md",
+          "contiene": "decision-rag"
+        }
+      ]
+    },
+    {
+      "id": "q25",
+      "pregunta": "¿Cuándo se justifica dividir un departamento en células?",
+      "categoria": "decision",
+      "fuentes": [
+        {
+          "archivo": "DECISIONES.md",
+          "contiene": "A9"
+        },
+        {
+          "archivo": "DECISIONES.md",
+          "contiene": "A11"
+        }
+      ]
+    },
+    {
+      "id": "q26",
+      "pregunta": "¿Qué carpeta no puede editar Claude?",
+      "categoria": "regla-proyecto",
+      "fuentes": [
+        {
+          "archivo": "CLAUDE.md",
+          "contiene": "1-gemini"
+        }
+      ]
+    },
+    {
+      "id": "q27",
+      "pregunta": "¿Qué es un grader o revisor del Loop 2?",
+      "categoria": "teoria-loops",
+      "fuentes": [
+        {
+          "archivo": "Documentación/Loop y trazas/mapa-de-piezas-de-los-loops.md",
+          "contiene": "Grader"
+        }
+      ]
+    },
+    {
+      "id": "q28",
+      "pregunta": "¿Desde dónde se puede responder una aprobación y cuál gana?",
+      "categoria": "motor",
+      "fuentes": [
+        {
+          "archivo": "3-claude/arnes/motor/LEEME.md",
+          "contiene": "primera respuesta"
+        }
+      ]
+    },
+    {
+      "id": "q29",
+      "pregunta": "¿Qué hace el Analista de rendimiento de Marketing digital?",
+      "categoria": "ficha",
+      "fuentes": [
+        {
+          "archivo": "3-claude/departamentos/marketing-digital/agentes/analista-rendimiento.md",
+          "contiene": "loop de mejora"
+        }
+      ]
+    },
+    {
+      "id": "q30",
+      "pregunta": "¿Qué candidato aplazado hay para la entrada de proyectos por artefacto?",
+      "categoria": "decision",
+      "fuentes": [
+        {
+          "archivo": "DECISIONES.md",
+          "contiene": "P25"
+        }
+      ]
+    },
+    {
+      "id": "q31",
+      "pregunta": "¿Qué datos guarda una traza y cuáles no?",
+      "categoria": "trazas",
+      "fuentes": [
+        {
+          "archivo": "3-claude/memoria/LEEME.md",
+          "contiene": "Qué no guarda"
+        }
+      ]
+    },
+    {
+      "id": "q32",
+      "pregunta": "¿Cuál es el loop del piso Datos y cuántas aprobaciones tiene?",
+      "categoria": "orquestacion",
+      "fuentes": [
+        {
+          "archivo": "3-claude/departamentos/datos-sql/orquestaciones/nucleo-datos.md",
+          "contiene": "Aprobación"
+        },
+        {
+          "archivo": "DECISIONES.md",
+          "contiene": "A30"
+        }
+      ]
+    }
+  ]
+}

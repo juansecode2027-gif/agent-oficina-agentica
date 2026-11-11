@@ -1,0 +1,31 @@
+{
+  "id": "biblioteca-oficina",
+  "nombre": "Biblioteca de la oficina",
+  "para": "Documentación, decisiones, reglas, fichas y orquestaciones de la oficina. La consultan los agentes para diseñar con las reglas vigentes y citar de dónde sale cada decisión.",
+  "activo": true,
+  "oficinas": ["*"],
+  "incluye": [
+    "Documentación/**/*.md",
+    "DECISIONES.md",
+    "CLAUDE.md",
+    "LEEME.md",
+    "NOTAS.md",
+    "ESTRUCTURA.md",
+    "3-claude/**/*.md"
+  ],
+  "excluye": [
+    "1-gemini/**",
+    "2-contrato/prompts-gemini/**",
+    "**/*.html",
+    "**/.env",
+    "**/.env.*",
+    "**/_VACIA.md",
+    "3-claude/memoria/episodica/**",
+    "3-claude/memoria/feed/**",
+    "3-claude/rag/evals/**",
+    "Documentación/Pendiente para sincronizar con Gemini/datos-ejemplo-memoria/**"
+  ],
+  "trozo": {"max_caracteres": 1800},
+  "embeddings": {"modelo": "BAAI/bge-m3"},
+  "busqueda": {"k": 5, "candidatos": 30, "rrf_k": 60, "umbral_coseno": 0.42}
+}

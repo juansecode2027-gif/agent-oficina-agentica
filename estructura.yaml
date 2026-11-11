@@ -208,6 +208,21 @@ carpetas:
   - ruta: 3-claude/memoria/semantica
     para: Lo que se sabe: puntero a documentos y decisiones del proyecto (CLAUDE.md, DECISIONES, NOTAS, planeación). No copia, enlaza
 
+  - ruta: 3-claude/rag
+    para: RAG de la oficina (hangar RAG): indexador, buscador (la herramienta buscar-conocimiento) e indicadores. El índice vive en 3-claude/db/rag.sqlite y no va a Git
+
+  - ruta: 3-claude/rag/corpus
+    para: Un archivo por corpus del RAG (qué entra, qué no, qué oficinas lo consultan). Cada corpus tiene su índice y no se mezcla
+
+  - ruta: 3-claude/rag/evals
+    para: Golden set del RAG (preguntas con sus fuentes esperadas) para medir la recuperación y aplicar la prueba de valor
+
+  - ruta: 3-claude/rag/evals/resultados
+    para: Cada medición del RAG con su fecha, para comparar versiones (una perilla por ciclo)
+
+  - ruta: 3-claude/rag/pruebas
+    para: Pruebas del RAG sin descargar modelos (embebedor falso)
+
   - ruta: 3-claude/memoria/episodica
     para: Lo que pasó: trazas de los loops en capas crudas (nunca se editan), de trabajo (con anotaciones) y casos de prueba, cada una ordenada en <capa>/<oficina>/<orquestación>/. Ignorada por Git
 
