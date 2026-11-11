@@ -64,8 +64,8 @@ export const CONCEPTS = {
     presetAtmosphere: 'noon',
     stages: stages4,
     BuilderClass: Builder4,
-    initialCamera: { x: 55, y: 385, z: 1850 },
-    initialTarget: { x: 55, y: 155, z: 220 }
+    initialCamera: { x: 0, y: 420, z: 1850 },
+    initialTarget: { x: 0, y: 155, z: 260 }
   },
   'oficina-ai': {
     id: 'oficina-ai',
@@ -73,13 +73,13 @@ export const CONCEPTS = {
     isDepartmentOffice: true,
     officeData: AI_ENGINEERING_DATA,
     officeTheme: AI_ENGINEERING_THEME,
-    title: 'Oficina 3D · AI Engineering · Sede DevMinus',
-    badge: 'OFICINA PILOTO // AI ENGINEERING · 13 AGENTES 3-CLAUDE',
-    subtitle: 'Sala de AI Engineering (12 especialistas + Líder Orion), Pantalla Gigante de Arnés en 5 modos, Pantalla del Creador Juan y Centro de Juegos (Nintendo Switch 2 · GTA 6 recreación estilizada)',
-    presetAtmosphere: 'night',
+    title: 'Oficina 3D · AI Engineering · Arena al atardecer',
+    badge: 'OFICINA PILOTO // AI ENGINEERING · ARENA AL ATARDECER',
+    subtitle: 'Fábrica de agentes en estudio cálido: 12 agentes reales de AI Engineering, Cerebro 3D de Juanse, flujo numerado 1→17, Panel de Agentes y Centro de Juegos',
+    presetAtmosphere: 'sunset',
     stages: buildOfficeStagesList(AI_ENGINEERING_DATA),
     BuilderClass: AIEngineeringOfficeBuilder,
-    initialCamera: { x: 2.5, y: 11.8, z: 18.2 },
-    initialTarget: { x: 2.0, y: 1.5, z: -1.5 }
+    initialCamera: { x: -1.4, y: 12.6, z: 20.6 },
+    initialTarget: { x: 0.6, y: 1.1, z: -0.2 }
   }
 };

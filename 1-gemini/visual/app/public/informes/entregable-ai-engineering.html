@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Informe de Entregable · AI Engineering · DevMinus</title>
+  <style>
+    :root {
+      --bg-main: #070b14;
+      --bg-card: #0f172a;
+      --bg-card-alt: #131e36;
+      --accent: #4b8dff;
+      --accent-soft: rgba(75, 141, 255, 0.16);
+      --border: rgba(148, 163, 184, 0.22);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --orange-orbit: #f26b21;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg-main);
+      color: var(--text-main);
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      line-height: 1.6;
+      padding-bottom: 64px;
+    }
+    .sim-banner {
+      background: linear-gradient(90deg, rgba(234, 179, 8, 0.18), rgba(75, 141, 255, 0.18));
+      border-bottom: 1px solid rgba(250, 204, 21, 0.45);
+      padding: 10px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 13px;
+    }
+    .sim-pill {
+      background: rgba(250, 204, 21, 0.2);
+      color: #fde047;
+      border: 1px solid rgba(250, 204, 21, 0.6);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+    header {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 28px 24px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-badge {
+      background: rgba(75, 141, 255, 0.15);
+      border: 1px solid var(--accent);
+      color: #fff;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      letter-spacing: 0.05em;
+    }
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    nav a {
+      color: #cbd5e1;
+      text-decoration: none;
+      font-size: 13px;
+      padding: 7px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      transition: all 0.15s;
+    }
+    nav a:hover, nav a.primary {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: #fff;
+    }
+    main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 36px;
+    }
+    section {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      scroll-margin-top: 24px;
+    }
+    .sec-tag {
+      font-family: Consolas, monospace;
+      font-size: 12px;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 700;
+    }
+    h1 { font-size: 26px; margin-top: 4px; }
+    h2 { font-size: 20px; margin: 4px 0 14px; color: #fff; }
+    p.lead { color: var(--text-muted); font-size: 14px; margin-bottom: 18px; }
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 16px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+    }
+    .block-card {
+      background: var(--bg-card-alt);
+      border: 1px solid rgba(75, 141, 255, 0.35);
+      border-top: 4px solid var(--accent);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .block-card h3 { font-size: 15px; margin-bottom: 4px; }
+    .block-owner { font-family: Consolas, monospace; font-size: 12px; color: #93c5fd; margin-bottom: 12px; }
+    .chip-list { display: flex; flex-direction: column; gap: 6px; }
+    .chip {
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-family: Consolas, monospace;
+      font-size: 12px;
+      color: #e2e8f0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .chip::before {
+      content: "✓";
+      color: var(--green);
+      font-weight: 700;
+    }
+    .kpi-card {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .kpi-val { font-size: 30px; font-weight: 700; color: var(--green); margin: 4px 0; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      margin-top: 10px;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    th {
+      font-family: Consolas, monospace;
+      font-size: 11px;
+      text-transform: uppercase;
+      color: #93c5fd;
+      background: rgba(15, 23, 42, 0.6);
+    }
+    code {
+      font-family: Consolas, monospace;
+      background: rgba(30, 41, 59, 0.85);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 12px;
+      color: #93c5fd;
+    }
+    .step-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      border-radius: 8px;
+      background: var(--bg-card-alt);
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Banner obligatorio de rotulado de fuente de datos (Ajuste 4) -->
+  <div class="sim-banner">
+    <div>
+      <span class="sim-pill">DATOS SIMULADOS</span>
+      <span style="margin-left: 10px; color: #e2e8f0;">
+        Fuente de datos activa: <strong>SimulatedHarnessDataSource (3-claude/arnes v1.1)</strong>
+      </span>
+    </div>
+    <div style="color: #93c5fd;">
+      Esquema canónico: <code>3-claude/arnes/grafo/ai-engineering.json</code>
+    </div>
+  </div>
+
+  <header>
+    <div class="brand">
+      <span class="brand-badge">DM · DEVMINUS</span>
+      <div>
+        <h1>Informe Completo del Entregable · AI Engineering</h1>
+        <div style="font-size: 13px; color: var(--text-muted);">
+          Torre DevMinus (Pisos P61–P72) · Arnés Multi-Agente v1.1 · 1 Líder + 12 Especialistas
+        </div>
+      </div>
+    </div>
+    <nav>
+      <a href="#entregable">1. Entregable y Anatomía</a>
+      <a href="#arnes">2. Arnés y Agentes</a>
+      <a href="#orquestacion">3. Orquestación</a>
+      <a href="#bucle">4. Bucle</a>
+      <a href="#repositorio">5. Repositorio</a>
+      <a href="/informes/metricas-ai-engineering.html" class="primary">Ver Informe de Métricas ↗</a>
+      <a href="/?concept=oficina-ai">← Volver a la Oficina 3D</a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- SECCIÓN 1: ENTREGABLE Y ANATOMÍA COMPLETA -->
+    <section id="entregable">
+      <div class="sec-tag">1. Entregable del Departamento (`deliverable`)</div>
+      <h2>Arnés Multi-Agente DevMinus v1.1 · Anatomía Completa</h2>
+      <p class="lead">
+        El contrato <code>deliverable</code> separa estrictamente la vista previa en construcción
+        (<code>previewImage</code>) de la anatomía estructural (<code>anatomy</code>). A continuación se
+        detallan los cuatro bloques principales del entregable y todos sus subcomponentes verificados.
+      </p>
+
+      <div class="grid-4">
+        <div class="block-card" style="border-top-color: #4b8dff;">
+          <h3>1. Líder y Orquestador</h3>
+          <div class="block-owner">Responsable: Orion · Líder (opus)</div>
+          <div class="chip-list">
+            <div class="chip">Líder Orion · Orquestador</div>
+            <div class="chip">12 Agentes y roles (5 olas)</div>
+            <div class="chip">Aprobaciones humanas (HITL)</div>
+            <div class="chip">Puertas de plan y preguntas</div>
+          </div>
+        </div>
+
+        <div class="block-card" style="border-top-color: #f26b21;">
+          <h3>2. Herramientas, MCP y Memoria</h3>
+          <div class="block-owner">Responsable: Orbit · Atlas · Lyra</div>
+          <div class="chip-list">
+            <div class="chip">Herramientas CLI / AST</div>
+            <div class="chip">Servidores MCP (catálogo)</div>
+            <div class="chip">Memoria 4 capas (Trabajo / Episódica / Semántica / Procedural)</div>
+            <div class="chip">Buscador RAG con citas [n]</div>
+          </div>
+        </div>
+
+        <div class="block-card" style="border-top-color: #ec4899;">
+          <h3>3. Permisos y Guardrails</h3>
+          <div class="block-owner">Responsable: Vex · Cora · Lumen</div>
+          <div class="chip-list">
+            <div class="chip">Permisos por rol (RBAC)</div>
+            <div class="chip">Guardrails anti-inyección y PII</div>
+            <div class="chip">Router de modelos (Opus / Sonnet)</div>
+            <div class="chip">Topes 40k/llamada · 760k/trabajo</div>
+          </div>
+        </div>
+
+        <div class="block-card" style="border-top-color: #22c55e;">
+          <h3>4. Ciclo del Loop y Trazas</h3>
+          <div class="block-owner">Responsable: Nova · Kael · Sonia</div>
+          <div class="chip-list">
+            <div class="chip">Loop: Planear → Ejecutar → Evaluar → Corregir</div>
+            <div class="chip">Línea base vs Evals (máx. 3 vueltas)</div>
+            <div class="chip">Trazas JSONL siempre encendidas</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-3" style="margin-top: 18px;">
+        <div class="kpi-card">
+          <div class="sec-tag">Calidad Medida (Evals)</div>
+          <div class="kpi-val">96.8%</div>
+          <div style="font-size: 13px; color: var(--text-muted);">Línea base inicial: 74.2% (+22.6% en vuelta 2)</div>
+        </div>
+        <div class="kpi-card">
+          <div class="sec-tag">Equipo y Orquestación</div>
+          <div class="kpi-val" style="color: #4b8dff;">13 Agentes</div>
+          <div style="font-size: 13px; color: var(--text-muted);">1 Líder (Orion) + 12 Especialistas en 5 olas</div>
+        </div>
+        <div class="kpi-card">
+          <div class="sec-tag">Presupuesto y Trazas</div>
+          <div class="kpi-val" style="color: #f59e0b;">248k / 760k</div>
+          <div style="font-size: 13px; color: var(--text-muted);">Costo estimado: $1.48 USD · Trazas JSONL activas</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 2: ARNÉS Y LOS 13 AGENTES OFICIALES -->
+    <section id="arnes">
+      <div class="sec-tag">2. Arnés (`3-claude/departamentos/ai-engineering`)</div>
+      <h2>Plantilla Oficial de Agentes, Roles, Herramientas y Permisos</h2>
+      <p class="lead">
+        Cada llamada está acotada a 40.000 tokens y el trabajo completo a 760.000 tokens. Ningún agente
+        comparte credenciales de escritura si su rol es de solo lectura o pruebas.
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th>Chip / Agente</th>
+            <th>ID Oficial (3-claude)</th>
+            <th>Modelo</th>
+            <th>Permiso RBAC</th>
+            <th>Herramienta Principal / MCP</th>
+            <th>Entregable</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>★ Líder · Orion</strong></td>
+            <td><code>lider-ai-engineering</code></td>
+            <td>opus</td>
+            <td><code>lider</code></td>
+            <td>orquestador-olas · puertas-hitl</td>
+            <td><code>plan.md · resumen-aprobacion.md</code></td>
+          </tr>
+          <tr>
+            <td><strong>Sonia · Diagnóstico</strong></td>
+            <td><code>analista-ia</code></td>
+            <td>sonnet</td>
+            <td><code>solo-lectura</code></td>
+            <td>scanner-ast · lectura-copia</td>
+            <td><code>diagnostico-ia.md</code></td>
+          </tr>
+          <tr>
+            <td><strong>Kael · Arquitectura</strong></td>
+            <td><code>arquitecto-soluciones-ia</code></td>
+            <td>opus</td>
+            <td><code>diseno</code></td>
+            <td>matriz-enfoque · topes</td>
+            <td><code>diseno-ia.md</code></td>
+          </tr>
+          <tr>
+            <td><strong>Nova · Pruebas</strong></td>
+            <td><code>evaluador-ia</code></td>
+            <td>sonnet</td>
+            <td><code>pruebas</code></td>
+            <td>arnés-eval · casos-adversarios</td>
+            <td><code>linea-base.md · reporte-evaluacion.md</code></td>
+          </tr>
+          <tr>
+            <td><strong>Vex · Seguridad</strong></td>
+            <td><code>revisor-seguridad-costos-ia</code></td>
+            <td>opus</td>
+            <td><code>solo-lectura</code></td>
+            <td>detector-fugas · auditor-tope</td>
+            <td><code>reporte-seguridad-costos.md</code></td>
+          </tr>
+          <tr>
+            <td><strong>Cora · Costos</strong></td>
+            <td><code>ingeniero-modelo-costo</code></td>
+            <td>sonnet</td>
+            <td><code>escritura-codigo</code></td>
+            <td>router-modelos · podador-contexto</td>
+            <td><code>cambios-ingeniero-modelo-costo.md</code></td>
+          </tr>
+          <tr>
+            <td><strong>Lumen · Prompts</strong></td>
+            <td><code>ingeniero-prompts</code></td>
+            <td>sonnet</td>
+            <td><code>escritura-codigo</code></td>
+            <td>versionador-prompts · json-schema</td>
+            <td><code>cambios-ingeniero-prompts.md</code></td>
+          </tr>
+          <tr>
+            <td><strong>Atlas · Ingesta</strong></td>
+            <td><code>ingeniero-ingesta-troceado</code></td>
+            <td>sonnet</td>
+            <td><code>escritura-codigo</code></td>
+            <td>chunker-semántico · sanitizador-rag</td>
+            <td><code>cambios-ingeniero-ingesta-troceado.md</code></td>
+          </tr>
+          <tr>
+            <td><strong>Lyra · Citas</strong></td>
+            <td><code>ingeniero-busqueda-citas</code></td>
+            <td>sonnet</td>
+            <td><code>escritura-codigo</code></td>
+            <td>buscador-hnsw · verificador-citas</td>
+            <td><code>cambios-ingeniero-busqueda-citas.md</code></td>
+          </tr>
+          <tr>
+            <td><strong style="color:#f26b21;">Orbit · MCP</strong></td>
+            <td><code>ingeniero-herramientas-mcp</code></td>
+            <td>sonnet</td>
+            <td><code>escritura-codigo</code></td>
+            <td>catálogo-mcp · separación-lectura-escritura</td>
+            <td><code>cambios-ingeniero-herramientas-mcp.md</code></td>
+          </tr>
+          <tr>
+            <td><strong>Nexus · Agentes</strong></td>
+            <td><code>ingeniero-agentes</code></td>
+            <td>sonnet</td>
+            <td><code>escritura-codigo</code></td>
+            <td>orquestador-pasos · confirmación-humana</td>
+            <td><code>cambios-ingeniero-agentes.md</code></td>
+          </tr>
+          <tr>
+            <td><strong>Forge · Automatización</strong></td>
+            <td><code>ingeniero-automatizacion</code></td>
+            <td>sonnet</td>
+            <td><code>escritura-codigo</code></td>
+            <td>sandbox-ui-runner · bitácora-pasos</td>
+            <td><code>cambios-ingeniero-automatizacion.md</code></td>
+          </tr>
+          <tr>
+            <td><strong>Delta · Multimodal</strong></td>
+            <td><code>ingeniero-documentos-multimodal</code></td>
+            <td>sonnet</td>
+            <td><code>escritura-codigo</code></td>
+            <td>ocr-estructurado · extractor-esquema</td>
+            <td><code>cambios-ingeniero-documentos-multimodal.md</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- SECCIÓN 3: ORQUESTACIÓN Y GRAFO -->
+    <section id="orquestacion">
+      <div class="sec-tag">3. Orquestación (`3-claude/arnes/grafo/ai-engineering.json`)</div>
+      <h2>Secuencia Oficial de 9 Pasos y Ejecución por Olas</h2>
+      <div class="step-row"><span><strong>Paso 1 · Diagnóstico IA</strong> (Sonia · Analista de IA)</span><code>diagnostico-ia.md</code></div>
+      <div class="step-row"><span><strong>Paso 2 · Preguntas Unificadas</strong> (Orion · Líder + Puerta Humana de Juan)</span><code>preguntas.md</code></div>
+      <div class="step-row"><span><strong>Paso 3 · Plan y Activación de Especialistas</strong> (Orion · Líder)</span><code>plan.md</code></div>
+      <div class="step-row"><span><strong>Paso 4 · Diseño y Criterios Inmutables</strong> (Kael · Arquitecto IA)</span><code>diseno-ia.md</code></div>
+      <div class="step-row"><span><strong>Paso 5 · Medición de Línea Base</strong> (Nova · Evaluador de IA)</span><code>linea-base.md</code></div>
+      <div class="step-row"><span><strong>Paso 6 · Construcción Ola 1 Paralela</strong> (Cora, Atlas, Orbit, Forge, Delta)</span><code>ola-1-cambios.md</code></div>
+      <div class="step-row"><span><strong>Paso 7 · Construcción Ola 2 Paralela</strong> (Lumen, Lyra, Nexus)</span><code>ola-2-cambios.md</code></div>
+      <div class="step-row"><span><strong>Paso 8 · Revisión Paralela Doble</strong> (Nova · Evals + Vex · Seguridad y Costos)</span><code>reportes-eval-seg.md</code></div>
+      <div class="step-row"><span><strong>Paso 9 · Resumen y Aprobación Humana</strong> (Orion → Juan)</span><code>resumen-aprobacion.md</code></div>
+    </section>
+
+    <!-- SECCIÓN 4: BUCLE -->
+    <section id="bucle">
+      <div class="sec-tag">4. Ciclo del Bucle (Máximo 3 Vueltas)</div>
+      <h2>Planear → Ejecutar → Evaluar → Corregir</h2>
+      <p class="lead">
+        El arnés mide la línea base antes de tocar el código (74.2%) y ejecuta hasta 3 vueltas de
+        corrección automática dirigidas al especialista responsable.
+      </p>
+      <div class="step-row"><span><strong>Vuelta 1:</strong> Diagnóstico AST, línea base (74.2%) y Ola 1. Hallazgo de costo en ventana de contexto.</span><span style="color:#f59e0b;">CORRECCIÓN → Cora</span></div>
+      <div class="step-row"><span><strong>Vuelta 2:</strong> Podado de contexto a 18k tokens y citas obligatorias [n] verificadas al 96.8%.</span><span style="color:#22c55e;">APROBADA (96.8%)</span></div>
+      <div class="step-row"><span><strong>Vuelta 3:</strong> Consolidación de <code>resumen-aprobacion.md</code> con sello verde de Nova y Vex.</span><span style="color:#22c55e;">LISTO PARA MERGE</span></div>
+    </section>
+
+    <!-- SECCIÓN 5: REPOSITORIO -->
+    <section id="repositorio">
+      <div class="sec-tag">5. Repositorio y Copia de Trabajo Aislada</div>
+      <h2>Rama Activa: <code>feat/ai-engineering-rag-mcp-v1</code></h2>
+      <p class="lead">
+        Regla de oro del arnés: todo trabajo ocurre sobre una copia aislada (<code>devminus-suite / copia-trabajo-aie</code>)
+        y nunca toca producción directamente. URL remota configurada: <em>ninguna (modo local simulado)</em>.
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th>Commit Hash</th>
+            <th>Especialista</th>
+            <th>Mensaje de Commit</th>
+            <th>Estado CI</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>a84f21c</code></td>
+            <td>Orbit · MCP</td>
+            <td>feat(mcp): separar permisos lectura/escritura en catálogo MCP</td>
+            <td style="color:#22c55e;">✓ 48/48 verdes</td>
+          </tr>
+          <tr>
+            <td><code>7c19e04</code></td>
+            <td>Lyra · Citas</td>
+            <td>feat(rag): obligar cita de trozo [n] o respuesta controlada no-sé</td>
+            <td style="color:#22c55e;">✓ 48/48 verdes</td>
+          </tr>
+          <tr>
+            <td><code>3e92b11</code></td>
+            <td>Lumen · Prompts</td>
+            <td>chore(prompts): aislar datos externos como entrada no ejecutable</td>
+            <td style="color:#22c55e;">✓ 48/48 verdes</td>
+          </tr>
+          <tr>
+            <td><code>1d08a55</code></td>
+            <td>Cora · Costos</td>
+            <td>perf(modelo): fijar versión Sonnet y podar contexto a 18k tokens</td>
+            <td style="color:#22c55e;">✓ 48/48 verdes</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+</body>
+</html>
+

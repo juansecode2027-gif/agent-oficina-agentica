@@ -12,6 +12,7 @@
 export class OfficeDataSource {
   constructor(departmentData) {
     this.departmentData = departmentData;
+    this.deliverableStatusOverride = null; // null = ciclo automático, 'building' | 'completed'
   }
 
   /**
@@ -25,10 +26,17 @@ export class OfficeDataSource {
   }
 
   /**
+   * Permite fijar manualmente el estado del entregable ('building' | 'completed' | null)
+   */
+  setDeliverableStatusOverride(status) {
+    this.deliverableStatusOverride = status;
+  }
+
+  /**
    * Notifica a la fuente cuando el Creador (Juan) o el Líder inicia una nueva orden.
    * @param {object} _instruction
    */
-   recordInstructionDispatch(_instruction) {}
+  recordInstructionDispatch(_instruction) {}
 }
 
 /**
@@ -39,9 +47,11 @@ export class OfficeDataSource {
 export class SimulatedHarnessDataSource extends OfficeDataSource {
   constructor(departmentData) {
     super(departmentData);
+    this.sourceName = 'SimulatedHarnessDataSource (3-claude/arnes v1.1)';
+    this.isSimulated = true;
     this.runCounter = 2;
     this.currentRunId = 'sim-aie-2';
-    this.currentLoop = 1;
+    this.currentLoop = 2;
     this.maxLoops = departmentData.harnessConfig?.vueltasMaximas || 3;
     this.callTokenCap = departmentData.harnessConfig?.topePorLlamada || 40000;
     this.jobTokenCap = departmentData.harnessConfig?.topeTrabajo || 760000;
@@ -121,6 +131,7 @@ export class SimulatedHarnessDataSource extends OfficeDataSource {
       return {
         id: ag.id,
         shortName: ag.shortName,
+        chipLabel: ag.chipLabel || ag.shortName,
         name: ag.name,
         role: ag.roleTitle,
         permissionRole: ag.permissionRole,
@@ -160,20 +171,69 @@ export class SimulatedHarnessDataSource extends OfficeDataSource {
       };
     });
 
-    const evalPassRate = 96.8 + Math.sin(elapsed * 0.25) * 1.4;
+    const evalPassRate = 96.8;
     const baselineScore = 74.2;
-    const currentScore = 93.6 + Math.cos(elapsed * 0.2) * 0.8;
-    const estimatedCostUsd = (totalTokens / 1_000_000) * 4.8;
+    const currentScore = 96.8;
+    const estimatedCostUsd = (totalTokens / 1_000_000) * 5.95;
+
+    // Construcción del estado del entregable (separa previewImage y anatomy)
+    const rawDeliv = dept.deliverable || {};
+    // En modo automático: 16s en construcción (progreso 35% -> 95%) y 14s terminado
+    const cycleWindow = elapsed % 30;
+    const autoStatus = cycleWindow < 16 ? 'building' : 'completed';
+    const effectiveStatus = this.deliverableStatusOverride || autoStatus;
+
+    const buildProgressPct =
+      effectiveStatus === 'completed'
+        ? 100
+        : Math.min(96, Math.round(42 + (cycleWindow / 16) * 54));
+
+    const currentBuildLoop =
+      effectiveStatus === 'completed'
+        ? 3
+        : cycleWindow < 6
+        ? 1
+        : cycleWindow < 12
+        ? 2
+        : 3;
+
+    const deliverableSnapshot = {
+      type: rawDeliv.type || 'harness',
+      title: rawDeliv.title || 'Arnés Multi-Agente DevMinus v1.1',
+      status: effectiveStatus, // 'building' | 'completed'
+      statusLabel: effectiveStatus === 'completed' ? 'TERMINADO' : 'EN CONSTRUCCIÓN',
+      progressPct: buildProgressPct,
+      currentLoop: currentBuildLoop,
+      maxLoops: rawDeliv.buildCycle?.maxLoops || 3,
+      activeStage:
+        effectiveStatus === 'completed'
+          ? 'Paso 9 · Resumen y aprobación verificada (3/3 vueltas)'
+          : rawDeliv.buildCycle?.activeStage || activeGraphStep.label,
+      iterationChanges: rawDeliv.buildCycle?.iterationChanges || [],
+      // Ajuste 1: `previewImage` y `anatomy` separados
+      previewImage: rawDeliv.previewImage || {
+        url: '',
+        caption: 'Vista previa en construcción',
+        mockupKind: 'harness-blueprint'
+      },
+      anatomy: rawDeliv.anatomy || { blocks: [], relations: [], keyFacts: [] },
+      repositoryUrl: rawDeliv.repositoryUrl || '',
+      urlsByMode: rawDeliv.urlsByMode || {},
+      allowedOrigins: rawDeliv.allowedOrigins || ['self', 'https://github.com']
+    };
 
     return {
       sourceType: 'simulated-3-claude',
-      sourceBadge: 'DATOS SIMULADOS · ESQUEMA 3-CLAUDE (ARNÉS v1.1)',
+      isSimulated: true,
+      sourceName: this.sourceName,
+      sourceBadge: `DATOS SIMULADOS · FUENTE: ${this.sourceName}`,
       timestamp: new Date().toLocaleTimeString('es-CO', {
         hour: '2-digit',
         minute: '2-digit',
         second: '2-digit',
         hour12: false
       }),
+      deliverable: deliverableSnapshot,
       harness: {
         piso: dept.pisoId,
         version: dept.harnessConfig.version,
@@ -201,7 +261,7 @@ export class SimulatedHarnessDataSource extends OfficeDataSource {
       },
       loop: {
         runId: this.currentRunId,
-        currentLoop: this.currentLoop,
+        currentLoop: currentBuildLoop,
         maxLoops: this.maxLoops,
         activeStepId: activeGraphStep.id,
         activeStepLabel: activeGraphStep.label,
@@ -246,6 +306,8 @@ export class SimulatedHarnessDataSource extends OfficeDataSource {
 export class TraceJsonlDataSource extends OfficeDataSource {
   constructor(departmentData, jsonlLines = []) {
     super(departmentData);
+    this.sourceName = 'TraceJsonlDataSource (3-claude/memoria/episodica)';
+    this.isSimulated = false;
     this.events = [];
     this.loadJsonlLines(jsonlLines);
   }
@@ -265,10 +327,16 @@ export class TraceJsonlDataSource extends OfficeDataSource {
 
     const lastEvent = this.events[this.events.length - 1];
     fallback.sourceType = 'trace-jsonl-3-claude';
-    fallback.sourceBadge = `TRAZA REAL · ${lastEvent.corrida || '3-CLAUDE'}`;
+    fallback.isSimulated = false;
+    fallback.sourceName = `TraceJsonlDataSource (${lastEvent.corrida || '3-claude'})`;
+    fallback.sourceBadge = `TRAZA REAL · FUENTE: ${fallback.sourceName}`;
     fallback.loop.runId = lastEvent.corrida || fallback.loop.runId;
     fallback.loop.recentEvents = this.events.slice(-6).reverse();
+    if (lastEvent.tipo === 'corrida_terminada') {
+      fallback.deliverable.status = 'completed';
+      fallback.deliverable.statusLabel = 'TERMINADO';
+      fallback.deliverable.progressPct = 100;
+    }
     return fallback;
   }
 }
-
