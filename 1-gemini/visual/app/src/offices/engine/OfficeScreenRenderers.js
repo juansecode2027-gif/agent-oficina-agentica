@@ -1241,6 +1241,119 @@ export function createWallArtCanvas(title, accentHex = '#4b8dff') {
   return canvas;
 }
 
+// ============================================================================
+// 5. PANTALLA DE PARED: «PANEL PARA AGENTES DEL PROYECTO» (MURO NORTE X=+7.10)
+// ============================================================================
+
+export function drawProjectAgentsWallScreen(ctx, w, h, summary = {}) {
+  ctx.save();
+
+  const grad = ctx.createLinearGradient(0, 0, 0, h);
+  grad.addColorStop(0, '#070b14');
+  grad.addColorStop(1, '#111c33');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, w, h);
+
+  // Cabecera superior con el letrero «PANEL PARA AGENTES DEL PROYECTO»
+  ctx.fillStyle = '#0b1120';
+  ctx.fillRect(0, 0, w, 66);
+  ctx.fillStyle = '#7F77DD';
+  ctx.fillRect(0, 62, w, 4);
+
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 24px "Space Grotesk", "Segoe UI", sans-serif';
+  ctx.fillText('PANEL PARA AGENTES DEL PROYECTO', 24, 34);
+
+  ctx.fillStyle = '#93c5fd';
+  ctx.font = 'bold 12px "JetBrains Mono", Consolas, monospace';
+  ctx.fillText(
+    '1 · AGENTES DE ESTE PROYECTO   |   2 · REPOSITORIOS   |   LOOPS 3D · ARNÉS · LLM · PROMPT · PROCESO · EVALS',
+    24,
+    54
+  );
+
+  if (summary.usingExampleFallback) {
+    drawBadge(
+      ctx,
+      w - 178,
+      14,
+      'datos de ejemplo',
+      '#fde047',
+      'rgba(234, 179, 8, 0.2)',
+      '#f59e0b',
+      12,
+      26
+    );
+  }
+
+  // Botones de departamentos leídos dinámicamente del JSON
+  const deptButtons = Array.isArray(summary.departmentButtons) ? summary.departmentButtons : [];
+  let bx = 24;
+  const by = 82;
+  deptButtons.slice(0, 4).forEach((d, idx) => {
+    const label = `${d.boton || d.nombre}${d.count > 0 ? ` (${d.count})` : ' · sin agentes todavía'}`;
+    const bw = drawBadge(
+      ctx,
+      bx,
+      by,
+      label,
+      idx === 0 ? '#ffffff' : '#cbd5e1',
+      idx === 0 ? 'rgba(127, 119, 221, 0.36)' : 'rgba(15, 23, 42, 0.85)',
+      idx === 0 ? '#7F77DD' : 'rgba(148, 163, 184, 0.35)',
+      12,
+      30
+    );
+    bx += bw + 10;
+  });
+
+  // 4 Plataformas de Loops (colores del contrato)
+  const loopBoxes = [
+    { label: 'LOOP 1', color: summary.colores?.agente || '#7F77DD' },
+    { label: 'LOOP 2', color: summary.colores?.verificacion || '#1D9E75' },
+    { label: 'LOOP 3', color: summary.colores?.eventos || '#D4537E' },
+    { label: 'LOOP 4', color: summary.colores?.mejora || '#7A8B00' }
+  ];
+
+  const cardY = 128;
+  const cardW = Math.floor((w - 48 - 30) / 4);
+  const cardH = 148;
+
+  loopBoxes.forEach((lb, i) => {
+    const cx = 24 + i * (cardW + 10);
+    roundRectPath(ctx, cx, cardY, cardW, cardH, 12);
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+    ctx.fill();
+    ctx.strokeStyle = lb.color;
+    ctx.lineWidth = 2.4;
+    ctx.stroke();
+
+    ctx.fillStyle = lb.color;
+    ctx.beginPath();
+    ctx.arc(cx + cardW * 0.5, cardY + 56, 24, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 15px "JetBrains Mono", Consolas, monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText(lb.label, cx + cardW * 0.5, cardY + 114);
+    ctx.textAlign = 'left';
+  });
+
+  // Pie de pantalla con llamada a la acción para abrir a pantalla completa
+  const footY = h - 54;
+  ctx.fillStyle = '#1e293b';
+  ctx.fillRect(0, footY, w, 54);
+  ctx.fillStyle = '#4b8dff';
+  ctx.fillRect(0, footY, w, 2);
+
+  ctx.fillStyle = '#f8fafc';
+  ctx.font = 'bold 15px "JetBrains Mono", Consolas, monospace';
+  ctx.fillText('CLIC EN ESTA PANTALLA PARA ABRIR A PANTALLA COMPLETA (ESC PARA CERRAR) ⤢', 24, footY + 32);
+
+  ctx.restore();
+}
+
+
 function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
   const words = String(text || '').split(' ');
   let line = '';

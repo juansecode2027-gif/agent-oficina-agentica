@@ -14,30 +14,76 @@ export const AI_ENGINEERING_THEME = {
   id: 'ai-engineering',
   departmentTitle: 'AI ENGINEERING',
   neonSignText: 'AI ENGINEERING',
-  floorSubtitle: 'TORRE DEVMINUS · PISO AI ENGINEERING (P61–P72)',
+  floorSubtitle: 'ESTUDIO ARENA AL ATARDECER · AI ENGINEERING',
 
   palette: {
-    sceneBackground: 0x070b14,
-    fogColor: 0x070b14,
-    accentHex: 0x4b8dff,
-    accentCss: '#4b8dff',
-    accentSoftCss: 'rgba(75, 141, 255, 0.22)',
-    background: 0x070b14,
-    fog: 0x070b14,
-    floorMain: 0x0d1526,
-    floorWorkZone: 0x111c33,
-    floorCommandZone: 0x13203d,
-    floorGameCenter: 0x10192e,
-    wallMain: 0x0f172a,
-    wallAccent: 0x152238,
-    deskSurface: 0x1e293b,
-    deskLegs: 0x64748b,
-    chairBody: 0x0f172a,
-    serverRack: 0x0b1120,
-    glassTint: 0x4b8dff,
-    robotChassisMain: 0xe2e8f0, // Blanco mate / aluminio claro unificado
+    sceneBackground: 0x2c2119,
+    fogColor: 0x2c2119,
+    accentHex: 0xf2a541,
+    accentCss: '#F2A541',
+    accentSoftCss: 'rgba(242, 165, 65, 0.22)',
+    background: 0x2c2119,
+    fog: 0x2c2119,
+    floorMain: 0x3a2c22,
+    floorWorkZone: 0x433226,
+    floorCommandZone: 0x4b382a,
+    floorGameCenter: 0x34271e,
+    wallMain: 0x4a3a2e,
+    wallAccent: 0x433328,
+    deskSurface: 0xd9c3a0,
+    deskLegs: 0x4d3d30,
+    chairBody: 0x3e3229,
+    serverRack: 0x2a2018,
+    glassTint: 0xe8c26a,
+    robotChassisMain: 0xe2e8f0,
     robotChassisLeader: 0xf8fafc,
-    robotJointDark: 0x1e293b // Gris grafito
+    robotJointDark: 0x2e2a28
+  },
+
+  zones: {
+    coordina: {
+      id: 'coordina',
+      label: 'Coordina',
+      color: '#D9A441',
+      center: [-2.2, 0.6],
+      radius: 2.15,
+      isRound: true
+    },
+    entrada: {
+      id: 'entrada',
+      label: 'Entrada y diseño',
+      color: '#C8643B',
+      center: [-9.2, 2.5],
+      size: [4.6, 6.2]
+    },
+    'ola-1': {
+      id: 'ola-1',
+      label: 'Ola 1 (en paralelo)',
+      color: '#2F7F7A',
+      center: [-4.8, -5.0],
+      size: [13.8, 4.2]
+    },
+    'ola-2': {
+      id: 'ola-2',
+      label: 'Ola 2 y orquestación',
+      color: '#3D5A8C',
+      center: [5.8, -3.3],
+      size: [6.6, 7.6]
+    },
+    revision: {
+      id: 'revision',
+      label: 'Revisión',
+      color: '#8A4F7D',
+      center: [5.8, 4.2],
+      size: [6.6, 5.0]
+    },
+    juanse: {
+      id: 'juanse',
+      label: 'Puesto de Juanse (aprueba)',
+      color: '#E8C26A',
+      center: [-2.2, 6.8],
+      size: [5.2, 4.2]
+    }
   },
 
   decorations: {

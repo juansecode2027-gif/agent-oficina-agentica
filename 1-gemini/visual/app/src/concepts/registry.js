@@ -4,6 +4,9 @@ import { MegafactoryBuilder as Builder1 } from './concept1_builder.js';
 import { PIPELINE_STAGES as stages2 } from './concept2_data.js';
 import { MegafactoryBuilder as Builder2 } from './concept2_builder.js';
 
+import { PIPELINE_STAGES_3 as stages3, GIANT_ROBOT_HEIGHT_M } from './concept3_data.js';
+import { Concept3Builder as Builder3 } from './concept3_builder.js';
+
 import { PIPELINE_STAGES_4 as stages4 } from './concept4_data.js';
 import { Concept4Builder as Builder4 } from './concept4_builder.js';
 import { AI_ENGINEERING_DATA, buildOfficeStagesList } from '../offices/departments/ai_engineering_data.js';
@@ -40,6 +43,18 @@ export const CONCEPTS = {
     initialCamera: { x: -120, y: 310, z: 820 },
     initialTarget: { x: 60, y: 45, z: -45 }
   },
+  concept3: {
+    id: 'concept3',
+    number: 3,
+    title: `Concepto 3: Herradura de Distritos (10 Hangares), Torre DevMinus (770 m) & Robot Gigante IA (${GIANT_ROBOT_HEIGHT_M}m)`,
+    badge: 'CONCEPTO 03 // HERRADURA DE DISTRITOS & TORRE DEVMINUS 770M',
+    subtitle: `Herradura de 4 distritos y 10 hangares, Plaza Central (300 m radio), Robot IA (${GIANT_ROBOT_HEIGHT_M}m) y Torre DevMinus (770 m)`,
+    presetAtmosphere: 'sunset',
+    stages: stages3,
+    BuilderClass: Builder3,
+    initialCamera: { x: 0, y: 420, z: 1350 },
+    initialTarget: { x: 0, y: 150, z: -250 }
+  },
   concept4: {
     id: 'concept4',
     number: 4,
@@ -58,13 +73,13 @@ export const CONCEPTS = {
     isDepartmentOffice: true,
     officeData: AI_ENGINEERING_DATA,
     officeTheme: AI_ENGINEERING_THEME,
-    title: 'Oficina 3D · AI Engineering · Sede DevMinus',
-    badge: 'OFICINA PILOTO // AI ENGINEERING · 13 AGENTES 3-CLAUDE',
-    subtitle: 'Sala de AI Engineering (12 especialistas + Líder Orion), Pantalla Gigante de Arnés en 5 modos, Pantalla del Creador Juan y Centro de Juegos (Nintendo Switch 2 · GTA 6 recreación estilizada)',
-    presetAtmosphere: 'night',
+    title: 'Oficina 3D · AI Engineering · Arena al atardecer',
+    badge: 'OFICINA PILOTO // AI ENGINEERING · ARENA AL ATARDECER',
+    subtitle: 'Fábrica de agentes en estudio cálido: 12 agentes reales de AI Engineering, Cerebro 3D de Juanse, flujo numerado 1→17, Panel de Agentes y Centro de Juegos',
+    presetAtmosphere: 'sunset',
     stages: buildOfficeStagesList(AI_ENGINEERING_DATA),
     BuilderClass: AIEngineeringOfficeBuilder,
-    initialCamera: { x: 2.5, y: 11.8, z: 18.2 },
-    initialTarget: { x: 2.0, y: 1.5, z: -1.5 }
+    initialCamera: { x: -1.4, y: 12.6, z: 20.6 },
+    initialTarget: { x: 0.6, y: 1.1, z: -0.2 }
   }
 };
