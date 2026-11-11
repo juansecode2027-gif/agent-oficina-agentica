@@ -34,7 +34,7 @@ class DubaiMegafactoryApp {
   constructor() {
     this.canvas = document.getElementById('cad-viewport');
     const urlConcept = new URLSearchParams(window.location.search).get('concept');
-    this.currentConceptId = urlConcept && CONCEPTS[urlConcept] ? urlConcept : 'concept3';
+    this.currentConceptId = urlConcept && CONCEPTS[urlConcept] ? urlConcept : 'concept4';
     this.conceptConfig = CONCEPTS[this.currentConceptId];
     this.stages = this.conceptConfig.stages;
 
@@ -765,6 +765,7 @@ class DubaiMegafactoryApp {
       openai: 'OpenAI (ChatGPT)',
       memoria: 'Memoria',
       evals: 'Evals',
+      rag: 'RAG',
       topdown: 'Desde arriba'
     };
 
@@ -842,6 +843,8 @@ class DubaiMegafactoryApp {
       this.selectStage('hangar-memoria', false);
     } else if (preset === 'evals') {
       this.selectStage('hangar-evals', false);
+    } else if (preset === 'rag') {
+      this.selectStage('hangar-rag', false);
     } else if (preset === 'topdown') {
       this.closeContextCard();
       if (isC4) {
@@ -909,9 +912,11 @@ class DubaiMegafactoryApp {
           ? '🧠'
           : stage.codeNumber === 'EV'
             ? '📏'
-            : stage.codeNumber === 'AR'
-              ? '🗄️'
-              : SECTOR_ICONS[stage.step] || '🏢';
+            : stage.codeNumber === 'RG'
+              ? '🔎'
+              : stage.codeNumber === 'AR'
+                ? '🗄️'
+                : SECTOR_ICONS[stage.step] || '🏢';
       const numStr = this.formatStageNum(stage);
       const railBadge = isOffice
         ? isTower

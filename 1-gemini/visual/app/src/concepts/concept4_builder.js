@@ -22,6 +22,7 @@ import {
   ARCHIVADOR_Z,
   MEMORIA_Z,
   EVALS_Z,
+  RAG_Z,
   OPERACIONES_Z,
   ENTRANCE_Z,
   PORTAL_X,
@@ -2207,13 +2208,19 @@ export class Concept4Builder extends Concept3Builder {
       return;
     }
 
+    if (stage.id === 'hangar-rag') {
+      this.buildRagInterior4(group, stage, accentMat);
+      return;
+    }
+
     this.buildHighContrastMachinery(group, stage, accentMat);
   }
 
   /**
    * Conductos discretos en el suelo que conectan:
-   * - Archivador General (0, +260) <-> Memoria (+190, +188) (punteros sin duplicar contenido)
-   * - Memoria (+190, +188) -> Evals (+190, +336) (flujo de trazas)
+   * - Archivador General (-145, +270) <-> Memoria (+145, +270)
+   * - Memoria (+145, +270) -> Evals (+145, +475)
+   * - RAG (+145, +665) <-> Memoria (+145, +270) (borde este) y RAG <-> Archivador (-145, +270)
    */
   buildMemoryAndEvalsConduits() {
     // Punteros: línea recta en la fila Norte desde Archivador (-145, +270) hasta Memoria (+145, +270)
@@ -2243,6 +2250,52 @@ export class Concept4Builder extends Concept3Builder {
     );
     traceLink.position.set(CENTRAL_QUAD_X, 0.48, (traceStartZ + traceEndZ) * 0.5);
     this.scene.add(traceLink);
+
+    // RAG <-> Memoria: conducto lateral discreto en X = +204 (evita cruzar dentro de Evals) -> 1 InstancedMesh
+    const ragMemMat = new THREE.MeshBasicMaterial({
+      color: 0x818cf8,
+      transparent: true,
+      opacity: 0.5
+    });
+    const ragMemUnit = new THREE.BoxGeometry(1, 0.34, 1);
+    const ragMemInst = new THREE.InstancedMesh(ragMemUnit, ragMemMat, 3);
+    const dummy = new THREE.Object3D();
+    const zMemHook = MEMORIA_Z + 18;
+    const zRagHook = RAG_Z - 20;
+    const bypassX = CENTRAL_QUAD_X + 59; // +204 m
+    const wallEdgeX = CENTRAL_QUAD_X + 41; // +186 m
+    const segs = [
+      { x: (wallEdgeX + bypassX) * 0.5, z: zMemHook, sx: bypassX - wallEdgeX, sz: 2.8 },
+      { x: bypassX, z: (zMemHook + zRagHook) * 0.5, sx: 2.8, sz: zRagHook - zMemHook },
+      { x: (wallEdgeX + bypassX) * 0.5, z: zRagHook, sx: bypassX - wallEdgeX, sz: 2.8 }
+    ];
+    segs.forEach((s, i) => {
+      dummy.position.set(s.x, 0.48, s.z);
+      dummy.rotation.set(0, 0, 0);
+      dummy.scale.set(s.sx, 1, s.sz);
+      dummy.updateMatrix();
+      ragMemInst.setMatrixAt(i, dummy.matrix);
+    });
+    ragMemInst.instanceMatrix.needsUpdate = true;
+    this.scene.add(ragMemInst);
+
+    // RAG <-> Archivador: línea suave diagonal desde esquina NO de RAG (+104, +602) hasta SE de Archivador (-104, +336)
+    const pStart = new THREE.Vector3(CENTRAL_QUAD_X - 41, 0.46, RAG_Z - 63);
+    const pEnd = new THREE.Vector3(-CENTRAL_QUAD_X + 41, 0.46, ARCHIVADOR_Z + 63);
+    const dx = pEnd.x - pStart.x;
+    const dz = pEnd.z - pStart.z;
+    const diagLen = Math.hypot(dx, dz);
+    const ragArchConduit = new THREE.Mesh(
+      new THREE.BoxGeometry(diagLen, 0.3, 2.4),
+      new THREE.MeshBasicMaterial({
+        color: 0x818cf8,
+        transparent: true,
+        opacity: 0.36
+      })
+    );
+    ragArchConduit.position.set((pStart.x + pEnd.x) * 0.5, 0.46, (pStart.z + pEnd.z) * 0.5);
+    ragArchConduit.rotation.y = -Math.atan2(dz, dx);
+    this.scene.add(ragArchConduit);
   }
 
   /**
@@ -2250,8 +2303,8 @@ export class Concept4Builder extends Concept3Builder {
    */
   addDynamicMonitorScreen(parentGroup, stage, spec, drawFn) {
     const canvas = document.createElement('canvas');
-    canvas.width = 512;
-    canvas.height = 346;
+    canvas.width = spec.cw || 512;
+    canvas.height = spec.ch || 346;
     const ctx = canvas.getContext('2d');
     const tex = new THREE.CanvasTexture(canvas);
     tex.colorSpace = THREE.SRGBColorSpace;
@@ -2676,6 +2729,310 @@ export class Concept4Builder extends Concept3Builder {
     ctx.fillStyle = '#94a3b8';
     ctx.font = '600 12px "IBM Plex Mono", monospace';
     ctx.fillText('Alimentado por trazas de Episodic · Memoria', 20, h - 16);
+  }
+
+  /**
+   * Interior del hangar RAG:
+   * - 3 monitores grandes en U (Corpus, Búsquedas con citas y caso "no sé", y 16 Indicadores en 4 grupos)
+   * - Nube discreta de 30 puntos de embeddings suspendida en el centro (1 único InstancedMesh)
+   */
+  buildRagInterior4(group, stage, accentMat) {
+    const unitBox = new THREE.BoxGeometry(1, 1, 1);
+    const specs = [
+      { kind: 'corpus', x: 11, y: 11.5, z: -18.5, w: 17, h: 12.2, rotY: -Math.PI / 2 + 0.18, cw: 512, ch: 346 },
+      { kind: 'searches', x: 18, y: 11.5, z: 0, w: 18, h: 12.2, rotY: -Math.PI / 2, cw: 512, ch: 346 },
+      { kind: 'indicators', x: 11, y: 11.5, z: 18.5, w: 18, h: 12.2, rotY: -Math.PI / 2 - 0.18, cw: 640, ch: 432 }
+    ];
+
+    const backingInst = new THREE.InstancedMesh(unitBox, this.materials.darkCarbon, specs.length);
+    const frameInst = new THREE.InstancedMesh(unitBox, accentMat, specs.length);
+    const dummy = new THREE.Object3D();
+
+    specs.forEach((s, i) => {
+      dummy.position.set(s.x, s.y, s.z);
+      dummy.rotation.set(0, s.rotY, 0);
+      dummy.scale.set(s.w + 1.6, s.h + 1.6, 1.0);
+      dummy.updateMatrix();
+      backingInst.setMatrixAt(i, dummy.matrix);
+
+      dummy.scale.set(s.w + 2.4, s.h + 2.4, 0.55);
+      dummy.updateMatrix();
+      frameInst.setMatrixAt(i, dummy.matrix);
+    });
+    backingInst.instanceMatrix.needsUpdate = true;
+    frameInst.instanceMatrix.needsUpdate = true;
+    group.add(backingInst);
+    group.add(frameInst);
+
+    // 3 pedestales de índice vectorial instanciados (1 draw call)
+    const pedInst = new THREE.InstancedMesh(unitBox, this.materials.darkTitanium, 3);
+    [-16, 0, 16].forEach((pz, i) => {
+      dummy.position.set(-16, 4.2, pz);
+      dummy.rotation.set(0, 0, 0);
+      dummy.scale.set(3.2, 4.8, 3.2);
+      dummy.updateMatrix();
+      pedInst.setMatrixAt(i, dummy.matrix);
+    });
+    pedInst.instanceMatrix.needsUpdate = true;
+    group.add(pedInst);
+
+    // Nube pequeña de embeddings (30 puntos en 3 temas, 1 único InstancedMesh sin animación pesada)
+    const ptGeo = new THREE.IcosahedronGeometry(0.65, 0);
+    const ptMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+    const clusterColors = [
+      new THREE.Color(0x2dd4bf), // biblioteca-oficina
+      new THREE.Color(0xf472b6), // marketing-artefactos
+      new THREE.Color(0x818cf8)  // trazas y código
+    ];
+    const clusterCenters = [
+      [-10, 10.5, -10],
+      [-7, 13.0, 2],
+      [-11, 9.5, 11]
+    ];
+    const ptInst = new THREE.InstancedMesh(ptGeo, ptMat, 30);
+    for (let i = 0; i < 30; i++) {
+      const cIdx = i % 3;
+      const [cx, cy, cz] = clusterCenters[cIdx];
+      const ang = (i * 2.39996) % (Math.PI * 2);
+      const r = 1.6 + ((i * 7) % 5) * 0.7;
+      dummy.position.set(
+        cx + Math.cos(ang) * r,
+        cy + Math.sin(i * 1.7) * 1.9,
+        cz + Math.sin(ang) * r
+      );
+      dummy.rotation.set(0, 0, 0);
+      dummy.scale.setScalar(1);
+      dummy.updateMatrix();
+      ptInst.setMatrixAt(i, dummy.matrix);
+      ptInst.setColorAt(i, clusterColors[cIdx]);
+    }
+    ptInst.instanceMatrix.needsUpdate = true;
+    if (ptInst.instanceColor) ptInst.instanceColor.needsUpdate = true;
+    group.add(ptInst);
+
+    const ds = getConcept4MemoryEvalsDataSource();
+    specs.forEach((s) => {
+      this.addDynamicMonitorScreen(group, stage, s, (ctx, wPx, hPx, elapsedSec) => {
+        const ragData = ds.getRagMonitorsData(elapsedSec);
+        if (s.kind === 'corpus') {
+          this.drawRagCorpusCanvas(ctx, wPx, hPx, ragData);
+        } else if (s.kind === 'searches') {
+          this.drawRagSearchesCanvas(ctx, wPx, hPx, ragData);
+        } else {
+          this.drawRagIndicatorsCanvas(ctx, wPx, hPx, ragData);
+        }
+      });
+    });
+  }
+
+  drawRagCorpusCanvas(ctx, w, h, ragData) {
+    const cm = ragData.corpusMonitor;
+    ctx.fillStyle = '#070b14';
+    ctx.fillRect(0, 0, w, h);
+
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(0, 0, w, 68);
+    ctx.fillStyle = '#818cf8';
+    ctx.fillRect(0, 0, w, 6);
+
+    ctx.fillStyle = '#a5b4fc';
+    ctx.font = '800 21px "Space Grotesk", "Segoe UI", sans-serif';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(cm.title, 18, 26);
+
+    ctx.fillStyle = '#cbd5e1';
+    ctx.font = '600 12px "IBM Plex Sans", sans-serif';
+    ctx.fillText(cm.subtitle, 18, 50);
+
+    ctx.fillStyle = '#fbbf24';
+    ctx.font = '700 11px "IBM Plex Mono", monospace';
+    ctx.textAlign = 'right';
+    ctx.fillText('DATOS DE EJEMPLO', w - 14, 26);
+    ctx.textAlign = 'left';
+
+    cm.corpora.forEach((c, idx) => {
+      const y = 84 + idx * 72;
+      const isOk = c.status === 'actualizado';
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+      ctx.strokeStyle = isOk ? 'rgba(45, 212, 191, 0.45)' : 'rgba(251, 191, 36, 0.55)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(16, y, w - 32, 62, 8);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = '700 15px "IBM Plex Mono", monospace';
+      ctx.fillText(c.label, 28, y + 20);
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '600 12px "IBM Plex Sans", sans-serif';
+      ctx.fillText(`${c.detail}  ·  ${c.reindexedAt}`, 28, y + 43);
+
+      // Estado y barra actualizado / pendiente
+      const badgeColor = isOk ? '#34d399' : '#fbbf24';
+      ctx.textAlign = 'right';
+      ctx.fillStyle = badgeColor;
+      ctx.font = '700 12px "IBM Plex Mono", monospace';
+      ctx.fillText(c.status.toUpperCase(), w - 28, y + 20);
+      ctx.textAlign = 'left';
+
+      const barX = w - 150;
+      const barW = 122;
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(barX, y + 36, barW, 10);
+      ctx.fillStyle = badgeColor;
+      ctx.fillRect(barX, y + 36, Math.round(barW * c.progress), 10);
+    });
+
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.96)';
+    ctx.fillRect(0, h - 36, w, 36);
+    ctx.fillStyle = '#818cf8';
+    ctx.font = '700 12px "IBM Plex Sans", sans-serif';
+    ctx.fillText(cm.footerNote, 18, h - 18);
+  }
+
+  drawRagSearchesCanvas(ctx, w, h, ragData) {
+    const sm = ragData.searchesMonitor;
+    ctx.fillStyle = '#070b14';
+    ctx.fillRect(0, 0, w, h);
+
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(0, 0, w, 68);
+    ctx.fillStyle = '#818cf8';
+    ctx.fillRect(0, 0, w, 6);
+
+    ctx.fillStyle = '#a5b4fc';
+    ctx.font = '800 17px "Space Grotesk", "Segoe UI", sans-serif';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('2. BÚSQUEDAS · CON CITA', 18, 25);
+
+    ctx.fillStyle = '#cbd5e1';
+    ctx.font = '600 11px "IBM Plex Sans", sans-serif';
+    ctx.fillText(sm.subtitle, 18, 50);
+
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#fbbf24';
+    ctx.font = '700 10px "IBM Plex Mono", monospace';
+    ctx.fillText('DATOS DE EJEMPLO', w - 14, 25);
+    ctx.textAlign = 'left';
+
+    sm.queries.forEach((q, idx) => {
+      const y = 80 + idx * 74;
+      const isHighlight = idx === sm.activeQueryIndex;
+      const isAbst = q.isAbstention;
+      ctx.fillStyle = isAbst
+        ? 'rgba(245, 158, 11, 0.14)'
+        : isHighlight
+          ? 'rgba(129, 140, 248, 0.16)'
+          : 'rgba(15, 23, 42, 0.9)';
+      ctx.strokeStyle = isAbst
+        ? '#f59e0b'
+        : isHighlight
+          ? '#818cf8'
+          : 'rgba(148, 163, 184, 0.28)';
+      ctx.lineWidth = isHighlight || isAbst ? 2 : 1;
+      ctx.beginPath();
+      ctx.roundRect(16, y, w - 32, 66, 8);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = '700 13px "IBM Plex Sans", sans-serif';
+      ctx.fillText(q.query, 26, y + 17);
+
+      ctx.textAlign = 'right';
+      ctx.fillStyle = isAbst ? '#fbbf24' : '#34d399';
+      ctx.font = '700 12px "IBM Plex Mono", monospace';
+      ctx.fillText(`score ${q.score}`, w - 26, y + 17);
+      ctx.textAlign = 'left';
+
+      ctx.fillStyle = isAbst ? '#fde68a' : '#cbd5e1';
+      ctx.font = '500 11px "IBM Plex Sans", sans-serif';
+      ctx.fillText(q.excerpt.slice(0, 74), 26, y + 36);
+
+      ctx.fillStyle = isAbst ? '#fbbf24' : '#2dd4bf';
+      ctx.font = '700 11px "IBM Plex Mono", monospace';
+      ctx.fillText(`Cita: ${q.citation}  ·  ${q.corpus}`, 26, y + 54);
+    });
+
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.96)';
+    ctx.fillRect(0, h - 34, w, 34);
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '600 11px "IBM Plex Sans", sans-serif';
+    ctx.fillText(sm.footerNote, 18, h - 17);
+  }
+
+  drawRagIndicatorsCanvas(ctx, w, h, ragData) {
+    const im = ragData.indicatorsMonitor;
+    ctx.fillStyle = '#070b14';
+    ctx.fillRect(0, 0, w, h);
+
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(0, 0, w, 58);
+    ctx.fillStyle = '#818cf8';
+    ctx.fillRect(0, 0, w, 6);
+
+    ctx.fillStyle = '#a5b4fc';
+    ctx.font = '800 22px "Space Grotesk", "Segoe UI", sans-serif';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(im.title, 18, 24);
+
+    ctx.fillStyle = '#cbd5e1';
+    ctx.font = '600 12px "IBM Plex Sans", sans-serif';
+    ctx.fillText(im.subtitle, 18, 45);
+
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#fbbf24';
+    ctx.font = '700 12px "IBM Plex Mono", monospace';
+    ctx.fillText('DATOS DE EJEMPLO', w - 16, 26);
+    ctx.textAlign = 'left';
+
+    // Cuadrícula 2×2 para los 4 grupos (16 indicadores en total)
+    const cards = [
+      { g: im.groups[0], x: 16, y: 68, cw: 298, ch: 168 },  // A: 4 items
+      { g: im.groups[1], x: 326, y: 68, cw: 298, ch: 196 }, // B: 6 items
+      { g: im.groups[2], x: 16, y: 246, cw: 298, ch: 170 }, // C: 4 items
+      { g: im.groups[3], x: 326, y: 274, cw: 298, ch: 142 } // D: 2 items
+    ];
+
+    cards.forEach(({ g, x, y, cw, ch }) => {
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.28)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(x, y, cw, ch, 10);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = g.color;
+      ctx.font = '800 13px "Space Grotesk", sans-serif';
+      ctx.fillText(g.title, x + 12, y + 18);
+
+      const rowH = g.items.length >= 6 ? 26 : 32;
+      g.items.forEach((m, i) => {
+        const ry = y + 36 + i * rowH;
+        ctx.fillStyle = '#e2e8f0';
+        ctx.font = '600 11px "IBM Plex Mono", monospace';
+        ctx.fillText(m.name, x + 12, ry + 6);
+
+        ctx.textAlign = 'right';
+        ctx.fillStyle = g.color;
+        ctx.font = '700 11px "IBM Plex Mono", monospace';
+        ctx.fillText(m.value, x + cw - 12, ry + 6);
+        ctx.textAlign = 'left';
+
+        const bx = x + 12;
+        const bw = cw - 24;
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(bx, ry + 13, bw, 5);
+        ctx.fillStyle = g.color;
+        ctx.fillRect(bx, ry + 13, Math.round(bw * m.ratio), 5);
+      });
+    });
   }
 
   /**

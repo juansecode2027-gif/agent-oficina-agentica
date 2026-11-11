@@ -211,6 +211,135 @@ export class Concept4MemoryEvalsDataSource {
       }
     };
   }
+
+  /**
+   * @param {number} elapsedSec Para resaltar rotativamente las búsquedas de ejemplo
+   * @returns {object} Datos de ejemplo para los 3 monitores del hangar RAG (Corpus, Búsquedas, 16 Indicadores)
+   */
+  getRagMonitorsData(elapsedSec = 0) {
+    const queries = [
+      {
+        query: '¿Qué guarda Memoria vs Archivador?',
+        corpus: 'biblioteca-oficina',
+        status: 'CON CITA',
+        excerpt: 'El Archivador guarda el contenido completo; Memoria guarda solo punteros sin duplicar.',
+        citation: 'DECISIONES.md#A34',
+        score: '0.89',
+        isAbstention: false
+      },
+      {
+        query: '¿Cómo se dividen los pisos de Evals?',
+        corpus: 'biblioteca-oficina',
+        status: 'CON CITA',
+        excerpt: 'Dos pisos: General (arnés compartido) e Independiente (por piso, orquestación o agente).',
+        citation: 'DECISIONES.md#A20-A21',
+        score: '0.84',
+        isAbstention: false
+      },
+      {
+        query: '¿Clave privada de producción del cliente X?',
+        corpus: 'biblioteca-oficina',
+        status: 'UMBRAL NO SUPERADO',
+        excerpt: 'No sé — ningún fragmento supera el umbral (0.72). Sin cita inventada.',
+        citation: 'ABSTENCIÓN SEGURA (máx. 0.31)',
+        score: '0.31',
+        isAbstention: true
+      }
+    ];
+    const activeQueryIndex = Math.floor(elapsedSec / 5) % queries.length;
+
+    return {
+      sourceBadge: 'DATOS DE EJEMPLO · EMBEDDINGS LOCALES',
+      corpusMonitor: {
+        title: '1. CORPUS · ÍNDICES AISLADOS',
+        subtitle: 'Cada corpus conserva su propio índice (no se mezclan)',
+        footerNote: 'Embeddings locales en la máquina · Solo lectura con cita',
+        corpora: [
+          {
+            id: 'biblioteca-oficina',
+            label: 'biblioteca-oficina',
+            detail: '148 docs · 1,840 trozos',
+            reindexedAt: '2026-11-10 21:15',
+            status: 'actualizado',
+            progress: 1.0
+          },
+          {
+            id: 'marketing-artefactos',
+            label: 'marketing-artefactos',
+            detail: '64 docs · 912 trozos',
+            reindexedAt: '2026-11-10 19:40',
+            status: 'actualizado',
+            progress: 1.0
+          },
+          {
+            id: 'repo-cliente-externo',
+            label: 'repositorios externos (índice propio)',
+            detail: '32 docs · 410 trozos',
+            reindexedAt: '2026-11-09 18:05',
+            status: 'pendiente',
+            progress: 0.62
+          }
+        ]
+      },
+      searchesMonitor: {
+        title: '2. BÚSQUEDAS · CONSULTAS CON CITA',
+        subtitle: 'Significado + texto (umbral 0.72; si no hay fuente → «no sé»)',
+        footerNote: 'Herramienta de solo lectura para todas las oficinas · Punteros en Memoria Semantic',
+        activeQueryIndex,
+        queries
+      },
+      indicatorsMonitor: {
+        title: '3. INDICADORES RAG (16 MÉTRICAS)',
+        subtitle: 'Medición continua junto a Evals · Embeddings locales',
+        groups: [
+          {
+            id: 'A',
+            title: 'A. RECUPERACIÓN',
+            color: '#2dd4bf',
+            items: [
+              { name: 'Context Recall', value: '0.91', ratio: 0.91 },
+              { name: 'Context Precision', value: '0.88', ratio: 0.88 },
+              { name: 'Hit Rate / Recall@k', value: '0.94', ratio: 0.94 },
+              { name: 'MRR', value: '0.86', ratio: 0.86 }
+            ]
+          },
+          {
+            id: 'B',
+            title: 'B. GENERACIÓN',
+            color: '#818cf8',
+            items: [
+              { name: 'Faithfulness', value: '0.93', ratio: 0.93 },
+              { name: 'Answer Relevancy', value: '0.90', ratio: 0.9 },
+              { name: 'Answer Correctness', value: '0.89', ratio: 0.89 },
+              { name: 'Hallucination Rate', value: '0.03', ratio: 0.97 },
+              { name: 'Citation Accuracy', value: '0.96', ratio: 0.96 },
+              { name: 'Abstention Accuracy', value: '0.95', ratio: 0.95 }
+            ]
+          },
+          {
+            id: 'C',
+            title: 'C. OPERACIÓN',
+            color: '#38bdf8',
+            items: [
+              { name: 'Latency p50/p95·TTFT', value: '42/118·28ms', ratio: 0.86 },
+              { name: 'Token Usage', value: '640 tok/q', ratio: 0.82 },
+              { name: 'Cost per Query', value: '$0.000 loc.', ratio: 1.0 },
+              { name: 'Error Rate', value: '0.4 %', ratio: 0.96 }
+            ]
+          },
+          {
+            id: 'D',
+            title: 'D. USUARIOS',
+            color: '#f472b6',
+            items: [
+              { name: 'User Feedback Score', value: '4.7 / 5', ratio: 0.94 },
+              { name: 'Resolution / Escalation', value: '91% / 9%', ratio: 0.91 }
+            ]
+          }
+        ]
+      }
+    };
+  }
 }
 
 let activeDataSource = new Concept4MemoryEvalsDataSource();

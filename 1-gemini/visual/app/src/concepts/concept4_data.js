@@ -57,6 +57,7 @@ export const ARCHIVADOR_Z = 270;
 export const MEMORIA_Z = 270;
 export const OPERACIONES_Z = 475;
 export const EVALS_Z = 475;
+export const RAG_Z = 665;
 export const ENTRANCE_Z = 785;
 export const PORTAL_X = 175;
 export const PARKING_Z = 935;
@@ -259,6 +260,46 @@ export const PIPELINE_STAGES_4 = [
       'Recibe trazas desde Memoria (+145, +270 m) en simetría exacta con Centro de Operaciones (-145, +475 m).'
     ],
     pipelineRole: 'evaluación de calidad (Piso General y Piso Independiente)'
+  },
+  {
+    step: null,
+    codeNumber: 'RG',
+    isCentralAxis: true,
+    alignZAxis: true,
+    id: 'hangar-rag',
+    groupName: 'Archivo y Medición · Fila 3 (Este)',
+    code: 'RG // RAG',
+    shortName: 'RAG',
+    displayName: 'RAG',
+    signTitle: 'RAG',
+    roofTitle: 'RG · RAG',
+    name: 'RAG',
+    subtitle: 'Buscador local semántico y por texto con citas sobre la memoria Semantic y el Archivador',
+    category: 'Archivo y Medición · Recuperación con Citas',
+    color: '#818cf8',
+    accentHex: 0x818cf8,
+    position: { x: CENTRAL_QUAD_X, y: 0, z: RAG_Z },
+    dimensions: { width: HANGAR_W, height: HANGAR_H, depth: HANGAR_D },
+    minorNavesRow: [],
+    flowSteps: [
+      'Corpus',
+      'Trozos y metadatos',
+      'Embeddings locales',
+      'Índice texto + vectores',
+      'Búsqueda con citas',
+      'Indicadores'
+    ],
+    flowText: 'Corpus → Trozos y metadatos → Embeddings locales → Índice texto + vectores → Búsqueda con citas → Indicadores',
+    cameraOffset: { x: CENTRAL_QUAD_X - 75, y: 74, z: RAG_Z + 165 },
+    lookAtOffset: { x: CENTRAL_QUAD_X, y: 23, z: RAG_Z },
+    interiorCameraOffset: { x: CENTRAL_QUAD_X + 6, y: 34, z: RAG_Z + 62 },
+    interiorLookAtOffset: { x: CENTRAL_QUAD_X + 3, y: 12, z: RAG_Z - 12 },
+    machinery: [
+      'Busca por significado y texto con embeddings locales (los datos no salen de la máquina) y devuelve fragmentos con cita exacta, o "no sé" si no hay fuente.',
+      'Consulta la memoria Semantic en Memoria, extrae el contenido completo del Archivador General y reporta métricas medidas por Evals.',
+      'Índices aislados por corpus: biblioteca-oficina, marketing-artefactos y repositorios externos.'
+    ],
+    pipelineRole: 'búsqueda local con citas sobre Memoria Semantic y Archivador'
   },
 
   // =========================================================================
