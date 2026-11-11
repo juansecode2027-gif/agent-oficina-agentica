@@ -7,30 +7,44 @@
  * (`officeData`), su tema visual (`officeTheme`) y su fuente de datos
  * (`OfficeDataSource`).
  *
- * Cumple todas las reglas de arquitectura del Paso 2:
- * 1. `InstancedMesh` para todo mobiliario/equipo repetido (escritorios, patas,
- *    sillas, teclados, lámparas colgantes, bandejas de cables, racks, ventiladores
- *    GPU, plantas, consolas Nintendo Switch 2 y sillones del Centro de Juegos).
- * 2. Pool compartido de geometrías (`this.geos`) y materiales (`this.mats`).
- * 3. Redibujo de todos los Canvas 2D a 8–10 FPS (~110 ms por tick), nunca a 60 FPS.
- * 4. Separación estricta entre estructura 3D, renderizadores de pantalla,
- *    configuración de tema, configuración de datos e interfaz `OfficeDataSource`.
+ * Optimizaciones y limpieza visual aplicadas:
+ * 1. Tres zonas claramente delimitadas con su propio tapete de piso y rótulo
+ *    discreto a ras de suelo: SALA DE TRABAJO, PUESTO DE MANDO y CENTRO DE JUEGOS.
+ * 2. Robots con paleta neutra unificada (blanco mate, grafito y aluminio), sin
+ *    anillos en el piso; el estado vive en la luz del pecho y el color propio
+ *    del agente va en una insignia pequeña del hombro y en su chip ("Nova · Pruebas").
+ * 3. Puesto de mando con 6 botones (Entregable, Arnés, Orquestación, Bucle,
+ *    Repositorio, Métricas).
+ * 4. Clic en la Pantalla Gigante abre el informe web correspondiente en una
+ *    pestaña nueva tras validar la URL contra la lista blanca de orígenes.
+ * 5. InstancedMesh para mobiliario, soportes/marcos de monitores y estaciones,
+ *    más frustum culling para el redibujo de la Pantalla Gigante (~110 draw calls, 60 FPS).
  */
 
 import * as THREE from 'three';
 import { SimulatedHarnessDataSource } from '../datasource/OfficeDataSource.js';
+import { PanelAgentesRepository } from '../datasource/PanelAgentesDataSource.js';
 import {
   drawGiantWallScreen,
-  drawCreatorScreen,
   drawLeaderMonitor,
-  drawAgentMonitor,
   drawGameCenterScreen,
   createWhiteboardCanvas,
-  createWallArtCanvas
+  createWallArtCanvas,
+  drawProjectAgentsWallScreen
 } from './OfficeScreenRenderers.js';
 import { drawCommandIconCanvas } from '../themes/ai_engineering_theme.js';
+import {
+  buildJuanseBrainUnit,
+  buildProceduralExecutivePerson,
+  createGlowHaloTexture
+} from './ArenaPersonsAndBrain.js';
+import {
+  buildWorkflowFromJsonSteps,
+  rebuildFloorFlowRoute,
+  computePersonStatesSnapshot
+} from './WorkflowFlowController.js';
 
-const SCREEN_REDRAW_INTERVAL = 0.11; // ~9 FPS (entre 8 y 10 FPS)
+const SCREEN_REDRAW_INTERVAL = 0.14; // ~7 FPS para texturas dinámicas
 
 export class DepartmentOfficeBuilder {
   constructor(scene, stages, officeData, officeTheme, dataSource = null) {
@@ -52,24 +66,57 @@ export class DepartmentOfficeBuilder {
     };
     Object.values(this.categoryGroups).forEach((g) => this.scene.add(g));
 
-    // Pools compartidos de geometrías y materiales (Regla 2)
+    // Pools compartidos de geometrías y materiales
     this.geos = {};
     this.mats = {};
 
-    // Estado de pantallas y modo activo del Puesto de Mando
-    this.currentScreenMode = this.data.commandButtons?.[0]?.id || 'harness';
+    // Modo inicial: 'deliverable' (1. Entregable)
+    this.currentScreenMode = this.data.commandButtons?.[0]?.id || 'deliverable';
     this.lastScreenRedraw = -10;
+    this.lastStaticMonitorRedraw = -10;
     this.lastElapsed = 0;
     this.commandButtonMeshes = [];
 
+    // Frustum reutilizable para pausar redibujo de la pantalla gigante cuando no se ve
+    this._frustum = new THREE.Frustum();
+    this._projScreenMatrix = new THREE.Matrix4();
+    this.activeCamera = null;
+
     // Pantallas Canvas 2D registradas
     this.giantScreen = null;
-    this.creatorScreen = null;
+    this.projectAgentsWallScreen = null;
+    this.panelAgentesRepo = new PanelAgentesRepository();
     this.leaderMonitors = [];
     this.agentMonitors = new Map();
     this.gameCenterScreens = [];
 
-    // Robots 3D articulados (Líder + 12 especialistas)
+    // Personas ejecutivas 3D + Cerebro Humano de Juanse ("Arena al atardecer")
+    this.personControllers = new Map();
+    this.personById = new Map();
+    this.allPeople = [];
+    this.amberPool = [];
+    this.activeWorkLights = [];
+    this.travelerPointLight = null;
+    this.floorFlowGroup = new THREE.Group();
+    this.categoryGroups.core.add(this.floorFlowGroup);
+
+    this.flowState = {
+      activeStageIdx: 0,
+      activeStepIdx: 0,
+      stepProgress: 0.25,
+      isLiveRun: false,
+      liveCorridaData: null,
+      steps17: [],
+      flowStages: [],
+      stepNumsByPerson: new Map(),
+      flowPhases: [],
+      reducedMotion:
+        typeof window !== 'undefined' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    };
+    this.selectedStageId = 'lider-ai-engineering';
+
+    // Mantener compatibilidad con estructuras previas
     this.leaderRobot = null;
     this.agentRobots = new Map();
     this.gpuFanInstanced = null;
@@ -81,17 +128,17 @@ export class DepartmentOfficeBuilder {
     this.promptQueue = [...(this.data.creator?.sampleInstructions || [])];
     this.promptIndex = 0;
     this.creatorState = {
-      phase: 'typing', // 'typing' | 'dispatching' | 'monitoring'
+      phase: 'typing',
       promptObj: this.promptQueue[0] || {
         text: 'Líder, revisa el pull request y asigna pruebas de evaluación a Nova.',
-        targets: ['ingeniero-evaluacion-ia', 'ingeniero-llm', 'ingeniero-herramientas-mcp'],
+        targets: ['evaluador-ia', 'ingeniero-herramientas-mcp', 'ingeniero-prompts'],
         screenMode: 'orchestration',
         waveLabel: 'Ola 1 → Ola 2'
       },
       visibleText: '',
       charCursor: 0,
       phaseStartTime: 0,
-      targets: ['ingeniero-evaluacion-ia', 'ingeniero-llm', 'ingeniero-herramientas-mcp']
+      targets: ['evaluador-ia', 'ingeniero-herramientas-mcp', 'ingeniero-prompts']
     };
 
     // Líneas y partículas 3D de despacho de tareas (Líder -> Especialistas)
@@ -119,14 +166,17 @@ export class DepartmentOfficeBuilder {
       return {
         ...ag,
         id: ag.id || `agente-${idx + 1}`,
-        displayName: ag.displayName || ag.shortName || ag.name || `Agente ${idx + 1}`,
+        displayName: ag.alias || ag.displayName || ag.shortName || ag.name || `Agente ${idx + 1}`,
+        chipLabel: ag.chipLabel || ag.shortName || `${ag.alias || ag.name} · ${ag.shortRole || 'IA'}`,
         shortRole: ag.shortRole || ag.roleTitle || ag.role || 'Especialista IA',
         colorHex: ag.colorHex || ag.color || '#4b8dff',
         permission: ag.permission || ag.permissionRole || 'solo-lectura',
         activeTool: ag.activeTool || ag.primaryTool || 'Read / Grep',
         deliverable: ag.deliverable || 'entregable.md',
         deskPos: ag.deskPos || defaultDeskPos,
-        category: ag.category || 'core'
+        category: ag.category || 'core',
+        currentTask: ag.tasks?.[0] || ag.roleTitle || ag.deliverable,
+        recentHistory: ag.recentHistory || ag.tasks || []
       };
     });
 
@@ -134,35 +184,20 @@ export class DepartmentOfficeBuilder {
     const leader = {
       ...rawLeader,
       id: rawLeader.id || 'lider-ai-engineering',
-      displayName: rawLeader.displayName || rawLeader.shortName || rawLeader.name || 'Orion',
-      shortRole: rawLeader.shortRole || rawLeader.role || 'Líder de Departamento',
+      displayName: rawLeader.alias || rawLeader.displayName || 'Orion',
+      chipLabel: rawLeader.chipLabel || '★ Líder · Orion',
+      shortRole: rawLeader.shortRole || 'Líder',
       colorHex: rawLeader.colorHex || rawLeader.color || '#4b8dff',
-      deskPos: rawLeader.deskPos || [-2.0, 2.2]
+      deskPos: rawLeader.deskPos || [-2.0, 2.2],
+      currentTask: rawLeader.summary || 'Orquestando olas de AI Engineering',
+      recentHistory: rawLeader.recentHistory || []
     };
 
     const rawPrompts =
       raw.creator?.sampleInstructions ||
+      raw.creator?.samplePrompts ||
       raw.creatorPrompts ||
-      [
-        {
-          text: 'Líder, revisa el pull request del formulario de contacto y asigna las pruebas de evaluación a Nova y herramientas MCP a Orbit.',
-          targets: ['evaluador-ia', 'ingeniero-herramientas-mcp', 'ingeniero-llm'],
-          screenMode: 'orchestration',
-          waveLabel: 'Ola 1 → Ola 2 · Evaluación y MCP'
-        },
-        {
-          text: 'Orion, coordina con Vector y Veritas el pipeline RAG con citas verificables [n] antes de pasar a Aegis para auditoría de costos.',
-          targets: ['ingeniero-rag', 'ingeniero-citas-alucinaciones', 'revisor-seguridad-costos-ia'],
-          screenMode: 'harness',
-          waveLabel: 'Ola 2 → Revisión paralela'
-        },
-        {
-          text: 'Líder, ejecuta el bucle de evaluación contra linea-base.md con Lyra y Koda hasta superar el 94% sin exceder 760k tokens.',
-          targets: ['ingeniero-prompts', 'ingeniero-sistemas-agenticos', 'evaluador-ia', 'ingeniero-modelo-costo'],
-          screenMode: 'loop',
-          waveLabel: 'Bucle de verificación (vuelta 1/3)'
-        }
-      ];
+      [];
 
     const sampleInstructions = rawPrompts.map((p) =>
       typeof p === 'string'
@@ -176,11 +211,12 @@ export class DepartmentOfficeBuilder {
             text: p.text || p.prompt || 'Líder, coordina la siguiente ola del grafo de AI Engineering.',
             targets: p.targets || p.assignedAgents || specialists.slice(0, 3).map((s) => s.id),
             screenMode: p.screenMode || 'orchestration',
-            waveLabel: p.waveLabel || 'Ola 1 → Ola 2'
+            waveLabel: p.waveLabel || 'Ola 1 → Ola 2 · Ejecución activa'
           }
     );
 
-    const commandButtons = [
+    const commandButtons = raw.commandButtons || [
+      { id: 'deliverable', label: 'Entregable', iconId: 'deliverable' },
       { id: 'harness', label: 'Arnés', iconId: 'harness' },
       { id: 'orchestration', label: 'Orquestación', iconId: 'orchestration' },
       { id: 'loop', label: 'Bucle', iconId: 'loop' },
@@ -208,32 +244,24 @@ export class DepartmentOfficeBuilder {
       accentHex: raw.accentHex || '#4b8dff',
       accentColor: raw.accentColor || 0x4b8dff,
       palette: {
-        background: pal.background || 0x060a12,
-        fog: pal.fog || 0x060a12,
-        floorMain: pal.floorMain || 0x0f172a,
-        floorGameCenter: pal.floorGameCenter || 0x131c33,
-        wallMain: pal.wallMain || 0x111827,
-        wallAccent: pal.wallAccent || 0x172554,
+        background: pal.background || 0x070b14,
+        fog: pal.fog || 0x070b14,
+        floorMain: pal.floorMain || 0x0d1526,
+        floorWorkZone: pal.floorWorkZone || 0x111c33,
+        floorCommandZone: pal.floorCommandZone || 0x13203d,
+        floorGameCenter: pal.floorGameCenter || 0x10192e,
+        wallMain: pal.wallMain || 0x0f172a,
+        wallAccent: pal.wallAccent || 0x152238,
         deskSurface: pal.deskSurface || 0x1e293b,
-        deskLegs: pal.deskLegs || 0x475569,
-        chairBody: pal.chairBody || 0x1e293b,
-        serverRack: pal.serverRack || 0x0f172a,
-        glassTint: pal.glassTint || 0x4b8dff
+        deskLegs: pal.deskLegs || 0x64748b,
+        chairBody: pal.chairBody || 0x0f172a,
+        serverRack: pal.serverRack || 0x0b1120,
+        glassTint: pal.glassTint || 0x4b8dff,
+        robotChassisMain: pal.robotChassisMain || 0xe2e8f0,
+        robotChassisLeader: pal.robotChassisLeader || 0xf8fafc,
+        robotJointDark: pal.robotJointDark || 0x1e293b
       },
-      whiteboards: raw.whiteboards || [
-        {
-          title: 'ARQUITECTURA RAG & CITAS [n]',
-          subtitle: 'Ingesta → Chunking → Embeddings → Re-Rank → Citas'
-        },
-        {
-          title: 'BUCLE DE EVALUACIÓN (EVALS)',
-          subtitle: 'Línea Base → Dataset → Métricas → Gate ≥ 94%'
-        },
-        {
-          title: 'ARNÉS AGÉNTICO · 3-CLAUDE MCP',
-          subtitle: 'Pensar → Actuar → Observar → Verificar (760k cap)'
-        }
-      ]
+      whiteboards: raw.decorations?.whiteboards || raw.whiteboards || []
     };
   }
 
@@ -244,123 +272,167 @@ export class DepartmentOfficeBuilder {
   buildAll() {
     this.initSharedPools();
     this.setupOfficeAtmosphere();
-    this.buildArchitectureAndShell();
-    this.buildInstancedWorkstations();
-    this.buildLeaderPlatformAndCommandDesk();
+    this.buildArchitectureAndZones();
+    this.buildArenaPeopleAndZones();
+    this.buildPhysicalCommandConsole(1.05, 1.85);
     this.buildMainGiantWallScreen();
-    this.buildCreatorScreenUnit();
+    this.buildProjectAgentsWallScreen();
     this.buildGameCenterWing();
     this.buildAIEngineeringDecorations();
-    this.buildAllRobots();
     this.registerZoneStageTargets();
 
-    // Arrancar la primera orden del Creador Juan y poblar el despacho inicial
+    // Inicializar flujo de 17 pasos, esfera(s) ámbar y carga async desde feed
+    const pasosInit = this.data.orchestrationSteps || [];
+    this.applyWorkflowSteps(pasosInit);
+    this.initAmberPool();
+    this.positionAmberForStage(0, 0.42);
     this.startCreatorOrder(this.creatorState.promptObj, 0);
-    this.dispatchCurrentOrderToTeam(0);
-    // Colocar 2 de los agentes en pausa ya sentados jugando en el Centro de Juegos desde t=0
-    let seatedInitial = 0;
-    this.agentRobots.forEach((robot) => {
-      if (robot.state === 'to_break' && seatedInitial < 2) {
-        robot.group.position.copy(robot.targetPos);
-        robot.state = 'playing';
-        seatedInitial++;
-      }
-    });
-    // Primer renderizado inmediato de todas las pantallas Canvas
-    this.redrawAllScreens(0.01);
+    this.loadLoopLiveRunState();
+
+    this.redrawAllScreens(0.01, true);
   }
 
   initSharedPools() {
     const pal = this.theme.palette;
     this.geos = {
       box1: new THREE.BoxGeometry(1, 1, 1),
-      cyl1: new THREE.CylinderGeometry(1, 1, 1, 16),
-      sphere1: new THREE.SphereGeometry(1, 16, 12),
-      torusHalo: new THREE.TorusGeometry(0.32, 0.028, 12, 32),
-      ringFloor: new THREE.RingGeometry(0.75, 0.92, 32),
+      cyl1: new THREE.CylinderGeometry(1, 1, 1, 12),
+      sphere1: new THREE.SphereGeometry(1, 12, 10),
+      torusHalo: new THREE.TorusGeometry(0.32, 0.026, 10, 24),
       plane1: new THREE.PlaneGeometry(1, 1)
     };
 
     this.mats = {
       floorMain: new THREE.MeshStandardMaterial({
         color: pal.floorMain,
-        roughness: 0.75,
-        metalness: 0.15
+        roughness: 0.78,
+        metalness: 0.08
+      }),
+      floorWorkZone: new THREE.MeshStandardMaterial({
+        color: pal.floorWorkZone,
+        roughness: 0.74,
+        metalness: 0.08
+      }),
+      floorCommandZone: new THREE.MeshStandardMaterial({
+        color: pal.floorCommandZone,
+        roughness: 0.68,
+        metalness: 0.12
       }),
       floorGame: new THREE.MeshStandardMaterial({
         color: pal.floorGameCenter,
-        roughness: 0.65,
-        metalness: 0.2
+        roughness: 0.72,
+        metalness: 0.1
       }),
       wallMain: new THREE.MeshStandardMaterial({
         color: pal.wallMain,
-        roughness: 0.8,
-        metalness: 0.1
+        roughness: 0.84,
+        metalness: 0.06
       }),
       wallAccent: new THREE.MeshStandardMaterial({
         color: pal.wallAccent,
-        roughness: 0.55,
-        metalness: 0.25
+        roughness: 0.82,
+        metalness: 0.04,
+        envMapIntensity: 0.2
       }),
       accentGlow: new THREE.MeshStandardMaterial({
         color: this.theme.accentColor,
         emissive: this.theme.accentColor,
-        emissiveIntensity: 0.85,
+        emissiveIntensity: 0.62,
         roughness: 0.25,
-        metalness: 0.3
+        metalness: 0.25
       }),
       deskTop: new THREE.MeshStandardMaterial({
         color: pal.deskSurface,
-        roughness: 0.45,
-        metalness: 0.25
+        roughness: 0.62,
+        metalness: 0.05
       }),
       deskMetal: new THREE.MeshStandardMaterial({
         color: pal.deskLegs,
-        roughness: 0.35,
-        metalness: 0.75
+        roughness: 0.52,
+        metalness: 0.35
       }),
       chairBody: new THREE.MeshStandardMaterial({
         color: pal.chairBody,
-        roughness: 0.6,
-        metalness: 0.25
+        roughness: 0.65,
+        metalness: 0.2
       }),
       darkFrame: new THREE.MeshStandardMaterial({
-        color: 0x0b101d,
-        roughness: 0.35,
-        metalness: 0.65
+        color: 0x1e1916,
+        roughness: 0.4,
+        metalness: 0.55
       }),
       serverRack: new THREE.MeshStandardMaterial({
         color: pal.serverRack,
-        roughness: 0.4,
-        metalness: 0.7
+        roughness: 0.45,
+        metalness: 0.6
       }),
       plantPot: new THREE.MeshStandardMaterial({
-        color: 0x334155,
-        roughness: 0.7,
-        metalness: 0.15
+        color: 0x7b4c32,
+        roughness: 0.72,
+        metalness: 0.05
       }),
       plantLeaf: new THREE.MeshStandardMaterial({
-        color: 0x10b981,
-        roughness: 0.55,
-        metalness: 0.05
+        color: 0x45804f,
+        roughness: 0.58,
+        metalness: 0.04
       }),
       glassPartition: new THREE.MeshPhysicalMaterial({
         color: pal.glassTint,
         transparent: true,
-        opacity: 0.22,
-        roughness: 0.1,
-        metalness: 0.1
+        opacity: 0.18,
+        roughness: 0.14,
+        metalness: 0.08
+      }),
+      darkBronze: new THREE.MeshStandardMaterial({
+        color: 0x3b3028,
+        roughness: 0.46,
+        metalness: 0.42
+      }),
+      goldMat: new THREE.MeshStandardMaterial({
+        color: 0xe8c26a,
+        emissive: 0x7c5818,
+        emissiveIntensity: 0.35,
+        roughness: 0.34,
+        metalness: 0.62
+      }),
+      silverMat: new THREE.MeshStandardMaterial({
+        color: 0xcbd5e1,
+        roughness: 0.38,
+        metalness: 0.48
+      }),
+      chairDark: new THREE.MeshStandardMaterial({
+        color: 0x352c25,
+        roughness: 0.62,
+        metalness: 0.14
+      }),
+      charcoal: new THREE.MeshStandardMaterial({
+        color: 0x1e1916,
+        roughness: 0.55
+      }),
+      robotChassisWhite: new THREE.MeshStandardMaterial({
+        color: pal.robotChassisMain,
+        roughness: 0.32,
+        metalness: 0.35
+      }),
+      robotChassisLeader: new THREE.MeshStandardMaterial({
+        color: pal.robotChassisLeader,
+        roughness: 0.25,
+        metalness: 0.45
       }),
       robotDarkJoint: new THREE.MeshStandardMaterial({
-        color: 0x1e293b,
-        roughness: 0.4,
-        metalness: 0.7
+        color: pal.robotJointDark,
+        roughness: 0.42,
+        metalness: 0.68
       }),
       robotVisor: new THREE.MeshStandardMaterial({
         color: 0x050811,
         roughness: 0.15,
         metalness: 0.9
       }),
+      stateWorking: new THREE.MeshBasicMaterial({ color: 0xf2a541 }),
+      stateDispatched: new THREE.MeshBasicMaterial({ color: 0xe8c26a }),
+      stateWalking: new THREE.MeshBasicMaterial({ color: 0x38bdf8 }),
+      stateBreak: new THREE.MeshBasicMaterial({ color: 0x6ee7b7 }),
       switchCyan: new THREE.MeshStandardMaterial({
         color: 0x38bdf8,
         emissive: 0x0284c7,
@@ -374,100 +446,108 @@ export class DepartmentOfficeBuilder {
         roughness: 0.3
       }),
       loungeSofa: new THREE.MeshStandardMaterial({
-        color: 0x1e293b,
-        roughness: 0.65,
-        metalness: 0.12
+        color: 0x3f3229,
+        roughness: 0.68,
+        metalness: 0.08
       })
     };
   }
 
   setupOfficeAtmosphere() {
     this.scene.background = new THREE.Color(this.theme.palette.background);
-    this.scene.fog = new THREE.FogExp2(this.theme.palette.fog, 0.012);
+    this.scene.fog = new THREE.Fog(this.theme.palette.fog, 30, 74);
 
-    // Iluminación interior equilibrada para resaltar el azul cobalto #4b8dff
-    const hemi = new THREE.HemisphereLight(0xdbeafe, 0x0f172a, 0.85);
-    hemi.position.set(0, 14, 0);
+    // Luz ambiente cálida de estudio al atardecer
+    const hemi = new THREE.HemisphereLight(0xffcca0, 0x2a1e16, 0.72);
+    hemi.position.set(0, 15, 0);
     this.categoryGroups.infra.add(hemi);
 
-    const keyLight = new THREE.DirectionalLight(0xf8fafc, 1.15);
-    keyLight.position.set(8, 18, 12);
-    keyLight.castShadow = true;
-    keyLight.shadow.mapSize.set(2048, 2048);
-    keyLight.shadow.camera.left = -26;
-    keyLight.shadow.camera.right = 26;
-    keyLight.shadow.camera.top = 18;
-    keyLight.shadow.camera.bottom = -18;
-    this.categoryGroups.infra.add(keyLight);
+    // Luz rasante de atardecer entrando desde los ventanales del muro oeste
+    const sunsetKey = new THREE.DirectionalLight(0xffb070, 1.35);
+    sunsetKey.position.set(-18, 6.2, 5.5);
+    sunsetKey.castShadow = false;
+    this.categoryGroups.infra.add(sunsetKey);
 
-    const cobaltFill = new THREE.PointLight(this.theme.accentColor, 1.6, 28);
-    cobaltFill.position.set(-2, 5.2, -5.5);
-    this.categoryGroups.infra.add(cobaltFill);
+    // Relleno suave para lectura clara en zona de trabajo y juego
+    const studioFill = new THREE.PointLight(0xffd2a0, 0.85, 30);
+    studioFill.position.set(-2.0, 5.4, 2.5);
+    this.categoryGroups.infra.add(studioFill);
 
-    const gameCenterFill = new THREE.PointLight(0xa855f7, 1.2, 20);
+    const gameCenterFill = new THREE.PointLight(0xffb878, 0.8, 22);
     gameCenterFill.position.set(16.5, 4.5, -1.5);
     this.categoryGroups.infra.add(gameCenterFill);
+
+    // Pool de 4 luces cálidas puntuales para recortar los puestos activos (olas en paralelo)
+    this.activeWorkLights = [];
+    for (let i = 0; i < 4; i++) {
+      const wl = new THREE.PointLight(0xffd699, 0, 5.5, 1.7);
+      wl.position.set(0, 2.45, 0);
+      this.categoryGroups.infra.add(wl);
+      this.activeWorkLights.push(wl);
+    }
   }
 
   // ==========================================================================
-  // ARQUITECTURA DE SALA PRINCIPAL + ALA CONECTADA DEL CENTRO DE JUEGOS
+  // ARQUITECTURA Y LAS 3 ZONAS DELIMITADAS CON TAPETE Y RÓTULO DE PISO
   // ==========================================================================
 
-  buildArchitectureAndShell() {
+  buildArchitectureAndZones() {
     const root = this.categoryGroups.infra;
 
-    // Piso de la Sala Principal de AI Engineering (x: -15 a +9.5, z: -10 a +10)
+    // Piso de nogal oscuro (#3A2C22)
     const mainFloor = new THREE.Mesh(this.geos.box1, this.mats.floorMain);
-    mainFloor.scale.set(25, 0.2, 20);
-    mainFloor.position.set(-2.5, -0.1, 0);
-    mainFloor.receiveShadow = true;
+    mainFloor.scale.set(38.4, 0.2, 20.4);
+    mainFloor.position.set(4.0, -0.1, 0);
     root.add(mainFloor);
 
-    // Piso del Centro de Juegos conectado a la derecha (x: +10 a +23, z: -10 a +10)
-    const gameFloor = new THREE.Mesh(this.geos.box1, this.mats.floorGame);
-    gameFloor.scale.set(13, 0.2, 20);
-    gameFloor.position.set(16.5, -0.09, 0);
-    gameFloor.receiveShadow = true;
-    root.add(gameFloor);
-
-    // Grilla técnica sutil sobre toda la planta
-    const grid = new THREE.GridHelper(48, 48, this.theme.accentColor, 0x1e293b);
-    grid.position.set(4, 0.01, 0);
-    grid.material.opacity = 0.22;
-    grid.material.transparent = true;
-    root.add(grid);
-
-    // Muro Norte principal (Muro de acento con la Pantalla Gigante y el Neón)
+    // Muros café humo (#4A3A2E / #433328)
     const northWall = new THREE.Mesh(this.geos.box1, this.mats.wallAccent);
-    northWall.scale.set(38, 6.2, 0.35);
-    northWall.position.set(4, 3.1, -10.1);
-    northWall.receiveShadow = true;
+    northWall.scale.set(38.4, 6.4, 0.35);
+    northWall.position.set(4, 3.2, -10.1);
     root.add(northWall);
 
-    // Franja luminosa azul cobalto (#4b8dff) a lo largo del muro norte y rodapié
-    const topNeonBar = new THREE.Mesh(this.geos.box1, this.mats.accentGlow);
-    topNeonBar.scale.set(37.6, 0.09, 0.12);
-    topNeonBar.position.set(4, 5.95, -9.88);
-    root.add(topNeonBar);
+    // Moldura cálida en muro norte
+    const topWarmTrim = new THREE.Mesh(this.geos.box1, this.mats.darkBronze);
+    topWarmTrim.scale.set(38.0, 0.12, 0.14);
+    topWarmTrim.position.set(4, 6.0, -9.88);
+    root.add(topWarmTrim);
 
-    const bottomNeonBar = new THREE.Mesh(this.geos.box1, this.mats.accentGlow);
-    bottomNeonBar.scale.set(37.6, 0.06, 0.12);
-    bottomNeonBar.position.set(4, 0.12, -9.88);
-    root.add(bottomNeonBar);
-
-    // Muro Oeste (detrás de pizarras y rack de servidores)
     const westWall = new THREE.Mesh(this.geos.box1, this.mats.wallMain);
-    westWall.scale.set(0.35, 6.2, 20.4);
-    westWall.position.set(-15.1, 3.1, 0);
+    westWall.scale.set(0.35, 6.4, 20.4);
+    westWall.position.set(-15.1, 3.2, 0);
     root.add(westWall);
 
-    // Muro Este (cierre del Centro de Juegos)
     const eastWall = new THREE.Mesh(this.geos.box1, this.mats.wallMain);
-    eastWall.scale.set(0.35, 6.2, 20.4);
-    eastWall.position.set(23.1, 3.1, 0);
+    eastWall.scale.set(0.35, 6.4, 20.4);
+    eastWall.position.set(23.1, 3.2, 0);
     root.add(eastWall);
 
-    // Semimuro de vidrio con pórtico abierto entre Sala de Trabajo y Centro de Juegos (x = +10)
+    // Ventanales altos de atardecer en muro oeste con resplandor ámbar (#FFB070)
+    [-5.2, 0.0, 5.2].forEach((wz) => {
+      const frame = new THREE.Mesh(this.geos.box1, this.mats.darkBronze);
+      frame.scale.set(0.18, 3.85, 3.65);
+      frame.position.set(-14.9, 3.25, wz);
+      root.add(frame);
+
+      const pane = new THREE.Mesh(
+        this.geos.box1,
+        new THREE.MeshBasicMaterial({ color: 0xffb070, transparent: true, opacity: 0.54 })
+      );
+      pane.scale.set(0.06, 3.45, 3.25);
+      pane.position.set(-14.84, 3.25, wz);
+      root.add(pane);
+    });
+
+    // Zona 3: Centro de Juegos al este (piso oscuro cálido y semimuro de vidrio ámbar)
+    const gameFloor = new THREE.Mesh(this.geos.box1, this.mats.floorGame);
+    gameFloor.scale.set(12.6, 0.025, 19.2);
+    gameFloor.position.set(16.5, 0.012, 0);
+    root.add(gameFloor);
+
+    const gameZoneSign = this.createFloorZoneLabelMesh('ZONA 03 · CENTRO DE JUEGOS · PAUSA ACTIVA', '#E8C26A');
+    gameZoneSign.position.set(16.5, 0.028, 8.8);
+    root.add(gameZoneSign);
+
     const glassNorth = new THREE.Mesh(this.geos.box1, this.mats.glassPartition);
     glassNorth.scale.set(0.12, 4.4, 6.2);
     glassNorth.position.set(10.0, 2.2, -6.8);
@@ -478,219 +558,313 @@ export class DepartmentOfficeBuilder {
     glassSouth.position.set(10.0, 2.2, 6.8);
     root.add(glassSouth);
 
-    // Marco luminoso azul cobalto sobre el pórtico hacia el Centro de Juegos
-    const portalHeader = new THREE.Mesh(this.geos.box1, this.mats.accentGlow);
-    portalHeader.scale.set(0.22, 0.16, 7.4);
+    const portalHeader = new THREE.Mesh(this.geos.box1, this.mats.goldMat);
+    portalHeader.scale.set(0.22, 0.14, 7.4);
     portalHeader.position.set(10.0, 4.45, 0);
     root.add(portalHeader);
-  }
 
-  // ==========================================================================
-  // PUESTOS DE LOS 12 ESPECIALISTAS CON INSTANCEDMESH (REGLA 1)
-  // ==========================================================================
+    // 6 Zonas con halo de color saturado en el piso de nogal y lámpara cálida superior
+    const zones = Object.values(this.theme.zones || {});
+    zones.forEach((z) => {
+      const haloTex = createGlowHaloTexture(z.color);
+      if (z.isRound) {
+        const haloDisc = new THREE.Mesh(
+          new THREE.PlaneGeometry(z.radius * 2.5, z.radius * 2.5),
+          new THREE.MeshBasicMaterial({ map: haloTex, transparent: true, depthWrite: false })
+        );
+        haloDisc.rotation.x = -Math.PI / 2;
+        haloDisc.position.set(z.center[0], 0.014, z.center[1]);
+        root.add(haloDisc);
 
-  buildInstancedWorkstations() {
-    const specialists = this.data.specialists || [];
-    const count = specialists.length;
-    if (!count) return;
+        const podiumRim = new THREE.Mesh(
+          new THREE.CylinderGeometry(z.radius + 0.08, z.radius + 0.12, 0.14, 36),
+          new THREE.MeshStandardMaterial({
+            color: z.color,
+            emissive: z.color,
+            emissiveIntensity: 0.42,
+            roughness: 0.4
+          })
+        );
+        podiumRim.position.set(z.center[0], 0.07, z.center[1]);
+        root.add(podiumRim);
 
-    const group = this.categoryGroups.core;
-    const dummy = new THREE.Object3D();
+        const podiumTop = new THREE.Mesh(
+          new THREE.CylinderGeometry(z.radius, z.radius, 0.16, 36),
+          new THREE.MeshStandardMaterial({ color: 0x4c392a, roughness: 0.68 })
+        );
+        podiumTop.position.set(z.center[0], 0.08, z.center[1]);
+        root.add(podiumTop);
 
-    // 1. Tableros de escritorio (12 instancias)
-    const deskTopInst = new THREE.InstancedMesh(this.geos.box1, this.mats.deskTop, count);
-    deskTopInst.castShadow = true;
-    deskTopInst.receiveShadow = true;
+        const lamp = new THREE.PointLight(new THREE.Color(z.color), 0.72, 9);
+        lamp.position.set(z.center[0], 3.8, z.center[1]);
+        root.add(lamp);
 
-    // 2. Patas metálicas (48 instancias = 4 por escritorio)
-    const deskLegsInst = new THREE.InstancedMesh(this.geos.cyl1, this.mats.deskMetal, count * 4);
+        const lblMesh = this.createFloorZoneLabelMesh(z.label.toUpperCase(), z.color, 2.5, 0.36);
+        lblMesh.position.set(z.center[0], 0.168, z.center[1] + 1.5);
+        root.add(lblMesh);
+      } else {
+        const [w, d] = z.size;
+        const floorPool = new THREE.Mesh(
+          new THREE.PlaneGeometry(w * 1.14, d * 1.14),
+          new THREE.MeshBasicMaterial({ map: haloTex, transparent: true, depthWrite: false })
+        );
+        floorPool.rotation.x = -Math.PI / 2;
+        floorPool.position.set(z.center[0], 0.013, z.center[1]);
+        root.add(floorPool);
 
-    // 3. Franjas frontales luminosas en azul cobalto (12 instancias)
-    const deskStripInst = new THREE.InstancedMesh(this.geos.box1, this.mats.accentGlow, count);
+        const outlineGroup = new THREE.Group();
+        outlineGroup.position.set(z.center[0], 0.018, z.center[1]);
+        const lineMat = new THREE.MeshBasicMaterial({
+          color: new THREE.Color(z.color),
+          transparent: true,
+          opacity: 0.84
+        });
+        const barN = new THREE.Mesh(this.geos.box1, lineMat);
+        barN.scale.set(w, 0.02, 0.06);
+        barN.position.set(0, 0, -d * 0.5);
+        const barS = new THREE.Mesh(this.geos.box1, lineMat);
+        barS.scale.set(w, 0.02, 0.06);
+        barS.position.set(0, 0, d * 0.5);
+        const barW = new THREE.Mesh(this.geos.box1, lineMat);
+        barW.scale.set(0.06, 0.02, d);
+        barW.position.set(-w * 0.5, 0, 0);
+        const barE = new THREE.Mesh(this.geos.box1, lineMat);
+        barE.scale.set(0.06, 0.02, d);
+        barE.position.set(w * 0.5, 0, 0);
+        outlineGroup.add(barN, barS, barW, barE);
+        root.add(outlineGroup);
 
-    // 4. Teclados mecánicos (12 instancias)
-    const keyboardInst = new THREE.InstancedMesh(this.geos.box1, this.mats.darkFrame, count);
+        const lamp = new THREE.PointLight(new THREE.Color(z.color), 0.48, 10);
+        lamp.position.set(z.center[0], 4.0, z.center[1]);
+        root.add(lamp);
 
-    // 5. Sillas ergonómicas: asiento + respaldo + columna (12 instancias cada una)
-    const chairSeatInst = new THREE.InstancedMesh(this.geos.box1, this.mats.chairBody, count);
-    const chairBackInst = new THREE.InstancedMesh(this.geos.box1, this.mats.chairBody, count);
-    const chairStemInst = new THREE.InstancedMesh(this.geos.cyl1, this.mats.deskMetal, count);
-
-    specialists.forEach((ag, i) => {
-      const [dx, dz] = ag.deskPos;
-
-      // Tablero del escritorio (1.75 m × 0.07 m × 0.88 m a altura 0.76 m)
-      dummy.position.set(dx, 0.76, dz);
-      dummy.rotation.set(0, 0, 0);
-      dummy.scale.set(1.75, 0.07, 0.88);
-      dummy.updateMatrix();
-      deskTopInst.setMatrixAt(i, dummy.matrix);
-
-      // Franja frontal #4b8dff mirando hacia el norte
-      dummy.position.set(dx, 0.76, dz - 0.44);
-      dummy.scale.set(1.72, 0.05, 0.03);
-      dummy.updateMatrix();
-      deskStripInst.setMatrixAt(i, dummy.matrix);
-
-      // Teclado sobre el escritorio
-      dummy.position.set(dx, 0.81, dz + 0.14);
-      dummy.scale.set(0.46, 0.025, 0.16);
-      dummy.updateMatrix();
-      keyboardInst.setMatrixAt(i, dummy.matrix);
-
-      // 4 patas por escritorio
-      const legOffsets = [
-        [-0.78, -0.36],
-        [0.78, -0.36],
-        [-0.78, 0.36],
-        [0.78, 0.36]
-      ];
-      legOffsets.forEach(([ox, oz], legIdx) => {
-        dummy.position.set(dx + ox, 0.38, dz + oz);
-        dummy.scale.set(0.035, 0.76, 0.035);
-        dummy.updateMatrix();
-        deskLegsInst.setMatrixAt(i * 4 + legIdx, dummy.matrix);
-      });
-
-      // Silla ergonómica detrás del escritorio (z + 0.68)
-      const chairZ = dz + 0.68;
-      dummy.position.set(dx, 0.46, chairZ);
-      dummy.scale.set(0.52, 0.07, 0.52);
-      dummy.updateMatrix();
-      chairSeatInst.setMatrixAt(i, dummy.matrix);
-
-      dummy.position.set(dx, 0.82, chairZ + 0.23);
-      dummy.scale.set(0.48, 0.62, 0.07);
-      dummy.updateMatrix();
-      chairBackInst.setMatrixAt(i, dummy.matrix);
-
-      dummy.position.set(dx, 0.23, chairZ);
-      dummy.scale.set(0.04, 0.46, 0.04);
-      dummy.updateMatrix();
-      chairStemInst.setMatrixAt(i, dummy.matrix);
-
-      // Monitor individual con Canvas 2D vivo sobre el escritorio
-      this.createSpecialistMonitor(ag);
-    });
-
-    [
-      deskTopInst,
-      deskLegsInst,
-      deskStripInst,
-      keyboardInst,
-      chairSeatInst,
-      chairBackInst,
-      chairStemInst
-    ].forEach((inst) => {
-      inst.instanceMatrix.needsUpdate = true;
-      group.add(inst);
+        const lblW = Math.min(w - 0.4, 4.3);
+        const lblMesh = this.createFloorZoneLabelMesh(z.label.toUpperCase(), z.color, lblW, 0.4);
+        lblMesh.position.set(z.center[0], 0.026, z.center[1] + d * 0.5 - 0.34);
+        root.add(lblMesh);
+      }
     });
   }
 
-  createSpecialistMonitor(agentConfig) {
-    const [dx, dz] = agentConfig.deskPos;
-    const monGroup = new THREE.Group();
-    monGroup.position.set(dx, 0.8, dz - 0.18);
-
-    // Soporte y marco del monitor
-    const stand = new THREE.Mesh(this.geos.box1, this.mats.deskMetal);
-    stand.scale.set(0.08, 0.32, 0.08);
-    stand.position.set(0, 0.16, -0.04);
-    monGroup.add(stand);
-
-    const frame = new THREE.Mesh(this.geos.box1, this.mats.darkFrame);
-    frame.scale.set(0.92, 0.56, 0.04);
-    frame.position.set(0, 0.44, 0);
-    monGroup.add(frame);
-
-    // Canvas 2D para el contenido vivo de la especialidad (redibujado a ~9 FPS)
+  createFloorZoneLabelMesh(text, accentHex = '#F2A541', scaleX = 6.2, scaleZ = 0.58) {
     const canvas = document.createElement('canvas');
-    canvas.width = 320;
-    canvas.height = 192;
+    canvas.width = 768;
+    canvas.height = 76;
     const ctx = canvas.getContext('2d');
+
+    ctx.fillStyle = 'rgba(28, 21, 16, 0.92)';
+    ctx.strokeStyle = accentHex;
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.roundRect(6, 6, 756, 64, 12);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#FAF4EB';
+    ctx.font = 'bold 24px "Jost", "Space Grotesk", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, 384, 38);
+
     const tex = new THREE.CanvasTexture(canvas);
     tex.colorSpace = THREE.SRGBColorSpace;
-
-    const screenMat = new THREE.MeshBasicMaterial({ map: tex });
-    const screenMesh = new THREE.Mesh(this.geos.plane1, screenMat);
-    screenMesh.scale.set(0.86, 0.5, 1);
-    screenMesh.position.set(0, 0.44, 0.024);
-    monGroup.add(screenMesh);
-
-    this.categoryGroups.core.add(monGroup);
-    this.agentMonitors.set(agentConfig.id, { canvas, ctx, tex, agentConfig });
+    const mesh = new THREE.Mesh(
+      this.geos.plane1,
+      new THREE.MeshBasicMaterial({ map: tex, transparent: true })
+    );
+    mesh.rotation.x = -Math.PI * 0.5;
+    mesh.scale.set(scaleX, scaleZ, 1);
+    return mesh;
   }
 
   // ==========================================================================
-  // PLATAFORMA ELEVADA DEL LÍDER (ORION · 3 MONITORES) Y PUESTO DE MANDO 3D
+  // PERSONAS EJECUTIVAS + CEREBRO HUMANO 3D DE JUANSE + FLUJO 1 → 17
   // ==========================================================================
 
-  buildLeaderPlatformAndCommandDesk() {
-    const group = this.categoryGroups.core;
-    const [lx, lz] = this.data.leader.deskPos; // [-2.0, 2.2]
+  buildArenaPeopleAndZones() {
+    this.personControllers.clear();
+    this.personById.clear();
+    this.allPeople = [
+      this.data.leader,
+      ...(this.data.specialists || []),
+      ...(this.data.humanGate ? [this.data.humanGate] : [])
+    ].filter(Boolean);
 
-    // Plataforma circular elevada del Líder con borde luminoso azul cobalto (#4b8dff)
-    const platform = new THREE.Mesh(this.geos.cyl1, this.mats.wallAccent);
-    platform.scale.set(2.35, 0.24, 2.35);
-    platform.position.set(lx, 0.12, lz + 0.35);
-    platform.receiveShadow = true;
-    group.add(platform);
+    const registerPick = (mesh) => {
+      if (mesh && !this.pickableMeshes.includes(mesh)) {
+        this.pickableMeshes.push(mesh);
+      }
+    };
 
-    const platformRim = new THREE.Mesh(this.geos.cyl1, this.mats.accentGlow);
-    platformRim.scale.set(2.4, 0.05, 2.4);
-    platformRim.position.set(lx, 0.24, lz + 0.35);
-    group.add(platformRim);
+    const zones = this.theme.zones || {};
+    this.allPeople.forEach((p, idx) => {
+      this.personById.set(p.id, p);
+      const zColor = p.isJuanse ? '#E8C26A' : zones[p.zone]?.color || p.colorHex || '#F2A541';
 
-    // Escritorio ancho de comando del Líder (3 monitores)
-    const leaderDesk = new THREE.Mesh(this.geos.box1, this.mats.deskTop);
-    leaderDesk.scale.set(2.55, 0.08, 1.0);
-    leaderDesk.position.set(lx, 1.0, lz);
-    leaderDesk.castShadow = true;
-    group.add(leaderDesk);
+      const ctrl = p.isBrain
+        ? buildJuanseBrainUnit({
+            rootGroup: this.categoryGroups.core,
+            personData: p,
+            mats: this.mats,
+            registerPickable: registerPick
+          })
+        : buildProceduralExecutivePerson({
+            rootGroup: this.categoryGroups.core,
+            personData: p,
+            index: idx,
+            zoneColor: zColor,
+            mats: this.mats,
+            registerPickable: registerPick
+          });
 
-    const leaderDeskFront = new THREE.Mesh(this.geos.box1, this.mats.accentGlow);
-    leaderDeskFront.scale.set(2.5, 0.06, 0.04);
-    leaderDeskFront.position.set(lx, 1.0, lz - 0.5);
-    group.add(leaderDeskFront);
-
-    // 3 Monitores curvos para Orion (Plan, Orquestación y Presupuesto 760k)
-    const monOffsets = [
-      { x: -0.84, z: -0.14, rotY: 0.26 },
-      { x: 0.0, z: -0.24, rotY: 0.0 },
-      { x: 0.84, z: -0.14, rotY: -0.26 }
-    ];
-
-    monOffsets.forEach((mo, idx) => {
-      const holder = new THREE.Group();
-      holder.position.set(lx + mo.x, 1.04, lz + mo.z);
-      holder.rotation.y = mo.rotY;
-
-      const frame = new THREE.Mesh(this.geos.box1, this.mats.darkFrame);
-      frame.scale.set(0.78, 0.48, 0.04);
-      frame.position.set(0, 0.36, 0);
-      holder.add(frame);
-
-      const canvas = document.createElement('canvas');
-      canvas.width = 280;
-      canvas.height = 170;
-      const ctx = canvas.getContext('2d');
-      const tex = new THREE.CanvasTexture(canvas);
-      tex.colorSpace = THREE.SRGBColorSpace;
-
-      const screen = new THREE.Mesh(
-        this.geos.plane1,
-        new THREE.MeshBasicMaterial({ map: tex })
-      );
-      screen.scale.set(0.73, 0.43, 1);
-      screen.position.set(0, 0.36, 0.025);
-      holder.add(screen);
-
-      group.add(holder);
-      this.leaderMonitors.push({ canvas, ctx, tex, screenIndex: idx });
+      this.personControllers.set(p.id, ctrl);
+      this.stageMeshes.set(p.id, ctrl.root);
+      this.nodePositionMap.set(p.id, new THREE.Vector3(p.deskPos[0], p.isBrain ? 1.4 : 1.15, p.deskPos[1]));
     });
+  }
 
-    // Consola física de Puesto de Mando con los 5 botones 3D clicables
-    this.buildPhysicalCommandConsole(lx + 2.85, lz + 0.35);
+  applyWorkflowSteps(rawPasos) {
+    const wf = buildWorkflowFromJsonSteps(rawPasos, this.personById);
+    this.flowState.steps17 = wf.steps17;
+    this.flowState.flowStages = wf.flowStages;
+    this.flowState.stepNumsByPerson = wf.stepNumsByPerson;
+    this.flowState.flowPhases = wf.flowPhases;
+
+    rebuildFloorFlowRoute({
+      floorFlowGroup: this.floorFlowGroup,
+      steps17: wf.steps17,
+      flowStages: wf.flowStages,
+      personById: this.personById
+    });
+  }
+
+  initAmberPool() {
+    const group = this.categoryGroups.core;
+    this.travelerPointLight = new THREE.PointLight(0xf2a541, 1.45, 7.5);
+    this.travelerPointLight.position.set(-9.4, 2.1, 4.1);
+    group.add(this.travelerPointLight);
+
+    this.amberPool = [];
+    for (let slot = 0; slot < 4; slot++) {
+      const sphere = new THREE.Mesh(
+        new THREE.SphereGeometry(0.18, 16, 14),
+        new THREE.MeshBasicMaterial({ color: 0xf2a541 })
+      );
+      sphere.visible = slot === 0;
+      group.add(sphere);
+
+      const trail = [];
+      for (let t = 0; t < 5; t++) {
+        const dot = new THREE.Mesh(
+          new THREE.SphereGeometry(0.13 - t * 0.02, 10, 8),
+          new THREE.MeshBasicMaterial({
+            color: 0xf2a541,
+            transparent: true,
+            opacity: 0.65 - t * 0.11
+          })
+        );
+        dot.visible = slot === 0;
+        group.add(dot);
+        trail.push(dot);
+      }
+      this.amberPool.push({ sphere, trail });
+    }
+  }
+
+  getActorOrbPos(actorId) {
+    const p = this.personById.get(actorId);
+    if (!p) return new THREE.Vector3(0, 1.8, 0);
+    return new THREE.Vector3(
+      p.deskPos[0],
+      p.isBrain ? 2.1 : p.standing ? 2.1 : 1.78,
+      p.deskPos[1]
+    );
+  }
+
+  positionAmberForStage(stageIdx, interpT) {
+    const stages = this.flowState.flowStages;
+    if (!stages.length || !this.amberPool.length) return;
+    const curStage = stages[stageIdx % stages.length];
+    const prevStage = stages[(stageIdx - 1 + stages.length) % stages.length];
+    const prevSteps = prevStage.steps;
+    const curSteps = curStage.steps;
+
+    const arriveFraction = 0.36;
+    const activeOrbCount =
+      interpT < arriveFraction
+        ? Math.min(this.amberPool.length, Math.max(prevSteps.length, curSteps.length))
+        : Math.min(this.amberPool.length, curSteps.length);
+
+    this.amberPool.forEach((unit, idx) => {
+      const isVis = idx < activeOrbCount;
+      unit.sphere.visible = isVis;
+      unit.trail.forEach((tr) => {
+        tr.visible = isVis;
+      });
+      if (!isVis) return;
+
+      const fromActor = prevSteps[idx % prevSteps.length].actor;
+      const toActor = curSteps[idx % curSteps.length].actor;
+      const aPos = this.getActorOrbPos(fromActor);
+      const bPos = this.getActorOrbPos(toActor);
+
+      if (interpT < arriveFraction && fromActor !== toActor) {
+        const u = interpT / arriveFraction;
+        const eased = u * u * (3 - 2 * u);
+        const mid = aPos.clone().lerp(bPos, 0.5);
+        mid.y += 1.35;
+        const curve = new THREE.QuadraticBezierCurve3(aPos, mid, bPos);
+        const pt = curve.getPoint(eased);
+        unit.sphere.position.copy(pt);
+        if (idx === 0 && this.travelerPointLight) this.travelerPointLight.position.copy(pt);
+
+        unit.trail.forEach((tr, ti) => {
+          const backU = Math.max(0, eased - (ti + 1) * 0.075);
+          tr.position.copy(curve.getPoint(backU));
+        });
+      } else {
+        const spin = ((interpT - arriveFraction) / (1 - arriveFraction)) * Math.PI * 2 + idx * 1.4;
+        const hover = new THREE.Vector3(
+          bPos.x + Math.cos(spin) * 0.24,
+          bPos.y + 0.08 + Math.sin(spin * 2) * 0.05,
+          bPos.z + Math.sin(spin) * 0.24
+        );
+        unit.sphere.position.copy(hover);
+        if (idx === 0 && this.travelerPointLight) this.travelerPointLight.position.copy(hover);
+        unit.trail.forEach((tr, ti) => {
+          const backSpin = spin - (ti + 1) * 0.22;
+          tr.position.set(
+            bPos.x + Math.cos(backSpin) * 0.24,
+            bPos.y + 0.08 + Math.sin(backSpin * 2) * 0.05,
+            bPos.z + Math.sin(backSpin) * 0.24
+          );
+        });
+      }
+    });
+  }
+
+  async loadLoopLiveRunState() {
+    try {
+      const resp = await fetch('/__panel-agentes/loop.json', { cache: 'no-store' });
+      if (!resp.ok) return;
+      const loopJson = await resp.json();
+      const piso =
+        (loopJson.pisos || []).find((p) => p.id === 'ai-engineering') || loopJson.pisos?.[0];
+      const corrida = piso?.orquestaciones?.[0]?.corrida || null;
+      if (corrida && typeof corrida === 'object' && corrida.paso_actual) {
+        this.flowState.isLiveRun = true;
+        this.flowState.liveCorridaData = corrida;
+        const liveIdx = this.flowState.flowStages.findIndex((fg) =>
+          fg.steps.some((s) => s.id === corrida.paso_actual)
+        );
+        if (liveIdx >= 0) {
+          this.flowState.activeStageIdx = liveIdx;
+          this.positionAmberForStage(liveIdx, 0.55);
+        }
+      }
+    } catch (_err) {
+      // Permanece explícitamente en modo simulación cuando no hay corrida o ruta
+    }
   }
 
   buildPhysicalCommandConsole(cx, cz) {
@@ -699,49 +873,51 @@ export class DepartmentOfficeBuilder {
     consoleGroup.userData = { stageId: 'zona-puesto-mando' };
 
     const pedestal = new THREE.Mesh(this.geos.box1, this.mats.wallAccent);
-    pedestal.scale.set(2.3, 0.92, 0.95);
-    pedestal.position.set(0, 0.46, 0);
-    pedestal.castShadow = true;
+    pedestal.scale.set(2.35, 0.86, 0.82);
+    pedestal.position.set(0, 0.43, 0);
     consoleGroup.add(pedestal);
 
     const trim = new THREE.Mesh(this.geos.box1, this.mats.accentGlow);
-    trim.scale.set(2.34, 0.05, 0.98);
-    trim.position.set(0, 0.93, 0);
+    trim.scale.set(2.4, 0.05, 0.86);
+    trim.position.set(0, 0.87, 0);
     consoleGroup.add(trim);
 
-    // 5 botones físicos 3D con ícono vectorial propio en Canvas (sin emojis)
+    // 6 botones físicos 3D con ícono vectorial propio en Canvas (Entregable + 5 modos)
     const buttons = this.data.commandButtons || [];
+    const spacing = 0.36;
+    const startX = -((buttons.length - 1) * spacing) * 0.5;
+
     buttons.forEach((btn, idx) => {
-      const bx = -0.84 + idx * 0.42;
+      const bx = startX + idx * spacing;
       const btnCanvas = document.createElement('canvas');
       btnCanvas.width = 160;
       btnCanvas.height = 160;
       const bctx = btnCanvas.getContext('2d');
 
-      bctx.fillStyle = '#0f172a';
+      bctx.fillStyle = '#1E1611';
       bctx.fillRect(0, 0, 160, 160);
-      bctx.strokeStyle = '#4b8dff';
+      bctx.strokeStyle = '#F2A541';
       bctx.lineWidth = 6;
       bctx.strokeRect(6, 6, 148, 148);
-      drawCommandIconCanvas(bctx, btn.iconId, 80, 62, 46, '#60a5fa');
-      bctx.fillStyle = '#f8fafc';
-      bctx.font = 'bold 20px "JetBrains Mono", Consolas, monospace';
+      drawCommandIconCanvas(bctx, btn.iconId, 80, 62, 44, '#E8C26A');
+      bctx.fillStyle = '#FAF4EB';
+      bctx.font = 'bold 18px "JetBrains Mono", Consolas, monospace';
       bctx.textAlign = 'center';
-      bctx.fillText(btn.label.toUpperCase().slice(0, 10), 80, 134);
+      bctx.fillText(btn.label.toUpperCase().slice(0, 11), 80, 134);
 
       const btnTex = new THREE.CanvasTexture(btnCanvas);
       btnTex.colorSpace = THREE.SRGBColorSpace;
 
       const btnMat = new THREE.MeshStandardMaterial({
         map: btnTex,
-        emissive: new THREE.Color(0x4b8dff),
-        emissiveIntensity: idx === 0 ? 0.55 : 0.15,
-        roughness: 0.3
+        emissive: new THREE.Color(0xf2a541),
+        emissiveIntensity: idx === 0 ? 0.48 : 0.14,
+        roughness: 0.35
       });
 
       const btnMesh = new THREE.Mesh(this.geos.box1, btnMat);
-      btnMesh.scale.set(0.34, 0.08, 0.34);
-      btnMesh.position.set(bx, 0.98, 0);
+      btnMesh.scale.set(0.31, 0.07, 0.31);
+      btnMesh.position.set(bx, 0.92, 0);
       btnMesh.userData = {
         commandScreenMode: btn.id,
         stageId: 'zona-puesto-mando'
@@ -756,27 +932,30 @@ export class DepartmentOfficeBuilder {
   }
 
   // ==========================================================================
-  // PANTALLA GIGANTE DE PARED Y SEGUNDA PANTALLA DEL CREADOR (JUAN)
+  // PANTALLA GIGANTE DE PARED (CLIC ABRE INFORME WEB) Y PANTALLA DEL CREADOR
   // ==========================================================================
 
   buildMainGiantWallScreen() {
     const screenGroup = new THREE.Group();
     screenGroup.position.set(-2.0, 3.35, -9.82);
-    screenGroup.userData = { stageId: 'zona-pantalla-gigante' };
+    screenGroup.userData = {
+      stageId: 'zona-pantalla-gigante',
+      isGiantScreenWall: true
+    };
 
-    // Marco metálico + halo azul cobalto
     const backing = new THREE.Mesh(this.geos.box1, this.mats.darkFrame);
-    backing.scale.set(11.6, 4.5, 0.14);
+    backing.scale.set(12.2, 4.7, 0.14);
+    backing.userData = { isGiantScreenWall: true };
     screenGroup.add(backing);
 
     const glowBorder = new THREE.Mesh(this.geos.box1, this.mats.accentGlow);
-    glowBorder.scale.set(11.75, 4.64, 0.08);
+    glowBorder.scale.set(12.35, 4.84, 0.08);
     glowBorder.position.set(0, 0, -0.03);
     screenGroup.add(glowBorder);
 
     const canvas = document.createElement('canvas');
     canvas.width = 1280;
-    canvas.height = 512;
+    canvas.height = 540;
     const ctx = canvas.getContext('2d');
     const tex = new THREE.CanvasTexture(canvas);
     tex.colorSpace = THREE.SRGBColorSpace;
@@ -785,41 +964,59 @@ export class DepartmentOfficeBuilder {
       this.geos.plane1,
       new THREE.MeshBasicMaterial({ map: tex })
     );
-    screenMesh.scale.set(11.2, 4.25, 1);
+    screenMesh.scale.set(11.8, 4.45, 1);
     screenMesh.position.set(0, 0, 0.08);
-    screenMesh.userData = { stageId: 'zona-pantalla-gigante' };
+    screenMesh.userData = {
+      stageId: 'zona-pantalla-gigante',
+      isGiantScreenWall: true
+    };
     screenGroup.add(screenMesh);
 
-    this.giantScreen = { canvas, ctx, tex, group: screenGroup };
+    this.giantScreen = { canvas, ctx, tex, group: screenGroup, mesh: screenMesh };
     this.categoryGroups.core.add(screenGroup);
     this.stageMeshes.set('zona-pantalla-gigante', screenGroup);
     this.nodePositionMap.set('zona-pantalla-gigante', new THREE.Vector3(-2.0, 3.35, -9.5));
   }
 
-  buildCreatorScreenUnit() {
-    // Segunda pantalla dedicada junto al Líder Orion (x: -5.4, y: 2.25, z: 1.5)
-    const creatorGroup = new THREE.Group();
-    creatorGroup.position.set(-5.3, 2.2, 1.5);
-    creatorGroup.rotation.y = 0.42;
+  /**
+   * Construye la pantalla en la pared con el letrero «PANEL PARA AGENTES DEL PROYECTO»
+   * en el Muro Norte a la derecha de la Pantalla Gigante (X = +7.10, Y = 3.35, Z = -9.82).
+   * Dimensiones: 4.20 m × 2.50 m (sin tapar la Pantalla Gigante ni el semimuro de vidrio).
+   */
+  buildProjectAgentsWallScreen() {
+    const panelGroup = new THREE.Group();
+    panelGroup.position.set(7.1, 3.35, -9.82);
+    panelGroup.userData = {
+      stageId: 'zona-panel-agentes-proyecto',
+      isProjectAgentsPanelWall: true
+    };
 
-    const pillar = new THREE.Mesh(this.geos.cyl1, this.mats.deskMetal);
-    pillar.scale.set(0.08, 2.2, 0.08);
-    pillar.position.set(0, -1.1, 0);
-    creatorGroup.add(pillar);
+    const backing = new THREE.Mesh(this.geos.box1, this.mats.darkFrame);
+    backing.scale.set(4.12, 2.42, 0.12);
+    backing.userData = {
+      stageId: 'zona-panel-agentes-proyecto',
+      isProjectAgentsPanelWall: true
+    };
+    panelGroup.add(backing);
 
-    const frame = new THREE.Mesh(this.geos.box1, this.mats.darkFrame);
-    frame.scale.set(3.2, 1.75, 0.1);
-    creatorGroup.add(frame);
-
-    const rim = new THREE.Mesh(this.geos.box1, this.mats.accentGlow);
-    rim.scale.set(3.28, 1.83, 0.06);
-    rim.position.set(0, 0, -0.02);
-    creatorGroup.add(rim);
+    const glowBorder = new THREE.Mesh(this.geos.box1, this.mats.accentGlow);
+    glowBorder.scale.set(4.2, 2.5, 0.08);
+    glowBorder.position.set(0, 0, -0.02);
+    glowBorder.userData = {
+      stageId: 'zona-panel-agentes-proyecto',
+      isProjectAgentsPanelWall: true
+    };
+    panelGroup.add(glowBorder);
 
     const canvas = document.createElement('canvas');
-    canvas.width = 640;
-    canvas.height = 350;
+    canvas.width = 768;
+    canvas.height = 356;
     const ctx = canvas.getContext('2d');
+    drawProjectAgentsWallScreen(ctx, canvas.width, canvas.height, {
+      usingExampleFallback: true,
+      departmentButtons: []
+    });
+
     const tex = new THREE.CanvasTexture(canvas);
     tex.colorSpace = THREE.SRGBColorSpace;
 
@@ -827,36 +1024,131 @@ export class DepartmentOfficeBuilder {
       this.geos.plane1,
       new THREE.MeshBasicMaterial({ map: tex })
     );
-    screenMesh.scale.set(3.06, 1.64, 1);
-    screenMesh.position.set(0, 0, 0.06);
-    creatorGroup.add(screenMesh);
+    screenMesh.scale.set(3.96, 2.26, 1);
+    screenMesh.position.set(0, 0, 0.07);
+    screenMesh.userData = {
+      stageId: 'zona-panel-agentes-proyecto',
+      isProjectAgentsPanelWall: true
+    };
+    panelGroup.add(screenMesh);
 
-    this.creatorScreen = {
+    this.projectAgentsWallScreen = {
       canvas,
       ctx,
       tex,
-      group: creatorGroup,
-      worldPos: new THREE.Vector3(-5.3, 2.2, 1.5)
+      group: panelGroup,
+      mesh: screenMesh,
+      backing
     };
-    this.categoryGroups.core.add(creatorGroup);
+
+    this.categoryGroups.core.add(panelGroup);
+    this.stageMeshes.set('zona-panel-agentes-proyecto', panelGroup);
+    this.nodePositionMap.set('zona-panel-agentes-proyecto', new THREE.Vector3(7.1, 3.35, -9.5));
+
+    // Cargar resumen del JSON una sola vez para pintar los botones en el cartel 3D
+    this.refreshProjectAgentsWallScreen();
+  }
+
+  async refreshProjectAgentsWallScreen() {
+    if (!this.projectAgentsWallScreen) return;
+    const res = await this.panelAgentesRepo.load();
+    if (!res || !res.data || !this.projectAgentsWallScreen) return;
+
+    const dept =
+      (res.data.departamentos || []).find((d) => d.id === 'ai-engineering') ||
+      res.data.departamentos?.[0];
+    const pasos = dept?.orquestaciones?.[0]?.pasos;
+    if (Array.isArray(pasos) && pasos.length > 0 && this.personById.size > 0) {
+      this.applyWorkflowSteps(pasos);
+      this.positionAmberForStage(this.flowState.activeStageIdx, this.flowState.stepProgress);
+    }
+
+    const deptButtons = (res.data.departamentos || []).map((d) => ({
+      boton: d.boton || d.nombre || d.id,
+      nombre: d.nombre || d.id,
+      count: Array.isArray(d.agentes) ? d.agentes.length : 0
+    }));
+
+    drawProjectAgentsWallScreen(
+      this.projectAgentsWallScreen.ctx,
+      this.projectAgentsWallScreen.canvas.width,
+      this.projectAgentsWallScreen.canvas.height,
+      {
+        usingExampleFallback: res.usingExampleFallback,
+        departmentButtons: deptButtons,
+        colores: res.data.colores || {}
+      }
+    );
+    this.projectAgentsWallScreen.tex.needsUpdate = true;
+  }
+
+  /**
+   * Devuelve la URL de informe web correspondiente al modo actual de la Pantalla Gigante.
+   * Ajuste 3: En modo Repositorio (`repo`), usa `#repositorio` del informe local
+   * salvo que `deliverable.repositoryUrl` tenga una URL real configurada.
+   */
+  getGiantScreenReportUrl(mode = this.currentScreenMode) {
+    const deliv = this.data.deliverable || {};
+    const urls = deliv.urlsByMode || {};
+    const normMode = mode || 'deliverable';
+
+    if (normMode === 'repo' && deliv.repositoryUrl && String(deliv.repositoryUrl).trim() !== '') {
+      return String(deliv.repositoryUrl).trim();
+    }
+    if (normMode === 'metrics') {
+      return urls.metrics || '/informes/metricas-ai-engineering.html';
+    }
+    return (
+      urls[normMode] ||
+      `/informes/entregable-ai-engineering.html#${normMode === 'deliverable' ? 'entregable' : normMode}`
+    );
+  }
+
+  /**
+   * Valida la URL contra la lista blanca de orígenes permitidos antes de abrirla
+   * en una pestaña nueva con `window.open(url, '_blank', 'noopener')`.
+   */
+  openGiantScreenReport(mode = this.currentScreenMode) {
+    const rawTarget = this.getGiantScreenReportUrl(mode);
+    if (!rawTarget) return null;
+
+    try {
+      const resolved = new URL(rawTarget, window.location.origin);
+      const allowedOrigins = this.data.deliverable?.allowedOrigins || ['self', 'https://github.com'];
+      const isSameOrigin = resolved.origin === window.location.origin;
+      const isAllowedExternal = allowedOrigins.includes(resolved.origin);
+
+      // Nunca abrir github.com raíz sin un repositorio concreto
+      if (resolved.origin === 'https://github.com' && (!resolved.pathname || resolved.pathname === '/')) {
+        return null;
+      }
+
+      if (isSameOrigin || isAllowedExternal) {
+        window.open(resolved.href, '_blank', 'noopener');
+        return resolved.href;
+      }
+    } catch (_err) {
+      return null;
+    }
+    return null;
   }
 
   // ==========================================================================
-  // ZONA 3: CENTRO DE JUEGOS CONECTADO (NINTENDO SWITCH 2 · GTA 6 ESTILIZADO)
+  // ZONA 3: CENTRO DE JUEGOS CONECTADO (INSTANCEDMESH OPTIMIZADO)
   // ==========================================================================
 
   buildGameCenterWing() {
     const gameGroup = new THREE.Group();
     gameGroup.userData = { stageId: 'zona-centro-juegos' };
 
-    // 3 grandes estaciones de juego con pantallas de 65" y consolas Nintendo Switch 2
     const stations = [
       { x: 14.0, z: -7.2, rotY: 0 },
       { x: 19.0, z: -7.2, rotY: 0 },
       { x: 16.8, z: 4.8, rotY: Math.PI }
     ];
 
-    // InstancedMesh para los 3 docks de Nintendo Switch 2, 6 Joy-Con y 6 sillones lounge
+    const credenzaInst = new THREE.InstancedMesh(this.geos.box1, this.mats.wallAccent, stations.length);
+    const tvFrameInst = new THREE.InstancedMesh(this.geos.box1, this.mats.darkFrame, stations.length);
     const dockInst = new THREE.InstancedMesh(this.geos.box1, this.mats.darkFrame, stations.length);
     const joyCyanInst = new THREE.InstancedMesh(this.geos.box1, this.mats.switchCyan, stations.length);
     const joyCoralInst = new THREE.InstancedMesh(this.geos.box1, this.mats.switchCoral, stations.length);
@@ -869,25 +1161,23 @@ export class DepartmentOfficeBuilder {
     const dummy = new THREE.Object3D();
 
     stations.forEach((st, idx) => {
-      const stGroup = new THREE.Group();
-      stGroup.position.set(st.x, 0, st.z);
-      stGroup.rotation.y = st.rotY;
+      // Mueble bajo instanciado
+      dummy.position.set(st.x, 0.28, st.z);
+      dummy.rotation.set(0, st.rotY, 0);
+      dummy.scale.set(3.2, 0.55, 0.7);
+      dummy.updateMatrix();
+      credenzaInst.setMatrixAt(idx, dummy.matrix);
 
-      // Mueble bajo de TV
-      const credenza = new THREE.Mesh(this.geos.box1, this.mats.wallAccent);
-      credenza.scale.set(3.2, 0.55, 0.7);
-      credenza.position.set(0, 0.28, 0);
-      stGroup.add(credenza);
-
-      // Marco de pantalla de juego
-      const tvFrame = new THREE.Mesh(this.geos.box1, this.mats.darkFrame);
-      tvFrame.scale.set(3.1, 1.8, 0.1);
-      tvFrame.position.set(0, 1.65, 0);
-      stGroup.add(tvFrame);
+      // Marco de TV instanciado
+      dummy.position.set(st.x, 1.65, st.z);
+      dummy.rotation.set(0, st.rotY, 0);
+      dummy.scale.set(3.1, 1.8, 0.1);
+      dummy.updateMatrix();
+      tvFrameInst.setMatrixAt(idx, dummy.matrix);
 
       const canvas = document.createElement('canvas');
-      canvas.width = 480;
-      canvas.height = 270;
+      canvas.width = 420;
+      canvas.height = 240;
       const ctx = canvas.getContext('2d');
       const tex = new THREE.CanvasTexture(canvas);
       tex.colorSpace = THREE.SRGBColorSpace;
@@ -897,13 +1187,13 @@ export class DepartmentOfficeBuilder {
         new THREE.MeshBasicMaterial({ map: tex })
       );
       tvScreen.scale.set(2.96, 1.66, 1);
-      tvScreen.position.set(0, 1.65, 0.06);
-      stGroup.add(tvScreen);
+      const zOff = st.rotY === 0 ? 0.06 : -0.06;
+      tvScreen.position.set(st.x, 1.65, st.z + zOff);
+      tvScreen.rotation.y = st.rotY;
+      gameGroup.add(tvScreen);
 
-      gameGroup.add(stGroup);
       this.gameCenterScreens.push({ canvas, ctx, tex, stationIdx: idx });
 
-      // Posicionar consola Nintendo Switch 2 sobre el mueble
       dummy.position.set(st.x, 0.68, st.z);
       dummy.rotation.set(0, st.rotY, 0);
       dummy.scale.set(0.36, 0.22, 0.12);
@@ -921,7 +1211,6 @@ export class DepartmentOfficeBuilder {
       joyCoralInst.setMatrixAt(idx, dummy.matrix);
     });
 
-    // Sillones puff / lounge en las 6 plazas del Centro de Juegos
     this.gameCenterSeats.forEach((seat, sIdx) => {
       dummy.position.set(seat.pos.x, 0.34, seat.pos.z);
       dummy.rotation.set(0, 0, 0);
@@ -930,7 +1219,7 @@ export class DepartmentOfficeBuilder {
       sofaInst.setMatrixAt(sIdx, dummy.matrix);
     });
 
-    [dockInst, joyCyanInst, joyCoralInst, sofaInst].forEach((inst) => {
+    [credenzaInst, tvFrameInst, dockInst, joyCyanInst, joyCoralInst, sofaInst].forEach((inst) => {
       inst.instanceMatrix.needsUpdate = true;
       gameGroup.add(inst);
     });
@@ -941,33 +1230,30 @@ export class DepartmentOfficeBuilder {
   }
 
   // ==========================================================================
-  // PASO 6: DECORACIÓN PROPIA DE AI ENGINEERING (PIZARRAS, RACKS, GPU, NEÓN)
+  // DECORACIÓN PROPIA DE AI ENGINEERING (LIMPIA Y ORDENADA POR ZONA)
   // ==========================================================================
 
   buildAIEngineeringDecorations() {
     const group = this.categoryGroups.infra;
     const dummy = new THREE.Object3D();
 
-    // 1. Letrero de neón en la pared con el nombre "AI ENGINEERING" en #4b8dff
+    // 1. Letrero de neón sobrio sobre el Centro de Juegos en #4b8dff
     const neonCanvas = document.createElement('canvas');
     neonCanvas.width = 1024;
-    neonCanvas.height = 160;
+    neonCanvas.height = 140;
     const nctx = neonCanvas.getContext('2d');
     nctx.fillStyle = '#070b14';
-    nctx.fillRect(0, 0, 1024, 160);
+    nctx.fillRect(0, 0, 1024, 140);
     nctx.strokeStyle = '#4b8dff';
-    nctx.lineWidth = 5;
-    nctx.strokeRect(8, 8, 1008, 144);
-    nctx.shadowColor = '#4b8dff';
-    nctx.shadowBlur = 22;
+    nctx.lineWidth = 4;
+    nctx.strokeRect(8, 8, 1008, 124);
     nctx.fillStyle = '#f8fafc';
-    nctx.font = 'bold 54px "Space Grotesk", "Segoe UI", sans-serif';
+    nctx.font = 'bold 46px "Space Grotesk", "Segoe UI", sans-serif';
     nctx.textAlign = 'center';
-    nctx.fillText('AI ENGINEERING · DEVMINUS', 512, 92);
-    nctx.shadowBlur = 0;
+    nctx.fillText('AI ENGINEERING · DEVMINUS', 512, 74);
     nctx.fillStyle = '#93c5fd';
-    nctx.font = 'bold 20px "JetBrains Mono", Consolas, monospace';
-    nctx.fillText('CENTRO DE JUEGOS · NINTENDO SWITCH 2 · GTA 6 RECREACIÓN ESTILIZADA', 512, 132);
+    nctx.font = 'bold 18px "JetBrains Mono", Consolas, monospace';
+    nctx.fillText('CENTRO DE JUEGOS · NINTENDO SWITCH 2 · GTA 6 · RECREACIÓN ESTILIZADA', 512, 114);
 
     const neonTex = new THREE.CanvasTexture(neonCanvas);
     neonTex.colorSpace = THREE.SRGBColorSpace;
@@ -975,11 +1261,11 @@ export class DepartmentOfficeBuilder {
       this.geos.plane1,
       new THREE.MeshBasicMaterial({ map: neonTex })
     );
-    neonSign.scale.set(8.8, 1.35, 1);
-    neonSign.position.set(16.2, 4.75, -9.85);
+    neonSign.scale.set(8.4, 1.15, 1);
+    neonSign.position.set(16.5, 4.85, -9.85);
     group.add(neonSign);
 
-    // 2. Tres Pizarras con diagramas de RAG, Evals y Arquitectura Agéntica en muro oeste
+    // 2. Tres Pizarras en el muro oeste (Sala de Trabajo)
     (this.theme.whiteboards || []).forEach((wb, idx) => {
       const wbCanvas = createWhiteboardCanvas(wb, this.theme);
       const wbTex = new THREE.CanvasTexture(wbCanvas);
@@ -989,12 +1275,12 @@ export class DepartmentOfficeBuilder {
         new THREE.MeshBasicMaterial({ map: wbTex })
       );
       wbMesh.scale.set(2.8, 1.75, 1);
-      wbMesh.position.set(-14.85, 2.55, -5.8 + idx * 3.8);
+      wbMesh.position.set(-14.85, 2.55, -5.2 + idx * 4.2);
       wbMesh.rotation.y = Math.PI * 0.5;
       group.add(wbMesh);
     });
 
-    // 3. Tres cuadros de redes neuronales en el muro este del Centro de Juegos
+    // 3. Tres cuadros de redes neuronales en el muro este
     const artTitles = ['TRANSFORMER ATTENTION', 'RAG VECTOR LATENT SPACE', 'MULTI-AGENT HARNESS'];
     artTitles.forEach((title, idx) => {
       const artCanvas = createWallArtCanvas(title, this.theme.accentHex);
@@ -1010,7 +1296,7 @@ export class DepartmentOfficeBuilder {
       group.add(artMesh);
     });
 
-    // 4. Rack de servidores con luces parpadeantes + Cluster de GPUs con ventiladores
+    // 4. Racks de servidores alineados en la esquina noroeste
     const rackCount = 4;
     const rackInst = new THREE.InstancedMesh(this.geos.box1, this.mats.serverRack, rackCount);
     for (let r = 0; r < rackCount; r++) {
@@ -1023,8 +1309,7 @@ export class DepartmentOfficeBuilder {
     rackInst.instanceMatrix.needsUpdate = true;
     group.add(rackInst);
 
-    // Luces LED parpadeantes en los racks (InstancedMesh con color por instancia)
-    this.serverLedCount = rackCount * 8;
+    this.serverLedCount = rackCount * 6;
     const ledMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
     this.serverLedInstanced = new THREE.InstancedMesh(
       this.geos.box1,
@@ -1033,14 +1318,14 @@ export class DepartmentOfficeBuilder {
     );
     let ledIdx = 0;
     for (let r = 0; r < rackCount; r++) {
-      for (let row = 0; row < 8; row++) {
-        dummy.position.set(-13.6 + r * 1.15 - 0.25, 0.45 + row * 0.28, -8.31);
+      for (let row = 0; row < 6; row++) {
+        dummy.position.set(-13.6 + r * 1.15 - 0.25, 0.55 + row * 0.34, -8.31);
         dummy.scale.set(0.18, 0.04, 0.02);
         dummy.updateMatrix();
         this.serverLedInstanced.setMatrixAt(ledIdx, dummy.matrix);
         this.serverLedInstanced.setColorAt(
           ledIdx,
-          new THREE.Color(row % 3 === 0 ? 0x4b8dff : 0x22c55e)
+          new THREE.Color(row % 2 === 0 ? 0x4b8dff : 0x22c55e)
         );
         ledIdx++;
       }
@@ -1051,83 +1336,16 @@ export class DepartmentOfficeBuilder {
     }
     group.add(this.serverLedInstanced);
 
-    // Cluster de GPUs con ventiladores giratorios (12 ventiladores en InstancedMesh)
-    const gpuChasis = new THREE.Mesh(this.geos.box1, this.mats.darkFrame);
-    gpuChasis.scale.set(2.6, 1.5, 1.0);
-    gpuChasis.position.set(6.8, 0.75, -8.8);
-    group.add(gpuChasis);
-
-    const fanCount = 12;
-    this.gpuFanInstanced = new THREE.InstancedMesh(
-      this.geos.cyl1,
-      this.mats.accentGlow,
-      fanCount
-    );
-    this.gpuFanTransforms = [];
-    for (let f = 0; f < fanCount; f++) {
-      const col = f % 4;
-      const row = Math.floor(f / 4);
-      const fx = 5.9 + col * 0.58;
-      const fy = 0.42 + row * 0.36;
-      const fz = -8.28;
-      this.gpuFanTransforms.push({ x: fx, y: fy, z: fz, phase: f * 0.5 });
-      dummy.position.set(fx, fy, fz);
-      dummy.rotation.set(Math.PI * 0.5, 0, 0);
-      dummy.scale.set(0.14, 0.03, 0.04);
-      dummy.updateMatrix();
-      this.gpuFanInstanced.setMatrixAt(f, dummy.matrix);
-    }
-    this.gpuFanInstanced.instanceMatrix.needsUpdate = true;
-    group.add(this.gpuFanInstanced);
-
-    // 5. Bandejas de cables en el perímetro superior y lámparas colgantes (InstancedMesh)
-    const trayPositions = [-11.5, -5.5, 0.5, 6.5, 13.5, 19.5];
-    const trayInst = new THREE.InstancedMesh(
-      this.geos.box1,
-      this.mats.deskMetal,
-      trayPositions.length
-    );
-    trayPositions.forEach((tx, idx) => {
-      dummy.position.set(tx, 5.75, -9.25);
-      dummy.rotation.set(0, 0, 0);
-      dummy.scale.set(5.4, 0.06, 0.32);
-      dummy.updateMatrix();
-      trayInst.setMatrixAt(idx, dummy.matrix);
-    });
-    trayInst.instanceMatrix.needsUpdate = true;
-    group.add(trayInst);
-
-    const lampInst = new THREE.InstancedMesh(
-      this.geos.box1,
-      this.mats.accentGlow,
-      trayPositions.length * 2
-    );
-    trayPositions.forEach((tx, idx) => {
-      [-9.2, 8.8].forEach((lz, zIdx) => {
-        dummy.position.set(tx, 5.65, lz);
-        dummy.scale.set(2.2, 0.05, 0.14);
-        dummy.updateMatrix();
-        lampInst.setMatrixAt(idx * 2 + zIdx, dummy.matrix);
-      });
-    });
-    lampInst.instanceMatrix.needsUpdate = true;
-    group.add(lampInst);
-
-    // 6. Plantas de oficina (InstancedMesh) y Estación de Café
+    // 5. Plantas perimetrales (InstancedMesh)
     const plantCoords = [
       [-14.0, 8.2],
       [8.8, -8.5],
       [8.8, 8.2],
-      [11.2, -8.5],
       [21.8, -8.5],
       [21.8, 8.2]
     ];
     const potInst = new THREE.InstancedMesh(this.geos.cyl1, this.mats.plantPot, plantCoords.length);
-    const leafInst = new THREE.InstancedMesh(
-      this.geos.sphere1,
-      this.mats.plantLeaf,
-      plantCoords.length
-    );
+    const leafInst = new THREE.InstancedMesh(this.geos.sphere1, this.mats.plantLeaf, plantCoords.length);
     plantCoords.forEach(([px, pz], idx) => {
       dummy.position.set(px, 0.32, pz);
       dummy.scale.set(0.32, 0.64, 0.32);
@@ -1143,229 +1361,92 @@ export class DepartmentOfficeBuilder {
     leafInst.instanceMatrix.needsUpdate = true;
     group.add(potInst);
     group.add(leafInst);
-
-    // Estación de café expreso junto a la entrada del Centro de Juegos
-    const coffeeCounter = new THREE.Mesh(this.geos.box1, this.mats.wallAccent);
-    coffeeCounter.scale.set(1.8, 0.9, 0.75);
-    coffeeCounter.position.set(11.6, 0.45, 8.4);
-    group.add(coffeeCounter);
-
-    const coffeeMachine = new THREE.Mesh(this.geos.box1, this.mats.deskMetal);
-    coffeeMachine.scale.set(0.55, 0.52, 0.45);
-    coffeeMachine.position.set(11.6, 1.16, 8.4);
-    group.add(coffeeMachine);
   }
 
   // ==========================================================================
-  // ROBOTS INGENIEROS 3D ARTICULADOS (LÍDER ORION + 12 ESPECIALISTAS)
+  // ROBOTS INGENIEROS 3D CON PALETA UNIFICADA Y CHIP SOBRIO (SIN ANILLOS DE PISO)
   // ==========================================================================
 
-  buildAllRobots() {
-    // 1. Construir al Líder Orion sobre su plataforma elevada
-    const leaderCfg = this.data.leader;
-    this.leaderRobot = this.createArticulatedRobot(leaderCfg, true);
-    const [lx, lz] = leaderCfg.deskPos;
-    this.leaderRobot.group.position.set(lx, 0.24, lz + 0.68);
-    this.leaderRobot.group.rotation.y = Math.PI; // Mirando hacia sus 3 monitores / norte
-    this.categoryGroups.core.add(this.leaderRobot.group);
+  // ==========================================================================
+  // CONSULTAS DE FLUJO NUMERADO, ESTADOS Y ETIQUETAS PROYECTADAS
+  // ==========================================================================
 
-    this.stageMeshes.set(leaderCfg.id, this.leaderRobot.group);
-    this.nodePositionMap.set(leaderCfg.id, new THREE.Vector3(lx, 1.6, lz + 0.68));
-
-    // 2. Construir los 12 especialistas
-    (this.data.specialists || []).forEach((agCfg, idx) => {
-      const robot = this.createArticulatedRobot(agCfg, false);
-      const [dx, dz] = agCfg.deskPos;
-      const homePos = new THREE.Vector3(dx, 0, dz + 0.68);
-      robot.homePos = homePos;
-      robot.targetPos = homePos.clone();
-      robot.state = 'working'; // 'working' | 'to_break' | 'playing' | 'to_work'
-      robot.seatIndex = -1;
-      robot.phaseOffset = idx * 0.7;
-
-      robot.group.position.copy(homePos);
-      robot.group.rotation.y = Math.PI; // Mirando a su monitor
-
-      const catGroup = this.categoryGroups[agCfg.category] || this.categoryGroups.core;
-      catGroup.add(robot.group);
-
-      this.agentRobots.set(agCfg.id, robot);
-      this.stageMeshes.set(agCfg.id, robot.group);
-      this.nodePositionMap.set(agCfg.id, homePos.clone().setY(1.4));
+  getWorkflowSnapshot() {
+    const fs = this.flowState;
+    const snap = computePersonStatesSnapshot({
+      flowStages: fs.flowStages,
+      steps17: fs.steps17,
+      allPeople: this.allPeople,
+      activeStageIdx: fs.activeStageIdx,
+      isLiveRun: fs.isLiveRun,
+      liveCorridaData: fs.liveCorridaData
     });
-  }
-
-  createArticulatedRobot(agentConfig, isLeader = false) {
-    const root = new THREE.Group();
-    root.userData = { stageId: agentConfig.id };
-
-    const bodyColor = new THREE.Color(agentConfig.colorHex || '#4b8dff');
-    const armorMat = new THREE.MeshStandardMaterial({
-      color: bodyColor,
-      roughness: 0.32,
-      metalness: 0.55
-    });
-    const glowMat = new THREE.MeshStandardMaterial({
-      color: bodyColor,
-      emissive: bodyColor,
-      emissiveIntensity: 0.9,
-      roughness: 0.2
-    });
-
-    // Anillo indicador de selección en el piso
-    const ring = new THREE.Mesh(this.geos.ringFloor, glowMat);
-    ring.rotation.x = -Math.PI * 0.5;
-    ring.position.y = 0.02;
-    root.add(ring);
-
-    // Torso
-    const torso = new THREE.Mesh(this.geos.box1, armorMat);
-    torso.scale.set(isLeader ? 0.48 : 0.42, isLeader ? 0.56 : 0.5, 0.28);
-    torso.position.set(0, 0.92, 0);
-    torso.castShadow = true;
-    torso.userData = { stageId: agentConfig.id };
-    root.add(torso);
-
-    // Núcleo luminoso en el pecho
-    const chestCore = new THREE.Mesh(this.geos.sphere1, glowMat);
-    chestCore.scale.set(0.08, 0.08, 0.04);
-    chestCore.position.set(0, 0.96, 0.15);
-    root.add(chestCore);
-
-    // Cabeza + visor con ojos LED
-    const headGroup = new THREE.Group();
-    headGroup.position.set(0, 1.36, 0);
-
-    const headBox = new THREE.Mesh(this.geos.box1, armorMat);
-    headBox.scale.set(0.34, 0.28, 0.3);
-    headBox.castShadow = true;
-    headBox.userData = { stageId: agentConfig.id };
-    headGroup.add(headBox);
-
-    const visor = new THREE.Mesh(this.geos.box1, this.mats.robotVisor);
-    visor.scale.set(0.28, 0.12, 0.04);
-    visor.position.set(0, 0.02, 0.14);
-    headGroup.add(visor);
-
-    const leftEye = new THREE.Mesh(this.geos.sphere1, glowMat);
-    leftEye.scale.set(0.032, 0.032, 0.015);
-    leftEye.position.set(-0.065, 0.02, 0.16);
-    headGroup.add(leftEye);
-
-    const rightEye = new THREE.Mesh(this.geos.sphere1, glowMat);
-    rightEye.scale.set(0.032, 0.032, 0.015);
-    rightEye.position.set(0.065, 0.02, 0.16);
-    headGroup.add(rightEye);
-
-    // Halo + corona de estrella para el Líder Orion
-    let haloMesh = null;
-    if (isLeader) {
-      haloMesh = new THREE.Mesh(this.geos.torusHalo, this.mats.accentGlow);
-      haloMesh.rotation.x = Math.PI * 0.5;
-      haloMesh.position.set(0, 0.28, 0);
-      headGroup.add(haloMesh);
-    }
-
-    root.add(headGroup);
-
-    // Brazos articulados
-    const leftArm = new THREE.Group();
-    leftArm.position.set(-0.28, 1.12, 0);
-    const leftArmMesh = new THREE.Mesh(this.geos.box1, this.mats.robotDarkJoint);
-    leftArmMesh.scale.set(0.11, 0.42, 0.11);
-    leftArmMesh.position.set(0, -0.18, 0);
-    leftArm.add(leftArmMesh);
-    root.add(leftArm);
-
-    const rightArm = new THREE.Group();
-    rightArm.position.set(0.28, 1.12, 0);
-    const rightArmMesh = new THREE.Mesh(this.geos.box1, this.mats.robotDarkJoint);
-    rightArmMesh.scale.set(0.11, 0.42, 0.11);
-    rightArmMesh.position.set(0, -0.18, 0);
-    rightArm.add(rightArmMesh);
-    root.add(rightArm);
-
-    // Control de Nintendo Switch 2 en las manos (visible solo cuando juega en el Centro de Juegos)
-    const gamepad = new THREE.Mesh(this.geos.box1, this.mats.switchCyan);
-    gamepad.scale.set(0.24, 0.09, 0.05);
-    gamepad.position.set(0, 0.86, 0.28);
-    gamepad.visible = false;
-    root.add(gamepad);
-
-    // Piernas articuladas
-    const leftLeg = new THREE.Group();
-    leftLeg.position.set(-0.12, 0.62, 0);
-    const leftLegMesh = new THREE.Mesh(this.geos.box1, this.mats.robotDarkJoint);
-    leftLegMesh.scale.set(0.13, 0.52, 0.13);
-    leftLegMesh.position.set(0, -0.24, 0);
-    leftLeg.add(leftLegMesh);
-    root.add(leftLeg);
-
-    const rightLeg = new THREE.Group();
-    rightLeg.position.set(0.12, 0.62, 0);
-    const rightLegMesh = new THREE.Mesh(this.geos.box1, this.mats.robotDarkJoint);
-    rightLegMesh.scale.set(0.13, 0.52, 0.13);
-    rightLegMesh.position.set(0, -0.24, 0);
-    rightLeg.add(rightLegMesh);
-    root.add(rightLeg);
-
-    // Etiqueta flotante con el nombre y especialidad (o "Líder")
-    const badgeSprite = this.createRobotLabelSprite(
-      isLeader ? `★ LÍDER · ${agentConfig.displayName}` : `${agentConfig.displayName} · ${agentConfig.shortRole}`,
-      agentConfig.colorHex || '#4b8dff',
-      isLeader
-    );
-    badgeSprite.position.set(0, isLeader ? 1.98 : 1.82, 0);
-    root.add(badgeSprite);
-
     return {
-      id: agentConfig.id,
-      config: agentConfig,
-      isLeader,
-      group: root,
-      headGroup,
-      haloMesh,
-      leftArm,
-      rightArm,
-      leftLeg,
-      rightLeg,
-      gamepad,
-      ring
+      isLiveRun: fs.isLiveRun,
+      liveCorridaData: fs.liveCorridaData,
+      steps17: fs.steps17,
+      flowStages: fs.flowStages,
+      flowPhases: fs.flowPhases,
+      stepNumsByPerson: fs.stepNumsByPerson,
+      snapshot: snap
     };
   }
 
-  createRobotLabelSprite(text, colorHex, isLeader = false) {
-    const canvas = document.createElement('canvas');
-    canvas.width = 512;
-    canvas.height = 96;
-    const ctx = canvas.getContext('2d');
+  jumpToFlowStep(stepNum) {
+    const num = Number(stepNum);
+    if (!Number.isFinite(num)) return null;
+    const step = this.flowState.steps17.find((s) => s.num === num);
+    if (!this.flowState.isLiveRun) {
+      const targetStageIdx = this.flowState.flowStages.findIndex((fg) =>
+        fg.steps.some((s) => s.num === num)
+      );
+      if (targetStageIdx >= 0) {
+        this.flowState.activeStageIdx = targetStageIdx;
+        this.flowState.activeStepIdx = num - 1;
+        this.flowState.stepProgress = 0.12;
+        this.positionAmberForStage(targetStageIdx, 0.12);
+        this.redrawAllScreens(this.lastElapsed || 0.02, true);
+      }
+    }
+    return step?.actor || null;
+  }
 
-    ctx.fillStyle = isLeader ? 'rgba(30, 58, 138, 0.92)' : 'rgba(15, 23, 42, 0.88)';
-    ctx.strokeStyle = colorHex;
-    ctx.lineWidth = isLeader ? 5 : 3;
-    ctx.beginPath();
-    ctx.roundRect(12, 12, 488, 72, 18);
-    ctx.fill();
-    ctx.stroke();
+  getProjectedPersonTagsData(camera, viewportW, viewportH, activeFocusId) {
+    if (!camera || !viewportW || !viewportH) return [];
+    const { snapshot, stepNumsByPerson } = this.getWorkflowSnapshot();
+    const proj = new THREE.Vector3();
+    const zones = this.theme.zones || {};
 
-    ctx.fillStyle = '#f8fafc';
-    ctx.font = isLeader
-      ? 'bold 30px "Space Grotesk", "Segoe UI", sans-serif'
-      : 'bold 26px "Space Grotesk", "Segoe UI", sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(text, 256, 48);
+    return this.allPeople.map((p) => {
+      const ctrl = this.personControllers.get(p.id);
+      const yHead = ctrl?.isBrain ? 2.25 : p.standing ? 2.16 : 1.84;
+      proj.set(p.deskPos[0], yHead, p.deskPos[1]);
+      proj.project(camera);
 
-    const tex = new THREE.CanvasTexture(canvas);
-    tex.colorSpace = THREE.SRGBColorSpace;
-    const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false });
-    const sprite = new THREE.Sprite(mat);
-    sprite.scale.set(isLeader ? 2.4 : 2.0, isLeader ? 0.45 : 0.38, 1);
-    return sprite;
+      const visible = proj.z <= 1;
+      const sx = (proj.x * 0.5 + 0.5) * viewportW;
+      const sy = (-proj.y * 0.5 + 0.5) * viewportH;
+      const stInfo = snapshot.byId.get(p.id) || { status: 'waiting', label: '' };
+      const nums = stepNumsByPerson.get(p.id) || [];
+
+      return {
+        id: p.id,
+        shortName: p.shortName,
+        model: p.model || 'sonnet',
+        isJuanse: Boolean(p.isJuanse),
+        zoneColor: p.isJuanse ? '#E8C26A' : zones[p.zone]?.color || p.color || '#F2A541',
+        stepNumsText: nums.join(' · '),
+        status: stInfo.status,
+        stateLabel: stInfo.label,
+        visible,
+        sx,
+        sy,
+        isActive: p.id === activeFocusId
+      };
+    });
   }
 
   registerZoneStageTargets() {
-    // Asegurar que todos los stages en PIPELINE tengan entrada válida
     this.stages.forEach((st) => {
       if (!this.nodePositionMap.has(st.id) && st.deskPos) {
         this.nodePositionMap.set(
@@ -1375,9 +1456,11 @@ export class DepartmentOfficeBuilder {
       }
     });
 
-    // Poblar pickableMeshes para raycasting de main.js (botones 3D de mando, robots y pantallas)
     this.pickableMeshes = [];
     this.commandButtonMeshes.forEach((b) => this.pickableMeshes.push(b.mesh));
+    if (this.giantScreen?.mesh) {
+      this.pickableMeshes.push(this.giantScreen.mesh);
+    }
     this.stageMeshes.forEach((grp, stageId) => {
       grp.traverse((child) => {
         if (child.isMesh) {
@@ -1389,13 +1472,13 @@ export class DepartmentOfficeBuilder {
   }
 
   // ==========================================================================
-  // PASO 4: SECUENCIA CREADOR (JUAN) -> LÍDER (ORION) -> EQUIPO + CENTRO DE JUEGOS
+  // SECUENCIA CREADOR (JUAN) -> LÍDER (ORION) -> EQUIPO + CENTRO DE JUEGOS
   // ==========================================================================
 
   startCreatorOrder(promptObj, elapsed = 0) {
     const order = promptObj || {
       text: 'Líder, revisa el pull request y asigna las pruebas de evaluación a Nova.',
-      targets: ['ingeniero-evaluacion-ia', 'ingeniero-llm', 'ingeniero-herramientas-mcp'],
+      targets: ['evaluador-ia', 'ingeniero-herramientas-mcp', 'ingeniero-prompts'],
       screenMode: 'orchestration',
       waveLabel: 'Ola 1 → Ola 2'
     };
@@ -1412,7 +1495,6 @@ export class DepartmentOfficeBuilder {
     const cleanText = String(customText || '').trim();
     if (!cleanText) return;
 
-    // Detectar agentes mencionados por nombre o usar un subconjunto representativo
     const matchedTargets = [];
     const lower = cleanText.toLowerCase();
     (this.data.specialists || []).forEach((sp) => {
@@ -1431,10 +1513,10 @@ export class DepartmentOfficeBuilder {
         : matchedTargets.length
         ? matchedTargets
         : [
-            'ingeniero-evaluacion-ia',
+            'evaluador-ia',
             'ingeniero-herramientas-mcp',
-            'ingeniero-sistemas-agenticos',
-            'ingeniero-rag'
+            'ingeniero-prompts',
+            'ingeniero-ingesta-troceado'
           ];
 
     this.startCreatorOrder(
@@ -1449,123 +1531,19 @@ export class DepartmentOfficeBuilder {
     this.setScreenMode('orchestration');
   }
 
-  dispatchCurrentOrderToTeam(elapsed) {
+  dispatchCurrentOrderToTeam(_elapsed) {
     const order = this.creatorState.promptObj;
-    const assignedSet = new Set(order.targets || []);
-
-    // Notificar a la fuente de datos intercambiable (compatible con cualquier implementación)
-    if (typeof this.dataSource?.setOrchestrationOrder === 'function') {
-      this.dataSource.setOrchestrationOrder({
-        instructionText: order.text,
-        targetIds: order.targets || [],
-        waveLabel: order.waveLabel || 'Ola 1 → Ola 2 · Despacho activo'
-      });
-    } else if (typeof this.dataSource?.dispatchCreatorOrder === 'function') {
-      this.dataSource.dispatchCreatorOrder(order.text, order.targets || []);
+    if (typeof this.dataSource?.recordInstructionDispatch === 'function') {
+      this.dataSource.recordInstructionDispatch(order);
     }
-
-    // 1. Todo agente asignado que esté en el Centro de Juegos se levanta y vuelve a su puesto
-    this.agentRobots.forEach((robot, id) => {
-      if (assignedSet.has(id)) {
-        this.releaseSeatForAgent(id);
-        robot.state = robot.group.position.distanceTo(robot.homePos) > 0.4 ? 'to_work' : 'working';
-        robot.targetPos = robot.homePos.clone();
-        this.dataSource?.setAgentBreakState?.(id, false);
-      }
-    });
-
-    // 2. Elegir hasta 3 agentes NO asignados en esta orden para ir a descansar al Centro de Juegos
-    const unassignedIds = [];
-    this.agentRobots.forEach((robot, id) => {
-      if (!assignedSet.has(id)) unassignedIds.push(id);
-    });
-
-    // Liberar asientos actuales de quienes no estén en el nuevo grupo de descanso
-    const breakCandidates = new Set(unassignedIds.slice(0, 3));
-    this.agentRobots.forEach((robot, id) => {
-      if (!breakCandidates.has(id) && (robot.state === 'playing' || robot.state === 'to_break')) {
-        this.releaseSeatForAgent(id);
-        robot.state = 'to_work';
-        robot.targetPos = robot.homePos.clone();
-        this.dataSource?.setAgentBreakState?.(id, false);
-      }
-    });
-
-    breakCandidates.forEach((id) => {
-      const robot = this.agentRobots.get(id);
-      if (!robot) return;
-      if (robot.state !== 'playing' && robot.state !== 'to_break') {
-        const seatIdx = this.claimFreeSeatForAgent(id);
-        if (seatIdx !== -1) {
-          robot.seatIndex = seatIdx;
-          robot.targetPos = this.gameCenterSeats[seatIdx].pos.clone();
-          robot.state = 'to_break';
-          this.dataSource?.setAgentBreakState?.(id, true);
-        }
-      }
-    });
-
-    // 3. Reconstruir las líneas luminosas 3D desde el Líder Orion hacia los agentes asignados
-    this.rebuildDispatchBeams(order.targets || []);
-  }
-
-  claimFreeSeatForAgent(agentId) {
-    const existing = this.gameCenterSeats.findIndex((s) => s.occupant === agentId);
-    if (existing !== -1) return existing;
-    const freeIdx = this.gameCenterSeats.findIndex((s) => s.occupant === null);
-    if (freeIdx !== -1) {
-      this.gameCenterSeats[freeIdx].occupant = agentId;
-    }
-    return freeIdx;
-  }
-
-  releaseSeatForAgent(agentId) {
-    this.gameCenterSeats.forEach((s) => {
-      if (s.occupant === agentId) s.occupant = null;
-    });
-  }
-
-  rebuildDispatchBeams(targetIds) {
-    while (this.dispatchLinesGroup.children.length > 0) {
-      const child = this.dispatchLinesGroup.children.pop();
-      if (child.geometry && child.geometry !== this.geos.sphere1) child.geometry.dispose();
-    }
-    this.dispatchBeams = [];
-
-    if (!this.leaderRobot) return;
-    const start = this.leaderRobot.group.position.clone().add(new THREE.Vector3(0, 1.25, 0));
-
-    targetIds.forEach((tId, idx) => {
-      const targetRobot = this.agentRobots.get(tId);
-      if (!targetRobot) return;
-      const end = targetRobot.homePos.clone().add(new THREE.Vector3(0, 1.15, 0));
-      const mid = start.clone().lerp(end, 0.5);
-      mid.y += 1.35 + (idx % 2) * 0.35;
-
-      const curve = new THREE.QuadraticBezierCurve3(start, mid, end);
-      const points = curve.getPoints(28);
-      const lineGeo = new THREE.BufferGeometry().setFromPoints(points);
-      const lineMat = new THREE.LineBasicMaterial({
-        color: this.theme.accentColor,
-        transparent: true,
-        opacity: 0.78
-      });
-      const line = new THREE.Line(lineGeo, lineMat);
-      this.dispatchLinesGroup.add(line);
-
-      const pulseMesh = new THREE.Mesh(this.geos.sphere1, this.mats.accentGlow);
-      pulseMesh.scale.set(0.11, 0.11, 0.11);
-      this.dispatchLinesGroup.add(pulseMesh);
-
-      this.dispatchBeams.push({ curve, line, pulseMesh, offset: idx * 0.23 });
-    });
   }
 
   // ==========================================================================
-  // BUCLE DE ANIMACIÓN Y REDIBUJO DE PANTALLAS A 8–10 FPS (REGLA 3)
+  // BUCLE DE ANIMACIÓN, 4 ESTADOS Y ESFERA ÁMBAR (RESPETA REDUCED-MOTION)
   // ==========================================================================
 
-  update(delta, elapsed) {
+  update(delta, elapsed, camera = null) {
+    if (camera && camera.isCamera) this.activeCamera = camera;
     const t = typeof elapsed === 'number' ? elapsed : (this.lastElapsed || 0) + (delta || 0.016);
     this.updateAnimations(t);
   }
@@ -1575,223 +1553,268 @@ export class DepartmentOfficeBuilder {
   }
 
   updateAnimations(elapsed) {
-    const dt = Math.min(0.1, Math.max(0.001, elapsed - (this.lastElapsed || elapsed)));
+    const dt = Math.min(0.05, Math.max(0.001, elapsed - (this.lastElapsed || elapsed)));
     this.lastElapsed = elapsed;
 
-    this.updateCreatorOrchestrationCycle(elapsed);
-    this.updateRobotsPosesAndMovement(elapsed, dt);
-    this.updateHardwareDecorations(elapsed);
+    const fs = this.flowState;
+    if (!fs.reducedMotion && !fs.isLiveRun && fs.flowStages.length > 0) {
+      const curStage = fs.flowStages[fs.activeStageIdx % fs.flowStages.length];
+      const stageDuration = curStage && curStage.steps.length > 1 ? 3.2 : 1.95;
+      fs.stepProgress += dt / stageDuration;
 
-    // Acumulador de redibujo de pantallas Canvas 2D a ~9 FPS (cada 110 ms)
+      if (fs.stepProgress >= 1) {
+        fs.stepProgress -= 1;
+        fs.activeStageIdx = (fs.activeStageIdx + 1) % fs.flowStages.length;
+        const nextStage = fs.flowStages[fs.activeStageIdx];
+        if (nextStage?.steps?.length) {
+          fs.activeStepIdx = nextStage.steps[0].num - 1;
+          nextStage.steps.forEach((s) => {
+            const ctrl = this.personControllers.get(s.actor);
+            if (ctrl) ctrl.receiveTimer = 1.1;
+          });
+        }
+      }
+      this.positionAmberForStage(fs.activeStageIdx, fs.stepProgress);
+    }
+
+    this.updatePeopleStatesAndAnimations(elapsed, dt);
+
     if (elapsed - this.lastScreenRedraw >= SCREEN_REDRAW_INTERVAL) {
       this.lastScreenRedraw = elapsed;
-      this.redrawAllScreens(elapsed);
+      this.redrawAllScreens(elapsed, false);
     }
   }
 
-  updateCreatorOrchestrationCycle(elapsed) {
-    const cs = this.creatorState;
-    const fullText = cs.promptObj?.text || '';
-    const phaseElapsed = elapsed - cs.phaseStartTime;
+  updatePeopleStatesAndAnimations(elapsed, dt) {
+    const { snapshot } = this.getWorkflowSnapshot();
 
-    if (cs.phase === 'typing') {
-      const charsPerSec = 28;
-      const count = Math.min(fullText.length, Math.floor(phaseElapsed * charsPerSec));
-      cs.visibleText = fullText.slice(0, count);
-
-      if (count >= fullText.length && phaseElapsed > fullText.length / charsPerSec + 0.8) {
-        cs.phase = 'dispatching';
-        cs.phaseStartTime = elapsed;
-        this.dispatchCurrentOrderToTeam(elapsed);
+    // Iluminar hasta 4 puestos de trabajo simultáneos con luz cálida de recorte
+    let wlIdx = 0;
+    snapshot.curSteps.forEach((st) => {
+      const p = this.personById.get(st.actor);
+      if (p && wlIdx < this.activeWorkLights.length) {
+        this.activeWorkLights[wlIdx].position.set(p.deskPos[0], 2.45, p.deskPos[1]);
+        this.activeWorkLights[wlIdx].intensity = 1.32;
+        wlIdx++;
       }
-    } else if (cs.phase === 'dispatching') {
-      if (phaseElapsed > 6.5) {
-        cs.phase = 'monitoring';
-        cs.phaseStartTime = elapsed;
-      }
-    } else if (cs.phase === 'monitoring') {
-      if (phaseElapsed > 9.5 && this.promptQueue.length > 0) {
-        this.promptIndex = (this.promptIndex + 1) % this.promptQueue.length;
-        this.startCreatorOrder(this.promptQueue[this.promptIndex], elapsed);
-      }
-    }
-
-    // Animar partículas viajeras sobre las líneas de despacho
-    this.dispatchBeams.forEach((b) => {
-      const t = (elapsed * 0.75 + b.offset) % 1;
-      const pt = b.curve.getPoint(t);
-      b.pulseMesh.position.copy(pt);
     });
-  }
-
-  updateRobotsPosesAndMovement(elapsed, dt) {
-    // 1. Animación del Líder Orion: mira a la Pantalla del Creador cuando Juan habla,
-    //    y se gira hacia el equipo cuando despacha las tareas.
-    if (this.leaderRobot) {
-      const lr = this.leaderRobot;
-      if (this.creatorState.phase === 'typing') {
-        // Mirando hacia la pantalla del Creador Juan (izquierda-frente)
-        lr.group.rotation.y = THREE.MathUtils.lerp(lr.group.rotation.y, -1.15, dt * 4.5);
-        lr.rightArm.rotation.x = -0.65 + Math.sin(elapsed * 4) * 0.15;
-        lr.leftArm.rotation.x = -0.25;
-      } else {
-        // Mirando hacia la sala y los especialistas para coordinar olas
-        lr.group.rotation.y = THREE.MathUtils.lerp(lr.group.rotation.y, Math.PI, dt * 4.5);
-        lr.leftArm.rotation.x = -0.55 + Math.sin(elapsed * 6) * 0.22;
-        lr.rightArm.rotation.x = -0.55 + Math.cos(elapsed * 6) * 0.22;
-      }
-      if (lr.haloMesh) {
-        lr.haloMesh.rotation.z = elapsed * 1.8;
-      }
+    for (let i = wlIdx; i < this.activeWorkLights.length; i++) {
+      this.activeWorkLights[i].intensity = 0;
     }
 
-    // 2. Animación de los 12 especialistas (tecleando, caminando o jugando en el Centro de Juegos)
-    const walkSpeed = 3.4;
-    this.agentRobots.forEach((robot) => {
-      const pos = robot.group.position;
+    const juansePos = this.personById.get('juanse')?.deskPos || [-2.2, 6.8];
+    const camPos = this.activeCamera?.position || new THREE.Vector3(-1.4, 12.6, 20.6);
 
-      if (robot.state === 'to_break' || robot.state === 'to_work') {
-        const toTarget = robot.targetPos.clone().sub(pos);
-        toTarget.y = 0;
-        const dist = toTarget.length();
+    this.personControllers.forEach((ctrl, pid) => {
+      const p = ctrl.data;
+      const stInfo = snapshot.byId.get(pid) || { status: 'waiting' };
+      const status = stInfo.status;
 
-        if (dist > 0.12) {
-          toTarget.normalize();
-          pos.addScaledVector(toTarget, Math.min(dist, walkSpeed * dt));
-          const desiredYaw = Math.atan2(toTarget.x, toTarget.z);
-          robot.group.rotation.y = desiredYaw;
-
-          // Braceo y zancada de caminata
-          const swing = Math.sin(elapsed * 9 + robot.phaseOffset) * 0.55;
-          robot.leftLeg.rotation.x = swing;
-          robot.rightLeg.rotation.x = -swing;
-          robot.leftArm.rotation.x = -swing * 0.8;
-          robot.rightArm.rotation.x = swing * 0.8;
-          robot.gamepad.visible = false;
+      if (ctrl.chairHaloMat && ctrl.floorRingMat) {
+        if (status === 'working' || status === 'deciding') {
+          const pulse = 0.5 + 0.5 * Math.sin(elapsed * 5.2 + ctrl.phaseOffset);
+          ctrl.chairHaloMat.opacity = 0.34 + 0.24 * pulse;
+          ctrl.floorRingMat.opacity = 0.58 + 0.32 * pulse;
+        } else if (status === 'waiting_juanse') {
+          const slowPulse = 0.5 + 0.5 * Math.sin(elapsed * 3.0);
+          ctrl.chairHaloMat.opacity = 0.24 + 0.1 * slowPulse;
+          ctrl.floorRingMat.opacity = 0.44 + 0.14 * slowPulse;
+        } else if (status === 'done') {
+          ctrl.chairHaloMat.opacity = 0.16;
+          ctrl.floorRingMat.opacity = 0.28;
         } else {
-          pos.copy(robot.targetPos);
-          robot.leftLeg.rotation.x = 0;
-          robot.rightLeg.rotation.x = 0;
-          robot.state = robot.state === 'to_break' ? 'playing' : 'working';
+          ctrl.chairHaloMat.opacity = 0.015;
+          ctrl.floorRingMat.opacity = 0.04;
         }
-      } else if (robot.state === 'playing') {
-        // Sentado en el sillón del Centro de Juegos con control de Switch 2 en las manos
-        const seat = this.gameCenterSeats[robot.seatIndex];
-        if (seat) {
-          const dir = seat.lookAt.clone().sub(pos);
-          robot.group.rotation.y = Math.atan2(dir.x, dir.z);
+      }
+
+      if (ctrl.deskObj && ctrl.deskObj.redrawMonitor) {
+        const monState = status === 'working' ? 'working' : status === 'done' ? 'done' : 'waiting';
+        const lastT = ctrl.lastMonDrawTime ?? -10;
+        if (
+          monState !== ctrl.lastMonState ||
+          (monState === 'working' && !this.flowState.reducedMotion && elapsed - lastT > 0.14)
+        ) {
+          ctrl.deskObj.redrawMonitor(monState, elapsed + ctrl.phaseOffset);
+          ctrl.lastMonState = monState;
+          ctrl.lastMonDrawTime = elapsed;
         }
-        robot.leftLeg.rotation.x = -1.1;
-        robot.rightLeg.rotation.x = -1.1;
-        robot.leftArm.rotation.x = -0.95 + Math.sin(elapsed * 8 + robot.phaseOffset) * 0.08;
-        robot.rightArm.rotation.x = -0.95 + Math.cos(elapsed * 8 + robot.phaseOffset) * 0.08;
-        robot.headGroup.rotation.y = Math.sin(elapsed * 2.4 + robot.phaseOffset) * 0.18;
-        robot.gamepad.visible = true;
+      }
+
+      if (ctrl.isBrain) {
+        const isDeciding = status === 'deciding';
+        if (!this.flowState.reducedMotion) {
+          ctrl.brainFloatGroup.rotation.y += dt * (isDeciding ? 0.55 : 0.24);
+          const s = 1.18 * (1 + Math.sin(elapsed * (isDeciding ? 2.8 : 1.8)) * (isDeciding ? 0.032 : 0.02));
+          ctrl.brainFloatGroup.scale.set(s, s, s);
+          ctrl.brainFloatGroup.position.y = 1.44 + Math.sin(elapsed * 1.4) * 0.032;
+
+          if (isDeciding) {
+            ctrl.brainLight.intensity = 1.65 + 0.4 * Math.sin(elapsed * 5.2);
+            ctrl.fresnelMat.uniforms.uIntensity.value = 1.42 + 0.24 * Math.sin(elapsed * 5.2);
+          } else if (ctrl.receiveTimer > 0) {
+            ctrl.receiveTimer = Math.max(0, ctrl.receiveTimer - dt);
+            const pulseK = Math.sin((ctrl.receiveTimer / 1.1) * Math.PI);
+            ctrl.brainLight.intensity = 0.85 + pulseK * 1.15;
+            ctrl.fresnelMat.uniforms.uIntensity.value = 0.92 + pulseK * 0.65;
+          } else {
+            ctrl.brainLight.intensity = status === 'done' ? 0.95 : 0.72;
+            ctrl.fresnelMat.uniforms.uIntensity.value = 0.85;
+          }
+
+          const synMult = isDeciding ? 2.45 : status === 'done' ? 1.15 : 0.65;
+          ctrl.synapsePulses.forEach((sp) => {
+            sp.t += dt * sp.speed * synMult;
+            if (sp.t >= 1) {
+              sp.t -= 1;
+              sp.edgeIdx = (sp.edgeIdx + 7) % ctrl.edges.length;
+            }
+            const edge = ctrl.edges[sp.edgeIdx];
+            if (edge) sp.mesh.position.lerpVectors(edge[0], edge[1], sp.t);
+          });
+        }
+        return;
+      }
+
+      let goalRotY = p.rotY || 0;
+      if (status === 'waiting_juanse') {
+        goalRotY = Math.atan2(juansePos[0] - p.deskPos[0], juansePos[1] - p.deskPos[1]);
+      } else if (pid === this.selectedStageId) {
+        const dx = camPos.x - p.deskPos[0];
+        const dz = camPos.z - p.deskPos[1];
+        goalRotY = Math.atan2(dx, dz);
+      }
+      ctrl.actorPivot.rotation.y += (goalRotY - ctrl.actorPivot.rotation.y) * Math.min(1, dt * 6);
+
+      if (this.flowState.reducedMotion) {
+        ctrl.upperBody.rotation.set(0, 0, 0);
+        ctrl.headGroup.rotation.set(0, 0, 0);
+        return;
+      }
+
+      const breath = Math.sin(elapsed * 2.1 + ctrl.phaseOffset) * 0.012;
+      ctrl.upperBody.position.y = 0.11 + breath;
+
+      if (ctrl.receiveTimer > 0) {
+        ctrl.receiveTimer = Math.max(0, ctrl.receiveTimer - dt);
+        const k = Math.sin((ctrl.receiveTimer / 1.1) * Math.PI);
+        ctrl.upperBody.rotation.x = -0.1 * k;
+        ctrl.headGroup.rotation.x = -0.14 * k;
+        ctrl.rightArm.shoulderPivot.rotation.x = -0.55 - 0.65 * k;
+        ctrl.rightArm.elbowPivot.rotation.x = -0.95 + 0.35 * k;
+      } else if (!p.standing) {
+        const isWork = status === 'working';
+        const typeRate = isWork ? 15.2 : status === 'done' ? 3.2 : 2.1;
+        const typeAmp = isWork ? 0.1 : 0.025;
+        ctrl.upperBody.rotation.x += ((isWork ? -0.05 : 0) - ctrl.upperBody.rotation.x) * Math.min(1, dt * 6);
+        const typeL = Math.sin(elapsed * typeRate + ctrl.phaseOffset) * typeAmp;
+        const typeR = Math.cos(elapsed * typeRate + ctrl.phaseOffset) * typeAmp;
+        ctrl.leftArm.elbowPivot.rotation.x = -0.95 + typeL;
+        ctrl.rightArm.shoulderPivot.rotation.x = -0.55;
+        ctrl.rightArm.elbowPivot.rotation.x = -0.95 + typeR;
+        ctrl.headGroup.rotation.y = Math.sin(elapsed * (isWork ? 1.1 : 0.5) + ctrl.phaseOffset) * 0.15;
+        ctrl.headGroup.rotation.x = isWork ? 0.06 : 0.02;
       } else {
-        // Trabajando frente a su monitor en su escritorio
-        robot.group.rotation.y = Math.PI;
-        robot.leftLeg.rotation.x = 0;
-        robot.rightLeg.rotation.x = 0;
-        robot.leftArm.rotation.x = -0.75 + Math.sin(elapsed * 10 + robot.phaseOffset) * 0.14;
-        robot.rightArm.rotation.x = -0.75 + Math.cos(elapsed * 10 + robot.phaseOffset) * 0.14;
-        robot.headGroup.rotation.y = Math.sin(elapsed * 1.7 + robot.phaseOffset) * 0.12;
-        robot.gamepad.visible = false;
+        ctrl.upperBody.rotation.x *= 0.9;
+        if (status === 'waiting_juanse') {
+          ctrl.headGroup.rotation.y = Math.sin(elapsed * 0.8) * 0.06;
+          ctrl.headGroup.rotation.x = -0.06;
+        } else {
+          ctrl.headGroup.rotation.y = Math.sin(elapsed * 0.55) * 0.22;
+          ctrl.headGroup.rotation.x = 0.03;
+        }
       }
     });
   }
 
-  updateHardwareDecorations(elapsed) {
-    if (!this.gpuFanInstanced) return;
-    const dummy = new THREE.Object3D();
-    this.gpuFanTransforms.forEach((f, idx) => {
-      dummy.position.set(f.x, f.y, f.z);
-      dummy.rotation.set(Math.PI * 0.5, elapsed * 9 + f.phase, 0);
-      dummy.scale.set(0.14, 0.03, 0.04);
-      dummy.updateMatrix();
-      this.gpuFanInstanced.setMatrixAt(idx, dummy.matrix);
-    });
-    this.gpuFanInstanced.instanceMatrix.needsUpdate = true;
+  /**
+   * Devuelve el estado vivo de una persona/puesto para la barra lateral y ficha.
+   */
+  getAgentLiveStatus(agentId) {
+    if (agentId === 'zona-centro-juegos') {
+      return { code: 'break', label: 'SWITCH 2 · ACTIVO', dotColor: '#F2A541' };
+    }
+    const { snapshot } = this.getWorkflowSnapshot();
+    const stInfo = snapshot.byId.get(agentId);
+    if (!stInfo) {
+      return { code: 'waiting', label: 'EN ESPERA', dotColor: '#94a3b8' };
+    }
+    if (stInfo.status === 'working') {
+      return { code: 'working', label: stInfo.label.toUpperCase(), dotColor: '#F2A541' };
+    }
+    if (stInfo.status === 'deciding') {
+      return { code: 'deciding', label: stInfo.label.toUpperCase(), dotColor: '#E8C26A' };
+    }
+    if (stInfo.status === 'waiting_juanse') {
+      return { code: 'waiting_juanse', label: 'ESPERANDO A JUANSE', dotColor: '#FCD34D' };
+    }
+    if (stInfo.status === 'done') {
+      return { code: 'done', label: 'TERMINÓ ✓', dotColor: '#10B981' };
+    }
+    return { code: 'waiting', label: 'EN ESPERA', dotColor: '#94a3b8' };
   }
 
   buildNormalizedSnapshot(elapsed) {
-    this.dataSource?.tick?.(0.11, elapsed);
     const raw = this.dataSource?.getSnapshot?.(elapsed) || {};
-    const rawAgentMap = new Map(
-      (raw.agents || raw.harness?.agents || []).map((a) => [a.id, a])
-    );
-
+    const { snapshot, steps17 } = this.getWorkflowSnapshot();
+    const curSteps = snapshot.curSteps || [];
     const phases = ['pensar', 'actuar', 'observar', 'verificar'];
-    const assignedSet = new Set(this.creatorState.targets || []);
 
     const agents = (this.data.specialists || []).map((sp, idx) => {
-      const ra = rawAgentMap.get(sp.id) || {};
-      const robot = this.agentRobots.get(sp.id);
-      const inBreak = Boolean(
-        ra.inBreak ?? (robot && (robot.state === 'playing' || robot.state === 'to_break'))
-      );
+      const stInfo = snapshot.byId.get(sp.id) || { status: 'waiting' };
+      const isWorking = stInfo.status === 'working';
       const phaseIdx = Math.floor(elapsed * 0.45 + idx) % phases.length;
       return {
         id: sp.id,
         displayName: sp.displayName,
+        chipLabel: sp.chipLabel,
         shortRole: sp.shortRole,
         colorHex: sp.colorHex,
         permission: sp.permission,
-        activeTool: ra.activeTool || sp.activeTool || 'Read / Grep',
+        activeTool: sp.activeTool || 'Read / Grep',
         deliverable: sp.deliverable,
-        phase: ra.phase || phases[phaseIdx],
-        tokensUsed: ra.tokensUsed || 14200 + ((idx * 3100 + Math.floor(elapsed * 90)) % 21000),
-        progress: ra.progress ?? (0.35 + ((Math.sin(elapsed * 0.6 + idx) + 1) * 0.3)),
-        inBreak,
-        isDispatched: assignedSet.has(sp.id)
+        phase: phases[phaseIdx],
+        tokensUsed: 14200 + ((idx * 3100 + Math.floor(elapsed * 90)) % 21000),
+        progress: stInfo.status === 'done' ? 1.0 : isWorking ? 0.68 : 0.25,
+        inBreak: false,
+        isDispatched: isWorking
       };
     });
 
-    const graphSteps = (this.data.graphSteps || raw.graphSteps || [
-      { step: 1, label: 'Diagnóstico IA', output: 'diagnostico-ia.md' },
-      { step: 2, label: 'Plan y Olas', output: 'plan.md' },
-      { step: 3, label: 'Diseño IA', output: 'diseno-ia.md' },
-      { step: 4, label: 'Línea Base', output: 'linea-base.md' },
-      { step: 5, label: ' Construcción Ola 2', output: 'prompts/rag/mcp.md' },
-      { step: 6, label: 'Evaluación Evals', output: 'evaluacion.md' },
-      { step: 7, label: 'Seguridad y Costos', output: 'seguridad-costos.md' },
-      { step: 8, label: 'Resumen Ejecutivo', output: 'resumen.md' },
-      { step: 9, label: 'Aprobación Juan', output: 'PR #142 Ready' }
-    ]).map((st, idx) => ({
-      step: st.step || idx + 1,
+    const graphSteps = (steps17.length ? steps17 : this.data.graphSteps || []).map((st, idx) => ({
+      step: st.num || st.step || idx + 1,
       label: st.label || st.title || st.id || `Paso ${idx + 1}`,
-      output: st.output || st.deliverable || 'entregable.md'
+      output: st.actorLabel || st.output || 'flujo'
     }));
 
-    const totalTokens = agents.reduce((acc, a) => acc + a.tokensUsed, 0) + 28500;
-    const activeSpecialists = agents.filter((a) => !a.inBreak).length;
+    const waveSummary =
+      curSteps.length > 1
+        ? `Pasos ${curSteps[0].num}–${curSteps[curSteps.length - 1].num}/17 · ${curSteps[0].wave} (${curSteps.length} agentes)`
+        : curSteps[0]
+          ? `Paso ${curSteps[0].num}/17 · ${curSteps[0].label} (${curSteps[0].actorLabel})`
+          : 'Grafo 17 pasos';
 
     return {
-      sourceBadge: raw.sourceBadge || raw.sourceLabel || 'DATOS SIMULADOS',
+      isSimulated: !this.flowState.isLiveRun,
+      sourceName: this.flowState.isLiveRun ? 'Corrida en vivo (loop.json)' : 'Simulación · Studio Arena',
+      sourceBadge: this.flowState.isLiveRun ? 'CORRIDA EN VIVO' : 'SIMULACIÓN · SIN CORRIDAS REALES',
+      deliverable: raw.deliverable || this.data.deliverable,
       leader: this.data.leader,
       agents,
       graphSteps,
       orchestration: {
-        waveLabel:
-          this.creatorState.promptObj?.waveLabel ||
-          raw.orchestration?.waveLabel ||
-          'Ola 1 → Ola 2 · Ejecución paralela',
+        waveLabel: waveSummary,
         activeInstruction:
-          this.creatorState.promptObj?.text ||
-          raw.orchestration?.activeInstruction ||
-          'Coordinando especialistas de AI Engineering...'
+          this.creatorState.promptObj?.text || 'Coordinando especialistas de AI Engineering...'
       },
       loop: {
-        iteration: raw.loop?.iteration || 1,
-        maxIterations: raw.loop?.maxIterations || 3,
-        stepIndex: Math.floor(elapsed * 0.25) % graphSteps.length,
-        evalPassRate: raw.loop?.evalPassRate || 0.964,
-        baselinePassRate: raw.loop?.baselinePassRate || 0.82,
-        correctionLoops: this.data.correctionLoops || [
-          { id: 'eval->prompts', trigger: 'regresión evals', maxIterations: 3 },
-          { id: 'seguridad->mcp', trigger: 'riesgo tool/PII', maxIterations: 3 },
-          { id: 'costos->modelo', trigger: 'presupuesto >760k', maxIterations: 3 }
-        ],
-        traceEvents: (this.data.initialTraceEvents || []).slice(0, 7).map((ev, idx) => ({
+        iteration: 1,
+        maxIterations: 3,
+        stepIndex: curSteps[0] ? curSteps[0].num - 1 : 0,
+        evalPassRate: 0.968,
+        baselinePassRate: 0.742,
+        correctionLoops: this.data.correctionLoops || [],
+        traceEvents: (this.data.initialTraceEvents || []).slice(0, 6).map((ev, idx) => ({
           tipo: ev.tipo || 'paso_terminado',
           agente: ev.agente || 'lider-ai-engineering',
           detalle: ev.resumen || ev.detalle || `Paso ${ev.paso || 'eval'} completado`,
@@ -1800,50 +1823,45 @@ export class DepartmentOfficeBuilder {
         }))
       },
       repo: {
-        workingCopy: raw.repo?.workingCopy || '3-claude/departamentos/ai-engineering',
-        branch: raw.repo?.branch || 'feat/ai-engineering-harness-v2',
-        pullRequest: raw.repo?.pullRequest || {
-          id: 'PR #142',
-          title: 'feat(ai-engineering): pipeline RAG con citas [n], herramientas MCP y suite evals',
-          status: 'CHECKS PASSING · SIN REGRESIONES',
-          approvals: '2/2 (Nova · Aegis)'
+        workingCopy: this.data.simulatedRepo?.name || 'devminus-suite / copia-trabajo-aie',
+        branch: this.data.simulatedRepo?.branch || 'feat/ai-engineering-rag-mcp-v1',
+        pullRequest: {
+          id: this.data.simulatedRepo?.prNumber || 'PR #142',
+          title: this.data.simulatedRepo?.prTitle || 'feat(ai-engineering): RAG + MCP + Evals',
+          status: this.data.simulatedRepo?.prStatus || 'CHECKS PASSING',
+          approvals: 'Evaluador · Seguridad y costos'
         },
-        recentCommits: raw.repo?.recentCommits || [
-          { hash: 'a8f31c2', message: 'feat(mcp): servidor MCP con esquema JSON estricto y timeout', author: 'Orbit (ingeniero-herramientas-mcp)', timeAgo: '2 min' },
-          { hash: '7d92e04', message: 'feat(rag): re-ranking híbrido + verificación de citas [n]', author: 'Vector & Veritas', timeAgo: '6 min' },
-          { hash: '4c10b89', message: 'test(evals): línea base 82% -> 96.4% en casos de borde', author: 'Nova (evaluador-ia)', timeAgo: '11 min' },
-          { hash: '1e55a90', message: 'docs(plan): división en 2 olas y tope 760k tokens', author: 'Orion (lider-ai-engineering)', timeAgo: '18 min' }
-        ],
-        touchedFiles: raw.repo?.touchedFiles || [
-          { path: 'diagnostico-ia.md', owner: 'Scout', delta: '+84 -0' },
-          { path: 'plan.md', owner: 'Orion (Líder)', delta: '+112 -8' },
-          { path: 'diseno-ia.md', owner: 'Atlas', delta: '+164 -12' },
-          { path: 'linea-base.md', owner: 'Nova', delta: '+96 -4' },
-          { path: 'herramientas-mcp.md', owner: 'Orbit', delta: '+210 -15' },
-          { path: 'rag.md', owner: 'Vector', delta: '+178 -9' },
-          { path: 'evaluacion.md', owner: 'Nova', delta: '+132 -0' },
-          { path: 'seguridad-costos.md', owner: 'Aegis', delta: '+88 -2' }
-        ]
+        recentCommits: this.data.simulatedRepo?.recentCommits || [],
+        touchedFiles: this.data.simulatedRepo?.touchedFiles || []
       },
       metrics: {
-        tasksCompletedToday: 28,
-        activeSpecialists,
-        evalPassRate: 0.964,
-        baselinePassRate: 0.82,
-        tokensUsed: Math.min(740000, totalTokens),
+        tasksCompletedToday: snapshot.finishedNums?.size || 0,
+        activeSpecialists: curSteps.length,
+        evalPassRate: 0.968,
+        baselinePassRate: 0.742,
+        tokensUsed: 248000,
         tokenBudgetJob: 760000,
-        estimatedCostUsd: 4.82,
-        p95LatencyMs: 680
+        estimatedCostUsd: 1.48,
+        p95LatencyMs: 640
       }
     };
   }
 
-  redrawAllScreens(elapsed) {
-    const snapshot = this.buildNormalizedSnapshot(elapsed);
-    const stateByAgent = new Map(snapshot.agents.map((a) => [a.id, a]));
+  isMeshInCameraFrustum(mesh) {
+    if (!this.activeCamera || !mesh) return true;
+    this._projScreenMatrix.multiplyMatrices(
+      this.activeCamera.projectionMatrix,
+      this.activeCamera.matrixWorldInverse
+    );
+    this._frustum.setFromProjectionMatrix(this._projScreenMatrix);
+    return this._frustum.intersectsObject(mesh);
+  }
 
-    // 1. Pantalla Gigante de Pared (modo activo)
-    if (this.giantScreen) {
+  redrawAllScreens(elapsed, forceAll = false) {
+    const snapshot = this.buildNormalizedSnapshot(elapsed);
+    this.lastSnapshot = snapshot;
+
+    if (this.giantScreen && (forceAll || this.isMeshInCameraFrustum(this.giantScreen.mesh))) {
       drawGiantWallScreen(
         this.giantScreen.ctx,
         this.giantScreen.canvas.width,
@@ -1856,49 +1874,6 @@ export class DepartmentOfficeBuilder {
       this.giantScreen.tex.needsUpdate = true;
     }
 
-    // 2. Pantalla del Creador (Juan)
-    if (this.creatorScreen) {
-      drawCreatorScreen(
-        this.creatorScreen.ctx,
-        this.creatorScreen.canvas.width,
-        this.creatorScreen.canvas.height,
-        this.creatorState,
-        this.theme,
-        elapsed
-      );
-      this.creatorScreen.tex.needsUpdate = true;
-    }
-
-    // 3. Los 3 monitores del Líder Orion
-    this.leaderMonitors.forEach((lm) => {
-      drawLeaderMonitor(
-        lm.ctx,
-        lm.canvas.width,
-        lm.canvas.height,
-        lm.screenIndex,
-        snapshot,
-        this.creatorState,
-        this.theme,
-        elapsed
-      );
-      lm.tex.needsUpdate = true;
-    });
-
-    // 4. Los 12 monitores de especialistas
-    this.agentMonitors.forEach((am, id) => {
-      drawAgentMonitor(
-        am.ctx,
-        am.canvas.width,
-        am.canvas.height,
-        am.agentConfig,
-        stateByAgent.get(id),
-        this.theme,
-        elapsed
-      );
-      am.tex.needsUpdate = true;
-    });
-
-    // 5. Pantallas del Centro de Juegos (Nintendo Switch 2 · GTA 6 estilizado)
     this.gameCenterScreens.forEach((gs) => {
       drawGameCenterScreen(
         gs.ctx,
@@ -1912,10 +1887,6 @@ export class DepartmentOfficeBuilder {
     });
   }
 
-  // ==========================================================================
-  // MÉTODOS DE INTERFAZ CON MAIN.JS (MODOS DE PANTALLA, CÁMARA, HIGHLIGHT)
-  // ==========================================================================
-
   setScreenMode(modeId) {
     if (!modeId) return;
     this.currentScreenMode = modeId;
@@ -1924,26 +1895,33 @@ export class DepartmentOfficeBuilder {
       b.mat.emissiveIntensity = b.id === modeId ? 0.65 : 0.14;
     });
 
-    this.redrawAllScreens(this.lastElapsed || 0.02);
+    this.redrawAllScreens(this.lastElapsed || 0.02, true);
+  }
+
+  setDeliverableStatusOverride(status) {
+    this.dataSource?.setDeliverableStatusOverride?.(status);
+    this.redrawAllScreens(this.lastElapsed || 0.02, true);
+  }
+
+  getDeliverableStatus() {
+    return this.lastSnapshot?.deliverable?.status || 'building';
   }
 
   setTimeOfDay(preset) {
     if (preset === 'day') {
-      this.scene.background = new THREE.Color(0x0f172a);
-    } else if (preset === 'sunset') {
-      this.scene.background = new THREE.Color(0x0b1120);
+      this.scene.background = new THREE.Color(0x3a2c22);
+      if (this.scene.fog) this.scene.fog.color.setHex(0x3a2c22);
+    } else if (preset === 'night') {
+      this.scene.background = new THREE.Color(0x1f1711);
+      if (this.scene.fog) this.scene.fog.color.setHex(0x1f1711);
     } else {
       this.scene.background = new THREE.Color(this.theme.palette.background);
+      if (this.scene.fog) this.scene.fog.color.setHex(this.theme.palette.fog);
     }
   }
 
   highlightStage(stageId) {
-    this.agentRobots.forEach((robot, id) => {
-      robot.ring.scale.setScalar(id === stageId ? 1.35 : 1.0);
-    });
-    if (this.leaderRobot) {
-      this.leaderRobot.ring.scale.setScalar(stageId === this.leaderRobot.id ? 1.4 : 1.0);
-    }
+    this.selectedStageId = stageId;
   }
 
   setLayerVisibility(category, visible) {

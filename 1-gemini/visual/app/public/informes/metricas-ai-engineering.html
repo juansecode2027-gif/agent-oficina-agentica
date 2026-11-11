@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Informe de Métricas y Trazas · AI Engineering · DevMinus</title>
+  <style>
+    :root {
+      --bg-main: #070b14;
+      --bg-card: #0f172a;
+      --bg-card-alt: #131e36;
+      --accent: #4b8dff;
+      --accent-soft: rgba(75, 141, 255, 0.16);
+      --border: rgba(148, 163, 184, 0.22);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --green: #22c55e;
+      --amber: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg-main);
+      color: var(--text-main);
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      line-height: 1.6;
+      padding-bottom: 64px;
+    }
+    .sim-banner {
+      background: linear-gradient(90deg, rgba(234, 179, 8, 0.18), rgba(75, 141, 255, 0.18));
+      border-bottom: 1px solid rgba(250, 204, 21, 0.45);
+      padding: 10px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 13px;
+    }
+    .sim-pill {
+      background: rgba(250, 204, 21, 0.2);
+      color: #fde047;
+      border: 1px solid rgba(250, 204, 21, 0.6);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+    header {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 28px 24px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-badge {
+      background: rgba(75, 141, 255, 0.15);
+      border: 1px solid var(--accent);
+      color: #fff;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+    }
+    nav { display: flex; flex-wrap: wrap; gap: 8px; }
+    nav a {
+      color: #cbd5e1;
+      text-decoration: none;
+      font-size: 13px;
+      padding: 7px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+    }
+    nav a:hover, nav a.primary {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: #fff;
+    }
+    main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+    }
+    section {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+    }
+    .sec-tag {
+      font-family: Consolas, monospace;
+      font-size: 12px;
+      color: var(--accent);
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+    h1 { font-size: 25px; }
+    h2 { font-size: 20px; margin: 4px 0 14px; }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+    }
+    .kpi-card {
+      background: var(--bg-card-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+    }
+    .kpi-big { font-size: 38px; font-weight: 700; margin: 6px 0; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      margin-top: 10px;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    th {
+      font-family: Consolas, monospace;
+      font-size: 11px;
+      text-transform: uppercase;
+      color: #93c5fd;
+      background: rgba(15, 23, 42, 0.6);
+    }
+    code {
+      font-family: Consolas, monospace;
+      background: rgba(30, 41, 59, 0.85);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 12px;
+      color: #93c5fd;
+    }
+    .bar-track {
+      width: 140px;
+      height: 8px;
+      background: #1e293b;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      background: var(--accent);
+    }
+  </style>
+</head>
+<body>
+  <!-- Banner obligatorio de rotulado de fuente de datos (Ajuste 4) -->
+  <div class="sim-banner">
+    <div>
+      <span class="sim-pill">DATOS SIMULADOS</span>
+      <span style="margin-left: 10px; color: #e2e8f0;">
+        Fuente de datos activa: <strong>SimulatedHarnessDataSource (3-claude/arnes v1.1)</strong>
+      </span>
+    </div>
+    <div style="color: #93c5fd;">
+      Bitácora de referencia: <code>3-claude/memoria/episodica/crudas/ai-engineering/principal/sim-aie-2.jsonl</code>
+    </div>
+  </div>
+
+  <header>
+    <div class="brand">
+      <span class="brand-badge">DM · DEVMINUS</span>
+      <div>
+        <h1>Informe de Métricas, Presupuesto y Trazas · AI Engineering</h1>
+        <div style="font-size: 13px; color: var(--text-muted);">
+          Rendimiento de Evals, consumo de tokens frente a topes del arnés y eventos JSONL
+        </div>
+      </div>
+    </div>
+    <nav>
+      <a href="/informes/entregable-ai-engineering.html" class="primary">← Informe del Entregable</a>
+      <a href="/?concept=oficina-ai">← Volver a la Oficina 3D</a>
+    </nav>
+  </header>
+
+  <main>
+    <section>
+      <div class="sec-tag">Indicadores Principales del Departamento</div>
+      <h2>Resumen Ejecutivo de Telemetría (Datos Simulados)</h2>
+      <div class="grid-3">
+        <div class="kpi-card">
+          <div class="sec-tag">1. Tareas Completadas Hoy</div>
+          <div class="kpi-big" style="color: #4b8dff;">28</div>
+          <div style="font-size: 13px; color: var(--text-muted);">9 especialistas activos en sala · 3 en pausa activa</div>
+        </div>
+        <div class="kpi-card">
+          <div class="sec-tag">2. Porcentaje de Éxito Evals</div>
+          <div class="kpi-big" style="color: #22c55e;">96.8%</div>
+          <div style="font-size: 13px; color: var(--text-muted);">Línea base inmutable: 74.2% (+22.6% en vuelta 2/3)</div>
+        </div>
+        <div class="kpi-card">
+          <div class="sec-tag">3. Costo y Presupuesto de Tokens</div>
+          <div class="kpi-big" style="color: #f59e0b;">$1.48 USD</div>
+          <div style="font-size: 13px; color: var(--text-muted);">248.000 / 760.000 tokens (32.6% del tope por corrida)</div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="sec-tag">Presupuesto por Agente (Tope por llamada: 40.000 tokens)</div>
+      <h2>Desglose de Tokens y Estado por Especialista</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Agente</th>
+            <th>Modelo</th>
+            <th>Tokens Usados</th>
+            <th>Uso vs Tope 40k</th>
+            <th>Métrica de Monitor</th>
+            <th>Estado</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>★ Líder · Orion</strong></td><td>opus</td><td>14.800 / 40.000</td><td><div class="bar-track"><div class="bar-fill" style="width:37%"></div></div></td><td>5 OLAS GRAFO</td><td style="color:#4b8dff;">ORQUESTANDO</td></tr>
+          <tr><td><strong>Sonia · Diagnóstico</strong></td><td>sonnet</td><td>14.200 / 40.000</td><td><div class="bar-track"><div class="bar-fill" style="width:35%"></div></div></td><td>42 ARCHIVOS AST</td><td style="color:#22c55e;">TRABAJANDO</td></tr>
+          <tr><td><strong>Kael · Arquitectura</strong></td><td>opus</td><td>19.600 / 40.000</td><td><div class="bar-track"><div class="bar-fill" style="width:49%"></div></div></td><td>5 OLAS GRAFO</td><td style="color:#22c55e;">TRABAJANDO</td></tr>
+          <tr><td><strong>Nova · Pruebas</strong></td><td>sonnet</td><td>22.400 / 40.000</td><td><div class="bar-track"><div class="bar-fill" style="width:56%"></div></div></td><td>96.8% EVALS PASS</td><td style="color:#22c55e;">TRABAJANDO</td></tr>
+          <tr><td><strong>Vex · Seguridad</strong></td><td>opus</td><td>17.900 / 40.000</td><td><div class="bar-track"><div class="bar-fill" style="width:45%"></div></div></td><td>0 FUGAS PII</td><td style="color:#22c55e;">TRABAJANDO</td></tr>
+          <tr><td><strong>Cora · Costos</strong></td><td>sonnet</td><td>21.300 / 40.000</td><td><div class="bar-track"><div class="bar-fill" style="width:53%"></div></div></td><td>-38% LATENCIA TOK</td><td style="color:#22c55e;">TRABAJANDO</td></tr>
+          <tr><td><strong>Lumen · Prompts</strong></td><td>sonnet</td><td>24.800 / 40.000</td><td><div class="bar-track"><div class="bar-fill" style="width:62%"></div></div></td><td>100% JSON SCHEMA</td><td style="color:#22c55e;">TRABAJANDO</td></tr>
+          <tr><td><strong>Atlas · Ingesta</strong></td><td>sonnet</td><td>19.400 / 40.000</td><td><div class="bar-track"><div class="bar-fill" style="width:48%"></div></div></td><td>1.4k CHUNKS RAG</td><td style="color:#22c55e;">TRABAJANDO</td></tr>
+          <tr><td><strong>Lyra · Citas</strong></td><td>sonnet</td><td>16.800 / 40.000</td><td><div class="bar-track"><div class="bar-fill" style="width:42%"></div></div></td><td>99.2% CITAS [n]</td><td style="color:#22c55e;">TRABAJANDO</td></tr>
+          <tr><td><strong style="color:#f26b21;">Orbit · MCP</strong></td><td>sonnet</td><td>23.100 / 40.000</td><td><div class="bar-track"><div class="bar-fill" style="width:58%;background:#f26b21"></div></div></td><td>8 TOOLS MCP</td><td style="color:#22c55e;">TRABAJANDO</td></tr>
+          <tr><td><strong>Nexus · Agentes</strong></td><td>sonnet</td><td>18.500 / 40.000</td><td><div class="bar-track"><div class="bar-fill" style="width:46%"></div></div></td><td>≤3 VUELTAS LOOP</td><td style="color:#f59e0b;">PAUSA ACTIVA</td></tr>
+          <tr><td><strong>Forge · Automatización</strong></td><td>sonnet</td><td>12.400 / 40.000</td><td><div class="bar-track"><div class="bar-fill" style="width:31%"></div></div></td><td>100% SANDBOX UI</td><td style="color:#f59e0b;">PAUSA ACTIVA</td></tr>
+          <tr><td><strong>Delta · Multimodal</strong></td><td>sonnet</td><td>13.900 / 40.000</td><td><div class="bar-track"><div class="bar-fill" style="width:35%"></div></div></td><td>24 PLANOS OCR</td><td style="color:#f59e0b;">PAUSA ACTIVA</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <div class="sec-tag">Trazas JSONL Recientes (`sim-aie-2.jsonl`)</div>
+      <h2>Bitácora de Eventos del Arnés</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Seq</th>
+            <th>Evento</th>
+            <th>Agente</th>
+            <th>Vuelta</th>
+            <th>Resumen</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><code>#36</code></td><td><code>corrida_terminada</code></td><td>Orion · Líder</td><td>2</td><td>[simulado] todos los pasos terminaron · estado: aprobada (248.000 tokens)</td></tr>
+          <tr><td><code>#33</code></td><td><code>paso_terminado</code></td><td>Orion · Líder</td><td>2</td><td>[simulado] Líder AI Engineering generó resumen-aprobacion.md</td></tr>
+          <tr><td><code>#31</code></td><td><code>paso_terminado</code></td><td>Vex · Seguridad</td><td>2</td><td>[simulado] Revisor de seguridad y costos aprobó vuelta 2 → reporte-seguridad-costos.md</td></tr>
+          <tr><td><code>#29</code></td><td><code>paso_terminado</code></td><td>Nova · Pruebas</td><td>2</td><td>[simulado] Evaluador de IA validó mejora 96.8% sobre línea base (74.2%)</td></tr>
+          <tr><td><code>#27</code></td><td><code>paso_terminado</code></td><td>Cora · Costos</td><td>2</td><td>[simulado] Ingeniero de modelo y costo podó contexto a 18k tokens</td></tr>
+          <tr><td><code>#25</code></td><td><code>correccion</code></td><td>Nova · Pruebas</td><td>1</td><td>[simulado] Corrección vuelta 1 → vuelve a: ingeniero-modelo-costo</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+</body>
+</html>
+

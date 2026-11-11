@@ -3,6 +3,8 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 
 import { CONCEPTS } from './concepts/registry.js';
 import { getCommandIconSvg } from './offices/themes/ai_engineering_theme.js';
+import { PanelAgentesModal } from './offices/panel/PanelAgentesModal.js';
+import { TableroAgentesOverlay } from './offices/tablero/TableroAgentesOverlay.js';
 
 /**
  * ============================================================================
@@ -33,8 +35,9 @@ const SECTOR_ICONS = {
 class DubaiMegafactoryApp {
   constructor() {
     this.canvas = document.getElementById('cad-viewport');
-    const urlConcept = new URLSearchParams(window.location.search).get('concept');
-    this.currentConceptId = urlConcept && CONCEPTS[urlConcept] ? urlConcept : 'concept3';
+    const rawUrlConcept = new URLSearchParams(window.location.search).get('concept');
+    const urlConcept = rawUrlConcept === 'oficina_ai' ? 'oficina-ai' : rawUrlConcept;
+    this.currentConceptId = urlConcept && CONCEPTS[urlConcept] ? urlConcept : 'concept4';
     this.conceptConfig = CONCEPTS[this.currentConceptId];
     this.stages = this.conceptConfig.stages;
 
@@ -80,6 +83,21 @@ class DubaiMegafactoryApp {
     this.initSkyAndLighting();
     this.loadConcept(this.currentConceptId, true);
     this.initInteraction();
+    document.getElementById('btn-open-tablero-top')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      this.openTableroAgentes('#ai-engineering/resumen');
+    });
+    if (
+      new URLSearchParams(window.location.search).get('panel') === 'tablero' ||
+      this.tableroOverlay?.hasKnownHash()
+    ) {
+      this.openTableroAgentes();
+    }
+    window.addEventListener('hashchange', () => {
+      if (this.tableroOverlay?.hasKnownHash() && !this.tableroOverlay.isOpen) {
+        this.openTableroAgentes();
+      }
+    });
     this.animate();
   }
 
@@ -106,7 +124,7 @@ class DubaiMegafactoryApp {
 
   flyToView(targetPos, targetLookAt, isInterior = false) {
     this.followingHelicopter = false;
-    this.controls.minDistance = isInterior ? 8 : 20;
+    this.controls.minDistance = this.conceptConfig?.isDepartmentOffice ? 2.2 : isInterior ? 8 : 20;
 
     this.cameraTargetPos.set(
       targetPos.x,
@@ -178,21 +196,50 @@ class DubaiMegafactoryApp {
 
     this.isContextLost = false;
     this.isRenderPaused = false;
+    this.isPanelModalOpen = false;
     this.pauseTimeout = null;
 
+    const syncModalPauseState = () => {
+      const anyOpen = Boolean(this.panelAgentesModal?.isOpen || this.tableroOverlay?.isOpen);
+      this.isPanelModalOpen = anyOpen;
+      if (this.pauseTimeout) clearTimeout(this.pauseTimeout);
+      this.isRenderPaused = anyOpen;
+    };
+
+    this.panelAgentesModal = new PanelAgentesModal({
+      getQualityMode: () => this.qualityMode,
+      onOpenStateChange: syncModalPauseState
+    });
+    window.__panelAgentesModal = this.panelAgentesModal;
+
+    this.tableroOverlay = new TableroAgentesOverlay({
+      onOpenStateChange: syncModalPauseState
+    });
+    window.__tableroOverlay = this.tableroOverlay;
+
     const pauseRender = () => {
+      if (this.isPanelModalOpen) {
+        this.isRenderPaused = true;
+        return;
+      }
       if (!this.isContextLost) {
         this.renderer.render(this.scene, this.camera);
       }
       this.isRenderPaused = true;
       if (this.pauseTimeout) clearTimeout(this.pauseTimeout);
       this.pauseTimeout = setTimeout(() => {
-        this.isRenderPaused = false;
+        if (!this.isPanelModalOpen) {
+          this.isRenderPaused = false;
+        }
       }, 3000);
     };
 
     const resumeRender = () => {
       if (this.pauseTimeout) clearTimeout(this.pauseTimeout);
+      if (this.isPanelModalOpen) {
+        this.isRenderPaused = true;
+        return;
+      }
       this.isRenderPaused = false;
     };
 
@@ -470,6 +517,13 @@ class DubaiMegafactoryApp {
 
     this.updateEnvironmentFromSkyDome();
 
+    if (this.conceptConfig?.isDepartmentOffice) {
+      // Preservar la atmósfera interior «Arena al atardecer» sin luces de ciudad quemando la sala
+      this.ambientLight.intensity = 0.08;
+      this.sunLight.intensity = 0.12;
+      this.renderer.toneMappingExposure = 1.05;
+    }
+
     if (this.builder && typeof this.builder.setTimeOfDay === 'function') {
       this.builder.setTimeOfDay(this.lightingPreset);
     }
@@ -510,6 +564,15 @@ class DubaiMegafactoryApp {
     this.selectedStage = null;
     this.interiorMode = false;
 
+    // Sincronizar URL en la barra de direcciones para todas las escenas (concept3, concept4, oficina-ai)
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.set('concept', conceptId);
+      window.history.replaceState({}, '', url.toString());
+    } catch (_e) {
+      // Ignorar si el entorno restringe replaceState
+    }
+
     if (this.conceptRootGroup) {
       this.scene.remove(this.conceptRootGroup);
       this.disposeConceptGroup(this.conceptRootGroup);
@@ -519,6 +582,7 @@ class DubaiMegafactoryApp {
 
     this.clock = new THREE.Clock();
     this.builder = new this.conceptConfig.BuilderClass(this.conceptRootGroup, this.stages);
+    this.builder.activeCamera = this.camera;
     this.builder.maxAnisotropy = this.renderer.capabilities.getMaxAnisotropy();
     this.builder.buildAll();
     if (typeof this.builder.setTimeOfDay === 'function') {
@@ -533,19 +597,71 @@ class DubaiMegafactoryApp {
       this.controls.maxDistance = isOffice ? 55 : 5200;
     }
 
+    if (isOffice) {
+      this.applyAtmospherePreset(this.conceptConfig.presetAtmosphere || 'sunset');
+    }
+
     const officeBar = document.getElementById('office-command-bar');
     if (officeBar) officeBar.classList.toggle('hidden', !isOffice);
+    const officeTagsLayer = document.getElementById('office-person-tags-layer');
+    if (officeTagsLayer) {
+      officeTagsLayer.classList.toggle('hidden', !isOffice);
+      officeTagsLayer.innerHTML = '';
+    }
+    this._officeTagNodes = new Map();
+    this._lastOfficeFlowKey = '';
+    const officeStepPill = document.getElementById('office-flow-step-pill');
+    if (officeStepPill) officeStepPill.classList.toggle('hidden', !isOffice);
+    const officeFlowPanel = document.getElementById('office-flow-panel');
+    if (officeFlowPanel) {
+      officeFlowPanel.classList.toggle('hidden', !isOffice);
+      officeFlowPanel.classList.toggle('flex', isOffice);
+    }
+    const ctxCard = document.getElementById('context-card');
+    if (ctxCard) ctxCard.style.top = '';
     const bottomHeliBar = document.getElementById('bottom-action-bar');
     if (bottomHeliBar) bottomHeliBar.classList.toggle('hidden', isOffice);
     const minimapWidget = document.getElementById('minimap-widget');
     if (minimapWidget) minimapWidget.classList.toggle('hidden', isOffice);
+    const hoverTooltip = document.getElementById('office-hover-tooltip');
+    if (hoverTooltip) hoverTooltip.classList.add('hidden');
+
+    // Ocultar botones exclusivos de ciudad cuando estamos en una oficina departamental
+    ['btn-toggle-xray', 'btn-toggle-labels', 'btn-toggle-xray-more', 'btn-toggle-labels-more'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.classList.toggle('hidden', isOffice);
+    });
+    document.querySelectorAll('.view-option-btn').forEach((btn) => {
+      const isC4Only = btn.classList.contains('c4-view-option-btn');
+      btn.classList.toggle('hidden', isOffice || (isC4Only && conceptId !== 'concept4'));
+    });
+    document.querySelectorAll('.office-view-option-btn').forEach((btn) => {
+      btn.classList.toggle('hidden', !isOffice);
+    });
+
+    const viewLbl = document.getElementById('current-view-label');
+    if (viewLbl) {
+      viewLbl.textContent = isOffice
+        ? 'Oficina · General'
+        : conceptId === 'concept4'
+        ? 'Concepto 4'
+        : conceptId === 'concept3'
+        ? 'Concepto 3'
+        : conceptId === 'concept2'
+        ? 'Concepto 2'
+        : conceptId === 'concept1'
+        ? 'Concepto 1'
+        : 'General';
+    }
 
     this.initLabelsAndHUD();
     const labelsContainer = document.getElementById('floating-labels-container');
     if (labelsContainer) {
       labelsContainer.style.display = !isOffice && !this.cinematicMode && this.showLabels ? 'block' : 'none';
     }
-    this.buildMinimapPoints();
+    if (!isOffice) {
+      this.buildMinimapPoints();
+    }
     this.syncOfficeCommandHUD();
 
     if (isInitialLoad) {
@@ -571,9 +687,9 @@ class DubaiMegafactoryApp {
     layer.innerHTML = '';
 
     const isC4 = this.currentConceptId === 'concept4';
-    const scale4 = 0.076;
-    const originMapX = isC4 ? 102 : 110;
-    const originMapY = isC4 ? 74 : 112;
+    const scale4 = 0.068;
+    const originMapX = isC4 ? 98 : 110;
+    const originMapY = isC4 ? 68 : 112;
     const mapScale = isC4 ? scale4 : 0.125;
     const toMapX = (x) => Math.round((originMapX + x * mapScale) * 10) / 10;
     const toMapY = (z) => Math.round((originMapY + z * mapScale) * 10) / 10;
@@ -589,30 +705,30 @@ class DubaiMegafactoryApp {
         bgC4.innerHTML = `
           <!-- Plaza circular (0,0) radio 165m -->
           <circle cx="${toX4(0)}" cy="${toY4(0)}" r="${(165 * scale4).toFixed(1)}" fill="rgba(75,141,255,0.12)" stroke="#4b8dff" stroke-width="1.2" />
-          <!-- Bulevar central y bifurcación -->
-          <line x1="${toX4(0)}" y1="${toY4(0)}" x2="${toX4(0)}" y2="${toY4(840)}" stroke="rgba(75,141,255,0.55)" stroke-width="2.0" />
-          <!-- Parqueaderos frontales (±235, +765) -->
-          <rect x="${toX4(-340)}" y="${toY4(700)}" width="${(210 * scale4).toFixed(1)}" height="${(130 * scale4).toFixed(1)}" rx="1.5" fill="rgba(148,163,184,0.18)" stroke="rgba(148,163,184,0.45)" stroke-width="0.8" />
-          <rect x="${toX4(130)}" y="${toY4(700)}" width="${(210 * scale4).toFixed(1)}" height="${(130 * scale4).toFixed(1)}" rx="1.5" fill="rgba(148,163,184,0.18)" stroke="rgba(148,163,184,0.45)" stroke-width="0.8" />
-          <!-- Franjas verdes (±501.60 m) -->
-          <line x1="${toX4(-501.6)}" y1="${toY4(-180)}" x2="${toX4(-501.6)}" y2="${toY4(555)}" stroke="#22c55e" stroke-width="2.2" stroke-opacity="0.72" />
-          <line x1="${toX4(501.6)}" y1="${toY4(-180)}" x2="${toX4(501.6)}" y2="${toY4(555)}" stroke="#22c55e" stroke-width="2.2" stroke-opacity="0.72" />
-          <!-- Campus Frameworks de IA (+590..+1145, +385..+675) -->
-          <rect x="${toX4(590)}" y="${toY4(385)}" width="${((1145 - 590) * scale4).toFixed(1)}" height="${((675 - 385) * scale4).toFixed(1)}" rx="2" fill="rgba(142,124,195,0.18)" stroke="#8e7cc3" stroke-width="1.0" />
-          <!-- Entrada DEVMINUS (+615) -->
-          <rect x="${(originMapX - 11).toFixed(1)}" y="${toY4(615)}" width="22" height="3.5" rx="1.5" fill="rgba(75,141,255,0.85)" />
+          <!-- Gran bulevar central continuo -->
+          <line x1="${toX4(0)}" y1="${toY4(0)}" x2="${toX4(0)}" y2="${toY4(1040)}" stroke="rgba(75,141,255,0.55)" stroke-width="2.0" />
+          <!-- Parqueaderos frontales (±235, +935) -->
+          <rect x="${toX4(-340)}" y="${toY4(870)}" width="${(210 * scale4).toFixed(1)}" height="${(130 * scale4).toFixed(1)}" rx="1.5" fill="rgba(148,163,184,0.18)" stroke="rgba(148,163,184,0.45)" stroke-width="0.8" />
+          <rect x="${toX4(130)}" y="${toY4(870)}" width="${(210 * scale4).toFixed(1)}" height="${(130 * scale4).toFixed(1)}" rx="1.5" fill="rgba(148,163,184,0.18)" stroke="rgba(148,163,184,0.45)" stroke-width="0.8" />
+          <!-- Franjas verdes (±601.60 m) -->
+          <line x1="${toX4(-601.6)}" y1="${toY4(-180)}" x2="${toX4(-601.6)}" y2="${toY4(555)}" stroke="#22c55e" stroke-width="2.2" stroke-opacity="0.72" />
+          <line x1="${toX4(601.6)}" y1="${toY4(-180)}" x2="${toX4(601.6)}" y2="${toY4(555)}" stroke="#22c55e" stroke-width="2.2" stroke-opacity="0.72" />
+          <!-- Campus Frameworks de IA (+690..+1245, +385..+675) -->
+          <rect x="${toX4(690)}" y="${toY4(385)}" width="${((1245 - 690) * scale4).toFixed(1)}" height="${((675 - 385) * scale4).toFixed(1)}" rx="2" fill="rgba(142,124,195,0.18)" stroke="#8e7cc3" stroke-width="1.0" />
+          <!-- Entrada DEVMINUS + Portales (+785) -->
+          <rect x="${(originMapX - 11).toFixed(1)}" y="${toY4(785)}" width="22" height="3.5" rx="1.5" fill="rgba(75,141,255,0.85)" />
         `;
       }
     }
 
-    // Indicador del Robot Gigante IA (en Concept 4 junto a 04 Arnés en la izquierda: -270, -265)
-    const rx = toMapX(isC4 ? -270 : 330);
+    // Indicador del Robot Gigante IA (en Concept 4 junto a 04 Arnés en la izquierda: -370, -265)
+    const rx = toMapX(isC4 ? -370 : 330);
     const ry = toMapY(isC4 ? -265 : -400);
     const robotGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
     robotGroup.setAttribute('class', 'cursor-pointer');
     robotGroup.innerHTML = isC4
       ? `
-      <line x1="${rx}" y1="${ry}" x2="${toMapX(-343.2)}" y2="${toMapY(-90)}" stroke="#7c5cbf" stroke-width="1.3" stroke-dasharray="2 2" />
+      <line x1="${rx}" y1="${ry}" x2="${toMapX(-443.2)}" y2="${toMapY(-90)}" stroke="#7c5cbf" stroke-width="1.3" stroke-dasharray="2 2" />
       <circle cx="${rx}" cy="${ry}" r="6.0" fill="rgba(124, 92, 191, 0.25)" stroke="#7c5cbf" stroke-width="1.2" />
       <circle cx="${rx}" cy="${ry}" r="3.2" fill="#181c24" stroke="#7c5cbf" stroke-width="1.3" />
     `
@@ -700,9 +816,9 @@ class DubaiMegafactoryApp {
     if (!cone) return;
 
     const isC4 = this.currentConceptId === 'concept4';
-    const mapScale = isC4 ? 0.076 : 0.125;
-    const originMapX = isC4 ? 102 : 110;
-    const originMapY = isC4 ? 74 : 112;
+    const mapScale = isC4 ? 0.068 : 0.125;
+    const originMapX = isC4 ? 98 : 110;
+    const originMapY = isC4 ? 68 : 112;
     const u = Math.max(12, Math.min(208, originMapX + this.camera.position.x * mapScale));
     const v = Math.max(12, Math.min(212, originMapY + this.camera.position.z * mapScale));
 
@@ -727,6 +843,9 @@ class DubaiMegafactoryApp {
       binance: 'Edificio Binance',
       anthropic: 'Anthropic (Claude)',
       openai: 'OpenAI (ChatGPT)',
+      memoria: 'Memoria',
+      evals: 'Evals',
+      rag: 'RAG',
       topdown: 'Desde arriba'
     };
 
@@ -800,12 +919,18 @@ class DubaiMegafactoryApp {
       this.selectStage('edificio-anthropic', false);
     } else if (preset === 'openai') {
       this.selectStage('edificio-openai', false);
+    } else if (preset === 'memoria') {
+      this.selectStage('hangar-memoria', false);
+    } else if (preset === 'evals') {
+      this.selectStage('hangar-evals', false);
+    } else if (preset === 'rag') {
+      this.selectStage('hangar-rag', false);
     } else if (preset === 'topdown') {
       this.closeContextCard();
       if (isC4) {
         this.flyToView(
-          new THREE.Vector3(110, 2650, 260),
-          new THREE.Vector3(110, 0, 240),
+          new THREE.Vector3(80, 2900, 320),
+          new THREE.Vector3(80, 0, 300),
           false
         );
       } else {
@@ -826,39 +951,110 @@ class DubaiMegafactoryApp {
     const railIcons = document.getElementById('sector-rail-icons');
     const navList = document.getElementById('warehouse-nav-list');
     const labelsContainer = document.getElementById('floating-labels-container');
+    const isOffice = Boolean(this.conceptConfig?.isDepartmentOffice);
 
     if (railIcons) railIcons.innerHTML = '';
     if (navList) navList.innerHTML = '';
     if (labelsContainer) labelsContainer.innerHTML = '';
     this.floatingLabels = [];
 
+    // Encabezados del panel lateral según escena (ciudad vs oficina)
+    const drawerTitle = document.getElementById('drawer-header-title');
+    const drawerSub = document.getElementById('drawer-header-subtitle');
+    const legendCity = document.getElementById('drawer-legend-city');
+    const legendOffice = document.getElementById('drawer-legend-office');
+    const mobileLabel = document.getElementById('mobile-sectors-label');
+    const mobileCount = document.getElementById('mobile-sectors-count');
+
+    if (drawerTitle) {
+      drawerTitle.textContent = isOffice ? 'Agentes del Departamento' : 'Sectores del Distrito';
+    }
+    if (drawerSub) {
+      drawerSub.textContent = isOffice
+        ? 'AI Engineering · Clic en un agente para ver su puesto y tarea'
+        : '01 a 10 + Sede Central · Clic para viajar';
+    }
+    legendCity?.classList.toggle('hidden', isOffice);
+    legendCity?.classList.toggle('flex', !isOffice);
+    legendOffice?.classList.toggle('hidden', !isOffice);
+    legendOffice?.classList.toggle('flex', isOffice);
+    if (mobileLabel) mobileLabel.textContent = isOffice ? 'Agentes' : 'Sectores';
+    if (mobileCount) mobileCount.textContent = String(this.stages.length);
+
     this.stages.forEach((stage) => {
       const isTower = Boolean(stage.isTower || stage.id === 'rascacielos-corporativo');
       const isPartnerTower = Boolean(stage.isPartnerTower);
-      const icon = isTower ? SECTOR_ICONS.tower : SECTOR_ICONS[stage.step] || '🏢';
+      const isOfficeAgent = Boolean(stage.isOfficeAgent);
+      const isOfficeZone = Boolean(stage.isOfficeZone);
+      const icon = isTower
+        ? SECTOR_ICONS.tower
+        : stage.codeNumber === 'ME'
+          ? '🧠'
+          : stage.codeNumber === 'EV'
+            ? '📏'
+            : stage.codeNumber === 'RG'
+              ? '🔎'
+              : stage.codeNumber === 'AR'
+                ? '🗄️'
+                : SECTOR_ICONS[stage.step] || '🏢';
       const numStr = this.formatStageNum(stage);
-      const railBadge = isPartnerTower ? (stage.codeNumber || 'BN') : isTower ? 'DM' : numStr;
+      const railBadge = isOffice
+        ? isTower
+          ? '★'
+          : isOfficeZone
+            ? 'GM'
+            : numStr
+        : isPartnerTower
+          ? stage.codeNumber || 'BN'
+          : isTower
+            ? 'DM'
+            : numStr;
       const cleanName = stage.displayName || stage.name;
       const signTitle = (stage.signTitle || cleanName).toUpperCase();
+
+      const liveStatus =
+        isOffice && typeof this.builder?.getAgentLiveStatus === 'function'
+          ? this.builder.getAgentLiveStatus(stage.id)
+          : { state: 'working', label: 'Trabajando', dotColor: '#22c55e' };
 
       // A. Botón en el riel delgado de 56 px
       if (railIcons) {
         const railBtn = document.createElement('button');
         railBtn.id = `rail-btn-${stage.id}`;
         railBtn.className =
-          'rail-sector-btn w-11 py-1 rounded-xl border border-white/10 bg-white/5 hover:bg-white/15 transition flex flex-col items-center justify-center gap-0.5 shrink-0';
+          'rail-sector-btn w-11 py-1.5 rounded-xl border border-white/10 bg-white/5 hover:bg-white/15 transition flex flex-col items-center justify-center gap-0.5 shrink-0 relative';
         railBtn.style.borderLeft = `3px solid ${stage.color}`;
-        railBtn.title = isTower
-          ? `${cleanName} — ${stage.pipelineRole}`
-          : `${numStr} · ${cleanName} — ${stage.pipelineRole}`;
-        railBtn.innerHTML = `
-          <span class="text-sm leading-none">${icon}</span>
-          <span class="font-mono text-[10px] font-bold leading-tight" style="color:${stage.color}">${railBadge}</span>
-        `;
-        railBtn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          this.setSectorDrawerOpen(true);
-        });
+        railBtn.title = isOffice
+          ? `${stage.chipLabel || cleanName} — ${stage.currentTask || stage.pipelineRole}`
+          : isTower
+            ? `${cleanName} — ${stage.pipelineRole}`
+            : `${numStr} · ${cleanName} — ${stage.pipelineRole}`;
+
+        if (isOffice) {
+          const shortCode = isTower
+            ? 'OR'
+            : isOfficeZone
+              ? 'GM'
+              : (cleanName || '').slice(0, 2).toUpperCase();
+          railBtn.innerHTML = `
+            <span id="rail-dot-${stage.id}" class="w-2 h-2 rounded-full" style="background-color:${liveStatus.dotColor}; box-shadow:0 0 6px ${liveStatus.dotColor}"></span>
+            <span class="font-mono text-[10px] font-bold leading-tight text-slate-100">${shortCode}</span>
+            <span class="font-mono text-[9px] leading-none" style="color:${stage.color}">${railBadge}</span>
+          `;
+          railBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            this.selectStage(stage.id, false);
+          });
+        } else {
+          railBtn.innerHTML = `
+            <span class="text-sm leading-none">${icon}</span>
+            <span class="font-mono text-[10px] font-bold leading-tight" style="color:${stage.color}">${railBadge}</span>
+          `;
+          railBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            this.setSectorDrawerOpen(true);
+          });
+        }
         railIcons.appendChild(railBtn);
       }
 
@@ -868,31 +1064,66 @@ class DubaiMegafactoryApp {
         btn.id = `nav-btn-${stage.id}`;
         btn.className =
           'warehouse-nav-btn group w-full text-left px-3 py-2.5 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 transition flex items-start justify-between gap-2.5';
-        const headerLine = isTower
-          ? `${stage.groupName || 'Torre DevMinus'}`
-          : `${numStr} · ${stage.groupName || ''}`;
-        btn.innerHTML = `
-          <div class="flex items-start gap-2.5 min-w-0 flex-1">
-            <span class="w-2.5 h-2.5 rounded-full shrink-0 mt-1" style="background-color: ${stage.color}; box-shadow: 0 0 8px ${stage.color}"></span>
-            <div class="min-w-0 flex-1">
-              <div class="font-mono text-[11px] font-semibold" style="color: ${stage.color}">
-                ${headerLine}
-              </div>
-              <div class="text-xs font-semibold text-white whitespace-normal break-words leading-snug mt-0.5">
-                ${cleanName}
-              </div>
-              <div class="text-[11px] text-slate-300 whitespace-normal break-words leading-snug mt-0.5">
-                ${stage.pipelineRole}
+        const headerLine = isOffice
+          ? isTower
+            ? '★ LÍDER DE DEPARTAMENTO'
+            : isOfficeZone
+              ? 'ZONA DE PAUSA'
+              : `AGENTE ${numStr} · ${stage.shortRole || ''}`
+          : isTower
+            ? `${stage.groupName || 'Torre DevMinus'}`
+            : `${numStr} · ${stage.groupName || ''}`;
+
+        if (isOffice) {
+          btn.innerHTML = `
+            <div class="flex items-start gap-2.5 min-w-0 flex-1">
+              <span id="nav-dot-${stage.id}" class="w-2.5 h-2.5 rounded-full shrink-0 mt-1" style="background-color: ${liveStatus.dotColor}; box-shadow: 0 0 8px ${liveStatus.dotColor}"></span>
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center justify-between gap-1.5">
+                  <span class="font-mono text-[10px] font-semibold" style="color: ${stage.color}">
+                    ${headerLine}
+                  </span>
+                  <span id="nav-status-${stage.id}" class="font-mono text-[9px] px-1.5 py-0.5 rounded bg-slate-900/90 border border-white/10 text-slate-300">
+                    ${liveStatus.label}
+                  </span>
+                </div>
+                <div class="text-xs font-semibold text-white whitespace-normal break-words leading-snug mt-0.5">
+                  ${stage.chipLabel || cleanName}
+                </div>
+                <div class="text-[11px] text-slate-300 whitespace-normal break-words leading-snug mt-0.5">
+                  ${stage.currentTask || stage.pipelineRole}
+                </div>
               </div>
             </div>
-          </div>
-          <span class="text-base shrink-0 mt-0.5">${icon}</span>
-        `;
+          `;
+        } else {
+          btn.innerHTML = `
+            <div class="flex items-start gap-2.5 min-w-0 flex-1">
+              <span class="w-2.5 h-2.5 rounded-full shrink-0 mt-1" style="background-color: ${stage.color}; box-shadow: 0 0 8px ${stage.color}"></span>
+              <div class="min-w-0 flex-1">
+                <div class="font-mono text-[11px] font-semibold" style="color: ${stage.color}">
+                  ${headerLine}
+                </div>
+                <div class="text-xs font-semibold text-white whitespace-normal break-words leading-snug mt-0.5">
+                  ${cleanName}
+                </div>
+                <div class="text-[11px] text-slate-300 whitespace-normal break-words leading-snug mt-0.5">
+                  ${stage.pipelineRole}
+                </div>
+              </div>
+            </div>
+            <span class="text-base shrink-0 mt-0.5">${icon}</span>
+          `;
+        }
         btn.addEventListener('click', () => {
           this.setSectorDrawerOpen(false);
           this.selectStage(stage.id, false);
         });
         navList.appendChild(btn);
+      }
+
+      if (isOffice) {
+        return;
       }
 
       // C. Etiqueta 3D flotante unida a su edificio con una línea fina vertical
@@ -1153,6 +1384,14 @@ class DubaiMegafactoryApp {
           this.setOfficeScreenMode(hitObj.userData.commandScreenMode);
           return;
         }
+        if (hitObj.userData?.isProjectAgentsPanelWall) {
+          this.openProjectAgentsPanel();
+          return;
+        }
+        if (hitObj.userData?.isGiantScreenWall) {
+          this.openTableroAgentes('#ai-engineering/resumen');
+          return;
+        }
         if (hitObj.userData?.openConceptId && CONCEPTS[hitObj.userData.openConceptId]) {
           this.closeContextCard();
           this.loadConcept(hitObj.userData.openConceptId, false);
@@ -1164,6 +1403,81 @@ class DubaiMegafactoryApp {
         }
       }
     });
+
+    // Hover sobre agentes o pantalla gigante en oficina-ai (muestra tarea completa o aviso de clic)
+    let lastHoverCheck = 0;
+    this.canvas.addEventListener(
+      'pointermove',
+      (e) => {
+        const tooltip = document.getElementById('office-hover-tooltip');
+        if (!this.conceptConfig?.isDepartmentOffice || this.cinematicMode) {
+          tooltip?.classList.add('hidden');
+          return;
+        }
+        const now = performance.now();
+        if (now - lastHoverCheck < 45) {
+          if (tooltip && !tooltip.classList.contains('hidden')) {
+            tooltip.style.left = `${Math.min(window.innerWidth - 260, e.clientX + 14)}px`;
+            tooltip.style.top = `${Math.max(64, e.clientY - 18)}px`;
+          }
+          return;
+        }
+        lastHoverCheck = now;
+
+        this.mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
+        this.mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
+        this.raycaster.setFromCamera(this.mouse, this.camera);
+        const intersects = this.raycaster.intersectObjects(
+          this.builder?.pickableMeshes || [],
+          false
+        );
+
+        if (intersects.length > 0) {
+          const hitObj = intersects[0].object;
+          this.canvas.style.cursor = 'pointer';
+          if (hitObj.userData?.isProjectAgentsPanelWall) {
+            if (tooltip) {
+              tooltip.innerHTML = `<span class="text-[#c4b5fd] font-semibold">PANEL PARA AGENTES DEL PROYECTO</span> · Clic para abrir a pantalla completa ⤢`;
+              tooltip.style.left = `${Math.min(window.innerWidth - 260, e.clientX + 14)}px`;
+              tooltip.style.top = `${Math.max(64, e.clientY - 18)}px`;
+              tooltip.classList.remove('hidden');
+            }
+            return;
+          }
+          if (hitObj.userData?.isGiantScreenWall) {
+            if (tooltip) {
+              tooltip.innerHTML = `<span class="text-[#42A9F2] font-semibold">Pantalla Gigante</span> · Clic para abrir el Tablero de agentes (AI Engineering) ↗`;
+              tooltip.style.left = `${Math.min(window.innerWidth - 260, e.clientX + 14)}px`;
+              tooltip.style.top = `${Math.max(64, e.clientY - 18)}px`;
+              tooltip.classList.remove('hidden');
+            }
+            return;
+          }
+          if (hitObj.userData?.commandScreenMode) {
+            if (tooltip) {
+              tooltip.innerHTML = `<span class="text-[#93c5fd] font-semibold">Selector 3D</span> · Cambiar modo de pantalla`;
+              tooltip.style.left = `${Math.min(window.innerWidth - 260, e.clientX + 14)}px`;
+              tooltip.style.top = `${Math.max(64, e.clientY - 18)}px`;
+              tooltip.classList.remove('hidden');
+            }
+            return;
+          }
+          const stageId = hitObj.userData?.stageId;
+          const stage = stageId ? this.stages.find((s) => s.id === stageId) : null;
+          if (stage && stage.isOfficeAgent && tooltip) {
+            const live = this.builder?.getAgentLiveStatus?.(stage.id);
+            tooltip.innerHTML = `<div class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full" style="background:${live?.dotColor || stage.color}"></span><span class="font-semibold text-white">${stage.chipLabel || stage.displayName}</span><span class="font-mono text-[10px] text-slate-400">(${live?.label || 'Activo'})</span></div><div class="text-slate-300 mt-0.5">${stage.currentTask || stage.pipelineRole}</div>`;
+            tooltip.style.left = `${Math.min(window.innerWidth - 260, e.clientX + 14)}px`;
+            tooltip.style.top = `${Math.max(64, e.clientY - 18)}px`;
+            tooltip.classList.remove('hidden');
+            return;
+          }
+        }
+        this.canvas.style.cursor = '';
+        tooltip?.classList.add('hidden');
+      },
+      { passive: true }
+    );
 
     const viewsBtn = document.getElementById('views-dropdown-btn');
     viewsBtn?.addEventListener('click', (e) => {
@@ -1180,8 +1494,6 @@ class DubaiMegafactoryApp {
         if (cid && CONCEPTS[cid] && cid !== this.currentConceptId) {
           this.closeContextCard();
           this.loadConcept(cid, false);
-          const lbl = document.getElementById('current-view-label');
-          if (lbl) lbl.textContent = cid === 'concept4' ? 'Concepto 4' : 'General';
         }
       });
     });
@@ -1193,6 +1505,18 @@ class DubaiMegafactoryApp {
         closeDropdowns();
         if (preset) {
           this.applyViewPreset(preset);
+        }
+      });
+    });
+
+    document.querySelectorAll('.office-view-option-btn').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const preset =
+          btn.getAttribute('data-office-cam') || btn.getAttribute('data-office-view-preset');
+        closeDropdowns();
+        if (preset) {
+          this.applyOfficeCameraPreset(preset);
         }
       });
     });
@@ -1300,6 +1624,12 @@ class DubaiMegafactoryApp {
       }
     });
 
+    document.getElementById('btn-enter-ai-office')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      this.closeContextCard();
+      this.loadConcept('oficina-ai', false);
+    });
+
     document.getElementById('offscreen-building-indicator')?.addEventListener('click', () => {
       if (this.selectedStage) {
         this.selectStage(this.selectedStage.id, this.interiorMode);
@@ -1367,7 +1697,13 @@ class DubaiMegafactoryApp {
       false
     );
     const lbl = document.getElementById('current-view-label');
-    if (lbl) lbl.textContent = 'General';
+    if (lbl) {
+      lbl.textContent = this.conceptConfig?.isDepartmentOffice
+        ? 'Oficina · General'
+        : this.currentConceptId === 'concept4'
+          ? 'Concepto 4'
+          : 'General';
+    }
   }
 
   syncOfficeCommandHUD() {
@@ -1377,13 +1713,14 @@ class DubaiMegafactoryApp {
     const btnContainer = document.getElementById('office-mode-buttons');
     if (btnContainer) {
       const buttons = this.builder?.data?.commandButtons || [
+        { id: 'deliverable', label: 'Entregable', iconId: 'deliverable' },
         { id: 'harness', label: 'Arnés', iconId: 'harness' },
         { id: 'orchestration', label: 'Orquestación', iconId: 'orchestration' },
         { id: 'loop', label: 'Bucle', iconId: 'loop' },
         { id: 'repo', label: 'Repositorio', iconId: 'repo' },
         { id: 'metrics', label: 'Métricas', iconId: 'metrics' }
       ];
-      const activeMode = this.builder?.currentScreenMode || 'harness';
+      const activeMode = this.builder?.currentScreenMode || 'deliverable';
 
       btnContainer.innerHTML = buttons
         .map((b) => {
@@ -1414,6 +1751,13 @@ class DubaiMegafactoryApp {
       });
     }
 
+    const stateLabelEl = document.getElementById('deliverable-state-label');
+    if (stateLabelEl) {
+      const ov = this.builder?.getDeliverableStatusOverride?.() || null;
+      stateLabelEl.textContent =
+        ov === 'building' ? 'En construcción' : ov === 'completed' ? 'Terminado' : 'Auto';
+    }
+
     if (!this._officeHudEventsBound) {
       this._officeHudEventsBound = true;
 
@@ -1423,6 +1767,37 @@ class DubaiMegafactoryApp {
           const preset = btn.getAttribute('data-office-cam');
           if (preset) this.applyOfficeCameraPreset(preset);
         });
+      });
+
+      const toggleStateBtn = document.getElementById('btn-toggle-deliverable-state');
+      toggleStateBtn?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const curr = this.builder?.getDeliverableStatusOverride?.() || null;
+        const next = curr === null ? 'building' : curr === 'building' ? 'completed' : null;
+        this.builder?.setDeliverableStatusOverride?.(next);
+        this.syncOfficeCommandHUD();
+      });
+
+      const openTableroBtn = document.getElementById('btn-open-tablero');
+      openTableroBtn?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        this.openTableroAgentes('#ai-engineering/resumen');
+      });
+
+      const openReportBtn = document.getElementById('btn-open-office-report');
+      openReportBtn?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        this.builder?.openGiantScreenReport?.();
+      });
+
+      const collapseBtn = document.getElementById('btn-collapse-office-bar');
+      collapseBtn?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const body = document.getElementById('office-command-collapsible');
+        const lbl = document.getElementById('collapse-office-bar-label');
+        if (!body) return;
+        const isHidden = body.classList.toggle('hidden');
+        if (lbl) lbl.textContent = isHidden ? 'Desplegar' : 'Plegar';
       });
 
       const sendBtn = document.getElementById('office-creator-send');
@@ -1444,7 +1819,21 @@ class DubaiMegafactoryApp {
           triggerSend();
         }
       });
+
+      const overviewBtn = document.getElementById('btn-office-overview');
+      overviewBtn?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        this.applyOfficeCameraPreset('general');
+      });
     }
+  }
+
+  openProjectAgentsPanel() {
+    this.panelAgentesModal?.open();
+  }
+
+  openTableroAgentes(initialHash = '') {
+    this.tableroOverlay?.open(initialHash);
   }
 
   setOfficeScreenMode(modeId) {
@@ -1458,39 +1847,67 @@ class DubaiMegafactoryApp {
     this.closeContextCard();
     let pos = null;
     let target = null;
+    let label = 'Oficina · General';
     if (preset === 'general') {
-      pos = new THREE.Vector3(2.5, 11.8, 18.2);
-      target = new THREE.Vector3(2.0, 1.5, -1.5);
+      const c = this.conceptConfig.initialCamera || { x: -1.4, y: 12.6, z: 20.6 };
+      const t = this.conceptConfig.initialTarget || { x: 0.6, y: 1.1, z: -0.2 };
+      pos = new THREE.Vector3(c.x, c.y, c.z);
+      target = new THREE.Vector3(t.x, t.y, t.z);
+      label = 'Oficina · General';
     } else if (preset === 'creator') {
-      pos = new THREE.Vector3(-2.8, 2.8, 5.8);
-      target = new THREE.Vector3(-3.6, 1.65, 1.6);
+      pos = new THREE.Vector3(-0.3, 4.1, 12.2);
+      target = new THREE.Vector3(-2.2, 1.38, 6.8);
+      label = 'Juanse · Cerebro';
     } else if (preset === 'screen') {
-      pos = new THREE.Vector3(-2.0, 3.35, -0.4);
-      target = new THREE.Vector3(-2.0, 3.35, -9.8);
+      pos = new THREE.Vector3(-2.0, 3.45, 0.2);
+      target = new THREE.Vector3(-2.0, 3.45, -9.8);
+      label = 'Pantalla Gigante';
+    } else if (preset === 'agents-panel') {
+      pos = new THREE.Vector3(7.1, 3.35, -3.2);
+      target = new THREE.Vector3(7.1, 3.35, -9.82);
+      label = 'Panel de Agentes';
     } else if (preset === 'gamecenter') {
       pos = new THREE.Vector3(16.5, 5.2, 6.2);
       target = new THREE.Vector3(16.5, 1.4, -4.5);
+      label = 'Centro de Juegos';
     }
     if (pos && target) {
       this.isFlying = false;
       this.camera.position.copy(pos);
       this.controls.target.copy(target);
       this.controls.update();
+      const lbl = document.getElementById('current-view-label');
+      if (lbl) lbl.textContent = label;
     }
   }
 
   /**
-   * 3. Actualiza y muestra la Ficha Contextual derecha (la Torre DevMinus no lleva número de hangar)
+   * 3. Actualiza y muestra la Ficha Contextual derecha (compacta md:w-72 en oficina-ai)
    */
   updateContextCard(stage) {
     this.isContextCardOpen = true;
+    const isOffice = Boolean(this.conceptConfig?.isDepartmentOffice);
     const card = document.getElementById('context-card');
-    if (card && !this.cinematicMode) {
-      card.classList.remove('hidden');
-      card.classList.add('flex');
+    if (card) {
+      card.classList.toggle('md:w-72', isOffice);
+      card.classList.toggle('md:w-96', !isOffice);
+      if (isOffice) {
+        const fpRect = document.getElementById('office-flow-panel')?.getBoundingClientRect();
+        card.style.top = fpRect && fpRect.height > 0 ? `${Math.round(fpRect.bottom + 8)}px` : '';
+      } else {
+        card.style.top = '';
+      }
+      if (!this.cinematicMode) {
+        card.classList.remove('hidden');
+        card.classList.add('flex');
+      }
     }
 
     const isTower = Boolean(stage.isTower || stage.id === 'rascacielos-corporativo');
+    const enterOfficeBtn = document.getElementById('btn-enter-ai-office');
+    if (enterOfficeBtn) {
+      enterOfficeBtn.classList.toggle('hidden', isOffice || !isTower);
+    }
     const numEl = document.getElementById('card-stage-number');
     if (numEl) {
       if (isTower) {
@@ -1505,25 +1922,46 @@ class DubaiMegafactoryApp {
 
     const grpEl = document.getElementById('card-stage-group');
     if (grpEl) {
-      grpEl.textContent = stage.groupName || stage.category;
-      grpEl.style.borderColor = `${stage.color}88`;
-      grpEl.style.color = stage.color;
-      grpEl.style.backgroundColor = `${stage.color}1f`;
+      if (isOffice) {
+        const live = this.builder?.getAgentLiveStatus?.(stage.id) || {
+          label: 'Trabajando',
+          dotColor: '#22c55e'
+        };
+        grpEl.innerHTML = `<span class="inline-block w-2 h-2 rounded-full mr-1" style="background:${live.dotColor}"></span>${live.label}`;
+        grpEl.style.borderColor = `${live.dotColor}88`;
+        grpEl.style.color = '#f8fafc';
+        grpEl.style.backgroundColor = `${live.dotColor}22`;
+      } else {
+        grpEl.textContent = stage.groupName || stage.category;
+        grpEl.style.borderColor = `${stage.color}88`;
+        grpEl.style.color = stage.color;
+        grpEl.style.backgroundColor = `${stage.color}1f`;
+      }
     }
 
     const titleEl = document.getElementById('card-stage-title');
     if (titleEl) {
-      titleEl.textContent = stage.displayName || stage.name;
+      titleEl.textContent = isOffice
+        ? stage.chipLabel || stage.displayName || stage.name
+        : stage.displayName || stage.name;
     }
 
     const roleEl = document.getElementById('card-stage-role');
     if (roleEl) {
-      roleEl.textContent = stage.pipelineRole;
+      roleEl.textContent = isOffice
+        ? stage.currentTask || stage.pipelineRole
+        : stage.pipelineRole;
+    }
+
+    const headingEl = document.getElementById('card-contents-heading');
+    if (headingEl) {
+      headingEl.textContent = isOffice ? 'Historial reciente' : 'Contenido del edificio';
     }
 
     const listEl = document.getElementById('card-stage-contents');
     if (listEl) {
-      listEl.innerHTML = (stage.machinery || [])
+      const items = isOffice ? stage.recentHistory || stage.machinery || [] : stage.machinery || [];
+      listEl.innerHTML = items
         .map(
           (item) => `
           <li class="flex items-start gap-2">
@@ -1535,9 +1973,16 @@ class DubaiMegafactoryApp {
         .join('');
     }
 
+    const frontBtnLabel = document.getElementById('front-btn-label');
+    if (frontBtnLabel) {
+      frontBtnLabel.textContent = isOffice ? 'Vista de puesto' : 'Ver letrero de frente';
+    }
+
     const interiorBtnLabel = document.getElementById('interior-btn-label');
     if (interiorBtnLabel) {
-      if (stage.isFactoryLab) {
+      if (isOffice) {
+        interiorBtnLabel.textContent = this.interiorMode ? 'Vista de puesto' : 'Ver monitor';
+      } else if (stage.isFactoryLab) {
         interiorBtnLabel.textContent = this.interiorMode
           ? 'Ver fachada y robot'
           : 'Ver vista aérea (92 m)';
@@ -2027,10 +2472,213 @@ class DubaiMegafactoryApp {
 
     this.renderer.render(this.scene, this.camera);
     this.updateFloatingLabels();
+    this.updateOfficeFlowAndPersonTags();
     this.updateOffscreenIndicator();
     this.updateMinimapCameraIndicator();
     this.updateHelicopterStatusBar();
+    this.updateOfficeLiveSidebarDots();
     this.updateHardwareTelemetry();
+  }
+
+  updateOfficeFlowAndPersonTags() {
+    const isOffice = Boolean(this.conceptConfig?.isDepartmentOffice);
+    const layer = document.getElementById('office-person-tags-layer');
+    const stepPill = document.getElementById('office-flow-step-pill');
+    const flowPanel = document.getElementById('office-flow-panel');
+    if (!isOffice || this.cinematicMode || typeof this.builder?.getProjectedPersonTagsData !== 'function') {
+      if (layer) layer.classList.add('hidden');
+      if (stepPill) stepPill.classList.add('hidden');
+      if (flowPanel) flowPanel.classList.add('hidden');
+      return;
+    }
+
+    if (layer) layer.classList.remove('hidden');
+    if (stepPill) stepPill.classList.remove('hidden');
+    if (flowPanel) {
+      flowPanel.classList.remove('hidden');
+      flowPanel.classList.add('flex');
+    }
+
+    // 1. Etiquetas flotantes sobre personas y Cerebro 3D
+    if (layer) {
+      if (!this._officeTagNodes) this._officeTagNodes = new Map();
+      const activeId = this.selectedStage?.id || null;
+      const items = this.builder.getProjectedPersonTagsData(
+        this.camera,
+        window.innerWidth,
+        window.innerHeight,
+        activeId
+      );
+
+      items.forEach((it) => {
+        let el = this._officeTagNodes.get(it.id);
+        if (!el) {
+          el = document.createElement('div');
+          el.className = 'office-person-tag';
+          el.innerHTML = `
+            <div class="office-person-tag-row">
+              <span class="office-person-tag-dot"></span>
+              <span class="office-person-tag-name"></span>
+              <span class="office-person-tag-steps" style="display:none;"></span>
+              <span class="office-person-tag-model"></span>
+              <span class="office-person-tag-check" style="display:none;" aria-label="terminó">✓</span>
+            </div>
+            <div class="office-person-tag-state" style="display:none;"></div>
+          `;
+          layer.appendChild(el);
+          this._officeTagNodes.set(it.id, el);
+        }
+
+        if (!it.visible) {
+          el.style.display = 'none';
+          return;
+        }
+        el.style.display = 'inline-flex';
+        el.style.left = `${it.sx.toFixed(1)}px`;
+        el.style.top = `${it.sy.toFixed(1)}px`;
+
+        el.querySelector('.office-person-tag-dot').style.backgroundColor = it.zoneColor;
+        el.querySelector('.office-person-tag-name').textContent = it.shortName;
+
+        const stepsEl = el.querySelector('.office-person-tag-steps');
+        if (it.stepNumsText) {
+          stepsEl.textContent = it.stepNumsText;
+          stepsEl.style.display = 'inline-block';
+        } else {
+          stepsEl.style.display = 'none';
+        }
+
+        const modelEl = el.querySelector('.office-person-tag-model');
+        modelEl.textContent = it.isJuanse ? 'aprueba' : it.model;
+        modelEl.className = `office-person-tag-model ${it.model}`;
+
+        const checkEl = el.querySelector('.office-person-tag-check');
+        checkEl.style.display = it.status === 'done' ? 'inline-flex' : 'none';
+
+        const stateEl = el.querySelector('.office-person-tag-state');
+        if (it.status === 'working' || it.status === 'deciding' || it.status === 'waiting_juanse') {
+          stateEl.style.display = 'block';
+          stateEl.textContent = it.stateLabel;
+          stateEl.classList.toggle('waiting-juanse', it.status === 'waiting_juanse');
+        } else {
+          stateEl.style.display = 'none';
+        }
+
+        el.classList.toggle('is-working', it.status === 'working' || it.status === 'deciding');
+        el.classList.toggle('is-active', it.isActive);
+      });
+    }
+
+    // 2. Pastilla superior, conteo trabajando y acordeón «Estructura del flujo»
+    if (typeof this.builder?.getWorkflowSnapshot === 'function') {
+      const { isLiveRun, steps17, flowPhases, snapshot } = this.builder.getWorkflowSnapshot();
+      const curSteps = snapshot.curSteps || [];
+      const key = `${isLiveRun}|${curSteps.map((s) => s.num).join(',')}|${snapshot.finishedNums.size}|${steps17.length}`;
+      if (key === this._lastOfficeFlowKey) return;
+      this._lastOfficeFlowKey = key;
+
+      const stepTextEl = document.getElementById('office-flow-step-text');
+      const runBadgeEl = document.getElementById('office-flow-run-badge');
+      const nbWorkingEl = document.getElementById('office-nb-working-text');
+
+      if (curSteps.length > 1 && stepTextEl && nbWorkingEl) {
+        stepTextEl.textContent = `Pasos ${curSteps[0].num}–${curSteps[curSteps.length - 1].num}/${steps17.length} · ${curSteps[0].wave} (${curSteps.length} agentes)`;
+        nbWorkingEl.textContent = `${curSteps.length} trabajando · ${curSteps[0].wave}`;
+      } else if (curSteps[0] && stepTextEl && nbWorkingEl) {
+        const st = curSteps[0];
+        stepTextEl.textContent = `Paso ${st.num}/${steps17.length} · ${st.label} (${st.actorLabel})`;
+        nbWorkingEl.textContent = snapshot.isApprovalGate
+          ? `Esperando a Juanse · paso ${st.num}`
+          : `1 trabajando · ${st.label}`;
+      }
+
+      if (runBadgeEl) {
+        runBadgeEl.textContent = isLiveRun ? 'en vivo' : 'simulación';
+        runBadgeEl.className = isLiveRun
+          ? 'px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase bg-emerald-500/20 text-emerald-300 border border-emerald-400/55'
+          : 'px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase bg-[#F2A541]/20 text-[#FAD08C] border border-[#F2A541]/55';
+      }
+
+      const accEl = document.getElementById('office-flow-accordion');
+      if (accEl && !this._officeAccordionBound) {
+        this._officeAccordionBound = true;
+        accEl.addEventListener('toggle', () => {
+          const card = document.getElementById('context-card');
+          if (card && this.isContextCardOpen && this.conceptConfig?.isDepartmentOffice) {
+            const fpRect = flowPanel?.getBoundingClientRect();
+            card.style.top = fpRect && fpRect.height > 0 ? `${Math.round(fpRect.bottom + 8)}px` : '';
+          }
+        });
+      }
+
+      const bodyEl = document.getElementById('office-flow-accordion-body');
+      if (bodyEl) {
+        bodyEl.innerHTML = flowPhases
+          .map((phase) => {
+            const rows = phase.steps
+              .map((st) => {
+                const isWork = snapshot.workingNums.has(st.num);
+                const isDone = !isWork && snapshot.finishedNums.has(st.num);
+                const cls = isWork ? 'en-curso' : isDone ? 'hecho' : 'pendiente';
+                const lbl = isWork ? 'en curso' : isDone ? 'hecho' : 'pendiente';
+                return `
+                  <button type="button" class="office-flow-step-btn ${isWork ? 'is-active' : ''}" data-office-flow-step="${st.num}">
+                    <span class="font-mono text-[10px] text-[#E8C26A] min-w-[20px]">${st.num}.</span>
+                    <span class="flex-1 truncate">${st.label} <span class="text-slate-400 text-[10px]">(${st.actorLabel})</span></span>
+                    <span class="office-flow-status ${cls}">${lbl}</span>
+                  </button>
+                `;
+              })
+              .join('');
+            return `<div class="font-mono text-[9.5px] uppercase tracking-wider text-slate-400 pt-1.5 pb-0.5">${phase.title}</div>${rows}`;
+          })
+          .join('');
+
+        bodyEl.querySelectorAll('.office-flow-step-btn').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const stepNum = Number(btn.getAttribute('data-office-flow-step'));
+            const actorId = this.builder?.jumpToFlowStep?.(stepNum);
+            this._lastOfficeFlowKey = '';
+            if (actorId) this.selectStage(actorId, false);
+          });
+        });
+      }
+    }
+  }
+
+  updateOfficeLiveSidebarDots() {
+    if (!this.conceptConfig?.isDepartmentOffice) return;
+    if (this.frameCounter % 60 !== 0) return;
+    if (typeof this.builder?.getAgentLiveStatus !== 'function') return;
+
+    this.stages.forEach((stage) => {
+      const live = this.builder.getAgentLiveStatus(stage.id);
+      const railDot = document.getElementById(`rail-dot-${stage.id}`);
+      if (railDot) {
+        railDot.style.backgroundColor = live.dotColor;
+        railDot.style.boxShadow = `0 0 6px ${live.dotColor}`;
+      }
+      const navDot = document.getElementById(`nav-dot-${stage.id}`);
+      if (navDot) {
+        navDot.style.backgroundColor = live.dotColor;
+        navDot.style.boxShadow = `0 0 8px ${live.dotColor}`;
+      }
+      const navStatus = document.getElementById(`nav-status-${stage.id}`);
+      if (navStatus) {
+        navStatus.textContent = live.label;
+      }
+    });
+
+    if (this.isContextCardOpen && this.selectedStage) {
+      const grpEl = document.getElementById('card-stage-group');
+      if (grpEl) {
+        const live = this.builder.getAgentLiveStatus(this.selectedStage.id);
+        grpEl.innerHTML = `<span class="inline-block w-2 h-2 rounded-full mr-1" style="background:${live.dotColor}"></span>${live.label}`;
+        grpEl.style.borderColor = `${live.dotColor}88`;
+        grpEl.style.backgroundColor = `${live.dotColor}22`;
+      }
+    }
   }
 }
 
