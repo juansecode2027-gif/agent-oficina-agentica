@@ -54,6 +54,23 @@ Para ver las trazas **de un agente** (por ejemplo, cada agente de AI Engineering
 
 Las escribe `3-claude/arnes/motor/trazas.py`. El formato (JSON Lines con corrida, paso, agente, modelo, tokens y estado) es neutro para poder exportarlo a LangSmith o Langfuse cuando se haga LLMOps (candidato P14). Hasta entonces las trazas **no salen de la máquina**.
 
+## Configuración de las trazas (regla A37: encendidas desde el primer día)
+
+Se enciende el registro de trazas **al crear el primer agente de una oficina**, no después. Es lo único que casi no cuesta y deja todo listo para los demás loops: sin trazas no hay revisión de la corrida, ni anotaciones de Juanse, ni casos de prueba, ni evals, ni indicadores.
+
+| Qué | Cómo está configurado |
+|---|---|
+| **Encendido** | Siempre. El motor exige una traza para existir; no hay modo «sin trazas» ni interruptor para apagarla |
+| **Dónde** | `3-claude/memoria/episodica/<capa>/<oficina>/<orquestación>/<corrida>.jsonl` (no va a Git) |
+| **Formato** | JSON Lines, una línea por evento, con nombres neutros (corrida, paso, agente, modelo, tokens, estado) para exportar a LangSmith o Langfuse |
+| **Qué guarda** | Cantidades y nombres. El único texto libre es `resumen`, de 280 caracteres como máximo y con los secretos tapados |
+| **Qué no guarda** | Contenido de documentos ni de repositorios: eso va al Archivador, y la traza solo apunta a su ruta |
+| **Quién la ve** | Cada oficina solo la suya; el Centro de operaciones, todas |
+| **Cuándo se cierra** | Al terminar la corrida: queda de solo lectura |
+| **Para un agente nuevo** | Basta con declarar su oficina y su orquestación; sus eventos ya salen con su `agente` y su `modelo` |
+
+**Qué cubre cada loop gracias a ellas:** L1 (el loop del agente) y L2 (revisión) se auditan desde la traza; L3 (aprobación) deja quién respondió y desde dónde; L4 (mejora) se alimenta de las trazas anotadas.
+
 ## Cómo se mejora (el «entrenamiento»)
 
 No se reentrena el modelo. Se mejoran las instrucciones, los ejemplos, las reglas y los pasos del loop:

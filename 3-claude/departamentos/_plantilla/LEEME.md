@@ -21,3 +21,4 @@ Este es el molde. Para crear un piso nuevo se copia esta estructura y se llena; 
 5. **Tope por defecto:** 40.000 tokens por llamada a un agente. Tope por trabajo de un piso: (agentes del piso + 6) × 40.000. Costos propone ajustes y Juanse aprueba.
 6. **Estado `borrador`** hasta que Juanse apruebe el perfil; entonces `aprobado` y versión `1.0.0`. Cada cambio posterior sube la versión y se anota en el historial al pie del archivo.
 7. **Nada de secretos** en estos archivos: ni llaves, ni contraseñas, ni datos de clientes.
+8. **Trazas encendidas desde el primer agente:** toda orquestación nueva corre con su registro de trazas y declara su oficina y su orquestación (decisión A37). No existe una orquestación sin traza.

@@ -33,6 +33,7 @@ Los agentes que hoy se piensan para Gemini (candidato aplazado) irán en `1-gemi
 - Antes de cambiar la estructura de carpetas: proponer, esperar el visto bueno y solo entonces crear. Después corre `python scripts/estructura.py revisar` para actualizar `ESTRUCTURA.md`.
 - Los identificadores de pisos, departamentos y puestos son por función (`ai-engineering`), no por número, y no cambian una vez fijados.
 - El arnés habla solo por el contrato y no depende del modelo.
+- Las trazas se encienden desde el primer agente y no se apagan: toda corrida deja su traza (decisión A37). Ver `3-claude/memoria/LEEME.md`.
 - Los repos de clientes no se transfieren a la organización ni se tratan como propios: solo se les da acceso.
 - Los repositorios que analiza la oficina son de Juanse y se consideran de confianza (decisión A32, 2026-11-06).
 - Cada candidato a automatizar que aparezca sobre la marcha va a `DECISIONES.md` como aplazado, no se construye.

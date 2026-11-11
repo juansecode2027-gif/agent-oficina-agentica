@@ -14,6 +14,8 @@ La orquestación principal de una oficina (la que se llama igual que ella) va en
 usan su nombre sin el prefijo de la oficina (`datos-sql/etl-calidad` va en `datos-sql/etl-calidad`).
 Una traza no se puede crear sin decir de qué oficina y orquestación es.
 
+Las trazas están SIEMPRE encendidas (decisión A37): el motor exige una y no hay forma de apagarla.
+
 Formato: JSON Lines (un objeto por línea). Los campos usan nombres neutros (corrida, paso, agente,
 modelo, tokens, estado, inicio/fin) para poder exportarlos después a LangSmith o Langfuse sin rehacer
 nada; el motor no depende de ninguno.
