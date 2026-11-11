@@ -202,6 +202,9 @@ carpetas:
   - ruta: 3-claude/memoria/feed
     para: Datos de los tres monitores del hangar de Memoria, generados por publicar.py (un JSON por monitor). Git los ignora y se rehacen
 
+  - ruta: 3-claude/memoria/panel
+    para: Textos propios de cada agente de AI Engineering para el panel de agentes (función y una mejora anclada en algo medido). Lo demás sale de fichas, grafos y permisos
+
   - ruta: 3-claude/memoria/pruebas
     para: Pruebas de publicar.py: qué entra en cada monitor y que cada oficina reciba solo lo suyo
 
