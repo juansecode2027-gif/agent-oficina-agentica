@@ -10,6 +10,7 @@ El motor del arnés (`3-claude/arnes/motor/`) no llama a Claude: recibe un **eje
 |---|---|---|
 | `EjecutorSimulado` (en el motor) | Agentes de mentira, sin gastar tokens | Hecho, para las pruebas |
 | `ejecutor_claude_code.py` | Claude Code (`claude -p`) con la sesión del plan de Juanse | **Hecho y verificado con Claude Code de verdad:** los 12 agentes de AI Engineering pasan la prueba de humo (decisión A41) |
+| `correr_fabrica.py` | **El lanzador por terminal:** crea la copia de trabajo, corre el piso con Claude Code de verdad, muestra cada paso en vivo, pide tus aprobaciones y califica la corrida contra los criterios de éxito | Hecho y probado con un Claude Code de mentira. La primera corrida real está por hacer (decisión A43) |
 | `ejecutor_sdk.py` | `claude_agent_sdk` con clave de API | Aplazado (P29) |
 
 ## Cómo corre un paso con Claude Code
@@ -38,6 +39,19 @@ python -I -m unittest discover -s 3-claude/agentes-sdk/pruebas -v
 ```
 
 Usan un Claude Code de mentira: no gastan tokens ni usan el plan. Incluyen la fábrica completa (15 pasos) corriendo de punta a punta con el motor.
+
+## Correr la fábrica
+
+```
+python -I 3-claude/agentes-sdk/correr_fabrica.py ai-engineering --encargo-de-prueba          # muestra el plan, no gasta
+python -I 3-claude/agentes-sdk/correr_fabrica.py ai-engineering --encargo-de-prueba --real   # corre de verdad, con tu plan
+python -I 3-claude/agentes-sdk/correr_fabrica.py ai-engineering --encargo "Mejora ..." --real
+```
+
+- Topes por defecto: 120.000 tokens nuevos y 30 turnos por paso, 20 minutos por paso y 720.000 tokens por trabajo.
+- Las aprobaciones (las preguntas del piso, si las hay, y la aprobación final) se responden en la terminal. `--por-estado` las deja pendientes en SQLite para responderlas desde otro canal.
+- Al terminar muestra el tablero de éxito (`departamentos/ai-engineering/criterios-de-exito.md`), las solicitudes y preguntas pendientes, y la rama donde quedó el trabajo (`corrida/<id>`). Integrar esa rama todavía es manual.
+- El agente que se pasa de turnos no entrega: la corrida termina como `fallida` y lo dice.
 
 ## Prueba de humo real de cada agente
 

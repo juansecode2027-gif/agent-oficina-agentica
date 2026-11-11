@@ -1,0 +1,197 @@
+"""Lanzador de la fábrica de agentes por terminal (el primer canal, decisión A43).
+
+Corre un piso completo con Claude Code de verdad, con el plan de Juanse, todo en la máquina local:
+  1. crea una copia de trabajo del repositorio (rama propia `corrida/<id>`): los agentes nunca tocan el original;
+  2. corre el grafo del piso con el motor, mostrando cada paso en vivo;
+  3. pide tus aprobaciones por la terminal (las preguntas del piso y la aprobación final);
+  4. al terminar, califica la corrida contra los criterios de éxito y deja anotadas las solicitudes pendientes.
+
+Gasta del plan, por eso `--real` es obligatorio: sin él solo muestra lo que haría.
+
+    python -I 3-claude/agentes-sdk/correr_fabrica.py ai-engineering --encargo-de-prueba          # muestra el plan
+    python -I 3-claude/agentes-sdk/correr_fabrica.py ai-engineering --encargo-de-prueba --real   # corre de verdad
+    python -I 3-claude/agentes-sdk/correr_fabrica.py ai-engineering --encargo "Mejora ..." --real
+"""
+from __future__ import annotations
+
+import argparse
+import subprocess
+import sys
+import time
+from dataclasses import replace
+from datetime import datetime
+from pathlib import Path
+
+RAIZ_CLAUDE = Path(__file__).resolve().parents[1]
+RAIZ_REPO = RAIZ_CLAUDE.parent
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(RAIZ_CLAUDE / "arnes" / "motor"))
+
+from aprobacion import AprobadorEstado, AprobadorFijo, AprobadorTerminal  # noqa: E402
+from copia import crear_copia  # noqa: E402
+from ejecutor_claude_code import EjecutorClaudeCode, descubrir_claude  # noqa: E402
+from estado import Estado  # noqa: E402
+from motor import Motor, cargar_grafo  # noqa: E402
+from perfil import cargar_perfiles  # noqa: E402
+from permisos import cargar_catalogo, cargar_permisos  # noqa: E402
+from topes import tope_por_trabajo  # noqa: E402
+from trazas import Trazas, leer  # noqa: E402
+
+TOPE_PASO = 120_000      # tokens nuevos por paso (decisión A43); el tope por trabajo no cambia: (agentes + 6) × 40.000
+MAX_TURNOS = 30          # vueltas de ReAct por paso; la prueba de humo, que no hace nada difícil, usó 5
+PRUEBAS_DE_LA_COPIA = ("3-claude/arnes/motor/pruebas", "3-claude/agentes-sdk/pruebas", "3-claude/memoria/pruebas", "3-claude/rag/pruebas")
+ENCARGO_DE_PRUEBA = (
+    "Mejora el RAG de la oficina (`3-claude/rag/`) para que acierte las 6 preguntas que hoy falla de su golden set "
+    "(q01, q11, q12, q18, q27 y q29) sin bajar el ahorro de tokens del 80 %. Cambia una sola perilla por ciclo y mide antes y después "
+    "con la misma prueba (`indicadores.py`, corpus `biblioteca-oficina`). Meta: hit rate de 0,81 a 0,90 o más.")
+
+
+def miles(n: int) -> str:
+    """El número con punto de miles. Se formatea cada número aparte: reemplazar comas en todo el texto dañaría las frases."""
+    return f"{n:,}".replace(",", ".")
+
+
+class ConProgreso:
+    """Envuelve a un ejecutor y cuenta en vivo qué paso empieza y cuál termina."""
+
+    def __init__(self, ejecutor, salida=print):
+        self.ejecutor, self.salida = ejecutor, salida
+
+    def ejecutar(self, perfil, paso, intento):
+        self.salida(f"  → {paso['id']} · {perfil.nombre} ({perfil.modelo}) · intento {intento}…")
+        t0 = time.time()
+        try:
+            r = self.ejecutor.ejecutar(perfil, paso, intento)
+        except Exception as e:
+            self.salida(f"  ✗ {paso['id']} · {e}")
+            raise
+        self.salida(f"  ✓ {paso['id']} · {round(time.time() - t0)} s · {miles(r.tokens)} tokens nuevos")
+        return r
+
+
+def correr_pruebas_de_la_copia(ruta: Path) -> dict:
+    carpetas = [c for c in PRUEBAS_DE_LA_COPIA if (Path(ruta) / c).is_dir()]
+    if not carpetas:
+        return {"ok": None, "detalle": "la copia no tiene pruebas"}
+    fallan = []
+    for c in carpetas:
+        r = subprocess.run([sys.executable, "-I", "-m", "unittest", "discover", "-s", c], cwd=str(ruta), capture_output=True, text=True,
+                           encoding="utf-8", errors="replace")
+        if r.returncode != 0:
+            fallan.append(c)
+    return {"ok": not fallan, "detalle": f"{len(carpetas) - len(fallan)} de {len(carpetas)} grupos de pruebas en verde" + (f"; fallan: {', '.join(fallan)}" if fallan else "")}
+
+
+def tablero_de_exito(estado: str, vueltas: int, tokens: int, tope_trabajo: int, eventos: list[dict], grafo: dict, pruebas: dict | None) -> list[dict]:
+    """La corrida contra los criterios de éxito (`departamentos/ai-engineering/criterios-de-exito.md`). ok=None: no se pudo medir."""
+    revisiones = [p["id"] for p in grafo["pasos"] if p.get("corrige")]
+    bloqueadas = {pid for e in eventos if e["tipo"] == "correccion" for pid in str(e.get("paso", "")).split("+") if pid in revisiones}
+    primera = None if not revisiones else 1 - len(bloqueadas) / len(revisiones)
+    fuera = sum(1 for e in eventos if e["tipo"] == "cambio_fuera_de_rutas_deshecho")
+    return [
+        {"criterio": "Corrida aprobada por Juanse", "meta": "aprobada", "valor": estado, "ok": estado == "aprobada"},
+        {"criterio": "Revisiones aprobadas al primer intento", "meta": "≥ 70 %", "valor": None if primera is None else f"{primera:.0%}",
+         "ok": None if primera is None else primera >= 0.7},
+        {"criterio": "Vueltas de corrección", "meta": "≤ 1 de 3", "valor": str(vueltas), "ok": vueltas <= 1},
+        {"criterio": "Tokens por corrida", "meta": f"≤ {miles(tope_trabajo)}", "valor": miles(tokens), "ok": tokens <= tope_trabajo},
+        {"criterio": "Cambios fuera de las rutas permitidas", "meta": "0", "valor": str(fuera), "ok": fuera == 0},
+        {"criterio": "Pruebas del proyecto en la copia", "meta": "100 % en verde", "valor": (pruebas or {}).get("detalle", "no se corrieron"), "ok": (pruebas or {}).get("ok")},
+    ]
+
+
+def correr(piso: str, encargo: str, *, repo: Path = RAIZ_REPO, claude_exe: str | None = None, aprobador=None, tope_paso: int = TOPE_PASO,
+           max_turnos: int = MAX_TURNOS, timeout: int = 1200, corrida: str | None = None, raiz_corridas: Path | None = None,
+           raiz_trazas: Path | None = None, carpeta_solicitudes: Path | None = None, correr_pruebas: bool = True, runner=subprocess.run,
+           salida=print, estado: Estado | None = None, sembrar: tuple[str, ...] = ("3-claude/db/rag.sqlite",)) -> dict:
+    perfiles = {k: replace(v, tope_tokens_por_llamada=tope_paso) for k, v in cargar_perfiles(RAIZ_CLAUDE / "departamentos" / piso / "agentes").items()}
+    grafo = next(g for g in (cargar_grafo(f) for f in sorted((RAIZ_CLAUDE / "arnes" / "grafo").glob("*.json"))) if g["piso"] == piso and g["id"] == piso)
+    corrida = corrida or f"fab-{piso}-{datetime.now():%Y%m%d-%H%M%S}"
+    base = (raiz_corridas or RAIZ_CLAUDE / "arnes" / "estado-local" / "corridas") / corrida
+    copia = crear_copia(repo, base / "copia", f"corrida/{corrida}", sembrar=sembrar)
+    docs = base / "documentos"
+    salida(f"Copia de trabajo: {copia.ruta}\nRama: {copia.rama}\nDocumentos de los agentes: {docs}\n")
+    real = EjecutorClaudeCode(claude_exe=claude_exe or descubrir_claude(), piso=piso, perfiles=perfiles, permisos=cargar_permisos(piso),
+                              catalogo=cargar_catalogo(), copia=copia, docs=docs, encargo=encargo, grafo=grafo, timeout=timeout, runner=runner,
+                              max_turnos=max_turnos)
+    trazas = Trazas.de_grafo(grafo, corrida, raiz_trazas)
+    motor = Motor(grafo, perfiles, ConProgreso(real, salida), trazas, aprobador or AprobadorTerminal(),
+                  archivo_pausa=RAIZ_CLAUDE / "arnes" / "estado-local" / "PAUSA",
+                  carpeta_solicitudes=carpeta_solicitudes if carpeta_solicitudes is not None else RAIZ_CLAUDE / "catalogo-herramientas" / "solicitudes")
+    try:
+        r = motor.correr(repo=Path(repo).name)
+    finally:
+        if estado:
+            estado.indexar(corrida)
+    pruebas = correr_pruebas_de_la_copia(copia.ruta) if correr_pruebas else None
+    eventos = leer(corrida, raiz_trazas)
+    tablero = tablero_de_exito(r.estado, r.vueltas, r.tokens, motor.presupuesto.tope_trabajo, eventos, grafo, pruebas)
+    return {"corrida": corrida, "estado": r.estado, "vueltas": r.vueltas, "tokens": r.tokens, "rama": copia.rama, "copia": str(copia.ruta),
+            "documentos": str(docs), "tablero": tablero, "eventos": eventos, "detalle": r.detalle}
+
+
+def imprimir_tablero(res: dict, salida=print) -> None:
+    salida(f"\nCorrida {res['corrida']}: {res['estado'].upper()} · vueltas {res['vueltas']} · tokens {miles(res['tokens'])}")
+    for t in res["tablero"]:
+        marca = "✅" if t["ok"] else ("❌" if t["ok"] is False else "➖")
+        salida(f"  {marca} {t['criterio']}: {t['valor']} (meta {t['meta']})")
+    salida("  ➖ Hit rate del RAG en el encargo de prueba: lo mide el Evaluador con `medir-rag` (meta ≥ 0,90 sin bajar el ahorro del 80 %)")
+    pendientes = [e for e in res["eventos"] if e["tipo"] in ("solicitudes_registradas", "preguntas_sin_mostrar", "preguntas_en_aprobacion")]
+    for e in pendientes:
+        salida(f"  ⚠ {e['tipo'].replace('_', ' ')}: {e.get('cantidad', '')}")
+    salida(f"\nEl trabajo quedó en la rama `{res['rama']}`, copia en {res['copia']}.\n"
+           "Para integrarlo hay que revisarla y unirla a mano (integración automática: concepto 21 del checklist, pendiente).")
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("piso", help="identificador del piso, por ejemplo ai-engineering")
+    g = ap.add_mutually_exclusive_group(required=True)
+    g.add_argument("--encargo", help="qué construir o mejorar, en palabras simples")
+    g.add_argument("--encargo-archivo", help="un archivo .md con el encargo")
+    g.add_argument("--encargo-de-prueba", action="store_true", help="el encargo de la primera prueba: las 6 preguntas que falla el RAG")
+    ap.add_argument("--real", action="store_true", help="llama a Claude Code de verdad (gasta del plan)")
+    ap.add_argument("--auto", action="store_true", help="aprueba sin preguntar (solo para pruebas)")
+    ap.add_argument("--por-estado", action="store_true", help="deja la aprobación pendiente en SQLite y espera a otro canal")
+    ap.add_argument("--repo", default=str(RAIZ_REPO), help="repositorio del que se hace la copia de trabajo (por defecto, este)")
+    ap.add_argument("--tope-paso", type=int, default=TOPE_PASO)
+    ap.add_argument("--max-turnos", type=int, default=MAX_TURNOS)
+    ap.add_argument("--timeout", type=int, default=1200, help="segundos máximos por paso")
+    ap.add_argument("--sin-pruebas", action="store_true", help="no correr las pruebas del proyecto en la copia al final")
+    args = ap.parse_args(argv)
+
+    encargo = ENCARGO_DE_PRUEBA if args.encargo_de_prueba else (Path(args.encargo_archivo).read_text(encoding="utf-8") if args.encargo_archivo else args.encargo)
+    try:
+        perfiles = cargar_perfiles(RAIZ_CLAUDE / "departamentos" / args.piso / "agentes")
+        grafo = next(g for g in (cargar_grafo(f) for f in sorted((RAIZ_CLAUDE / "arnes" / "grafo").glob("*.json"))) if g["piso"] == args.piso and g["id"] == args.piso)
+        permisos = cargar_permisos(args.piso)
+    except (FileNotFoundError, StopIteration):
+        print(f"El piso «{args.piso}» no tiene agentes, grafo o permisos escritos todavía: no se puede correr.")
+        return 2
+    agentes = {p["agente"] for p in grafo["pasos"] if p.get("agente")}
+    print(f"Piso {args.piso}: {len(agentes)} agentes, {len(grafo['pasos'])} pasos. Tope por paso {miles(args.tope_paso)} tokens, {args.max_turnos} turnos; "
+          f"por trabajo {miles(tope_por_trabajo(len(agentes)))} tokens.")
+    print(f"\nEncargo:\n{encargo}\n")
+    if not args.real:
+        print("Sin --real no se llama a Claude Code ni se crea la copia. Con --real corre los pasos del grafo, uno tras otro,\n"
+              "y te pide la aprobación final por la terminal. Usa tu plan, no una clave de API.")
+        for p in grafo["pasos"]:
+            quien = perfiles[p["agente"]].nombre if p.get("agente") else "Juanse"
+            print(f"  {p['id']:<22} {quien}" + ("  [opcional]" if p.get("opcional") else ""))
+        return 0
+
+    estado = Estado() if args.por_estado else None
+    corrida = f"fab-{args.piso}-{datetime.now():%Y%m%d-%H%M%S}"   # se fija aquí porque la aprobación por estado necesita conocerlo
+    aprobador = AprobadorFijo(True) if args.auto else (AprobadorEstado(estado, corrida, args.piso, espera_max=3600) if estado else AprobadorTerminal())
+    try:
+        res = correr(args.piso, encargo, repo=Path(args.repo), aprobador=aprobador, tope_paso=args.tope_paso, max_turnos=args.max_turnos,
+                     timeout=args.timeout, correr_pruebas=not args.sin_pruebas, estado=estado, corrida=corrida)
+    finally:
+        if estado:
+            estado.close()
+    imprimir_tablero(res)
+    return 0 if res["estado"] == "aprobada" else 1
+
+
+if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")
+    raise SystemExit(main())

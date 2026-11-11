@@ -95,7 +95,7 @@ def _json_de_texto(texto: str) -> dict | None:
     return None
 
 
-def interpretar_salida(salida: str) -> tuple[dict, dict]:
+def interpretar_salida(salida: str, max_turnos: int | None = None) -> tuple[dict, dict]:
     """(entrega, meta): lo que el agente entregó y lo que Claude Code informó (uso, turnos, tiempo)."""
     try:
         obj = json.loads(salida)
@@ -103,6 +103,8 @@ def interpretar_salida(salida: str) -> tuple[dict, dict]:
         raise EjecutorFallo("Claude Code no devolvió un JSON entendible") from None
     if isinstance(obj, list):  # algunas versiones devuelven la lista de mensajes: el último es el resultado
         obj = next((x for x in reversed(obj) if isinstance(x, dict) and x.get("type") == "result"), {})
+    if obj.get("subtype") == "error_max_turns":  # confirmado con Claude Code 2.1.322: subtype error_max_turns, terminal_reason max_turns
+        raise EjecutorFallo(f"el agente se pasó del tope de {max_turnos} turnos sin entregar" if max_turnos else "el agente se pasó del tope de turnos sin entregar")
     if obj.get("is_error"):
         raise EjecutorFallo(f"Claude Code terminó con error ({obj.get('subtype', '?')}): {str(obj.get('result', ''))[:300]}")
     entrega = obj.get("structured_output") if isinstance(obj.get("structured_output"), dict) else _json_de_texto(str(obj.get("result", "")))
@@ -115,7 +117,7 @@ class EjecutorClaudeCode:
     def __init__(self, *, claude_exe: str, piso: str, perfiles: dict[str, Perfil], permisos: dict, catalogo: dict[str, dict],
                  copia: Copia, docs: Path, encargo: str, grafo: dict, raiz_claude: Path = RAIZ_CLAUDE,
                  python: str = sys.executable, timeout: int = 1200, runner=subprocess.run,
-                 contar_cache_lectura: bool = False, setting_sources: str = ""):
+                 contar_cache_lectura: bool = False, setting_sources: str = "", max_turnos: int = 30):
         faltan = set(perfiles) - set(permisos.get("agentes", {}))
         if faltan:  # sin permisos escritos no se corre: es la regla, no un descuido
             raise EjecutorFallo(f"faltan permisos por rol para: {sorted(faltan)}")
@@ -123,6 +125,7 @@ class EjecutorClaudeCode:
         self.copia, self.docs, self.encargo, self.grafo = copia, Path(docs), encargo, grafo
         self.raiz_claude, self.python, self.timeout, self.runner = raiz_claude, python, timeout, runner
         self.contar_cache_lectura, self.setting_sources = contar_cache_lectura, setting_sources
+        self.max_turnos = max_turnos  # tope de vueltas de ReAct por paso (concepto 13); la prueba de humo usó 5
         self._lock = threading.Lock()
         self._historial: list[dict] = []
         self._pendientes: dict[str, list[dict]] = {}
@@ -198,7 +201,7 @@ class EjecutorClaudeCode:
                 f'--copia "{self.copia.ruta.as_posix()}" --docs "{self.docs.as_posix()}" --registro "{registro.as_posix()}"')
         ajustes = {"hooks": {"PreToolUse": [{"matcher": "*", "hooks": [{"type": "command", "command": hook}]}]}}
         permitidas = [t for t in tools if t != "Bash"] + self._reglas_bash(perfil.id)
-        argv = [self.claude_exe, "-p", "--output-format", "json", "--model", perfil.modelo,
+        argv = [self.claude_exe, "-p", "--output-format", "json", "--model", perfil.modelo, "--max-turns", str(self.max_turnos),
                 "--tools", ",".join(tools), "--permission-mode", "dontAsk",
                 "--allowedTools", *permitidas,
                 "--disallowedTools", "WebFetch", "WebSearch", "Bash(git push*)",
@@ -224,7 +227,7 @@ class EjecutorClaudeCode:
             raise EjecutorFallo(f"Claude Code salió con código {r.returncode}: {(r.stderr or '').strip()[:300]}")
         # la salida cruda queda en la carpeta del agente: sirve para diagnosticar sin volver a gastar
         (orden.docs_agente / f"salida-{paso['id']}-{intento}.json").write_text(r.stdout or "", encoding="utf-8")
-        entrega, meta = interpretar_salida(r.stdout)
+        entrega, meta = interpretar_salida(r.stdout, self.max_turnos)
 
         eventos = self._eventos_de_la_guardia(orden.registro)
         eventos += self._revisar_cambios(perfil)
