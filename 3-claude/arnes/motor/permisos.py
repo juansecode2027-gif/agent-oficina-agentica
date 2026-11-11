@@ -44,7 +44,8 @@ MUESTRAS = ["src/App.tsx", "src/main.tsx", "src/index.css", "src/pages/Inicio.ts
             "3-claude/departamentos/frontend-ux/orquestaciones/frontend.md", "3-claude/departamentos/frontend-ux/proceso.md",
             "3-claude/catalogo-herramientas/herramientas/herramientas.json", "3-claude/arnes/permisos-por-rol/frontend-ux.json",
             "3-claude/agentes-sdk/ejecutor.py", "3-claude/arnes/topes/frontend-ux.json", "3-claude/memoria/publicar.py",
-            "3-claude/memoria/semantica/indice.md", "3-claude/arnes/versiones/v1.json", "Documentación/RAG/decisiones-rag/x.md"]
+            "3-claude/memoria/semantica/indice.md", "3-claude/arnes/versiones/v1.json", "Documentación/RAG/decisiones-rag/x.md",
+            "3-claude/departamentos/ai-engineering/rubricas/evaluacion.md", "3-claude/departamentos/ai-engineering/rubricas/seguridad-costos.md"]
 
 
 class PermisoInvalido(ValueError):

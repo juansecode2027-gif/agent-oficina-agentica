@@ -48,6 +48,8 @@ Ingesta y troceado y búsqueda y citas se fusionaron en Memoria y RAG; automatiz
 - [orquestaciones/ai-engineering.md](orquestaciones/ai-engineering.md): el loop del piso.
 - [proceso.md](proceso.md): cómo se construye un piso, paso a paso.
 - [compartidos/reglas.md](compartidos/reglas.md): lo que leen todos los agentes del piso.
+- [rubricas/](rubricas/LEEME.md): las rúbricas del Loop 2, versionadas: con qué criterios califica cada revisor.
+- [criterios-de-exito.md](criterios-de-exito.md): cuándo una corrida salió bien, con número.
 - Grafo: `3-claude/arnes/grafo/ai-engineering.json` · Permisos: `3-claude/arnes/permisos-por-rol/ai-engineering.json`.
 
 Fuente: decisión A39; replanteo del piso (2026-11-10); checklist de ingeniería agéntica; guía de loops v1.17 y mapa de piezas; teoría de evals y de RAG.

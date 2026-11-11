@@ -201,7 +201,8 @@
         "incluye": [
           "3-claude/rag/evals/**",
           "3-claude/**/pruebas/**",
-          "3-claude/evals/**"
+          "3-claude/evals/**",
+          "3-claude/departamentos/*/rubricas/**"
         ],
         "excluye": []
       }

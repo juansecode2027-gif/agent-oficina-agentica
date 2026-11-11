@@ -184,6 +184,9 @@ carpetas:
   - ruta: 3-claude/departamentos/ai-engineering/orquestaciones
     para: El Núcleo de AI Engineering (ai-engineering.md); su grafo está en 3-claude/arnes/grafo/ai-engineering.json
 
+  - ruta: 3-claude/departamentos/ai-engineering/rubricas
+    para: Rúbricas del Loop 2 de AI Engineering, una por paso de revisión y versionadas (evaluacion.md, seguridad-costos.md); la traza guarda qué versión usó cada corrida
+
   - ruta: 3-claude/departamentos/costos-eficiencia
     para: Piso costos-eficiencia: 9 agentes: mide y reduce el gasto de los agentes del edificio. Lleva lider.md, loops.md, preguntas-stack.md, agentes/ y compartidos/
 

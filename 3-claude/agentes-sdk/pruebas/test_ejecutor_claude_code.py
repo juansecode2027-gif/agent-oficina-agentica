@@ -332,5 +332,73 @@ class Solicitudes(Base):
         self.assertIn("solicitudes", json.loads(valor_de(argv, "--json-schema"))["properties"])
 
 
+class Rubricas(Base):
+    """Un revisor califica con una rúbrica escrita y versionada, y la traza guarda qué versión usó."""
+
+    def test_el_revisor_recibe_la_rubrica_de_su_paso_con_su_version_y_la_traza_la_anota(self):
+        falso = ClaudeCodeFalso()
+        res = self.ejecutor(falso).ejecutar(self.perfiles["evaluador-ia"], self.paso("evaluacion"), 1)
+        entrada = falso.llamadas[0][1]["input"]
+        self.assertIn("Rúbrica contra la que calificas (`evaluacion`, versión 1.0.0)", entrada)
+        self.assertIn("E1", entrada)
+        self.assertIn("Califica con estos criterios y con ningún otro", entrada)
+        self.assertNotIn("estado: borrador", entrada)                          # el encabezado de la rúbrica no se le entrega
+        evento = next(e for e in res.eventos if e["tipo"] == "rubrica_aplicada")
+        self.assertEqual((evento["rubrica"], evento["version"]), ("evaluacion", "1.0.0"))
+
+    def test_el_revisor_de_seguridad_recibe_la_suya(self):
+        falso = ClaudeCodeFalso()
+        res = self.ejecutor(falso).ejecutar(self.perfiles["revisor-seguridad-costos-ia"], self.paso("seguridad-costos"), 1)
+        entrada = falso.llamadas[0][1]["input"]
+        self.assertIn("(`seguridad-costos`, versión 1.0.0)", entrada)
+        self.assertIn("S4", entrada)
+        self.assertIn("C1", entrada)
+        self.assertEqual([e["rubrica"] for e in res.eventos if e["tipo"] == "rubrica_aplicada"], ["seguridad-costos"])
+
+    def test_un_paso_que_no_revisa_no_recibe_rubrica(self):
+        falso = ClaudeCodeFalso()
+        res = self.ejecutor(falso).ejecutar(self.perfiles["lider-ai-engineering"], self.paso("plan"), 1)
+        self.assertNotIn("Rúbrica", falso.llamadas[0][1]["input"])
+        self.assertNotIn("rubrica_aplicada", [e["tipo"] for e in res.eventos])
+
+    def test_cada_paso_de_revision_del_grafo_tiene_su_rubrica(self):
+        revisiones = [p["id"] for p in self.grafo["pasos"] if p.get("corrige")]
+        self.assertEqual(sorted(revisiones), ["evaluacion", "seguridad-costos"])
+        for paso in revisiones:
+            self.assertTrue((RAIZ_CLAUDE / "departamentos" / "ai-engineering" / "rubricas" / f"{paso}.md").is_file(), paso)
+
+    def test_las_rubricas_estan_bien_formadas_versionadas_y_con_responsables_que_existen(self):
+        carpeta = RAIZ_CLAUDE / "departamentos" / "ai-engineering" / "rubricas"
+        archivos = [f for f in sorted(carpeta.glob("*.md")) if f.name != "LEEME.md"]
+        self.assertEqual(len(archivos), 2)
+        for f in archivos:
+            texto = f.read_text(encoding="utf-8")
+            m = re.match(r"\A---\n(.*?)\n---\n", texto, re.S)
+            meta = dict(l.split(": ", 1) for l in m.group(1).splitlines())
+            self.assertEqual((meta["id"], meta["paso"]), (f.stem, f.stem), f.name)
+            self.assertIn(meta["revisor"], self.perfiles, f.name)
+            self.assertRegex(meta["version"], r"^\d+\.\d+\.\d+$", f.name)
+            self.assertIn(meta["estado"], ("borrador", "vigente"), f.name)
+            historial = texto.split("## Historial")[1]
+            self.assertIn(f"**{meta['version']}**", historial, f"{f.name}: la versión vigente no está en su historial")
+            ids = []
+            for linea in texto.splitlines():
+                if re.match(r"^\| [A-Z]\d+ \|", linea):
+                    celdas = [c.strip() for c in linea.strip("|").split("|")]
+                    self.assertEqual(len(celdas), 5, linea)
+                    ids.append(celdas[0])
+                    self.assertTrue(any(g in celdas[3] for g in ("bloquea", "importante", "sugerencia")), f"{f.name} {celdas[0]}: sin gravedad")
+                    for ref in re.findall(r"`([a-z\-]+)`", celdas[4]):
+                        self.assertIn(ref, self.perfiles, f"{f.name} {celdas[0]}: el responsable {ref} no existe")
+            self.assertEqual(len(ids), len(set(ids)), f"{f.name}: ids repetidos")
+            self.assertGreaterEqual(len(ids), 8, f.name)
+
+    def test_el_evaluador_puede_editar_las_rubricas_y_nadie_mas(self):
+        from permisos import puede_editar
+        ruta = "3-claude/departamentos/ai-engineering/rubricas/evaluacion.md"
+        quienes = [a for a in self.permisos["agentes"] if puede_editar(self.permisos, a, ruta)]
+        self.assertEqual(quienes, ["evaluador-ia"])
+
+
 if __name__ == "__main__":
     unittest.main()

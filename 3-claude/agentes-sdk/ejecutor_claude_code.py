@@ -81,6 +81,7 @@ class Orden:
     cwd: Path
     registro: Path
     docs_agente: Path
+    rubrica: tuple[str, str, str] | None = None   # (nombre, versión, texto) de la rúbrica del paso, si es una revisión
 
 
 def _json_de_texto(texto: str) -> dict | None:
@@ -163,13 +164,17 @@ class EjecutorClaudeCode:
             "(qué parte de tu trabajo quedó sin hacer por eso). Si una duda te impide decidir, déjala en `preguntas`, sigue con tu mejor suposición y dila en el resumen.",
         ])
 
-    def _tarea(self, paso: dict, intento: int, historial: list[dict], correcciones: list[dict]) -> str:
+    def _tarea(self, paso: dict, intento: int, historial: list[dict], correcciones: list[dict], rubrica: tuple | None = None) -> str:
         """Lo que cambia en cada paso: el encargo, el paso, las correcciones pedidas y lo que ya se hizo."""
         partes = [f"Encargo de Juanse:\n{self.encargo}",
                   f"\n# Este paso\nPaso `{paso['id']}`, intento {intento}. Hazlo según tu ficha y entrega el resultado."]
         if paso.get("corrige"):
             partes.append("Es un paso de REVISIÓN: no corrijas nada tú. Devuelve `hallazgos` con gravedad `bloquea`, `importante` o "
                           "`sugerencia`, y en `responsable` el id del agente que debe corregir cada uno. Si todo está bien, `hallazgos` va vacío.")
+        if rubrica:
+            cuerpo = re.sub(r"\A---\n.*?\n---\n", "", rubrica[2], flags=re.S).strip()
+            partes.append(f"\n## Rúbrica contra la que calificas (`{rubrica[0]}`, versión {rubrica[1]})\n"
+                          "Califica con estos criterios y con ningún otro. Cada hallazgo cita el id del criterio que no se cumple y su evidencia.\n\n" + cuerpo)
         if self._opcionales:
             partes.append(f"Pasos opcionales que puedes activar en `activar` si el plan los necesita: {sorted(self._opcionales)}.")
         if correcciones:
@@ -180,6 +185,17 @@ class EjecutorClaudeCode:
             partes += [f"- {h['paso']} ({h['agente']}): {h['resumen']}" + (f" → `{h['documento']}`" if h.get("documento") else "")
                        for h in historial]
         return "\n".join(partes)
+
+    def _rubrica(self, paso: dict) -> tuple[str, str, str] | None:
+        """La rúbrica de un paso de revisión: `departamentos/<piso>/rubricas/<paso>.md`. Se llama como el paso para que se encuentre sola."""
+        if not paso.get("corrige"):
+            return None
+        ruta = self.raiz_claude / "departamentos" / self.piso / "rubricas" / f"{paso['id']}.md"
+        if not ruta.is_file():
+            return None
+        texto = ruta.read_text(encoding="utf-8")
+        m = re.search(r"^version:\s*(\S+)", texto, re.M)
+        return ruta.stem, (m.group(1) if m else "sin versión"), texto
 
     def armar(self, perfil: Perfil, paso: dict, intento: int) -> Orden:
         tools = sorted(tools_sdk(self.catalogo, self._herramientas(perfil.id)))
@@ -192,7 +208,8 @@ class EjecutorClaudeCode:
         sistema = self._sistema(perfil)
         if len(sistema) > MAX_SISTEMA:  # Windows limita la línea de comandos a unos 32.000 caracteres
             raise EjecutorFallo(f"la ficha y las reglas de {perfil.id} pasan de {MAX_SISTEMA} caracteres: no caben en la línea de comandos")
-        entrada = self._tarea(paso, intento, historial, correcciones)
+        rubrica = self._rubrica(paso)
+        entrada = self._tarea(paso, intento, historial, correcciones, rubrica)
         # copia de lo enviado, para la carpeta del agente en el Archivador: qué se le pidió exactamente en este paso
         (docs_agente / f"instrucciones-{paso['id']}-{intento}.md").write_text(
             sistema + "\n\n---\n# Mensaje del paso\n" + entrada, encoding="utf-8")
@@ -211,7 +228,7 @@ class EjecutorClaudeCode:
                 "--json-schema", json.dumps(ESQUEMA_RESULTADO), "--no-session-persistence",
                 "--disable-slash-commands", "--strict-mcp-config"]
         env = {k: v for k, v in os.environ.items() if k not in QUITAR_DEL_ENTORNO}
-        return Orden(argv, entrada, env, self.copia.ruta, registro, docs_agente)
+        return Orden(argv, entrada, env, self.copia.ruta, registro, docs_agente, rubrica)
 
     # ---------- ejecución ----------
     def ejecutar(self, perfil: Perfil, paso: dict, intento: int) -> Resultado:
@@ -230,6 +247,8 @@ class EjecutorClaudeCode:
         entrega, meta = interpretar_salida(r.stdout, self.max_turnos)
 
         eventos = self._eventos_de_la_guardia(orden.registro)
+        if orden.rubrica:  # qué versión de la rúbrica calificó esta corrida: así un resultado se lee con la vara de ese momento
+            eventos.append({"tipo": "rubrica_aplicada", "rubrica": orden.rubrica[0], "version": orden.rubrica[1]})
         eventos += self._revisar_cambios(perfil)
         uso = meta.get("usage") or {}
         nuevos_in = int(uso.get("input_tokens", 0)) + int(uso.get("cache_creation_input_tokens", 0))

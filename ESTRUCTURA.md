@@ -1,6 +1,6 @@
 # Estructura del proyecto — Oficina agéntica DevMinus Dubái
 
-**Avance:** 51 de 82 carpetas con contenido.
+**Avance:** 52 de 83 carpetas con contenido.
 
 Generado por `scripts/estructura.py`. No editar a mano: se sobrescribe.
 
@@ -67,6 +67,7 @@ Generado por `scripts/estructura.py`. No editar a mano: se sobrescribe.
 | ✅ | `3-claude/departamentos/ai-engineering/agentes/` | Un archivo por agente del piso ai-engineering: foco, permisos y entrega |
 | ✅ | `3-claude/departamentos/ai-engineering/compartidos/` | Lo que leen todos los agentes del piso ai-engineering (reglas.md) |
 | ✅ | `3-claude/departamentos/ai-engineering/orquestaciones/` | El Núcleo de AI Engineering (ai-engineering.md); su grafo está en 3-claude/arnes/grafo/ai-engineering.json |
+| ✅ | `3-claude/departamentos/ai-engineering/rubricas/` | Rúbricas del Loop 2 de AI Engineering, una por paso de revisión y versionadas (evaluacion.md, seguridad-costos.md); la traza guarda qué versión usó cada corrida |
 | ⬜ | `3-claude/departamentos/costos-eficiencia/` | Piso costos-eficiencia: 9 agentes: mide y reduce el gasto de los agentes del edificio. Lleva lider.md, loops.md, preguntas-stack.md, agentes/ y compartidos/ |
 | ⬜ | `3-claude/departamentos/costos-eficiencia/agentes/` | Un archivo por agente del piso costos-eficiencia: foco, permisos y entrega |
 | ⬜ | `3-claude/departamentos/costos-eficiencia/compartidos/` | Documentos que cada agente del piso costos-eficiencia deja para que el siguiente continúe |
