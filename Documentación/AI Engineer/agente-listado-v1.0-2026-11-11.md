@@ -53,14 +53,12 @@ La fórmula base del agente.
 - [RAG] **RAG:** forma de darle al modelo conocimiento que no tiene, buscándolo en tus documentos.
 - [LLMOps] **LLMOps:** lo que mantiene el agente sano en producción y lo mejora con datos.
 
-*Ejemplo (agente de inventario de Minus con Siesa):* el LLM decide “hay que reponer 200 unidades del SKU X”. El arnés le trajo el stock de Siesa, le prohibió pedir más de lo autorizado y guardó la traza. LLMOps mide que eso funcione bien semana a semana.
-
 ## 3. Task Definition & Scope (definición del agente)
 
 | Nº | Pertenece a | Concepto (término técnico) | En palabras simples |
 |---|---|---|---|
-| **1** | Previo | Objetivo y alcance (*scope*) | Qué resuelve el agente y qué no. Ej.: propone reposiciones, no compra. |
-| **2** | Previo · LLMOps | Criterio de éxito (*success criteria*) | Cómo sabes que lo hizo bien, con un número. Ej.: ±10 % de lo que habría pedido el jefe de bodega. |
+| **1** | Previo | Objetivo y alcance (*scope*) | Qué resuelve el agente y qué no. |
+| **2** | Previo · LLMOps | Criterio de éxito (*success criteria*) | Cómo sabes que lo hizo bien, con un número. |
 | **3** | Previo · Arnés | Nivel de autonomía (*autonomy level*) | Qué hace solo y qué necesita aprobación de una persona. |
 | **4** | Previo · Arnés | Arquitectura: agente libre (`create_agent`) o workflow (LangGraph) | Si improvisa los pasos o sigue un camino fijo. |
 | **5** | Previo | Canales (*interfaces*) | Por dónde habla con la gente: WhatsApp, web, correo, API. |
@@ -235,7 +233,7 @@ La lógica: el modelo no conoce tus documentos; se los buscas y se los pasas jus
 
 | Nº | Pertenece a | Concepto (término técnico) | En palabras simples |
 |---|---|---|---|
-| **85** | LLMOps · Arnés | Connectors | Conexiones con SAP, Siesa, CRM, correo, WhatsApp. |
+| **85** | LLMOps · Arnés | Connectors | Conexiones con los sistemas del negocio: ERP, CRM, correo, WhatsApp. |
 | **86** | LLMOps | Data contracts / schemas | Acordar el formato exacto de los datos entre el ERP y el agente. |
 | **87** | LLMOps | Agent UX | Cómo lo ve y lo usa la persona, y cómo corrige. |
 | **88** | LLMOps | Impact measurement | Medir horas ahorradas, errores evitados y tiempo de respuesta. |

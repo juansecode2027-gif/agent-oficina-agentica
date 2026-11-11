@@ -39,6 +39,8 @@ Cuántos conceptos tiene cada etiqueta: Arnés 47, LLMOps 32, LLM 17, RAG 11 y P
 
 ## Sobre los ejemplos
 
-El checklist es de solo teoría. El listado **conserva los ejemplos del original**: un agente de inventario con un ERP en la sección 2, dos ejemplos en la sección 3 y los conectores de la sección 15. Sirven para entender el concepto, pero no son parte del proyecto. Si se quieren quitar, se hace en las dos versiones.
+Los dos documentos son de **solo teoría**. Del listado se quitaron los ejemplos del negocio: el párrafo del agente de inventario con un ERP concreto (sección 2), los ejemplos de los conceptos 1 y 2 y los nombres propios de sistemas del concepto 85, que ahora dice solo «ERP, CRM, correo, WhatsApp». Se dejaron los ejemplos generales que ayudan a entender cada concepto: nombres de herramientas (LangSmith, pgvector, FastAPI), canales y tipos de sistema. También se dejó, en el concepto 66, el nombre de la norma de datos personales (Habeas Data, Ley 1581), porque es el concepto mismo.
+
+El HTML y el `.md` quedan iguales en esto. La versión original del listado, con esos ejemplos, no se guardó en el proyecto.
 
 En el HTML, la fila 61 (*Input guardrails*) muestra las etiquetas `<em>` escritas como texto. En el `.md` ya está corregido.
