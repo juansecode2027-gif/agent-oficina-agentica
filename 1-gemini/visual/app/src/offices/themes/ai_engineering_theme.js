@@ -3,11 +3,11 @@
  * TEMA VISUAL: OFICINA AI ENGINEERING (TORRE DEVMINUS)
  * ============================================================================
  * - Color de acento institucional DevMinus: Azul Cobalto (#4b8dff).
+ * - Paleta sobria y unificada: pisos oscuros, muros grafito/azul profundo,
+ *   cuerpos de robots en blanco mate, gris grafito y aluminio con un detalle
+ *   pequeño del color del agente en el pecho/hombro.
  * - El naranja (#f26b21) queda reservado únicamente para el agente Orbit
  *   (`ingeniero-herramientas-mcp`).
- * - Para crear la oficina de otro departamento (Backend, Frontend, Diseño y
- *   Branding, etc.), basta con crear un nuevo archivo de tema junto a su
- *   archivo de datos.
  */
 
 export const AI_ENGINEERING_THEME = {
@@ -17,57 +17,55 @@ export const AI_ENGINEERING_THEME = {
   floorSubtitle: 'TORRE DEVMINUS · PISO AI ENGINEERING (P61–P72)',
 
   palette: {
-    sceneBackground: 0x0b1220,
-    fogColor: 0x0b1220,
+    sceneBackground: 0x070b14,
+    fogColor: 0x070b14,
     accentHex: 0x4b8dff,
     accentCss: '#4b8dff',
     accentSoftCss: 'rgba(75, 141, 255, 0.22)',
-    wallMainHex: 0xeef2f6,
-    wallDarkHex: 0x111a2e,
-    floorWoodHsl: [28, 30, 56],
-    gameLoungeFloorHex: 0x151f33,
-    leaderPlatformHex: 0x162238,
-    leaderTrimHex: 0x4b8dff,
-    deskTopHex: 0xe6e2d8,
-    deskLegHex: 0x334155,
-    chairHex: 0x1e293b,
-    cableTrayHex: 0x283548,
-    serverRackHex: 0x0f172a,
-    screenBgTop: '#070d19',
-    screenBgBottom: '#101d35'
+    background: 0x070b14,
+    fog: 0x070b14,
+    floorMain: 0x0d1526,
+    floorWorkZone: 0x111c33,
+    floorCommandZone: 0x13203d,
+    floorGameCenter: 0x10192e,
+    wallMain: 0x0f172a,
+    wallAccent: 0x152238,
+    deskSurface: 0x1e293b,
+    deskLegs: 0x64748b,
+    chairBody: 0x0f172a,
+    serverRack: 0x0b1120,
+    glassTint: 0x4b8dff,
+    robotChassisMain: 0xe2e8f0, // Blanco mate / aluminio claro unificado
+    robotChassisLeader: 0xf8fafc,
+    robotJointDark: 0x1e293b // Gris grafito
   },
 
   decorations: {
     hasNeonSign: true,
     hasServerRack: true,
     hasGpuCluster: true,
-    hasCableTrays: true,
+    hasCableTrays: false,
     hasCoffeeStation: true,
     hasNeuralFrames: true,
     whiteboards: [
       {
         title: 'RAG · INGESTA, TROCEADO Y CITAS',
-        subtitle: '3-claude · Ingeniero de ingesta + Ingeniero de búsqueda',
+        subtitle: 'Ingesta → Troceado → Búsqueda → Citas [n]',
         diagramType: 'rag-pipeline'
       },
       {
         title: 'EVALS · LÍNEA BASE Y REVISIÓN DOBLE',
-        subtitle: 'Evaluador de IA + Revisor de seguridad y costos (máx. 3 vueltas)',
+        subtitle: 'Línea Base → Evals → Seguridad → Gate ≥ 94%',
         diagramType: 'eval-matrix'
       },
       {
-        title: 'ARQUITECTURA AGÉNTICA · ARNÉS v1.1 & MCP',
-        subtitle: 'Tope 40k/llamada · 760k/trabajo · Trazas siempre encendidas',
+        title: 'ARNÉS v1.1 · GRAFO, MCP Y TRAZAS',
+        subtitle: 'Planear → Ejecutar → Evaluar → Corregir',
         diagramType: 'agent-graph'
       }
     ],
-    neuralFrames: [
-      { title: 'ATENCIÓN MULTICABEZA', subtitle: 'CAPAS DE TRANSFORMER · PESOS CONGELADOS' },
-      { title: 'GRAFO DE ORQUESTACIÓN', subtitle: 'OLA 1 → OLA 2 → REVISIÓN PARALELA' },
-      { title: 'ESPACIO VECTORIAL HNSW', subtitle: 'EMBEDDINGS & CITAS VERIFICABLES' }
-    ],
     gameCenter: {
-      zoneTitle: 'CENTRO DE JUEGOS · PAUSA ACTIVA',
+      zoneTitle: 'CENTRO DE JUEGOS',
       consoleLabel: 'Nintendo Switch 2',
       gameLabel: 'GTA 6 · recreación estilizada',
       stationsCount: 3
@@ -77,10 +75,13 @@ export const AI_ENGINEERING_THEME = {
 
 /**
  * Devuelve un ícono SVG vectorial limpio y coherente (sin emojis) para los
- * botones del puesto de mando HTML y controles de la interfaz.
+ * 6 botones del puesto de mando HTML y controles de la interfaz.
  */
 export function getCommandIconSvg(iconId, strokeColor = 'currentColor') {
   switch (iconId) {
+    case 'deliverable':
+      // Cubo isométrico / entregable del departamento
+      return `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="${strokeColor}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5L20 7v10l-8 4.5L4 17V7l8-4.5z"/><path d="M4 7l8 4.5L20 7"/><path d="M12 11.5V21.5"/></svg>`;
     case 'harness':
       // Escudo técnico con núcleo de circuito
       return `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="${strokeColor}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5l7.5 3.2v5.8c0 5.1-3.2 8.8-7.5 10.2-4.3-1.4-7.5-5.1-7.5-10.2V5.7L12 2.5z"/><circle cx="12" cy="12" r="2.6"/><path d="M12 6.8v2.6M12 14.6v2.6M6.8 12h2.6M14.6 12h2.6"/></svg>`;
@@ -101,8 +102,9 @@ export function getCommandIconSvg(iconId, strokeColor = 'currentColor') {
 }
 
 /**
- * Dibuja en un contexto Canvas 2D el mismo conjunto de íconos vectoriales
- * para los botones físicos 3D del pupitre de mando y encabezados de pantallas.
+ * Dibuja en un contexto Canvas 2D el conjunto de íconos vectoriales
+ * para los 6 botones físicos 3D del pupitre de mando, encabezados de pantallas
+ * y el ícono grande de cada monitor individual de especialista.
  */
 export function drawCommandIconCanvas(ctx, iconId, cx, cy, r, color = '#4b8dff') {
   ctx.save();
@@ -112,7 +114,28 @@ export function drawCommandIconCanvas(ctx, iconId, cx, cy, r, color = '#4b8dff')
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
 
-  if (iconId === 'harness') {
+  if (iconId === 'deliverable' || iconId === 'arquitectura') {
+    // Cubo isométrico limpio
+    const dx = r * 0.78;
+    const dy = r * 0.45;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy - r * 0.9);
+    ctx.lineTo(cx + dx, cy - dy);
+    ctx.lineTo(cx + dx, cy + dy);
+    ctx.lineTo(cx, cy + r * 0.9);
+    ctx.lineTo(cx - dx, cy + dy);
+    ctx.lineTo(cx - dx, cy - dy);
+    ctx.closePath();
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(cx - dx, cy - dy);
+    ctx.lineTo(cx, cy);
+    ctx.lineTo(cx + dx, cy - dy);
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(cx, cy + r * 0.9);
+    ctx.stroke();
+  } else if (iconId === 'harness' || iconId === 'seguridad') {
     ctx.beginPath();
     ctx.moveTo(cx, cy - r * 0.85);
     ctx.lineTo(cx + r * 0.72, cy - r * 0.48);
@@ -126,7 +149,7 @@ export function drawCommandIconCanvas(ctx, iconId, cx, cy, r, color = '#4b8dff')
     ctx.beginPath();
     ctx.arc(cx, cy, r * 0.25, 0, Math.PI * 2);
     ctx.stroke();
-  } else if (iconId === 'orchestration') {
+  } else if (iconId === 'orchestration' || iconId === 'agentes' || iconId === 'mcp') {
     const nodes = [
       [cx - r * 0.65, cy - r * 0.55],
       [cx + r * 0.65, cy - r * 0.55],
@@ -146,7 +169,7 @@ export function drawCommandIconCanvas(ctx, iconId, cx, cy, r, color = '#4b8dff')
     ctx.beginPath();
     ctx.arc(cx, cy, r * 0.3, 0, Math.PI * 2);
     ctx.fill();
-  } else if (iconId === 'loop') {
+  } else if (iconId === 'loop' || iconId === 'jest') {
     ctx.beginPath();
     ctx.arc(cx, cy, r * 0.68, -Math.PI * 0.8, Math.PI * 0.05);
     ctx.stroke();
@@ -154,7 +177,6 @@ export function drawCommandIconCanvas(ctx, iconId, cx, cy, r, color = '#4b8dff')
     ctx.arc(cx, cy, r * 0.68, Math.PI * 0.2, Math.PI * 1.05);
     ctx.stroke();
 
-    // Puntas de flecha
     ctx.beginPath();
     ctx.moveTo(cx + r * 0.45, cy - r * 0.18);
     ctx.lineTo(cx + r * 0.7, cy + r * 0.08);
@@ -166,7 +188,7 @@ export function drawCommandIconCanvas(ctx, iconId, cx, cy, r, color = '#4b8dff')
     ctx.lineTo(cx - r * 0.7, cy - r * 0.08);
     ctx.lineTo(cx - r * 0.88, cy + r * 0.2);
     ctx.stroke();
-  } else if (iconId === 'repo') {
+  } else if (iconId === 'repo' || iconId === 'rag' || iconId === 'citas') {
     const x1 = cx - r * 0.45;
     const x2 = cx + r * 0.45;
     ctx.beginPath();
@@ -185,8 +207,17 @@ export function drawCommandIconCanvas(ctx, iconId, cx, cy, r, color = '#4b8dff')
       ctx.arc(px, py, r * 0.18, 0, Math.PI * 2);
       ctx.fill();
     });
+  } else if (iconId === 'diagnostico' || iconId === 'prompts') {
+    // Lupa / código limpio
+    ctx.beginPath();
+    ctx.arc(cx - r * 0.12, cy - r * 0.12, r * 0.52, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(cx + r * 0.26, cy + r * 0.26);
+    ctx.lineTo(cx + r * 0.75, cy + r * 0.75);
+    ctx.stroke();
   } else {
-    // metrics
+    // metrics / llm / api / sql
     const bw = r * 0.28;
     const base = cy + r * 0.68;
     [
@@ -199,4 +230,3 @@ export function drawCommandIconCanvas(ctx, iconId, cx, cy, r, color = '#4b8dff')
   }
   ctx.restore();
 }
-

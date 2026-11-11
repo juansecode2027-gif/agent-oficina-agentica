@@ -19,12 +19,13 @@
 export const GIANT_ROBOT_HEIGHT_M = 340;
 export const UNIT_U = 132;
 export const SPACING = 1.25;
+export const LATERAL_SHIFT_X = 100;
 
-// Distancias laterales respecto al eje central usando SPACING
-export const HANGAR_X = 2.08 * SPACING * UNIT_U; // 2.60 U = 343.20 m
-export const GREEN_X = 3.04 * SPACING * UNIT_U;  // 3.80 U = 501.60 m
-export const LAB_X = 4.48 * SPACING * UNIT_U;    // 5.60 U = 739.20 m
-export const ROBOT_X = GREEN_X + 74;             // ±575.60 m
+// Distancias laterales respecto al eje central (+100 m por lado para ampliar pasillos centrales)
+export const HANGAR_X = 2.08 * SPACING * UNIT_U + LATERAL_SHIFT_X; // 443.20 m
+export const GREEN_X = 3.04 * SPACING * UNIT_U + LATERAL_SHIFT_X;  // 601.60 m
+export const LAB_X = 4.48 * SPACING * UNIT_U + LATERAL_SHIFT_X;    // 839.20 m
+export const ROBOT_X = GREEN_X + 74;                                // ±675.60 m
 
 // Tamaños fijos de edificios
 export const HANGAR_W = 132;
@@ -51,14 +52,18 @@ const Z_LAB_MID = Z_LAB_BACK + ROW_STEP_LAB;  // +215
 const Z_LAB_FRONT = Z_LAB_MID + ROW_STEP_LAB; // +490
 
 export const PLAZA_RADIUS = 1.25 * UNIT_U; // 165 m
-export const ARCHIVADOR_Z = 260;
-export const OPERACIONES_Z = 415;
-export const ENTRANCE_Z = 615;
-export const PARKING_Z = 765;
+export const CENTRAL_QUAD_X = 145;
+export const ARCHIVADOR_Z = 270;
+export const MEMORIA_Z = 270;
+export const OPERACIONES_Z = 475;
+export const EVALS_Z = 475;
+export const ENTRANCE_Z = 785;
+export const PORTAL_X = 175;
+export const PARKING_Z = 935;
 
 export const FRAMEWORKS_CAMPUS_BOUNDS = {
-  xMin: 590,
-  xMax: 1145,
+  xMin: 590 + LATERAL_SHIFT_X,  // 690
+  xMax: 1145 + LATERAL_SHIFT_X, // 1245
   zMin: 385,
   zMax: 675
 };
@@ -114,31 +119,32 @@ export const DISTRICTS_4 = [
     shortLabel: 'Empresas y Frameworks',
     color: '#e0ae27',
     accentHex: 0xe0ae27,
-    bounds: { xMin: GREEN_X + 26, xMax: 1165, zMin: -155, zMax: 695 }
+    bounds: { xMin: GREEN_X + 26, xMax: 1265, zMin: -155, zMax: 695 }
   }
 ];
 
 export const PIPELINE_STAGES_4 = [
   // =========================================================================
-  // EJE CENTRAL (ENTRADA -> CENTRO DE OPERACIONES -> ARCHIVADOR -> SEDE)
+  // CUADRÍCULA CENTRAL SIMÉTRICA 2×2 (OESTE: AR / CO · ESTE: ME / EV)
   // =========================================================================
   {
     step: 0,
     codeNumber: 'CO',
     isCentralAxis: true,
+    alignZAxis: true,
     id: 'hangar-operaciones',
-    groupName: 'Eje Central · Recepción y Control',
+    groupName: 'Eje Central · Cuadrícula 2×2 (Oeste Sur)',
     code: 'CO // CENTRO DE OPERACIONES',
     shortName: 'Centro de Operaciones',
     displayName: 'Centro de Operaciones',
     signTitle: 'CENTRO DE OPERACIONES',
     roofTitle: '00 · CENTRO DE OPERACIONES',
     name: 'Centro de Operaciones',
-    subtitle: 'Recepción de repositorios (GitHub, GitLab, Bitbucket) y control global del distrito',
+    subtitle: 'Recepción de repositorios (GitHub, GitLab, Bitbucket) y control global en fila sur simétrica (-145, +475 m)',
     category: 'Eje Central · Control del Distrito',
     color: '#5b9bd5',
     accentHex: 0x5b9bd5,
-    position: { x: 0, y: 0, z: OPERACIONES_Z },
+    position: { x: -CENTRAL_QUAD_X, y: 0, z: OPERACIONES_Z },
     dimensions: { width: HANGAR_W, height: HANGAR_H, depth: HANGAR_D },
     minorNavesRow: [
       { name: 'GitLab', signTitle: 'GITLAB', isPrimary: false },
@@ -147,13 +153,13 @@ export const PIPELINE_STAGES_4 = [
     ],
     flowSteps: ['Llega el repositorio', 'Ramas y triaje', 'Orquestación', 'Aprobación central'],
     flowText: 'Llega el repositorio → Ramas y triaje → Orquestación → Aprobación central',
-    cameraOffset: { x: 0, y: 78, z: OPERACIONES_Z + 175 },
-    lookAtOffset: { x: 0, y: 24, z: OPERACIONES_Z },
-    interiorCameraOffset: { x: 0, y: 24, z: OPERACIONES_Z + 38 },
-    interiorLookAtOffset: { x: 0, y: 22, z: OPERACIONES_Z - 20 },
+    cameraOffset: { x: -CENTRAL_QUAD_X + 75, y: 74, z: OPERACIONES_Z + 165 },
+    lookAtOffset: { x: -CENTRAL_QUAD_X, y: 24, z: OPERACIONES_Z },
+    interiorCameraOffset: { x: -CENTRAL_QUAD_X, y: 26, z: OPERACIONES_Z + 44 },
+    interiorLookAtOffset: { x: -CENTRAL_QUAD_X, y: 22, z: OPERACIONES_Z - 18 },
     machinery: [
-      'Ubicado sobre el eje central (0, +415 m) al entrar por el letrero DEVMINUS',
-      'Asume la recepción de repositorios (GitHub, GitLab y Bitbucket alrededor)',
+      'Ubicado en fila sur simétrica (-145, +475 m) frente a Evals y al sur del Archivador General',
+      'Asume la recepción de repositorios (GitHub, GitLab y Bitbucket en su flanco exterior oeste)',
       'Consola general de orquestaciones, cola de trabajo e interruptor global del distrito'
     ],
     pipelineRole: 'recepción de repositorios y centro de control del distrito'
@@ -162,32 +168,97 @@ export const PIPELINE_STAGES_4 = [
     step: null,
     codeNumber: 'AR',
     isCentralAxis: true,
+    alignZAxis: true,
     id: 'hangar-archivador',
-    groupName: 'Eje Central · Archivo Documental',
+    groupName: 'Eje Central · Cuadrícula 2×2 (Oeste Norte)',
     code: 'AR // ARCHIVADOR GENERAL',
     shortName: 'Archivador General',
     displayName: 'Archivador General',
     signTitle: 'ARCHIVADOR GENERAL',
     roofTitle: 'AR · ARCHIVADOR GENERAL',
     name: 'Archivador General',
-    subtitle: 'Justo detrás del Centro de Operaciones (0, +260 m), antes de la plaza de la sede',
+    subtitle: 'Simétrico en fila norte (-145, +270 m), frente a Memoria y antes de la plaza de la sede',
     category: 'Eje Central · Documentación',
     color: '#d4a359',
     accentHex: 0xd4a359,
-    position: { x: 0, y: 0, z: ARCHIVADOR_Z },
+    position: { x: -CENTRAL_QUAD_X, y: 0, z: ARCHIVADOR_Z },
     dimensions: { width: HANGAR_W, height: HANGAR_H, depth: HANGAR_D },
     minorNavesRow: [],
     flowSteps: ['Edificio', 'Oficina', 'Corrida', 'Agente / Archivo'],
     flowText: 'Edificio → Oficina → Corrida → Agente / Archivo',
-    cameraOffset: { x: 0, y: 76, z: ARCHIVADOR_Z + 165 },
-    lookAtOffset: { x: 0, y: 24, z: ARCHIVADOR_Z },
-    interiorCameraOffset: { x: 0, y: 24, z: ARCHIVADOR_Z + 38 },
-    interiorLookAtOffset: { x: 0, y: 22, z: ARCHIVADOR_Z - 20 },
+    cameraOffset: { x: -CENTRAL_QUAD_X + 75, y: 74, z: ARCHIVADOR_Z + 165 },
+    lookAtOffset: { x: -CENTRAL_QUAD_X, y: 24, z: ARCHIVADOR_Z },
+    interiorCameraOffset: { x: -CENTRAL_QUAD_X, y: 26, z: ARCHIVADOR_Z + 44 },
+    interiorLookAtOffset: { x: -CENTRAL_QUAD_X, y: 22, z: ARCHIVADOR_Z - 18 },
     machinery: [
-      'Ubicado sobre el eje central en (0, +260 m), entre el Centro de Operaciones y la plaza',
-      'Repositorio documental de artefactos, reportes .md, trazas y multimedia'
+      'Ubicado en fila norte simétrica (-145, +270 m), frente a Memoria cruzando la gran avenida central',
+      'Repositorio documental real de artefactos, reportes .md, trazas y multimedia'
     ],
     pipelineRole: 'documentación, artefactos y archivo de corridas'
+  },
+  {
+    step: null,
+    codeNumber: 'ME',
+    isCentralAxis: true,
+    alignZAxis: true,
+    id: 'hangar-memoria',
+    groupName: 'Archivo y Medición · Cuadrícula 2×2 (Este Norte)',
+    code: 'ME // MEMORIA',
+    shortName: 'Memoria',
+    displayName: 'Memoria',
+    signTitle: 'MEMORIA',
+    roofTitle: 'ME · MEMORIA',
+    name: 'Memoria',
+    subtitle: 'Simétrico en fila norte (+145, +270 m) frente al Archivador: guarda punteros en Semantic, Episodic y Procedural',
+    category: 'Archivo y Medición · Memoria de Agentes',
+    color: '#2dd4bf',
+    accentHex: 0x2dd4bf,
+    position: { x: CENTRAL_QUAD_X, y: 0, z: MEMORIA_Z },
+    dimensions: { width: HANGAR_W, height: HANGAR_H, depth: HANGAR_D },
+    minorNavesRow: [],
+    flowSteps: ['Documento / traza / agente', 'Puntero al Archivador', 'Consulta por oficina', 'Monitor'],
+    flowText: 'Documento / traza / agente → Puntero al Archivador → Consulta por oficina → Monitor',
+    cameraOffset: { x: CENTRAL_QUAD_X - 75, y: 74, z: MEMORIA_Z + 165 },
+    lookAtOffset: { x: CENTRAL_QUAD_X, y: 23, z: MEMORIA_Z },
+    interiorCameraOffset: { x: CENTRAL_QUAD_X, y: 34, z: MEMORIA_Z + 60 },
+    interiorLookAtOffset: { x: CENTRAL_QUAD_X, y: 12, z: MEMORIA_Z - 12 },
+    machinery: [
+      'Guarda punteros en tres tipos (Semantic .md del proyecto, Episodic trazas por oficina/orquestación y Procedural reglas/grafos/tests) sin duplicar contenido.',
+      'Simétrico frente al Archivador General (-145, +270 m) y conectado al sur con Evals (+145, +475 m).'
+    ],
+    pipelineRole: 'punteros hacia el Archivador en Semantic, Episodic y Procedural'
+  },
+  {
+    step: null,
+    codeNumber: 'EV',
+    isCentralAxis: true,
+    alignZAxis: true,
+    id: 'hangar-evals',
+    groupName: 'Archivo y Medición · Cuadrícula 2×2 (Este Sur)',
+    code: 'EV // EVALS',
+    shortName: 'Evals',
+    displayName: 'Evals',
+    signTitle: 'EVALS',
+    roofTitle: 'EV · EVALS',
+    name: 'Evals',
+    subtitle: 'Simétrico en fila sur (+145, +475 m) frente a Operaciones: evals en Piso General e Independiente',
+    category: 'Archivo y Medición · Calidad y Evals',
+    color: '#f472b6',
+    accentHex: 0xf472b6,
+    position: { x: CENTRAL_QUAD_X, y: 0, z: EVALS_Z },
+    dimensions: { width: HANGAR_W, height: HANGAR_H, depth: HANGAR_D },
+    minorNavesRow: [],
+    flowSteps: ['Trazas de la Memoria', 'Casos y datasets', 'Evaluadores', 'Indicadores'],
+    flowText: 'Trazas de la Memoria → Casos y datasets → Evaluadores → Indicadores',
+    cameraOffset: { x: CENTRAL_QUAD_X - 75, y: 74, z: EVALS_Z + 165 },
+    lookAtOffset: { x: CENTRAL_QUAD_X, y: 23, z: EVALS_Z },
+    interiorCameraOffset: { x: CENTRAL_QUAD_X, y: 36, z: EVALS_Z + 60 },
+    interiorLookAtOffset: { x: CENTRAL_QUAD_X, y: 15, z: EVALS_Z - 14 },
+    machinery: [
+      'Mide la calidad con dos niveles: Piso General (evals comunes del arnés) y Piso Independiente (propios por piso, orquestación o agente).',
+      'Recibe trazas desde Memoria (+145, +270 m) en simetría exacta con Centro de Operaciones (-145, +475 m).'
+    ],
+    pipelineRole: 'evaluación de calidad (Piso General y Piso Independiente)'
   },
 
   // =========================================================================
@@ -217,7 +288,7 @@ export const PIPELINE_STAGES_4 = [
     ],
     flowSteps: ['Diseño', 'Componentes', 'Build con Vite', 'Pantalla'],
     flowText: 'Diseño → Componentes → Build con Vite → Pantalla',
-    cameraOffset: { x: -165, y: 46, z: Z_H_ROW1_FRONT },
+    cameraOffset: { x: -HANGAR_X + 178, y: 46, z: Z_H_ROW1_FRONT },
     lookAtOffset: { x: -HANGAR_X, y: 23, z: Z_H_ROW1_FRONT },
     interiorCameraOffset: { x: -HANGAR_X + 42, y: 22, z: Z_H_ROW1_FRONT },
     interiorLookAtOffset: { x: -HANGAR_X - 24, y: 22, z: Z_H_ROW1_FRONT },
@@ -252,7 +323,7 @@ export const PIPELINE_STAGES_4 = [
     ],
     flowSteps: ['Contrato de API', 'Endpoints', 'Lógica', 'Respuesta'],
     flowText: 'Contrato de API → Endpoints → Lógica → Respuesta',
-    cameraOffset: { x: -165, y: 46, z: Z_H_ROW2 },
+    cameraOffset: { x: -HANGAR_X + 178, y: 46, z: Z_H_ROW2 },
     lookAtOffset: { x: -HANGAR_X, y: 23, z: Z_H_ROW2 },
     interiorCameraOffset: { x: -HANGAR_X + 42, y: 22, z: Z_H_ROW2 },
     interiorLookAtOffset: { x: -HANGAR_X - 24, y: 22, z: Z_H_ROW2 },
@@ -287,7 +358,7 @@ export const PIPELINE_STAGES_4 = [
     ],
     flowSteps: ['Esquema', 'Migración', 'Consulta', 'Copia de seguridad'],
     flowText: 'Esquema → Migración → Consulta → Copia de seguridad',
-    cameraOffset: { x: -165, y: 46, z: Z_H_ROW3 },
+    cameraOffset: { x: -HANGAR_X + 178, y: 46, z: Z_H_ROW3 },
     lookAtOffset: { x: -HANGAR_X, y: 23, z: Z_H_ROW3 },
     interiorCameraOffset: { x: -HANGAR_X + 42, y: 22, z: Z_H_ROW3 },
     interiorLookAtOffset: { x: -HANGAR_X - 24, y: 22, z: Z_H_ROW3 },
@@ -327,14 +398,14 @@ export const PIPELINE_STAGES_4 = [
       'Aprobación humana'
     ],
     flowText: 'Cola de repositorios (máximo 3) → El LLM piensa → Loop: planear, actuar, revisar, aprobar → Aprobación humana',
-    cameraOffset: { x: -145, y: 65, z: 30 },
+    cameraOffset: { x: -HANGAR_X + 198, y: 65, z: 30 },
     lookAtOffset: { x: -HANGAR_X, y: 40, z: Z_H_ROW4_BACK - 40 },
     interiorCameraOffset: { x: -HANGAR_X + 42, y: 22, z: Z_H_ROW4_BACK },
     interiorLookAtOffset: { x: -HANGAR_X - 24, y: 22, z: Z_H_ROW4_BACK },
     machinery: [
-      `Ubicado en X = -2.6 U (${(-HANGAR_X).toFixed(2)} m), Z = ${Z_H_ROW4_BACK} m`,
+      `Ubicado en X = ${(-HANGAR_X).toFixed(2)} m, Z = ${Z_H_ROW4_BACK} m`,
       'Naves exteriores: Herramientas MCP, Guardrails y topes y Aprobación humana',
-      `Junto al fondo izquierdo están la Catedral del Arnés (-395, -420) y el Robot Gigante IA (${GIANT_ROBOT_HEIGHT_M} m) en (-270, -265)`
+      `Junto al fondo izquierdo están la Catedral del Arnés (-495, -420) y el Robot Gigante IA (${GIANT_ROBOT_HEIGHT_M} m) en (-370, -265)`
     ],
     pipelineRole: 'Cola de repositorios → El LLM piensa → Loop autónomo → Aprobación humana'
   },
@@ -366,7 +437,7 @@ export const PIPELINE_STAGES_4 = [
     ],
     flowSteps: ['Unitarias', 'Integración', 'Extremo a extremo', 'Informe'],
     flowText: 'Unitarias → Integración → Extremo a extremo → Informe',
-    cameraOffset: { x: 165, y: 46, z: Z_H_ROW4_BACK },
+    cameraOffset: { x: HANGAR_X - 178, y: 46, z: Z_H_ROW4_BACK },
     lookAtOffset: { x: HANGAR_X, y: 23, z: Z_H_ROW4_BACK },
     interiorCameraOffset: { x: HANGAR_X - 42, y: 22, z: Z_H_ROW4_BACK },
     interiorLookAtOffset: { x: HANGAR_X + 24, y: 22, z: Z_H_ROW4_BACK },
@@ -401,7 +472,7 @@ export const PIPELINE_STAGES_4 = [
     ],
     flowSteps: ['Secretos', 'Dependencias', 'Permisos', 'Visto bueno'],
     flowText: 'Secretos → Dependencias → Permisos → Visto bueno',
-    cameraOffset: { x: 165, y: 46, z: Z_H_ROW3 },
+    cameraOffset: { x: HANGAR_X - 178, y: 46, z: Z_H_ROW3 },
     lookAtOffset: { x: HANGAR_X, y: 23, z: Z_H_ROW3 },
     interiorCameraOffset: { x: HANGAR_X - 42, y: 22, z: Z_H_ROW3 },
     interiorLookAtOffset: { x: HANGAR_X + 24, y: 22, z: Z_H_ROW3 },
@@ -437,7 +508,7 @@ export const PIPELINE_STAGES_4 = [
     ],
     flowSteps: ['Commit', 'Build', 'Aprobación', 'Producción', 'Monitoreo'],
     flowText: 'Commit → Build → Aprobación → Producción → Monitoreo',
-    cameraOffset: { x: 165, y: 46, z: Z_H_ROW2 },
+    cameraOffset: { x: HANGAR_X - 178, y: 46, z: Z_H_ROW2 },
     lookAtOffset: { x: HANGAR_X, y: 23, z: Z_H_ROW2 },
     interiorCameraOffset: { x: HANGAR_X - 42, y: 22, z: Z_H_ROW2 },
     interiorLookAtOffset: { x: HANGAR_X + 24, y: 22, z: Z_H_ROW2 },
@@ -474,7 +545,7 @@ export const PIPELINE_STAGES_4 = [
     ],
     flowSteps: ['Resultado de cada etapa', 'Comparación', 'Mejora o aprobación'],
     flowText: 'Resultado de cada etapa → Comparación → Mejora o aprobación',
-    cameraOffset: { x: 165, y: 46, z: Z_H_ROW1_FRONT },
+    cameraOffset: { x: HANGAR_X - 178, y: 46, z: Z_H_ROW1_FRONT },
     lookAtOffset: { x: HANGAR_X, y: 23, z: Z_H_ROW1_FRONT },
     interiorCameraOffset: { x: HANGAR_X - 42, y: 22, z: Z_H_ROW1_FRONT },
     interiorLookAtOffset: { x: HANGAR_X + 24, y: 22, z: Z_H_ROW1_FRONT },
@@ -487,7 +558,7 @@ export const PIPELINE_STAGES_4 = [
   },
 
   // =========================================================================
-  // CAMPUS NUEVO "FRAMEWORKS DE IA" JUNTO A BINANCE (X: +590..+1145, Z: +385..+675)
+  // CAMPUS NUEVO "FRAMEWORKS DE IA" JUNTO A BINANCE (X: +690..+1245, Z: +385..+675)
   // =========================================================================
   {
     step: null,
@@ -506,17 +577,17 @@ export const PIPELINE_STAGES_4 = [
     category: 'Campus Frameworks de IA · Principal',
     color: '#8e7cc3',
     accentHex: 0x8e7cc3,
-    position: { x: 695, y: 0, z: 530 },
+    position: { x: 795, y: 0, z: 530 },
     dimensions: { width: FW_MAIN_W, height: FW_MAIN_H, depth: FW_MAIN_D }, // 156 x 60 x 98
     minorNavesRow: [],
     flowSteps: ['RAG y vectores', 'Orquestación', 'Observabilidad', 'Trazas y evals'],
     flowText: 'RAG y vectores → Orquestación → Observabilidad → Trazas y evals',
-    cameraOffset: { x: 505, y: 78, z: 530 },
-    lookAtOffset: { x: 740, y: 32, z: 530 },
-    interiorCameraOffset: { x: 635, y: 28, z: 530 },
-    interiorLookAtOffset: { x: 720, y: 26, z: 530 },
+    cameraOffset: { x: 605, y: 78, z: 530 },
+    lookAtOffset: { x: 840, y: 32, z: 530 },
+    interiorCameraOffset: { x: 735, y: 28, z: 530 },
+    interiorLookAtOffset: { x: 820, y: 26, z: 530 },
     machinery: [
-      'Ubicado en (+695, +530 m), huella 156 × 98 m (~1.41× hangar normal) y altura 60 m con techo doble bóveda y cumbrera de vidrio',
+      'Ubicado en (+795, +530 m), huella 156 × 98 m (~1.41× hangar normal) y altura 60 m con techo doble bóveda y cumbrera de vidrio',
       'Contiene RAG y vectores (ingesta, embeddings, búsqueda HNSW) y observabilidad general del campus',
       'Rodeado por los 4 hangares propios: LangChain, LangGraph, LangSmith y Langfuse'
     ],
@@ -538,17 +609,17 @@ export const PIPELINE_STAGES_4 = [
     category: 'Campus Frameworks de IA',
     color: '#a78bfa',
     accentHex: 0xa78bfa,
-    position: { x: 880, y: 0, z: 455 },
+    position: { x: 980, y: 0, z: 455 },
     dimensions: { width: HANGAR_W, height: HANGAR_H, depth: HANGAR_D },
     minorNavesRow: [],
     flowSteps: ['Prompts', 'Modelos LLM', 'Cadenas', 'Salida estructurada'],
     flowText: 'Prompts → Modelos LLM → Cadenas → Salida estructurada',
-    cameraOffset: { x: 745, y: 65, z: 455 },
-    lookAtOffset: { x: 880, y: 23, z: 455 },
-    interiorCameraOffset: { x: 840, y: 22, z: 455 },
-    interiorLookAtOffset: { x: 900, y: 22, z: 455 },
+    cameraOffset: { x: 845, y: 65, z: 455 },
+    lookAtOffset: { x: 980, y: 23, z: 455 },
+    interiorCameraOffset: { x: 940, y: 22, z: 455 },
+    interiorLookAtOffset: { x: 1000, y: 22, z: 455 },
     machinery: [
-      'Hangar propio en (+880, +455 m), tamaño normal 132 × 81.8 × 46 m',
+      'Hangar propio en (+980, +455 m), tamaño normal 132 × 81.8 × 46 m',
       'Capa base de componentes, plantillas e interfaz común de modelos (sin logos oficiales)'
     ],
     pipelineRole: 'componentes, prompts e interfaz de modelos'
@@ -569,17 +640,17 @@ export const PIPELINE_STAGES_4 = [
     category: 'Campus Frameworks de IA',
     color: '#818cf8',
     accentHex: 0x818cf8,
-    position: { x: 880, y: 0, z: 595 },
+    position: { x: 980, y: 0, z: 595 },
     dimensions: { width: HANGAR_W, height: HANGAR_H, depth: HANGAR_D },
     minorNavesRow: [],
     flowSteps: ['Estado', 'Nodos', 'Aristas condicionales', 'Checkpoints'],
     flowText: 'Estado → Nodos → Aristas condicionales → Checkpoints',
-    cameraOffset: { x: 745, y: 65, z: 595 },
-    lookAtOffset: { x: 880, y: 23, z: 595 },
-    interiorCameraOffset: { x: 840, y: 22, z: 595 },
-    interiorLookAtOffset: { x: 900, y: 22, z: 595 },
+    cameraOffset: { x: 845, y: 65, z: 595 },
+    lookAtOffset: { x: 980, y: 23, z: 595 },
+    interiorCameraOffset: { x: 940, y: 22, z: 595 },
+    interiorLookAtOffset: { x: 1000, y: 22, z: 595 },
     machinery: [
-      'Hangar propio en (+880, +595 m), tamaño normal 132 × 81.8 × 46 m',
+      'Hangar propio en (+980, +595 m), tamaño normal 132 × 81.8 × 46 m',
       'Orquestación de grafos dirigidos, ciclos y checkpointing de estado'
     ],
     pipelineRole: 'orquestación de grafos y flujo de estado de agentes'
@@ -600,17 +671,17 @@ export const PIPELINE_STAGES_4 = [
     category: 'Campus Frameworks de IA',
     color: '#c084fc',
     accentHex: 0xc084fc,
-    position: { x: 1050, y: 0, z: 455 },
+    position: { x: 1150, y: 0, z: 455 },
     dimensions: { width: HANGAR_W, height: HANGAR_H, depth: HANGAR_D },
     minorNavesRow: [],
     flowSteps: ['Captura de traza', 'Árbol de llamadas', 'Evals', 'Comparativa'],
     flowText: 'Captura de traza → Árbol de llamadas → Evals → Comparativa',
-    cameraOffset: { x: 915, y: 65, z: 455 },
-    lookAtOffset: { x: 1050, y: 23, z: 455 },
-    interiorCameraOffset: { x: 1010, y: 22, z: 455 },
-    interiorLookAtOffset: { x: 1070, y: 22, z: 455 },
+    cameraOffset: { x: 1015, y: 65, z: 455 },
+    lookAtOffset: { x: 1150, y: 23, z: 455 },
+    interiorCameraOffset: { x: 1110, y: 22, z: 455 },
+    interiorLookAtOffset: { x: 1170, y: 22, z: 455 },
     machinery: [
-      'Hangar propio en (+1050, +455 m), tamaño normal 132 × 81.8 × 46 m',
+      'Hangar propio en (+1150, +455 m), tamaño normal 132 × 81.8 × 46 m',
       'Observabilidad, inspección de spans y evaluación de calidad'
     ],
     pipelineRole: 'trazas, depuración y evaluación de agentes'
@@ -631,17 +702,17 @@ export const PIPELINE_STAGES_4 = [
     category: 'Campus Frameworks de IA',
     color: '#67e8f9',
     accentHex: 0x67e8f9,
-    position: { x: 1050, y: 0, z: 595 },
+    position: { x: 1150, y: 0, z: 595 },
     dimensions: { width: HANGAR_W, height: HANGAR_H, depth: HANGAR_D },
     minorNavesRow: [],
     flowSteps: ['Telemetría LLM', 'Latencia y tokens', 'Scores', 'Mejora continua'],
     flowText: 'Telemetría LLM → Latencia y tokens → Scores → Mejora continua',
-    cameraOffset: { x: 915, y: 65, z: 595 },
-    lookAtOffset: { x: 1050, y: 23, z: 595 },
-    interiorCameraOffset: { x: 1010, y: 22, z: 595 },
-    interiorLookAtOffset: { x: 1070, y: 22, z: 595 },
+    cameraOffset: { x: 1015, y: 65, z: 595 },
+    lookAtOffset: { x: 1150, y: 23, z: 595 },
+    interiorCameraOffset: { x: 1110, y: 22, z: 595 },
+    interiorLookAtOffset: { x: 1170, y: 22, z: 595 },
     machinery: [
-      'Hangar propio en (+1050, +595 m), tamaño normal 132 × 81.8 × 46 m',
+      'Hangar propio en (+1150, +595 m), tamaño normal 132 × 81.8 × 46 m',
       'Telemetría abierta de LLMOps, consumo por modelo y puntuación de corridas'
     ],
     pipelineRole: 'observabilidad abierta LLMOps, tokens y costos'
@@ -702,9 +773,9 @@ export const PIPELINE_STAGES_4 = [
     accentHex: 0x3f7fe0,
     position: { x: -LAB_X, y: 0, z: Z_LAB_BACK },
     dimensions: { width: LAB_W, height: LAB_H, depth: LAB_D },
-    cameraOffset: { x: -420, y: 95, z: Z_LAB_BACK },
+    cameraOffset: { x: -520, y: 95, z: Z_LAB_BACK },
     lookAtOffset: { x: -LAB_X + 35, y: 54, z: Z_LAB_BACK },
-    interiorCameraOffset: { x: -570, y: 185, z: Z_LAB_BACK + 180 },
+    interiorCameraOffset: { x: -670, y: 185, z: Z_LAB_BACK + 180 },
     interiorLookAtOffset: { x: -LAB_X, y: 60, z: Z_LAB_BACK },
     machinery: [
       `Fábrica en X = -5.6 U (${(-LAB_X).toFixed(2)} m), Z = ${Z_LAB_BACK} m`,
@@ -733,9 +804,9 @@ export const PIPELINE_STAGES_4 = [
     accentHex: 0x139a80,
     position: { x: -LAB_X, y: 0, z: Z_LAB_MID },
     dimensions: { width: LAB_W, height: LAB_H, depth: LAB_D },
-    cameraOffset: { x: -420, y: 95, z: Z_LAB_MID },
+    cameraOffset: { x: -520, y: 95, z: Z_LAB_MID },
     lookAtOffset: { x: -LAB_X + 35, y: 54, z: Z_LAB_MID },
-    interiorCameraOffset: { x: -570, y: 185, z: Z_LAB_MID + 180 },
+    interiorCameraOffset: { x: -670, y: 185, z: Z_LAB_MID + 180 },
     interiorLookAtOffset: { x: -LAB_X, y: 60, z: Z_LAB_MID },
     machinery: [
       `Fábrica en X = -5.6 U (${(-LAB_X).toFixed(2)} m), Z = +${Z_LAB_MID} m`,
@@ -764,9 +835,9 @@ export const PIPELINE_STAGES_4 = [
     accentHex: 0xc97350,
     position: { x: -LAB_X, y: 0, z: Z_LAB_FRONT },
     dimensions: { width: LAB_W, height: LAB_H, depth: LAB_D },
-    cameraOffset: { x: -420, y: 95, z: Z_LAB_FRONT },
+    cameraOffset: { x: -520, y: 95, z: Z_LAB_FRONT },
     lookAtOffset: { x: -LAB_X + 35, y: 54, z: Z_LAB_FRONT },
-    interiorCameraOffset: { x: -570, y: 185, z: Z_LAB_FRONT + 180 },
+    interiorCameraOffset: { x: -670, y: 185, z: Z_LAB_FRONT + 180 },
     interiorLookAtOffset: { x: -LAB_X, y: 60, z: Z_LAB_FRONT },
     machinery: [
       `Fábrica en X = -5.6 U (${(-LAB_X).toFixed(2)} m), Z = +${Z_LAB_FRONT} m`,
@@ -795,9 +866,9 @@ export const PIPELINE_STAGES_4 = [
     accentHex: 0xa7b1c2,
     position: { x: LAB_X, y: 0, z: Z_LAB_BACK },
     dimensions: { width: LAB_W, height: LAB_H, depth: LAB_D },
-    cameraOffset: { x: 420, y: 95, z: Z_LAB_BACK },
+    cameraOffset: { x: 520, y: 95, z: Z_LAB_BACK },
     lookAtOffset: { x: LAB_X - 35, y: 54, z: Z_LAB_BACK },
-    interiorCameraOffset: { x: 570, y: 185, z: Z_LAB_BACK + 180 },
+    interiorCameraOffset: { x: 670, y: 185, z: Z_LAB_BACK + 180 },
     interiorLookAtOffset: { x: LAB_X, y: 60, z: Z_LAB_BACK },
     machinery: [
       `Fábrica en X = +5.6 U (+${LAB_X.toFixed(2)} m), Z = ${Z_LAB_BACK} m`,
@@ -826,9 +897,9 @@ export const PIPELINE_STAGES_4 = [
     accentHex: 0xe0ae27,
     position: { x: LAB_X, y: 0, z: Z_LAB_MID },
     dimensions: { width: LAB_W, height: LAB_H, depth: LAB_D },
-    cameraOffset: { x: 420, y: 95, z: Z_LAB_MID },
+    cameraOffset: { x: 520, y: 95, z: Z_LAB_MID },
     lookAtOffset: { x: LAB_X - 35, y: 54, z: Z_LAB_MID },
-    interiorCameraOffset: { x: 570, y: 185, z: Z_LAB_MID + 180 },
+    interiorCameraOffset: { x: 670, y: 185, z: Z_LAB_MID + 180 },
     interiorLookAtOffset: { x: LAB_X, y: 60, z: Z_LAB_MID },
     machinery: [
       `Fábrica en X = +5.6 U (+${LAB_X.toFixed(2)} m), Z = +${Z_LAB_MID} m`,

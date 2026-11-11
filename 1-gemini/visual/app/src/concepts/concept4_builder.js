@@ -18,13 +18,18 @@ import {
   FW_MAIN_D,
   FW_MAIN_H,
   PLAZA_RADIUS,
+  CENTRAL_QUAD_X,
   ARCHIVADOR_Z,
+  MEMORIA_Z,
+  EVALS_Z,
   OPERACIONES_Z,
   ENTRANCE_Z,
+  PORTAL_X,
   PARKING_Z,
   FRAMEWORKS_CAMPUS_BOUNDS,
   TORRE_DEPARTMENTS_4
 } from './concept4_data.js';
+import { getConcept4MemoryEvalsDataSource } from './concept4_memory_evals_datasource.js';
 
 /**
  * ============================================================================
@@ -43,6 +48,14 @@ export class Concept4Builder extends Concept3Builder {
     this.helicopterState.basePosition.set(0, 548.2, 84);
     this.helicopterState.flightRadius = 340;
     this.towerInteriorStats = { drawCalls: 0, triangles: 0 };
+
+    // Pantallas dinámicas (8–10 Hz solo cuando están a la vista de cámara)
+    this.dynamicCanvasMonitors = [];
+    this._monitorLastDrawSec = -1;
+    this._monitorFrustum = new THREE.Frustum();
+    this._monitorProjMat = new THREE.Matrix4();
+    this._monitorSphere = new THREE.Sphere();
+    this.activeCamera = null;
   }
 
   buildAll() {
@@ -57,10 +70,12 @@ export class Concept4Builder extends Concept3Builder {
     this.buildDistantDubaiLandmarks();
     this.buildDevMinusHeadquarters();
     this.buildSymmetricHangarsAndCentralBuildings();
+    this.buildMemoryAndEvalsConduits();
     this.buildFrameworksIACampus();
     this.buildGreenStripsWithTreesAndFence();
     this.buildFactoryLaboratoriesAndRobots();
     this.buildLeftHarnessCathedralAndGiantRobot();
+    this.redrawDynamicMonitors(0, true);
   }
 
   /**
@@ -76,9 +91,9 @@ export class Concept4Builder extends Concept3Builder {
     for (let i = 0; i < pos.count; i++) {
       const x = pos.getX(i);
       const z = pos.getZ(i);
-      const inDistrictX = x > -1280 && x < 1380;
-      const inDistrictZ = z > -950 && z < 1180;
-      if (!inDistrictX && !inDistrictZ && x > -1100) {
+      const inDistrictX = x > -1380 && x < 1480;
+      const inDistrictZ = z > -950 && z < 1320;
+      if (!inDistrictX && !inDistrictZ && x > -1040) {
         const wave = Math.sin(x * 0.0018 + z * 0.0014) * 16 + Math.cos(x * 0.003 - z * 0.0025) * 8;
         pos.setY(i, Math.max(0, wave));
       } else {
@@ -118,53 +133,55 @@ export class Concept4Builder extends Concept3Builder {
     centralPlazaRim.position.set(0, 0.42, 0);
     this.scene.add(centralPlazaRim);
 
-    // Explanada central entre Centro de Operaciones y Archivador (para los edificios centrales y GitHub/GitLab/Bitbucket)
-    const centralIsland = new THREE.Mesh(
-      new THREE.BoxGeometry(224, 0.34, 304),
-      this.materials.districtSlabStone
-    );
-    centralIsland.position.set(0, 0.17, (OPERACIONES_Z + ARCHIVADOR_Z) * 0.5); // Z = 337.5
-    centralIsland.receiveShadow = true;
-    this.scene.add(centralIsland);
+    // Dos explanadas simétricas bajo el 2×2 central (Oeste: Archivador/Operaciones, Este: Memoria/Evals)
+    const quadCenterZ = (ARCHIVADOR_Z + OPERACIONES_Z) * 0.5; // +372.5
+    [-CENTRAL_QUAD_X, CENTRAL_QUAD_X].forEach((qx) => {
+      const quadSlab = new THREE.Mesh(
+        new THREE.BoxGeometry(132, 0.34, 366),
+        this.materials.districtSlabStone
+      );
+      quadSlab.position.set(qx, 0.17, quadCenterZ);
+      quadSlab.receiveShadow = true;
+      this.scene.add(quadSlab);
+    });
 
-    // Tramo sur del bulevar: desde los parqueaderos (+880) pasando por el letrero (+615) hasta bifurcación (+510)
-    const southWalk = new THREE.Mesh(
-      new THREE.BoxGeometry(58, 0.32, 390),
+    // Gran bulevar central continuo desde los parqueaderos (+1060) hasta la Plaza (+165)
+    const walkLenZ = 1060 - PLAZA_RADIUS; // 895 m
+    const walkCenterZ = (1060 + PLAZA_RADIUS) * 0.5; // 612.5
+    const mainWalk = new THREE.Mesh(
+      new THREE.BoxGeometry(68, 0.32, walkLenZ),
       this.materials.compoundPadDark
     );
-    southWalk.position.set(0, 0.16, 705);
-    southWalk.receiveShadow = true;
-    this.scene.add(southWalk);
+    mainWalk.position.set(0, 0.16, walkCenterZ);
+    mainWalk.receiveShadow = true;
+    this.scene.add(mainWalk);
 
-    const southRoad = new THREE.Mesh(
-      new THREE.BoxGeometry(28, 0.42, 390),
+    const mainRoad = new THREE.Mesh(
+      new THREE.BoxGeometry(34, 0.42, walkLenZ),
       this.materials.serviceRoad
     );
-    southRoad.position.set(0, 0.22, 705);
-    southRoad.receiveShadow = true;
-    this.scene.add(southRoad);
+    mainRoad.position.set(0, 0.22, walkCenterZ);
+    mainRoad.receiveShadow = true;
+    this.scene.add(mainRoad);
 
-    // Tramo norte del bulevar: desde unión (+205) hasta la plaza (+165)
-    const northLinkRoad = new THREE.Mesh(
-      new THREE.BoxGeometry(34, 0.42, 56),
-      this.materials.serviceRoad
-    );
-    northLinkRoad.position.set(0, 0.22, 185);
-    northLinkRoad.receiveShadow = true;
-    this.scene.add(northLinkRoad);
-
-    // Bifurcación simétrica en dos carriles curvos que rodean Centro de Operaciones (+415) y Archivador (+260)
-    [-1, 1].forEach((side) => {
-      const laneCurve = new THREE.CatmullRomCurve3([
-        new THREE.Vector3(0, 0, 515),
-        new THREE.Vector3(side * 68, 0, 495),
-        new THREE.Vector3(side * 128, 0, 445),
-        new THREE.Vector3(side * 128, 0, 340),
-        new THREE.Vector3(side * 128, 0, 240),
-        new THREE.Vector3(side * 68, 0, 198),
-        new THREE.Vector3(0, 0, 185)
-      ]);
-      this.buildFlatRoadRibbon(laneCurve, 44, 10.5, this.materials.serviceRoad);
+    // Vías transversales simétricas y carriles exteriores alrededor del 2×2
+    [188, 372.5, 560].forEach((cz) => {
+      const crossRoad = new THREE.Mesh(
+        new THREE.BoxGeometry(528, 0.38, 18),
+        this.materials.serviceRoad
+      );
+      crossRoad.position.set(0, 0.2, cz);
+      crossRoad.receiveShadow = true;
+      this.scene.add(crossRoad);
+    });
+    [-255, 255].forEach((lx) => {
+      const sideLane = new THREE.Mesh(
+        new THREE.BoxGeometry(18, 0.38, 390),
+        this.materials.serviceRoad
+      );
+      sideLane.position.set(lx, 0.2, quadCenterZ);
+      sideLane.receiveShadow = true;
+      this.scene.add(sideLane);
     });
   }
 
@@ -288,19 +305,19 @@ export class Concept4Builder extends Concept3Builder {
     const xR = HANGAR_X - 96;    // +247.20 m (pasillo frontal frente a los hangares der.)
 
     const flowPts = [
-      new THREE.Vector3(-148, 0, OPERACIONES_Z), // Salida izquierda del Centro de Operaciones
+      new THREE.Vector3(-CENTRAL_QUAD_X - 46, 0, OPERACIONES_Z), // Salida oeste de Operaciones
       new THREE.Vector3(xL, 0, 450),             // 01 Frontend
       new THREE.Vector3(xL, 0, 270),             // 02 Backend
       new THREE.Vector3(xL, 0, 90),              // 03 Bases de datos
       new THREE.Vector3(xL, 0, -90),             // 04 Arnés + agente
-      new THREE.Vector3(-135, 0, -205),          // Paso detrás de la plaza circular
-      new THREE.Vector3(0, 0, -215),
-      new THREE.Vector3(135, 0, -205),
+      new THREE.Vector3(-155, 0, -210),          // Paso detrás de la plaza circular
+      new THREE.Vector3(0, 0, -220),
+      new THREE.Vector3(155, 0, -210),
       new THREE.Vector3(xR, 0, -90),             // 05 Pruebas
       new THREE.Vector3(xR, 0, 90),              // 06 Seguridad
       new THREE.Vector3(xR, 0, 270),             // 07 Deploy y monitoreo
       new THREE.Vector3(xR, 0, 450),             // 08 Análisis de resultados
-      new THREE.Vector3(148, 0, OPERACIONES_Z)   // Retorno al Centro de Operaciones (cierre de ciclo)
+      new THREE.Vector3(CENTRAL_QUAD_X + 46, 0, EVALS_Z) // Cierre hacia Evals (cuadrícula 2×2)
     ];
 
     this.workflowCurve = new THREE.CatmullRomCurve3(flowPts, false, 'catmullrom', 0.25);
@@ -421,8 +438,8 @@ export class Concept4Builder extends Concept3Builder {
    */
   buildPortalBuildings() {
     const portalSpecs = [
-      { name: 'MINUS BLOCKCHAIN', x: -145, z: ENTRANCE_Z, color: '#3b82f6' },
-      { name: 'MINUS MARKETING', x: 145, z: ENTRANCE_Z, color: '#ec4899' }
+      { name: 'MINUS BLOCKCHAIN', x: -PORTAL_X, z: ENTRANCE_Z, color: '#3b82f6' },
+      { name: 'MINUS MARKETING', x: PORTAL_X, z: ENTRANCE_Z, color: '#ec4899' }
     ];
 
     portalSpecs.forEach((p) => {
@@ -618,11 +635,12 @@ export class Concept4Builder extends Concept3Builder {
   buildBoulevardPalms() {
     const palmPositions = [];
 
-    // Palmeras desde los parqueaderos (+880) hasta la bifurcación (+525)
-    for (let z = 530; z <= 880; z += 40) {
-      if (Math.abs(z - ENTRANCE_Z) < 22) continue;
-      palmPositions.push({ x: -34, z });
-      palmPositions.push({ x: 34, z });
+    // Palmeras a lo largo del gran bulevar desde los parqueaderos hasta la plaza
+    for (let z = 195; z <= PARKING_Z + 115; z += 44) {
+      if (Math.abs(z - ENTRANCE_Z) < 26) continue;
+      if (Math.abs(z - 188) < 22 || Math.abs(z - 372.5) < 22 || Math.abs(z - 560) < 22) continue;
+      palmPositions.push({ x: -38, z });
+      palmPositions.push({ x: 38, z });
     }
 
     // Palmeras alrededor de la plaza circular de radio 165 m
@@ -1611,10 +1629,13 @@ export class Concept4Builder extends Concept3Builder {
     group.position.set(stage.position.x, stage.position.y, stage.position.z);
 
     // Orientación ortogonal:
-    // - Eje central (X=0): mira al Sur (+Z -> -X local rotado -Math.PI/2)
+    // - alignZAxis: frente hacia el Sur (+Z -> local -X rotado +Math.PI/2)
+    // - Eje central (X=0): rotado -Math.PI/2
     // - Columna izq (X<0): mira al Este (+X -> Math.PI)
     // - Columna der / Campus Frameworks (X>0): mira al Oeste (-X -> 0)
-    if (stage.isCentralAxis) {
+    if (stage.alignZAxis) {
+      group.rotation.y = Math.PI / 2;
+    } else if (stage.isCentralAxis) {
       group.rotation.y = -Math.PI / 2;
     } else {
       group.rotation.y = stage.position.x < 0 ? Math.PI : 0;
@@ -1652,29 +1673,39 @@ export class Concept4Builder extends Concept3Builder {
     const wallTopH = isDoubleVault ? h * 0.72 : h;
     const lowerH = wallTopH * 0.50;
     const wallThick = 1.8;
+    const isEvalsCutaway = stage.id === 'hangar-evals';
 
-    const wallN = new THREE.Mesh(new THREE.BoxGeometry(w, lowerH, wallThick), this.materials.darkTitanium);
+    // En Evals, cara Oeste (-Z local, hacia Archivador) y Sur (-X local, entrada) muestran los 2 pisos mediante vidrio
+    const wallN = new THREE.Mesh(
+      new THREE.BoxGeometry(w, lowerH, wallThick),
+      isEvalsCutaway ? this.materials.obsidianGlass : this.materials.darkTitanium
+    );
     wallN.position.set(0, 1.3 + lowerH / 2, -d / 2);
-    wallN.castShadow = true;
+    wallN.castShadow = !isEvalsCutaway;
     wallN.userData = { stageId: stage.id };
     group.add(wallN);
     this.pickableMeshes.push(wallN);
 
-    const wallS = wallN.clone();
+    const wallS = new THREE.Mesh(new THREE.BoxGeometry(w, lowerH, wallThick), this.materials.darkTitanium);
     wallS.position.set(0, 1.3 + lowerH / 2, d / 2);
+    wallS.castShadow = true;
     wallS.userData = { stageId: stage.id };
     group.add(wallS);
     this.pickableMeshes.push(wallS);
 
-    const wallW = new THREE.Mesh(new THREE.BoxGeometry(wallThick, lowerH, d), this.materials.darkTitanium);
+    const wallW = new THREE.Mesh(
+      new THREE.BoxGeometry(wallThick, lowerH, d),
+      isEvalsCutaway ? this.materials.obsidianGlass : this.materials.darkTitanium
+    );
     wallW.position.set(-w / 2, 1.3 + lowerH / 2, 0);
-    wallW.castShadow = true;
+    wallW.castShadow = !isEvalsCutaway;
     wallW.userData = { stageId: stage.id };
     group.add(wallW);
     this.pickableMeshes.push(wallW);
 
-    const wallE = wallW.clone();
+    const wallE = new THREE.Mesh(new THREE.BoxGeometry(wallThick, lowerH, d), this.materials.darkTitanium);
     wallE.position.set(w / 2, 1.3 + lowerH / 2, 0);
+    wallE.castShadow = true;
     wallE.userData = { stageId: stage.id };
     group.add(wallE);
     this.pickableMeshes.push(wallE);
@@ -1796,7 +1827,9 @@ export class Concept4Builder extends Concept3Builder {
       });
       const roofPaintPlane = new THREE.Mesh(new THREE.PlaneGeometry(w - 4, d - 4), roofPaintMat);
       roofPaintPlane.rotation.x = -Math.PI / 2;
-      if (stage.isCentralAxis) {
+      if (stage.alignZAxis) {
+        roofPaintPlane.rotation.z = -Math.PI / 2;
+      } else if (stage.isCentralAxis) {
         roofPaintPlane.rotation.z = Math.PI / 2;
       } else if (stage.position.x < 0) {
         roofPaintPlane.rotation.z = Math.PI;
@@ -1814,7 +1847,9 @@ export class Concept4Builder extends Concept3Builder {
       openY: roofBaseY + 62
     });
 
-    this.buildInteriorFlowScreen(group, stage, w, wallTopH, d, accentMat);
+    if (stage.id !== 'hangar-evals') {
+      this.buildInteriorFlowScreen(group, stage, w, wallTopH, d, accentMat);
+    }
     this.buildHangarInteriorMachinery4(group, stage, accentMat);
 
     // Naves menores de herramientas (si aplican)
@@ -1926,12 +1961,13 @@ export class Concept4Builder extends Concept3Builder {
    */
   buildRepoMinorNavesAroundControlCenter(stage, accentMat) {
     const repoWrap = new THREE.Group();
-    repoWrap.position.set(0, 0, OPERACIONES_Z);
+    repoWrap.position.set(-CENTRAL_QUAD_X, 0, OPERACIONES_Z);
 
+    // En fila ordenada al lado exterior oeste de Operaciones para dejar la avenida central despejada
     const specs = [
-      { tool: stage.minorNavesRow[0], x: -86, z: 0, w: 20, h: 20, d: 22 },   // GitLab al oeste
-      { tool: stage.minorNavesRow[1], x: 0, z: -68, w: 26, h: 24, d: 20 },  // GitHub principal detrás (hacia Archivador)
-      { tool: stage.minorNavesRow[2], x: 86, z: 0, w: 20, h: 20, d: 22 }     // Bitbucket al este
+      { tool: stage.minorNavesRow[0], x: -72, z: -32, w: 20, h: 20, d: 22 }, // GitLab
+      { tool: stage.minorNavesRow[1], x: -74, z: 0, w: 24, h: 24, d: 22 },   // GitHub (principal)
+      { tool: stage.minorNavesRow[2], x: -72, z: 32, w: 20, h: 20, d: 22 }   // Bitbucket
     ];
 
     specs.forEach(({ tool, x, z, w, h, d }) => {
@@ -2161,7 +2197,510 @@ export class Concept4Builder extends Concept3Builder {
       return;
     }
 
+    if (stage.id === 'hangar-memoria') {
+      this.buildMemoriaInterior4(group, stage, accentMat);
+      return;
+    }
+
+    if (stage.id === 'hangar-evals') {
+      this.buildEvalsInterior4(group, stage, accentMat);
+      return;
+    }
+
     this.buildHighContrastMachinery(group, stage, accentMat);
+  }
+
+  /**
+   * Conductos discretos en el suelo que conectan:
+   * - Archivador General (0, +260) <-> Memoria (+190, +188) (punteros sin duplicar contenido)
+   * - Memoria (+190, +188) -> Evals (+190, +336) (flujo de trazas)
+   */
+  buildMemoryAndEvalsConduits() {
+    // Punteros: línea recta en la fila Norte desde Archivador (-145, +270) hasta Memoria (+145, +270)
+    const startX = -CENTRAL_QUAD_X + 46;
+    const endX = CENTRAL_QUAD_X - 46;
+    const pointerConduit = new THREE.Mesh(
+      new THREE.BoxGeometry(endX - startX, 0.34, 3.2),
+      new THREE.MeshBasicMaterial({
+        color: 0x2dd4bf,
+        transparent: true,
+        opacity: 0.48
+      })
+    );
+    pointerConduit.position.set(0, 0.48, ARCHIVADOR_Z);
+    this.scene.add(pointerConduit);
+
+    // Trazas: línea recta en el lado Este desde Memoria (+145, +270) hasta Evals (+145, +475)
+    const traceStartZ = MEMORIA_Z + 66;
+    const traceEndZ = EVALS_Z - 66;
+    const traceLink = new THREE.Mesh(
+      new THREE.BoxGeometry(3.4, 0.34, traceEndZ - traceStartZ),
+      new THREE.MeshBasicMaterial({
+        color: 0xf472b6,
+        transparent: true,
+        opacity: 0.52
+      })
+    );
+    traceLink.position.set(CENTRAL_QUAD_X, 0.48, (traceStartZ + traceEndZ) * 0.5);
+    this.scene.add(traceLink);
+  }
+
+  /**
+   * Registra un monitor CanvasTexture optimizado con redibujado bajo demanda (8-10 Hz y solo visible)
+   */
+  addDynamicMonitorScreen(parentGroup, stage, spec, drawFn) {
+    const canvas = document.createElement('canvas');
+    canvas.width = 512;
+    canvas.height = 346;
+    const ctx = canvas.getContext('2d');
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = Math.min(4, this.maxAnisotropy || 4);
+
+    const mat = new THREE.MeshBasicMaterial({ map: tex });
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(spec.w, spec.h), mat);
+    mesh.position.set(spec.x, spec.y, spec.z);
+    mesh.rotation.y = spec.rotY;
+    mesh.translateZ(0.65);
+    mesh.userData = { stageId: stage.id };
+    parentGroup.add(mesh);
+    this.pickableMeshes.push(mesh);
+
+    this.dynamicCanvasMonitors.push({
+      stageId: stage.id,
+      worldCenter: new THREE.Vector3(stage.position.x, 22, stage.position.z),
+      radius: 78,
+      canvas,
+      ctx,
+      tex,
+      drawFn
+    });
+  }
+
+  /**
+   * Interior del hangar Memoria: 3 monitores grandes en U (Semantic, Episodic, Procedural)
+   * y pilares de índice instanciados (cero sombras dinámicas adicionales).
+   */
+  buildMemoriaInterior4(group, stage, accentMat) {
+    const unitBox = new THREE.BoxGeometry(1, 1, 1);
+    const specs = [
+      { idx: 0, x: 10, y: 11.5, z: -20, w: 18, h: 12.5, rotY: -Math.PI / 2 + 0.20 },
+      { idx: 1, x: 18, y: 11.5, z: 0, w: 19, h: 12.5, rotY: -Math.PI / 2 },
+      { idx: 2, x: 10, y: 11.5, z: 20, w: 18, h: 12.5, rotY: -Math.PI / 2 - 0.20 }
+    ];
+
+    const backingInst = new THREE.InstancedMesh(unitBox, this.materials.darkCarbon, specs.length);
+    const frameInst = new THREE.InstancedMesh(unitBox, accentMat, specs.length);
+    const dummy = new THREE.Object3D();
+
+    specs.forEach((s, i) => {
+      dummy.position.set(s.x, s.y, s.z);
+      dummy.rotation.set(0, s.rotY, 0);
+      dummy.scale.set(s.w + 1.6, s.h + 1.6, 1.0);
+      dummy.updateMatrix();
+      backingInst.setMatrixAt(i, dummy.matrix);
+
+      dummy.scale.set(s.w + 2.4, s.h + 2.4, 0.55);
+      dummy.updateMatrix();
+      frameInst.setMatrixAt(i, dummy.matrix);
+    });
+    backingInst.instanceMatrix.needsUpdate = true;
+    frameInst.instanceMatrix.needsUpdate = true;
+    group.add(backingInst);
+    group.add(frameInst);
+
+    // 6 pilares de índice / punteros instanciados (1 draw call)
+    const pillarInst = new THREE.InstancedMesh(unitBox, this.materials.darkTitanium, 6);
+    const pillarSpots = [
+      [-14, -24],
+      [-14, -10],
+      [-14, 10],
+      [-14, 24],
+      [-28, -14],
+      [-28, 14]
+    ];
+    pillarSpots.forEach(([px, pz], i) => {
+      dummy.position.set(px, 5.2, pz);
+      dummy.rotation.set(0, 0, 0);
+      dummy.scale.set(3.4, 6.8, 3.4);
+      dummy.updateMatrix();
+      pillarInst.setMatrixAt(i, dummy.matrix);
+    });
+    pillarInst.instanceMatrix.needsUpdate = true;
+    group.add(pillarInst);
+
+    const ds = getConcept4MemoryEvalsDataSource();
+    specs.forEach((s) => {
+      this.addDynamicMonitorScreen(group, stage, s, (ctx, wPx, hPx, elapsedSec) => {
+        const monitors = ds.getMemoryMonitors(elapsedSec);
+        const info = monitors[s.idx];
+        this.drawMemoryMonitorCanvas(ctx, wPx, hPx, info, elapsedSec);
+      });
+    });
+  }
+
+  /**
+   * Interior del hangar Evals (2 pisos visibles):
+   * - Planta baja: Piso General (monitor grande + barras de ejemplo)
+   * - Entrepiso de vidrio semitransparente: Piso Independiente (selector + panel del elegido)
+   */
+  buildEvalsInterior4(group, stage, accentMat) {
+    const unitBox = new THREE.BoxGeometry(1, 1, 1);
+
+    // Entrepiso superior translúcido (y = 19.5 m)
+    const mezzanineGlassMat = new THREE.MeshStandardMaterial({
+      color: 0x334155,
+      emissive: 0xf472b6,
+      emissiveIntensity: 0.08,
+      transparent: true,
+      opacity: 0.44,
+      roughness: 0.18,
+      metalness: 0.6
+    });
+    const slab = new THREE.Mesh(new THREE.BoxGeometry(46, 0.9, 70), mezzanineGlassMat);
+    slab.position.set(22, 19.5, 0);
+    slab.userData = { stageId: stage.id };
+    group.add(slab);
+
+    const mezzanineRim = new THREE.Mesh(new THREE.BoxGeometry(1.3, 1.1, 70), accentMat);
+    mezzanineRim.position.set(-1.2, 19.6, 0);
+    group.add(mezzanineRim);
+
+    // 6 columnas estructurales del entrepiso (InstancedMesh -> 1 draw call)
+    const colsInst = new THREE.InstancedMesh(unitBox, this.materials.darkCarbon, 6);
+    const dummy = new THREE.Object3D();
+    const colCoords = [
+      [1, -31],
+      [1, 0],
+      [1, 31],
+      [43, -31],
+      [43, 0],
+      [43, 31]
+    ];
+    colCoords.forEach(([cx, cz], i) => {
+      dummy.position.set(cx, 10.6, cz);
+      dummy.rotation.set(0, 0, 0);
+      dummy.scale.set(1.8, 17.6, 1.8);
+      dummy.updateMatrix();
+      colsInst.setMatrixAt(i, dummy.matrix);
+    });
+    colsInst.instanceMatrix.needsUpdate = true;
+    group.add(colsInst);
+
+    // 4 barras verticales decorativas en planta baja (InstancedMesh -> 1 draw call)
+    const barInst = new THREE.InstancedMesh(unitBox, accentMat, 4);
+    const barHeights = [7.2, 9.4, 6.4, 10.2];
+    barHeights.forEach((bh, i) => {
+      dummy.position.set(-12, 1.9 + bh * 0.5, 13 + i * 5.2);
+      dummy.rotation.set(0, 0, 0);
+      dummy.scale.set(2.4, bh, 2.4);
+      dummy.updateMatrix();
+      barInst.setMatrixAt(i, dummy.matrix);
+    });
+    barInst.instanceMatrix.needsUpdate = true;
+    group.add(barInst);
+
+    // 3 monitores: [0] Piso General (PB), [1] Piso Independiente Selector (P2), [2] Piso Indep. Indicadores (P2)
+    const screenSpecs = [
+      { kind: 'general', x: -10, y: 10.2, z: -9, w: 25, h: 14.0, rotY: -Math.PI / 2 + 0.14 },
+      { kind: 'selector', x: 25, y: 28.0, z: -15, w: 23.5, h: 13.4, rotY: -Math.PI / 2 + 0.12 },
+      { kind: 'indep', x: 25, y: 28.0, z: 14, w: 24.5, h: 13.4, rotY: -Math.PI / 2 - 0.12 }
+    ];
+
+    const backingInst = new THREE.InstancedMesh(unitBox, this.materials.darkCarbon, screenSpecs.length);
+    const frameInst = new THREE.InstancedMesh(unitBox, accentMat, screenSpecs.length);
+    screenSpecs.forEach((s, i) => {
+      dummy.position.set(s.x, s.y, s.z);
+      dummy.rotation.set(0, s.rotY, 0);
+      dummy.scale.set(s.w + 1.6, s.h + 1.6, 1.0);
+      dummy.updateMatrix();
+      backingInst.setMatrixAt(i, dummy.matrix);
+
+      dummy.scale.set(s.w + 2.4, s.h + 2.4, 0.55);
+      dummy.updateMatrix();
+      frameInst.setMatrixAt(i, dummy.matrix);
+    });
+    backingInst.instanceMatrix.needsUpdate = true;
+    frameInst.instanceMatrix.needsUpdate = true;
+    group.add(backingInst);
+    group.add(frameInst);
+
+    const ds = getConcept4MemoryEvalsDataSource();
+    screenSpecs.forEach((s) => {
+      this.addDynamicMonitorScreen(group, stage, s, (ctx, wPx, hPx, elapsedSec) => {
+        const evalsData = ds.getEvalsFloorsData(elapsedSec);
+        if (s.kind === 'general') {
+          this.drawEvalsGeneralCanvas(ctx, wPx, hPx, evalsData);
+        } else if (s.kind === 'selector') {
+          this.drawEvalsSelectorCanvas(ctx, wPx, hPx, evalsData);
+        } else {
+          this.drawEvalsIndependentCanvas(ctx, wPx, hPx, evalsData);
+        }
+      });
+    });
+  }
+
+  drawMemoryMonitorCanvas(ctx, w, h, info, elapsedSec) {
+    ctx.fillStyle = '#070b14';
+    ctx.fillRect(0, 0, w, h);
+
+    // Encabezado
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(0, 0, w, 72);
+    ctx.fillStyle = info.accentHex;
+    ctx.fillRect(0, 0, w, 6);
+
+    ctx.fillStyle = info.accentHex;
+    ctx.font = '800 26px "Space Grotesk", "Segoe UI", sans-serif';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(info.title, 20, 30);
+
+    ctx.fillStyle = '#cbd5e1';
+    ctx.font = '600 14px "IBM Plex Sans", "Segoe UI", sans-serif';
+    ctx.fillText(info.subtitle, 20, 56);
+
+    // Badge contador + "EJEMPLO"
+    ctx.fillStyle = 'rgba(45, 212, 191, 0.16)';
+    ctx.beginPath();
+    ctx.roundRect(w - 204, 14, 188, 28, 8);
+    ctx.fill();
+    ctx.fillStyle = '#f8fafc';
+    ctx.font = '700 13px "IBM Plex Mono", monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText(info.countLabel, w - 110, 29);
+
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '600 11px "IBM Plex Mono", monospace';
+    ctx.fillText('DATOS DE EJEMPLO', w - 110, 56);
+
+    // Filas de punteros al Archivador
+    ctx.textAlign = 'left';
+    const pulseIdx = Math.floor(elapsedSec * 0.8) % info.items.length;
+    info.items.forEach((line, idx) => {
+      const y = 92 + idx * 52;
+      const isHighlight = idx === pulseIdx;
+      ctx.fillStyle = isHighlight ? 'rgba(45, 212, 191, 0.14)' : 'rgba(15, 23, 42, 0.88)';
+      ctx.strokeStyle = isHighlight ? info.accentHex : 'rgba(148, 163, 184, 0.28)';
+      ctx.lineWidth = isHighlight ? 2 : 1;
+      ctx.beginPath();
+      ctx.roundRect(18, y, w - 36, 42, 8);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = '600 15px "IBM Plex Mono", monospace';
+      ctx.fillText(line, 30, y + 22);
+    });
+
+    // Pie de página: enlace de punteros al Archivador
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.96)';
+    ctx.fillRect(0, h - 38, w, 38);
+    ctx.fillStyle = info.accentHex;
+    ctx.font = '700 13px "IBM Plex Sans", sans-serif';
+    ctx.fillText(info.pointerNote, 20, h - 18);
+  }
+
+  drawEvalsGeneralCanvas(ctx, w, h, evalsData) {
+    const gf = evalsData.generalFloor;
+    ctx.fillStyle = '#070b14';
+    ctx.fillRect(0, 0, w, h);
+
+    ctx.fillStyle = '#111827';
+    ctx.fillRect(0, 0, w, 68);
+    ctx.fillStyle = '#34d399';
+    ctx.fillRect(0, 0, w, 6);
+
+    ctx.fillStyle = '#6ee7b7';
+    ctx.font = '800 17px "Space Grotesk", sans-serif';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('PISO GENERAL · ARNÉS', 16, 26);
+
+    ctx.fillStyle = '#cbd5e1';
+    ctx.font = '600 11px "IBM Plex Sans", sans-serif';
+    ctx.fillText('Comunes a todas las oficinas', 16, 50);
+
+    ctx.fillStyle = '#fbbf24';
+    ctx.font = '700 11px "IBM Plex Mono", monospace';
+    ctx.textAlign = 'right';
+    ctx.fillText('DATOS DE EJEMPLO', w - 14, 26);
+    ctx.fillStyle = '#f8fafc';
+    ctx.font = '700 13px "IBM Plex Mono", monospace';
+    ctx.fillText(gf.overallScore, w - 14, 50);
+
+    ctx.textAlign = 'left';
+    gf.metrics.forEach((m, idx) => {
+      const y = 82 + idx * 62;
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+      ctx.beginPath();
+      ctx.roundRect(16, y, w - 32, 54, 8);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = '700 15px "IBM Plex Sans", sans-serif';
+      ctx.fillText(m.category, 28, y + 18);
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '500 12px "IBM Plex Mono", monospace';
+      ctx.fillText(m.formula, 28, y + 38);
+
+      // Barra de ejemplo
+      const barX = 290;
+      const barW = 140;
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(barX, y + 20, barW, 12);
+      ctx.fillStyle = m.color;
+      ctx.fillRect(barX, y + 20, Math.round(barW * m.ratio), 12);
+
+      ctx.fillStyle = m.color;
+      ctx.font = '800 16px "IBM Plex Mono", monospace';
+      ctx.textAlign = 'right';
+      ctx.fillText(m.valueText, w - 26, y + 27);
+      ctx.textAlign = 'left';
+    });
+  }
+
+  drawEvalsSelectorCanvas(ctx, w, h, evalsData) {
+    const ind = evalsData.independentFloor;
+    ctx.fillStyle = '#070b14';
+    ctx.fillRect(0, 0, w, h);
+
+    ctx.fillStyle = '#111827';
+    ctx.fillRect(0, 0, w, 68);
+    ctx.fillStyle = '#f472b6';
+    ctx.fillRect(0, 0, w, 6);
+
+    ctx.fillStyle = '#f9a8d4';
+    ctx.font = '800 21px "Space Grotesk", sans-serif';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(ind.title, 18, 26);
+
+    ctx.fillStyle = '#cbd5e1';
+    ctx.font = '600 13px "IBM Plex Sans", sans-serif';
+    ctx.fillText('Elige a qué aplicar evals propios (selector de ejemplo)', 18, 50);
+
+    ind.scopes.forEach((sc, idx) => {
+      const y = 86 + idx * 74;
+      const isActive = idx === ind.activeIndex;
+      ctx.fillStyle = isActive ? 'rgba(244, 114, 182, 0.20)' : 'rgba(15, 23, 42, 0.88)';
+      ctx.strokeStyle = isActive ? '#f472b6' : 'rgba(148, 163, 184, 0.28)';
+      ctx.lineWidth = isActive ? 2.5 : 1;
+      ctx.beginPath();
+      ctx.roundRect(18, y, w - 36, 62, 10);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = isActive ? '#f9a8d4' : '#94a3b8';
+      ctx.font = '700 12px "IBM Plex Mono", monospace';
+      ctx.fillText(`${isActive ? '▶ [ACTIVO] ' : '○ '}${sc.scopeType.toUpperCase()}`, 32, y + 20);
+
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = '700 17px "IBM Plex Sans", sans-serif';
+      ctx.fillText(sc.targetName, 32, y + 44);
+
+      ctx.textAlign = 'right';
+      ctx.fillStyle = isActive ? '#f472b6' : '#94a3b8';
+      ctx.font = '700 14px "IBM Plex Mono", monospace';
+      ctx.fillText(sc.scoreSummary, w - 32, y + 34);
+      ctx.textAlign = 'left';
+    });
+
+    ctx.fillStyle = '#fbbf24';
+    ctx.font = '700 12px "IBM Plex Mono", monospace';
+    ctx.fillText('DATOS DE EJEMPLO · Evals separados del Piso General', 20, h - 18);
+  }
+
+  drawEvalsIndependentCanvas(ctx, w, h, evalsData) {
+    const ind = evalsData.independentFloor;
+    const sc = ind.activeScope;
+    ctx.fillStyle = '#070b14';
+    ctx.fillRect(0, 0, w, h);
+
+    ctx.fillStyle = '#111827';
+    ctx.fillRect(0, 0, w, 68);
+    ctx.fillStyle = '#f472b6';
+    ctx.fillRect(0, 0, w, 6);
+
+    ctx.fillStyle = '#f9a8d4';
+    ctx.font = '800 19px "Space Grotesk", sans-serif';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(`INDICADORES · ${sc.scopeType.toUpperCase()}`, 18, 25);
+
+    ctx.fillStyle = '#f8fafc';
+    ctx.font = '700 15px "IBM Plex Sans", sans-serif';
+    ctx.fillText(sc.targetName, 18, 50);
+
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#fbbf24';
+    ctx.font = '700 11px "IBM Plex Mono", monospace';
+    ctx.fillText('DATOS DE EJEMPLO', w - 16, 25);
+    ctx.textAlign = 'left';
+
+    sc.metrics.forEach((m, idx) => {
+      const y = 84 + idx * 76;
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+      ctx.strokeStyle = 'rgba(244, 114, 182, 0.35)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(18, y, w - 36, 64, 10);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = '700 16px "IBM Plex Sans", sans-serif';
+      ctx.fillText(m.category, 30, y + 21);
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '500 12px "IBM Plex Mono", monospace';
+      ctx.fillText(m.formula, 30, y + 44);
+
+      const barX = 290;
+      const barW = 136;
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(barX, y + 25, barW, 13);
+      ctx.fillStyle = m.color;
+      ctx.fillRect(barX, y + 25, Math.round(barW * m.ratio), 13);
+
+      ctx.textAlign = 'right';
+      ctx.fillStyle = m.color;
+      ctx.font = '800 17px "IBM Plex Mono", monospace';
+      ctx.fillText(m.valueText, w - 28, y + 32);
+      ctx.textAlign = 'left';
+    });
+
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '600 12px "IBM Plex Mono", monospace';
+    ctx.fillText('Alimentado por trazas de Episodic · Memoria', 20, h - 16);
+  }
+
+  /**
+   * Redibuja los monitores de Memoria y Evals a 8–10 Hz (~110 ms) y solo si están en frustum/vista.
+   */
+  redrawDynamicMonitors(elapsedSec, forceAll = false) {
+    if (!this.dynamicCanvasMonitors || this.dynamicCanvasMonitors.length === 0) return;
+
+    const cam = this.activeCamera;
+    if (!forceAll && cam && cam.isCamera) {
+      cam.updateMatrixWorld();
+      this._monitorProjMat.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse);
+      this._monitorFrustum.setFromProjectionMatrix(this._monitorProjMat);
+    }
+
+    this.dynamicCanvasMonitors.forEach((entry) => {
+      if (!forceAll && cam && cam.isCamera) {
+        const dist = cam.position.distanceTo(entry.worldCenter);
+        if (dist > 520) return;
+        this._monitorSphere.set(entry.worldCenter, entry.radius);
+        if (!this._monitorFrustum.intersectsSphere(this._monitorSphere)) return;
+      }
+      entry.drawFn(entry.ctx, entry.canvas.width, entry.canvas.height, elapsedSec);
+      entry.tex.needsUpdate = true;
+    });
   }
 
   /**
@@ -2727,8 +3266,8 @@ export class Concept4Builder extends Concept3Builder {
     const harnessStage = this.stages.find((s) => s.id === 'bodega-harness');
     if (!harnessStage) return;
 
-    const cathedralPos = { x: -395, z: -420 };
-    const robotPos = { x: -270, z: -265 };
+    const cathedralPos = { x: -495, z: -420 };
+    const robotPos = { x: -370, z: -265 };
 
     const violetMat = new THREE.MeshStandardMaterial({
       color: harnessStage.accentHex,
@@ -2946,5 +3485,9 @@ export class Concept4Builder extends Concept3Builder {
    */
   update(delta, elapsed) {
     super.update(delta, elapsed);
+    if (this._monitorLastDrawSec < 0 || elapsed - this._monitorLastDrawSec >= 0.11) {
+      this._monitorLastDrawSec = elapsed;
+      this.redrawDynamicMonitors(elapsed, false);
+    }
   }
 }

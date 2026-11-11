@@ -64,8 +64,8 @@ export const CONCEPTS = {
     presetAtmosphere: 'noon',
     stages: stages4,
     BuilderClass: Builder4,
-    initialCamera: { x: 55, y: 385, z: 1850 },
-    initialTarget: { x: 55, y: 155, z: 220 }
+    initialCamera: { x: 0, y: 420, z: 1850 },
+    initialTarget: { x: 0, y: 155, z: 260 }
   },
   'oficina-ai': {
     id: 'oficina-ai',

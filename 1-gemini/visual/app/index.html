@@ -221,9 +221,35 @@
           <span>OpenAI (ChatGPT)</span>
           <span class="font-mono text-[10px] text-emerald-400">385 m</span>
         </button>
+        <button data-view-preset="memoria" class="view-option-btn c4-view-option-btn hidden w-full text-left px-3 py-2 rounded-xl hover:bg-white/10 text-xs font-medium text-white flex items-center justify-between transition">
+          <span>Memoria (3 monitores)</span>
+          <span class="font-mono text-[10px] text-teal-400">ME</span>
+        </button>
+        <button data-view-preset="evals" class="view-option-btn c4-view-option-btn hidden w-full text-left px-3 py-2 rounded-xl hover:bg-white/10 text-xs font-medium text-white flex items-center justify-between transition">
+          <span>Evals (2 pisos)</span>
+          <span class="font-mono text-[10px] text-pink-400">EV</span>
+        </button>
         <button data-view-preset="topdown" class="view-option-btn w-full text-left px-3 py-2 rounded-xl hover:bg-white/10 text-xs font-medium text-white flex items-center justify-between transition">
           <span>Desde arriba</span>
           <span class="font-mono text-[10px] text-slate-400">90°</span>
+        </button>
+
+        <!-- Vistas exclusivas de Oficina Departamental (ocultas en ciudad) -->
+        <button data-office-cam="general" class="office-view-option-btn hidden w-full text-left px-3 py-2 rounded-xl hover:bg-white/10 text-xs font-medium text-white flex items-center justify-between transition">
+          <span>Oficina · Vista general</span>
+          <span class="font-mono text-[10px] text-[#4b8dff]">Sala</span>
+        </button>
+        <button data-office-cam="screen" class="office-view-option-btn hidden w-full text-left px-3 py-2 rounded-xl hover:bg-white/10 text-xs font-medium text-white flex items-center justify-between transition">
+          <span>Pantalla Gigante</span>
+          <span class="font-mono text-[10px] text-sky-400">Muro</span>
+        </button>
+        <button data-office-cam="creator" class="office-view-option-btn hidden w-full text-left px-3 py-2 rounded-xl hover:bg-white/10 text-xs font-medium text-white flex items-center justify-between transition">
+          <span>Juan → Líder Orion</span>
+          <span class="font-mono text-[10px] text-indigo-400">Mando</span>
+        </button>
+        <button data-office-cam="gamecenter" class="office-view-option-btn hidden w-full text-left px-3 py-2 rounded-xl hover:bg-white/10 text-xs font-medium text-white flex items-center justify-between transition">
+          <span>Centro de Juegos</span>
+          <span class="font-mono text-[10px] text-amber-400">Pausa</span>
         </button>
       </div>
     </div>
@@ -342,38 +368,38 @@
     class="md:hidden fixed top-16 left-3 z-20 px-3.5 py-2 rounded-2xl hud-glass shadow-xl text-xs font-medium text-white flex items-center gap-2 pointer-events-auto"
   >
     <span>☰</span>
-    <span>Hangares</span>
-    <span class="font-mono text-[11px] text-amber-300">10</span>
+    <span id="mobile-sectors-label">Hangares</span>
+    <span id="mobile-sectors-count" class="font-mono text-[11px] text-amber-300">10</span>
   </button>
 
   <aside
     id="sector-rail-wrapper"
     class="hidden md:flex fixed top-16 left-3 bottom-3 w-14 z-20 rounded-2xl hud-glass shadow-2xl flex-col items-center py-2.5 gap-1 pointer-events-auto cursor-pointer"
-    title="Toca el riel para desplegar la lista completa de hangares y barrios"
+    title="Toca el riel para desplegar la lista completa"
   >
     <button
       id="btn-expand-rail"
       class="w-10 h-8 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 flex items-center justify-center text-xs text-amber-300 transition shrink-0"
-      title="Desplegar lista de hangares"
+      title="Desplegar lista"
     >
       ☰
     </button>
     <div id="sector-rail-icons" class="flex-1 w-full overflow-y-auto flex flex-col items-center gap-1 px-1 py-0.5">
-      <!-- Íconos y números 01..10 + DM generados en src/main.js -->
+      <!-- Íconos y números generados en src/main.js -->
     </div>
   </aside>
 
-  <!-- Panel desplegable con la lista completa de hangares y la Torre -->
+  <!-- Panel desplegable con la lista completa de hangares (o agentes en Oficina) -->
   <aside
     id="sector-drawer"
     class="hidden fixed top-16 left-3 bottom-3 w-80 max-w-[calc(100vw-24px)] z-30 rounded-2xl hud-glass-strong p-3.5 shadow-2xl flex-col pointer-events-auto"
   >
     <div class="flex items-center justify-between pb-2.5 mb-2.5 border-b border-white/10">
       <div>
-        <div class="font-title text-xs font-semibold uppercase tracking-wider text-white">
+        <div id="drawer-header-title" class="font-title text-xs font-semibold uppercase tracking-wider text-white">
           Herradura de Distritos
         </div>
-        <div class="text-[11px] text-slate-300 mt-0.5">
+        <div id="drawer-header-subtitle" class="text-[11px] text-slate-300 mt-0.5">
           10 hangares + Torre DevMinus
         </div>
       </div>
@@ -386,18 +412,25 @@
       </button>
     </div>
 
-    <!-- Leyenda de colores de los 4 Barrios + Torre -->
-    <div class="grid grid-cols-2 gap-1.5 pb-2.5 mb-2 border-b border-white/10 text-[11px] font-mono text-slate-200">
+    <!-- Leyenda de colores de los 4 Barrios + Torre (Ciudad) -->
+    <div id="drawer-legend-city" class="grid grid-cols-2 gap-1.5 pb-2.5 mb-2 border-b border-white/10 text-[11px] font-mono text-slate-200">
       <span class="flex items-center gap-1.5"><i class="w-2 h-2 rounded-full shrink-0" style="background:#3b82f6"></i>Construcción</span>
       <span class="flex items-center gap-1.5"><i class="w-2 h-2 rounded-full shrink-0" style="background:#7c3aed"></i>Campus de IA</span>
       <span class="flex items-center gap-1.5"><i class="w-2 h-2 rounded-full shrink-0" style="background:#f97316"></i>Calidad y Pub.</span>
       <span class="flex items-center gap-1.5"><i class="w-2 h-2 rounded-full shrink-0" style="background:#38bdf8"></i>Resultados</span>
     </div>
 
+    <!-- Leyenda de estados de agentes (Oficina) -->
+    <div id="drawer-legend-office" class="hidden grid-cols-3 gap-1.5 pb-2.5 mb-2 border-b border-white/10 text-[10px] font-mono text-slate-200">
+      <span class="flex items-center gap-1.5"><i class="w-2 h-2 rounded-full shrink-0" style="background:#22c55e"></i>Trabajando</span>
+      <span class="flex items-center gap-1.5"><i class="w-2 h-2 rounded-full shrink-0" style="background:#4b8dff"></i>En orden</span>
+      <span class="flex items-center gap-1.5"><i class="w-2 h-2 rounded-full shrink-0" style="background:#f59e0b"></i>En pausa</span>
+    </div>
+
     <div id="warehouse-nav-list" class="flex-1 overflow-y-auto space-y-1.5 pr-1"></div>
   </aside>
 
-  <!-- 3. FICHA CONTEXTUAL (OCULTA POR DEFECTO; APARECE SOLO AL ELEGIR UN EDIFICIO) -->
+  <!-- 3. FICHA CONTEXTUAL (EN OFICINA ES UNA TARJETA LATERAL PEQUEÑA Y COMPACTA) -->
   <aside
     id="context-card"
     class="hidden fixed left-3 right-3 bottom-3 md:left-auto md:top-16 md:right-3 md:bottom-auto md:w-96 max-h-[68vh] md:max-h-[calc(100vh-310px)] z-30 rounded-2xl hud-glass p-4 shadow-2xl flex-col gap-3 overflow-y-auto pointer-events-auto"
@@ -436,19 +469,19 @@
     </div>
 
     <div class="p-3 rounded-xl bg-white/5 border border-white/10 space-y-1.5">
-      <div class="font-title text-[11px] uppercase tracking-wider text-slate-300 font-semibold">
+      <div id="card-contents-heading" class="font-title text-[11px] uppercase tracking-wider text-slate-300 font-semibold">
         Contenido del edificio
       </div>
       <ul id="card-stage-contents" class="space-y-1.5 text-xs text-slate-200 leading-relaxed"></ul>
     </div>
 
-    <div class="grid grid-cols-2 gap-2 pt-0.5">
+    <div id="card-actions-row" class="grid grid-cols-2 gap-2 pt-0.5">
       <button
         id="btn-look-front-sign"
         class="py-2 px-3 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-xs font-semibold text-amber-200 transition flex items-center justify-center gap-1.5"
       >
         <span>🪧</span>
-        <span>Ver letrero de frente</span>
+        <span id="front-btn-label">Ver letrero de frente</span>
       </button>
       <button
         id="btn-toggle-interior"
@@ -581,43 +614,75 @@
     </div>
   </div>
 
-  <!-- 6. PUESTO DE MANDO DE OFICINA DEPARTAMENTAL (VISIBLE SOLO EN OFICINAS 3D) -->
+  <!-- Tooltip flotante discreto para hover sobre agentes y pantalla gigante en Oficina -->
+  <div
+    id="office-hover-tooltip"
+    class="hidden fixed z-40 pointer-events-none px-3 py-1.5 rounded-xl hud-glass-strong border border-[#4b8dff]/50 shadow-2xl text-xs text-white max-w-xs"
+  ></div>
+
+  <!-- 6. PUESTO DE MANDO DE OFICINA DEPARTAMENTAL (PLEGABLE, VISIBLE SOLO EN OFICINAS 3D) -->
   <div
     id="office-command-bar"
-    class="hidden fixed bottom-3 left-1/2 -translate-x-1/2 z-20 pointer-events-auto w-[min(980px,95vw)] hud-glass-strong border border-[#4b8dff]/45 rounded-2xl px-3.5 py-2.5 shadow-2xl"
+    class="hidden fixed bottom-3 left-1/2 -translate-x-1/2 z-20 pointer-events-auto w-[min(1040px,95vw)] hud-glass-strong border border-[#4b8dff]/45 rounded-2xl px-3.5 py-2 shadow-2xl transition-all"
   >
     <div class="flex flex-wrap items-center justify-between gap-2">
-      <!-- 5 botones de modo de la Pantalla Gigante (con íconos SVG propios) -->
+      <!-- 6 botones de modo de la Pantalla Gigante (con íconos SVG propios) -->
       <div class="flex items-center gap-1.5 flex-wrap">
-        <span class="font-mono text-[10px] uppercase tracking-wider text-[#93c5fd] mr-1">Puesto de Mando:</span>
+        <span class="font-mono text-[10px] uppercase tracking-wider text-[#93c5fd] mr-1">Pantalla:</span>
         <div id="office-mode-buttons" class="flex items-center gap-1.5 flex-wrap"></div>
       </div>
 
-      <!-- Vistas rápidas de cámara dentro de la oficina -->
-      <div class="flex items-center gap-1 flex-wrap">
-        <span class="font-mono text-[10px] uppercase tracking-wider text-slate-400 mr-1">Cámara:</span>
-        <button data-office-cam="general" class="office-cam-btn px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 text-[11px] font-medium text-slate-200 transition">Sala</button>
-        <button data-office-cam="creator" class="office-cam-btn px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 text-[11px] font-medium text-slate-200 transition">Juan → Orion</button>
-        <button data-office-cam="screen" class="office-cam-btn px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 text-[11px] font-medium text-slate-200 transition">Pantalla Gigante</button>
-        <button data-office-cam="gamecenter" class="office-cam-btn px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 text-[11px] font-medium text-slate-200 transition">Centro de Juegos</button>
+      <!-- Controles de estado del entregable, informe web, cámara y plegado -->
+      <div class="flex items-center gap-1.5 flex-wrap">
+        <button
+          id="btn-toggle-deliverable-state"
+          class="px-2.5 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/45 text-[11px] font-mono font-semibold text-sky-200 transition"
+          title="Alternar vista del entregable entre En Construcción y Terminado"
+        >
+          Estado: Auto
+        </button>
+        <button
+          id="btn-open-office-report"
+          class="px-2.5 py-1 rounded-lg bg-[#4b8dff]/25 hover:bg-[#4b8dff]/40 border border-[#4b8dff] text-[11px] font-semibold text-white transition"
+          title="Abrir el informe web completo del modo activo en una pestaña nueva"
+        >
+          Abrir informe ↗
+        </button>
+        <button
+          id="btn-collapse-office-bar"
+          class="px-2 py-1 rounded-lg bg-white/5 hover:bg-white/15 border border-white/15 text-[11px] font-mono text-slate-300 transition"
+          title="Plegar o desplegar barra de orden de Juan"
+        >
+          ▾ Plegar
+        </button>
       </div>
     </div>
 
-    <!-- Barra para enviar una orden personalizada del Creador Juan al Líder Orion -->
-    <div class="mt-2 pt-2 border-t border-white/10 flex items-center gap-2">
-      <span class="font-mono text-[10px] text-[#93c5fd] shrink-0">JUAN (CREADOR) &gt;_</span>
-      <input
-        id="office-creator-input"
-        type="text"
-        placeholder="Escribe una orden en español para el Líder Orion (ej. Líder, asigna pruebas de evaluación a Nova y herramientas MCP a Orbit)..."
-        class="flex-1 bg-slate-950/80 border border-white/15 focus:border-[#4b8dff] rounded-xl px-3 py-1.5 text-xs text-white placeholder-slate-500 outline-none"
-      />
-      <button
-        id="office-creator-send"
-        class="px-3.5 py-1.5 rounded-xl bg-[#4b8dff]/25 hover:bg-[#4b8dff]/40 border border-[#4b8dff] text-xs font-semibold text-white transition shrink-0"
-      >
-        Transmitir orden
-      </button>
+    <!-- Sección plegable: Cámaras rápidas + Barra de orden personalizada de Juan -->
+    <div id="office-command-collapsible" class="mt-2 pt-2 border-t border-white/10 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-1 flex-wrap">
+        <span class="font-mono text-[10px] uppercase tracking-wider text-slate-400 mr-1">Cámara:</span>
+        <button data-office-cam="general" class="office-cam-btn px-2 py-1 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 text-[11px] font-medium text-slate-200 transition">Sala</button>
+        <button data-office-cam="creator" class="office-cam-btn px-2 py-1 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 text-[11px] font-medium text-slate-200 transition">Juan → Orion</button>
+        <button data-office-cam="screen" class="office-cam-btn px-2 py-1 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 text-[11px] font-medium text-slate-200 transition">Pantalla Gigante</button>
+        <button data-office-cam="gamecenter" class="office-cam-btn px-2 py-1 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 text-[11px] font-medium text-slate-200 transition">Centro de Juegos</button>
+      </div>
+
+      <div class="flex-1 min-w-[260px] flex items-center gap-1.5">
+        <span class="font-mono text-[10px] text-[#93c5fd] shrink-0">JUAN &gt;_</span>
+        <input
+          id="office-creator-input"
+          type="text"
+          placeholder="Orden para el Líder Orion (ej. Asigna pruebas a Nova y MCP a Orbit)..."
+          class="flex-1 bg-slate-950/80 border border-white/15 focus:border-[#4b8dff] rounded-xl px-2.5 py-1 text-xs text-white placeholder-slate-500 outline-none"
+        />
+        <button
+          id="office-creator-send"
+          class="px-3 py-1 rounded-xl bg-[#4b8dff]/25 hover:bg-[#4b8dff]/40 border border-[#4b8dff] text-xs font-semibold text-white transition shrink-0"
+        >
+          Transmitir
+        </button>
+      </div>
     </div>
   </div>
 
