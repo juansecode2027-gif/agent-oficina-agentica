@@ -3,6 +3,7 @@
     python -I -m unittest discover -s 3-claude/memoria/pruebas -v
 """
 import json
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -98,6 +99,13 @@ class PanelPublicado(unittest.TestCase):
             j = json.loads((Path(d) / "ai" / "panel-agentes.json").read_text(encoding="utf-8"))
             self.assertEqual([x["id"] for x in j["departamentos"]], ["ai-engineering"])
             self.assertEqual(j["version"], 1)
+
+    def test_publicar_corre_en_modo_aislado_como_dice_su_uso(self):
+        # `python -I` no agrega la carpeta del script al path: publicar.py debe encontrar a panel_agentes por sí mismo
+        with tempfile.TemporaryDirectory() as d:
+            r = subprocess.run([sys.executable, "-I", str(RAIZ_CLAUDE / "memoria" / "publicar.py"), "--ejemplo", d],
+                               capture_output=True, text=True, encoding="utf-8")
+            self.assertEqual(r.returncode, 0, r.stderr)
 
 
 if __name__ == "__main__":
