@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generado": "2026-11-11T16:00:00+00:00",
+  "generado": "2026-11-11T18:00:00+00:00",
   "ejemplo": true,
   "estados_repositorio": {
     "cola": "En cola",
@@ -15,48 +15,58 @@
       "agentes_opus": 3,
       "agentes_sonnet": 9,
       "tokens_medidos": 172178,
+      "tokens_origen": "pruebas de los 12 agentes",
       "tope_trabajo": 720000,
       "tope_llamada": 40000,
       "checklist": {
         "necesarios": 63,
         "listos": 44
       },
-      "rag_hit": 0.81,
-      "rag_meta": 0.9,
+      "rag_hit": 0.812,
+      "rag_meta": 0.8,
       "rubricas": 2
     },
     "arnes": {
       "loops": [
         {
-          "nombre": "Loop 1 · Agente",
-          "estado": "activo",
-          "detalle": "Cada agente piensa, usa herramientas y entrega su resultado"
+          "nombre": "Loop 1 · agente",
+          "estado": "construido",
+          "detalle": "La ficha, los permisos, el motor y el ejecutor real (Claude Code) están hechos; el ejecutor se probó con un paso mínimo por agente. Falta la primera corrida completa."
         },
         {
-          "nombre": "Loop 2 · Verificación",
-          "estado": "activo",
-          "detalle": "Dos revisores con rúbrica; máximo 3 vueltas"
+          "nombre": "Loop 2 · verificación",
+          "estado": "diseñado",
+          "detalle": "El motor aplica correcciones y aprobación y el ejecutor real le entrega a cada revisor su rúbrica cuando el piso tiene una; falta medir las rúbricas con una corrida real."
         },
         {
-          "nombre": "Loop 3 · Eventos",
+          "nombre": "Loop 3 · eventos",
           "estado": "no-aplica",
-          "detalle": "La fábrica arranca por encargo, no por un evento"
+          "detalle": "La ficha de este agente no declara este loop."
         },
         {
-          "nombre": "Loop 4 · Mejora",
-          "estado": "pendiente",
-          "detalle": "Falta el analista de trazas"
+          "nombre": "Loop 4 · mejora",
+          "estado": "no-aplica",
+          "detalle": "La ficha de este agente no declara este loop."
         }
       ],
       "pasos": [
-        "Escaneo",
-        "Preguntas",
-        "Tus respuestas",
-        "Plan",
-        "Diseño",
-        "Construcción",
-        "Revisión",
-        "Tu aprobación"
+        "escaneo",
+        "preguntas",
+        "Responder las preguntas del piso",
+        "plan",
+        "diseno",
+        "linea-base",
+        "modelo",
+        "herramientas",
+        "memoria-rag",
+        "trazas",
+        "prompts",
+        "arnes",
+        "orquestacion",
+        "evaluacion",
+        "seguridad-costos",
+        "resumen",
+        "Aprobar el trabajo de la fábrica de agentes"
       ],
       "capas": [
         {
@@ -123,7 +133,11 @@
         14000,
         42000
       ],
-      "trazas": "siempre encendidas"
+      "trazas": "siempre encendidas",
+      "corridas_reales": 0,
+      "tokens_corridas_reales": 0,
+      "medido": "2026-11-11",
+      "fuente": "pruebas reales con Claude Code 2.1.322 (prueba_de_humo.py --real y la prueba del Analista)"
     },
     "evals": {
       "rubricas": [
@@ -143,8 +157,8 @@
         }
       ],
       "rag": {
-        "hit": 0.81,
-        "meta": 0.9,
+        "hit": 0.812,
+        "meta": 0.8,
         "ahorro_pct": 90,
         "fallan": [
           "q01",
@@ -153,7 +167,8 @@
           "q18",
           "q27",
           "q29"
-        ]
+        ],
+        "medido": "2026-11-10T23:16:52"
       }
     }
   },
@@ -379,5 +394,6 @@
       "evals": null,
       "cambios": null
     }
-  ]
+  ],
+  "objetivo_repositorios": "Traer repositorios y mejorarlos o construirlos con los agentes de la fábrica, midiendo también su gasto de tokens y sus procesos."
 }
