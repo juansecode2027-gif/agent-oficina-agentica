@@ -22,7 +22,7 @@ Revisa el código, la accesibilidad y la velocidad. Es un segundo par de ojos di
 - `reporte-revision.md`: hallazgos por gravedad (bloquea, importante, sugerencia), con ubicación, motivo y responsable.
 
 ## 4. Qué puede hacer
-- **Herramientas del arnés:** leer archivo, buscar archivos, buscar texto, escribir documento, comprobar tipos, compilar, ver cambios (ver `3-claude/arnes/permisos-por-rol/frontend-ux.json`).
+- **Herramientas del arnés:** leer archivo, buscar archivos, buscar texto, buscar conocimiento, escribir documento, comprobar tipos, compilar, ver cambios (ver `3-claude/arnes/permisos-por-rol/frontend-ux.json`).
 - Leer todo el código y los documentos del piso.
 - Medir o estimar el rendimiento con lo que permita el entorno.
 

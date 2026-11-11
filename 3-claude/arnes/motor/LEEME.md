@@ -15,7 +15,7 @@ Corre el loop de **un piso** (nivel 2 del arnés, decisión A18). Es código det
 | `estado_cli.py` | Consola: ver y responder aprobaciones, ver la cola, indexar y consultar trazas |
 | `ejecutor.py` | Interfaz del ejecutor y el ejecutor simulado |
 | `simular.py` | Corre un piso completo con agentes simulados |
-| `pruebas/` | 64 pruebas sin gastar tokens |
+| `pruebas/` | 65 pruebas sin gastar tokens |
 
 El grafo de cada piso vive en `3-claude/arnes/grafo/<piso>.json` y se escribe a partir de su `orquestaciones/*.md`. Existen los de `recepcion-triaje`, `marketing-digital` (libros y videos), `frontend-ux`, `backend-apis`, `datos-sql` y `ai-engineering`.
 
@@ -47,6 +47,7 @@ python -I 3-claude/arnes/motor/estado_cli.py consultas                   # token
 - Interruptor de pausa: si existe `3-claude/arnes/estado-local/PAUSA`, la corrida se detiene antes del siguiente paso.
 - Aprobación: un paso puede pedirla antes de ejecutarse (`aprobacion_antes`, para el piso Datos) o ser una puerta (`aprobacion`). Sin respuesta afirmativa, la corrida termina en `rechazada`. Por el estado, gana la primera respuesta, queda registrado desde dónde (`terminal`, `oficina` o `centro`) y, si nadie responde en el tiempo máximo, vence y cuenta como rechazada.
 - Alcance por piso: una oficina solo ve y responde lo de su piso; el Centro, todo. Una oficina que intenta responder otro piso recibe un error y no cambia nada.
+- **Las trazas están siempre encendidas:** el motor no se puede crear sin una traza (un `None` lo rechaza) y emite un evento por cada paso, corrección, aprobación y fin de corrida. No existe modo «sin trazas». El ejecutor real hereda la regla.
 - Cada evento queda en la traza cruda. Se guardan cantidades y nombres; el único texto libre es `resumen` (280 caracteres, secretos tapados).
 - Orden de las trazas: cada una se guarda en `<capa>/<oficina>/<orquestación>/`; el motor rechaza una traza que no sea de la oficina de su grafo.
 

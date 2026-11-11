@@ -84,5 +84,44 @@ class PermisosFrontend(unittest.TestCase):
                 validar_permisos(m, self.perfiles, self.catalogo)
 
 
+class PermisosAIEngineering(unittest.TestCase):
+    """La fábrica de agentes (A39): cada uno edita solo sus rutas y quien escribe no verifica."""
+
+    def setUp(self):
+        self.permisos = cargar_permisos("ai-engineering")
+        self.perfiles = cargar_perfiles(RAIZ_CLAUDE / "departamentos" / "ai-engineering" / "agentes")
+
+    def test_los_permisos_reales_cumplen_las_reglas(self):
+        validar_permisos(self.permisos, self.perfiles, cargar_catalogo())
+
+    def test_doce_agentes(self):
+        self.assertEqual(len(self.perfiles), 12)
+        self.assertEqual(set(self.permisos["agentes"]), set(self.perfiles))
+
+    def test_cada_constructor_edita_lo_suyo(self):
+        p = self.permisos
+        self.assertTrue(puede_editar(p, "ingeniero-memoria-rag", "3-claude/rag/indexador.py"))
+        self.assertFalse(puede_editar(p, "ingeniero-memoria-rag", "3-claude/rag/evals/golden-biblioteca-oficina.json"))
+        self.assertTrue(puede_editar(p, "evaluador-ia", "3-claude/rag/evals/golden-biblioteca-oficina.json"))
+        self.assertTrue(puede_editar(p, "evaluador-ia", "3-claude/rag/pruebas/test_rag.py"))
+        self.assertTrue(puede_editar(p, "ingeniero-orquestacion", "3-claude/arnes/grafo/frontend-ux.json"))
+        self.assertFalse(puede_editar(p, "ingeniero-orquestacion", "3-claude/arnes/motor/trazas.py"))
+        self.assertTrue(puede_editar(p, "ingeniero-trazas-mejora", "3-claude/arnes/motor/trazas.py"))
+        self.assertTrue(puede_editar(p, "ingeniero-prompts", "3-claude/departamentos/frontend-ux/agentes/tester-frontend.md"))
+        self.assertTrue(puede_editar(p, "arquitecto-soluciones-ia", "Documentación/RAG/decisiones-rag/x.md"))
+        self.assertFalse(puede_editar(p, "arquitecto-soluciones-ia", "3-claude/rag/indexador.py"))
+
+    def test_los_que_revisan_y_coordinan_no_editan(self):
+        for a in ("lider-ai-engineering", "analista-ia", "revisor-seguridad-costos-ia"):
+            self.assertFalse(puede_editar(self.permisos, a, "3-claude/rag/indexador.py"), a)
+
+    def test_solo_el_evaluador_corre_pruebas(self):
+        corren = [a for a in self.permisos["agentes"] if "correr-pruebas-python" in herramientas_de(self.permisos, a)]
+        self.assertEqual(corren, ["evaluador-ia"])
+
+    def test_todos_consultan_la_biblioteca(self):
+        self.assertTrue(all("buscar-conocimiento" in herramientas_de(self.permisos, a) for a in self.permisos["agentes"]))
+
+
 if __name__ == "__main__":
     unittest.main()

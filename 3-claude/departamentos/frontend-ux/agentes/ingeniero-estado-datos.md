@@ -26,7 +26,7 @@ Hace que las pantallas muestren y envíen datos bien: formularios, validaciones,
 - Su parte de `necesidades-backend.md`: datos y endpoints que faltan.
 
 ## 4. Qué puede hacer
-- **Herramientas del arnés:** leer archivo, buscar archivos, buscar texto, escribir documento, editar código, comprobar tipos, compilar, instalar dependencias, ver cambios, guardar cambios (ver `3-claude/arnes/permisos-por-rol/frontend-ux.json`).
+- **Herramientas del arnés:** leer archivo, buscar archivos, buscar texto, buscar conocimiento, escribir documento, editar código, comprobar tipos, compilar, instalar dependencias, ver cambios, guardar cambios (ver `3-claude/arnes/permisos-por-rol/frontend-ux.json`).
 - Escribir código de estado, formularios, validación y llamadas a la API en la copia de trabajo.
 
 ## 5. Qué no puede hacer

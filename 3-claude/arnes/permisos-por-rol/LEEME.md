@@ -8,13 +8,13 @@ Un archivo por piso. Hoy: [`frontend-ux.json`](frontend-ux.json).
 
 | Agente | Herramientas | Por qué |
 |---|---|---|
-| `lider-frontend` | `leer-archivo`, `buscar-archivos`, `buscar-texto`, `escribir-documento`, `ver-cambios` | Coordina, escribe el plan y el resumen y mira qué cambió. No escribe código ni ejecuta nada. |
-| `analista-interfaz` | `leer-archivo`, `buscar-archivos`, `buscar-texto`, `escribir-documento` | Solo lee y escribe su diagnóstico. No ejecuta código. |
-| `disenador-ux-ui` | `leer-archivo`, `buscar-archivos`, `buscar-texto`, `escribir-documento`, `ver-cambios` | Escribe la maqueta y, en el loop de diseño, compara lo construido con ella. |
-| `ingeniero-componentes` | `leer-archivo`, `buscar-archivos`, `buscar-texto`, `escribir-documento`, `editar-codigo`, `comprobar-tipos`, `compilar`, `instalar-dependencias`, `ver-cambios`, `guardar-cambios` | Construye pantallas y componentes, y comprueba que compilan. No corre pruebas: eso lo hace el Tester. |
-| `ingeniero-estado-datos` | `leer-archivo`, `buscar-archivos`, `buscar-texto`, `escribir-documento`, `editar-codigo`, `comprobar-tipos`, `compilar`, `instalar-dependencias`, `ver-cambios`, `guardar-cambios` | Escribe estado, servicios y llamadas a la API, y comprueba que compilan. No corre pruebas. |
-| `tester-frontend` | `leer-archivo`, `buscar-archivos`, `buscar-texto`, `escribir-documento`, `editar-pruebas`, `correr-pruebas`, `instalar-dependencias`, `ver-cambios`, `guardar-cambios` | Escribe y corre las pruebas. No toca el código de la aplicación para que una prueba pase. |
-| `revisor-calidad` | `leer-archivo`, `buscar-archivos`, `buscar-texto`, `escribir-documento`, `comprobar-tipos`, `compilar`, `ver-cambios` | Revisa con evidencia: comprueba tipos y compila, pero no edita ni corre pruebas, así no arregla lo que critica. |
+| `lider-frontend` | `leer-archivo`, `buscar-archivos`, `buscar-texto`, `buscar-conocimiento`, `escribir-documento`, `ver-cambios` | Coordina, escribe el plan y el resumen y mira qué cambió. No escribe código ni ejecuta nada. |
+| `analista-interfaz` | `leer-archivo`, `buscar-archivos`, `buscar-texto`, `buscar-conocimiento`, `escribir-documento` | Solo lee y escribe su diagnóstico. No ejecuta código. |
+| `disenador-ux-ui` | `leer-archivo`, `buscar-archivos`, `buscar-texto`, `buscar-conocimiento`, `escribir-documento`, `ver-cambios` | Escribe la maqueta y, en el loop de diseño, compara lo construido con ella. |
+| `ingeniero-componentes` | `leer-archivo`, `buscar-archivos`, `buscar-texto`, `buscar-conocimiento`, `escribir-documento`, `editar-codigo`, `comprobar-tipos`, `compilar`, `instalar-dependencias`, `ver-cambios`, `guardar-cambios` | Construye pantallas y componentes, y comprueba que compilan. No corre pruebas: eso lo hace el Tester. |
+| `ingeniero-estado-datos` | `leer-archivo`, `buscar-archivos`, `buscar-texto`, `buscar-conocimiento`, `escribir-documento`, `editar-codigo`, `comprobar-tipos`, `compilar`, `instalar-dependencias`, `ver-cambios`, `guardar-cambios` | Escribe estado, servicios y llamadas a la API, y comprueba que compilan. No corre pruebas. |
+| `tester-frontend` | `leer-archivo`, `buscar-archivos`, `buscar-texto`, `buscar-conocimiento`, `escribir-documento`, `editar-pruebas`, `correr-pruebas`, `instalar-dependencias`, `ver-cambios`, `guardar-cambios` | Escribe y corre las pruebas. No toca el código de la aplicación para que una prueba pase. |
+| `revisor-calidad` | `leer-archivo`, `buscar-archivos`, `buscar-texto`, `buscar-conocimiento`, `escribir-documento`, `comprobar-tipos`, `compilar`, `ver-cambios` | Revisa con evidencia: comprueba tipos y compila, pero no edita ni corre pruebas, así no arregla lo que critica. |
 
 **Rutas de los que escriben** (el motor rechaza una edición fuera de ellas):
 

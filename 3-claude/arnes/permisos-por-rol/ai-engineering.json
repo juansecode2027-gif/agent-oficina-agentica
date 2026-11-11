@@ -1,0 +1,245 @@
+{
+  "piso": "ai-engineering",
+  "version": "0.1.0",
+  "fecha": "2026-11-10",
+  "estado": "borrador",
+  "nuevo_paquete": "Un paquete nuevo pide la aprobación de Juanse antes de instalarse.",
+  "agentes": {
+    "lider-ai-engineering": {
+      "herramientas": [
+        "leer-archivo",
+        "buscar-archivos",
+        "buscar-texto",
+        "buscar-conocimiento",
+        "escribir-documento",
+        "ver-cambios"
+      ],
+      "por_que": "Dirige la fábrica de agentes: recibe el encargo («construir o mejorar el piso X»), activa solo a los especialistas que hacen falta, junta las preguntas y presenta la única aprobación con el antes y el después."
+    },
+    "analista-ia": {
+      "herramientas": [
+        "leer-archivo",
+        "buscar-archivos",
+        "buscar-texto",
+        "buscar-conocimiento",
+        "escribir-documento"
+      ],
+      "por_que": "Diagnostica el piso que se va a construir (o un repositorio externo) contra los 31 puntos del checklist y las 26 piezas de los cuatro loops: qué existe, dónde y en qué estado, y qué falta."
+    },
+    "arquitecto-soluciones-ia": {
+      "herramientas": [
+        "leer-archivo",
+        "buscar-archivos",
+        "buscar-texto",
+        "buscar-conocimiento",
+        "escribir-documento",
+        "editar-documentos"
+      ],
+      "por_que": "Diseña el piso: cuántos agentes hacen falta y con qué responsabilidad, qué contrato hay entre ellos, dónde va la aprobación humana, qué loops lleva cada agente y si un proceso necesita RAG.",
+      "rutas": {
+        "incluye": [
+          "Documentación/RAG/decisiones-rag/**",
+          "3-claude/departamentos/*/proceso.md",
+          "3-claude/departamentos/*/LEEME.md"
+        ],
+        "excluye": []
+      }
+    },
+    "ingeniero-modelo-costo": {
+      "herramientas": [
+        "leer-archivo",
+        "buscar-archivos",
+        "buscar-texto",
+        "buscar-conocimiento",
+        "escribir-documento",
+        "editar-codigo",
+        "guardar-cambios"
+      ],
+      "por_que": "Elige el modelo y la temperatura de cada agente y calcula su costo y sus topes por llamada y por trabajo.",
+      "rutas": {
+        "incluye": [
+          "3-claude/arnes/topes/**"
+        ],
+        "excluye": [
+          "3-claude/**/pruebas/**"
+        ]
+      }
+    },
+    "ingeniero-prompts": {
+      "herramientas": [
+        "leer-archivo",
+        "buscar-archivos",
+        "buscar-texto",
+        "buscar-conocimiento",
+        "escribir-documento",
+        "editar-codigo",
+        "guardar-cambios"
+      ],
+      "por_que": "Escribe las fichas de los agentes: rol, instrucciones, formato de salida y reglas del piso, con versión.",
+      "rutas": {
+        "incluye": [
+          "3-claude/departamentos/*/agentes/**",
+          "3-claude/departamentos/*/compartidos/**"
+        ],
+        "excluye": [
+          "3-claude/**/pruebas/**"
+        ]
+      }
+    },
+    "ingeniero-herramientas-mcp": {
+      "herramientas": [
+        "leer-archivo",
+        "buscar-archivos",
+        "buscar-texto",
+        "buscar-conocimiento",
+        "escribir-documento",
+        "editar-codigo",
+        "guardar-cambios"
+      ],
+      "por_que": "Define las herramientas que existen y cuáles lleva cada rol, con sus rutas y paquetes, para que los permisos sean un candado y no una frase.",
+      "rutas": {
+        "incluye": [
+          "3-claude/catalogo-herramientas/**",
+          "3-claude/arnes/permisos-por-rol/**",
+          "3-claude/arnes/motor/permisos.py"
+        ],
+        "excluye": [
+          "3-claude/**/pruebas/**"
+        ]
+      }
+    },
+    "ingeniero-arnes": {
+      "herramientas": [
+        "leer-archivo",
+        "buscar-archivos",
+        "buscar-texto",
+        "buscar-conocimiento",
+        "escribir-documento",
+        "editar-codigo",
+        "guardar-cambios"
+      ],
+      "por_que": "Construye el Loop 1 de cada agente: el ejecutor real que llama a Claude, el contexto que ve, la salida estructurada, los tiempos máximos, el tope de vueltas y el freno ante alucinaciones.",
+      "rutas": {
+        "incluye": [
+          "3-claude/agentes-sdk/**",
+          "3-claude/arnes/perfiles/**",
+          "3-claude/arnes/motor/ejecutor.py",
+          "3-claude/arnes/motor/perfil.py",
+          "3-claude/arnes/motor/topes.py"
+        ],
+        "excluye": [
+          "3-claude/**/pruebas/**"
+        ]
+      }
+    },
+    "ingeniero-orquestacion": {
+      "herramientas": [
+        "leer-archivo",
+        "buscar-archivos",
+        "buscar-texto",
+        "buscar-conocimiento",
+        "escribir-documento",
+        "editar-codigo",
+        "simular-orquestacion",
+        "guardar-cambios"
+      ],
+      "por_que": "Construye los loops 2 y 3 en código: los grafos, el estado, las rutas, la persistencia, los fallos, la idempotencia, la concurrencia y los disparadores por evento.",
+      "rutas": {
+        "incluye": [
+          "3-claude/arnes/grafo/**",
+          "3-claude/departamentos/*/orquestaciones/**",
+          "3-claude/arnes/motor/**"
+        ],
+        "excluye": [
+          "3-claude/**/pruebas/**",
+          "3-claude/arnes/motor/ejecutor.py",
+          "3-claude/arnes/motor/perfil.py",
+          "3-claude/arnes/motor/topes.py",
+          "3-claude/arnes/motor/trazas.py",
+          "3-claude/arnes/motor/permisos.py"
+        ]
+      }
+    },
+    "ingeniero-memoria-rag": {
+      "herramientas": [
+        "leer-archivo",
+        "buscar-archivos",
+        "buscar-texto",
+        "buscar-conocimiento",
+        "escribir-documento",
+        "editar-codigo",
+        "indexar-rag",
+        "guardar-cambios"
+      ],
+      "por_que": "Construye la memoria de los agentes y el sistema RAG cuando la decisión es sí: corpus, troceado, embeddings locales, índice, búsqueda con citas y actualización.",
+      "rutas": {
+        "incluye": [
+          "3-claude/rag/**",
+          "3-claude/memoria/semantica/**"
+        ],
+        "excluye": [
+          "3-claude/**/pruebas/**",
+          "3-claude/rag/evals/**"
+        ]
+      }
+    },
+    "evaluador-ia": {
+      "herramientas": [
+        "leer-archivo",
+        "buscar-archivos",
+        "buscar-texto",
+        "buscar-conocimiento",
+        "escribir-documento",
+        "editar-pruebas",
+        "correr-pruebas-python",
+        "medir-rag",
+        "simular-orquestacion",
+        "guardar-cambios"
+      ],
+      "por_que": "Es dueño de la fábrica de evals: datasets, rúbricas y revisores del Loop 2 calibrados con las anotaciones de Juanse, línea base, regresión y la medición del RAG.",
+      "rutas": {
+        "incluye": [
+          "3-claude/rag/evals/**",
+          "3-claude/**/pruebas/**",
+          "3-claude/evals/**"
+        ],
+        "excluye": []
+      }
+    },
+    "ingeniero-trazas-mejora": {
+      "herramientas": [
+        "leer-archivo",
+        "buscar-archivos",
+        "buscar-texto",
+        "buscar-conocimiento",
+        "escribir-documento",
+        "editar-codigo",
+        "guardar-cambios"
+      ],
+      "por_que": "Captura las trazas de cada agente (siempre encendidas), construye el Loop 4 (leer las trazas por lotes, agrupar fallos, proponer un cambio y probarlo antes de activarlo), el versionado y la auditoría. Producción (LLMOps) lo opera después.",
+      "rutas": {
+        "incluye": [
+          "3-claude/memoria/**",
+          "3-claude/arnes/versiones/**",
+          "3-claude/arnes/motor/trazas.py"
+        ],
+        "excluye": [
+          "3-claude/**/pruebas/**",
+          "3-claude/memoria/semantica/**"
+        ]
+      }
+    },
+    "revisor-seguridad-costos-ia": {
+      "herramientas": [
+        "leer-archivo",
+        "buscar-archivos",
+        "buscar-texto",
+        "buscar-conocimiento",
+        "escribir-documento",
+        "ver-cambios",
+        "simular-orquestacion"
+      ],
+      "por_que": "Revisa, antes de la aprobación, los permisos, las instrucciones escondidas, las fugas de datos, el costo y que los topes funcionen."
+    }
+  }
+}

@@ -1,50 +1,23 @@
-# Piso AI Engineering · el proceso completo frente a lo que tenemos
+# Piso AI Engineering · cómo se construye un piso
 
-**Estado:** propuesta de Claude, 2026-11-06, por confirmar con Juanse. Identificador del piso: `ai-engineering` (no cambia).
+**Estado:** propuesta, 2026-11-10. Decisión A39.
 
-## 1. Objetivo del piso
+## Primera misión
 
-Que la inteligencia artificial de un repositorio funcione mejor, cueste menos y sea segura, demostrándolo con números: la misma prueba antes y después.
+Pasar el loop de la fábrica por la propia oficina: primero AI Engineering, después los pisos que ya tienen agentes (Recepción, Frontend, Backend, Datos y Marketing digital) y luego los que no (Producción, Costos, QA y Ciberseguridad). Hoy faltan `arnes/perfiles`, `arnes/topes` y `arnes/versiones`, y hay permisos solo para Frontend y AI Engineering.
 
-## 2. Reglas de organización del piso
-
-1. **Una sola orquestación con un solo líder** mientras los datos de los temas se puedan mezclar (regla de A11 y A16).
-2. **Todos los especialistas son opcionales:** el Líder activa los que hacen falta.
-3. **Una sola aprobación hacia Juanse,** más la aprobación previa de la automatización cuando se activa.
-
-## 3. El paso a paso frente a lo que tenemos
-
-| # | Paso | Quién lo hace | Estado |
-|---|---|---|---|
-| 1 | Diagnóstico de la IA del repositorio | Analista de IA | Cubierto |
-| 2 | Decisiones de stack (proveedor, modelo, vectores, framework, datos que pueden salir) | Cada agente pregunta lo suyo; el Líder junta | Cubierto |
-| 3 | Elegir el enfoque: código, modelo, RAG o agente | Arquitecto de soluciones de IA | Cubierto |
-| 4 | Criterios de medición y línea base | Arquitecto y Evaluador | Cubierto |
-| 5 | Modelo, contexto y costo | Ingeniero de modelo y costo | Cubierto |
-| 6 | Prompts versionados | Ingeniero de prompts | Cubierto |
-| 7 | Ingesta y troceado de documentos | Ingeniero de ingesta y troceado | Cubierto |
-| 8 | Búsqueda y citas | Ingeniero de búsqueda y citas | Cubierto |
-| 9 | Herramientas y servidores MCP | Ingeniero de herramientas MCP | Cubierto |
-| 10 | Agentes y su coordinación | Ingeniero de agentes | Cubierto |
-| 11 | Automatización de sistemas sin API | Ingeniero de automatización (opcional) | Cubierto |
-| 12 | Documentos escaneados, imágenes y audio | Ingeniero de documentos y multimodal (opcional) | Cubierto |
-| 13 | Evaluación contra la línea base | Evaluador de IA | Cubierto |
-| 14 | Seguridad (instrucciones escondidas, fugas) y costo | Revisor de seguridad y costos de IA | Cubierto |
-| 15 | Aprobación con el antes y el después | Líder AI Engineering | Cubierto |
-| 16 | Vigilancia en producción | Piso Producción (LLMOps) | Fuera del piso |
-| 17 | Pruebas de código normal | Piso QA y pruebas | Fuera del piso |
-
-## 4. Cómo queda organizado
+## De punta a punta
 
 ```
- PISO AI ENGINEERING
- Líder AI Engineering · una sola aprobación
-   │
-   diagnóstico → preguntas → plan → diseño → línea base
-     → 1.ª ola (en paralelo): modelo y costo · ingesta · herramientas MCP · [automatización] · [documentos]
-     → 2.ª ola (en paralelo): prompts · búsqueda y citas · agentes
-     → revisión (en paralelo): Evaluador · Revisor de seguridad y costos
-     → resumen → aprobación de Juanse
+ Encargo → Escaneo (31 puntos + 26 piezas) → Preguntas → Plan
+   → Diseño (agentes, contratos, humanos, loops por agente, decisión de RAG) → Línea base
+   → Ola 1: modelo y costo · herramientas y permisos · memoria y RAG · trazas
+   → Ola 2: prompts · arnés
+   → Ola 3: orquestación
+   → Revisión: Evaluador · Revisor  → Aprobación de Juanse
+   → (con trazas reales) Loop 4: mejora, una perilla por ciclo
 ```
 
-Los especialistas entre corchetes solo trabajan si el repositorio los necesita; en realidad todos se activan según el plan.
+## Qué recibe el piso construido
+
+Fichas, permisos por rol, topes, grafo, rúbricas y golden set, captura de trazas encendida, decisión de RAG por proceso y, si aplica, su RAG.

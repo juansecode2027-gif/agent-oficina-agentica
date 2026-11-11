@@ -1,0 +1,13 @@
+{
+  "id": "marketing-artefactos",
+  "nombre": "Artefactos de Juanse para la fábrica de libros",
+  "para": "Los artefactos propios de Juanse, exportados a Markdown, de los que salen los libros y los videos de Marketing digital. Cada capítulo cita de qué artefacto salió.",
+  "activo": false,
+  "pendiente": "Exportar los artefactos de claude.ai a una carpeta local; los agentes no pueden abrir enlaces privados. Cuando exista la carpeta, se escribe aquí y se activa.",
+  "oficinas": ["marketing-digital"],
+  "incluye": ["<carpeta de exportación por definir>/**/*.md"],
+  "excluye": ["**/.env", "**/.env.*"],
+  "trozo": {"max_caracteres": 1800},
+  "embeddings": {"modelo": "BAAI/bge-m3"},
+  "busqueda": {"k": 8, "candidatos": 40, "rrf_k": 60, "umbral_coseno": 0.42}
+}
