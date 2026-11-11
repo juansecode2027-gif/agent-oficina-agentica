@@ -70,7 +70,10 @@ def _regex(patron: str) -> re.Pattern:
 
 
 def coincide(ruta: str, patrones: list[str]) -> bool:
-    ruta = ruta.replace("\\", "/").lstrip("./")
+    ruta = ruta.replace("\\", "/")
+    while ruta.startswith("./"):  # no usar lstrip("./"): se comería el punto de .env y .git
+        ruta = ruta[2:]
+    ruta = ruta.lstrip("/")
     return any(_regex(p).match(ruta) for p in patrones)
 
 

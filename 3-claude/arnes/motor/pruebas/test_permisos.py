@@ -31,6 +31,14 @@ class PermisosFrontend(unittest.TestCase):
         self.assertFalse(coincide("src/App.ts", ["src/**/*.tsx"]))
         self.assertFalse(coincide("otra/App.tsx", ["src/**/*.tsx"]))
 
+    def test_los_archivos_ocultos_no_pierden_el_punto(self):
+        # regresión: lstrip("./") convertía ".env" en "env" y la regla de nunca tocar .env no lo veía
+        self.assertTrue(coincide(".env", [".env"]))
+        self.assertTrue(coincide(".git/config", [".git/**"]))
+        self.assertTrue(coincide("src/.env.local", ["**/.env.*"]))
+        self.assertTrue(coincide("./src/App.tsx", ["src/**/*.tsx"]))
+        self.assertFalse(puede_editar(self.permisos, "ingeniero-componentes", ".env"))
+
     def test_cada_ingeniero_edita_solo_lo_suyo(self):
         p = self.permisos
         self.assertTrue(puede_editar(p, "ingeniero-componentes", "src/components/Boton.tsx"))

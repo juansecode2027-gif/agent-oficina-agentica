@@ -21,12 +21,12 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from aprobacion import Aprobador
-from ejecutor import Ejecutor, Resultado
+from ejecutor import Ejecutor, EjecutorFallo, Resultado
 from perfil import Perfil
 from topes import Presupuesto, TopeExcedido, tope_por_trabajo
 from trazas import Trazas
 
-ESTADOS_FINALES = ("aprobada", "rechazada", "escalada", "pausada", "tope")
+ESTADOS_FINALES = ("aprobada", "rechazada", "escalada", "pausada", "tope", "fallida")
 
 
 class GrafoInvalido(ValueError):
@@ -130,6 +130,9 @@ class Motor:
                 self._ev("paso_terminado", paso=paso["id"], agente=perfil.id, modelo=perfil.modelo, intento=intento,
                          tokens_entrada=res.tokens_entrada, tokens_salida=res.tokens_salida,
                          resumen=res.resumen, documento=res.documento, vuelta=self.vueltas)
+                for e in res.eventos:  # lo que el ejecutor vio: permisos negados, cambios deshechos, etc.
+                    campos = dict(e)
+                    self._ev(campos.pop("tipo"), paso=paso["id"], agente=perfil.id, **campos)
         return res
 
     def _ejecutar_grupo(self, pasos: list[dict]) -> list[Resultado]:
@@ -208,6 +211,9 @@ class Motor:
             except TopeExcedido as e:
                 self._ev("tope_excedido", tipo_tope=e.tipo, usado=e.usado, tope=e.tope)
                 return self._terminar("tope", str(e))
+            except EjecutorFallo as e:
+                self._ev("paso_fallido", paso="+".join(p["id"] for p in ejecutables), resumen=str(e))
+                return self._terminar("fallida", str(e))
             for res in resultados:
                 self._activados.update(res.activar)
                 self._preguntas.extend(res.preguntas)

@@ -15,7 +15,7 @@ RAIZ_CLAUDE = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(MOTOR))
 
 from aprobacion import AprobadorFijo  # noqa: E402
-from ejecutor import EjecutorSimulado, Resultado  # noqa: E402
+from ejecutor import EjecutorFallo, EjecutorSimulado, Resultado  # noqa: E402
 from motor import GrafoInvalido, Motor, cargar_grafo, validar_grafo  # noqa: E402
 from perfil import PerfilInvalido, cargar_perfil, cargar_perfiles  # noqa: E402
 from topes import Presupuesto, TopeExcedido, tope_por_trabajo  # noqa: E402
@@ -439,6 +439,33 @@ class PuertasYPasosEspeciales(unittest.TestCase):
         for pasos in malos:
             with self.assertRaises(GrafoInvalido):
                 validar_grafo({"id": "x", "piso": "recepcion-triaje", "pasos": pasos}, self.perfiles)
+
+
+class EjecutorReal(Base):
+    """Lo que el motor hace con lo que trae un ejecutor real: eventos propios y fallos."""
+
+    def test_los_eventos_del_ejecutor_quedan_en_la_traza_con_su_paso_y_agente(self):
+        evento = {"tipo": "herramienta_negada", "herramienta": "Edit", "objetivo": "x.py", "resumen": "fuera de rutas"}
+        m = self.motor({("analisis", 1): Resultado(tokens_entrada=10, tokens_salida=10, eventos=[evento])})
+        m.correr()
+        negados = [e for e in leer("c1", self.raiz) if e["tipo"] == "herramienta_negada"]
+        self.assertEqual(len(negados), 1)
+        self.assertEqual((negados[0]["paso"], negados[0]["herramienta"]), ("analisis", "Edit"))
+        self.assertIn("agente", negados[0])
+
+    def test_un_fallo_del_ejecutor_termina_la_corrida_como_fallida_y_no_se_inventa_nada(self):
+        class Roto(EjecutorSimulado):
+            def ejecutar(self, perfil, paso, intento):
+                if paso["id"] == "analisis":
+                    raise EjecutorFallo("Claude Code salió con código 1")
+                return super().ejecutar(perfil, paso, intento)
+        m = self.motor()
+        m.ejecutor = Roto()
+        res = m.correr()
+        self.assertEqual(res.estado, "fallida")
+        tipos = [e["tipo"] for e in leer("c1", self.raiz)]
+        self.assertIn("paso_fallido", tipos)
+        self.assertEqual(tipos[-1], "corrida_terminada")
 
 
 if __name__ == "__main__":

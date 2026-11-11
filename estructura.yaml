@@ -239,7 +239,10 @@ carpetas:
     para: Reservada para migraciones si el estado pasa a Postgres o Supabase. El esquema de SQLite se versiona con PRAGMA user_version
 
   - ruta: 3-claude/agentes-sdk
-    para: Scripts Python con claude_agent_sdk: loops y agentes de Claude que corren localmente (excepción a la plantilla, ver CLAUDE.md)
+    para: Lo que llama a Claude y corre en local. Hoy el ejecutor con Claude Code (usa el plan de Juanse); el del SDK está aplazado (P29)
+
+  - ruta: 3-claude/agentes-sdk/pruebas
+    para: Pruebas del ejecutor con un Claude Code de mentira (no gastan tokens)
 
   - ruta: reglas
     para: PROTEGIDA: reglas de cada herramienta. Ninguna herramienta edita sus propias reglas

@@ -1,0 +1,140 @@
+"""Pruebas de la guardia de herramientas, con los permisos reales de AI Engineering y Frontend."""
+import json
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+MOTOR = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(MOTOR))
+
+from guardia import comando_permitido, decidir, tools_sdk  # noqa: E402
+from permisos import cargar_catalogo, cargar_permisos  # noqa: E402
+
+
+class Guardia(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.ai = cargar_permisos("ai-engineering")
+        cls.fe = cargar_permisos("frontend-ux")
+        cls.cat = cargar_catalogo()
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
+        self.addCleanup(self.tmp.cleanup)
+        self.copia = Path(self.tmp.name) / "copia"
+        self.docs = Path(self.tmp.name) / "docs"
+        self.copia.mkdir()
+        self.docs.mkdir()
+
+    def d(self, agente, herramienta, entrada, permisos=None):
+        return decidir(permisos or self.ai, self.cat, agente, herramienta, entrada, self.copia, self.docs)[0]
+
+    # ----- edición por rutas
+    def test_cada_constructor_edita_solo_sus_rutas(self):
+        self.assertTrue(self.d("ingeniero-memoria-rag", "Edit", {"file_path": "3-claude/rag/indexador.py"}))
+        self.assertTrue(self.d("ingeniero-memoria-rag", "Write", {"file_path": str(self.copia / "3-claude/rag/nuevo.py")}))
+        self.assertFalse(self.d("ingeniero-memoria-rag", "Edit", {"file_path": "3-claude/arnes/motor/motor.py"}))
+        self.assertFalse(self.d("ingeniero-memoria-rag", "Edit", {"file_path": "3-claude/rag/evals/golden-biblioteca-oficina.json"}))
+        self.assertTrue(self.d("evaluador-ia", "Edit", {"file_path": "3-claude/rag/evals/golden-biblioteca-oficina.json"}))
+
+    def test_quien_no_edita_no_tiene_editar(self):
+        for agente in ("lider-ai-engineering", "analista-ia"):
+            ok, motivo = decidir(self.ai, self.cat, agente, "Edit", {"file_path": "x.py"}, self.copia, self.docs)
+            self.assertFalse(ok, agente)
+            self.assertIn("no tiene la herramienta", motivo)
+
+    def test_nunca_env_ni_git(self):
+        for ruta in (".env", "src/.env.local", ".git/config"):
+            self.assertFalse(self.d("ingeniero-memoria-rag", "Edit", {"file_path": ruta}), ruta)
+            self.assertFalse(self.d("ingeniero-memoria-rag", "Read", {"file_path": ruta}), ruta)
+
+    def test_lo_que_queda_fuera_de_la_copia_se_niega(self):
+        otra = Path(self.tmp.name) / "otro" / "x.py"
+        self.assertFalse(self.d("ingeniero-memoria-rag", "Edit", {"file_path": str(otra)}))
+        self.assertFalse(self.d("ingeniero-memoria-rag", "Edit", {"file_path": "../otro/x.py"}))
+        self.assertFalse(self.d("analista-ia", "Read", {"file_path": str(otra)}))
+        self.assertFalse(self.d("analista-ia", "Glob", {"pattern": "../**/*.py"}))
+
+    # ----- lectura y documentos
+    def test_lee_la_copia_y_los_documentos_de_la_corrida(self):
+        self.assertTrue(self.d("analista-ia", "Read", {"file_path": "3-claude/rag/indexador.py"}))
+        self.assertTrue(self.d("analista-ia", "Grep", {"pattern": "def "}))
+        self.assertTrue(self.d("analista-ia", "Read", {"file_path": str(self.docs / "lider-ai-engineering" / "plan.md")}))
+
+    def test_cada_agente_escribe_documentos_solo_en_su_carpeta(self):
+        propia = self.docs / "analista-ia" / "diagnostico-ia.md"
+        ajena = self.docs / "lider-ai-engineering" / "plan.md"
+        self.assertTrue(self.d("analista-ia", "Write", {"file_path": str(propia)}))
+        self.assertFalse(self.d("analista-ia", "Write", {"file_path": str(ajena)}))
+        self.assertFalse(self.d("analista-ia", "Write", {"file_path": str(self.copia / "3-claude/rag/indexador.py")}))
+
+    # ----- terminal
+    def test_la_terminal_solo_acepta_comandos_exactos_del_catalogo(self):
+        pruebas = "python -I -m unittest discover -s 3-claude/rag/pruebas"
+        self.assertTrue(self.d("evaluador-ia", "Bash", {"command": pruebas}))
+        self.assertTrue(self.d("ingeniero-memoria-rag", "Bash", {"command": "python -I 3-claude/rag/indexador.py biblioteca-oficina"}))
+        self.assertTrue(self.d("evaluador-ia", "Bash", {"command": "git add -A"}))
+        self.assertFalse(self.d("evaluador-ia", "Bash", {"command": "git status"}))  # no tiene ver-cambios
+        self.assertFalse(self.d("ingeniero-memoria-rag", "Bash", {"command": pruebas}))  # quien edita código no corre pruebas
+        for malo in (pruebas + " && rm -rf /", pruebas + "; echo x", "git add -A | cat", "git add -A > salida.txt",
+                     "git push origin main", "curl http://x", "python -c 'print(1)'", "git status\nrm x"):
+            self.assertFalse(self.d("evaluador-ia", "Bash", {"command": malo}), malo)
+
+    def test_el_mensaje_del_commit_acepta_texto_pero_no_inyecciones(self):
+        self.assertTrue(self.d("ingeniero-arnes", "Bash", {"command": 'git commit -m "ingeniero-arnes: arnes (vuelta 1)"'}))
+        self.assertFalse(self.d("ingeniero-arnes", "Bash", {"command": 'git commit -m "x$(rm -rf /)"'}))
+        self.assertFalse(self.d("ingeniero-arnes", "Bash", {"command": 'git commit -m "x`rm`"'}))
+
+    def test_paquetes_nuevos_piden_aprobacion(self):
+        self.assertTrue(self.d("ingeniero-componentes", "Bash", {"command": "npm install zustand"}, self.fe))
+        self.assertFalse(self.d("ingeniero-componentes", "Bash", {"command": "npm install lodash"}, self.fe))
+
+    def test_comando_permitido_directo(self):
+        ok, m = comando_permitido("npm install zustand", ["npm install <paquete>"])
+        self.assertTrue(ok)
+        self.assertEqual(m.group("paquete"), "zustand")
+        self.assertFalse(comando_permitido("npm install a b", ["npm install <paquete>"])[0])
+
+    # ----- lo demás
+    def test_lo_que_no_esta_en_el_catalogo_se_niega(self):
+        for h in ("WebFetch", "WebSearch", "Task", "NotebookEdit"):
+            self.assertFalse(self.d("ingeniero-memoria-rag", h, {}), h)
+        self.assertFalse(self.d("agente-que-no-existe", "Read", {}))
+
+    def test_herramientas_de_claude_code_por_agente(self):
+        self.assertEqual(tools_sdk(self.cat, self.ai["agentes"]["analista-ia"]["herramientas"]), {"Read", "Glob", "Grep", "Write"})  # sin terminal
+        self.assertNotIn("Edit", tools_sdk(self.cat, self.ai["agentes"]["lider-ai-engineering"]["herramientas"]))
+        self.assertIn("Edit", tools_sdk(self.cat, self.ai["agentes"]["ingeniero-memoria-rag"]["herramientas"]))
+
+
+class HookComoProceso(unittest.TestCase):
+    """El hook real: lee la herramienta por la entrada estándar y responde con 0 (permite) o 2 (niega)."""
+
+    def correr(self, agente, herramienta, entrada, registro):
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
+            r = subprocess.run([sys.executable, "-I", str(MOTOR / "guardia.py"), "--piso", "ai-engineering", "--agente", agente,
+                                "--copia", d, "--registro", str(registro)],
+                               input=json.dumps({"tool_name": herramienta, "tool_input": entrada}), capture_output=True, text=True, encoding="utf-8")
+        return r.returncode, r.stderr
+
+    def test_permite_niega_y_deja_registro(self):
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
+            reg = Path(d) / "g.jsonl"
+            self.assertEqual(self.correr("ingeniero-memoria-rag", "Edit", {"file_path": "3-claude/rag/x.py"}, reg)[0], 0)
+            codigo, error = self.correr("ingeniero-memoria-rag", "Edit", {"file_path": "3-claude/arnes/motor/motor.py"}, reg)
+            self.assertEqual(codigo, 2)
+            self.assertIn("Denegado por el arnés", error)
+            lineas = [json.loads(x) for x in reg.read_text(encoding="utf-8").splitlines()]
+            self.assertEqual([x["permitido"] for x in lineas], [True, False])
+
+    def test_ante_una_entrada_rota_niega(self):
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
+            r = subprocess.run([sys.executable, "-I", str(MOTOR / "guardia.py"), "--piso", "no-existe", "--agente", "x", "--copia", d],
+                               input="esto no es json", capture_output=True, text=True, encoding="utf-8")
+            self.assertEqual(r.returncode, 2)
+
+
+if __name__ == "__main__":
+    unittest.main()
