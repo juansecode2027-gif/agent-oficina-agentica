@@ -601,6 +601,9 @@ class DubaiMegafactoryApp {
     this.renderer.shadowMap.needsUpdate = true;
 
     const isOffice = Boolean(this.conceptConfig.isDepartmentOffice);
+    document.body.classList.toggle('mode-oficina-ai', isOffice);
+    this.hoveredOfficeAgentId = null;
+    this.isOfficeFlowExpanded = false;
     if (this.controls) {
       this.controls.minDistance = isOffice ? 2.2 : 15;
       this.controls.maxDistance = isOffice ? 55 : 5200;
@@ -612,6 +615,11 @@ class DubaiMegafactoryApp {
 
     const officeBar = document.getElementById('office-command-bar');
     if (officeBar) officeBar.classList.toggle('hidden', !isOffice);
+    const officeCollapsible = document.getElementById('office-command-collapsible');
+    if (officeCollapsible) officeCollapsible.classList.add('hidden');
+    const collapseLbl = document.getElementById('collapse-office-bar-label');
+    if (collapseLbl) collapseLbl.textContent = '▸ Desplegar';
+
     const officeTagsLayer = document.getElementById('office-person-tags-layer');
     if (officeTagsLayer) {
       officeTagsLayer.classList.toggle('hidden', !isOffice);
@@ -619,8 +627,8 @@ class DubaiMegafactoryApp {
     }
     this._officeTagNodes = new Map();
     this._lastOfficeFlowKey = '';
-    const officeStepPill = document.getElementById('office-flow-step-pill');
-    if (officeStepPill) officeStepPill.classList.toggle('hidden', !isOffice);
+    const officeFlowAcc = document.getElementById('office-flow-accordion');
+    if (officeFlowAcc) officeFlowAcc.open = false;
     const officeFlowPanel = document.getElementById('office-flow-panel');
     if (officeFlowPanel) {
       officeFlowPanel.classList.toggle('hidden', !isOffice);
@@ -1474,14 +1482,16 @@ class DubaiMegafactoryApp {
           const stageId = hitObj.userData?.stageId;
           const stage = stageId ? this.stages.find((s) => s.id === stageId) : null;
           if (stage && stage.isOfficeAgent && tooltip) {
+            this.hoveredOfficeAgentId = stage.id;
             const live = this.builder?.getAgentLiveStatus?.(stage.id);
-            tooltip.innerHTML = `<div class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full" style="background:${live?.dotColor || stage.color}"></span><span class="font-semibold text-white">${stage.chipLabel || stage.displayName}</span><span class="font-mono text-[10px] text-slate-400">(${live?.label || 'Activo'})</span></div><div class="text-slate-300 mt-0.5">${stage.currentTask || stage.pipelineRole}</div>`;
-            tooltip.style.left = `${Math.min(window.innerWidth - 260, e.clientX + 14)}px`;
-            tooltip.style.top = `${Math.max(64, e.clientY - 18)}px`;
+            tooltip.innerHTML = `<div class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full" style="background:${live?.dotColor || stage.color}"></span><span class="font-semibold text-white">${stage.chipLabel || stage.displayName}</span><span class="text-[13px] text-[#8FA3C4]">(${live?.label || 'Activo'})</span></div><div class="text-[#8FA3C4] mt-0.5 text-[13px]">${stage.currentTask || stage.pipelineRole}</div>`;
+            tooltip.style.left = `${Math.min(window.innerWidth - 280, e.clientX + 14)}px`;
+            tooltip.style.top = `${Math.max(68, e.clientY - 18)}px`;
             tooltip.classList.remove('hidden');
             return;
           }
         }
+        this.hoveredOfficeAgentId = null;
         this.canvas.style.cursor = '';
         tooltip?.classList.add('hidden');
       },
@@ -1734,14 +1744,14 @@ class DubaiMegafactoryApp {
       btnContainer.innerHTML = buttons
         .map((b) => {
           const active = b.id === activeMode;
-          const svg = getCommandIconSvg(b.iconId || b.id, active ? '#93c5fd' : '#cbd5e1');
+          const svg = getCommandIconSvg(b.iconId || b.id, active ? '#EEF2F7' : '#8FA3C4');
           return `
             <button
               data-office-mode="${b.id}"
-              class="office-mode-btn px-2.5 py-1.5 rounded-xl border text-xs font-medium flex items-center gap-1.5 transition ${
+              class="office-mode-btn px-2.5 py-1 rounded-lg border text-[13px] font-medium flex items-center gap-1.5 transition ${
                 active
-                  ? 'bg-[#4b8dff]/30 border-[#4b8dff] text-white shadow-lg'
-                  : 'bg-slate-900/75 hover:bg-white/10 border-white/15 text-slate-300'
+                  ? 'bg-[#42A9F2] border-[#42A9F2] text-white'
+                  : 'bg-[#131F36] hover:bg-[#162540] border-[#1F2F4D] text-[#EEF2F7]'
               }"
             >
               <span class="w-4 h-4 inline-flex items-center justify-center shrink-0">${svg}</span>
@@ -1806,7 +1816,7 @@ class DubaiMegafactoryApp {
         const lbl = document.getElementById('collapse-office-bar-label');
         if (!body) return;
         const isHidden = body.classList.toggle('hidden');
-        if (lbl) lbl.textContent = isHidden ? 'Desplegar' : 'Plegar';
+        if (lbl) lbl.textContent = isHidden ? '▸ Desplegar' : '▾ Plegar';
       });
 
       const sendBtn = document.getElementById('office-creator-send');
@@ -1858,21 +1868,21 @@ class DubaiMegafactoryApp {
     let target = null;
     let label = 'Oficina · General';
     if (preset === 'general') {
-      const c = this.conceptConfig.initialCamera || { x: -1.4, y: 12.6, z: 20.6 };
-      const t = this.conceptConfig.initialTarget || { x: 0.6, y: 1.1, z: -0.2 };
+      const c = this.conceptConfig.initialCamera || { x: -0.6, y: 13.8, z: 23.4 };
+      const t = this.conceptConfig.initialTarget || { x: -0.2, y: 1.4, z: -0.5 };
       pos = new THREE.Vector3(c.x, c.y, c.z);
       target = new THREE.Vector3(t.x, t.y, t.z);
       label = 'Oficina · General';
     } else if (preset === 'creator') {
-      pos = new THREE.Vector3(-0.3, 4.1, 12.2);
+      pos = new THREE.Vector3(-0.3, 4.4, 13.2);
       target = new THREE.Vector3(-2.2, 1.38, 6.8);
       label = 'Juanse · Cerebro';
     } else if (preset === 'screen') {
-      pos = new THREE.Vector3(-2.0, 3.45, 0.2);
-      target = new THREE.Vector3(-2.0, 3.45, -9.8);
+      pos = new THREE.Vector3(-2.0, 3.35, 1.2);
+      target = new THREE.Vector3(-2.0, 3.35, -9.8);
       label = 'Pantalla Gigante';
     } else if (preset === 'agents-panel') {
-      pos = new THREE.Vector3(7.1, 3.35, -3.2);
+      pos = new THREE.Vector3(7.1, 3.35, -2.5);
       target = new THREE.Vector3(7.1, 3.35, -9.82);
       label = 'Panel de Agentes';
     }
@@ -2039,8 +2049,15 @@ class DubaiMegafactoryApp {
     if (!this.cinematicMode) {
       if (isDesktop) {
         const leftOccupied = this.isSectorDrawerOpen ? 332 : 68;
-        const rightOccupied = this.isContextCardOpen ? 396 : 0;
+        const rightOccupied = this.isContextCardOpen ? 320 : 0;
         targetOffsetX = (rightOccupied - leftOccupied) * 0.5;
+        if (this.conceptConfig?.isDepartmentOffice) {
+          const topBar = document.getElementById('hud-top-bar')?.getBoundingClientRect();
+          const dock = document.getElementById('office-command-bar')?.getBoundingClientRect();
+          const topSpace = topBar ? topBar.bottom : 60;
+          const bottomSpace = dock && dock.height > 0 ? H - dock.top + 8 : 54;
+          targetOffsetY = (bottomSpace - topSpace) * 0.35;
+        }
       } else {
         if (this.isContextCardOpen) {
           targetOffsetY = H * 0.22;
@@ -2074,6 +2091,8 @@ class DubaiMegafactoryApp {
       'btn-mobile-sectors',
       'sector-drawer',
       'context-card',
+      'office-flow-panel',
+      'office-command-bar',
       'minimap-widget',
       'bottom-action-bar'
     ];
@@ -2488,33 +2507,43 @@ class DubaiMegafactoryApp {
   updateOfficeFlowAndPersonTags() {
     const isOffice = Boolean(this.conceptConfig?.isDepartmentOffice);
     const layer = document.getElementById('office-person-tags-layer');
-    const stepPill = document.getElementById('office-flow-step-pill');
     const flowPanel = document.getElementById('office-flow-panel');
     if (!isOffice || this.cinematicMode || typeof this.builder?.getProjectedPersonTagsData !== 'function') {
       if (layer) layer.classList.add('hidden');
-      if (stepPill) stepPill.classList.add('hidden');
       if (flowPanel) flowPanel.classList.add('hidden');
       return;
     }
 
     if (layer) layer.classList.remove('hidden');
-    if (stepPill) stepPill.classList.remove('hidden');
     if (flowPanel) {
       flowPanel.classList.remove('hidden');
       flowPanel.classList.add('flex');
     }
 
-    // 1. Etiquetas flotantes sobre personas y Cerebro 3D
+    const accEl = document.getElementById('office-flow-accordion');
+    const showDetailedTags = Boolean(this.isOfficeFlowExpanded || accEl?.open);
+
+    // 1. Etiquetas flotantes sobre personas y Cerebro 3D (cero superposiciones)
     if (layer) {
       if (!this._officeTagNodes) this._officeTagNodes = new Map();
+      const W = window.innerWidth;
+      const H = window.innerHeight;
       const activeId = this.selectedStage?.id || null;
-      const items = this.builder.getProjectedPersonTagsData(
-        this.camera,
-        window.innerWidth,
-        window.innerHeight,
-        activeId
-      );
+      const hoveredId = this.hoveredOfficeAgentId || null;
+      const items = this.builder.getProjectedPersonTagsData(this.camera, W, H, activeId);
+      const screenObstacles =
+        typeof this.builder?.getProjectedWallScreenRects === 'function'
+          ? this.builder.getProjectedWallScreenRects(this.camera, W, H)
+          : [];
+      const hudObstacles = this.getActiveUIObstacleRects();
+      const topBarRect = document.getElementById('hud-top-bar')?.getBoundingClientRect();
+      const dockRect = document.getElementById('office-command-bar')?.getBoundingClientRect();
+      const safeMinY = (topBarRect ? topBarRect.bottom : 60) + 10;
+      const safeMaxY = (dockRect && dockRect.height > 0 ? dockRect.top : H) - 10;
+      const allObstacles = [...hudObstacles, ...screenObstacles];
 
+      // Preparar DOM y contenido mínimo por defecto vs expandido en hover/selección/flujo
+      const candidates = [];
       items.forEach((it) => {
         let el = this._officeTagNodes.get(it.id);
         if (!el) {
@@ -2524,8 +2553,9 @@ class DubaiMegafactoryApp {
             <div class="office-person-tag-row">
               <span class="office-person-tag-dot"></span>
               <span class="office-person-tag-name"></span>
+              <span class="office-person-tag-role"></span>
               <span class="office-person-tag-steps" style="display:none;"></span>
-              <span class="office-person-tag-model"></span>
+              <span class="office-person-tag-model" style="display:none;"></span>
               <span class="office-person-tag-check" style="display:none;" aria-label="terminó">✓</span>
             </div>
             <div class="office-person-tag-state" style="display:none;"></div>
@@ -2538,30 +2568,46 @@ class DubaiMegafactoryApp {
           el.style.display = 'none';
           return;
         }
-        el.style.display = 'inline-flex';
-        el.style.left = `${it.sx.toFixed(1)}px`;
-        el.style.top = `${it.sy.toFixed(1)}px`;
 
-        el.querySelector('.office-person-tag-dot').style.backgroundColor = it.zoneColor;
+        const isHovered = it.id === hoveredId;
+        const showExtra = Boolean(it.isActive || isHovered || showDetailedTags);
+        const dotColor =
+          it.status === 'working'
+            ? '#22C55E'
+            : it.status === 'deciding' || it.status === 'waiting_juanse'
+              ? '#FFB020'
+              : it.isLeader || it.isJuanse
+                ? '#D9A441'
+                : '#8FA3C4';
+
+        el.querySelector('.office-person-tag-dot').style.backgroundColor = dotColor;
         el.querySelector('.office-person-tag-name').textContent = it.shortName;
+        const roleEl = el.querySelector('.office-person-tag-role');
+        roleEl.textContent = it.shortRole ? `· ${it.shortRole}` : '';
 
         const stepsEl = el.querySelector('.office-person-tag-steps');
-        if (it.stepNumsText) {
+        const modelEl = el.querySelector('.office-person-tag-model');
+        const checkEl = el.querySelector('.office-person-tag-check');
+        const stateEl = el.querySelector('.office-person-tag-state');
+
+        if (showExtra && it.stepNumsText) {
           stepsEl.textContent = it.stepNumsText;
           stepsEl.style.display = 'inline-block';
         } else {
           stepsEl.style.display = 'none';
         }
 
-        const modelEl = el.querySelector('.office-person-tag-model');
-        modelEl.textContent = it.isJuanse ? 'aprueba' : it.model;
-        modelEl.className = `office-person-tag-model ${it.model}`;
+        if (showExtra) {
+          modelEl.textContent = it.isJuanse ? 'aprueba' : it.model;
+          modelEl.className = `office-person-tag-model ${it.model}`;
+          modelEl.style.display = 'inline-block';
+          checkEl.style.display = it.status === 'done' ? 'inline-flex' : 'none';
+        } else {
+          modelEl.style.display = 'none';
+          checkEl.style.display = 'none';
+        }
 
-        const checkEl = el.querySelector('.office-person-tag-check');
-        checkEl.style.display = it.status === 'done' ? 'inline-flex' : 'none';
-
-        const stateEl = el.querySelector('.office-person-tag-state');
-        if (it.status === 'working' || it.status === 'deciding' || it.status === 'waiting_juanse') {
+        if (showExtra && (it.status === 'working' || it.status === 'deciding' || it.status === 'waiting_juanse')) {
           stateEl.style.display = 'block';
           stateEl.textContent = it.stateLabel;
           stateEl.classList.toggle('waiting-juanse', it.status === 'waiting_juanse');
@@ -2571,10 +2617,91 @@ class DubaiMegafactoryApp {
 
         el.classList.toggle('is-working', it.status === 'working' || it.status === 'deciding');
         el.classList.toggle('is-active', it.isActive);
+        el.classList.toggle('is-hovered', isHovered);
+
+        // Medir fuera de pantalla para resolver colisiones exactamente
+        el.style.display = 'inline-flex';
+        el.style.visibility = 'hidden';
+        const w = el.offsetWidth || 156;
+        const h = el.offsetHeight || 28;
+
+        let priority = 100;
+        if (it.isActive) priority += 1000;
+        if (isHovered) priority += 900;
+        if (it.status === 'working' || it.status === 'deciding') priority += 400;
+        if (it.isLeader || it.isJuanse) priority += 200;
+        priority += (it.deskZ || 0);
+
+        candidates.push({ it, el, w, h, priority, mustShow: Boolean(it.isActive || isHovered) });
+      });
+
+      candidates.sort((a, b) => b.priority - a.priority);
+      const placedRects = [];
+      const offsets = [
+        [0, 0],
+        [0, -28],
+        [0, 30],
+        [-36, 0],
+        [36, 0],
+        [0, -54],
+        [0, 56],
+        [-58, -28],
+        [58, -28]
+      ];
+
+      candidates.forEach(({ it, el, w, h, mustShow }) => {
+        let chosen = null;
+        for (const [dx, dy] of offsets) {
+          const cx = it.sx + dx;
+          const by = it.sy + dy;
+          const rect = {
+            left: cx - w * 0.5,
+            right: cx + w * 0.5,
+            top: by - h,
+            bottom: by
+          };
+          if (rect.left < 72 || rect.right > W - 14 || rect.top < safeMinY || rect.bottom > safeMaxY) {
+            continue;
+          }
+          const padRect = {
+            left: rect.left - 6,
+            right: rect.right + 6,
+            top: rect.top - 5,
+            bottom: rect.bottom + 5
+          };
+          const hitsObs = allObstacles.some((o) => this.rectsOverlap(padRect, o));
+          if (hitsObs) continue;
+          const hitsTag = placedRects.some((p) => this.rectsOverlap(padRect, p));
+          if (hitsTag) continue;
+
+          chosen = { cx, by, rect };
+          break;
+        }
+
+        if (!chosen && mustShow) {
+          const clampedX = Math.max(72 + w * 0.5, Math.min(W - 14 - w * 0.5, it.sx));
+          const clampedY = Math.max(safeMinY + h, Math.min(safeMaxY, it.sy));
+          chosen = {
+            cx: clampedX,
+            by: clampedY,
+            rect: { left: clampedX - w * 0.5, right: clampedX + w * 0.5, top: clampedY - h, bottom: clampedY }
+          };
+        }
+
+        if (chosen) {
+          el.style.left = `${chosen.cx.toFixed(1)}px`;
+          el.style.top = `${chosen.by.toFixed(1)}px`;
+          el.style.visibility = 'visible';
+          el.style.zIndex = it.isActive ? '16' : '12';
+          placedRects.push(chosen.rect);
+        } else {
+          el.style.display = 'none';
+          el.style.visibility = 'hidden';
+        }
       });
     }
 
-    // 2. Pastilla superior, conteo trabajando y acordeón «Estructura del flujo»
+    // 2. Panel único fusionado arriba derecha (plegado por defecto en 1 línea)
     if (typeof this.builder?.getWorkflowSnapshot === 'function') {
       const { isLiveRun, steps17, flowPhases, snapshot } = this.builder.getWorkflowSnapshot();
       const curSteps = snapshot.curSteps || [];
@@ -2585,29 +2712,37 @@ class DubaiMegafactoryApp {
       const stepTextEl = document.getElementById('office-flow-step-text');
       const runBadgeEl = document.getElementById('office-flow-run-badge');
       const nbWorkingEl = document.getElementById('office-nb-working-text');
+      const liveDotEl = document.getElementById('office-flow-live-dot');
 
       if (curSteps.length > 1 && stepTextEl && nbWorkingEl) {
-        stepTextEl.textContent = `Pasos ${curSteps[0].num}–${curSteps[curSteps.length - 1].num}/${steps17.length} · ${curSteps[0].wave} (${curSteps.length} agentes)`;
-        nbWorkingEl.textContent = `${curSteps.length} trabajando · ${curSteps[0].wave}`;
+        stepTextEl.textContent = `Pasos ${curSteps[0].num}–${curSteps[curSteps.length - 1].num} de ${steps17.length} · ${curSteps[0].wave}`;
+        nbWorkingEl.textContent = `${curSteps.length} trabajando`;
       } else if (curSteps[0] && stepTextEl && nbWorkingEl) {
         const st = curSteps[0];
-        stepTextEl.textContent = `Paso ${st.num}/${steps17.length} · ${st.label} (${st.actorLabel})`;
+        stepTextEl.textContent = `Paso ${st.num} de ${steps17.length} · ${st.label} · ${st.actorLabel}`;
         nbWorkingEl.textContent = snapshot.isApprovalGate
-          ? `Esperando a Juanse · paso ${st.num}`
-          : `1 trabajando · ${st.label}`;
+          ? `Esperando a Juanse`
+          : `1 trabajando`;
+      }
+
+      if (liveDotEl) {
+        liveDotEl.style.backgroundColor = snapshot.isApprovalGate ? '#FFB020' : '#22C55E';
       }
 
       if (runBadgeEl) {
-        runBadgeEl.textContent = isLiveRun ? 'en vivo' : 'simulación';
+        runBadgeEl.textContent = isLiveRun ? 'En vivo' : 'Simulación';
         runBadgeEl.className = isLiveRun
-          ? 'px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase bg-emerald-500/20 text-emerald-300 border border-emerald-400/55'
-          : 'px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase bg-[#F2A541]/20 text-[#FAD08C] border border-[#F2A541]/55';
+          ? 'px-2 py-0.5 rounded text-[13px] font-medium bg-[#22C55E]/15 text-[#22C55E] border border-[#22C55E]/40 shrink-0'
+          : 'px-2 py-0.5 rounded text-[13px] font-medium bg-[#42A9F2]/15 text-[#42A9F2] border border-[#42A9F2]/40 shrink-0';
       }
 
-      const accEl = document.getElementById('office-flow-accordion');
       if (accEl && !this._officeAccordionBound) {
         this._officeAccordionBound = true;
         accEl.addEventListener('toggle', () => {
+          this.isOfficeFlowExpanded = Boolean(accEl.open);
+          if (typeof this.builder?.setFlowViewActive === 'function') {
+            this.builder.setFlowViewActive(this.isOfficeFlowExpanded);
+          }
           const card = document.getElementById('context-card');
           if (card && this.isContextCardOpen && this.conceptConfig?.isDepartmentOffice) {
             const fpRect = flowPanel?.getBoundingClientRect();
@@ -2628,14 +2763,14 @@ class DubaiMegafactoryApp {
                 const lbl = isWork ? 'en curso' : isDone ? 'hecho' : 'pendiente';
                 return `
                   <button type="button" class="office-flow-step-btn ${isWork ? 'is-active' : ''}" data-office-flow-step="${st.num}">
-                    <span class="font-mono text-[10px] text-[#E8C26A] min-w-[20px]">${st.num}.</span>
-                    <span class="flex-1 truncate">${st.label} <span class="text-slate-400 text-[10px]">(${st.actorLabel})</span></span>
+                    <span class="font-mono text-[13px] text-[#42A9F2] min-w-[24px]">${st.num}.</span>
+                    <span class="flex-1 truncate">${st.label} <span class="text-[#8FA3C4]">(${st.actorLabel})</span></span>
                     <span class="office-flow-status ${cls}">${lbl}</span>
                   </button>
                 `;
               })
               .join('');
-            return `<div class="font-mono text-[9.5px] uppercase tracking-wider text-slate-400 pt-1.5 pb-0.5">${phase.title}</div>${rows}`;
+            return `<div class="text-[13px] font-semibold text-[#8FA3C4] pt-2 pb-0.5">${phase.title}</div>${rows}`;
           })
           .join('');
 

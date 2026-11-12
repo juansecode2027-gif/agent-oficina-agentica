@@ -79,7 +79,7 @@ export const CONCEPTS = {
     presetAtmosphere: 'sunset',
     stages: buildOfficeStagesList(AI_ENGINEERING_DATA),
     BuilderClass: AIEngineeringOfficeBuilder,
-    initialCamera: { x: -1.4, y: 12.6, z: 20.6 },
-    initialTarget: { x: 0.6, y: 1.1, z: -0.2 }
+    initialCamera: { x: -0.6, y: 13.8, z: 23.4 },
+    initialTarget: { x: -0.2, y: 1.4, z: -0.5 }
   }
 };

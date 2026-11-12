@@ -1253,9 +1253,10 @@ export class DepartmentOfficeBuilder {
     const proj = new THREE.Vector3();
     const zones = this.theme.zones || {};
 
-    return this.allPeople.map((p) => {
+    return this.allPeople.map((p, idx) => {
       const ctrl = this.personControllers.get(p.id);
-      const yHead = ctrl?.isBrain ? 2.25 : p.standing ? 2.16 : 1.84;
+      const staggerY = (idx % 2) * 0.14;
+      const yHead = (ctrl?.isBrain ? 2.2 : p.standing ? 2.15 : 1.82) + staggerY;
       proj.set(p.deskPos[0], yHead, p.deskPos[1]);
       proj.project(camera);
 
@@ -1268,9 +1269,12 @@ export class DepartmentOfficeBuilder {
       return {
         id: p.id,
         shortName: p.shortName,
+        shortRole: p.shortRole || (p.isJuanse ? 'Aprueba' : ''),
         model: p.model || 'sonnet',
         isJuanse: Boolean(p.isJuanse),
-        zoneColor: p.isJuanse ? '#E8C26A' : zones[p.zone]?.color || p.color || '#F2A541',
+        isLeader: p.id === 'lider-ai-engineering',
+        deskZ: p.deskPos[1],
+        zoneColor: p.isJuanse ? '#D9A441' : zones[p.zone]?.color || p.color || '#42A9F2',
         stepNumsText: nums.join(' · '),
         status: stInfo.status,
         stateLabel: stInfo.label,
@@ -1280,6 +1284,54 @@ export class DepartmentOfficeBuilder {
         isActive: p.id === activeFocusId
       };
     });
+  }
+
+  getProjectedWallScreenRects(camera, viewportW, viewportH) {
+    if (!camera || !viewportW || !viewportH) return [];
+    const rects = [];
+    const corner = new THREE.Vector3();
+    const addBoxRect = (cx, cy, cz, w, h, pad = 12) => {
+      const hw = w * 0.5;
+      const hh = h * 0.5;
+      const pts = [
+        [cx - hw, cy - hh, cz],
+        [cx + hw, cy - hh, cz],
+        [cx - hw, cy + hh, cz],
+        [cx + hw, cy + hh, cz]
+      ];
+      let minX = Infinity;
+      let maxX = -Infinity;
+      let minY = Infinity;
+      let maxY = -Infinity;
+      let valid = false;
+      pts.forEach(([x, y, z]) => {
+        corner.set(x, y, z).project(camera);
+        if (corner.z <= 1) valid = true;
+        const sx = (corner.x * 0.5 + 0.5) * viewportW;
+        const sy = (-corner.y * 0.5 + 0.5) * viewportH;
+        minX = Math.min(minX, sx);
+        maxX = Math.max(maxX, sx);
+        minY = Math.min(minY, sy);
+        maxY = Math.max(maxY, sy);
+      });
+      if (valid) {
+        rects.push({
+          left: minX - pad,
+          top: minY - pad,
+          right: maxX + pad,
+          bottom: maxY + pad
+        });
+      }
+    };
+    if (this.giantScreen?.group) {
+      const gPos = this.giantScreen.group.position;
+      addBoxRect(gPos.x, gPos.y, gPos.z, 12.4, 4.9, 10);
+    }
+    if (this.projectAgentsWallScreen?.group) {
+      const pPos = this.projectAgentsWallScreen.group.position;
+      addBoxRect(pPos.x, pPos.y, pPos.z, 4.3, 2.6, 10);
+    }
+    return rects;
   }
 
   registerZoneStageTargets() {

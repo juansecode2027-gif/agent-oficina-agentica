@@ -109,38 +109,92 @@
       border-radius: 9999px;
     }
 
-    /* Etiquetas flotantes y flujo 1→17 para Oficina AI Engineering (Arena al atardecer) */
+    /* Etiquetas flotantes y flujo 1→17 para Oficina AI Engineering */
+    body.mode-oficina-ai {
+      font-family: 'Poppins', ui-sans-serif, system-ui, -apple-system, sans-serif;
+      font-size: 14px;
+    }
+    body.mode-oficina-ai h1,
+    body.mode-oficina-ai h2,
+    body.mode-oficina-ai h3,
+    body.mode-oficina-ai .font-title {
+      font-family: 'Poppins', ui-sans-serif, system-ui, sans-serif;
+    }
+    body.mode-oficina-ai .hud-glass,
+    body.mode-oficina-ai .hud-glass-strong {
+      background: rgba(11, 21, 38, 0.92);
+      border-color: #1F2F4D;
+      color: #EEF2F7;
+    }
+    body.mode-oficina-ai .office-hud-label {
+      font-family: 'Poppins', ui-sans-serif, system-ui, sans-serif;
+      font-size: 13px;
+    }
+    body.mode-oficina-ai #hud-top-bar,
+    body.mode-oficina-ai #sector-drawer,
+    body.mode-oficina-ai #context-card,
+    body.mode-oficina-ai #office-flow-panel,
+    body.mode-oficina-ai #office-command-bar,
+    body.mode-oficina-ai #office-hover-tooltip {
+      font-family: 'Poppins', ui-sans-serif, system-ui, sans-serif;
+      font-size: 13px;
+    }
+    body.mode-oficina-ai #hud-top-bar button,
+    body.mode-oficina-ai #sector-drawer button,
+    body.mode-oficina-ai #context-card button,
+    body.mode-oficina-ai #context-card p,
+    body.mode-oficina-ai #context-card li,
+    body.mode-oficina-ai #office-flow-panel button,
+    body.mode-oficina-ai #office-command-bar button,
+    body.mode-oficina-ai #office-command-bar input {
+      font-size: 13px !important;
+    }
+    body.mode-oficina-ai #card-stage-title,
+    body.mode-oficina-ai #drawer-header-title {
+      font-size: 16px !important;
+    }
+    body.mode-oficina-ai #hud-top-bar .text-sm,
+    body.mode-oficina-ai #card-stage-role {
+      font-size: 14px !important;
+    }
+    body.mode-oficina-ai #hud-top-bar .font-mono:not(#hud-debug-box),
+    body.mode-oficina-ai #office-command-bar .font-mono,
+    body.mode-oficina-ai #sector-drawer .font-mono {
+      font-family: 'Poppins', ui-sans-serif, system-ui, sans-serif;
+    }
     .office-person-tag {
       position: absolute;
       transform: translate(-50%, -100%);
       display: inline-flex;
       flex-direction: column;
       align-items: center;
-      gap: 2px;
-      padding: 4px 9px;
-      border-radius: 11px;
-      background: rgba(26, 20, 16, 0.92);
-      border: 1.5px solid rgba(244, 239, 231, 0.22);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
-      color: #F4EFE7;
-      font-size: 11.5px;
-      font-weight: 600;
+      gap: 3px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: rgba(19, 31, 54, 0.92);
+      border: 1px solid #1F2F4D;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.36);
+      color: #EEF2F7;
+      font-family: 'Poppins', ui-sans-serif, system-ui, sans-serif;
+      font-size: 13px;
+      font-weight: 500;
+      line-height: 1.25;
       white-space: nowrap;
       transition: border-color 0.16s ease, box-shadow 0.16s ease, opacity 0.16s ease;
     }
     .office-person-tag.is-working {
-      border-color: #F2A541;
-      box-shadow: 0 0 16px rgba(242, 165, 65, 0.48);
+      border-color: #22C55E;
     }
-    .office-person-tag.is-active {
-      border-color: #E8C26A;
-      background: rgba(24, 18, 14, 0.98);
-      box-shadow: 0 0 14px rgba(232, 194, 106, 0.42);
+    .office-person-tag.is-active,
+    .office-person-tag.is-hovered {
+      border-color: #42A9F2;
+      background: rgba(19, 31, 54, 0.98);
+      box-shadow: 0 0 0 1px rgba(66, 169, 242, 0.35), 0 8px 20px rgba(0, 0, 0, 0.45);
     }
     .office-person-tag-row {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
     }
     .office-person-tag-dot {
       width: 7px;
@@ -148,49 +202,53 @@
       border-radius: 50%;
       flex-shrink: 0;
     }
+    .office-person-tag-role {
+      color: #8FA3C4;
+      font-weight: 400;
+    }
     .office-person-tag-steps {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 10px;
-      color: #E8C26A;
-      background: rgba(232, 194, 106, 0.14);
-      border: 1px solid rgba(232, 194, 106, 0.34);
-      border-radius: 999px;
-      padding: 0 5px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 13px;
+      color: #42A9F2;
+      background: rgba(66, 169, 242, 0.14);
+      border: 1px solid rgba(66, 169, 242, 0.35);
+      border-radius: 6px;
+      padding: 0 6px;
     }
     .office-person-tag-model {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 9.5px;
-      padding: 0 5px;
-      border-radius: 999px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 13px;
+      padding: 0 6px;
+      border-radius: 6px;
       text-transform: uppercase;
-      border: 1px solid rgba(203, 213, 225, 0.45);
-      color: #E2E8F0;
+      border: 1px solid #26385B;
+      color: #EEF2F7;
     }
     .office-person-tag-model.opus,
     .office-person-tag-model.humano {
-      border-color: #E8C26A;
-      color: #FCE9B8;
-      background: rgba(232, 194, 106, 0.15);
+      border-color: #D9A441;
+      color: #D9A441;
+      background: rgba(217, 164, 65, 0.14);
     }
     .office-person-tag-check {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 14px;
-      height: 14px;
+      width: 16px;
+      height: 16px;
       border-radius: 50%;
-      background: #10B981;
-      color: #09221A;
-      font-size: 9.5px;
-      font-weight: 800;
+      background: #22C55E;
+      color: #08121E;
+      font-size: 11px;
+      font-weight: 700;
     }
     .office-person-tag-state {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 10px;
-      color: #F2A541;
+      font-family: 'Poppins', ui-sans-serif, system-ui, sans-serif;
+      font-size: 13px;
+      color: #22C55E;
     }
     .office-person-tag-state.waiting-juanse {
-      color: #FCD34D;
+      color: #FFB020;
     }
     .office-flow-step-btn {
       width: 100%;
@@ -198,34 +256,36 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
-      padding: 4px 7px;
-      margin-bottom: 3px;
-      border-radius: 8px;
+      gap: 8px;
+      padding: 6px 8px;
+      margin-bottom: 4px;
+      border-radius: 6px;
       border: 1px solid transparent;
-      background: rgba(255, 255, 255, 0.04);
-      color: #FAF4EB;
-      font-size: 11.5px;
+      background: rgba(19, 31, 54, 0.72);
+      color: #EEF2F7;
+      font-family: 'Poppins', ui-sans-serif, system-ui, sans-serif;
+      font-size: 13px;
       cursor: pointer;
     }
     .office-flow-step-btn:hover {
-      border-color: rgba(242, 165, 65, 0.45);
+      border-color: #26385B;
+      background: #162540;
     }
     .office-flow-step-btn.is-active {
-      background: rgba(242, 165, 65, 0.18);
-      border-color: #F2A541;
+      background: rgba(66, 169, 242, 0.14);
+      border-color: #42A9F2;
       font-weight: 600;
     }
     .office-flow-status {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 9.5px;
-      padding: 1px 6px;
-      border-radius: 999px;
+      font-family: 'Poppins', ui-sans-serif, system-ui, sans-serif;
+      font-size: 13px;
+      padding: 1px 7px;
+      border-radius: 6px;
       flex-shrink: 0;
     }
-    .office-flow-status.hecho { background: rgba(16, 185, 129, 0.22); color: #6EE7B7; }
-    .office-flow-status.en-curso { background: #F2A541; color: #21160D; font-weight: 700; }
-    .office-flow-status.pendiente { background: rgba(148, 163, 184, 0.18); color: #CBD5E1; }
+    .office-flow-status.hecho { background: rgba(34, 197, 94, 0.16); color: #22C55E; }
+    .office-flow-status.en-curso { background: #22C55E; color: #08121E; font-weight: 600; }
+    .office-flow-status.pendiente { background: rgba(143, 163, 196, 0.15); color: #8FA3C4; }
   </style>
 </head>
 <body class="text-slate-100 select-none">
@@ -236,16 +296,6 @@
   <!-- ETIQUETAS 3D FLOTANTES -->
   <div id="floating-labels-container"></div>
   <div id="office-person-tags-layer" class="hidden pointer-events-none fixed inset-0 z-10 overflow-hidden" aria-hidden="true"></div>
-
-  <!-- PASTILLA DEL PASO ACTIVO + SIMULACIÓN / EN VIVO (SOLO EN OFICINA AI) -->
-  <div
-    id="office-flow-step-pill"
-    class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-20 px-3.5 py-1.5 rounded-full hud-glass-strong border border-[#F2A541]/45 shadow-2xl flex items-center gap-2 font-mono text-[11px] text-[#FAF4EB] pointer-events-none"
-  >
-    <span class="w-2 h-2 rounded-full bg-[#F2A541] shadow-[0_0_8px_#F2A541]"></span>
-    <span id="office-flow-step-text">Paso 1/17 · escaneo (Analista)</span>
-    <span id="office-flow-run-badge" class="px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase bg-[#F2A541]/20 text-[#FAD08C] border border-[#F2A541]/55">simulación</span>
-  </div>
 
   <!-- FLECHA INDICADORA EN EL BORDE CUANDO EL EDIFICIO ELEGIDO QUEDA FUERA DE PANTALLA -->
   <button
@@ -579,31 +629,34 @@
     <div id="warehouse-nav-list" class="flex-1 overflow-y-auto space-y-1.5 pr-1"></div>
   </aside>
 
-  <!-- PANEL DERECHO COMPACTO DE ESTADO ACTIVO Y ESTRUCTURA DEL FLUJO (SOLO OFICINA AI) -->
+  <!-- PANEL ÚNICO DE FLUJO (FUSIONADO Y PLEGADO POR DEFECTO EN 1 LÍNEA) -->
   <aside
     id="office-flow-panel"
-    class="hidden fixed top-16 right-3 z-20 w-72 rounded-2xl hud-glass-strong border border-[#F2A541]/35 p-2.5 shadow-2xl flex-col gap-2 pointer-events-auto"
+    class="hidden fixed top-16 right-3 z-20 max-w-[min(360px,calc(100vw-88px))] rounded-xl hud-glass-strong border border-[#1F2F4D] shadow-2xl flex-col pointer-events-auto"
   >
-    <div class="flex items-center justify-between gap-2">
-      <div class="flex items-center gap-1.5 min-w-0 font-mono text-[11px] font-medium text-[#FAF4EB]">
-        <span class="w-2 h-2 rounded-full bg-[#F2A541] shrink-0"></span>
-        <span id="office-nb-working-text" class="truncate">1 trabajando · escaneo</span>
-      </div>
-      <button
-        id="btn-office-overview"
-        type="button"
-        class="px-2 py-0.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-[10.5px] font-medium text-[#FAF4EB] transition shrink-0"
-      >
-        Vista general
-      </button>
-    </div>
-
-    <details id="office-flow-accordion" class="rounded-xl bg-black/25 border border-white/10">
-      <summary class="px-2.5 py-1.5 cursor-pointer font-mono text-[10.5px] font-semibold uppercase tracking-wider text-[#E8C26A] select-none flex items-center justify-between">
-        <span>Estructura del flujo · 17 pasos</span>
-        <span class="text-[9px] text-slate-400">▾</span>
+    <details id="office-flow-accordion" class="w-full">
+      <summary class="px-3 py-1.5 cursor-pointer select-none flex items-center gap-2 text-[13px] font-medium text-[#EEF2F7] list-none">
+        <span id="office-flow-live-dot" class="w-2 h-2 rounded-full bg-[#22C55E] shrink-0"></span>
+        <span id="office-flow-step-text" class="truncate">Paso 1 de 17 · Escaneo · Analista</span>
+        <span class="text-[13px] text-[#8FA3C4] shrink-0">▾</span>
       </summary>
-      <div id="office-flow-accordion-body" class="px-2 pb-2 max-h-[34vh] overflow-y-auto space-y-0.5"></div>
+      <div class="px-3 pb-2.5 pt-2 border-t border-[#1F2F4D] space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span id="office-flow-run-badge" class="px-2 py-0.5 rounded text-[13px] font-medium bg-[#42A9F2]/15 text-[#42A9F2] border border-[#42A9F2]/40 shrink-0">Simulación</span>
+            <span id="office-nb-working-text" class="truncate text-[13px] text-[#8FA3C4]">1 trabajando</span>
+          </div>
+          <button
+            id="btn-office-overview"
+            type="button"
+            class="px-2.5 py-1 rounded-lg bg-[#131F36] hover:bg-[#162540] border border-[#1F2F4D] text-[13px] font-medium text-[#EEF2F7] transition shrink-0"
+          >
+            Vista general
+          </button>
+        </div>
+        <div class="text-[13px] font-semibold text-[#EEF2F7]">Estructura del flujo · 17 pasos</div>
+        <div id="office-flow-accordion-body" class="max-h-[34vh] overflow-y-auto space-y-1 pr-0.5"></div>
+      </div>
     </details>
   </aside>
 
@@ -806,71 +859,73 @@
     class="hidden fixed z-40 pointer-events-none px-3 py-1.5 rounded-xl hud-glass-strong border border-[#4b8dff]/50 shadow-2xl text-xs text-white max-w-xs"
   ></div>
 
-  <!-- 6. PUESTO DE MANDO DE OFICINA DEPARTAMENTAL (PLEGABLE, VISIBLE SOLO EN OFICINAS 3D) -->
+  <!-- 6. PUESTO DE MANDO DE OFICINA DEPARTAMENTAL (PLEGADO POR DEFECTO, DEJA LIBRE ESQUINA INF. DERECHA) -->
   <div
     id="office-command-bar"
-    class="hidden fixed bottom-3 left-1/2 -translate-x-1/2 z-20 pointer-events-auto w-[min(1040px,95vw)] hud-glass-strong border border-[#4b8dff]/45 rounded-2xl px-3.5 py-2 shadow-2xl transition-all"
+    class="hidden fixed bottom-3 left-1/2 -translate-x-1/2 z-20 pointer-events-auto max-w-[calc(100vw-240px)] hud-glass-strong border border-[#1F2F4D] rounded-xl px-3 py-1.5 shadow-2xl transition-all"
   >
     <div class="flex flex-wrap items-center justify-between gap-2">
       <!-- 6 botones de modo de la Pantalla Gigante (con íconos SVG propios) -->
       <div class="flex items-center gap-1.5 flex-wrap">
-        <span class="font-mono text-[10px] uppercase tracking-wider text-[#93c5fd] mr-1">Pantalla:</span>
-        <div id="office-mode-buttons" class="flex items-center gap-1.5 flex-wrap"></div>
+        <span class="text-[13px] font-medium text-[#8FA3C4] mr-0.5">Pantalla</span>
+        <div id="office-mode-buttons" class="flex items-center gap-1 flex-wrap"></div>
       </div>
 
-      <!-- Controles de estado del entregable, informe web, cámara y plegado -->
+      <!-- Botón rápido de cámara + botón Desplegar / Plegar -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <div class="flex items-center gap-1 border-l border-[#1F2F4D] pl-2">
+          <button data-office-cam="general" class="office-cam-btn px-2.5 py-1 rounded-lg bg-[#131F36] hover:bg-[#162540] border border-[#1F2F4D] text-[13px] font-medium text-[#EEF2F7] transition">Sala</button>
+          <button data-office-cam="creator" class="office-cam-btn px-2.5 py-1 rounded-lg bg-[#131F36] hover:bg-[#162540] border border-[#1F2F4D] text-[13px] font-medium text-[#EEF2F7] transition">Juanse</button>
+          <button data-office-cam="screen" class="office-cam-btn px-2.5 py-1 rounded-lg bg-[#131F36] hover:bg-[#162540] border border-[#1F2F4D] text-[13px] font-medium text-[#EEF2F7] transition">Pantalla</button>
+        </div>
+        <button
+          id="btn-collapse-office-bar"
+          type="button"
+          class="px-2.5 py-1 rounded-lg bg-[#131F36] hover:bg-[#162540] border border-[#1F2F4D] text-[13px] font-medium text-[#EEF2F7] transition"
+          title="Desplegar o plegar controles adicionales del dock"
+        >
+          <span id="collapse-office-bar-label">▸ Desplegar</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Sección plegable (arranca oculta por defecto) -->
+    <div id="office-command-collapsible" class="hidden mt-2 pt-2 border-t border-[#1F2F4D] flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-1.5 flex-wrap">
         <button
           id="btn-toggle-deliverable-state"
-          class="px-2.5 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/45 text-[11px] font-mono font-semibold text-sky-200 transition"
+          class="px-2.5 py-1 rounded-lg bg-[#131F36] hover:bg-[#162540] border border-[#1F2F4D] text-[13px] font-medium text-[#EEF2F7] transition"
           title="Alternar vista del entregable entre En Construcción y Terminado"
         >
-          Estado: Auto
+          Estado: <span id="deliverable-state-label">Auto</span>
         </button>
         <button
           id="btn-open-tablero"
-          class="px-2.5 py-1 rounded-lg bg-[#42A9F2] hover:bg-[#3197E0] border border-[#6CC0FA] text-[11px] font-semibold text-white transition"
+          class="px-2.5 py-1 rounded-lg bg-[#42A9F2] hover:bg-[#3197E0] border border-[#42A9F2] text-[13px] font-semibold text-white transition"
           title="Abrir el Tablero de agentes de la oficina DevMinus"
         >
           Tablero de agentes ↗
         </button>
         <button
           id="btn-open-office-report"
-          class="px-2.5 py-1 rounded-lg bg-[#4b8dff]/25 hover:bg-[#4b8dff]/40 border border-[#4b8dff] text-[11px] font-semibold text-white transition"
+          class="px-2.5 py-1 rounded-lg bg-[#131F36] hover:bg-[#162540] border border-[#26385B] text-[13px] font-medium text-[#EEF2F7] transition"
           title="Abrir el informe web completo del modo activo en una pestaña nueva"
         >
           Abrir informe ↗
         </button>
-        <button
-          id="btn-collapse-office-bar"
-          class="px-2 py-1 rounded-lg bg-white/5 hover:bg-white/15 border border-white/15 text-[11px] font-mono text-slate-300 transition"
-          title="Plegar o desplegar barra de orden de Juan"
-        >
-          ▾ Plegar
-        </button>
-      </div>
-    </div>
-
-    <!-- Sección plegable: Cámaras rápidas + Barra de orden personalizada de Juan -->
-    <div id="office-command-collapsible" class="mt-2 pt-2 border-t border-white/10 flex flex-wrap items-center justify-between gap-2">
-      <div class="flex items-center gap-1 flex-wrap">
-        <span class="font-mono text-[10px] uppercase tracking-wider text-slate-400 mr-1">Cámara:</span>
-        <button data-office-cam="general" class="office-cam-btn px-2 py-1 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 text-[11px] font-medium text-slate-200 transition">Sala</button>
-        <button data-office-cam="creator" class="office-cam-btn px-2 py-1 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 text-[11px] font-medium text-slate-200 transition">Juanse · Cerebro</button>
-        <button data-office-cam="screen" class="office-cam-btn px-2 py-1 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 text-[11px] font-medium text-slate-200 transition">Pantalla Gigante</button>
       </div>
 
       <div class="flex-1 min-w-[260px] flex items-center gap-1.5">
-        <span class="font-mono text-[10px] text-[#E8C26A] shrink-0">JUANSE &gt;_</span>
+        <span class="text-[13px] font-semibold text-[#D9A441] shrink-0">Juanse</span>
         <input
           id="office-creator-input"
           type="text"
           placeholder="Pídele algo al Líder (ej. Revisa el paso 7 con Modelo y costo)..."
-          class="flex-1 bg-slate-950/80 border border-white/15 focus:border-[#F2A541] rounded-xl px-2.5 py-1 text-xs text-white placeholder-slate-500 outline-none"
+          class="flex-1 bg-[#0B1526] border border-[#1F2F4D] focus:border-[#42A9F2] rounded-lg px-2.5 py-1 text-[13px] text-[#EEF2F7] placeholder-[#8FA3C4] outline-none"
         />
         <button
           id="office-creator-send"
-          class="px-3 py-1 rounded-xl bg-[#F2A541]/25 hover:bg-[#F2A541]/40 border border-[#F2A541] text-xs font-semibold text-white transition shrink-0"
+          class="px-3 py-1 rounded-lg bg-[#42A9F2] hover:bg-[#3197E0] text-[13px] font-semibold text-white transition shrink-0"
         >
           Transmitir
         </button>
