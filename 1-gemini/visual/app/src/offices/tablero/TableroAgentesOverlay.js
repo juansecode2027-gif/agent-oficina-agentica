@@ -18,6 +18,7 @@ import {
 import { injectTableroStylesOnce } from './tablero_styles.js';
 import { PanelesProyectoRepository } from '../datasource/PanelesProyectoDataSource.js';
 import { FABRICA_TABS, REPO_TABS, renderProyectoStage } from './proyecto_views.js';
+import { DecisionesBandejaWidget } from './DecisionesBandejaWidget.js';
 
 function esc(str) {
   return String(str ?? '')
@@ -46,6 +47,7 @@ export class TableroAgentesOverlay {
     this.proyectoResult = null;
     this.isOpen = false;
     this.rootEl = null;
+    this.bandejaWidget = null;
 
     this.departments = structuredClone(BASELINE_DEPARTMENTS);
     this.deptById = new Map(this.departments.map((d) => [d.id, d]));
@@ -74,13 +76,16 @@ export class TableroAgentesOverlay {
     this._onKeyDown = (ev) => {
       if (!this.isOpen) return;
       if (window.__panelAgentesModal?.isOpen) return;
-      if (ev.target && ['INPUT', 'TEXTAREA'].includes(ev.target.tagName)) return;
 
+      const isTypingTarget = ev.target && ['INPUT', 'TEXTAREA'].includes(ev.target.tagName);
       if (ev.key === 'Escape') {
+        if (isTypingTarget && !ev.target.closest('#db-bandeja-panel')) return;
         ev.preventDefault();
         ev.stopPropagation();
         if (this.rootEl?.querySelector('#tb-sidebar')?.classList.contains('open')) {
           this.closeMobileMenu();
+        } else if (this.bandejaWidget?.handleEscape()) {
+          return;
         } else if (this.state.mode === 'proyecto') {
           const r = this.state.proyectoRoute;
           if (r.view === 'repo' && r.tab !== 'resumen') {
@@ -101,6 +106,9 @@ export class TableroAgentesOverlay {
         }
         return;
       }
+
+      if (isTypingTarget) return;
+      if (this.bandejaWidget?.handleKeyDown(ev)) return;
 
       if (this.state.mode === 'proyecto') {
         const r = this.state.proyectoRoute;
@@ -241,6 +249,9 @@ export class TableroAgentesOverlay {
 
     document.body.appendChild(el);
     this.rootEl = el;
+    this.bandejaWidget = new DecisionesBandejaWidget(el);
+    this.bandejaWidget.mount();
+    window.__bandejaWidget = this.bandejaWidget;
 
     el.querySelector('#tb-btn-proyecto')?.addEventListener('click', () => this.navigateProyecto('portada'));
     el.querySelector('#tb-btn-overview').addEventListener('click', () => this.navigate('office'));
@@ -286,7 +297,8 @@ export class TableroAgentesOverlay {
 
     const [loaded, proyectoLoaded] = await Promise.all([
       loadTableroData(),
-      this.proyectoRepository.load()
+      this.proyectoRepository.load(),
+      this.bandejaWidget ? this.bandejaWidget.refreshData() : Promise.resolve(null)
     ]);
     this.departments = loaded.departments;
     this.deptById = new Map(this.departments.map((d) => [d.id, d]));
@@ -1398,6 +1410,7 @@ export class TableroAgentesOverlay {
       shell.classList.toggle('tb-shell--proyecto', this.state.mode === 'proyecto');
     }
 
+    this.bandejaWidget?.setScope(this.state.mode, this.state.deptId);
     this.renderSidebar();
 
     const stage = this.rootEl.querySelector('#tb-stage');
