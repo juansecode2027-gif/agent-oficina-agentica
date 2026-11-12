@@ -14,7 +14,8 @@ export const FABRICA_TABS = [
   { id: 'arnes', label: 'Arnés' },
   { id: 'llm', label: 'LLM' },
   { id: 'llmops', label: 'LLMOps' },
-  { id: 'evals', label: 'Evals' }
+  { id: 'evals', label: 'Evals' },
+  { id: 'rubricas', label: 'Rúbricas' }
 ];
 
 export const REPO_TABS = [
@@ -674,6 +675,47 @@ function renderFabricaTabContent(data, subTab, proyectoResult, uiState, callback
     grid.appendChild(renderStatCard('Trazas', ops.trazas || '—', null, 'violet', 'shield'));
     frag.appendChild(grid);
     frag.appendChild(renderSpendMeter('Gasto frente al tope de un trabajo', ops.tokens_pruebas, ops.tope_trabajo));
+    return frag;
+  }
+
+  if (subTab === 'rubricas') {
+    const rubricas = Array.isArray(fab.evals?.rubricas) ? fab.evals.rubricas : [];
+    const rubCard = el('div', 'py-card');
+    const headTitle = el('h3', 'py-card-title', 'Rúbricas de calificación');
+    headTitle.appendChild(el('span', 'py-pill py-pill--muted tb-tabular', `${fmtNum(rubricas.length)} definidas`));
+    rubCard.appendChild(headTitle);
+
+    if (rubricas.length) {
+      const rubList = el('div', 'py-kv-list');
+      rubricas.forEach((rb) => {
+        const row = el('div', 'py-kv-row');
+        const left = el('div');
+        const title = el('div', '', `${rb.id || '—'} · v${rb.version || '1.0.0'}`);
+        title.style.fontWeight = '700';
+        left.appendChild(title);
+        const sub = el('div', '', `${fmtNum(rb.criterios)} criterios · Revisor: ${rb.revisor || '—'}`);
+        sub.style.fontSize = '12.5px';
+        sub.style.color = 'var(--tb-text-muted)';
+        left.appendChild(sub);
+        row.appendChild(left);
+        row.appendChild(makeEstadoPill(rb.estado));
+        rubList.appendChild(row);
+      });
+      rubCard.appendChild(rubList);
+    }
+
+    const emptyNotice = el(
+      'div',
+      'py-empty-state',
+      'El catálogo de criterios por enfoque llega en la próxima versión'
+    );
+    emptyNotice.style.marginTop = rubricas.length ? '14px' : '0';
+    emptyNotice.style.padding = rubricas.length ? '18px 16px' : '32px 20px';
+    emptyNotice.style.color = 'var(--tb-text-muted)';
+    emptyNotice.style.fontSize = '13.5px';
+    rubCard.appendChild(emptyNotice);
+
+    frag.appendChild(rubCard);
     return frag;
   }
 
