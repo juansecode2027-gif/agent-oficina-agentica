@@ -1,6 +1,11 @@
 # Evals
 
-Aquí vive solo `evals-teoria.md`: la **teoría** de cómo evaluar agentes de IA (qué es una eval, 4 ejes de tipos, 10 categorías, 16 fórmulas, cómo medir, herramientas y glosario). Es lo que muestra el hangar **Evals** y lo que se consulta cuando diseñemos nuestros propios evals.
+Aquí viven dos documentos. `evals-teoria.md` es la **teoría** de cómo evaluar agentes de IA (qué es una eval, 4 ejes de tipos, 10 categorías, 16 fórmulas, cómo medir, herramientas y glosario). Es lo que muestra el hangar **Evals** y lo que se consulta cuando diseñemos nuestros propios evals.
+
+| Archivo | Qué es |
+|---|---|
+| `evals-teoria.md` | La teoría de evals: lo general, sin ejemplos de otros contextos |
+| `indicadores-evals-v1.0-2026-11-11.md` y `.html` | **Nuestros** indicadores para los experimentos que optimizan procesos y costos, empezando por el costo por tarea completada con calidad sostenida. Es una definición para decidir; ningún experimento se ha corrido todavía |
 
 ## Por qué no está el documento original
 
