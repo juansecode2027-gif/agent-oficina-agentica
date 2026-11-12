@@ -266,103 +266,69 @@ function drawDeliverableMode(ctx, x, y, w, h, snapshot, elapsed) {
 }
 
 function drawDeliverableBuildingState(ctx, x, y, w, h, deliv, elapsed) {
-  // Columna izquierda (44%): Barra de progreso grande, etapa actual, vuelta y vista previa (`previewImage`)
-  const leftW = Math.floor(w * 0.44);
-  const rightX = x + leftW + 14;
-  const rightW = w - leftW - 14;
+  // Columna izquierda (42%): Ícono grande + Cifra de avance protagonista y barra limpia
+  const leftW = Math.floor(w * 0.42);
+  const rightX = x + leftW + 16;
+  const rightW = w - leftW - 16;
 
   roundRectPath(ctx, x, y, leftW, h, 10);
-  ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
   ctx.fill();
-  ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
-  ctx.lineWidth = 1.4;
+  ctx.strokeStyle = 'rgba(66, 169, 242, 0.4)';
+  ctx.lineWidth = 1.5;
   ctx.stroke();
 
-  // 1. Progreso grande + Vuelta actual
-  ctx.fillStyle = '#38bdf8';
-  ctx.font = 'bold 12px "JetBrains Mono", Consolas, monospace';
-  ctx.fillText('AVANCE DE CONSTRUCCIÓN EN COPIA DE TRABAJO', x + 16, y + 24);
+  drawCommandIconCanvas(ctx, 'deliverable', x + 54, y + 66, 30, '#42A9F2');
 
-  ctx.fillStyle = '#f8fafc';
-  ctx.font = 'bold 34px "Space Grotesk", sans-serif';
-  ctx.fillText(`${deliv.progressPct}%`, x + 16, y + 62);
+  ctx.fillStyle = '#EEF2F7';
+  ctx.font = 'bold 58px "Poppins", "Space Grotesk", sans-serif';
+  ctx.fillText(`${deliv.progressPct}%`, x + 104, y + 84);
 
-  ctx.fillStyle = '#cbd5e1';
-  ctx.font = 'bold 14px "JetBrains Mono", Consolas, monospace';
-  ctx.fillText(`VUELTA ${deliv.currentLoop} DE ${deliv.maxLoops}`, x + 125, y + 46);
-  ctx.fillStyle = '#94a3b8';
-  ctx.font = '12px "Space Grotesk", sans-serif';
-  ctx.fillText((deliv.activeStage || '').slice(0, 46), x + 125, y + 65);
+  ctx.fillStyle = '#42A9F2';
+  ctx.font = 'bold 16px "IBM Plex Mono", monospace';
+  ctx.fillText(`VUELTA ${deliv.currentLoop} / ${deliv.maxLoops}`, x + 104, y + 114);
 
-  // Barra de progreso
-  const barX = x + 16;
-  const barY = y + 76;
-  const barW = leftW - 32;
+  const barX = x + 22;
+  const barY = y + 136;
+  const barW = leftW - 44;
   roundRectPath(ctx, barX, barY, barW, 14, 7);
   ctx.fillStyle = '#1e293b';
   ctx.fill();
   roundRectPath(ctx, barX, barY, Math.max(18, Math.floor((barW * deliv.progressPct) / 100)), 14, 7);
-  ctx.fillStyle = '#38bdf8';
+  ctx.fillStyle = '#42A9F2';
   ctx.fill();
 
-  // 2. Recuadro `previewImage` (Separado de anatomy según Ajuste 1)
-  const prevY = y + 102;
-  const prevH = 98;
-  roundRectPath(ctx, barX, prevY, barW, prevH, 8);
-  ctx.fillStyle = '#070b14';
-  ctx.fill();
-  ctx.strokeStyle = 'rgba(75, 141, 255, 0.4)';
-  ctx.stroke();
+  ctx.fillStyle = '#8FA3C4';
+  ctx.font = '600 15px "Poppins", "Space Grotesk", sans-serif';
+  ctx.fillText((deliv.activeStage || 'Construcción en copia de trabajo').slice(0, 44), barX, y + 184);
 
-  ctx.fillStyle = '#93c5fd';
-  ctx.font = 'bold 11px "JetBrains Mono", Consolas, monospace';
-  ctx.fillText(
-    `VISTA PREVIA (previewImage): ${deliv.previewImage?.caption?.slice(0, 44) || 'Maqueta en vivo'}`,
-    barX + 12,
-    prevY + 18
-  );
-
-  // Maqueta visual en canvas del entregable en construcción
-  const nodes = ['INGESTA RAG', 'ROUTER SONNET/OPUS', 'MCP CATÁLOGO', 'EVALS 96.8%'];
-  const nw = Math.floor((barW - 44) / 4);
+  // 4 módulos clave de estado en una fila visual legible a distancia
+  const nodes = ['RAG', 'ROUTER', 'MCP', 'EVALS'];
+  const nw = Math.floor((barW - 24) / 4);
   nodes.forEach((n, idx) => {
-    const nx = barX + 12 + idx * (nw + 6);
-    const ny = prevY + 32;
+    const nx = barX + idx * (nw + 8);
+    const ny = y + 210;
     const lit = idx <= deliv.currentLoop;
-    roundRectPath(ctx, nx, ny, nw, 52, 6);
-    ctx.fillStyle = lit ? 'rgba(56, 189, 248, 0.18)' : 'rgba(30, 41, 59, 0.6)';
+    roundRectPath(ctx, nx, ny, nw, 78, 8);
+    ctx.fillStyle = lit ? 'rgba(66, 169, 242, 0.16)' : 'rgba(19, 31, 54, 0.72)';
     ctx.fill();
-    ctx.strokeStyle = lit ? '#38bdf8' : '#334155';
+    ctx.strokeStyle = lit ? '#42A9F2' : '#1F2F4D';
+    ctx.lineWidth = 1.5;
     ctx.stroke();
 
-    ctx.fillStyle = lit ? '#f8fafc' : '#64748b';
-    ctx.font = 'bold 10px "JetBrains Mono", Consolas, monospace';
-    ctx.fillText(n, nx + 6, ny + 24);
-    ctx.fillStyle = lit ? '#4ade80' : '#f59e0b';
-    ctx.fillText(lit ? '● ACTIVO' : '◌ EN COLA', nx + 6, ny + 41);
+    ctx.fillStyle = lit ? '#EEF2F7' : '#8FA3C4';
+    ctx.font = 'bold 15px "Poppins", sans-serif';
+    ctx.fillText(n, nx + 12, ny + 34);
+    ctx.fillStyle = lit ? '#22C55E' : '#8FA3C4';
+    ctx.font = '600 13px "IBM Plex Mono", monospace';
+    ctx.fillText(lit ? 'ACTIVO' : 'COLA', nx + 12, ny + 58);
   });
 
-  // 3. Qué cambió en cada vuelta del bucle
-  ctx.fillStyle = '#94a3b8';
-  ctx.font = 'bold 11px "JetBrains Mono", Consolas, monospace';
-  ctx.fillText('CAMBIOS POR VUELTA DEL BUCLE:', barX, prevY + prevH + 20);
-
-  (deliv.iterationChanges || []).slice(0, 3).forEach((it, idx) => {
-    const iy = prevY + prevH + 38 + idx * 22;
-    const done = it.loop <= deliv.currentLoop;
-    ctx.fillStyle = done ? '#4ade80' : '#64748b';
-    ctx.font = 'bold 11px "JetBrains Mono", Consolas, monospace';
-    ctx.fillText(done ? '✓' : '·', barX, iy);
-    ctx.fillStyle = done ? '#e2e8f0' : '#64748b';
-    ctx.font = '11px "Space Grotesk", sans-serif';
-    ctx.fillText(it.summary.slice(0, 62), barX + 16, iy);
-  });
-
-  // Columna derecha (56%): Los 4 bloques encendiéndose a medida que cada agente construye su parte
+  // Columna derecha (58%): 4 bloques grandes y legibles sin párrafos pequeños
   const blocks = deliv.anatomy?.blocks || [];
   const cols = 2;
   const rows = 2;
-  const gap = 10;
+  const gap = 12;
   const cardW = Math.floor((rightW - gap) / cols);
   const cardH = Math.floor((h - gap) / rows);
 
@@ -376,46 +342,42 @@ function drawDeliverableBuildingState(ctx, x, y, w, h, deliv, elapsed) {
     const pulseBorder = idx === deliv.currentLoop ? 0.5 + Math.sin(elapsed * 5) * 0.5 : 1;
 
     roundRectPath(ctx, bx, by, cardW, cardH, 10);
-    ctx.fillStyle = isLit ? 'rgba(15, 23, 42, 0.94)' : 'rgba(15, 23, 42, 0.55)';
+    ctx.fillStyle = isLit ? 'rgba(19, 31, 54, 0.94)' : 'rgba(15, 23, 42, 0.6)';
     ctx.fill();
-    ctx.strokeStyle = isLit ? blk.color || '#4b8dff' : 'rgba(100, 116, 139, 0.3)';
-    ctx.lineWidth = idx === deliv.currentLoop ? 2.2 * pulseBorder + 0.8 : 1.5;
+    ctx.strokeStyle = isLit ? '#42A9F2' : '#1F2F4D';
+    ctx.lineWidth = idx === deliv.currentLoop ? 2 * pulseBorder + 0.8 : 1.5;
     ctx.stroke();
 
-    // Cabecera del bloque
-    ctx.fillStyle = blk.color || '#4b8dff';
-    ctx.fillRect(bx, by + 8, 5, cardH - 16);
+    ctx.fillStyle = isLit ? '#42A9F2' : '#334155';
+    ctx.fillRect(bx, by + 10, 5, cardH - 20);
 
-    ctx.fillStyle = '#f8fafc';
-    ctx.font = 'bold 13px "Space Grotesk", sans-serif';
-    ctx.fillText(blk.title, bx + 14, by + 22);
+    ctx.fillStyle = '#EEF2F7';
+    ctx.font = 'bold 16px "Poppins", "Space Grotesk", sans-serif';
+    ctx.fillText(blk.title, bx + 16, by + 34);
 
-    ctx.fillStyle = '#93c5fd';
-    ctx.font = '11px "JetBrains Mono", Consolas, monospace';
-    ctx.fillText(`Responsable: ${blk.owner}`, bx + 14, by + 39);
+    ctx.fillStyle = '#8FA3C4';
+    ctx.font = '600 13px "Poppins", sans-serif';
+    ctx.fillText(blk.owner, bx + 16, by + 58);
+
+    const subCount = (blk.subcomponents || []).length;
+    ctx.fillStyle = isLit ? '#22C55E' : '#8FA3C4';
+    ctx.font = 'bold 28px "Poppins", "Space Grotesk", sans-serif';
+    ctx.fillText(`${subCount}`, bx + 16, by + cardH - 24);
+    ctx.fillStyle = '#8FA3C4';
+    ctx.font = '600 13px "Poppins", sans-serif';
+    ctx.fillText('componentes', bx + 44, by + cardH - 27);
 
     drawBadge(
       ctx,
-      bx + cardW - 108,
-      by + 8,
-      isLit ? 'CONSTRUYENDO' : 'PENDIENTE',
-      isLit ? '#e0f2fe' : '#94a3b8',
-      isLit ? 'rgba(2, 132, 199, 0.32)' : 'rgba(30, 41, 59, 0.7)',
-      isLit ? '#38bdf8' : null,
-      9,
-      20
+      bx + cardW - 116,
+      by + cardH - 44,
+      isLit ? 'ACTIVO' : 'PENDIENTE',
+      isLit ? '#08121E' : '#8FA3C4',
+      isLit ? '#22C55E' : 'rgba(19, 31, 54, 0.85)',
+      isLit ? '#22C55E' : '#1F2F4D',
+      11,
+      24
     );
-
-    // Subcomponentes como chips pequeños debajo del bloque
-    (blk.subcomponents || []).slice(0, 4).forEach((sub, sIdx) => {
-      const cy = by + 50 + sIdx * 21;
-      roundRectPath(ctx, bx + 14, cy, cardW - 26, 18, 4);
-      ctx.fillStyle = isLit ? 'rgba(30, 41, 59, 0.9)' : 'rgba(15, 23, 42, 0.5)';
-      ctx.fill();
-      ctx.fillStyle = isLit ? '#e2e8f0' : '#64748b';
-      ctx.font = '11px "JetBrains Mono", Consolas, monospace';
-      ctx.fillText(`• ${sub}`, bx + 20, cy + 13);
-    });
   });
 }
 

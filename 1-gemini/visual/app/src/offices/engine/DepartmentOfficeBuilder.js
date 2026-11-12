@@ -422,29 +422,38 @@ export class DepartmentOfficeBuilder {
 
   setupOfficeAtmosphere() {
     this.scene.background = new THREE.Color(this.theme.palette.background);
-    this.scene.fog = new THREE.Fog(this.theme.palette.fog, 30, 74);
+    this.scene.fog = new THREE.Fog(this.theme.palette.fog, 36, 86);
 
-    // Luz ambiente cálida de estudio al atardecer
-    const hemi = new THREE.HemisphereLight(0xffcca0, 0x2a1e16, 0.72);
-    hemi.position.set(0, 15, 0);
-    this.categoryGroups.infra.add(hemi);
+    // Luz ambiente suave realista (Mediodía por defecto)
+    this.officeHemiLight = new THREE.HemisphereLight(0xf8fafc, 0x8c8478, 0.88);
+    this.officeHemiLight.position.set(0, 15, 0);
+    this.categoryGroups.infra.add(this.officeHemiLight);
 
-    // Luz rasante de atardecer entrando desde los ventanales del muro oeste
-    const sunsetKey = new THREE.DirectionalLight(0xffb070, 1.35);
-    sunsetKey.position.set(-18, 6.2, 5.5);
-    sunsetKey.castShadow = false;
-    this.categoryGroups.infra.add(sunsetKey);
+    // Luz principal con sombras suaves (aprovechando GPU RTX) sin quemar superficies
+    this.officeMainLight = new THREE.DirectionalLight(0xfffaf2, 1.18);
+    this.officeMainLight.position.set(-10, 16, 9);
+    this.officeMainLight.castShadow = true;
+    this.officeMainLight.shadow.mapSize.set(2048, 2048);
+    this.officeMainLight.shadow.camera.near = 1;
+    this.officeMainLight.shadow.camera.far = 48;
+    this.officeMainLight.shadow.camera.left = -20;
+    this.officeMainLight.shadow.camera.right = 20;
+    this.officeMainLight.shadow.camera.top = 14;
+    this.officeMainLight.shadow.camera.bottom = -14;
+    this.officeMainLight.shadow.bias = -0.0005;
+    this.officeMainLight.shadow.normalBias = 0.025;
+    this.categoryGroups.infra.add(this.officeMainLight);
 
-    // Relleno suave para lectura clara en zona de trabajo
-    const studioFill = new THREE.PointLight(0xffd2a0, 0.85, 30);
-    studioFill.position.set(-2.0, 5.4, 2.5);
-    this.categoryGroups.infra.add(studioFill);
+    // Relleno suave para legibilidad uniforme
+    this.officeFillLight = new THREE.PointLight(0xf1f5f9, 0.35, 36);
+    this.officeFillLight.position.set(4.0, 6.2, 4.0);
+    this.categoryGroups.infra.add(this.officeFillLight);
 
-    // Pool de 4 luces cálidas puntuales para recortar los puestos activos (olas en paralelo)
+    // Pool sutil de 4 luces para puestos en ejecución (sin quemar escritorio)
     this.activeWorkLights = [];
     for (let i = 0; i < 4; i++) {
-      const wl = new THREE.PointLight(0xffd699, 0, 5.5, 1.7);
-      wl.position.set(0, 2.45, 0);
+      const wl = new THREE.PointLight(0xffffff, 0, 4.5, 1.8);
+      wl.position.set(0, 2.5, 0);
       this.categoryGroups.infra.add(wl);
       this.activeWorkLights.push(wl);
     }
@@ -457,47 +466,55 @@ export class DepartmentOfficeBuilder {
   buildArchitectureAndZones() {
     const root = this.categoryGroups.infra;
 
-    // Piso de nogal oscuro (#3A2C22)
+    // Piso continuo sobrio
     const mainFloor = new THREE.Mesh(this.geos.box1, this.mats.floorMain);
     mainFloor.scale.set(38.4, 0.2, 20.4);
     mainFloor.position.set(4.0, -0.1, 0);
+    mainFloor.receiveShadow = true;
     root.add(mainFloor);
 
-    // Muros café humo (#4A3A2E / #433328)
-    const northWall = new THREE.Mesh(this.geos.box1, this.mats.wallAccent);
+    // Muros en un solo tono suave
+    const northWall = new THREE.Mesh(this.geos.box1, this.mats.wallMain);
     northWall.scale.set(38.4, 6.4, 0.35);
     northWall.position.set(4, 3.2, -10.1);
+    northWall.receiveShadow = true;
     root.add(northWall);
 
-    // Moldura cálida en muro norte
-    const topWarmTrim = new THREE.Mesh(this.geos.box1, this.mats.darkBronze);
-    topWarmTrim.scale.set(38.0, 0.12, 0.14);
+    const topWarmTrim = new THREE.Mesh(this.geos.box1, this.mats.deskMetal);
+    topWarmTrim.scale.set(38.0, 0.1, 0.12);
     topWarmTrim.position.set(4, 6.0, -9.88);
     root.add(topWarmTrim);
 
     const westWall = new THREE.Mesh(this.geos.box1, this.mats.wallMain);
     westWall.scale.set(0.35, 6.4, 20.4);
     westWall.position.set(-15.1, 3.2, 0);
+    westWall.receiveShadow = true;
     root.add(westWall);
 
     const eastWall = new THREE.Mesh(this.geos.box1, this.mats.wallMain);
     eastWall.scale.set(0.35, 6.4, 20.4);
     eastWall.position.set(23.1, 3.2, 0);
+    eastWall.receiveShadow = true;
     root.add(eastWall);
 
-    // Ventanales altos de atardecer en muro oeste con resplandor ámbar (#FFB070)
+    // Ventanales arquitectónicos sobrios en muro oeste (sin resplandor quemado)
+    this.windowPaneMat = new THREE.MeshStandardMaterial({
+      color: 0xe2e8f0,
+      emissive: 0xdbeafe,
+      emissiveIntensity: 0.16,
+      roughness: 0.35,
+      transparent: true,
+      opacity: 0.42
+    });
     [-5.2, 0.0, 5.2].forEach((wz) => {
-      const frame = new THREE.Mesh(this.geos.box1, this.mats.darkBronze);
-      frame.scale.set(0.18, 3.85, 3.65);
-      frame.position.set(-14.9, 3.25, wz);
+      const frame = new THREE.Mesh(this.geos.box1, this.mats.deskMetal);
+      frame.scale.set(0.16, 3.6, 3.4);
+      frame.position.set(-14.9, 3.2, wz);
       root.add(frame);
 
-      const pane = new THREE.Mesh(
-        this.geos.box1,
-        new THREE.MeshBasicMaterial({ color: 0xffb070, transparent: true, opacity: 0.54 })
-      );
-      pane.scale.set(0.06, 3.45, 3.25);
-      pane.position.set(-14.84, 3.25, wz);
+      const pane = new THREE.Mesh(this.geos.box1, this.windowPaneMat);
+      pane.scale.set(0.05, 3.25, 3.05);
+      pane.position.set(-14.84, 3.2, wz);
       root.add(pane);
     });
 
@@ -543,6 +560,7 @@ export class DepartmentOfficeBuilder {
         const rugMesh = new THREE.Mesh(this.geos.box1, rugMat);
         rugMesh.scale.set(w, 0.012, d);
         rugMesh.position.set(z.center[0], 0.006, z.center[1]);
+        rugMesh.receiveShadow = true;
         root.add(rugMesh);
 
         const outlineGroup = new THREE.Group();
@@ -1090,20 +1108,21 @@ export class DepartmentOfficeBuilder {
     const group = this.categoryGroups.infra;
     const dummy = new THREE.Object3D();
 
-    // 1. Letrero de neón sobrio sobre la sala de trabajo en #4b8dff
+    // 1. Único letrero de neón: «AI ENGINEERING» en el muro norte
     const neonCanvas = document.createElement('canvas');
-    neonCanvas.width = 1024;
-    neonCanvas.height = 140;
+    neonCanvas.width = 768;
+    neonCanvas.height = 128;
     const nctx = neonCanvas.getContext('2d');
-    nctx.fillStyle = '#070b14';
-    nctx.fillRect(0, 0, 1024, 140);
-    nctx.strokeStyle = '#4b8dff';
+    nctx.fillStyle = '#0B1526';
+    nctx.fillRect(0, 0, 768, 128);
+    nctx.strokeStyle = '#42A9F2';
     nctx.lineWidth = 4;
-    nctx.strokeRect(8, 8, 1008, 124);
-    nctx.fillStyle = '#f8fafc';
-    nctx.font = 'bold 48px "Space Grotesk", "Segoe UI", sans-serif';
+    nctx.strokeRect(8, 8, 752, 112);
+    nctx.fillStyle = '#EEF2F7';
+    nctx.font = 'bold 46px "Poppins", "Segoe UI", sans-serif';
     nctx.textAlign = 'center';
-    nctx.fillText('AI ENGINEERING', 512, 86);
+    nctx.textBaseline = 'middle';
+    nctx.fillText('AI ENGINEERING', 384, 66);
 
     const neonTex = new THREE.CanvasTexture(neonCanvas);
     neonTex.colorSpace = THREE.SRGBColorSpace;
@@ -1111,44 +1130,15 @@ export class DepartmentOfficeBuilder {
       this.geos.plane1,
       new THREE.MeshBasicMaterial({ map: neonTex })
     );
-    neonSign.scale.set(8.4, 1.15, 1);
-    neonSign.position.set(16.5, 4.85, -9.85);
+    neonSign.scale.set(5.4, 0.9, 1);
+    neonSign.position.set(7.1, 5.2, -9.85);
     group.add(neonSign);
 
-    // 2. Tres Pizarras en el muro oeste (Sala de Trabajo)
-    (this.theme.whiteboards || []).forEach((wb, idx) => {
-      const wbCanvas = createWhiteboardCanvas(wb, this.theme);
-      const wbTex = new THREE.CanvasTexture(wbCanvas);
-      wbTex.colorSpace = THREE.SRGBColorSpace;
-      const wbMesh = new THREE.Mesh(
-        this.geos.plane1,
-        new THREE.MeshBasicMaterial({ map: wbTex })
-      );
-      wbMesh.scale.set(2.8, 1.75, 1);
-      wbMesh.position.set(-14.85, 2.55, -5.2 + idx * 4.2);
-      wbMesh.rotation.y = Math.PI * 0.5;
-      group.add(wbMesh);
-    });
-
-    // 3. Tres cuadros de redes neuronales en el muro este
-    const artTitles = ['TRANSFORMER ATTENTION', 'RAG VECTOR LATENT SPACE', 'MULTI-AGENT HARNESS'];
-    artTitles.forEach((title, idx) => {
-      const artCanvas = createWallArtCanvas(title, this.theme.accentHex);
-      const artTex = new THREE.CanvasTexture(artCanvas);
-      artTex.colorSpace = THREE.SRGBColorSpace;
-      const artMesh = new THREE.Mesh(
-        this.geos.plane1,
-        new THREE.MeshBasicMaterial({ map: artTex })
-      );
-      artMesh.scale.set(1.5, 1.9, 1);
-      artMesh.position.set(22.85, 2.7, -5.0 + idx * 4.5);
-      artMesh.rotation.y = -Math.PI * 0.5;
-      group.add(artMesh);
-    });
-
-    // 4. Racks de servidores alineados en la esquina noroeste
+    // 2. Racks de servidores alineados en la esquina noroeste (cómputo del piso)
     const rackCount = 4;
     const rackInst = new THREE.InstancedMesh(this.geos.box1, this.mats.serverRack, rackCount);
+    rackInst.castShadow = true;
+    rackInst.receiveShadow = true;
     for (let r = 0; r < rackCount; r++) {
       dummy.position.set(-13.6 + r * 1.15, 1.4, -8.8);
       dummy.rotation.set(0, 0, 0);
@@ -1175,7 +1165,7 @@ export class DepartmentOfficeBuilder {
         this.serverLedInstanced.setMatrixAt(ledIdx, dummy.matrix);
         this.serverLedInstanced.setColorAt(
           ledIdx,
-          new THREE.Color(row % 2 === 0 ? 0x4b8dff : 0x22c55e)
+          new THREE.Color(row % 2 === 0 ? 0x42a9f2 : 0x22c55e)
         );
         ledIdx++;
       }
@@ -1186,16 +1176,17 @@ export class DepartmentOfficeBuilder {
     }
     group.add(this.serverLedInstanced);
 
-    // 5. Plantas perimetrales (InstancedMesh)
+    // 3. Solo un par de plantas sobrias en el perímetro (sin estorbar pasillos)
     const plantCoords = [
-      [-14.0, 8.2],
-      [8.8, -8.5],
-      [8.8, 8.2],
-      [21.8, -8.5],
-      [21.8, 8.2]
+      [-13.8, 8.2],
+      [11.8, 8.2]
     ];
     const potInst = new THREE.InstancedMesh(this.geos.cyl1, this.mats.plantPot, plantCoords.length);
     const leafInst = new THREE.InstancedMesh(this.geos.sphere1, this.mats.plantLeaf, plantCoords.length);
+    potInst.castShadow = true;
+    potInst.receiveShadow = true;
+    leafInst.castShadow = true;
+    leafInst.receiveShadow = true;
     plantCoords.forEach(([px, pz], idx) => {
       dummy.position.set(px, 0.32, pz);
       dummy.scale.set(0.32, 0.64, 0.32);
@@ -1794,15 +1785,54 @@ export class DepartmentOfficeBuilder {
   }
 
   setTimeOfDay(preset) {
-    if (preset === 'day') {
-      this.scene.background = new THREE.Color(0x3a2c22);
-      if (this.scene.fog) this.scene.fog.color.setHex(0x3a2c22);
+    if (preset === 'sunset') {
+      const col = 0x9b826a;
+      this.scene.background = new THREE.Color(col);
+      if (this.scene.fog) this.scene.fog.color.setHex(col);
+      if (this.officeHemiLight) this.officeHemiLight.intensity = 0.65;
+      if (this.officeMainLight) {
+        this.officeMainLight.color.set(0xffcf9e);
+        this.officeMainLight.intensity = 1.1;
+        this.officeMainLight.position.set(-14, 10, 7);
+      }
+      if (this.officeFillLight) this.officeFillLight.intensity = 0.25;
+      if (this.windowPaneMat) {
+        this.windowPaneMat.color.set(0xffcf9e);
+        this.windowPaneMat.emissive.set(0xe09f62);
+        this.windowPaneMat.emissiveIntensity = 0.24;
+      }
     } else if (preset === 'night') {
-      this.scene.background = new THREE.Color(0x1f1711);
-      if (this.scene.fog) this.scene.fog.color.setHex(0x1f1711);
+      const col = 0x111827;
+      this.scene.background = new THREE.Color(col);
+      if (this.scene.fog) this.scene.fog.color.setHex(col);
+      if (this.officeHemiLight) this.officeHemiLight.intensity = 0.48;
+      if (this.officeMainLight) {
+        this.officeMainLight.color.set(0xb8ccee);
+        this.officeMainLight.intensity = 0.72;
+        this.officeMainLight.position.set(-6, 15, 8);
+      }
+      if (this.officeFillLight) this.officeFillLight.intensity = 0.42;
+      if (this.windowPaneMat) {
+        this.windowPaneMat.color.set(0x334155);
+        this.windowPaneMat.emissive.set(0x1e293b);
+        this.windowPaneMat.emissiveIntensity = 0.1;
+      }
     } else {
+      // Mediodía realista predeterminado
       this.scene.background = new THREE.Color(this.theme.palette.background);
       if (this.scene.fog) this.scene.fog.color.setHex(this.theme.palette.fog);
+      if (this.officeHemiLight) this.officeHemiLight.intensity = 0.88;
+      if (this.officeMainLight) {
+        this.officeMainLight.color.set(0xfffaf2);
+        this.officeMainLight.intensity = 1.18;
+        this.officeMainLight.position.set(-10, 16, 9);
+      }
+      if (this.officeFillLight) this.officeFillLight.intensity = 0.35;
+      if (this.windowPaneMat) {
+        this.windowPaneMat.color.set(0xe2e8f0);
+        this.windowPaneMat.emissive.set(0xdbeafe);
+        this.windowPaneMat.emissiveIntensity = 0.16;
+      }
     }
   }
 

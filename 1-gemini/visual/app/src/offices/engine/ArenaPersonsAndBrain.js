@@ -354,6 +354,21 @@ export function buildJuanseBrainUnit({ rootGroup, personData, mats, registerPick
 
   rootGroup.add(root);
 
+  root.traverse((obj) => {
+    if (obj.isMesh && obj.material?.visible !== false && !obj.material?.transparent) {
+      obj.castShadow = true;
+      obj.receiveShadow = true;
+    }
+  });
+  if (deskObj?.group) {
+    deskObj.group.traverse((obj) => {
+      if (obj.isMesh) {
+        obj.castShadow = true;
+        obj.receiveShadow = true;
+      }
+    });
+  }
+
   return {
     data: personData,
     isBrain: true,
@@ -539,7 +554,7 @@ export function buildProceduralExecutivePerson({
   const borderMat = isLeader ? mats.goldMat : mats.silverMat;
 
   const root = new THREE.Group();
-  root.position.set(personData.deskPos[0], isLeader ? 0.14 : 0, personData.deskPos[1]);
+  root.position.set(personData.deskPos[0], isLeader ? 0.08 : 0, personData.deskPos[1]);
   root.userData = { stageId };
 
   const chairHaloMat = new THREE.MeshBasicMaterial({
@@ -759,6 +774,21 @@ export function buildProceduralExecutivePerson({
   if (registerPickable) registerPickable(hitBox);
 
   rootGroup.add(root);
+
+  root.traverse((obj) => {
+    if (obj.isMesh && obj.material?.visible !== false && !obj.material?.transparent) {
+      obj.castShadow = true;
+      obj.receiveShadow = true;
+    }
+  });
+  if (deskObj?.group) {
+    deskObj.group.traverse((obj) => {
+      if (obj.isMesh) {
+        obj.castShadow = true;
+        obj.receiveShadow = true;
+      }
+    });
+  }
 
   return {
     data: personData,

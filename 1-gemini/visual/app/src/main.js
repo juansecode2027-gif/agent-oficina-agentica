@@ -527,21 +527,25 @@ class DubaiMegafactoryApp {
     this.updateEnvironmentFromSkyDome();
 
     if (this.conceptConfig?.isDepartmentOffice) {
-      // Preservar la atmósfera interior «Arena al atardecer» sin luces de ciudad quemando la sala
-      this.ambientLight.intensity = 0.08;
-      this.sunLight.intensity = 0.12;
-      this.renderer.toneMappingExposure = 1.05;
+      // Dejar que la iluminación arquitectónica interior con sombras suaves gobierne la oficina
+      this.ambientLight.intensity = 0.04;
+      this.sunLight.intensity = 0.0;
+      this.renderer.toneMappingExposure = 0.96;
     }
 
     if (this.builder && typeof this.builder.setTimeOfDay === 'function') {
       this.builder.setTimeOfDay(this.lightingPreset);
     }
 
+    const useSkyBlue = Boolean(this.conceptConfig?.isDepartmentOffice);
     document.querySelectorAll('.time-preset-btn').forEach((btn) => {
       const isMatch = btn.getAttribute('data-time-preset') === this.lightingPreset;
-      btn.classList.toggle('bg-amber-500/25', isMatch);
-      btn.classList.toggle('text-amber-100', isMatch);
-      btn.classList.toggle('border-amber-400/50', isMatch);
+      btn.classList.toggle('bg-[#42A9F2]', useSkyBlue && isMatch);
+      btn.classList.toggle('text-[#08121E]', useSkyBlue && isMatch);
+      btn.classList.toggle('border-[#42A9F2]', useSkyBlue && isMatch);
+      btn.classList.toggle('bg-amber-500/25', !useSkyBlue && isMatch);
+      btn.classList.toggle('text-amber-100', !useSkyBlue && isMatch);
+      btn.classList.toggle('border-amber-400/50', !useSkyBlue && isMatch);
       btn.classList.toggle('text-slate-300', !isMatch);
       btn.classList.toggle('border-transparent', !isMatch);
     });
