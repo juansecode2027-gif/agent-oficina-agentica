@@ -96,6 +96,9 @@ export class DepartmentOfficeBuilder {
     this.activeWorkLights = [];
     this.travelerPointLight = null;
     this.floorFlowGroup = new THREE.Group();
+    this.floorFlowGroup.visible = false;
+    this.flowViewActive = false;
+    this.selectedActorFlowId = null;
     this.categoryGroups.core.add(this.floorFlowGroup);
 
     this.flowState = {
@@ -498,105 +501,91 @@ export class DepartmentOfficeBuilder {
       root.add(pane);
     });
 
-    // 6 Zonas con halo de color saturado en el piso de nogal y lámpara cálida superior
+    // Zonas de piso en dos tonos neutros sobrios y rótulo bajo pequeño (sin neón ni halos)
     const zones = Object.values(this.theme.zones || {});
-    zones.forEach((z) => {
-      const haloTex = createGlowHaloTexture(z.color);
-      if (z.isRound) {
-        const haloDisc = new THREE.Mesh(
-          new THREE.PlaneGeometry(z.radius * 2.5, z.radius * 2.5),
-          new THREE.MeshBasicMaterial({ map: haloTex, transparent: true, depthWrite: false })
-        );
-        haloDisc.rotation.x = -Math.PI / 2;
-        haloDisc.position.set(z.center[0], 0.014, z.center[1]);
-        root.add(haloDisc);
+    const rugMat = new THREE.MeshStandardMaterial({
+      color: 0xb1a99c,
+      roughness: 0.86,
+      metalness: 0.02
+    });
+    const borderMat = new THREE.MeshBasicMaterial({
+      color: 0x766e63,
+      transparent: true,
+      opacity: 0.45
+    });
+    const brassRimMat = new THREE.MeshStandardMaterial({
+      color: 0xd9a441,
+      roughness: 0.42,
+      metalness: 0.48
+    });
 
+    zones.forEach((z) => {
+      if (z.isRound) {
         const podiumRim = new THREE.Mesh(
-          new THREE.CylinderGeometry(z.radius + 0.08, z.radius + 0.12, 0.14, 36),
-          new THREE.MeshStandardMaterial({
-            color: z.color,
-            emissive: z.color,
-            emissiveIntensity: 0.42,
-            roughness: 0.4
-          })
+          new THREE.CylinderGeometry(z.radius + 0.06, z.radius + 0.09, 0.12, 36),
+          brassRimMat
         );
-        podiumRim.position.set(z.center[0], 0.07, z.center[1]);
+        podiumRim.position.set(z.center[0], 0.06, z.center[1]);
         root.add(podiumRim);
 
         const podiumTop = new THREE.Mesh(
-          new THREE.CylinderGeometry(z.radius, z.radius, 0.16, 36),
-          new THREE.MeshStandardMaterial({ color: 0x4c392a, roughness: 0.68 })
+          new THREE.CylinderGeometry(z.radius, z.radius, 0.14, 36),
+          rugMat
         );
-        podiumTop.position.set(z.center[0], 0.08, z.center[1]);
+        podiumTop.position.set(z.center[0], 0.07, z.center[1]);
         root.add(podiumTop);
 
-        const lamp = new THREE.PointLight(new THREE.Color(z.color), 0.72, 9);
-        lamp.position.set(z.center[0], 3.8, z.center[1]);
-        root.add(lamp);
-
-        const lblMesh = this.createFloorZoneLabelMesh(z.label.toUpperCase(), z.color, 2.5, 0.36);
-        lblMesh.position.set(z.center[0], 0.168, z.center[1] + 1.5);
+        const lblMesh = this.createFloorZoneLabelMesh(z.label.toUpperCase(), '#D9A441', 1.85, 0.26);
+        lblMesh.position.set(z.center[0], 0.146, z.center[1] + 1.55);
         root.add(lblMesh);
       } else {
         const [w, d] = z.size;
-        const floorPool = new THREE.Mesh(
-          new THREE.PlaneGeometry(w * 1.14, d * 1.14),
-          new THREE.MeshBasicMaterial({ map: haloTex, transparent: true, depthWrite: false })
-        );
-        floorPool.rotation.x = -Math.PI / 2;
-        floorPool.position.set(z.center[0], 0.013, z.center[1]);
-        root.add(floorPool);
+        const rugMesh = new THREE.Mesh(this.geos.box1, rugMat);
+        rugMesh.scale.set(w, 0.012, d);
+        rugMesh.position.set(z.center[0], 0.006, z.center[1]);
+        root.add(rugMesh);
 
         const outlineGroup = new THREE.Group();
-        outlineGroup.position.set(z.center[0], 0.018, z.center[1]);
-        const lineMat = new THREE.MeshBasicMaterial({
-          color: new THREE.Color(z.color),
-          transparent: true,
-          opacity: 0.84
-        });
-        const barN = new THREE.Mesh(this.geos.box1, lineMat);
-        barN.scale.set(w, 0.02, 0.06);
+        outlineGroup.position.set(z.center[0], 0.014, z.center[1]);
+        const barN = new THREE.Mesh(this.geos.box1, borderMat);
+        barN.scale.set(w, 0.008, 0.03);
         barN.position.set(0, 0, -d * 0.5);
-        const barS = new THREE.Mesh(this.geos.box1, lineMat);
-        barS.scale.set(w, 0.02, 0.06);
+        const barS = new THREE.Mesh(this.geos.box1, borderMat);
+        barS.scale.set(w, 0.008, 0.03);
         barS.position.set(0, 0, d * 0.5);
-        const barW = new THREE.Mesh(this.geos.box1, lineMat);
-        barW.scale.set(0.06, 0.02, d);
+        const barW = new THREE.Mesh(this.geos.box1, borderMat);
+        barW.scale.set(0.03, 0.008, d);
         barW.position.set(-w * 0.5, 0, 0);
-        const barE = new THREE.Mesh(this.geos.box1, lineMat);
-        barE.scale.set(0.06, 0.02, d);
+        const barE = new THREE.Mesh(this.geos.box1, borderMat);
+        barE.scale.set(0.03, 0.008, d);
         barE.position.set(w * 0.5, 0, 0);
         outlineGroup.add(barN, barS, barW, barE);
         root.add(outlineGroup);
 
-        const lamp = new THREE.PointLight(new THREE.Color(z.color), 0.48, 10);
-        lamp.position.set(z.center[0], 4.0, z.center[1]);
-        root.add(lamp);
-
-        const lblW = Math.min(w - 0.4, 4.3);
-        const lblMesh = this.createFloorZoneLabelMesh(z.label.toUpperCase(), z.color, lblW, 0.4);
-        lblMesh.position.set(z.center[0], 0.026, z.center[1] + d * 0.5 - 0.34);
+        const lblW = Math.min(w - 0.8, 3.0);
+        const lblMesh = this.createFloorZoneLabelMesh(z.label.toUpperCase(), '#8FA3C4', lblW, 0.28);
+        lblMesh.position.set(z.center[0], 0.018, z.center[1] + d * 0.5 - 0.28);
         root.add(lblMesh);
       }
     });
   }
 
-  createFloorZoneLabelMesh(text, accentHex = '#F2A541', scaleX = 6.2, scaleZ = 0.58) {
+  createFloorZoneLabelMesh(text, accentHex = '#8FA3C4', scaleX = 3.0, scaleZ = 0.28) {
     const canvas = document.createElement('canvas');
     canvas.width = 768;
     canvas.height = 76;
     const ctx = canvas.getContext('2d');
 
-    ctx.fillStyle = 'rgba(28, 21, 16, 0.92)';
+    ctx.fillStyle = 'rgba(19, 31, 54, 0.86)';
     ctx.strokeStyle = accentHex;
-    ctx.lineWidth = 4;
+    ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.roundRect(6, 6, 756, 64, 12);
+    ctx.roundRect(6, 6, 756, 64, 10);
     ctx.fill();
     ctx.stroke();
 
-    ctx.fillStyle = '#FAF4EB';
-    ctx.font = 'bold 24px "Jost", "Space Grotesk", sans-serif';
+    ctx.fillStyle = '#EEF2F7';
+    ctx.font = '600 22px "Poppins", "Segoe UI", sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(text, 384, 38);
@@ -670,6 +659,31 @@ export class DepartmentOfficeBuilder {
       steps17: wf.steps17,
       flowStages: wf.flowStages,
       personById: this.personById
+    });
+    this.setFlowVisibility({
+      flowViewActive: this.flowViewActive,
+      selectedActorId: this.selectedActorFlowId
+    });
+  }
+
+  setFlowVisibility({ flowViewActive = false, selectedActorId = null } = {}) {
+    this.flowViewActive = Boolean(flowViewActive);
+    this.selectedActorFlowId = selectedActorId || null;
+    if (!this.floorFlowGroup) return;
+
+    if (!this.flowViewActive && !this.selectedActorFlowId) {
+      this.floorFlowGroup.visible = false;
+      return;
+    }
+    this.floorFlowGroup.visible = true;
+    this.floorFlowGroup.children.forEach((child) => {
+      if (!this.selectedActorFlowId) {
+        child.visible = true;
+      } else {
+        const from = child.userData?.fromActor;
+        const to = child.userData?.toActor;
+        child.visible = from === this.selectedActorFlowId || to === this.selectedActorFlowId;
+      }
     });
   }
 
@@ -807,12 +821,12 @@ export class DepartmentOfficeBuilder {
     consoleGroup.position.set(cx, 0, cz);
     consoleGroup.userData = { stageId: 'zona-puesto-mando' };
 
-    const pedestal = new THREE.Mesh(this.geos.box1, this.mats.wallAccent);
+    const pedestal = new THREE.Mesh(this.geos.box1, this.mats.darkFrame);
     pedestal.scale.set(2.35, 0.86, 0.82);
     pedestal.position.set(0, 0.43, 0);
     consoleGroup.add(pedestal);
 
-    const trim = new THREE.Mesh(this.geos.box1, this.mats.accentGlow);
+    const trim = new THREE.Mesh(this.geos.box1, this.mats.deskMetal);
     trim.scale.set(2.4, 0.05, 0.86);
     trim.position.set(0, 0.87, 0);
     consoleGroup.add(trim);
@@ -829,14 +843,14 @@ export class DepartmentOfficeBuilder {
       btnCanvas.height = 160;
       const bctx = btnCanvas.getContext('2d');
 
-      bctx.fillStyle = '#1E1611';
+      bctx.fillStyle = '#0B1526';
       bctx.fillRect(0, 0, 160, 160);
-      bctx.strokeStyle = '#F2A541';
-      bctx.lineWidth = 6;
+      bctx.strokeStyle = '#42A9F2';
+      bctx.lineWidth = 5;
       bctx.strokeRect(6, 6, 148, 148);
-      drawCommandIconCanvas(bctx, btn.iconId, 80, 62, 44, '#E8C26A');
-      bctx.fillStyle = '#FAF4EB';
-      bctx.font = 'bold 18px "JetBrains Mono", Consolas, monospace';
+      drawCommandIconCanvas(bctx, btn.iconId, 80, 62, 44, '#42A9F2');
+      bctx.fillStyle = '#EEF2F7';
+      bctx.font = 'bold 18px "Poppins", sans-serif';
       bctx.textAlign = 'center';
       bctx.fillText(btn.label.toUpperCase().slice(0, 11), 80, 134);
 
@@ -845,8 +859,8 @@ export class DepartmentOfficeBuilder {
 
       const btnMat = new THREE.MeshStandardMaterial({
         map: btnTex,
-        emissive: new THREE.Color(0xf2a541),
-        emissiveIntensity: idx === 0 ? 0.48 : 0.14,
+        emissive: new THREE.Color(0x42a9f2),
+        emissiveIntensity: idx === 0 ? 0.25 : 0.04,
         roughness: 0.35
       });
 
@@ -883,10 +897,10 @@ export class DepartmentOfficeBuilder {
     backing.userData = { isGiantScreenWall: true };
     screenGroup.add(backing);
 
-    const glowBorder = new THREE.Mesh(this.geos.box1, this.mats.accentGlow);
-    glowBorder.scale.set(12.35, 4.84, 0.08);
-    glowBorder.position.set(0, 0, -0.03);
-    screenGroup.add(glowBorder);
+    const frameRim = new THREE.Mesh(this.geos.box1, this.mats.deskMetal);
+    frameRim.scale.set(12.32, 4.82, 0.08);
+    frameRim.position.set(0, 0, -0.03);
+    screenGroup.add(frameRim);
 
     const canvas = document.createElement('canvas');
     canvas.width = 1280;
@@ -934,14 +948,14 @@ export class DepartmentOfficeBuilder {
     };
     panelGroup.add(backing);
 
-    const glowBorder = new THREE.Mesh(this.geos.box1, this.mats.accentGlow);
-    glowBorder.scale.set(4.2, 2.5, 0.08);
-    glowBorder.position.set(0, 0, -0.02);
-    glowBorder.userData = {
+    const frameRim = new THREE.Mesh(this.geos.box1, this.mats.deskMetal);
+    frameRim.scale.set(4.2, 2.5, 0.08);
+    frameRim.position.set(0, 0, -0.02);
+    frameRim.userData = {
       stageId: 'zona-panel-agentes-proyecto',
       isProjectAgentsPanelWall: true
     };
-    panelGroup.add(glowBorder);
+    panelGroup.add(frameRim);
 
     const canvas = document.createElement('canvas');
     canvas.width = 768;
@@ -1498,21 +1512,20 @@ export class DepartmentOfficeBuilder {
       const stInfo = snapshot.byId.get(pid) || { status: 'waiting' };
       const status = stInfo.status;
 
-      if (ctrl.chairHaloMat && ctrl.floorRingMat) {
+      if (ctrl.chestLightMat) {
         if (status === 'working' || status === 'deciding') {
-          const pulse = 0.5 + 0.5 * Math.sin(elapsed * 5.2 + ctrl.phaseOffset);
-          ctrl.chairHaloMat.opacity = 0.34 + 0.24 * pulse;
-          ctrl.floorRingMat.opacity = 0.58 + 0.32 * pulse;
+          ctrl.chestLightMat.color.set('#22C55E');
+          ctrl.chestLightMat.emissive.set('#22C55E');
+          ctrl.chestLightMat.emissiveIntensity = 0.85;
         } else if (status === 'waiting_juanse') {
-          const slowPulse = 0.5 + 0.5 * Math.sin(elapsed * 3.0);
-          ctrl.chairHaloMat.opacity = 0.24 + 0.1 * slowPulse;
-          ctrl.floorRingMat.opacity = 0.44 + 0.14 * slowPulse;
-        } else if (status === 'done') {
-          ctrl.chairHaloMat.opacity = 0.16;
-          ctrl.floorRingMat.opacity = 0.28;
+          ctrl.chestLightMat.color.set('#FFB020');
+          ctrl.chestLightMat.emissive.set('#FFB020');
+          ctrl.chestLightMat.emissiveIntensity = 0.85;
         } else {
-          ctrl.chairHaloMat.opacity = 0.015;
-          ctrl.floorRingMat.opacity = 0.04;
+          const baseCol = ctrl.agentAccent || '#8FA3C4';
+          ctrl.chestLightMat.color.set(baseCol);
+          ctrl.chestLightMat.emissive.set(baseCol);
+          ctrl.chestLightMat.emissiveIntensity = status === 'done' ? 0.35 : 0.18;
         }
       }
 
@@ -1622,21 +1635,21 @@ export class DepartmentOfficeBuilder {
     const { snapshot } = this.getWorkflowSnapshot();
     const stInfo = snapshot.byId.get(agentId);
     if (!stInfo) {
-      return { code: 'waiting', label: 'EN ESPERA', dotColor: '#94a3b8' };
+      return { code: 'waiting', label: 'EN ESPERA', dotColor: '#8FA3C4' };
     }
     if (stInfo.status === 'working') {
-      return { code: 'working', label: stInfo.label.toUpperCase(), dotColor: '#F2A541' };
+      return { code: 'working', label: stInfo.label.toUpperCase(), dotColor: '#22C55E' };
     }
     if (stInfo.status === 'deciding') {
-      return { code: 'deciding', label: stInfo.label.toUpperCase(), dotColor: '#E8C26A' };
+      return { code: 'deciding', label: stInfo.label.toUpperCase(), dotColor: '#FFB020' };
     }
     if (stInfo.status === 'waiting_juanse') {
-      return { code: 'waiting_juanse', label: 'ESPERANDO A JUANSE', dotColor: '#FCD34D' };
+      return { code: 'waiting_juanse', label: 'ESPERANDO A JUANSE', dotColor: '#FFB020' };
     }
     if (stInfo.status === 'done') {
-      return { code: 'done', label: 'TERMINÓ ✓', dotColor: '#10B981' };
+      return { code: 'done', label: 'TERMINÓ ✓', dotColor: '#22C55E' };
     }
-    return { code: 'waiting', label: 'EN ESPERA', dotColor: '#94a3b8' };
+    return { code: 'waiting', label: 'EN ESPERA', dotColor: '#8FA3C4' };
   }
 
   buildNormalizedSnapshot(elapsed) {

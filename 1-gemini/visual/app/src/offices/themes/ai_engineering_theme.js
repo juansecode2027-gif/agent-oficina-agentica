@@ -17,26 +17,26 @@ export const AI_ENGINEERING_THEME = {
   floorSubtitle: 'ESTUDIO ARENA AL ATARDECER · AI ENGINEERING',
 
   palette: {
-    sceneBackground: 0x2c2119,
-    fogColor: 0x2c2119,
-    accentHex: 0xf2a541,
-    accentCss: '#F2A541',
-    accentSoftCss: 'rgba(242, 165, 65, 0.22)',
-    background: 0x2c2119,
-    fog: 0x2c2119,
-    floorMain: 0x3a2c22,
-    floorWorkZone: 0x433226,
-    floorCommandZone: 0x4b382a,
-    wallMain: 0x4a3a2e,
-    wallAccent: 0x433328,
-    deskSurface: 0xd9c3a0,
-    deskLegs: 0x4d3d30,
-    chairBody: 0x3e3229,
-    serverRack: 0x2a2018,
-    glassTint: 0xe8c26a,
-    robotChassisMain: 0xe2e8f0,
+    sceneBackground: 0xd8d3ca,
+    fogColor: 0xd8d3ca,
+    accentHex: 0x42a9f2,
+    accentCss: '#42A9F2',
+    accentSoftCss: 'rgba(66, 169, 242, 0.18)',
+    background: 0xd8d3ca,
+    fog: 0xd8d3ca,
+    floorMain: 0xa29a8e,
+    floorWorkZone: 0xb1a99c,
+    floorCommandZone: 0xb1a99c,
+    wallMain: 0xcbc4b9,
+    wallAccent: 0xcbc4b9,
+    deskSurface: 0xd9c2a2,
+    deskLegs: 0x454c56,
+    chairBody: 0x343a44,
+    serverRack: 0x262c36,
+    glassTint: 0xcbd5e1,
+    robotChassisMain: 0xe6eaf0,
     robotChassisLeader: 0xf8fafc,
-    robotJointDark: 0x2e2a28
+    robotJointDark: 0x2b313a
   },
 
   zones: {
@@ -51,35 +51,35 @@ export const AI_ENGINEERING_THEME = {
     entrada: {
       id: 'entrada',
       label: 'Entrada y diseño',
-      color: '#C8643B',
+      color: '#8C8478',
       center: [-9.2, 2.5],
       size: [4.6, 6.2]
     },
     'ola-1': {
       id: 'ola-1',
       label: 'Ola 1 (en paralelo)',
-      color: '#2F7F7A',
+      color: '#8C8478',
       center: [-4.8, -5.0],
       size: [13.8, 4.2]
     },
     'ola-2': {
       id: 'ola-2',
       label: 'Ola 2 y orquestación',
-      color: '#3D5A8C',
+      color: '#8C8478',
       center: [5.8, -3.3],
       size: [6.6, 7.6]
     },
     revision: {
       id: 'revision',
       label: 'Revisión',
-      color: '#8A4F7D',
+      color: '#8C8478',
       center: [5.8, 4.2],
       size: [6.6, 5.0]
     },
     juanse: {
       id: 'juanse',
       label: 'Puesto de Juanse (aprueba)',
-      color: '#E8C26A',
+      color: '#D9A441',
       center: [-2.2, 6.8],
       size: [5.2, 4.2]
     }

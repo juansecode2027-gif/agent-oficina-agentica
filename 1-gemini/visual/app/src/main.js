@@ -1228,6 +1228,14 @@ class DubaiMegafactoryApp {
     }
   }
 
+  syncOfficeFlowVisibility() {
+    if (!this.conceptConfig?.isDepartmentOffice) return;
+    this.builder?.setFlowVisibility?.({
+      flowViewActive: Boolean(this.isOfficeFlowExpanded),
+      selectedActorId: this.selectedStage?.isOfficeAgent ? this.selectedStage.id : null
+    });
+  }
+
   closeContextCard() {
     this.isContextCardOpen = false;
     this.selectedStage = null;
@@ -1238,6 +1246,7 @@ class DubaiMegafactoryApp {
         this.builder.setSelectedStageHighlight(null);
       }
     }
+    this.syncOfficeFlowVisibility();
     const card = document.getElementById('context-card');
     if (card) {
       card.classList.add('hidden');
@@ -1247,15 +1256,16 @@ class DubaiMegafactoryApp {
   }
 
   highlightActiveSector(stageId) {
+    const isOffice = Boolean(this.conceptConfig?.isDepartmentOffice);
     document.querySelectorAll('.warehouse-nav-btn').forEach((el) => {
       const isMatch = el.id === `nav-btn-${stageId}`;
-      el.classList.toggle('border-amber-400', isMatch);
+      el.classList.toggle(isOffice ? 'border-[#42A9F2]' : 'border-amber-400', isMatch);
       el.classList.toggle('bg-white/15', isMatch);
     });
     document.querySelectorAll('.rail-sector-btn').forEach((el) => {
       const isMatch = el.id === `rail-btn-${stageId}`;
       el.classList.toggle('ring-2', isMatch);
-      el.classList.toggle('ring-amber-400', isMatch);
+      el.classList.toggle(isOffice ? 'ring-[#42A9F2]' : 'ring-amber-400', isMatch);
       el.classList.toggle('bg-white/20', isMatch);
     });
     document.querySelectorAll('.minimap-point').forEach((el) => {
@@ -1706,6 +1716,7 @@ class DubaiMegafactoryApp {
 
     this.flyToView(nextPos, nextTarget, enterInterior);
     this.updateContextCard(stage);
+    this.syncOfficeFlowVisibility();
   }
 
   resetOverview() {
@@ -1744,13 +1755,13 @@ class DubaiMegafactoryApp {
       btnContainer.innerHTML = buttons
         .map((b) => {
           const active = b.id === activeMode;
-          const svg = getCommandIconSvg(b.iconId || b.id, active ? '#EEF2F7' : '#8FA3C4');
+          const svg = getCommandIconSvg(b.iconId || b.id, active ? '#08121E' : '#8FA3C4');
           return `
             <button
               data-office-mode="${b.id}"
-              class="office-mode-btn px-2.5 py-1 rounded-lg border text-[13px] font-medium flex items-center gap-1.5 transition ${
+              class="office-mode-btn px-2.5 py-1 rounded-lg border text-[13px] font-semibold flex items-center gap-1.5 transition ${
                 active
-                  ? 'bg-[#42A9F2] border-[#42A9F2] text-white'
+                  ? 'bg-[#42A9F2] border-[#42A9F2] text-[#08121E]'
                   : 'bg-[#131F36] hover:bg-[#162540] border-[#1F2F4D] text-[#EEF2F7]'
               }"
             >
@@ -2740,9 +2751,7 @@ class DubaiMegafactoryApp {
         this._officeAccordionBound = true;
         accEl.addEventListener('toggle', () => {
           this.isOfficeFlowExpanded = Boolean(accEl.open);
-          if (typeof this.builder?.setFlowViewActive === 'function') {
-            this.builder.setFlowViewActive(this.isOfficeFlowExpanded);
-          }
+          this.syncOfficeFlowVisibility();
           const card = document.getElementById('context-card');
           if (card && this.isContextCardOpen && this.conceptConfig?.isDepartmentOffice) {
             const fpRect = flowPanel?.getBoundingClientRect();
