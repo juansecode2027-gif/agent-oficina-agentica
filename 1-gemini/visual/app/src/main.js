@@ -85,7 +85,7 @@ class DubaiMegafactoryApp {
     this.initInteraction();
     document.getElementById('btn-open-tablero-top')?.addEventListener('click', (e) => {
       e.stopPropagation();
-      this.openTableroAgentes('#ai-engineering/resumen');
+      this.openTableroAgentes('#proyecto');
     });
     if (
       new URLSearchParams(window.location.search).get('panel') === 'tablero' ||
@@ -208,12 +208,21 @@ class DubaiMegafactoryApp {
 
     this.panelAgentesModal = new PanelAgentesModal({
       getQualityMode: () => this.qualityMode,
-      onOpenStateChange: syncModalPauseState
+      onOpenStateChange: syncModalPauseState,
+      onOpenProyectoRepos: () => this.openTableroAgentes('#proyecto/repos')
     });
     window.__panelAgentesModal = this.panelAgentesModal;
 
     this.tableroOverlay = new TableroAgentesOverlay({
-      onOpenStateChange: syncModalPauseState
+      onOpenStateChange: syncModalPauseState,
+      onOpenAgentSheet: (deptId, agentId) => {
+        this.panelAgentesModal?.open({
+          topTab: 'project',
+          deptId,
+          agentId,
+          agentView: 'loops'
+        });
+      }
     });
     window.__tableroOverlay = this.tableroOverlay;
 
@@ -1389,7 +1398,7 @@ class DubaiMegafactoryApp {
           return;
         }
         if (hitObj.userData?.isGiantScreenWall) {
-          this.openTableroAgentes('#ai-engineering/resumen');
+          this.openTableroAgentes('#proyecto');
           return;
         }
         if (hitObj.userData?.openConceptId && CONCEPTS[hitObj.userData.openConceptId]) {
@@ -1446,7 +1455,7 @@ class DubaiMegafactoryApp {
           }
           if (hitObj.userData?.isGiantScreenWall) {
             if (tooltip) {
-              tooltip.innerHTML = `<span class="text-[#42A9F2] font-semibold">Pantalla Gigante</span> · Clic para abrir el Tablero de agentes (AI Engineering) ↗`;
+              tooltip.innerHTML = `<span class="text-[#42A9F2] font-semibold">Pantalla Gigante</span> · Clic para abrir el Tablero del proyecto (Dos puertas) ↗`;
               tooltip.style.left = `${Math.min(window.innerWidth - 260, e.clientX + 14)}px`;
               tooltip.style.top = `${Math.max(64, e.clientY - 18)}px`;
               tooltip.classList.remove('hidden');

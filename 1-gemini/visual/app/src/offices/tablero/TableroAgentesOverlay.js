@@ -16,6 +16,8 @@ import {
   buildModelsDonutSvg
 } from './tablero_charts.js';
 import { injectTableroStylesOnce } from './tablero_styles.js';
+import { PanelesProyectoRepository } from '../datasource/PanelesProyectoDataSource.js';
+import { FABRICA_TABS, REPO_TABS, renderProyectoStage } from './proyecto_views.js';
 
 function esc(str) {
   return String(str ?? '')
@@ -39,6 +41,9 @@ function initialsOf(name) {
 export class TableroAgentesOverlay {
   constructor(options = {}) {
     this.onOpenStateChange = options.onOpenStateChange || null;
+    this.onOpenAgentSheet = options.onOpenAgentSheet || null;
+    this.proyectoRepository = options.proyectoRepository || new PanelesProyectoRepository();
+    this.proyectoResult = null;
     this.isOpen = false;
     this.rootEl = null;
 
@@ -56,7 +61,9 @@ export class TableroAgentesOverlay {
       chartLeftMode: 'orden',
       chartRightMode: 'combo',
       searchQuery: '',
-      foldOthers: false
+      foldOthers: false,
+      proyectoRoute: { view: 'portada', tab: 'resumen', repoId: null },
+      proyectoHarnessOpen: { loops: true, proceso: false, permisos: false }
     };
 
     injectTableroStylesOnce();
@@ -66,6 +73,7 @@ export class TableroAgentesOverlay {
   bindGlobalEvents() {
     this._onKeyDown = (ev) => {
       if (!this.isOpen) return;
+      if (window.__panelAgentesModal?.isOpen) return;
       if (ev.target && ['INPUT', 'TEXTAREA'].includes(ev.target.tagName)) return;
 
       if (ev.key === 'Escape') {
@@ -73,8 +81,49 @@ export class TableroAgentesOverlay {
         ev.stopPropagation();
         if (this.rootEl?.querySelector('#tb-sidebar')?.classList.contains('open')) {
           this.closeMobileMenu();
+        } else if (this.state.mode === 'proyecto') {
+          const r = this.state.proyectoRoute;
+          if (r.view === 'repo' && r.tab !== 'resumen') {
+            this.navigateProyecto('repo', r.repoId, 'resumen');
+          } else if (r.view === 'repo') {
+            this.navigateProyecto('repos');
+          } else if (r.view === 'repos') {
+            this.navigateProyecto('portada');
+          } else if (r.view === 'fabrica' && r.tab !== 'resumen') {
+            this.navigateProyecto('fabrica', 'resumen');
+          } else if (r.view === 'fabrica') {
+            this.navigateProyecto('portada');
+          } else {
+            this.close();
+          }
         } else {
           this.close();
+        }
+        return;
+      }
+
+      if (this.state.mode === 'proyecto') {
+        const r = this.state.proyectoRoute;
+        if (r.view === 'fabrica') {
+          const tabIds = ['resumen', ...FABRICA_TABS.map((t) => t.id)];
+          const idx = tabIds.indexOf(r.tab);
+          if (ev.key === 'ArrowRight' && idx < tabIds.length - 1) {
+            ev.preventDefault();
+            this.navigateProyecto('fabrica', tabIds[idx + 1]);
+          } else if (ev.key === 'ArrowLeft' && idx > 0) {
+            ev.preventDefault();
+            this.navigateProyecto('fabrica', tabIds[idx - 1]);
+          }
+        } else if (r.view === 'repo') {
+          const tabIds = ['resumen', ...REPO_TABS.map((t) => t.id)];
+          const idx = tabIds.indexOf(r.tab);
+          if (ev.key === 'ArrowRight' && idx < tabIds.length - 1) {
+            ev.preventDefault();
+            this.navigateProyecto('repo', r.repoId, tabIds[idx + 1]);
+          } else if (ev.key === 'ArrowLeft' && idx > 0) {
+            ev.preventDefault();
+            this.navigateProyecto('repo', r.repoId, tabIds[idx - 1]);
+          }
         }
         return;
       }
@@ -135,6 +184,10 @@ export class TableroAgentesOverlay {
           </div>
 
           <nav class="tb-sidebar-nav" aria-label="Menú principal">
+            <button type="button" class="tb-proyecto-nav-btn" id="tb-btn-proyecto">
+              <span>Proyecto · Dos puertas</span>
+              <span aria-hidden="true">›</span>
+            </button>
             <button type="button" class="tb-nav-btn" id="tb-btn-overview">
               <span class="tb-nav-left">
                 <svg class="tb-line-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -189,6 +242,7 @@ export class TableroAgentesOverlay {
     document.body.appendChild(el);
     this.rootEl = el;
 
+    el.querySelector('#tb-btn-proyecto')?.addEventListener('click', () => this.navigateProyecto('portada'));
     el.querySelector('#tb-btn-overview').addEventListener('click', () => this.navigate('office'));
     el.querySelector('#tb-btn-unfold').addEventListener('click', () => {
       this.state.foldOthers = false;
@@ -230,16 +284,20 @@ export class TableroAgentesOverlay {
       this.onOpenStateChange(true);
     }
 
-    const loaded = await loadTableroData();
+    const [loaded, proyectoLoaded] = await Promise.all([
+      loadTableroData(),
+      this.proyectoRepository.load()
+    ]);
     this.departments = loaded.departments;
     this.deptById = new Map(this.departments.map((d) => [d.id, d]));
     this.liveFeedConnected = loaded.liveFeedConnected;
     this.liveRunsCount = loaded.liveRunsCount;
+    this.proyectoResult = proyectoLoaded;
 
     if (initialHash) {
       window.location.hash = initialHash;
     } else if (!window.location.hash) {
-      window.location.hash = '#ai-engineering/resumen';
+      window.location.hash = '#proyecto';
     }
 
     this.parseHash();
@@ -268,13 +326,55 @@ export class TableroAgentesOverlay {
   hasKnownHash(rawHash = window.location.hash) {
     const raw = String(rawHash || '').replace(/^#/, '').trim();
     if (!raw) return false;
-    if (raw === 'toda-la-oficina') return true;
+    if (raw === 'toda-la-oficina' || raw === 'proyecto' || raw.startsWith('proyecto/')) return true;
     const [deptSlug] = raw.split('/');
     return this.deptById.has(deptSlug);
   }
 
   parseHash() {
     const raw = window.location.hash.replace(/^#/, '').trim();
+    if (raw === 'proyecto' || raw.startsWith('proyecto/')) {
+      this.state.mode = 'proyecto';
+      this.state.foldOthers = false;
+      this.state.summaryDetailIdx = null;
+      const parts = raw.split('/').filter(Boolean);
+
+      if (parts.length === 1) {
+        this.state.proyectoRoute = { view: 'portada', tab: 'resumen', repoId: null };
+        return;
+      }
+
+      if (parts[1] === 'fabrica') {
+        const sub = parts[2] || 'resumen';
+        const valid = sub === 'resumen' || FABRICA_TABS.some((t) => t.id === sub);
+        this.state.proyectoRoute = {
+          view: 'fabrica',
+          tab: valid ? sub : 'resumen',
+          repoId: null
+        };
+        return;
+      }
+
+      if (parts[1] === 'repos') {
+        if (!parts[2]) {
+          this.state.proyectoRoute = { view: 'repos', tab: 'resumen', repoId: null };
+          return;
+        }
+        const repoId = decodeURIComponent(parts[2]);
+        const sub = parts[3] || 'resumen';
+        const valid = sub === 'resumen' || REPO_TABS.some((t) => t.id === sub);
+        this.state.proyectoRoute = {
+          view: 'repo',
+          tab: valid ? sub : 'resumen',
+          repoId
+        };
+        return;
+      }
+
+      this.state.proyectoRoute = { view: 'portada', tab: 'resumen', repoId: null };
+      return;
+    }
+
     if (!raw || raw === 'toda-la-oficina') {
       this.state.mode = 'office';
       this.state.foldOthers = false;
@@ -301,6 +401,27 @@ export class TableroAgentesOverlay {
       : TABLERO_TOPICS.some((t) => t.id === topicSlug)
         ? topicSlug
         : 'resumen';
+  }
+
+  navigateProyecto(view, arg1, arg2) {
+    let targetHash = '#proyecto';
+    if (view === 'fabrica') {
+      targetHash = arg1 && arg1 !== 'resumen' ? `#proyecto/fabrica/${arg1}` : '#proyecto/fabrica';
+    } else if (view === 'repos') {
+      targetHash = '#proyecto/repos';
+    } else if (view === 'repo' && arg1) {
+      const slug = encodeURIComponent(arg1);
+      targetHash = arg2 && arg2 !== 'resumen' ? `#proyecto/repos/${slug}/${arg2}` : `#proyecto/repos/${slug}`;
+    }
+
+    if (window.location.hash !== targetHash) {
+      window.location.hash = targetHash;
+    } else {
+      this.parseHash();
+      this.render();
+    }
+    this.closeMobileMenu();
+    if (this.rootEl) this.rootEl.scrollTop = 0;
   }
 
   navigate(mode, deptId, topicId) {
@@ -337,6 +458,7 @@ export class TableroAgentesOverlay {
     const root = this.rootEl;
     if (!root) return;
 
+    root.querySelector('#tb-btn-proyecto')?.setAttribute('aria-current', this.state.mode === 'proyecto' ? 'page' : 'false');
     root.querySelector('#tb-btn-overview').setAttribute('aria-current', this.state.mode === 'office' ? 'page' : 'false');
     root.querySelector('#tb-btn-unfold').hidden = !(this.state.mode === 'dept' && this.state.foldOthers);
     root.querySelector('#tb-pisos-lbl').textContent = `Pisos · ${this.departments.length}`;
@@ -1146,6 +1268,68 @@ export class TableroAgentesOverlay {
     const footerEl = root.querySelector('#tb-pager-footer');
     const dockEl = root.querySelector('#tb-right-dock');
 
+    if (this.state.mode === 'proyecto') {
+      dockEl.hidden = true;
+      const r = this.state.proyectoRoute;
+      let crumbLabel = 'Proyecto · Dos puertas';
+      let dotColor = '#42A9F2';
+      if (r.view === 'fabrica') {
+        crumbLabel = r.tab === 'resumen' ? 'Proyecto › La fábrica › Resumen' : `Proyecto › La fábrica › ${r.tab}`;
+        dotColor = '#42A9F2';
+      } else if (r.view === 'repos') {
+        crumbLabel = 'Proyecto › Los repositorios';
+        dotColor = '#7C5CF2';
+      } else if (r.view === 'repo') {
+        crumbLabel =
+          r.tab === 'resumen'
+            ? `Proyecto › Repositorios › ${r.repoId}`
+            : `Proyecto › Repositorios › ${r.repoId} › ${r.tab}`;
+        dotColor = '#7C5CF2';
+      }
+
+      crumbEl.textContent = '';
+      const leftSpan = document.createElement('span');
+      leftSpan.className = 'tb-crumb-left';
+      const dot = document.createElement('span');
+      dot.className = 'tb-crumb-dot';
+      dot.style.background = dotColor;
+      const lbl = document.createElement('span');
+      lbl.textContent = crumbLabel;
+      leftSpan.appendChild(dot);
+      leftSpan.appendChild(lbl);
+
+      const rightSpan = document.createElement('span');
+      rightSpan.className = 'tb-crumb-right';
+      const hashSpan = document.createElement('span');
+      hashSpan.className = 'tb-crumb-hash';
+      hashSpan.textContent = window.location.hash || '#proyecto';
+      const closeBtn = document.createElement('button');
+      closeBtn.type = 'button';
+      closeBtn.className = 'tb-close-3d-btn';
+      closeBtn.id = 'tb-close-btn';
+      closeBtn.textContent = '← Volver a oficina 3D';
+      closeBtn.addEventListener('click', () => this.close());
+      rightSpan.appendChild(hashSpan);
+      rightSpan.appendChild(closeBtn);
+      crumbEl.appendChild(leftSpan);
+      crumbEl.appendChild(rightSpan);
+
+      footerEl.textContent = '';
+      const allBtn = document.createElement('button');
+      allBtn.type = 'button';
+      allBtn.className = 'tb-pager-btn';
+      allBtn.id = 'tb-proyecto-to-office';
+      allBtn.textContent = 'Ver los 8 departamentos (#toda-la-oficina) →';
+      allBtn.addEventListener('click', () => this.navigate('office'));
+      const hint = document.createElement('span');
+      hint.style.fontSize = '12px';
+      hint.style.color = 'var(--tb-text-muted)';
+      hint.textContent = 'Esc retrocede un nivel · Botón Atrás compatible';
+      footerEl.appendChild(hint);
+      footerEl.appendChild(allBtn);
+      return;
+    }
+
     if (this.state.mode === 'office') {
       dockEl.hidden = true;
       crumbEl.innerHTML = `
@@ -1208,10 +1392,32 @@ export class TableroAgentesOverlay {
 
   render() {
     if (!this.rootEl) return;
+
+    const shell = this.rootEl.querySelector('.tb-shell');
+    if (shell) {
+      shell.classList.toggle('tb-shell--proyecto', this.state.mode === 'proyecto');
+    }
+
     this.renderSidebar();
 
     const stage = this.rootEl.querySelector('#tb-stage');
-    if (this.state.mode === 'office') {
+    if (this.state.mode === 'proyecto') {
+      const r = this.state.proyectoRoute;
+      this.rootEl.style.setProperty(
+        '--tb-dept-color',
+        r.view === 'repos' || r.view === 'repo' ? '#7C5CF2' : '#42A9F2'
+      );
+      renderProyectoStage(stage, this.proyectoResult, r, { harnessOpen: this.state.proyectoHarnessOpen }, {
+        navigateProyecto: (view, arg1, arg2) => this.navigateProyecto(view, arg1, arg2),
+        navigateDept: (deptId, topicId) => this.navigate('dept', deptId, topicId),
+        rerender: () => this.render(),
+        onOpenAgentSheet: (deptId, agentId) => {
+          if (typeof this.onOpenAgentSheet === 'function') {
+            this.onOpenAgentSheet(deptId, agentId);
+          }
+        }
+      });
+    } else if (this.state.mode === 'office') {
       this.rootEl.style.setProperty('--tb-dept-color', '#42A9F2');
       stage.innerHTML = this.renderOfficeOverview();
       stage.querySelectorAll('[data-tb-jump-dept]').forEach((btn) => {

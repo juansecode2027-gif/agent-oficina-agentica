@@ -1220,6 +1220,816 @@ export function injectTableroStylesOnce() {
       .tb-kpi-4 { grid-template-columns: 1fr; }
     }
 
+    /* ==================== PROYECTO «DOS PUERTAS» · BRANDING FOX ADMIN ==================== */
+    .tb-kpi-solid.cyan { background: var(--tb-cyan); }
+    .tb-kpi-solid.cream {
+      background: var(--tb-cream);
+      border: 1px solid var(--tb-cream-border);
+      color: #14213D;
+    }
+    .tb-kpi-solid.cream .tb-kpi-num { color: #14213D; }
+    .tb-kpi-solid.cream .tb-kpi-lbl { color: #52607A; }
+    .tb-kpi-solid.cream .tb-kpi-sub { color: #64748B; }
+    .tb-kpi-solid.cream .tb-kpi-icon { color: #B4690E; }
+
+    .tb-proyecto-nav-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 11px;
+      margin-bottom: 6px;
+      border-radius: var(--tb-radius);
+      border: 1px solid rgba(66, 169, 242, 0.35);
+      background: rgba(66, 169, 242, 0.12);
+      color: var(--tb-text-main);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .tb-proyecto-nav-btn:hover {
+      border-color: var(--tb-sky);
+      background: rgba(66, 169, 242, 0.22);
+    }
+
+    .tb-proyecto-nav-btn[aria-current="page"] {
+      background: var(--tb-sky);
+      border-color: var(--tb-sky);
+      color: #091326;
+      font-weight: 600;
+    }
+
+    .py-wrap {
+      width: 100%;
+      max-width: 1320px;
+      margin: 0 auto;
+    }
+
+    .py-hero-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .py-h1 {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--tb-text-main);
+    }
+
+    .py-lead {
+      margin: 6px 0 0;
+      font-size: 14.5px;
+      color: var(--tb-text-muted);
+      max-width: 720px;
+    }
+
+    .py-example-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: var(--tb-radius);
+      border: 1px solid rgba(255, 176, 32, 0.45);
+      background: rgba(255, 176, 32, 0.14);
+      color: #FFD075;
+      font-size: 11.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    /* Dos puertas (#proyecto) */
+    .py-doors-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .py-door {
+      --py-accent: var(--tb-sky);
+      --py-accent-text: var(--tb-sky);
+      --py-accent-soft: rgba(66, 169, 242, 0.14);
+      --py-btn-ink: #091326;
+      display: flex;
+      flex-direction: column;
+      background: var(--tb-bg-panel);
+      border: 1px solid var(--tb-border);
+      border-radius: 12px;
+      overflow: hidden;
+      cursor: pointer;
+      text-align: left;
+      color: var(--tb-text-main);
+      font-family: inherit;
+      padding: 0;
+      box-shadow: var(--tb-shadow);
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .py-door--repos {
+      --py-accent: var(--tb-violet);
+      --py-accent-text: var(--tb-violet-text);
+      --py-accent-soft: var(--tb-violet-soft);
+      --py-btn-ink: #FFFFFF;
+    }
+
+    .py-door:hover {
+      transform: translateY(-2px);
+      border-color: var(--py-accent);
+      box-shadow: 0 10px 28px rgba(4, 9, 20, 0.45);
+    }
+
+    .py-door-stripe {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 15px 22px;
+      background: linear-gradient(135deg, #1E6EC7 0%, #3798E4 100%);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .py-door--repos .py-door-stripe {
+      background: linear-gradient(135deg, #5B3FD1 0%, #7C5CF2 100%);
+    }
+
+    .py-door-num {
+      font-size: 40px;
+      font-weight: 700;
+      line-height: 1;
+      color: #FFFFFF;
+    }
+
+    .py-door-kicker {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: rgba(255, 255, 255, 0.94);
+    }
+
+    .py-door-body {
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      flex: 1;
+    }
+
+    .py-door-title {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 600;
+      color: var(--tb-text-main);
+    }
+
+    .py-door-desc {
+      margin: 0;
+      font-size: 13px;
+      color: var(--tb-text-muted);
+      line-height: 1.5;
+    }
+
+    .py-door-stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: auto;
+    }
+
+    .py-door-stats .tb-kpi-solid {
+      padding: 13px 12px;
+      gap: 8px;
+    }
+
+    .py-door-stats .tb-kpi-num {
+      font-size: 21px;
+    }
+
+    .py-door-stats .tb-kpi-icon {
+      width: 28px;
+      height: 28px;
+    }
+
+    .py-door-stat {
+      background: var(--tb-bg-panel-alt);
+      border: 1px solid var(--tb-border);
+      border-radius: 8px;
+      padding: 12px;
+    }
+
+    .py-door-stat-num {
+      font-size: 21px;
+      font-weight: 700;
+      color: var(--py-accent-text);
+      line-height: 1.15;
+    }
+
+    .py-door-stat-lbl {
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--tb-text-muted);
+    }
+
+    .py-door-footer {
+      padding: 0 22px 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .py-door-enter {
+      margin-left: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 18px;
+      border-radius: var(--tb-radius);
+      background: var(--py-accent);
+      color: var(--py-btn-ink);
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+
+    /* Marco de objetivo (Panel 1 / Panel 2) */
+    .py-frame {
+      --py-accent: var(--tb-sky);
+      --py-accent-text: var(--tb-sky);
+      --py-accent-soft: rgba(66, 169, 242, 0.14);
+      --py-active-ink: #091326;
+      background: var(--tb-bg-panel);
+      border: 1px solid var(--tb-border);
+      border-top: 5px solid var(--py-accent);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: var(--tb-shadow);
+    }
+
+    .py-frame--repos {
+      --py-accent: var(--tb-violet);
+      --py-accent-text: var(--tb-violet-text);
+      --py-accent-soft: var(--tb-violet-soft);
+      --py-active-ink: #FFFFFF;
+    }
+
+    .py-frame-head {
+      padding: 18px 22px 16px;
+      border-bottom: 1px solid var(--tb-border);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.02), transparent);
+    }
+
+    .py-frame-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .py-back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: var(--tb-radius);
+      border: 1px solid var(--tb-border-soft);
+      background: var(--tb-bg-panel-alt);
+      color: var(--tb-text-main);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .py-back-btn:hover {
+      border-color: var(--py-accent);
+      color: var(--py-accent-text);
+    }
+
+    .py-title-btn {
+      background: transparent;
+      border: none;
+      padding: 0;
+      margin: 0;
+      font-family: inherit;
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--tb-text-main);
+      cursor: pointer;
+      text-align: left;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .py-title-btn:hover {
+      color: var(--py-accent-text);
+    }
+
+    .py-goal-text {
+      margin: 6px 0 0;
+      font-size: 14px;
+      color: var(--tb-text-muted);
+      max-width: 820px;
+    }
+
+    .py-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .py-tab {
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--tb-border-soft);
+      background: var(--tb-bg-app);
+      color: var(--tb-text-muted);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .py-tab:hover {
+      color: var(--tb-text-main);
+      border-color: var(--py-accent);
+    }
+
+    .py-tab.is-active {
+      background: var(--py-accent);
+      border-color: var(--py-accent);
+      color: var(--py-active-ink);
+    }
+
+    .py-frame-body {
+      padding: 20px 22px 24px;
+    }
+
+    /* Cifras grandes y tarjetas */
+    .py-stat-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .py-stat-grid--3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .py-stat-card {
+      background: var(--tb-bg-panel-alt);
+      border: 1px solid var(--tb-border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .py-stat-lbl {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--tb-text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .py-stat-num {
+      font-size: 28px;
+      font-weight: 700;
+      line-height: 1.1;
+      color: var(--py-accent-text);
+    }
+
+    .py-stat-sub {
+      font-size: 13px;
+      color: var(--tb-text-muted);
+    }
+
+    .py-card {
+      background: var(--tb-bg-panel-alt);
+      border: 1px solid var(--tb-border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .py-card:last-child {
+      margin-bottom: 0;
+    }
+
+    .py-card-title {
+      margin: 0 0 12px;
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--tb-text-main);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Barras de gasto / RAG */
+    .py-meter-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+      font-size: 13.5px;
+    }
+
+    .py-meter-track {
+      position: relative;
+      height: 12px;
+      border-radius: 999px;
+      background: var(--tb-bg-app);
+      border: 1px solid var(--tb-border);
+      overflow: visible;
+    }
+
+    .py-meter-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--py-accent);
+      max-width: 100%;
+    }
+
+    .py-rag-goal-pin {
+      position: absolute;
+      top: -5px;
+      bottom: -5px;
+      width: 3px;
+      background: var(--tb-green);
+      border-radius: 2px;
+      box-shadow: 0 0 0 2px var(--tb-bg-panel-alt);
+    }
+
+    /* Agentes grid */
+    .py-agents-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .py-agent-card {
+      background: var(--tb-bg-panel-alt);
+      border: 1px solid var(--tb-border);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      text-align: left;
+      color: var(--tb-text-main);
+      font-family: inherit;
+      cursor: pointer;
+      transition: border-color 0.16s ease, transform 0.16s ease;
+    }
+
+    .py-agent-card:hover {
+      border-color: var(--py-accent);
+      transform: translateY(-2px);
+    }
+
+    .py-agent-head {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .py-agent-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--py-accent-soft);
+      border: 1px solid var(--py-accent);
+      color: var(--py-accent-text);
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .py-agent-name {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--tb-text-main);
+    }
+
+    .py-agent-role {
+      font-size: 12.5px;
+      color: var(--tb-text-muted);
+    }
+
+    .py-agent-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+      color: var(--tb-text-muted);
+    }
+
+    /* Insignias y estados */
+    .py-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: var(--tb-radius);
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid transparent;
+    }
+
+    .py-pill--opus {
+      background: rgba(255, 176, 32, 0.16);
+      color: #FFD075;
+      border-color: rgba(255, 176, 32, 0.4);
+    }
+
+    .py-pill--sonnet {
+      background: rgba(66, 169, 242, 0.15);
+      color: #7CC8FF;
+      border-color: rgba(66, 169, 242, 0.4);
+    }
+
+    .py-pill--ok {
+      background: rgba(34, 197, 94, 0.16);
+      color: #7BF0A5;
+      border-color: rgba(34, 197, 94, 0.4);
+    }
+
+    .py-pill--medio {
+      background: rgba(255, 176, 32, 0.16);
+      color: #FFD075;
+      border-color: rgba(255, 176, 32, 0.4);
+    }
+
+    .py-pill--mal {
+      background: rgba(224, 58, 92, 0.16);
+      color: #FF8AA2;
+      border-color: rgba(224, 58, 92, 0.42);
+    }
+
+    .py-pill--muted {
+      background: rgba(143, 163, 196, 0.14);
+      color: var(--tb-text-muted);
+      border-color: var(--tb-border-soft);
+    }
+
+    /* Tarjetas desplegables (Arnés) */
+    .py-acc-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .py-acc-card {
+      background: var(--tb-bg-panel-alt);
+      border: 1px solid var(--tb-border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .py-acc-btn {
+      width: 100%;
+      padding: 15px 16px;
+      background: transparent;
+      border: none;
+      color: var(--tb-text-main);
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .py-acc-btn:hover {
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .py-acc-body {
+      padding: 0 16px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .py-steps-chain {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .py-step-node {
+      padding: 5px 10px;
+      border-radius: var(--tb-radius);
+      background: var(--tb-bg-app);
+      border: 1px solid var(--tb-border-soft);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--tb-text-main);
+    }
+
+    /* LLM barra apilada */
+    .py-stacked-bar {
+      display: flex;
+      height: 16px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: var(--tb-bg-app);
+      border: 1px solid var(--tb-border);
+      margin: 12px 0;
+    }
+
+    .py-stack-seg--opus {
+      background: var(--tb-amber);
+    }
+
+    .py-stack-seg--sonnet {
+      background: var(--tb-sky);
+    }
+
+    /* Kanban de repositorios (4 columnas) */
+    .py-kanban {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .py-kanban-col {
+      background: var(--tb-bg-app);
+      border: 1px solid var(--tb-border);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-height: 220px;
+    }
+
+    .py-kanban-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--tb-border);
+    }
+
+    .py-kanban-title {
+      margin: 0;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--tb-text-main);
+    }
+
+    .py-repo-card {
+      background: var(--tb-bg-panel-alt);
+      border: 1px solid var(--tb-border);
+      border-radius: 12px;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      text-align: left;
+      font-family: inherit;
+      color: var(--tb-text-main);
+      cursor: pointer;
+      transition: border-color 0.16s ease, transform 0.16s ease;
+    }
+
+    .py-repo-card:hover {
+      border-color: var(--py-accent);
+      transform: translateY(-2px);
+    }
+
+    .py-repo-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--tb-text-main);
+      word-break: break-word;
+    }
+
+    .py-repo-metric {
+      font-size: 26px;
+      font-weight: 700;
+      line-height: 1.1;
+      color: var(--py-accent-text);
+    }
+
+    /* Filas y barras Antes/Después */
+    .py-kv-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .py-kv-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--tb-bg-app);
+      border: 1px solid var(--tb-border);
+    }
+
+    .py-compare-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .py-compare-row {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-top: 8px;
+    }
+
+    .py-compare-track {
+      height: 10px;
+      border-radius: 999px;
+      background: var(--tb-bg-app);
+      border: 1px solid var(--tb-border);
+      overflow: hidden;
+    }
+
+    .py-compare-fill--before {
+      height: 100%;
+      background: rgba(224, 58, 92, 0.72);
+      border-radius: 999px;
+    }
+
+    .py-compare-fill--after {
+      height: 100%;
+      background: var(--tb-green);
+      border-radius: 999px;
+    }
+
+    .py-empty-state {
+      background: var(--tb-bg-app);
+      border: 1px dashed var(--tb-border-soft);
+      border-radius: 12px;
+      padding: 36px 20px;
+      text-align: center;
+    }
+
+    .py-chips-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    @media (max-width: 1120px) {
+      .py-stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .py-kanban { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .py-agents-grid, .py-acc-grid, .py-compare-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 880px) {
+      .py-doors-grid { grid-template-columns: 1fr; }
+      .py-door-stats { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 600px) {
+      .py-stat-grid, .py-stat-grid--3, .py-kanban, .py-agents-grid, .py-acc-grid, .py-compare-grid {
+        grid-template-columns: 1fr;
+      }
+      .py-frame-head, .py-frame-body {
+        padding-left: 14px;
+        padding-right: 14px;
+      }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       .tb-overlay *, .tb-overlay *::before, .tb-overlay *::after {
         animation-duration: 0.001ms !important;

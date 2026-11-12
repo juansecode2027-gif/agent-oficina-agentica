@@ -33,6 +33,7 @@ export class PanelAgentesModal {
   constructor(options = {}) {
     this.repository = options.repository || new PanelAgentesRepository();
     this.onOpenStateChange = options.onOpenStateChange || null;
+    this.onOpenProyectoRepos = options.onOpenProyectoRepos || null;
     this.getQualityMode = options.getQualityMode || (() => 'high');
 
     this.isOpen = false;
@@ -873,6 +874,7 @@ export class PanelAgentesModal {
       if (e.key === 'Escape') {
         e.preventDefault();
         e.stopPropagation();
+        e.stopImmediatePropagation();
         this.close();
         return;
       }
@@ -892,7 +894,7 @@ export class PanelAgentesModal {
     });
   }
 
-  async open() {
+  async open(options = {}) {
     const root = this.ensureRootElement();
     this.isOpen = true;
     root.classList.remove('hidden');
@@ -902,6 +904,16 @@ export class PanelAgentesModal {
     }
 
     this.loadResult = await this.repository.load();
+    if (options.topTab) this.activeTopTab = options.topTab;
+    if (options.deptId) this.selectedDeptId = options.deptId;
+    if (options.agentId) {
+      this.selectedAgentId = options.agentId;
+      this.activeAgentView = options.agentView || 'loops';
+      this.maxLoopLayer = 4;
+      this.currentStepIndex = 0;
+      this.selectedPiecePayload = null;
+      this.selectedHarnessPiece = null;
+    }
     this.initializeSelectionDefaults();
     this.renderModalDOM();
 
@@ -1164,6 +1176,12 @@ export class PanelAgentesModal {
     if (this.activeTopTab === 'repos' && !this.selectedRepoId) {
       return `
         <div class="pa-main-scroll">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 16px;margin-bottom:14px;border-radius:10px;border:1px solid rgba(124,92,242,0.45);background:rgba(124,92,242,0.12);">
+            <span style="font-size:14px;font-weight:600;">Esta vista tiene ahora un panel completo en el Tablero del proyecto.</span>
+            <button type="button" class="pa-btn-secondary" data-action="open-proyecto-repos">
+              Abrir el nuevo Tablero de Repositorios (#proyecto/repos) ↗
+            </button>
+          </div>
           ${renderRepositoriesListHtml(data.repositorios || [])}
         </div>
       `;
@@ -1635,6 +1653,15 @@ export class PanelAgentesModal {
     this.rootEl
       .querySelector('[data-action="close-modal"]')
       ?.addEventListener('click', () => this.close());
+
+    this.rootEl
+      .querySelector('[data-action="open-proyecto-repos"]')
+      ?.addEventListener('click', () => {
+        this.close();
+        if (typeof this.onOpenProyectoRepos === 'function') {
+          this.onOpenProyectoRepos();
+        }
+      });
 
     this.rootEl
       .querySelector('[data-action="toggle-theme"]')

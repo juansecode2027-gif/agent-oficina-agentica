@@ -18,10 +18,20 @@ const FIXED_LOOP_JSON_PATH = path.resolve(
   __dirname,
   '../../../3-claude/memoria/feed/loop.json'
 );
+const FIXED_PROYECTO_REAL_JSON_PATH = path.resolve(
+  __dirname,
+  '../../../3-claude/memoria/feed/paneles-proyecto.json'
+);
+const FIXED_PROYECTO_EXAMPLE_JSON_PATH = path.resolve(
+  __dirname,
+  '../../../2-contrato/datos-ejemplo/paneles-proyecto.ejemplo.json'
+);
 
 const ROUTE_REAL = '/__panel-agentes/real.json';
 const ROUTE_EXAMPLE = '/__panel-agentes/ejemplo.json';
 const ROUTE_LOOP = '/__panel-agentes/loop.json';
+const ROUTE_PROYECTO_REAL = '/__paneles-proyecto/real.json';
+const ROUTE_PROYECTO_EXAMPLE = '/__paneles-proyecto/ejemplo.json';
 
 function panelAgentesContractPlugin() {
   let outDirAbs = path.resolve(__dirname, 'dist');
@@ -47,6 +57,10 @@ function panelAgentesContractPlugin() {
           targetFile = FIXED_EXAMPLE_JSON_PATH;
         } else if (cleanPath === ROUTE_LOOP) {
           targetFile = FIXED_LOOP_JSON_PATH;
+        } else if (cleanPath === ROUTE_PROYECTO_REAL) {
+          targetFile = FIXED_PROYECTO_REAL_JSON_PATH;
+        } else if (cleanPath === ROUTE_PROYECTO_EXAMPLE) {
+          targetFile = FIXED_PROYECTO_EXAMPLE_JSON_PATH;
         } else {
           return next();
         }
@@ -72,12 +86,21 @@ function panelAgentesContractPlugin() {
         }
       });
     },
-    // En el build estático (entregable web): copia el JSON de ejemplo a dist/__panel-agentes/ejemplo.json
+    // En el build estático (entregable web): copia los JSON de ejemplo del contrato a dist/
     closeBundle() {
-      if (!fs.existsSync(FIXED_EXAMPLE_JSON_PATH)) return;
-      const destDir = path.join(outDirAbs, '__panel-agentes');
-      fs.mkdirSync(destDir, { recursive: true });
-      fs.copyFileSync(FIXED_EXAMPLE_JSON_PATH, path.join(destDir, 'ejemplo.json'));
+      if (fs.existsSync(FIXED_EXAMPLE_JSON_PATH)) {
+        const destDir = path.join(outDirAbs, '__panel-agentes');
+        fs.mkdirSync(destDir, { recursive: true });
+        fs.copyFileSync(FIXED_EXAMPLE_JSON_PATH, path.join(destDir, 'ejemplo.json'));
+      }
+      if (fs.existsSync(FIXED_PROYECTO_EXAMPLE_JSON_PATH)) {
+        const destProyectoDir = path.join(outDirAbs, '__paneles-proyecto');
+        fs.mkdirSync(destProyectoDir, { recursive: true });
+        fs.copyFileSync(
+          FIXED_PROYECTO_EXAMPLE_JSON_PATH,
+          path.join(destProyectoDir, 'ejemplo.json')
+        );
+      }
     }
   };
 }
