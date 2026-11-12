@@ -162,6 +162,15 @@
     body.mode-oficina-ai #sector-drawer .font-mono {
       font-family: 'Poppins', ui-sans-serif, system-ui, sans-serif;
     }
+    body.mode-oficina-ai #btn-look-front-sign {
+      background: #131F36;
+      border-color: #26385B;
+      color: #EEF2F7;
+    }
+    body.mode-oficina-ai #btn-look-front-sign:hover {
+      background: #162540;
+      border-color: #42A9F2;
+    }
     .office-person-tag {
       position: absolute;
       transform: translate(-50%, -100%);
@@ -859,29 +868,27 @@
     class="hidden fixed z-40 pointer-events-none px-3 py-1.5 rounded-xl hud-glass-strong border border-[#4b8dff]/50 shadow-2xl text-xs text-white max-w-xs"
   ></div>
 
-  <!-- 6. PUESTO DE MANDO DE OFICINA DEPARTAMENTAL (PLEGADO POR DEFECTO, DEJA LIBRE ESQUINA INF. DERECHA) -->
+  <!-- 6. PUESTO DE MANDO DE OFICINA DEPARTAMENTAL (PLEGADO EN 1 FILA DELGADA, DEJA LIBRE ESQUINA INF. DERECHA) -->
   <div
     id="office-command-bar"
-    class="hidden fixed bottom-3 left-1/2 -translate-x-1/2 z-20 pointer-events-auto max-w-[calc(100vw-240px)] hud-glass-strong border border-[#1F2F4D] rounded-xl px-3 py-1.5 shadow-2xl transition-all"
+    class="hidden fixed bottom-3 left-1/2 -translate-x-1/2 z-20 pointer-events-auto max-w-[calc(100vw-260px)] hud-glass-strong border border-[#1F2F4D] rounded-xl px-2.5 py-1.5 shadow-2xl transition-all"
   >
-    <div class="flex flex-wrap items-center justify-between gap-2">
+    <div class="flex items-center justify-between gap-2 whitespace-nowrap overflow-x-auto">
       <!-- 6 botones de modo de la Pantalla Gigante (con íconos SVG propios) -->
-      <div class="flex items-center gap-1.5 flex-wrap">
-        <span class="text-[13px] font-medium text-[#8FA3C4] mr-0.5">Pantalla</span>
-        <div id="office-mode-buttons" class="flex items-center gap-1 flex-wrap"></div>
+      <div class="flex items-center gap-1 shrink-0">
+        <span class="text-[13px] font-medium text-[#8FA3C4] mr-0.5 hidden xl:inline">Pantalla</span>
+        <div id="office-mode-buttons" class="flex items-center gap-1"></div>
       </div>
 
       <!-- Botón rápido de cámara + botón Desplegar / Plegar -->
-      <div class="flex items-center gap-1.5 shrink-0">
-        <div class="flex items-center gap-1 border-l border-[#1F2F4D] pl-2">
-          <button data-office-cam="general" class="office-cam-btn px-2.5 py-1 rounded-lg bg-[#131F36] hover:bg-[#162540] border border-[#1F2F4D] text-[13px] font-medium text-[#EEF2F7] transition">Sala</button>
-          <button data-office-cam="creator" class="office-cam-btn px-2.5 py-1 rounded-lg bg-[#131F36] hover:bg-[#162540] border border-[#1F2F4D] text-[13px] font-medium text-[#EEF2F7] transition">Juanse</button>
-          <button data-office-cam="screen" class="office-cam-btn px-2.5 py-1 rounded-lg bg-[#131F36] hover:bg-[#162540] border border-[#1F2F4D] text-[13px] font-medium text-[#EEF2F7] transition">Pantalla</button>
-        </div>
+      <div class="flex items-center gap-1 shrink-0 border-l border-[#1F2F4D] pl-2">
+        <button data-office-cam="general" class="office-cam-btn px-2 py-1 rounded-lg bg-[#131F36] hover:bg-[#162540] border border-[#1F2F4D] text-[13px] font-medium text-[#EEF2F7] transition">Sala</button>
+        <button data-office-cam="creator" class="office-cam-btn px-2 py-1 rounded-lg bg-[#131F36] hover:bg-[#162540] border border-[#1F2F4D] text-[13px] font-medium text-[#EEF2F7] transition">Juanse</button>
+        <button data-office-cam="screen" class="office-cam-btn px-2 py-1 rounded-lg bg-[#131F36] hover:bg-[#162540] border border-[#1F2F4D] text-[13px] font-medium text-[#EEF2F7] transition">Pantalla</button>
         <button
           id="btn-collapse-office-bar"
           type="button"
-          class="px-2.5 py-1 rounded-lg bg-[#131F36] hover:bg-[#162540] border border-[#1F2F4D] text-[13px] font-medium text-[#EEF2F7] transition"
+          class="px-2 py-1 rounded-lg bg-[#131F36] hover:bg-[#162540] border border-[#26385B] text-[13px] font-medium text-[#EEF2F7] transition"
           title="Desplegar o plegar controles adicionales del dock"
         >
           <span id="collapse-office-bar-label">▸ Desplegar</span>

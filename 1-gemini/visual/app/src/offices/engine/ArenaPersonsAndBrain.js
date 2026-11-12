@@ -360,14 +360,6 @@ export function buildJuanseBrainUnit({ rootGroup, personData, mats, registerPick
       obj.receiveShadow = true;
     }
   });
-  if (deskObj?.group) {
-    deskObj.group.traverse((obj) => {
-      if (obj.isMesh) {
-        obj.castShadow = true;
-        obj.receiveShadow = true;
-      }
-    });
-  }
 
   return {
     data: personData,
@@ -418,7 +410,7 @@ function buildDeskAndMonitor(x, z, rotY, zoneColor, deskColor, monitorSide = 1, 
 
   const accentStrip = new THREE.Mesh(
     new THREE.BoxGeometry(1.52, 0.025, 0.03),
-    new THREE.MeshBasicMaterial({ color: new THREE.Color(zoneColor) })
+    legMat
   );
   accentStrip.position.set(0, 0.74, 0.39);
   g.add(accentStrip);

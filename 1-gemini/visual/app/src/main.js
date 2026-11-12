@@ -1883,22 +1883,22 @@ class DubaiMegafactoryApp {
     let target = null;
     let label = 'Oficina · General';
     if (preset === 'general') {
-      const c = this.conceptConfig.initialCamera || { x: -0.6, y: 13.8, z: 23.4 };
-      const t = this.conceptConfig.initialTarget || { x: -0.2, y: 1.4, z: -0.5 };
+      const c = this.conceptConfig.initialCamera || { x: 0.0, y: 14.2, z: 24.4 };
+      const t = this.conceptConfig.initialTarget || { x: 0.0, y: 1.5, z: -0.6 };
       pos = new THREE.Vector3(c.x, c.y, c.z);
       target = new THREE.Vector3(t.x, t.y, t.z);
       label = 'Oficina · General';
     } else if (preset === 'creator') {
-      pos = new THREE.Vector3(-0.3, 4.4, 13.2);
-      target = new THREE.Vector3(-2.2, 1.38, 6.8);
+      pos = new THREE.Vector3(0.0, 4.4, 12.6);
+      target = new THREE.Vector3(0.0, 1.38, 6.2);
       label = 'Juanse · Cerebro';
     } else if (preset === 'screen') {
-      pos = new THREE.Vector3(-2.0, 3.35, 1.2);
-      target = new THREE.Vector3(-2.0, 3.35, -9.8);
+      pos = new THREE.Vector3(-2.2, 3.35, 1.4);
+      target = new THREE.Vector3(-2.2, 3.35, -10.2);
       label = 'Pantalla Gigante';
     } else if (preset === 'agents-panel') {
-      pos = new THREE.Vector3(7.1, 3.35, -2.5);
-      target = new THREE.Vector3(7.1, 3.35, -9.82);
+      pos = new THREE.Vector3(8.2, 3.35, -2.5);
+      target = new THREE.Vector3(8.2, 3.35, -10.2);
       label = 'Panel de Agentes';
     }
     if (pos && target) {
@@ -2660,8 +2660,10 @@ class DubaiMegafactoryApp {
         [36, 0],
         [0, -54],
         [0, 56],
-        [-58, -28],
-        [58, -28]
+        [-64, -26],
+        [64, -26],
+        [-72, 24],
+        [72, 24]
       ];
 
       candidates.forEach(({ it, el, w, h, mustShow }) => {

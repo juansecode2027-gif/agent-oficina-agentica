@@ -42,46 +42,46 @@ export const AI_ENGINEERING_THEME = {
   zones: {
     coordina: {
       id: 'coordina',
-      label: 'Coordina',
+      label: 'Coordina · Líder',
       color: '#D9A441',
-      center: [-2.2, 0.6],
-      radius: 2.15,
+      center: [0.0, 0.2],
+      radius: 2.0,
       isRound: true
     },
     entrada: {
       id: 'entrada',
       label: 'Entrada y diseño',
       color: '#8C8478',
-      center: [-9.2, 2.5],
-      size: [4.6, 6.2]
+      center: [-7.2, -4.4],
+      size: [7.6, 3.4]
     },
     'ola-1': {
       id: 'ola-1',
       label: 'Ola 1 (en paralelo)',
       color: '#8C8478',
-      center: [-4.8, -5.0],
-      size: [13.8, 4.2]
+      center: [4.8, -4.4],
+      size: [12.4, 3.4]
     },
     'ola-2': {
       id: 'ola-2',
-      label: 'Ola 2 y orquestación',
+      label: 'Ola 2 y trazas',
       color: '#8C8478',
-      center: [5.8, -3.3],
-      size: [6.6, 7.6]
+      center: [-8.2, 1.2],
+      size: [10.4, 3.4]
     },
     revision: {
       id: 'revision',
-      label: 'Revisión',
+      label: 'Orquestación y revisión',
       color: '#8C8478',
-      center: [5.8, 4.2],
-      size: [6.6, 5.0]
+      center: [8.2, 1.2],
+      size: [10.4, 3.4]
     },
     juanse: {
       id: 'juanse',
       label: 'Puesto de Juanse (aprueba)',
       color: '#D9A441',
-      center: [-2.2, 6.8],
-      size: [5.2, 4.2]
+      center: [0.0, 6.2],
+      size: [4.8, 3.6]
     }
   },
 

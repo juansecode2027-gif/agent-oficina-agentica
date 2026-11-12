@@ -264,7 +264,7 @@ export class DepartmentOfficeBuilder {
     this.setupOfficeAtmosphere();
     this.buildArchitectureAndZones();
     this.buildArenaPeopleAndZones();
-    this.buildPhysicalCommandConsole(1.05, 1.85);
+    this.buildPhysicalCommandConsole(0.0, 2.7);
     this.buildMainGiantWallScreen();
     this.buildProjectAgentsWallScreen();
     this.buildAIEngineeringDecorations();
@@ -466,34 +466,34 @@ export class DepartmentOfficeBuilder {
   buildArchitectureAndZones() {
     const root = this.categoryGroups.infra;
 
-    // Piso continuo sobrio
+    // Piso continuo sobrio (sala simétrica centrada en X=0 con aire lateral)
     const mainFloor = new THREE.Mesh(this.geos.box1, this.mats.floorMain);
-    mainFloor.scale.set(38.4, 0.2, 20.4);
-    mainFloor.position.set(4.0, -0.1, 0);
+    mainFloor.scale.set(34.0, 0.2, 21.2);
+    mainFloor.position.set(0.0, -0.1, 0);
     mainFloor.receiveShadow = true;
     root.add(mainFloor);
 
     // Muros en un solo tono suave
     const northWall = new THREE.Mesh(this.geos.box1, this.mats.wallMain);
-    northWall.scale.set(38.4, 6.4, 0.35);
-    northWall.position.set(4, 3.2, -10.1);
+    northWall.scale.set(34.0, 6.4, 0.35);
+    northWall.position.set(0, 3.2, -10.5);
     northWall.receiveShadow = true;
     root.add(northWall);
 
     const topWarmTrim = new THREE.Mesh(this.geos.box1, this.mats.deskMetal);
-    topWarmTrim.scale.set(38.0, 0.1, 0.12);
-    topWarmTrim.position.set(4, 6.0, -9.88);
+    topWarmTrim.scale.set(33.6, 0.1, 0.12);
+    topWarmTrim.position.set(0, 6.0, -10.28);
     root.add(topWarmTrim);
 
     const westWall = new THREE.Mesh(this.geos.box1, this.mats.wallMain);
-    westWall.scale.set(0.35, 6.4, 20.4);
-    westWall.position.set(-15.1, 3.2, 0);
+    westWall.scale.set(0.35, 6.4, 21.2);
+    westWall.position.set(-17.0, 3.2, 0);
     westWall.receiveShadow = true;
     root.add(westWall);
 
     const eastWall = new THREE.Mesh(this.geos.box1, this.mats.wallMain);
-    eastWall.scale.set(0.35, 6.4, 20.4);
-    eastWall.position.set(23.1, 3.2, 0);
+    eastWall.scale.set(0.35, 6.4, 21.2);
+    eastWall.position.set(17.0, 3.2, 0);
     eastWall.receiveShadow = true;
     root.add(eastWall);
 
@@ -509,12 +509,12 @@ export class DepartmentOfficeBuilder {
     [-5.2, 0.0, 5.2].forEach((wz) => {
       const frame = new THREE.Mesh(this.geos.box1, this.mats.deskMetal);
       frame.scale.set(0.16, 3.6, 3.4);
-      frame.position.set(-14.9, 3.2, wz);
+      frame.position.set(-16.8, 3.2, wz);
       root.add(frame);
 
       const pane = new THREE.Mesh(this.geos.box1, this.windowPaneMat);
       pane.scale.set(0.05, 3.25, 3.05);
-      pane.position.set(-14.84, 3.2, wz);
+      pane.position.set(-16.74, 3.2, wz);
       root.add(pane);
     });
 
@@ -904,7 +904,7 @@ export class DepartmentOfficeBuilder {
 
   buildMainGiantWallScreen() {
     const screenGroup = new THREE.Group();
-    screenGroup.position.set(-2.0, 3.35, -9.82);
+    screenGroup.position.set(-2.2, 3.35, -10.22);
     screenGroup.userData = {
       stageId: 'zona-pantalla-gigante',
       isGiantScreenWall: true
@@ -942,17 +942,16 @@ export class DepartmentOfficeBuilder {
     this.giantScreen = { canvas, ctx, tex, group: screenGroup, mesh: screenMesh };
     this.categoryGroups.core.add(screenGroup);
     this.stageMeshes.set('zona-pantalla-gigante', screenGroup);
-    this.nodePositionMap.set('zona-pantalla-gigante', new THREE.Vector3(-2.0, 3.35, -9.5));
+    this.nodePositionMap.set('zona-pantalla-gigante', new THREE.Vector3(-2.2, 3.35, -9.8));
   }
 
   /**
    * Construye la pantalla en la pared con el letrero «PANEL PARA AGENTES DEL PROYECTO»
-   * en el Muro Norte a la derecha de la Pantalla Gigante (X = +7.10, Y = 3.35, Z = -9.82).
-   * Dimensiones: 4.20 m × 2.50 m (sin tapar la Pantalla Gigante ni el semimuro de vidrio).
+   * en el Muro Norte a la derecha de la Pantalla Gigante (X = +8.20, Y = 3.35, Z = -10.22).
    */
   buildProjectAgentsWallScreen() {
     const panelGroup = new THREE.Group();
-    panelGroup.position.set(7.1, 3.35, -9.82);
+    panelGroup.position.set(8.2, 3.35, -10.22);
     panelGroup.userData = {
       stageId: 'zona-panel-agentes-proyecto',
       isProjectAgentsPanelWall: true
@@ -1010,7 +1009,7 @@ export class DepartmentOfficeBuilder {
 
     this.categoryGroups.core.add(panelGroup);
     this.stageMeshes.set('zona-panel-agentes-proyecto', panelGroup);
-    this.nodePositionMap.set('zona-panel-agentes-proyecto', new THREE.Vector3(7.1, 3.35, -9.5));
+    this.nodePositionMap.set('zona-panel-agentes-proyecto', new THREE.Vector3(8.2, 3.35, -9.8));
 
     // Cargar resumen del JSON una sola vez para pintar los botones en el cartel 3D
     this.refreshProjectAgentsWallScreen();
@@ -1130,8 +1129,8 @@ export class DepartmentOfficeBuilder {
       this.geos.plane1,
       new THREE.MeshBasicMaterial({ map: neonTex })
     );
-    neonSign.scale.set(5.4, 0.9, 1);
-    neonSign.position.set(7.1, 5.2, -9.85);
+    neonSign.scale.set(4.6, 0.78, 1);
+    neonSign.position.set(8.2, 5.25, -10.22);
     group.add(neonSign);
 
     // 2. Racks de servidores alineados en la esquina noroeste (cómputo del piso)
@@ -1140,7 +1139,7 @@ export class DepartmentOfficeBuilder {
     rackInst.castShadow = true;
     rackInst.receiveShadow = true;
     for (let r = 0; r < rackCount; r++) {
-      dummy.position.set(-13.6 + r * 1.15, 1.4, -8.8);
+      dummy.position.set(-15.0 + r * 1.15, 1.4, -9.2);
       dummy.rotation.set(0, 0, 0);
       dummy.scale.set(0.95, 2.8, 0.95);
       dummy.updateMatrix();
@@ -1159,7 +1158,7 @@ export class DepartmentOfficeBuilder {
     let ledIdx = 0;
     for (let r = 0; r < rackCount; r++) {
       for (let row = 0; row < 6; row++) {
-        dummy.position.set(-13.6 + r * 1.15 - 0.25, 0.55 + row * 0.34, -8.31);
+        dummy.position.set(-15.0 + r * 1.15 - 0.25, 0.55 + row * 0.34, -8.71);
         dummy.scale.set(0.18, 0.04, 0.02);
         dummy.updateMatrix();
         this.serverLedInstanced.setMatrixAt(ledIdx, dummy.matrix);
@@ -1178,8 +1177,8 @@ export class DepartmentOfficeBuilder {
 
     // 3. Solo un par de plantas sobrias en el perímetro (sin estorbar pasillos)
     const plantCoords = [
-      [-13.8, 8.2],
-      [11.8, 8.2]
+      [-15.6, 5.4],
+      [15.6, -7.8]
     ];
     const potInst = new THREE.InstancedMesh(this.geos.cyl1, this.mats.plantPot, plantCoords.length);
     const leafInst = new THREE.InstancedMesh(this.geos.sphere1, this.mats.plantLeaf, plantCoords.length);
