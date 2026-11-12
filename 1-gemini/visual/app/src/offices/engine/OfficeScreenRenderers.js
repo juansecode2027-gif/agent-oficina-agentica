@@ -6,9 +6,8 @@
  * - Pantalla Gigante de Pared en 6 modos (Entregable, Arnés, Orquestación,
  *   Bucle, Repositorio, Métricas) con resumen visual limpio (3–4 bloques grandes)
  *   y botón "Abrir informe completo ↗".
- * - Pantalla del Creador (Juan), 3 monitores del Líder (Orion), 12 monitores
- *   individuales de especialistas (1 cifra gigante + 1 ícono grande) y
- *   pantallas del Centro de Juegos ("GTA 6 · recreación estilizada").
+ * - Pantalla del Creador (Juan), 3 monitores del Líder (Orion) y 12 monitores
+ *   individuales de especialistas (1 cifra gigante + 1 ícono grande).
  *
  * REGLA DE ARQUITECTURA:
  * - Ningún renderizador conoce de dónde vienen los datos; recibe únicamente el
@@ -1024,18 +1023,6 @@ export function drawAgentMonitor(ctx, w, h, agentConfig, agentState) {
   ctx.font = 'bold 13px "JetBrains Mono", Consolas, monospace';
   ctx.fillText((agentConfig.chipLabel || agentConfig.displayName).toUpperCase(), 16, 28);
 
-  if (inBreak) {
-    drawCommandIconCanvas(ctx, 'loop', 62, 108, 34, '#f59e0b');
-    ctx.fillStyle = '#f59e0b';
-    ctx.font = 'bold 34px "Space Grotesk", sans-serif';
-    ctx.fillText('PAUSA', 118, 114);
-    ctx.fillStyle = '#cbd5e1';
-    ctx.font = '12px "JetBrains Mono", Consolas, monospace';
-    ctx.fillText('CENTRO DE JUEGOS', 118, 140);
-    ctx.restore();
-    return;
-  }
-
   // 1 Ícono grande a la izquierda + 1 Cifra gigante a la derecha
   drawCommandIconCanvas(ctx, agentConfig.monitorKind || 'harness', 60, 106, 36, color);
 
@@ -1055,84 +1042,6 @@ export function drawAgentMonitor(ctx, w, h, agentConfig, agentState) {
   ctx.fillRect(16, h - 14, w - 32, 6);
   ctx.fillStyle = color;
   ctx.fillRect(16, h - 14, Math.floor((w - 32) * 0.82), 6);
-
-  ctx.restore();
-}
-
-// ============================================================================
-// 4. PANTALLAS DEL CENTRO DE JUEGOS (NINTENDO SWITCH 2 · GTA 6 ESTILIZADO)
-// ============================================================================
-
-export function drawGameCenterScreen(ctx, w, h, stationIdx, _theme, elapsed) {
-  ctx.save();
-
-  const sky = ctx.createLinearGradient(0, 0, 0, h * 0.58);
-  sky.addColorStop(0, '#1e1b4b');
-  sky.addColorStop(0.45, '#7e22ce');
-  sky.addColorStop(0.8, '#f97316');
-  sky.addColorStop(1, '#facc15');
-  ctx.fillStyle = sky;
-  ctx.fillRect(0, 0, w, h * 0.58);
-
-  const sunX = w * 0.5;
-  const sunY = h * 0.36;
-  ctx.fillStyle = '#fde047';
-  ctx.beginPath();
-  ctx.arc(sunX, sunY, 44, 0, Math.PI * 2);
-  ctx.fill();
-
-  ctx.fillStyle = '#0f172a';
-  const buildings = [28, 52, 38, 68, 46, 74, 42, 58, 36, 62, 48, 32];
-  const bw = w / buildings.length;
-  buildings.forEach((bh, idx) => {
-    ctx.fillRect(idx * bw, h * 0.58 - bh, bw - 2, bh);
-  });
-
-  const horizonY = h * 0.58;
-  ctx.fillStyle = '#111827';
-  ctx.beginPath();
-  ctx.moveTo(0, h);
-  ctx.lineTo(w, h);
-  ctx.lineTo(w * 0.62, horizonY);
-  ctx.lineTo(w * 0.38, horizonY);
-  ctx.closePath();
-  ctx.fill();
-
-  const dashOffset = (elapsed * 6) % 1;
-  ctx.strokeStyle = '#facc15';
-  ctx.lineWidth = 3;
-  for (let i = 0; i < 5; i++) {
-    const t0 = ((i + dashOffset) / 5) ** 1.6;
-    const t1 = Math.min(1, ((i + 0.45 + dashOffset) / 5) ** 1.6);
-    const y0 = horizonY + (h - horizonY) * t0;
-    const y1 = horizonY + (h - horizonY) * t1;
-    ctx.beginPath();
-    ctx.moveTo(w * 0.5, y0);
-    ctx.lineTo(w * 0.5, y1);
-    ctx.stroke();
-  }
-
-  const carShift = Math.sin(elapsed * 2.1 + stationIdx * 1.4) * 36;
-  const carX = w * 0.5 + carShift - 38;
-  const carY = h - 56;
-  roundRectPath(ctx, carX, carY, 76, 30, 8);
-  ctx.fillStyle = stationIdx % 2 === 0 ? '#38bdf8' : '#f43f5e';
-  ctx.fill();
-
-  ctx.fillStyle = '#ef4444';
-  ctx.fillRect(carX + 6, carY + 10, 16, 6);
-  ctx.fillRect(carX + 54, carY + 10, 16, 6);
-
-  roundRectPath(ctx, 12, 10, w - 24, 30, 6);
-  ctx.fillStyle = 'rgba(7, 11, 20, 0.78)';
-  ctx.fill();
-  ctx.fillStyle = '#f8fafc';
-  ctx.font = 'bold 13px "Space Grotesk", sans-serif';
-  ctx.fillText('GTA 6 · recreación estilizada', 22, 29);
-
-  ctx.fillStyle = '#38bdf8';
-  ctx.font = 'bold 11px "JetBrains Mono", Consolas, monospace';
-  ctx.fillText('Nintendo Switch 2', w - 138, 29);
 
   ctx.restore();
 }

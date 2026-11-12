@@ -75,7 +75,7 @@ export const CONCEPTS = {
     officeTheme: AI_ENGINEERING_THEME,
     title: 'Oficina 3D · AI Engineering · Arena al atardecer',
     badge: 'OFICINA PILOTO // AI ENGINEERING · ARENA AL ATARDECER',
-    subtitle: 'Fábrica de agentes en estudio cálido: 12 agentes reales de AI Engineering, Cerebro 3D de Juanse, flujo numerado 1→17, Panel de Agentes y Centro de Juegos',
+    subtitle: 'Fábrica de agentes en estudio cálido: 12 agentes reales de AI Engineering, Cerebro 3D de Juanse, flujo numerado 1→17 y Panel de Agentes',
     presetAtmosphere: 'sunset',
     stages: buildOfficeStagesList(AI_ENGINEERING_DATA),
     BuilderClass: AIEngineeringOfficeBuilder,

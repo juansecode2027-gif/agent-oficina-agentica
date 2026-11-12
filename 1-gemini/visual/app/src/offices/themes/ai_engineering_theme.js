@@ -27,7 +27,6 @@ export const AI_ENGINEERING_THEME = {
     floorMain: 0x3a2c22,
     floorWorkZone: 0x433226,
     floorCommandZone: 0x4b382a,
-    floorGameCenter: 0x34271e,
     wallMain: 0x4a3a2e,
     wallAccent: 0x433328,
     deskSurface: 0xd9c3a0,
@@ -109,13 +108,7 @@ export const AI_ENGINEERING_THEME = {
         subtitle: 'Planear → Ejecutar → Evaluar → Corregir',
         diagramType: 'agent-graph'
       }
-    ],
-    gameCenter: {
-      zoneTitle: 'CENTRO DE JUEGOS',
-      consoleLabel: 'Nintendo Switch 2',
-      gameLabel: 'GTA 6 · recreación estilizada',
-      stationsCount: 3
-    }
+    ]
   }
 };
 

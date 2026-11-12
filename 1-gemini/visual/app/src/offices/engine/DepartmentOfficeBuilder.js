@@ -8,8 +8,8 @@
  * (`OfficeDataSource`).
  *
  * Optimizaciones y limpieza visual aplicadas:
- * 1. Tres zonas claramente delimitadas con su propio tapete de piso y rótulo
- *    discreto a ras de suelo: SALA DE TRABAJO, PUESTO DE MANDO y CENTRO DE JUEGOS.
+ * 1. Zonas delimitadas con su propio tapete de piso y rótulo discreto a ras
+ *    de suelo: SALA DE TRABAJO y PUESTO DE MANDO.
  * 2. Robots con paleta neutra unificada (blanco mate, grafito y aluminio), sin
  *    anillos en el piso; el estado vive en la luz del pecho y el color propio
  *    del agente va en una insignia pequeña del hombro y en su chip ("Nova · Pruebas").
@@ -27,7 +27,6 @@ import { PanelAgentesRepository } from '../datasource/PanelAgentesDataSource.js'
 import {
   drawGiantWallScreen,
   drawLeaderMonitor,
-  drawGameCenterScreen,
   createWhiteboardCanvas,
   createWallArtCanvas,
   drawProjectAgentsWallScreen
@@ -88,7 +87,6 @@ export class DepartmentOfficeBuilder {
     this.panelAgentesRepo = new PanelAgentesRepository();
     this.leaderMonitors = [];
     this.agentMonitors = new Map();
-    this.gameCenterScreens = [];
 
     // Personas ejecutivas 3D + Cerebro Humano de Juanse ("Arena al atardecer")
     this.personControllers = new Map();
@@ -145,16 +143,6 @@ export class DepartmentOfficeBuilder {
     this.dispatchLinesGroup = new THREE.Group();
     this.categoryGroups.core.add(this.dispatchLinesGroup);
     this.dispatchBeams = [];
-
-    // Asientos del Centro de Juegos (3 estaciones × 2 asientos = 6 plazas)
-    this.gameCenterSeats = [
-      { pos: new THREE.Vector3(13.2, 0, -4.6), lookAt: new THREE.Vector3(13.2, 1.3, -6.9), stationIdx: 0, occupant: null },
-      { pos: new THREE.Vector3(14.8, 0, -4.6), lookAt: new THREE.Vector3(14.0, 1.3, -6.9), stationIdx: 0, occupant: null },
-      { pos: new THREE.Vector3(18.2, 0, -4.6), lookAt: new THREE.Vector3(18.2, 1.3, -6.9), stationIdx: 1, occupant: null },
-      { pos: new THREE.Vector3(19.8, 0, -4.6), lookAt: new THREE.Vector3(19.0, 1.3, -6.9), stationIdx: 1, occupant: null },
-      { pos: new THREE.Vector3(16.0, 0, 2.2), lookAt: new THREE.Vector3(16.0, 1.3, 4.5), stationIdx: 2, occupant: null },
-      { pos: new THREE.Vector3(17.6, 0, 2.2), lookAt: new THREE.Vector3(16.8, 1.3, 4.5), stationIdx: 2, occupant: null }
-    ];
   }
 
   normalizeOfficeData(raw = {}) {
@@ -249,7 +237,6 @@ export class DepartmentOfficeBuilder {
         floorMain: pal.floorMain || 0x0d1526,
         floorWorkZone: pal.floorWorkZone || 0x111c33,
         floorCommandZone: pal.floorCommandZone || 0x13203d,
-        floorGameCenter: pal.floorGameCenter || 0x10192e,
         wallMain: pal.wallMain || 0x0f172a,
         wallAccent: pal.wallAccent || 0x152238,
         deskSurface: pal.deskSurface || 0x1e293b,
@@ -277,7 +264,6 @@ export class DepartmentOfficeBuilder {
     this.buildPhysicalCommandConsole(1.05, 1.85);
     this.buildMainGiantWallScreen();
     this.buildProjectAgentsWallScreen();
-    this.buildGameCenterWing();
     this.buildAIEngineeringDecorations();
     this.registerZoneStageTargets();
 
@@ -317,11 +303,6 @@ export class DepartmentOfficeBuilder {
         color: pal.floorCommandZone,
         roughness: 0.68,
         metalness: 0.12
-      }),
-      floorGame: new THREE.MeshStandardMaterial({
-        color: pal.floorGameCenter,
-        roughness: 0.72,
-        metalness: 0.1
       }),
       wallMain: new THREE.MeshStandardMaterial({
         color: pal.wallMain,
@@ -432,24 +413,7 @@ export class DepartmentOfficeBuilder {
       stateWorking: new THREE.MeshBasicMaterial({ color: 0xf2a541 }),
       stateDispatched: new THREE.MeshBasicMaterial({ color: 0xe8c26a }),
       stateWalking: new THREE.MeshBasicMaterial({ color: 0x38bdf8 }),
-      stateBreak: new THREE.MeshBasicMaterial({ color: 0x6ee7b7 }),
-      switchCyan: new THREE.MeshStandardMaterial({
-        color: 0x38bdf8,
-        emissive: 0x0284c7,
-        emissiveIntensity: 0.45,
-        roughness: 0.3
-      }),
-      switchCoral: new THREE.MeshStandardMaterial({
-        color: 0xf43f5e,
-        emissive: 0xe11d48,
-        emissiveIntensity: 0.45,
-        roughness: 0.3
-      }),
-      loungeSofa: new THREE.MeshStandardMaterial({
-        color: 0x3f3229,
-        roughness: 0.68,
-        metalness: 0.08
-      })
+    stateBreak: new THREE.MeshBasicMaterial({ color: 0x6ee7b7 })
     };
   }
 
@@ -468,14 +432,10 @@ export class DepartmentOfficeBuilder {
     sunsetKey.castShadow = false;
     this.categoryGroups.infra.add(sunsetKey);
 
-    // Relleno suave para lectura clara en zona de trabajo y juego
+    // Relleno suave para lectura clara en zona de trabajo
     const studioFill = new THREE.PointLight(0xffd2a0, 0.85, 30);
     studioFill.position.set(-2.0, 5.4, 2.5);
     this.categoryGroups.infra.add(studioFill);
-
-    const gameCenterFill = new THREE.PointLight(0xffb878, 0.8, 22);
-    gameCenterFill.position.set(16.5, 4.5, -1.5);
-    this.categoryGroups.infra.add(gameCenterFill);
 
     // Pool de 4 luces cálidas puntuales para recortar los puestos activos (olas en paralelo)
     this.activeWorkLights = [];
@@ -537,31 +497,6 @@ export class DepartmentOfficeBuilder {
       pane.position.set(-14.84, 3.25, wz);
       root.add(pane);
     });
-
-    // Zona 3: Centro de Juegos al este (piso oscuro cálido y semimuro de vidrio ámbar)
-    const gameFloor = new THREE.Mesh(this.geos.box1, this.mats.floorGame);
-    gameFloor.scale.set(12.6, 0.025, 19.2);
-    gameFloor.position.set(16.5, 0.012, 0);
-    root.add(gameFloor);
-
-    const gameZoneSign = this.createFloorZoneLabelMesh('ZONA 03 · CENTRO DE JUEGOS · PAUSA ACTIVA', '#E8C26A');
-    gameZoneSign.position.set(16.5, 0.028, 8.8);
-    root.add(gameZoneSign);
-
-    const glassNorth = new THREE.Mesh(this.geos.box1, this.mats.glassPartition);
-    glassNorth.scale.set(0.12, 4.4, 6.2);
-    glassNorth.position.set(10.0, 2.2, -6.8);
-    root.add(glassNorth);
-
-    const glassSouth = new THREE.Mesh(this.geos.box1, this.mats.glassPartition);
-    glassSouth.scale.set(0.12, 4.4, 6.2);
-    glassSouth.position.set(10.0, 2.2, 6.8);
-    root.add(glassSouth);
-
-    const portalHeader = new THREE.Mesh(this.geos.box1, this.mats.goldMat);
-    portalHeader.scale.set(0.22, 0.14, 7.4);
-    portalHeader.position.set(10.0, 4.45, 0);
-    root.add(portalHeader);
 
     // 6 Zonas con halo de color saturado en el piso de nogal y lámpara cálida superior
     const zones = Object.values(this.theme.zones || {});
@@ -1134,102 +1069,6 @@ export class DepartmentOfficeBuilder {
   }
 
   // ==========================================================================
-  // ZONA 3: CENTRO DE JUEGOS CONECTADO (INSTANCEDMESH OPTIMIZADO)
-  // ==========================================================================
-
-  buildGameCenterWing() {
-    const gameGroup = new THREE.Group();
-    gameGroup.userData = { stageId: 'zona-centro-juegos' };
-
-    const stations = [
-      { x: 14.0, z: -7.2, rotY: 0 },
-      { x: 19.0, z: -7.2, rotY: 0 },
-      { x: 16.8, z: 4.8, rotY: Math.PI }
-    ];
-
-    const credenzaInst = new THREE.InstancedMesh(this.geos.box1, this.mats.wallAccent, stations.length);
-    const tvFrameInst = new THREE.InstancedMesh(this.geos.box1, this.mats.darkFrame, stations.length);
-    const dockInst = new THREE.InstancedMesh(this.geos.box1, this.mats.darkFrame, stations.length);
-    const joyCyanInst = new THREE.InstancedMesh(this.geos.box1, this.mats.switchCyan, stations.length);
-    const joyCoralInst = new THREE.InstancedMesh(this.geos.box1, this.mats.switchCoral, stations.length);
-    const sofaInst = new THREE.InstancedMesh(
-      this.geos.box1,
-      this.mats.loungeSofa,
-      this.gameCenterSeats.length
-    );
-
-    const dummy = new THREE.Object3D();
-
-    stations.forEach((st, idx) => {
-      // Mueble bajo instanciado
-      dummy.position.set(st.x, 0.28, st.z);
-      dummy.rotation.set(0, st.rotY, 0);
-      dummy.scale.set(3.2, 0.55, 0.7);
-      dummy.updateMatrix();
-      credenzaInst.setMatrixAt(idx, dummy.matrix);
-
-      // Marco de TV instanciado
-      dummy.position.set(st.x, 1.65, st.z);
-      dummy.rotation.set(0, st.rotY, 0);
-      dummy.scale.set(3.1, 1.8, 0.1);
-      dummy.updateMatrix();
-      tvFrameInst.setMatrixAt(idx, dummy.matrix);
-
-      const canvas = document.createElement('canvas');
-      canvas.width = 420;
-      canvas.height = 240;
-      const ctx = canvas.getContext('2d');
-      const tex = new THREE.CanvasTexture(canvas);
-      tex.colorSpace = THREE.SRGBColorSpace;
-
-      const tvScreen = new THREE.Mesh(
-        this.geos.plane1,
-        new THREE.MeshBasicMaterial({ map: tex })
-      );
-      tvScreen.scale.set(2.96, 1.66, 1);
-      const zOff = st.rotY === 0 ? 0.06 : -0.06;
-      tvScreen.position.set(st.x, 1.65, st.z + zOff);
-      tvScreen.rotation.y = st.rotY;
-      gameGroup.add(tvScreen);
-
-      this.gameCenterScreens.push({ canvas, ctx, tex, stationIdx: idx });
-
-      dummy.position.set(st.x, 0.68, st.z);
-      dummy.rotation.set(0, st.rotY, 0);
-      dummy.scale.set(0.36, 0.22, 0.12);
-      dummy.updateMatrix();
-      dockInst.setMatrixAt(idx, dummy.matrix);
-
-      dummy.position.set(st.x - 0.22, 0.68, st.z);
-      dummy.scale.set(0.08, 0.2, 0.1);
-      dummy.updateMatrix();
-      joyCyanInst.setMatrixAt(idx, dummy.matrix);
-
-      dummy.position.set(st.x + 0.22, 0.68, st.z);
-      dummy.scale.set(0.08, 0.2, 0.1);
-      dummy.updateMatrix();
-      joyCoralInst.setMatrixAt(idx, dummy.matrix);
-    });
-
-    this.gameCenterSeats.forEach((seat, sIdx) => {
-      dummy.position.set(seat.pos.x, 0.34, seat.pos.z);
-      dummy.rotation.set(0, 0, 0);
-      dummy.scale.set(0.95, 0.56, 0.9);
-      dummy.updateMatrix();
-      sofaInst.setMatrixAt(sIdx, dummy.matrix);
-    });
-
-    [credenzaInst, tvFrameInst, dockInst, joyCyanInst, joyCoralInst, sofaInst].forEach((inst) => {
-      inst.instanceMatrix.needsUpdate = true;
-      gameGroup.add(inst);
-    });
-
-    this.categoryGroups.support.add(gameGroup);
-    this.stageMeshes.set('zona-centro-juegos', gameGroup);
-    this.nodePositionMap.set('zona-centro-juegos', new THREE.Vector3(16.5, 1.5, -1.5));
-  }
-
-  // ==========================================================================
   // DECORACIÓN PROPIA DE AI ENGINEERING (LIMPIA Y ORDENADA POR ZONA)
   // ==========================================================================
 
@@ -1237,7 +1076,7 @@ export class DepartmentOfficeBuilder {
     const group = this.categoryGroups.infra;
     const dummy = new THREE.Object3D();
 
-    // 1. Letrero de neón sobrio sobre el Centro de Juegos en #4b8dff
+    // 1. Letrero de neón sobrio sobre la sala de trabajo en #4b8dff
     const neonCanvas = document.createElement('canvas');
     neonCanvas.width = 1024;
     neonCanvas.height = 140;
@@ -1248,12 +1087,9 @@ export class DepartmentOfficeBuilder {
     nctx.lineWidth = 4;
     nctx.strokeRect(8, 8, 1008, 124);
     nctx.fillStyle = '#f8fafc';
-    nctx.font = 'bold 46px "Space Grotesk", "Segoe UI", sans-serif';
+    nctx.font = 'bold 48px "Space Grotesk", "Segoe UI", sans-serif';
     nctx.textAlign = 'center';
-    nctx.fillText('AI ENGINEERING · DEVMINUS', 512, 74);
-    nctx.fillStyle = '#93c5fd';
-    nctx.font = 'bold 18px "JetBrains Mono", Consolas, monospace';
-    nctx.fillText('CENTRO DE JUEGOS · NINTENDO SWITCH 2 · GTA 6 · RECREACIÓN ESTILIZADA', 512, 114);
+    nctx.fillText('AI ENGINEERING', 512, 86);
 
     const neonTex = new THREE.CanvasTexture(neonCanvas);
     neonTex.colorSpace = THREE.SRGBColorSpace;
@@ -1472,7 +1308,7 @@ export class DepartmentOfficeBuilder {
   }
 
   // ==========================================================================
-  // SECUENCIA CREADOR (JUAN) -> LÍDER (ORION) -> EQUIPO + CENTRO DE JUEGOS
+  // SECUENCIA CREADOR (JUAN) -> LÍDER (ORION) -> EQUIPO
   // ==========================================================================
 
   startCreatorOrder(promptObj, elapsed = 0) {
@@ -1731,9 +1567,6 @@ export class DepartmentOfficeBuilder {
    * Devuelve el estado vivo de una persona/puesto para la barra lateral y ficha.
    */
   getAgentLiveStatus(agentId) {
-    if (agentId === 'zona-centro-juegos') {
-      return { code: 'break', label: 'SWITCH 2 · ACTIVO', dotColor: '#F2A541' };
-    }
     const { snapshot } = this.getWorkflowSnapshot();
     const stInfo = snapshot.byId.get(agentId);
     if (!stInfo) {
@@ -1873,18 +1706,6 @@ export class DepartmentOfficeBuilder {
       );
       this.giantScreen.tex.needsUpdate = true;
     }
-
-    this.gameCenterScreens.forEach((gs) => {
-      drawGameCenterScreen(
-        gs.ctx,
-        gs.canvas.width,
-        gs.canvas.height,
-        gs.stationIdx,
-        this.theme,
-        elapsed
-      );
-      gs.tex.needsUpdate = true;
-    });
   }
 
   setScreenMode(modeId) {

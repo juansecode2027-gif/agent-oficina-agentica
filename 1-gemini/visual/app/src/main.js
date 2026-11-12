@@ -1875,10 +1875,6 @@ class DubaiMegafactoryApp {
       pos = new THREE.Vector3(7.1, 3.35, -3.2);
       target = new THREE.Vector3(7.1, 3.35, -9.82);
       label = 'Panel de Agentes';
-    } else if (preset === 'gamecenter') {
-      pos = new THREE.Vector3(16.5, 5.2, 6.2);
-      target = new THREE.Vector3(16.5, 1.4, -4.5);
-      label = 'Centro de Juegos';
     }
     if (pos && target) {
       this.isFlying = false;

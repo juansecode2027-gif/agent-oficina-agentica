@@ -1014,43 +1014,7 @@ export function buildOfficeStagesList(data) {
     });
   }
 
-  const gameCenterStage = {
-    step: agentStages.length + 2,
-    codeNumber: 'GM',
-    isOfficeNode: true,
-    id: 'zona-centro-juegos',
-    groupName: 'Zona de Pausa Activa',
-    code: 'GAME CENTER // SWITCH 2',
-    shortName: 'Centro de Juegos',
-    displayName: 'Centro de Juegos · Switch 2',
-    signTitle: 'CENTRO DE JUEGOS',
-    name: 'Centro de Juegos · Pausa Activa',
-    subtitle: '3 estaciones Nintendo Switch 2 con GTA 6 · recreación estilizada',
-    category: 'Bienestar y Espera',
-    color: '#F2A541',
-    accentHex: 0xf2a541,
-    position: { x: 16.5, y: 0, z: 0 },
-    dimensions: { width: 11, height: 4.5, depth: 16 },
-    flowSteps: ['Pausa activa', '3 estaciones Switch 2'],
-    flowText: 'Ala conectada para pausa activa y recreación del departamento',
-    cameraOffset: { x: 11.5, y: 4.8, z: 8.5 },
-    lookAtOffset: { x: 17.0, y: 1.6, z: -1.5 },
-    interiorCameraOffset: { x: 13.5, y: 2.4, z: 3.8 },
-    interiorLookAtOffset: { x: 18.5, y: 1.8, z: -3.5 },
-    currentTask: 'Ala conectada con 3 consolas Switch 2 y sillones de descanso',
-    recentHistory: [
-      '3 consolas estilizadas Nintendo Switch 2 encendidas',
-      'Pantallas con GTA 6 · recreación estilizada',
-      'Conectada visualmente con la sala Arena al atardecer'
-    ],
-    machinery: [
-      '3 consolas estilizadas Nintendo Switch 2',
-      'Pantallas con GTA 6 · recreación estilizada'
-    ],
-    pipelineRole: 'Zona de pausa activa junto a la sala de ingeniería'
-  };
-
-  return [leaderStage, ...agentStages, ...extraStages, gameCenterStage];
+  return [leaderStage, ...agentStages, ...extraStages];
 }
 
 /* ============================================================================
