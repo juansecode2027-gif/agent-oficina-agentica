@@ -107,8 +107,8 @@ export class TableroAgentesOverlay {
         return;
       }
 
-      if (isTypingTarget) return;
       if (this.bandejaWidget?.handleKeyDown(ev)) return;
+      if (isTypingTarget) return;
 
       if (this.state.mode === 'proyecto') {
         const r = this.state.proyectoRoute;

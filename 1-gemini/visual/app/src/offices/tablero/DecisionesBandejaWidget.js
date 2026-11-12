@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * WIDGET DE DECISIONES v2 · BANDEJA DE LA OFICINA DENTRO DEL TABLERO
+ * WIDGET DE DECISIONES · «HOJA AZUL HIELO» DENTRO DEL TABLERO
  * ============================================================================
  * Vive dentro de `#tablero-agentes-overlay` con tres estados de despliegue
  * (`plegado`, `desplegado`, `ampliado`), filtrado por piso actual y total
@@ -59,8 +59,13 @@ function createSvgIcon(name, size = 16) {
       ['line', { x1: '14', y1: '10', x2: '21', y2: '3' }],
       ['line', { x1: '3', y1: '21', x2: '10', y2: '14' }]
     ],
-    fold: [
-      ['path', { d: 'm9 18 6-6-6-6' }]
+    fold: [['path', { d: 'm9 18 6-6-6-6' }]],
+    chevronLeft: [['path', { d: 'm15 18-6-6 6-6' }]],
+    chevronRight: [['path', { d: 'm9 18 6-6-6-6' }]],
+    help: [
+      ['circle', { cx: '12', cy: '12', r: '9' }],
+      ['path', { d: 'M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3' }],
+      ['path', { d: 'M12 17h.01' }]
     ],
     motor: [
       ['circle', { cx: '12', cy: '12', r: '3' }],
@@ -148,6 +153,21 @@ function formatClock(iso) {
   return d.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
 }
 
+function formatRelativeTime(iso, refNowMs) {
+  if (!iso) return '';
+  const ts = Date.parse(iso);
+  if (Number.isNaN(ts)) return '';
+  const base = Number.isFinite(refNowMs) ? refNowMs : Date.now();
+  const diffSec = Math.max(0, Math.round((base - ts) / 1000));
+  if (diffSec < 45) return 'ahora';
+  const diffMin = Math.round(diffSec / 60);
+  if (diffMin < 60) return `hace ${diffMin} min`;
+  const diffHours = Math.round(diffMin / 60);
+  if (diffHours < 24) return `hace ${diffHours} h`;
+  const diffDays = Math.round(diffHours / 24);
+  return `hace ${diffDays} d`;
+}
+
 function formatRemaining(total, elapsed) {
   const rem = Math.max(0, Number(total) - elapsed);
   if (rem === 0) return 'Tiempo cumplido (nunca se aprueba solo)';
@@ -167,28 +187,36 @@ export class DecisionesBandejaWidget {
     this.state = {
       viewState: this.loadSavedViewState(), // 'plegado' | 'desplegado' | 'ampliado'
       activeTab: 'pendientes', // 'pendientes' | 'avisos' | 'historial'
-      testMode: 'pendientes', // 'pendientes' | 'vacia' | 'enviando' | 'respondida' | 'vencida' | 'error'
+      filterMode: 'todas', // 'todas' | 'detienen' | 'esperar'
+      testMode: 'pendientes', // 'pendientes' | 'cargando' | 'vacia' | 'enviando' | 'respondida' | 'vencida' | 'error'
       devMode: false,
-      scopeMode: 'office', // 'office' | 'proyecto' | 'dept'
+      showShortcuts: false,
+      loading: false,
+      scopeMode: 'office',
       scopeDeptId: null,
       loadResult: null,
       pendientes: [],
       avisos: [],
       historial: [],
-      leaderMessages: [],
+      referenceNowMs: null,
+      knownPendingIds: new Set(),
+      newDecisionFlash: false,
+      liveAnnounceText: '',
       selectedDecisionId: null,
       drafts: {},
       contextExpanded: {},
       lastPayload: null,
       transientStatus: null, // 'enviando' | 'respondida' | null
-      lastConfirmedText: '',
+      lastConfirmedBanner: null, // { summary, targetNextId }
       elapsedSeconds: 0
     };
 
     this.launcherBtn = null;
     this.panelEl = null;
+    this.liveRegionEl = null;
     this.mounted = false;
     this.tickTimer = null;
+    this._bodyScrollEl = null;
   }
 
   loadSavedViewState() {
@@ -199,7 +227,7 @@ export class DecisionesBandejaWidget {
         return saved;
       }
     } catch (_err) {
-      // Silencioso si localStorage está bloqueado
+      // Sin acceso a localStorage
     }
     return 'plegado';
   }
@@ -208,7 +236,7 @@ export class DecisionesBandejaWidget {
     try {
       window.localStorage.setItem(STORAGE_KEY, nextState);
     } catch (_err) {
-      // Silencioso si localStorage está bloqueado
+      // Ignorado de forma segura
     }
   }
 
@@ -216,19 +244,22 @@ export class DecisionesBandejaWidget {
     if (this.mounted || !this.overlayRootEl) return;
     this.mounted = true;
 
-    this.launcherBtn = document.createElement('button');
-    this.launcherBtn.type = 'button';
-    this.launcherBtn.className = 'db-launcher';
+    this.liveRegionEl = el('div', 'db-sr-live');
+    this.liveRegionEl.setAttribute('aria-live', 'polite');
+    this.liveRegionEl.setAttribute('aria-atomic', 'true');
+    this.overlayRootEl.appendChild(this.liveRegionEl);
+
+    this.launcherBtn = el('button', 'db-launcher hidden');
     this.launcherBtn.id = 'db-launcher-btn';
-    this.launcherBtn.setAttribute('aria-label', 'Abrir bandeja de decisiones de la oficina');
+    this.launcherBtn.type = 'button';
+    this.launcherBtn.setAttribute('aria-label', 'Abrir Bandeja de la oficina');
     this.launcherBtn.addEventListener('click', () => {
+      this.state.newDecisionFlash = false;
       this.setViewState('desplegado');
     });
 
-    this.panelEl = document.createElement('aside');
-    this.panelEl.className = 'db-panel hidden';
+    this.panelEl = el('aside', 'db-panel hidden');
     this.panelEl.id = 'db-bandeja-panel';
-    this.panelEl.setAttribute('role', 'region');
     this.panelEl.setAttribute('aria-label', 'Bandeja de la oficina');
 
     this.overlayRootEl.appendChild(this.launcherBtn);
@@ -248,13 +279,40 @@ export class DecisionesBandejaWidget {
     }
   }
 
+  announcePolite(msg) {
+    this.state.liveAnnounceText = msg || '';
+    if (this.liveRegionEl) {
+      this.liveRegionEl.textContent = this.state.liveAnnounceText;
+    }
+  }
+
   async refreshData() {
+    this.state.loading = true;
+    this.render();
+
     const res = await this.repository.load();
+    this.state.loading = false;
     this.state.loadResult = res;
+
     if (res.ok && res.data) {
-      this.state.pendientes = structuredClone(res.data.pendientes || []);
+      const nextPend = structuredClone(res.data.pendientes || []);
+      const hadKnown = this.state.knownPendingIds.size > 0;
+      const newcomers = nextPend.filter((d) => !this.state.knownPendingIds.has(d.id));
+      nextPend.forEach((d) => this.state.knownPendingIds.add(d.id));
+
+      this.state.pendientes = nextPend;
       this.state.avisos = structuredClone(res.data.avisos || []);
       this.state.historial = structuredClone(res.data.historial || []);
+      const genMs = res.data.generado ? Date.parse(res.data.generado) : NaN;
+      this.state.referenceNowMs =
+        res.isExampleData && Number.isFinite(genMs) ? genMs : Date.now();
+
+      if (hadKnown && newcomers.length > 0 && this.state.viewState === 'plegado') {
+        this.state.newDecisionFlash = true;
+        this.announcePolite(
+          `Llegó una nueva decisión pendiente: ${newcomers[0].titulo || newcomers.length}`
+        );
+      }
     } else {
       this.state.pendientes = [];
       this.state.avisos = [];
@@ -275,9 +333,10 @@ export class DecisionesBandejaWidget {
       resolved = 'desplegado';
     }
     this.state.viewState = resolved;
+    this.state.showShortcuts = false;
     this.saveViewState(resolved);
     if (resolved === 'ampliado' && !this.state.selectedDecisionId) {
-      const sorted = this.getVisiblePendientes();
+      const sorted = this.getFilteredPendientes();
       if (sorted.length) this.state.selectedDecisionId = sorted[0].id;
     }
     this.render();
@@ -285,42 +344,68 @@ export class DecisionesBandejaWidget {
 
   /**
    * Consumido por `TableroAgentesOverlay` al pulsar Esc.
-   * @returns {boolean} true si consumió la tecla Esc plegando el panel.
+   * @returns {boolean} true si consumió la tecla Esc.
    */
   handleEscape() {
-    if (this.state.viewState === 'desplegado' || this.state.viewState === 'ampliado') {
-      this.setViewState('plegado');
-      this.launcherBtn?.focus();
+    if (this.state.viewState === 'plegado') return false;
+    if (this.state.showShortcuts) {
+      this.state.showShortcuts = false;
+      this.render();
       return true;
     }
-    return false;
+    if (this.state.viewState === 'desplegado' && this.state.activeTab === 'pendientes' && this.getOpenDecision()) {
+      this.state.selectedDecisionId = null;
+      this.render();
+      return true;
+    }
+    this.setViewState('plegado');
+    this.launcherBtn?.focus();
+    return true;
   }
 
   handleKeyDown(ev) {
     if (this.state.viewState === 'plegado') return false;
     const active = document.activeElement;
-    if (!active || !this.panelEl?.contains(active)) return false;
+    const inPanel = Boolean(active && this.panelEl?.contains(active));
+    const isText = Boolean(active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA'));
 
-    const isText = active.tagName === 'INPUT' || active.tagName === 'TEXTAREA';
-    if (isText) return false;
-
-    const rows = Array.from(this.panelEl.querySelectorAll('.db-list-row'));
-    const opts = Array.from(this.panelEl.querySelectorAll('[data-db-option="true"]'));
-
-    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(ev.key)) {
-      const pool = opts.includes(active) ? opts : rows.includes(active) ? rows : opts.length ? opts : rows;
-      if (!pool.length) return false;
-      ev.preventDefault();
-      const idx = pool.indexOf(active);
-      const delta = ev.key === 'ArrowDown' || ev.key === 'ArrowRight' ? 1 : -1;
-      const next = idx < 0 ? 0 : (idx + delta + pool.length) % pool.length;
-      pool[next].focus();
-      return true;
+    // Ctrl+Enter confirma desde cualquier sitio dentro del panel abierto (incluida textarea)
+    if (ev.key === 'Enter' && (ev.ctrlKey || ev.metaKey)) {
+      const openDec = this.state.activeTab === 'pendientes' ? this.getOpenDecision() : null;
+      if (openDec && this.isDraftValid(openDec)) {
+        ev.preventDefault();
+        this.confirmDecision(openDec);
+        return true;
+      }
     }
 
-    if (ev.key === ' ' && active.dataset?.dbOption === 'true') {
+    if (isText) return false;
+    if (!inPanel && ev.target !== document.body && !this.overlayRootEl?.contains(ev.target)) {
+      return false;
+    }
+
+    // Teclas 1..9 eligen opción cuando hay una decisión abierta en Pendientes
+    const openDec = this.state.activeTab === 'pendientes' ? this.getOpenDecision() : null;
+    if (openDec && /^[1-9]$/.test(ev.key) && !ev.ctrlKey && !ev.metaKey && !ev.altKey) {
+      const idx = Number(ev.key) - 1;
+      const optBtns = Array.from(this.panelEl.querySelectorAll('[data-db-option="true"]'));
+      if (optBtns[idx]) {
+        ev.preventDefault();
+        optBtns[idx].click();
+        return true;
+      }
+    }
+
+    const rows = Array.from(this.panelEl.querySelectorAll('.db-list-row[data-db-dec-id]'));
+
+    // j / k o flechas recorren las tarjetas de la lista
+    if (ev.key === 'j' || ev.key === 'k' || ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {
+      if (!rows.length) return false;
       ev.preventDefault();
-      active.click();
+      const idx = rows.indexOf(active);
+      const delta = ev.key === 'j' || ev.key === 'ArrowDown' ? 1 : -1;
+      const next = idx < 0 ? 0 : (idx + delta + rows.length) % rows.length;
+      rows[next].focus();
       return true;
     }
 
@@ -330,18 +415,18 @@ export class DecisionesBandejaWidget {
         active.click();
         return true;
       }
-      const openDec = this.getOpenDecision();
-      if (openDec && this.isDraftValid(openDec)) {
-        ev.preventDefault();
-        this.confirmDecision(openDec);
-        return true;
-      }
+    }
+
+    if (ev.key === ' ' && active?.dataset?.dbOption === 'true') {
+      ev.preventDefault();
+      active.click();
+      return true;
     }
 
     return false;
   }
 
-  getVisiblePendientes() {
+  getAllScopePendientes() {
     if (this.state.testMode === 'vacia') return [];
     const list = this.state.pendientes.filter((d) => {
       if (!this.state.scopeDeptId) return true;
@@ -353,6 +438,13 @@ export class DecisionesBandejaWidget {
       }
       return new Date(a.creada).getTime() - new Date(b.creada).getTime();
     });
+  }
+
+  getFilteredPendientes() {
+    const all = this.getAllScopePendientes();
+    if (this.state.filterMode === 'detienen') return all.filter((d) => Boolean(d.bloquea));
+    if (this.state.filterMode === 'esperar') return all.filter((d) => !d.bloquea);
+    return all;
   }
 
   getVisibleAvisos() {
@@ -377,7 +469,7 @@ export class DecisionesBandejaWidget {
       copy.estado = 'vencida';
       return copy;
     }
-    const vis = this.getVisiblePendientes();
+    const vis = this.getFilteredPendientes();
     if (!vis.length) return null;
     if (this.state.selectedDecisionId) {
       const found = vis.find((d) => d.id === this.state.selectedDecisionId);
@@ -461,8 +553,8 @@ export class DecisionesBandejaWidget {
   confirmDecision(decision) {
     if (!this.isDraftValid(decision)) return;
     const payload = this.buildPayload(decision);
+    const summaryText = this.summarizeChoice(decision, payload);
     this.state.lastPayload = payload;
-    this.state.lastConfirmedText = this.summarizeChoice(decision, payload);
     this.state.transientStatus = 'enviando';
     this.render();
 
@@ -475,10 +567,15 @@ export class DecisionesBandejaWidget {
         this.state.historial.unshift(moved);
       }
       delete this.state.drafts[decision.id];
-      const nextList = this.getVisiblePendientes();
-      this.state.selectedDecisionId =
-        this.state.viewState === 'ampliado' && nextList.length ? nextList[0].id : null;
+      const remaining = this.getAllScopePendientes();
+      const nextBlocking = remaining.find((p) => Boolean(p.bloquea)) || remaining[0] || null;
+      this.state.selectedDecisionId = null;
       this.state.transientStatus = 'respondida';
+      this.state.lastConfirmedBanner = {
+        summary: summaryText,
+        targetNextId: nextBlocking ? nextBlocking.id : null
+      };
+      this.announcePolite(`Decisión respondida: ${summaryText}`);
       this.render();
     }, 500);
   }
@@ -489,17 +586,17 @@ export class DecisionesBandejaWidget {
     if (this.state.viewState === 'desplegado') {
       this.state.selectedDecisionId = null;
     } else {
-      const nextList = this.getVisiblePendientes().filter((p) => p.id !== decision.id);
+      const nextList = this.getFilteredPendientes().filter((p) => p.id !== decision.id);
       this.state.selectedDecisionId = nextList.length ? nextList[0].id : null;
     }
     this.render();
   }
 
-  makeAvatarNode(identity, large = false) {
-    const av = el('span', large ? 'db-avatar db-avatar--lg' : 'db-avatar');
-    av.style.background = identity.color || '#26385B';
+  makeAvatarNode(identity, small = false) {
+    const av = el('span', small ? 'db-avatar db-avatar--sm' : 'db-avatar');
+    av.style.background = identity.color || '#1A7FD0';
     if (identity.isMotor) {
-      av.appendChild(createSvgIcon('motor', large ? 20 : 15));
+      av.appendChild(createSvgIcon('motor', small ? 15 : 19));
     } else {
       av.textContent = identity.initials;
     }
@@ -509,74 +606,118 @@ export class DecisionesBandejaWidget {
   makeCategoryPill(catId) {
     const meta = CATEGORY_META[catId] || CATEGORY_META.otro;
     const pill = el('span', `db-cat-pill ${meta.cls}`);
+    pill.appendChild(el('span', 'db-cat-dot'));
     pill.appendChild(createSvgIcon(meta.icon, 13));
     pill.appendChild(el('span', '', meta.label));
     return pill;
   }
 
-  renderDecisionDetail(decision) {
-    const card = el('article', 'db-detail-card');
+  makeWhoSubtitle(identity) {
+    const parts = [identity.deptName];
+    if (identity.model) parts.push(String(identity.model).toUpperCase());
+    return parts.filter(Boolean).join(' · ');
+  }
+
+  renderDecisionDetail(decision, filteredList) {
+    const stack = el('div', 'db-detail-stack');
     const identity = resolveAgentIdentity(decision.origen?.agente, decision.origen?.piso);
     const isExpired = decision.estado === 'vencida';
 
-    // BLOQUE 1: QUIÉN PREGUNTA
-    const b1 = el('div', 'db-block');
-    b1.appendChild(el('div', 'db-block-kicker', 'QUIÉN PREGUNTA'));
+    // Barra superior de navegación: ← Pendientes + Decisión X de N (‹ anterior / siguiente ›)
+    const navRow = el('div', 'db-detail-nav');
+    if (this.state.viewState !== 'ampliado') {
+      const backBtn = el('button', 'db-ctrl-btn');
+      backBtn.type = 'button';
+      backBtn.appendChild(createSvgIcon('chevronLeft', 14));
+      backBtn.appendChild(el('span', '', 'Pendientes'));
+      backBtn.addEventListener('click', () => {
+        this.state.selectedDecisionId = null;
+        this.render();
+      });
+      navRow.appendChild(backBtn);
+    }
+
+    const posIdx = filteredList.findIndex((d) => d.id === decision.id);
+    if (posIdx >= 0 && filteredList.length > 0) {
+      const pager = el('div', 'db-pager');
+      pager.appendChild(el('span', '', `Decisión ${posIdx + 1} de ${filteredList.length}`));
+
+      const prevBtn = el('button', 'db-icon-btn');
+      prevBtn.type = 'button';
+      prevBtn.style.width = '28px';
+      prevBtn.style.height = '28px';
+      prevBtn.disabled = posIdx <= 0;
+      prevBtn.setAttribute('aria-label', 'Decisión anterior');
+      prevBtn.title = 'Anterior';
+      prevBtn.appendChild(createSvgIcon('chevronLeft', 14));
+      prevBtn.addEventListener('click', () => {
+        if (posIdx > 0) {
+          this.state.selectedDecisionId = filteredList[posIdx - 1].id;
+          this.render();
+        }
+      });
+
+      const nextBtn = el('button', 'db-icon-btn');
+      nextBtn.type = 'button';
+      nextBtn.style.width = '28px';
+      nextBtn.style.height = '28px';
+      nextBtn.disabled = posIdx >= filteredList.length - 1;
+      nextBtn.setAttribute('aria-label', 'Siguiente decisión');
+      nextBtn.title = 'Siguiente';
+      nextBtn.appendChild(createSvgIcon('chevronRight', 14));
+      nextBtn.addEventListener('click', () => {
+        if (posIdx < filteredList.length - 1) {
+          this.state.selectedDecisionId = filteredList[posIdx + 1].id;
+          this.render();
+        }
+      });
+
+      pager.appendChild(prevBtn);
+      pager.appendChild(nextBtn);
+      navRow.appendChild(pager);
+    }
+    stack.appendChild(navRow);
+
+    // TARJETA 1: QUIÉN PREGUNTA
+    const c1 = el('section', 'db-block-card');
+    c1.appendChild(el('div', 'db-block-kicker', 'QUIÉN PREGUNTA'));
 
     const whoTop = el('div', 'db-who-top');
     const whoId = el('div', 'db-who-id');
-    whoId.appendChild(this.makeAvatarNode(identity, true));
+    whoId.appendChild(this.makeAvatarNode(identity, false));
 
     const whoText = el('div');
     whoText.appendChild(el('div', 'db-who-name', identity.name));
-
-    const badges = el('div', 'db-who-badges');
-    if (identity.shortRole) {
-      badges.appendChild(el('span', 'db-cat-pill db-cat--otro', identity.shortRole));
-    }
-    badges.appendChild(el('span', 'db-cat-pill db-cat--otro', identity.deptName));
-    if (identity.model) {
-      const isOpus = String(identity.model).toLowerCase() === 'opus';
-      badges.appendChild(
-        el(
-          'span',
-          `py-pill ${isOpus ? 'py-pill--opus' : 'py-pill--sonnet'}`,
-          String(identity.model).toUpperCase()
-        )
-      );
-    }
-    whoText.appendChild(badges);
+    whoText.appendChild(el('div', 'db-who-sub', this.makeWhoSubtitle(identity)));
     whoId.appendChild(whoText);
     whoTop.appendChild(whoId);
 
-    const timeEl = el('span', '', formatClock(decision.creada));
-    timeEl.style.fontSize = '12px';
-    timeEl.style.color = 'var(--tb-text-dim)';
-    timeEl.style.flexShrink = '0';
+    const timeEl = el('span', 'db-time-rel', formatRelativeTime(decision.creada, this.state.referenceNowMs));
+    timeEl.title = formatClock(decision.creada);
     whoTop.appendChild(timeEl);
-    b1.appendChild(whoTop);
+    c1.appendChild(whoTop);
 
     const runParts = [];
     if (decision.origen?.corrida) runParts.push(`Corrida ${decision.origen.corrida}`);
     if (decision.origen?.paso) runParts.push(`paso ${decision.origen.paso}`);
     if (decision.origen?.repositorio) runParts.push(`repositorio ${decision.origen.repositorio}`);
     if (runParts.length) {
-      b1.appendChild(el('div', 'db-run-line', runParts.join(' · ')));
+      c1.appendChild(el('div', 'db-run-line', runParts.join(' · ')));
     }
-    b1.appendChild(el('div', 'db-juanse-line', 'Te pregunta a ti, Juanse'));
-    card.appendChild(b1);
+    c1.appendChild(el('div', 'db-juanse-line', 'Te pregunta a ti, Juanse'));
+    stack.appendChild(c1);
 
-    // BLOQUE 2: QUÉ TE PREGUNTA
-    const b2 = el('div', 'db-block');
-    b2.appendChild(el('div', 'db-block-kicker', 'QUÉ TE PREGUNTA'));
-    const b2Tags = el('div', 'db-row-tags');
-    b2Tags.appendChild(this.makeCategoryPill(decision.categoria));
+    // TARJETA 2: QUÉ TE PREGUNTA
+    const c2 = el('section', 'db-block-card');
+    c2.appendChild(el('div', 'db-block-kicker', 'QUÉ TE PREGUNTA'));
+    const c2Tags = el('div', 'db-row-tags');
+    c2Tags.appendChild(this.makeCategoryPill(decision.categoria));
     if (isExpired) {
-      b2Tags.appendChild(
+      c2Tags.appendChild(
         el('span', 'db-state-pill db-state--red', `Vencida · regla ${decision.si_vence || 'rechazar'}`)
       );
     } else {
-      b2Tags.appendChild(
+      c2Tags.appendChild(
         el(
           'span',
           `db-state-pill ${decision.bloquea ? 'db-state--amber' : 'db-state--green'}`,
@@ -584,26 +725,27 @@ export class DecisionesBandejaWidget {
         )
       );
     }
-    b2.appendChild(b2Tags);
-    b2.appendChild(el('h3', 'db-question-title', decision.titulo));
+    c2.appendChild(c2Tags);
+    c2.appendChild(el('h3', 'db-question-title', decision.titulo));
 
     if (!isExpired && typeof decision.vence_en_segundos === 'number') {
       const expPill = el('span', 'db-state-pill db-state--amber');
+      expPill.style.marginTop = '4px';
       expPill.appendChild(createSvgIcon('reloj', 13));
       const expTxt = el('span', '', formatRemaining(decision.vence_en_segundos, this.state.elapsedSeconds));
       expTxt.setAttribute('data-db-expiry', String(decision.vence_en_segundos));
       expPill.appendChild(expTxt);
-      b2.appendChild(expPill);
+      c2.appendChild(expPill);
     }
-    card.appendChild(b2);
+    stack.appendChild(c2);
 
-    // BLOQUE 3: POR QUÉ
+    // TARJETA 3: POR QUÉ
     if (decision.contexto) {
-      const b3 = el('div', 'db-block');
-      b3.appendChild(el('div', 'db-block-kicker', 'POR QUÉ'));
+      const c3 = el('section', 'db-block-card');
+      c3.appendChild(el('div', 'db-block-kicker', 'POR QUÉ'));
       const isExpanded = Boolean(this.state.contextExpanded[decision.id]);
       const p = el('p', `db-context-text${isExpanded ? '' : ' is-clamped'}`, decision.contexto);
-      b3.appendChild(p);
+      c3.appendChild(p);
       if (decision.contexto.length > 150) {
         const moreBtn = el('button', 'db-link-btn', isExpanded ? 'Ver menos' : 'Ver más');
         moreBtn.type = 'button';
@@ -611,31 +753,49 @@ export class DecisionesBandejaWidget {
           this.state.contextExpanded[decision.id] = !isExpanded;
           this.render();
         });
-        b3.appendChild(moreBtn);
+        c3.appendChild(moreBtn);
       }
-      card.appendChild(b3);
+      stack.appendChild(c3);
     }
 
-    // BLOQUE 4: TUS OPCIONES
-    const b4 = el('div', 'db-block');
-    b4.appendChild(el('div', 'db-block-kicker', 'TUS OPCIONES'));
+    // TARJETA 4: TUS OPCIONES
+    const c4 = el('section', 'db-block-card');
+    c4.appendChild(el('div', 'db-block-kicker', 'TUS OPCIONES'));
 
     if (isExpired) {
-      b4.appendChild(
+      c4.appendChild(
         el(
           'div',
           'db-state-pill db-state--red',
           `Decisión vencida sin respuesta (${decision.si_vence || 'rechazar'}). Nunca se aprueba nada solo.`
         )
       );
-      card.appendChild(b4);
-      return card;
+      stack.appendChild(c4);
+      return stack;
     }
 
     const draft = this.getDraft(decision);
     if (decision.tipo === 'una' || decision.tipo === 'varias') {
-      const grid = el('div', 'db-options-grid');
+      const min = Number.isInteger(decision.minimo) ? decision.minimo : 1;
       const maxAllowed = decision.tipo === 'varias' ? decision.maximo || 99 : 1;
+
+      if (decision.tipo === 'varias') {
+        const help = el('div', 'db-multi-help');
+        const n = draft.opciones.length;
+        help.appendChild(
+          el(
+            'span',
+            '',
+            `Elige de ${min} a ${maxAllowed} · ${n} ${n === 1 ? 'elegida' : 'elegidas'}`
+          )
+        );
+        if (n >= maxAllowed) {
+          help.appendChild(el('span', 'db-max-note', `Máximo alcanzado (${maxAllowed}). Quita una para elegir otra.`));
+        }
+        c4.appendChild(help);
+      }
+
+      const grid = el('div', 'db-options-grid');
 
       (decision.opciones || []).forEach((op, idx) => {
         const isSel = draft.opciones.includes(op.id);
@@ -648,11 +808,19 @@ export class DecisionesBandejaWidget {
         btn.dataset.dbOption = 'true';
         btn.dataset.dbOptionIdx = String(idx);
         btn.setAttribute('aria-pressed', String(isSel));
+        if (idx < 9) btn.setAttribute('aria-keyshortcuts', String(idx + 1));
         if (atMax) btn.setAttribute('aria-disabled', 'true');
 
+        const topRow = el('div', 'db-option-top');
         if (op.recomendada) {
-          btn.appendChild(el('span', 'db-rec-badge', 'Recomendada por el agente'));
+          topRow.appendChild(el('span', 'db-rec-badge', '★ Recomendada por el agente'));
+        } else {
+          topRow.appendChild(el('span', ''));
         }
+        if (idx < 9) {
+          topRow.appendChild(el('span', 'db-option-key', String(idx + 1)));
+        }
+        btn.appendChild(topRow);
 
         const head = el('div', 'db-option-head');
         const ic = el('span', 'db-option-icon');
@@ -660,14 +828,14 @@ export class DecisionesBandejaWidget {
         head.appendChild(ic);
         const title = el('span', '', op.titulo);
         title.style.fontWeight = '600';
-        title.style.fontSize = '13px';
+        title.style.fontSize = '13.5px';
         head.appendChild(title);
         btn.appendChild(head);
 
         if (op.detalle) {
           const det = el('div', '', op.detalle);
-          det.style.fontSize = '12px';
-          det.style.color = 'var(--tb-text-muted)';
+          det.style.fontSize = '12.5px';
+          det.style.color = 'var(--db-text-secondary)';
           btn.appendChild(det);
         }
 
@@ -681,7 +849,7 @@ export class DecisionesBandejaWidget {
           const eff = el('div', 'db-effect-box');
           const effLbl = el('div', '', 'Qué pasa si la eliges:');
           effLbl.style.fontWeight = '600';
-          effLbl.style.color = 'var(--tb-sky)';
+          effLbl.style.color = 'var(--db-accent)';
           eff.appendChild(effLbl);
           eff.appendChild(el('div', '', op.efecto));
           btn.appendChild(eff);
@@ -706,7 +874,7 @@ export class DecisionesBandejaWidget {
 
         grid.appendChild(btn);
       });
-      b4.appendChild(grid);
+      c4.appendChild(grid);
     } else if (decision.tipo === 'si-no') {
       const grid = el('div', 'db-sino-grid');
       [
@@ -719,12 +887,23 @@ export class DecisionesBandejaWidget {
         btn.dataset.dbOption = 'true';
         btn.dataset.dbOptionIdx = String(idx);
         btn.setAttribute('aria-pressed', String(isSel));
+        btn.setAttribute('aria-keyshortcuts', String(idx + 1));
+
+        const topRow = el('div', 'db-option-top');
+        topRow.appendChild(el('span', ''));
+        topRow.appendChild(el('span', 'db-option-key', String(idx + 1)));
+        btn.appendChild(topRow);
+
         const head = el('div', 'db-option-head');
         const ic = el('span', 'db-option-icon');
         ic.appendChild(createSvgIcon(choice.id === 'si' ? 'check' : 'x', 16));
         head.appendChild(ic);
-        head.appendChild(el('span', '', choice.label));
+        const title = el('span', '', choice.label);
+        title.style.fontWeight = '600';
+        title.style.fontSize = '13.5px';
+        head.appendChild(title);
         btn.appendChild(head);
+
         btn.addEventListener('click', () => {
           if (this.state.transientStatus === 'enviando' || this.state.testMode === 'enviando') return;
           draft.opciones = isSel ? [] : [choice.id];
@@ -735,7 +914,7 @@ export class DecisionesBandejaWidget {
         });
         grid.appendChild(btn);
       });
-      b4.appendChild(grid);
+      c4.appendChild(grid);
     } else if (decision.tipo === 'texto') {
       const ta = el('textarea', 'db-textarea');
       ta.placeholder = 'Escribe tu respuesta para el agente…';
@@ -744,7 +923,7 @@ export class DecisionesBandejaWidget {
         draft.texto = ta.value;
         this.syncFooterOnly(decision);
       });
-      b4.appendChild(ta);
+      c4.appendChild(ta);
     }
 
     if (decision.permite_otra && decision.tipo !== 'texto') {
@@ -752,8 +931,9 @@ export class DecisionesBandejaWidget {
       wrap.style.marginTop = '10px';
       const lbl = el('label', '', 'Otra respuesta');
       lbl.style.display = 'block';
-      lbl.style.fontSize = '12px';
-      lbl.style.color = 'var(--tb-text-muted)';
+      lbl.style.fontSize = '12.5px';
+      lbl.style.fontWeight = '500';
+      lbl.style.color = 'var(--db-text-secondary)';
       lbl.style.marginBottom = '4px';
       const ta = el('textarea', 'db-textarea');
       ta.placeholder = 'Describe tu criterio propio…';
@@ -764,11 +944,11 @@ export class DecisionesBandejaWidget {
       });
       wrap.appendChild(lbl);
       wrap.appendChild(ta);
-      b4.appendChild(wrap);
+      c4.appendChild(wrap);
     }
 
-    card.appendChild(b4);
-    return card;
+    stack.appendChild(c4);
+    return stack;
   }
 
   syncFooterOnly(decision) {
@@ -776,12 +956,55 @@ export class DecisionesBandejaWidget {
     if (!footer) return;
     const confirmBtn = footer.querySelector('#db-btn-confirm');
     const choiceEl = footer.querySelector('#db-footer-choice');
-    if (confirmBtn) confirmBtn.disabled = !this.isDraftValid(decision);
+    const isSending = this.state.transientStatus === 'enviando' || this.state.testMode === 'enviando';
+    if (confirmBtn) {
+      confirmBtn.textContent = isSending ? 'Enviando…' : 'Confirmar';
+      confirmBtn.disabled = !this.isDraftValid(decision);
+    }
     if (choiceEl) {
       const preview = this.buildPayload(decision);
       const summary = this.summarizeChoice(decision, preview);
       choiceEl.textContent = summary ? `Elegiste: ${summary}` : 'Elige una opción para confirmar';
     }
+  }
+
+  syncScrollShadow() {
+    const body = this._bodyScrollEl;
+    const footer = this.panelEl?.querySelector('#db-decision-footer');
+    if (!body || !footer) return;
+    const hasMoreBelow = body.scrollHeight - body.scrollTop - body.clientHeight > 4;
+    footer.classList.toggle('has-scroll-shadow', hasMoreBelow);
+  }
+
+  renderFilterBar(allPendientes) {
+    const detienen = allPendientes.filter((d) => Boolean(d.bloquea)).length;
+    const esperar = allPendientes.filter((d) => !d.bloquea).length;
+
+    const bar = el('div', 'db-filter-bar');
+    [
+      { id: 'todas', label: `Todas (${allPendientes.length})` },
+      { id: 'detienen', label: `Detienen el trabajo (${detienen})` },
+      { id: 'esperar', label: `Pueden esperar (${esperar})` }
+    ].forEach((f) => {
+      const btn = el(
+        'button',
+        `db-filter-pill${this.state.filterMode === f.id ? ' is-active' : ''}`,
+        f.label
+      );
+      btn.type = 'button';
+      btn.dataset.dbFilter = f.id;
+      btn.setAttribute('aria-pressed', String(this.state.filterMode === f.id));
+      btn.addEventListener('click', () => {
+        this.state.filterMode = f.id;
+        const nextList = this.getFilteredPendientes();
+        if (this.state.selectedDecisionId && !nextList.some((d) => d.id === this.state.selectedDecisionId)) {
+          this.state.selectedDecisionId = nextList[0]?.id || null;
+        }
+        this.render();
+      });
+      bar.appendChild(btn);
+    });
+    return bar;
   }
 
   renderPendientesList(visList, activeId) {
@@ -791,132 +1014,195 @@ export class DecisionesBandejaWidget {
       const isSelected = dec.id === activeId;
       const row = el('button', `db-list-row${isSelected ? ' is-active' : ''}`);
       row.type = 'button';
+      row.dataset.dbDecId = dec.id;
 
-      const top = el('div', 'db-row-top');
-      top.appendChild(this.makeAvatarNode(identity, false));
+      const head = el('div', 'db-row-head');
+      head.appendChild(this.makeAvatarNode(identity, false));
       const meta = el('div');
       meta.style.minWidth = '0';
-      const who = el('div', '');
-      who.style.fontSize = '12px';
-      who.style.fontWeight = '600';
-      who.textContent = `${identity.name} · ${identity.deptName}`;
-      meta.appendChild(who);
-      meta.appendChild(el('div', 'db-row-title', dec.titulo));
-      top.appendChild(meta);
-      row.appendChild(top);
+      meta.appendChild(el('div', 'db-row-who-name', identity.name));
+      meta.appendChild(el('div', 'db-row-who-sub', this.makeWhoSubtitle(identity)));
+      head.appendChild(meta);
+      row.appendChild(head);
 
+      row.appendChild(el('div', 'db-row-title', dec.titulo));
+
+      const foot = el('div', 'db-row-foot');
       const tags = el('div', 'db-row-tags');
       tags.appendChild(this.makeCategoryPill(dec.categoria));
       if (dec.bloquea) {
         tags.appendChild(el('span', 'db-state-pill db-state--amber', 'Detiene el trabajo'));
+      } else {
+        tags.appendChild(el('span', 'db-state-pill db-state--green', 'El trabajo sigue'));
       }
-      row.appendChild(tags);
+      foot.appendChild(tags);
 
+      const rel = el(
+        'span',
+        'db-time-rel',
+        formatRelativeTime(dec.creada, this.state.referenceNowMs)
+      );
+      rel.title = formatClock(dec.creada);
+      foot.appendChild(rel);
+
+      row.appendChild(foot);
       row.addEventListener('click', () => {
-        this.state.selectedDecisionId = dec.id;
+        this.state.lastConfirmedBanner = null;
         this.state.transientStatus = null;
+        this.state.selectedDecisionId = dec.id;
         this.render();
       });
-
       listWrap.appendChild(row);
     });
     return listWrap;
   }
 
+  renderSkeletonCards() {
+    const wrap = el('div', 'db-list');
+    for (let i = 0; i < 3; i++) {
+      const sk = el('div', 'db-skeleton');
+      sk.setAttribute('aria-hidden', 'true');
+      const b1 = el('div', 'db-skel-bar');
+      b1.style.width = '45%';
+      const b2 = el('div', 'db-skel-bar');
+      b2.style.width = '88%';
+      const b3 = el('div', 'db-skel-bar');
+      b3.style.width = '62%';
+      sk.append(b1, b2, b3);
+      wrap.appendChild(sk);
+    }
+    return wrap;
+  }
+
   render() {
     if (!this.mounted || !this.launcherBtn || !this.panelEl) return;
 
-    const visPend = this.getVisiblePendientes();
-    const blockingCount = visPend.filter((p) => Boolean(p.bloquea)).length;
-    const isOpen = this.state.viewState === 'desplegado' || this.state.viewState === 'ampliado';
-    const isAmpliado = this.state.viewState === 'ampliado' && window.innerWidth > 560;
+    const allPend = this.getAllScopePendientes();
+    const filteredPend = this.getFilteredPendientes();
+    const blockingCount = allPend.filter((d) => Boolean(d.bloquea)).length;
+    const isPlegado = this.state.viewState === 'plegado';
+    const isAmpliado = this.state.viewState === 'ampliado';
 
-    this.overlayRootEl.classList.toggle('has-bandeja-open', isOpen);
+    this.overlayRootEl.classList.toggle('has-bandeja-open', !isPlegado);
     this.overlayRootEl.classList.toggle('has-bandeja-desplegado', this.state.viewState === 'desplegado');
 
-    // Lanzador plegado
-    this.launcherBtn.classList.toggle('hidden', isOpen);
+    // Pestaña plegada abajo a la derecha
     this.launcherBtn.textContent = '';
+    this.launcherBtn.classList.toggle('hidden', !isPlegado);
+    this.launcherBtn.classList.toggle('is-new-flash', Boolean(isPlegado && this.state.newDecisionFlash));
     this.launcherBtn.appendChild(createSvgIcon('inbox', 16));
-    this.launcherBtn.appendChild(el('span', '', 'Bandeja'));
+    this.launcherBtn.appendChild(el('span', 'db-launcher-label', 'Bandeja'));
     if (blockingCount > 0) {
       this.launcherBtn.appendChild(el('span', 'db-launcher-dot'));
     }
-    const pill = el(
-      'span',
-      `db-count-pill${visPend.length === 0 ? ' is-zero' : ''}`,
-      String(visPend.length)
-    );
-    this.launcherBtn.appendChild(pill);
+    const badge = el('span', `db-count-pill${allPend.length === 0 ? ' is-zero' : ''}`, String(allPend.length));
+    this.launcherBtn.appendChild(badge);
 
-    // Panel desplegado / ampliado
-    this.panelEl.classList.toggle('hidden', !isOpen);
+    this.panelEl.classList.toggle('hidden', isPlegado);
     this.panelEl.classList.toggle('is-ampliado', isAmpliado);
-    if (!isOpen) return;
+    if (isPlegado) return;
 
     this.panelEl.textContent = '';
 
     // 1. CABECERA FIJA
     const header = el('header', 'db-header');
     const hTop = el('div', 'db-header-top');
-    const hLeft = el('div');
-    hLeft.appendChild(el('h2', 'db-title', 'Bandeja de la oficina'));
-    const scopeLabel = this.state.scopeDeptId
-      ? resolveDepartmentMeta(this.state.scopeDeptId).name
-      : 'Toda la oficina';
-    hLeft.appendChild(el('div', 'db-scope', scopeLabel));
-    hTop.appendChild(hLeft);
+
+    const titleWrap = el('div');
+    titleWrap.appendChild(el('h2', 'db-title', 'Bandeja de la oficina'));
+    const deptMeta = resolveDepartmentMeta(this.state.scopeDeptId);
+    const scopeLine = el('div', 'db-scope-line');
+    const dot = el('span', 'db-scope-dot');
+    dot.style.backgroundColor = deptMeta.color || '#1A7FD0';
+    scopeLine.appendChild(dot);
+    scopeLine.appendChild(el('span', '', deptMeta.name));
+    if (this.state.loadResult?.isExampleData) {
+      scopeLine.appendChild(el('span', 'db-example-note', '· datos de ejemplo'));
+    }
+    titleWrap.appendChild(scopeLine);
+    hTop.appendChild(titleWrap);
 
     const hActions = el('div', 'db-header-actions');
+
+    const helpBtn = el('button', 'db-icon-btn');
+    helpBtn.type = 'button';
+    helpBtn.setAttribute('aria-label', 'Atajos de teclado');
+    helpBtn.setAttribute('aria-expanded', String(this.state.showShortcuts));
+    helpBtn.title = 'Atajos de teclado (?)';
+    helpBtn.appendChild(createSvgIcon('help', 16));
+    helpBtn.addEventListener('click', () => {
+      this.state.showShortcuts = !this.state.showShortcuts;
+      this.render();
+    });
+    hActions.appendChild(helpBtn);
+
+    if (this.state.showShortcuts) {
+      const pop = el('div', 'db-shortcuts-popover');
+      pop.setAttribute('role', 'dialog');
+      pop.setAttribute('aria-label', 'Atajos de teclado');
+      [
+        ['j / k o ↑ / ↓', 'Recorrer lista'],
+        ['Enter', 'Abrir decisión'],
+        ['1 – 9', 'Elegir opción'],
+        ['Ctrl + Enter', 'Confirmar'],
+        ['Esc', 'Volver / Plegar']
+      ].forEach(([keyTxt, descTxt]) => {
+        const r = el('div', 'db-shortcuts-row');
+        r.appendChild(el('span', '', descTxt));
+        r.appendChild(el('kbd', 'db-kbd', keyTxt));
+        pop.appendChild(r);
+      });
+      hActions.appendChild(pop);
+    }
+
     if (window.innerWidth > 560) {
-      const expandBtn = el('button', 'db-ctrl-btn db-expand-btn');
+      const expandBtn = el('button', 'db-icon-btn db-expand-btn');
       expandBtn.type = 'button';
-      expandBtn.appendChild(createSvgIcon(isAmpliado ? 'shrink' : 'expand', 13));
-      expandBtn.appendChild(el('span', '', isAmpliado ? 'Reducir' : 'Ampliar'));
+      expandBtn.setAttribute('aria-label', isAmpliado ? 'Reducir bandeja' : 'Ampliar bandeja');
+      expandBtn.title = isAmpliado ? 'Reducir' : 'Ampliar';
+      expandBtn.appendChild(createSvgIcon(isAmpliado ? 'shrink' : 'expand', 16));
       expandBtn.addEventListener('click', () => {
         this.setViewState(isAmpliado ? 'desplegado' : 'ampliado');
       });
       hActions.appendChild(expandBtn);
     }
-    const foldBtn = el('button', 'db-ctrl-btn');
+
+    const foldBtn = el('button', 'db-icon-btn');
     foldBtn.type = 'button';
-    foldBtn.appendChild(createSvgIcon('fold', 13));
-    foldBtn.appendChild(el('span', '', 'Plegar'));
+    foldBtn.setAttribute('aria-label', 'Plegar bandeja');
+    foldBtn.title = 'Plegar (Esc)';
+    foldBtn.appendChild(createSvgIcon('fold', 16));
     foldBtn.addEventListener('click', () => this.setViewState('plegado'));
     hActions.appendChild(foldBtn);
+
     hTop.appendChild(hActions);
     header.appendChild(hTop);
 
     const statusLine = el('div', 'db-status-line');
-    const summaryTxt =
-      visPend.length === 0
-        ? '0 pendientes · trabajo libre'
-        : `${visPend.length} ${visPend.length === 1 ? 'pendiente' : 'pendientes'} · ${blockingCount} ${
-            blockingCount === 1 ? 'detiene el trabajo' : 'detienen el trabajo'
-          }`;
-    statusLine.appendChild(el('span', '', summaryTxt));
-    if (this.state.loadResult?.isExampleData) {
-      statusLine.appendChild(el('span', 'py-example-badge', 'datos de ejemplo'));
+    if (allPend.length === 0) {
+      statusLine.appendChild(el('span', 'db-state-pill db-state--green', '0 pendientes · trabajo libre'));
+    } else {
+      statusLine.appendChild(
+        el('span', '', `${allPend.length} ${allPend.length === 1 ? 'pendiente' : 'pendientes'}`)
+      );
+      if (blockingCount > 0) {
+        statusLine.appendChild(
+          el(
+            'span',
+            'db-state-pill db-state--amber',
+            `${blockingCount} ${blockingCount === 1 ? 'detiene el trabajo' : 'detienen el trabajo'}`
+          )
+        );
+      }
     }
     header.appendChild(statusLine);
 
-    const metaBar = el('div', 'db-header-meta-bar');
-    const devBtn = el('button', 'db-dev-switch', 'Modo desarrollador');
-    devBtn.type = 'button';
-    devBtn.setAttribute('aria-pressed', String(this.state.devMode));
-    devBtn.addEventListener('click', () => {
-      this.state.devMode = !this.state.devMode;
-      this.render();
-    });
-    metaBar.appendChild(devBtn);
-    header.appendChild(metaBar);
-
-    // 2. PESTAÑAS
+    // 2. PESTAÑAS CON SUBRAYADO DE 3 PX Y CONTADOR RELLENO
     const tabs = el('nav', 'db-tabs');
     const visAvisos = this.getVisibleAvisos();
     const visHist = this.getVisibleHistorial();
     [
-      { id: 'pendientes', label: 'Pendientes', count: visPend.length },
+      { id: 'pendientes', label: 'Pendientes', count: allPend.length },
       { id: 'avisos', label: 'Avisos', count: visAvisos.length },
       { id: 'historial', label: 'Historial', count: visHist.length }
     ].forEach((t) => {
@@ -935,26 +1221,28 @@ export class DecisionesBandejaWidget {
 
     // 3. CUERPO
     const body = el('div', 'db-body');
+    this._bodyScrollEl = body;
+    body.addEventListener('scroll', () => this.syncScrollShadow());
 
-    if (this.state.testMode === 'error' || !this.state.loadResult?.ok) {
-      const errBox = el('div', 'db-detail-card');
-      const errBlk = el('div', 'db-block');
-      errBlk.appendChild(
+    if (this.state.loading || this.state.testMode === 'cargando') {
+      body.appendChild(this.renderSkeletonCards());
+    } else if (this.state.testMode === 'error' || !this.state.loadResult?.ok) {
+      const errBox = el('section', 'db-block-card');
+      errBox.appendChild(
         el(
           'div',
           'db-state-pill db-state--red',
-          this.state.loadResult?.errorMessage || 'Sin conexión con el puente local.'
+          this.state.loadResult?.errorMessage || 'Error de conexión con el puente local.'
         )
       );
       const retry = el('button', 'db-btn-confirm', 'Reintentar');
       retry.type = 'button';
-      retry.style.marginTop = '10px';
+      retry.style.marginTop = '12px';
       retry.addEventListener('click', () => {
         this.state.testMode = 'pendientes';
         this.refreshData();
       });
-      errBlk.appendChild(retry);
-      errBox.appendChild(errBlk);
+      errBox.appendChild(retry);
       body.appendChild(errBox);
     } else {
       if (this.state.transientStatus === 'enviando' || this.state.testMode === 'enviando') {
@@ -962,11 +1250,51 @@ export class DecisionesBandejaWidget {
         sBanner.style.marginBottom = '10px';
         body.appendChild(sBanner);
       }
-      if (this.state.transientStatus === 'respondida' || this.state.testMode === 'respondida') {
-        const okTxt = this.state.lastConfirmedText
-          ? `Respondida · Elegiste: ${this.state.lastConfirmedText}`
-          : 'Respondida';
-        const rBanner = el('div', 'db-state-pill db-state--green', okTxt);
+
+      if (
+        (this.state.transientStatus === 'respondida' || this.state.testMode === 'respondida') &&
+        this.state.lastConfirmedBanner
+      ) {
+        const okCard = el('section', 'db-success-card');
+        okCard.style.marginBottom = '12px';
+        const okTitle = el(
+          'div',
+          '',
+          `Respondida: ${this.state.lastConfirmedBanner.summary || 'criterio guardado'}`
+        );
+        okTitle.style.fontWeight = '600';
+        okTitle.style.fontSize = '14px';
+        okCard.appendChild(okTitle);
+
+        const okActions = el('div', 'db-row-tags');
+        const nextId = this.state.lastConfirmedBanner.targetNextId;
+        if (nextId && allPend.some((p) => p.id === nextId)) {
+          const nextBtn = el('button', 'db-btn-confirm', 'Siguiente decisión');
+          nextBtn.type = 'button';
+          nextBtn.style.flex = '0 0 auto';
+          nextBtn.addEventListener('click', () => {
+            this.state.transientStatus = null;
+            this.state.lastConfirmedBanner = null;
+            this.state.filterMode = 'todas';
+            this.state.selectedDecisionId = nextId;
+            this.render();
+          });
+          okActions.appendChild(nextBtn);
+        }
+        const histLink = el('button', 'db-link-btn', 'Ver en historial');
+        histLink.type = 'button';
+        histLink.style.marginTop = '0';
+        histLink.addEventListener('click', () => {
+          this.state.transientStatus = null;
+          this.state.lastConfirmedBanner = null;
+          this.state.activeTab = 'historial';
+          this.render();
+        });
+        okActions.appendChild(histLink);
+        okCard.appendChild(okActions);
+        body.appendChild(okCard);
+      } else if (this.state.testMode === 'respondida') {
+        const rBanner = el('div', 'db-state-pill db-state--green', 'Respondida');
         rBanner.style.marginBottom = '10px';
         body.appendChild(rBanner);
       }
@@ -975,96 +1303,140 @@ export class DecisionesBandejaWidget {
         const openDec = this.getOpenDecision();
 
         if (this.state.testMode === 'vencida' && openDec) {
-          body.appendChild(this.renderDecisionDetail(openDec));
-        } else if (!visPend.length) {
-          const empty = el('div', 'py-empty-state');
-          empty.appendChild(el('div', '', 'No hay nada pendiente. Los agentes siguen trabajando'));
-          body.appendChild(empty);
+          body.appendChild(this.renderDecisionDetail(openDec, filteredPend));
+        } else if (!allPend.length) {
+          body.appendChild(
+            el('div', 'db-empty-card', 'No hay nada pendiente. Los agentes siguen trabajando.')
+          );
         } else if (isAmpliado) {
           const split = el('div', 'db-split');
-          split.appendChild(this.renderPendientesList(visPend, openDec?.id));
-          if (openDec) split.appendChild(this.renderDecisionDetail(openDec));
+          const leftCol = el('div');
+          leftCol.appendChild(this.renderFilterBar(allPend));
+          if (filteredPend.length) {
+            leftCol.appendChild(this.renderPendientesList(filteredPend, openDec?.id));
+          } else {
+            leftCol.appendChild(el('div', 'db-empty-card', 'Ninguna decisión coincide con este filtro.'));
+          }
+          split.appendChild(leftCol);
+          if (openDec) split.appendChild(this.renderDecisionDetail(openDec, filteredPend));
           body.appendChild(split);
         } else if (openDec) {
-          const backRow = el('div', '');
-          backRow.style.marginBottom = '10px';
-          const backBtn = el('button', 'db-ctrl-btn', '← Pendientes');
-          backBtn.type = 'button';
-          backBtn.addEventListener('click', () => {
-            this.state.selectedDecisionId = null;
-            this.render();
-          });
-          backRow.appendChild(backBtn);
-          body.appendChild(backRow);
-          body.appendChild(this.renderDecisionDetail(openDec));
+          body.appendChild(this.renderDecisionDetail(openDec, filteredPend));
         } else {
-          body.appendChild(this.renderPendientesList(visPend, null));
+          body.appendChild(this.renderFilterBar(allPend));
+          if (filteredPend.length) {
+            body.appendChild(this.renderPendientesList(filteredPend, null));
+          } else {
+            body.appendChild(el('div', 'db-empty-card', 'Ninguna decisión coincide con este filtro.'));
+          }
         }
       } else if (this.state.activeTab === 'avisos') {
-        const list = el('div', 'db-list');
-        visAvisos.forEach((av) => {
-          const identity = resolveAgentIdentity(av.de, av.piso);
-          const row = el('article', 'db-list-row');
-          row.style.cursor = 'default';
-          const top = el('div', 'db-who-top');
-          const idWrap = el('div', 'db-row-top');
-          idWrap.appendChild(this.makeAvatarNode(identity, false));
-          idWrap.appendChild(el('span', '', `${identity.name}`));
-          top.appendChild(idWrap);
-          const hr = el('span', '', formatClock(av.ts));
-          hr.style.fontSize = '11px';
-          hr.style.color = 'var(--tb-text-dim)';
-          top.appendChild(hr);
-          row.appendChild(top);
+        if (!visAvisos.length) {
+          body.appendChild(el('div', 'db-empty-card', 'No hay avisos nuevos en este alcance.'));
+        } else {
+          const list = el('div', 'db-list');
+          visAvisos.forEach((av) => {
+            const identity = resolveAgentIdentity(av.de, av.piso);
+            const row = el('article', 'db-list-row');
+            row.style.cursor = 'default';
 
-          const txt = el('div', '', av.texto);
-          txt.style.fontSize = '12.5px';
-          txt.style.color = 'var(--tb-text-muted)';
-          row.appendChild(txt);
+            const head = el('div', 'db-row-foot');
+            const idWrap = el('div', 'db-row-head');
+            idWrap.appendChild(this.makeAvatarNode(identity, true));
+            const who = el('div');
+            who.appendChild(el('div', 'db-row-who-name', identity.name));
+            who.appendChild(el('div', 'db-row-who-sub', this.makeWhoSubtitle(identity)));
+            idWrap.appendChild(who);
+            head.appendChild(idWrap);
 
-          if (av.decision) {
-            const link = el('button', 'db-link-btn', 'Ver la decisión →');
-            link.type = 'button';
-            link.addEventListener('click', () => {
-              this.state.activeTab = 'pendientes';
-              this.state.selectedDecisionId = av.decision;
-              this.render();
-            });
-            row.appendChild(link);
-          }
-          list.appendChild(row);
-        });
-        body.appendChild(list);
+            const hr = el(
+              'span',
+              'db-time-rel',
+              formatRelativeTime(av.ts, this.state.referenceNowMs)
+            );
+            hr.title = formatClock(av.ts);
+            head.appendChild(hr);
+            row.appendChild(head);
+
+            const txt = el('div', '', av.texto);
+            txt.style.fontSize = '13px';
+            txt.style.color = 'var(--db-text-secondary)';
+            row.appendChild(txt);
+
+            if (av.decision) {
+              const link = el('button', 'db-link-btn', 'Ver la decisión →');
+              link.type = 'button';
+              link.addEventListener('click', () => {
+                this.state.activeTab = 'pendientes';
+                this.state.filterMode = 'todas';
+                this.state.selectedDecisionId = av.decision;
+                this.render();
+              });
+              row.appendChild(link);
+            }
+            list.appendChild(row);
+          });
+          body.appendChild(list);
+        }
       } else {
-        const list = el('div', 'db-list');
-        visHist.forEach((item) => {
-          const identity = resolveAgentIdentity(item.origen?.agente, item.origen?.piso);
-          const row = el('article', 'db-list-row');
-          row.style.cursor = 'default';
-          const top = el('div', 'db-who-top');
-          const idWrap = el('div', 'db-row-top');
-          idWrap.appendChild(this.makeAvatarNode(identity, false));
-          idWrap.appendChild(el('span', 'db-row-title', item.titulo));
-          top.appendChild(idWrap);
-          const hr = el('span', '', formatClock(item.respuesta?.respondida || item.creada));
-          hr.style.fontSize = '11px';
-          hr.style.color = 'var(--tb-text-dim)';
-          top.appendChild(hr);
-          row.appendChild(top);
+        if (!visHist.length) {
+          body.appendChild(el('div', 'db-empty-card', 'Todavía no hay decisiones respondidas aquí.'));
+        } else {
+          const list = el('div', 'db-list');
+          visHist.forEach((item) => {
+            const identity = resolveAgentIdentity(item.origen?.agente, item.origen?.piso);
+            const row = el('article', 'db-list-row');
+            row.style.cursor = 'default';
 
-          const tags = el('div', 'db-row-tags');
-          tags.appendChild(
-            el('span', 'db-state-pill db-state--green', `Elegiste: ${this.summarizeChoice(item, item.respuesta)}`)
-          );
-          if (item.respuesta?.desde) {
-            tags.appendChild(el('span', 'db-cat-pill db-cat--otro', `desde ${item.respuesta.desde}`));
-          }
-          row.appendChild(tags);
-          list.appendChild(row);
-        });
-        body.appendChild(list);
+            const top = el('div', 'db-row-foot');
+            const idWrap = el('div', 'db-row-head');
+            idWrap.appendChild(this.makeAvatarNode(identity, true));
+            const who = el('div');
+            who.appendChild(el('div', 'db-row-who-name', identity.name));
+            who.appendChild(el('div', 'db-row-who-sub', this.makeWhoSubtitle(identity)));
+            idWrap.appendChild(who);
+            top.appendChild(idWrap);
+
+            const hr = el(
+              'span',
+              'db-time-rel',
+              formatRelativeTime(item.respuesta?.respondida || item.creada, this.state.referenceNowMs)
+            );
+            hr.title = formatClock(item.respuesta?.respondida || item.creada);
+            top.appendChild(hr);
+            row.appendChild(top);
+
+            row.appendChild(el('div', 'db-row-title', item.titulo));
+
+            const tags = el('div', 'db-row-tags');
+            tags.appendChild(
+              el('span', 'db-state-pill db-state--green', `Elegiste: ${this.summarizeChoice(item, item.respuesta)}`)
+            );
+            if (item.respuesta?.desde) {
+              tags.appendChild(el('span', 'db-cat-pill db-cat--otro', `desde ${item.respuesta.desde}`));
+            }
+            row.appendChild(tags);
+            list.appendChild(row);
+          });
+          body.appendChild(list);
+        }
       }
     }
+
+    // Interruptor diminuto «Modo desarrollador» al final de la hoja
+    const devRow = el('div', 'db-dev-footer-row');
+    const devBtn = el('button', 'db-dev-switch');
+    devBtn.type = 'button';
+    devBtn.setAttribute('role', 'switch');
+    devBtn.setAttribute('aria-checked', String(this.state.devMode));
+    devBtn.appendChild(el('span', 'db-dev-knob'));
+    devBtn.appendChild(el('span', '', 'Modo desarrollador'));
+    devBtn.addEventListener('click', () => {
+      this.state.devMode = !this.state.devMode;
+      this.render();
+    });
+    devRow.appendChild(devBtn);
+    body.appendChild(devRow);
 
     if (this.state.devMode) {
       const devBox = el('div', 'db-dev-drawer');
@@ -1073,6 +1445,7 @@ export class DecisionesBandejaWidget {
       const stateRow = el('div', 'db-row-tags');
       [
         { id: 'pendientes', label: 'Con pendientes' },
+        { id: 'cargando', label: 'Cargando' },
         { id: 'vacia', label: 'Vacía' },
         { id: 'enviando', label: 'Enviando' },
         { id: 'respondida', label: 'Respondida' },
@@ -1083,8 +1456,9 @@ export class DecisionesBandejaWidget {
         sb.type = 'button';
         sb.setAttribute('data-dev-state', st.id);
         if (this.state.testMode === st.id) {
-          sb.style.borderColor = 'var(--tb-sky)';
-          sb.style.color = 'var(--tb-sky)';
+          sb.style.borderColor = 'var(--db-accent)';
+          sb.style.color = 'var(--db-accent)';
+          sb.style.background = 'var(--db-accent-soft)';
         }
         sb.addEventListener('click', () => {
           this.state.testMode = st.id;
@@ -1099,24 +1473,29 @@ export class DecisionesBandejaWidget {
       motorLabel.style.marginTop = '10px';
       devBox.appendChild(motorLabel);
 
-      const pre = el('pre', 'db-dev-pre');
-      const payload = this.state.lastPayload || {
-        decision: 'dec-0007',
-        opciones: ['tokens-y-procesos'],
-        texto: null,
-        desde: 'oficina',
-        piso: 'ai-engineering',
-        respondida: new Date().toISOString()
-      };
-      pre.textContent = JSON.stringify(payload, null, 2);
+      const openDecForPayload = this.getOpenDecision();
+      const payload = openDecForPayload
+        ? this.buildPayload(openDecForPayload)
+        : this.state.lastPayload || {
+            decision: 'dec-0007',
+            opciones: ['tokens-y-procesos'],
+            texto: null,
+            desde: 'oficina',
+            piso: 'ai-engineering',
+            respondida: new Date().toISOString()
+          };
+      const pre = el('pre', 'db-dev-pre', JSON.stringify(payload, null, 2));
       devBox.appendChild(pre);
       body.appendChild(devBox);
     }
 
     this.panelEl.appendChild(body);
 
-    // 4. PIE FIJO DE DECISIÓN (solo si hay decisión abierta en Pendientes)
-    const openDec = this.state.activeTab === 'pendientes' ? this.getOpenDecision() : null;
+    // 4. BARRA DE ACCIONES FIJA ABAJO
+    const openDec =
+      this.state.activeTab === 'pendientes' && !this.state.loading && this.state.testMode !== 'cargando'
+        ? this.getOpenDecision()
+        : null;
     if (openDec && openDec.estado !== 'vencida' && this.state.testMode !== 'error') {
       const foot = el('div', 'db-decision-footer');
       foot.id = 'db-decision-footer';
@@ -1132,7 +1511,8 @@ export class DecisionesBandejaWidget {
       laterBtn.type = 'button';
       laterBtn.addEventListener('click', () => this.deferDecision(openDec));
 
-      const confirmBtn = el('button', 'db-btn-confirm', 'Confirmar');
+      const isSending = this.state.transientStatus === 'enviando' || this.state.testMode === 'enviando';
+      const confirmBtn = el('button', 'db-btn-confirm', isSending ? 'Enviando…' : 'Confirmar');
       confirmBtn.id = 'db-btn-confirm';
       confirmBtn.type = 'button';
       confirmBtn.disabled = !this.isDraftValid(openDec);
@@ -1144,11 +1524,11 @@ export class DecisionesBandejaWidget {
       this.panelEl.appendChild(foot);
     }
 
-    // 5. CAJA ESCRÍBELE AL LÍDER DEL PISO
+    // 5. CAJA PARA ESCRIBIR AL LÍDER DEL PISO (#CFDFF2)
     const leader = getLeaderForFloor(this.state.scopeDeptId || 'ai-engineering');
     const leaderForm = el('form', 'db-leader-box');
     const targetRow = el('div', 'db-leader-target');
-    targetRow.appendChild(this.makeAvatarNode(leader, false));
+    targetRow.appendChild(this.makeAvatarNode(leader, true));
     targetRow.appendChild(el('span', '', `Para: ${leader.name}`));
     leaderForm.appendChild(targetRow);
 
@@ -1190,5 +1570,7 @@ export class DecisionesBandejaWidget {
     row.appendChild(sendBtn);
     leaderForm.appendChild(row);
     this.panelEl.appendChild(leaderForm);
+
+    requestAnimationFrame(() => this.syncScrollShadow());
   }
 }

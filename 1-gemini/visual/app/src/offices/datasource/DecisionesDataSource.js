@@ -96,9 +96,15 @@ export function resolveAgentIdentity(agentId, pisoId) {
 
   const found = AIE_AGENT_MAP.get(cleanId);
   if (found) {
+    let cleanName = found.name || cleanId;
+    const dupSuffix = ` · ${dept.name}`;
+    if (dept.name && cleanName.endsWith(dupSuffix)) {
+      cleanName = cleanName.slice(0, -dupSuffix.length);
+    }
     return {
       id: found.id,
-      name: found.name || cleanId,
+      name: cleanName,
+      fullName: found.name || cleanId,
       initials: found.initials || cleanId.slice(0, 2).toUpperCase(),
       color: found.color || '#42A9F2',
       shortRole: found.shortRole || found.role || '',
