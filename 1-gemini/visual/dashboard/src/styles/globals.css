@@ -41,7 +41,7 @@
     --border: #dde2eb;
     --text: #0e1220;
     --text-muted: #586175;
-    --text-faint: #8d94a4;
+    --text-faint: #64748b;
 
     /* Acentos de sección (modo claro: oscurecidos para contraste AA >= 4.5:1) */
     --accent-inicio: #2563eb;
@@ -98,7 +98,7 @@
     --border: #232937;
     --text: #eceef3;
     --text-muted: #8d94a4;
-    --text-faint: #586175;
+    --text-faint: #798499;
 
     /* Acentos de sección (modo oscuro) */
     --accent-inicio: #3b82f6;
