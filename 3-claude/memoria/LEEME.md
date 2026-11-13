@@ -8,6 +8,8 @@ Tres tipos de memoria, con los nombres oficiales que lleva el letrero del hangar
 | `episodica/` | Episodic Memory | Lo que pasó: trazas de los loops en tres capas | **No** (puede traer datos de repositorios) |
 | `procedimental/` | Procedural Memory | Cómo se hace: versiones aprobadas de perfiles, reglas, pasos de loop y casos de prueba | Sí |
 
+> `procedimental/` ya tiene su registro de versiones aprobadas (`registro.py`, `vigente.json`): ver su `LEEME.md`.
+
 ## Los tres monitores del hangar
 
 Dentro del hangar 11 hay tres monitores, uno por memoria. Gemini los dibuja; la lógica que los alimenta es `publicar.py` (Claude), que genera un JSON por monitor en `feed/` (Git lo ignora):
