@@ -40,7 +40,7 @@ python -I 3-claude/memoria/dashboard.py            # alcances.json, oficina-ai/a
 | Sección | Estado | De dónde sale |
 |---|---|---|
 | Alcances | ✅ | Reglas fijas del contrato |
-| Agentes | ✅ | Fichas, grafo, registro de versiones aprobadas (A49), reglas del router y la última corrida del historial |
+| Agentes | ✅ | Los **49 agentes de los 8 departamentos**, numerados dentro de cada uno, con su departamento y su enlace (A59). Fichas, grafos, registro de versiones aprobadas (A49), reglas del router y la última corrida del historial de cada piso |
 | Loops | ✅ | Grafo, rúbricas y el historial de corridas (`evals/historial/`) |
 | Inicio, Arnés, LLM/LLMOps, Evals, Costos y Proyectos | ❌ | Se suman cuando existan sus datos (script de indicadores y corridas reales); mientras tanto el dashboard usa los ejemplos del contrato |
 
