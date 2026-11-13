@@ -58,7 +58,8 @@ interface BloquesAgentes {
 }
 
 export const AgentesPage: React.FC = () => {
-  const { alcance, repo, setActiveRoute } = useDashboardStore();
+  const { alcance, repo, setActiveRoute, modo } = useDashboardStore();
+  const isLight = modo === 'claro';
   const [data, setData] = useState<SectionPayload<BloquesAgentes> | null>(null);
   const [loading, setLoading] = useState(true);
   const [selectedAgent, setSelectedAgent] = useState<AgenteItem | null>(null);
@@ -106,63 +107,77 @@ export const AgentesPage: React.FC = () => {
 
   const { agentes = [], departamento } = data.bloques || {};
 
-  // Función para obtener la identidad de color y rol del agente
+  // Función para obtener la identidad de color y rol del agente adaptada al entorno
   const getAgentRoleIdentity = (ag: AgenteItem) => {
     const rol = ag.rol.toLowerCase();
     const id = ag.id.toLowerCase();
 
     if (rol.includes('líder') || id.includes('lider')) {
       return {
-        badgeBg: 'bg-purple-500/15 text-purple-700 dark:text-purple-300 border-purple-500/30',
+        badgeBg: isLight
+          ? 'bg-purple-100 text-purple-950 border-purple-300 font-semibold'
+          : 'bg-purple-500/15 text-purple-300 border-purple-500/30 font-semibold',
         avatarBg: 'bg-gradient-to-br from-purple-600 to-indigo-700 text-white shadow-purple-500/20',
-        accentColor: '#8b5cf6',
+        accentColor: isLight ? '#6d28d9' : '#a78bfa',
         category: 'Liderazgo & Orquestación',
       };
     }
     if (rol.includes('seguridad') || id.includes('seguridad')) {
       return {
-        badgeBg: 'bg-orange-500/15 text-orange-700 dark:text-orange-300 border-orange-500/30',
+        badgeBg: isLight
+          ? 'bg-orange-100 text-orange-950 border-orange-300 font-semibold'
+          : 'bg-orange-500/15 text-orange-300 border-orange-500/30 font-semibold',
         avatarBg: 'bg-gradient-to-br from-orange-500 to-amber-600 text-white shadow-orange-500/20',
-        accentColor: '#ea580c',
+        accentColor: isLight ? '#c2410c' : '#ea580c',
         category: 'Seguridad & Guardrails',
       };
     }
     if (rol.includes('evaluador') || id.includes('evaluador')) {
       return {
-        badgeBg: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30',
+        badgeBg: isLight
+          ? 'bg-emerald-100 text-emerald-950 border-emerald-300 font-semibold'
+          : 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30 font-semibold',
         avatarBg: 'bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-emerald-500/20',
-        accentColor: '#059669',
+        accentColor: isLight ? '#047857' : '#059669',
         category: 'Calidad & Rúbricas',
       };
     }
     if (rol.includes('loops') || id.includes('loops') || rol.includes('herramientas')) {
       return {
-        badgeBg: 'bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border-cyan-500/30',
+        badgeBg: isLight
+          ? 'bg-cyan-100 text-cyan-950 border-cyan-300 font-semibold'
+          : 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30 font-semibold',
         avatarBg: 'bg-gradient-to-br from-cyan-500 to-blue-600 text-white shadow-cyan-500/20',
-        accentColor: '#0891b2',
+        accentColor: isLight ? '#0e7490' : '#0891b2',
         category: 'Loops & Ejecución',
       };
     }
     if (rol.includes('memoria') || id.includes('memoria')) {
       return {
-        badgeBg: 'bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-500/30',
+        badgeBg: isLight
+          ? 'bg-blue-100 text-blue-950 border-blue-300 font-semibold'
+          : 'bg-sky-500/15 text-sky-300 border-sky-500/30 font-semibold',
         avatarBg: 'bg-gradient-to-br from-blue-500 to-indigo-600 text-white shadow-blue-500/20',
-        accentColor: '#2563eb',
+        accentColor: isLight ? '#1d4ed8' : '#2563eb',
         category: 'Memoria & RAG',
       };
     }
     if (rol.includes('prompt') || id.includes('prompt')) {
       return {
-        badgeBg: 'bg-fuchsia-500/15 text-fuchsia-700 dark:text-fuchsia-300 border-fuchsia-500/30',
+        badgeBg: isLight
+          ? 'bg-fuchsia-100 text-fuchsia-950 border-fuchsia-300 font-semibold'
+          : 'bg-fuchsia-500/15 text-fuchsia-300 border-fuchsia-500/30 font-semibold',
         avatarBg: 'bg-gradient-to-br from-fuchsia-500 to-purple-600 text-white shadow-fuchsia-500/20',
-        accentColor: '#c026d3',
+        accentColor: isLight ? '#a21caf' : '#c026d3',
         category: 'Prompt Engineering',
       };
     }
     return {
-      badgeBg: 'bg-surface-2 text-text-muted border-border',
+      badgeBg: isLight
+        ? 'bg-slate-100 text-slate-900 border-slate-300 font-semibold'
+        : 'bg-surface-2 text-text-muted border-border',
       avatarBg: 'bg-gradient-to-br from-slate-600 to-slate-800 text-white shadow-slate-500/20',
-      accentColor: '#64748b',
+      accentColor: isLight ? '#475569' : '#64748b',
       category: 'Ingeniería General',
     };
   };
@@ -414,12 +429,26 @@ export const AgentesPage: React.FC = () => {
                       {/* Modelo Asignado: Opus vs Sonnet */}
                       <td className="px-4 py-3.5">
                         {isOpus ? (
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-400/40 shadow-2xs">
+                          <span
+                            className={cn(
+                              'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider shadow-2xs',
+                              isLight
+                                ? 'bg-amber-100 text-amber-950 border border-amber-300'
+                                : 'bg-amber-500/15 text-amber-300 border border-amber-400/40'
+                            )}
+                          >
                             <Sparkles className="w-3 h-3 text-amber-600 dark:text-amber-400" />
                             {ag.modelo}
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider bg-sky-500/15 text-sky-800 dark:text-sky-300 border border-sky-400/40 shadow-2xs">
+                          <span
+                            className={cn(
+                              'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider shadow-2xs',
+                              isLight
+                                ? 'bg-sky-100 text-sky-950 border border-sky-300'
+                                : 'bg-sky-500/15 text-sky-300 border border-sky-400/40'
+                            )}
+                          >
                             <Cpu className="w-3 h-3 text-sky-600 dark:text-sky-400" />
                             {ag.modelo}
                           </span>
@@ -429,13 +458,20 @@ export const AgentesPage: React.FC = () => {
                       {/* Router en Sombra */}
                       <td className="px-4 py-3.5">
                         {routerDifiere ? (
-                          <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-purple-500/10 border border-purple-500/20 text-purple-700 dark:text-purple-300 text-[11px] font-medium">
-                            <TrendingDown className="w-3 h-3 text-purple-500 shrink-0" />
+                          <div
+                            className={cn(
+                              'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md border text-[11px] font-semibold',
+                              isLight
+                                ? 'bg-purple-100 text-purple-950 border-purple-300'
+                                : 'bg-purple-500/10 text-purple-300 border-purple-500/20'
+                            )}
+                          >
+                            <TrendingDown className="w-3 h-3 text-purple-600 dark:text-purple-400 shrink-0" />
                             <span>Bajaría a {ag.modelo_router}</span>
                           </div>
                         ) : (
-                          <div className="inline-flex items-center gap-1 text-[11px] text-text-faint">
-                            <Check className="w-3 h-3 text-emerald-500" />
+                          <div className="inline-flex items-center gap-1 text-[11px] text-text-faint font-medium">
+                            <Check className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
                             <span>Óptimo ({ag.modelo_router})</span>
                           </div>
                         )}

@@ -49,7 +49,7 @@ const ROUTE_ICONS: Record<string, React.ComponentType<{ className?: string }>> =
 };
 
 export const InicioPage: React.FC = () => {
-  const { alcance, repo, setActiveRoute, alcancesMeta } = useDashboardStore();
+  const { alcance, repo, setActiveRoute, alcancesMeta, modo } = useDashboardStore();
   const [data, setData] = useState<SectionPayload<BloquesInicio> | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -157,6 +157,7 @@ export const InicioPage: React.FC = () => {
             const routeNum = metaRuta?.numero ?? idx + 1;
             const routeName = metaRuta?.etiqueta ?? t.ruta;
             const accent = ROUTE_ACCENTS[t.ruta] || ROUTE_ACCENTS.inicio;
+            const accentHex = modo === 'claro' ? accent.lightHex : accent.darkHex;
             const Icon = ROUTE_ICONS[t.ruta] || Bot;
 
             const isNull = t.cifra.valor === null || t.cifra.valor === undefined;
@@ -176,12 +177,12 @@ export const InicioPage: React.FC = () => {
                 )}
                 style={
                   {
-                    '--hover-border': accent.darkHex,
+                    '--hover-border': accentHex,
                   } as React.CSSProperties
                 }
-                onMouseEnter={(e) => (e.currentTarget.style.borderColor = accent.darkHex)}
+                onMouseEnter={(e) => (e.currentTarget.style.borderColor = accentHex)}
                 onMouseLeave={(e) => (e.currentTarget.style.borderColor = '')}
-                onFocus={(e) => (e.currentTarget.style.borderColor = accent.darkHex)}
+                onFocus={(e) => (e.currentTarget.style.borderColor = accentHex)}
                 onBlur={(e) => (e.currentTarget.style.borderColor = '')}
                 title={`Sección ${routeNum}: ${routeName} (Tecla ${routeNum})`}
               >
@@ -192,8 +193,8 @@ export const InicioPage: React.FC = () => {
                       <div
                         className="w-6 h-6 rounded-md flex items-center justify-center shrink-0"
                         style={{
-                          backgroundColor: `${accent.darkHex}26`, // 15% opacidad
-                          color: accent.darkHex,
+                          backgroundColor: `${accentHex}20`,
+                          color: accentHex,
                         }}
                       >
                         <Icon className="w-3.5 h-3.5" />
@@ -205,7 +206,7 @@ export const InicioPage: React.FC = () => {
 
                     <span
                       className="w-4 h-4 rounded-full flex items-center justify-center text-[10px] font-mono font-bold shrink-0 text-white shadow-2xs"
-                      style={{ backgroundColor: accent.darkHex }}
+                      style={{ backgroundColor: accentHex }}
                     >
                       {routeNum}
                     </span>

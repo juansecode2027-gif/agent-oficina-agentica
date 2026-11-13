@@ -18,6 +18,7 @@ import {
   Check,
 } from 'lucide-react';
 import { cn } from '../lib/utils';
+import { useDashboardStore } from '../store/useDashboardStore';
 
 interface KanbanTask {
   id: string;
@@ -48,6 +49,8 @@ interface ColumnConfig {
 }
 
 export const KanbanPage: React.FC = () => {
+  const { modo } = useDashboardStore();
+  const isLight = modo === 'claro';
   const [activeModuleFilter, setActiveModuleFilter] = useState<string>('todos');
   const [searchQuery, setSearchQuery] = useState<string>('');
 
@@ -365,6 +368,7 @@ export const KanbanPage: React.FC = () => {
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 items-start">
         {columnsConfig.map((col) => {
           const tasks = filteredTasks(col.id);
+          const colAccent = isLight ? col.accent.light : col.accent.dark;
 
           return (
             <div
@@ -380,7 +384,7 @@ export const KanbanPage: React.FC = () => {
               {/* Barra superior de acento estructural de columna */}
               <div
                 className="h-1.5 w-full"
-                style={{ backgroundColor: col.accent.dark }}
+                style={{ backgroundColor: colAccent }}
               />
 
               {/* Cabecera de Columna */}
@@ -402,8 +406,8 @@ export const KanbanPage: React.FC = () => {
                 <span
                   className="px-2 py-0.5 rounded-full text-xs font-mono font-bold shadow-2xs"
                   style={{
-                    backgroundColor: `${col.accent.dark}20`,
-                    color: col.accent.dark,
+                    backgroundColor: `${colAccent}20`,
+                    color: colAccent,
                   }}
                 >
                   {tasks.length}
@@ -419,99 +423,103 @@ export const KanbanPage: React.FC = () => {
                     </span>
                   </div>
                 ) : (
-                  tasks.map((task) => (
-                    <div
-                      key={task.id}
-                      className="rounded-xl bg-surface border border-border hover:border-text-muted/40 transition-all duration-200 shadow-2xs hover:shadow-md hover:-translate-y-0.5 group overflow-hidden"
-                      style={{
-                        borderLeftWidth: '4px',
-                        borderLeftColor: task.moduloColor.dark,
-                      }}
-                    >
-                      <div className="p-3.5 space-y-2.5">
-                        {/* Cabecera de la tarjeta: Badge de módulo + ID */}
-                        <div className="flex items-center justify-between gap-2">
-                          <span
-                            className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[10px] font-semibold tracking-wide"
-                            style={{
-                              backgroundColor: `${task.moduloColor.dark}18`,
-                              color: task.moduloColor.dark,
-                            }}
-                          >
+                  tasks.map((task) => {
+                    const taskColor = isLight ? task.moduloColor.light : task.moduloColor.dark;
+
+                    return (
+                      <div
+                        key={task.id}
+                        className="rounded-xl bg-surface border border-border hover:border-text-muted/40 transition-all duration-200 shadow-2xs hover:shadow-md hover:-translate-y-0.5 group overflow-hidden"
+                        style={{
+                          borderLeftWidth: '4px',
+                          borderLeftColor: taskColor,
+                        }}
+                      >
+                        <div className="p-3.5 space-y-2.5">
+                          {/* Cabecera de la tarjeta: Badge de módulo + ID */}
+                          <div className="flex items-center justify-between gap-2">
                             <span
-                              className="w-1.5 h-1.5 rounded-full"
-                              style={{ backgroundColor: task.moduloColor.dark }}
-                            />
-                            {task.modulo}
-                          </span>
-
-                          <span className="px-1.5 py-0.5 rounded bg-surface-2 border border-border text-[10px] font-mono font-medium text-text-muted">
-                            {task.id}
-                          </span>
-                        </div>
-
-                        {/* Título de la tarea */}
-                        <h3 className="text-xs font-semibold text-text leading-snug group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
-                          {task.title}
-                        </h3>
-
-                        {/* Barra de Progreso dinámica para tareas en proceso */}
-                        {task.progreso !== undefined && (
-                          <div className="pt-1">
-                            <div className="flex justify-between items-center text-[10px] text-text-muted font-mono mb-1">
-                              <span className="text-text-faint">Avance del loop</span>
-                              <span className="font-bold text-text">{task.progreso}%</span>
-                            </div>
-                            <div className="w-full h-1.5 bg-surface-2 rounded-full overflow-hidden border border-border/60">
-                              <div
-                                className="h-full rounded-full transition-all duration-500"
-                                style={{
-                                  width: `${task.progreso}%`,
-                                  backgroundColor: task.moduloColor.dark,
-                                }}
-                              />
-                            </div>
-                          </div>
-                        )}
-
-                        {/* Pie de tarjeta: Agente asignado y meta/tiempo */}
-                        <div className="pt-2 border-t border-border/60 flex items-center justify-between text-[11px]">
-                          {/* Agente responsable */}
-                          <div className="flex items-center gap-1.5">
-                            <div
-                              className="w-5 h-5 rounded-md flex items-center justify-center text-[9px] font-bold text-white shadow-2xs"
-                              style={{ backgroundColor: task.moduloColor.dark }}
-                              title={`${task.agente} (${task.rol})`}
+                              className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[10px] font-bold tracking-wide"
+                              style={{
+                                backgroundColor: `${taskColor}18`,
+                                color: taskColor,
+                              }}
                             >
-                              {task.agente[0]}
-                            </div>
-                            <div className="flex flex-col">
-                              <span className="text-[10px] font-medium text-text leading-none">
-                                {task.agente}
-                              </span>
-                              <span className="text-[9px] text-text-faint leading-none mt-0.5">
-                                {task.rol}
-                              </span>
-                            </div>
+                              <span
+                                className="w-1.5 h-1.5 rounded-full"
+                                style={{ backgroundColor: taskColor }}
+                              />
+                              {task.modulo}
+                            </span>
+
+                            <span className="px-1.5 py-0.5 rounded bg-surface-2 border border-border text-[10px] font-mono font-medium text-text-muted">
+                              {task.id}
+                            </span>
                           </div>
 
-                          {/* Meta o tiempo de ciclo */}
-                          <div className="flex items-center gap-1">
-                            {task.meta ? (
-                              <span className="px-2 py-0.5 rounded-md bg-surface-2 border border-border text-[10px] font-mono text-text font-medium">
-                                {task.meta}
-                              </span>
-                            ) : (
-                              <span className="text-[10px] font-mono text-text-faint flex items-center gap-1">
-                                <Clock className="w-3 h-3" />
-                                {task.tiempo}
-                              </span>
-                            )}
+                          {/* Título de la tarea */}
+                          <h3 className="text-xs font-semibold text-text leading-snug group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+                            {task.title}
+                          </h3>
+
+                          {/* Barra de Progreso dinámica para tareas en proceso */}
+                          {task.progreso !== undefined && (
+                            <div className="pt-1">
+                              <div className="flex justify-between items-center text-[10px] text-text-muted font-mono mb-1">
+                                <span className="text-text-faint">Avance del loop</span>
+                                <span className="font-bold text-text">{task.progreso}%</span>
+                              </div>
+                              <div className="w-full h-1.5 bg-surface-2 rounded-full overflow-hidden border border-border/60">
+                                <div
+                                  className="h-full rounded-full transition-all duration-500"
+                                  style={{
+                                    width: `${task.progreso}%`,
+                                    backgroundColor: taskColor,
+                                  }}
+                                />
+                              </div>
+                            </div>
+                          )}
+
+                          {/* Pie de tarjeta: Agente asignado y meta/tiempo */}
+                          <div className="pt-2 border-t border-border/60 flex items-center justify-between text-[11px]">
+                            {/* Agente responsable */}
+                            <div className="flex items-center gap-1.5">
+                              <div
+                                className="w-5 h-5 rounded-md flex items-center justify-center text-[9px] font-bold text-white shadow-2xs"
+                                style={{ backgroundColor: taskColor }}
+                                title={`${task.agente} (${task.rol})`}
+                              >
+                                {task.agente[0]}
+                              </div>
+                              <div className="flex flex-col">
+                                <span className="text-[10px] font-medium text-text leading-none">
+                                  {task.agente}
+                                </span>
+                                <span className="text-[9px] text-text-faint leading-none mt-0.5">
+                                  {task.rol}
+                                </span>
+                              </div>
+                            </div>
+
+                            {/* Meta o tiempo de ciclo */}
+                            <div className="flex items-center gap-1">
+                              {task.meta ? (
+                                <span className="px-2 py-0.5 rounded-md bg-surface-2 border border-border text-[10px] font-mono text-text font-medium">
+                                  {task.meta}
+                                </span>
+                              ) : (
+                                <span className="text-[10px] font-mono text-text-faint flex items-center gap-1">
+                                  <Clock className="w-3 h-3" />
+                                  {task.tiempo}
+                                </span>
+                              )}
+                            </div>
                           </div>
                         </div>
                       </div>
-                    </div>
-                  ))
+                    );
+                  })
                 )}
               </div>
             </div>

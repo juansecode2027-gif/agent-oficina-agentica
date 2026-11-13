@@ -29,7 +29,7 @@ const PILLS: PillItem[] = [
 ];
 
 export const SectionPillsNav: React.FC = () => {
-  const { activeRoute, setActiveRoute } = useDashboardStore();
+  const { activeRoute, setActiveRoute, modo } = useDashboardStore();
 
   return (
     <div className="w-full overflow-x-auto pb-1 pt-1 -mt-1">
@@ -37,6 +37,7 @@ export const SectionPillsNav: React.FC = () => {
         {PILLS.map((p) => {
           const isActive = activeRoute === p.id;
           const accent = ROUTE_ACCENTS[p.id] || ROUTE_ACCENTS.inicio;
+          const accentHex = modo === 'claro' ? accent.lightHex : accent.darkHex;
           const Icon = p.icon;
 
           return (
@@ -54,8 +55,8 @@ export const SectionPillsNav: React.FC = () => {
                   ? {
                       borderWidth: '1.5px',
                       borderStyle: 'solid',
-                      borderColor: accent.darkHex,
-                      color: accent.darkHex,
+                      borderColor: accentHex,
+                      color: accentHex,
                     }
                   : undefined
               }
@@ -64,8 +65,8 @@ export const SectionPillsNav: React.FC = () => {
               <div
                 className="w-4 h-4 rounded-md flex items-center justify-center shrink-0"
                 style={{
-                  backgroundColor: `${accent.darkHex}22`,
-                  color: accent.darkHex,
+                  backgroundColor: `${accentHex}18`,
+                  color: accentHex,
                 }}
               >
                 <Icon className="w-3 h-3" />
