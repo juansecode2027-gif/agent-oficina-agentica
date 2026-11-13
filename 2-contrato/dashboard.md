@@ -164,14 +164,62 @@ La sección **Agentes** del alcance `oficina-ai` deja de mostrar solo AI Enginee
 | Bloque | Qué trae |
 |---|---|
 | `departamentos[]` | Un elemento por departamento: `id`, `nombre`, `activo`, `agentes_total`, `opus`, `sonnet`, `haiku`, `fichas_aprobadas`, `estado` (`con-agentes` o `sin-agentes`) y `ruta` |
-| `agentes[]` | Todos los agentes de todos los departamentos. Cada uno: `id`, `numero`, `nombre`, `rol`, `departamento{id,nombre}`, `modelo`, `modelo_router`, `ficha{version,estado,aprobacion}`, `pasos[]`, `tokens_ultima_corrida`, `costo_ultima_corrida_usd` y `ruta{route,departamento,agente}` |
+| `agentes[]` | Todos los agentes de todos los departamentos. Cada uno: `id`, `numero`, `nombre`, `rol`, `departamento{id,nombre}`, `modelo`, `modelo_router`, `ficha{version,estado,aprobacion}`, `pasos[]` y `ruta{route,departamento,agente}`. Desde A60 trae además los campos de optimización del §12 (y ya no `tokens_ultima_corrida` ni `costo_ultima_corrida_usd`) |
 
 Reglas:
 1. **`numero` es la posición del agente dentro de su departamento** (1, 2, 3…), en el orden en que aparece en el flujo de trabajo del departamento. El dashboard lo muestra como «#». No es un identificador: el identificador estable es `id` (por función, nunca por número).
 2. **`activo`** quiere decir «este departamento ya tiene datos medidos de corridas». Un departamento con `activo: false` sí muestra sus agentes (las fichas existen), pero sin tokens ni costos: «sin datos todavía».
 3. **`estado: sin-agentes`** son departamentos que existen en la torre pero todavía no tienen agentes escritos (hoy: Costos y eficiencia, y DevOps y nube). Se muestran con su botón, deshabilitado, y la nota «Sin agentes todavía».
-4. Los cuatro indicadores de la sección (`kpis`) cuentan **todos los agentes**. Al filtrar por un departamento, el dashboard recalcula esos cuatro conteos con los agentes visibles (son conteos, no dinero).
+4. Los indicadores de la sección (`kpis`) cuentan **todos los agentes**; desde A60 son los cinco del §12.
 5. `modelo_router` solo difiere de `modelo` donde existe un router (hoy AI Engineering); en los demás es igual.
 
 ### El panel de departamentos
 Entre la fila de pastillas de secciones y la fila de filtros hay un panel con **un botón por departamento** (más uno «Todos los departamentos»). Cada botón lleva el nombre del departamento, su cantidad de agentes y su reparto de modelos. Al elegirlo, la lista muestra solo los agentes de ese departamento. La dirección lo refleja: `?alcance=oficina-ai&route=agentes&departamento=frontend-ux` (parámetro `departamento`; ver §4 y §10). Sin `departamento`, se muestran todos, **agrupados por departamento** y con la numeración reiniciada en cada grupo.
+
+## 12. Agentes: lo que hace falta para decidir qué optimizar (ampliación del 2026-11-13, decisión A60)
+
+La sección Agentes pasa de ser un **inventario** («qué agentes hay») a ser un **tablero de optimización** («a cuál le meto mano primero»). Es el punto de vista del objetivo 1: una arquitectura de agentes medida en tokens. Cambia el formato de cada agente y de los indicadores; el panel de departamentos y la numeración del §11 se quedan igual.
+
+### Campos nuevos de cada agente (`agentes[]`)
+
+| Campo | Qué es | De dónde sale |
+|---|---|---|
+| `gasto.corridas` | En cuántas corridas del historial trabajó | historial (A48) |
+| `gasto.tokens` | Tokens que gastó sumando todas esas corridas | historial |
+| `gasto.tokens_mediana_corrida` | Lo que gasta **en una corrida típica** (mediana: una corrida rara no la mueve) | historial |
+| `gasto.usd_mediana_corrida` | Lo mismo en dólares, como equivalente en API (ver §10) | historial |
+| `gasto.porcentaje` | Qué parte del gasto total de la oficina se lleva este agente (0 a 100) | historial |
+| `calidad.devoluciones` | Cuántas veces una revisión le devolvió el trabajo (aparece como responsable en `correcciones[]`) | historial |
+| `calidad.tasa_devolucion` | Devoluciones por corrida (1.0 = una por corrida) | historial |
+| `calidad.fuentes_citadas` | Cuántas afirmaciones respaldó con una fuente (A55) | historial |
+| `calidad.fuentes_falsas` | Cuántas de esas fuentes resultaron falsas: lo más cercano a «alucinó» | historial |
+| `topes.tokens_max_paso` / `topes.uso_tope_paso` | Su paso más caro y qué fracción del tope por paso (120.000) usó | historial + arnés |
+| `topes.turnos_max` / `topes.uso_turnos` | Sus vueltas de razonamiento máximas y qué fracción del máximo (30) usó | historial + arnés |
+| `ficha.caracteres` / `ficha.uso_limite_sistema` | Tamaño de su ficha (su prompt) y qué fracción del límite del prompt de sistema (24.000 caracteres) ocupa | la ficha |
+| `modelo_evidencia{estado,calidad_delta,n_casos}` | `probado` si un experimento (E01) con 10 casos o más midió la calidad con otro modelo; si no, `por-regla` (el modelo sale de la regla, no de una medición) | `arnes/topes/evidencia-modelos.json` (todavía no existe: hoy todos salen `por-regla`) |
+| `puede_editar` | `true` si puede editar código, `false` si solo lee y escribe documentos; `null` si su departamento todavía no tiene permisos por rol | `arnes/permisos-por-rol/<piso>.json` |
+
+Y cada departamento (`departamentos[]`) trae `gasto_porcentaje`: qué parte del gasto total se lleva (nulo si no tiene corridas).
+
+Reglas:
+1. **Sin corridas, nulo, nunca cero.** Un agente que no ha trabajado tiene `gasto.corridas: 0` y todo lo demás de `gasto`, `calidad` y `topes` en `null`. El dashboard muestra «—» y no una barra vacía, que se leería como «gasta cero».
+2. Las **fracciones** (`uso_tope_paso`, `uso_turnos`, `uso_limite_sistema`, `tasa_devolucion`) van de 0 a 1; los **porcentajes** (`gasto.porcentaje`, `gasto_porcentaje` y el indicador `gasto-opus`) van de 0 a 100.
+3. Colores de los usos de topes y de ficha, con el sistema B (§10): normal por debajo de 0,8, **ámbar** desde 0,8 y **rojo** desde 1,0.
+4. Nada de esto trae texto de los agentes ni del repositorio: son conteos y medidas.
+
+### Los cinco indicadores (`kpis`)
+
+| id | Qué dice | Estado |
+|---|---|---|
+| `agentes` | Cuántos agentes hay; el detalle dice en cuántos departamentos y el reparto Opus/Sonnet | neutro |
+| `gasto-opus` | Qué parte de los tokens gastó Opus (0 a 100) | neutro |
+| `router-bajaria` | Cuántos agentes bajaría de modelo el router en modo sombra (A50); el detalle nombra hasta tres | neutro |
+| `mas-devuelto` | Cuántas devoluciones tiene el agente más devuelto; el detalle dice quién y de qué departamento. 0 si hay corridas y nadie fue devuelto; nulo sin corridas | alerta si hay alguno |
+| `fichas-aprobadas` | Fichas aprobadas sobre el total | ok si están todas |
+
+Al filtrar por un departamento, el dashboard recalcula `agentes`, `router-bajaria` y `fichas-aprobadas` con los agentes visibles (son conteos). `gasto-opus` y `mas-devuelto` se recalculan con los campos de los agentes visibles cuando se puede; si no, se dejan como vienen.
+
+### Qué sale de la tabla
+- `tokens_ultima_corrida` y `costo_ultima_corrida_usd`: una sola corrida engaña. Los reemplaza la mediana por corrida.
+- La columna «Detalle»: la fila entera abre el detalle.
+- La columna «Departamento» cuando hay un departamento elegido: sobra.
