@@ -122,6 +122,12 @@ def interpretar_salida(salida: str, max_turnos: int | None = None) -> tuple[dict
     return entrega, obj
 
 
+def enfoques_disponibles(piso: str, raiz_claude: Path = RAIZ_CLAUDE) -> list[str]:
+    """Los enfoques de rúbrica que tiene un piso: una carpeta por enfoque en `rubricas/enfoques/` (decisión A53)."""
+    base = Path(raiz_claude) / "departamentos" / piso / "rubricas" / "enfoques"
+    return sorted(p.name for p in base.iterdir() if p.is_dir()) if base.is_dir() else []
+
+
 def ids_de_rubrica(texto: str) -> list[str]:
     """Los ids de los criterios de una rúbrica: las filas de sus tablas (E1, S3, C2…)."""
     return re.findall(r"^\| ([A-Z]\d+) \|", texto, re.M)
@@ -153,7 +159,7 @@ class EjecutorClaudeCode:
     def __init__(self, *, claude_exe: str, piso: str, perfiles: dict[str, Perfil], permisos: dict, catalogo: dict[str, dict],
                  copia: Copia, docs: Path, encargo: str, grafo: dict, raiz_claude: Path = RAIZ_CLAUDE,
                  python: str = sys.executable, timeout: int = 1200, runner=subprocess.run,
-                 contar_cache_lectura: bool = False, setting_sources: str = "", max_turnos: int = 30):
+                 contar_cache_lectura: bool = False, setting_sources: str = "", max_turnos: int = 30, enfoque: str | None = None):
         faltan = set(perfiles) - set(permisos.get("agentes", {}))
         if faltan:  # sin permisos escritos no se corre: es la regla, no un descuido
             raise EjecutorFallo(f"faltan permisos por rol para: {sorted(faltan)}")
@@ -166,6 +172,9 @@ class EjecutorClaudeCode:
         self._historial: list[dict] = []
         self._pendientes: dict[str, list[dict]] = {}
         self._opcionales = {p["id"] for p in grafo["pasos"] if p.get("opcional")}
+        self.enfoque = enfoque   # el enfoque de rúbrica del encargo (repositorios externos); None = la rúbrica base del piso
+        if enfoque and enfoque not in enfoques_disponibles(piso, self.raiz_claude):
+            raise EjecutorFallo(f"el enfoque «{enfoque}» no existe en {piso}; hay: {enfoques_disponibles(piso, self.raiz_claude)}")
 
     # ---------- armado ----------
     def _herramientas(self, agente: str) -> list[str]:
@@ -228,15 +237,20 @@ class EjecutorClaudeCode:
         return "\n".join(partes)
 
     def _rubrica(self, paso: dict) -> tuple[str, str, str] | None:
-        """La rúbrica de un paso de revisión: `departamentos/<piso>/rubricas/<paso>.md`. Se llama como el paso para que se encuentre sola."""
+        """La rúbrica de un paso de revisión. Se llama como el paso para que se encuentre sola:
+        con enfoque, `rubricas/enfoques/<enfoque>/<paso>.md` (nombre `<enfoque>/<paso>`); si el enfoque no tiene rúbrica para ese paso
+        (por ejemplo `seguridad-costos`, que es común) o no hay enfoque, `rubricas/<paso>.md`."""
         if not paso.get("corrige"):
             return None
-        ruta = self.raiz_claude / "departamentos" / self.piso / "rubricas" / f"{paso['id']}.md"
-        if not ruta.is_file():
-            return None
-        texto = ruta.read_text(encoding="utf-8")
-        m = re.search(r"^version:\s*(\S+)", texto, re.M)
-        return ruta.stem, (m.group(1) if m else "sin versión"), texto
+        base = self.raiz_claude / "departamentos" / self.piso / "rubricas"
+        candidatas = [(base / "enfoques" / self.enfoque / f"{paso['id']}.md", f"{self.enfoque}/{paso['id']}")] if self.enfoque else []
+        candidatas.append((base / f"{paso['id']}.md", paso["id"]))
+        for ruta, nombre in candidatas:
+            if ruta.is_file():
+                texto = ruta.read_text(encoding="utf-8")
+                m = re.search(r"^version:\s*(\S+)", texto, re.M)
+                return nombre, (m.group(1) if m else "sin versión"), texto
+        return None
 
     def armar(self, perfil: Perfil, paso: dict, intento: int) -> Orden:
         tools = sorted(tools_sdk(self.catalogo, self._herramientas(perfil.id)))
@@ -291,7 +305,8 @@ class EjecutorClaudeCode:
         # qué versión de la ficha (el prompt del agente) corrió este paso: sin esto no se pueden comparar prompts
         eventos.append({"tipo": "ficha_aplicada", "version": perfil.version, "estado_ficha": perfil.estado})   # el motor agrega paso y agente
         if orden.rubrica:  # qué versión de la rúbrica calificó esta corrida: así un resultado se lee con la vara de ese momento
-            eventos.append({"tipo": "rubrica_aplicada", "rubrica": orden.rubrica[0], "version": orden.rubrica[1], "sha": hashlib.sha256(orden.rubrica[2].encode("utf-8")).hexdigest()[:12]})
+            eventos.append({"tipo": "rubrica_aplicada", "rubrica": orden.rubrica[0], "enfoque": orden.rubrica[0].split("/")[0] if "/" in orden.rubrica[0] else None,
+                            "version": orden.rubrica[1], "sha": hashlib.sha256(orden.rubrica[2].encode("utf-8")).hexdigest()[:12]})
         eventos += self._revisar_cambios(perfil)
         uso = meta.get("usage") or {}
         nuevos_in = int(uso.get("input_tokens", 0)) + int(uso.get("cache_creation_input_tokens", 0))

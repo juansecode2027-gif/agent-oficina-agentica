@@ -31,7 +31,7 @@ sys.path.insert(0, str(RAIZ_CLAUDE / "arnes" / "motor"))
 
 from aprobacion import AprobadorEstado, AprobadorFijo, AprobadorTerminal  # noqa: E402
 from copia import crear_copia  # noqa: E402
-from ejecutor_claude_code import EjecutorClaudeCode, descubrir_claude  # noqa: E402
+from ejecutor_claude_code import EjecutorClaudeCode, descubrir_claude, enfoques_disponibles  # noqa: E402
 from estado import Estado  # noqa: E402
 from historial import CARPETA_HISTORIAL, exportar as exportar_historial  # noqa: E402
 from motor import Motor, cargar_grafo  # noqa: E402
@@ -126,7 +126,7 @@ def correr(piso: str, encargo: str, *, repo: Path = RAIZ_REPO, claude_exe: str |
            max_turnos: int = MAX_TURNOS, timeout: int = 1200, corrida: str | None = None, raiz_corridas: Path | None = None,
            raiz_trazas: Path | None = None, carpeta_solicitudes: Path | None = None, correr_pruebas: bool = True, runner=subprocess.run,
            salida=print, estado: Estado | None = None, sembrar: tuple[str, ...] = ("3-claude/db/rag.sqlite",),
-           carpeta_historial: Path | None = None, usar_router: bool = True, reglas_router: Path | None = None) -> dict:
+           carpeta_historial: Path | None = None, usar_router: bool = True, reglas_router: Path | None = None, enfoque: str | None = None) -> dict:
     perfiles = {k: replace(v, tope_tokens_por_llamada=tope_paso) for k, v in cargar_perfiles(RAIZ_CLAUDE / "departamentos" / piso / "agentes").items()}
     grafo = next(g for g in (cargar_grafo(f) for f in sorted((RAIZ_CLAUDE / "arnes" / "grafo").glob("*.json"))) if g["piso"] == piso and g["id"] == piso)
     corrida = corrida or f"fab-{piso}-{datetime.now():%Y%m%d-%H%M%S}"
@@ -136,7 +136,7 @@ def correr(piso: str, encargo: str, *, repo: Path = RAIZ_REPO, claude_exe: str |
     salida(f"Copia de trabajo: {copia.ruta}\nRama: {copia.rama}\nDocumentos de los agentes: {docs}\n")
     real = EjecutorClaudeCode(claude_exe=claude_exe or descubrir_claude(), piso=piso, perfiles=perfiles, permisos=cargar_permisos(piso),
                               catalogo=cargar_catalogo(), copia=copia, docs=docs, encargo=encargo, grafo=grafo, timeout=timeout, runner=runner,
-                              max_turnos=max_turnos)
+                              max_turnos=max_turnos, enfoque=enfoque)
     trazas = Trazas.de_grafo(grafo, corrida, raiz_trazas)
     router = cargar_router(piso, set(perfiles), reglas_router) if usar_router else None
     if router:
@@ -194,6 +194,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--sin-pruebas", action="store_true", help="no correr las pruebas del proyecto en la copia al final")
     ap.add_argument("--raiz-trazas", help="dónde guardar las trazas crudas (por defecto, junto al código; o OFICINA_RAIZ_TRAZAS)")
     ap.add_argument("--raiz-corridas", help="dónde guardar copias y documentos (por defecto, arnes/estado-local; o OFICINA_RAIZ_CORRIDAS)")
+    ap.add_argument("--enfoque", help="enfoque de rúbrica del repositorio (tokens, procesos, tokens-procesos, objetivo, calidad-seguridad); sin él, la rúbrica base del piso")
     ap.add_argument("--sin-router", action="store_true", help="corre sin el router (ni siquiera en modo sombra)")
     ap.add_argument("--sin-historial", action="store_true", help="no escribir el resumen limpio en 3-claude/evals/historial/")
     ap.add_argument("--permitir-temporal", action="store_true", help="correr aunque las trazas o las corridas queden en la carpeta temporal (se pueden perder)")
@@ -206,6 +207,9 @@ def main(argv: list[str] | None = None) -> int:
         permisos = cargar_permisos(args.piso)
     except (FileNotFoundError, StopIteration):
         print(f"El piso «{args.piso}» no tiene agentes, grafo o permisos escritos todavía: no se puede correr.")
+        return 2
+    if args.enfoque and args.enfoque not in enfoques_disponibles(args.piso):
+        print(f"El enfoque «{args.enfoque}» no existe en {args.piso}. Hay: {', '.join(enfoques_disponibles(args.piso)) or 'ninguno'}.")
         return 2
     agentes = {p["agente"] for p in grafo["pasos"] if p.get("agente")}
     print(f"Piso {args.piso}: {len(agentes)} agentes, {len(grafo['pasos'])} pasos. Tope por paso {miles(args.tope_paso)} tokens, {args.max_turnos} turnos; "
@@ -237,7 +241,7 @@ def main(argv: list[str] | None = None) -> int:
         res = correr(args.piso, encargo, repo=Path(args.repo), aprobador=aprobador, tope_paso=args.tope_paso, max_turnos=args.max_turnos,
                      timeout=args.timeout, correr_pruebas=not args.sin_pruebas, estado=estado, corrida=corrida, raiz_trazas=raiz_trazas,
                      raiz_corridas=raiz_corridas, carpeta_historial=None if args.sin_historial else CARPETA_HISTORIAL,
-                     usar_router=not args.sin_router)
+                     usar_router=not args.sin_router, enfoque=args.enfoque)
     finally:
         if estado:
             estado.close()

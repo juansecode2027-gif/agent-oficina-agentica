@@ -9,6 +9,8 @@ Una rúbrica es **la lista exacta de criterios** con la que un revisor califica 
 | [evaluacion.md](evaluacion.md) | `evaluacion` | Evaluador de IA | Calidad frente a la línea base: ¿mejoró, se midió igual, pasan las pruebas? |
 | [seguridad-costos.md](seguridad-costos.md) | `seguridad-costos` | Revisor de seguridad y costos de IA | Permisos mínimos, secretos, zonas, trazas, datos locales y topes |
 
+Para los repositorios externos hay además **rúbricas por enfoque** en [`enfoques/`](enfoques/LEEME.md) (decisión A53): el paso `evaluacion` usa la del enfoque elegido y `seguridad-costos` sigue siendo común.
+
 **La rúbrica se llama como el paso** (`<paso>.md`). Así el ejecutor la encuentra solo: cuando corre un paso de revisión, le entrega al revisor la rúbrica de ese paso, completa, junto con su versión.
 
 ## Cómo califica el revisor
