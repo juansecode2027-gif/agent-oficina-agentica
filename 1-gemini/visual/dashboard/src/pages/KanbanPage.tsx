@@ -165,3 +165,4 @@ export const KanbanPage: React.FC = () => {
     </div>
   );
 };
+

@@ -142,3 +142,4 @@ export const AiChatPage: React.FC = () => {
     </div>
   );
 };
+

@@ -99,3 +99,4 @@ export const ReactQueryPage: React.FC = () => {
     </div>
   );
 };
+

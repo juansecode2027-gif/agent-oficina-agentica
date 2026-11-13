@@ -95,3 +95,4 @@ export const IconsPage: React.FC = () => {
     </div>
   );
 };
+
