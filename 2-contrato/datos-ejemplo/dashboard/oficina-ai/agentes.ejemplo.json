@@ -1,13 +1,13 @@
 {
  "version": 1,
  "ejemplo": true,
- "generado": "2026-11-12T21:00:00-05:00",
+ "generado": "2026-11-18T16:00:00-05:00",
  "ruta": "agentes",
  "alcance": {
   "id": "oficina-ai",
   "tipo": "oficina",
   "nombre": "Oficina Artificial Intelligence",
-  "departamento": "ai-engineering",
+  "departamento": null,
   "repo": null
  },
  "titulo": "Agentes",
@@ -17,16 +17,16 @@
   {
    "id": "agentes",
    "etiqueta": "Agentes",
-   "valor": 12,
+   "valor": 49,
    "unidad": "n",
    "formato": "entero",
    "estado": "neutro",
-   "detalle": null
+   "detalle": "En 6 departamentos"
   },
   {
    "id": "opus",
    "etiqueta": "Con Opus",
-   "valor": 3,
+   "valor": 16,
    "unidad": "n",
    "formato": "entero",
    "estado": "neutro",
@@ -35,7 +35,7 @@
   {
    "id": "sonnet",
    "etiqueta": "Con Sonnet",
-   "valor": 9,
+   "valor": 33,
    "unidad": "n",
    "formato": "entero",
    "estado": "neutro",
@@ -52,15 +52,138 @@
   }
  ],
  "bloques": {
-  "departamento": {
-   "id": "ai-engineering",
-   "nombre": "AI Engineering"
-  },
+  "departamentos": [
+   {
+    "id": "ai-engineering",
+    "nombre": "AI Engineering",
+    "activo": true,
+    "agentes_total": 12,
+    "opus": 3,
+    "sonnet": 9,
+    "haiku": 0,
+    "fichas_aprobadas": 0,
+    "estado": "con-agentes",
+    "ruta": {
+     "route": "agentes",
+     "departamento": "ai-engineering"
+    }
+   },
+   {
+    "id": "frontend-ux",
+    "nombre": "Frontend y UX",
+    "activo": false,
+    "agentes_total": 7,
+    "opus": 1,
+    "sonnet": 6,
+    "haiku": 0,
+    "fichas_aprobadas": 0,
+    "estado": "con-agentes",
+    "ruta": {
+     "route": "agentes",
+     "departamento": "frontend-ux"
+    }
+   },
+   {
+    "id": "backend-apis",
+    "nombre": "Backend y APIs",
+    "activo": false,
+    "agentes_total": 8,
+    "opus": 3,
+    "sonnet": 5,
+    "haiku": 0,
+    "fichas_aprobadas": 0,
+    "estado": "con-agentes",
+    "ruta": {
+     "route": "agentes",
+     "departamento": "backend-apis"
+    }
+   },
+   {
+    "id": "datos-sql",
+    "nombre": "Datos y SQL",
+    "activo": false,
+    "agentes_total": 5,
+    "opus": 3,
+    "sonnet": 2,
+    "haiku": 0,
+    "fichas_aprobadas": 0,
+    "estado": "con-agentes",
+    "ruta": {
+     "route": "agentes",
+     "departamento": "datos-sql"
+    }
+   },
+   {
+    "id": "marketing-digital",
+    "nombre": "Marketing digital",
+    "activo": false,
+    "agentes_total": 13,
+    "opus": 5,
+    "sonnet": 8,
+    "haiku": 0,
+    "fichas_aprobadas": 0,
+    "estado": "con-agentes",
+    "ruta": {
+     "route": "agentes",
+     "departamento": "marketing-digital"
+    }
+   },
+   {
+    "id": "recepcion-triaje",
+    "nombre": "Recepción y triaje",
+    "activo": false,
+    "agentes_total": 4,
+    "opus": 1,
+    "sonnet": 3,
+    "haiku": 0,
+    "fichas_aprobadas": 0,
+    "estado": "con-agentes",
+    "ruta": {
+     "route": "agentes",
+     "departamento": "recepcion-triaje"
+    }
+   },
+   {
+    "id": "costos-eficiencia",
+    "nombre": "Costos y eficiencia",
+    "activo": false,
+    "agentes_total": 0,
+    "opus": 0,
+    "sonnet": 0,
+    "haiku": 0,
+    "fichas_aprobadas": 0,
+    "estado": "sin-agentes",
+    "ruta": {
+     "route": "agentes",
+     "departamento": "costos-eficiencia"
+    }
+   },
+   {
+    "id": "devops-cloud",
+    "nombre": "DevOps y nube",
+    "activo": false,
+    "agentes_total": 0,
+    "opus": 0,
+    "sonnet": 0,
+    "haiku": 0,
+    "fichas_aprobadas": 0,
+    "estado": "sin-agentes",
+    "ruta": {
+     "route": "agentes",
+     "departamento": "devops-cloud"
+    }
+   }
+  ],
   "agentes": [
    {
     "id": "analista-ia",
+    "numero": 1,
     "nombre": "Analista de IA",
     "rol": "solo-lectura",
+    "departamento": {
+     "id": "ai-engineering",
+     "nombre": "AI Engineering"
+    },
     "modelo": "sonnet",
     "modelo_router": "sonnet",
     "ficha": {
@@ -72,12 +195,22 @@
      "escaneo"
     ],
     "tokens_ultima_corrida": 8200,
-    "costo_ultima_corrida_usd": 0.06
+    "costo_ultima_corrida_usd": 0.06,
+    "ruta": {
+     "route": "agentes",
+     "departamento": "ai-engineering",
+     "agente": "analista-ia"
+    }
    },
    {
     "id": "lider-ai-engineering",
-    "nombre": "Líder de AI Engineering",
+    "numero": 2,
+    "nombre": "Líder AI Engineering",
     "rol": "lider",
+    "departamento": {
+     "id": "ai-engineering",
+     "nombre": "AI Engineering"
+    },
     "modelo": "opus",
     "modelo_router": "opus",
     "ficha": {
@@ -91,12 +224,22 @@
      "resumen"
     ],
     "tokens_ultima_corrida": 14600,
-    "costo_ultima_corrida_usd": 0.15
+    "costo_ultima_corrida_usd": 0.15,
+    "ruta": {
+     "route": "agentes",
+     "departamento": "ai-engineering",
+     "agente": "lider-ai-engineering"
+    }
    },
    {
     "id": "arquitecto-soluciones-ia",
-    "nombre": "Arquitecto de soluciones de IA",
+    "numero": 3,
+    "nombre": "Arquitecto de agentes y orquestación",
     "rol": "diseno",
+    "departamento": {
+     "id": "ai-engineering",
+     "nombre": "AI Engineering"
+    },
     "modelo": "opus",
     "modelo_router": "sonnet",
     "ficha": {
@@ -108,12 +251,22 @@
      "diseno"
     ],
     "tokens_ultima_corrida": 14600,
-    "costo_ultima_corrida_usd": 0.15
+    "costo_ultima_corrida_usd": 0.15,
+    "ruta": {
+     "route": "agentes",
+     "departamento": "ai-engineering",
+     "agente": "arquitecto-soluciones-ia"
+    }
    },
    {
     "id": "evaluador-ia",
+    "numero": 4,
     "nombre": "Evaluador de IA",
-    "rol": "revisor",
+    "rol": "pruebas",
+    "departamento": {
+     "id": "ai-engineering",
+     "nombre": "AI Engineering"
+    },
     "modelo": "sonnet",
     "modelo_router": "sonnet",
     "ficha": {
@@ -126,12 +279,22 @@
      "evaluacion"
     ],
     "tokens_ultima_corrida": 8200,
-    "costo_ultima_corrida_usd": 0.06
+    "costo_ultima_corrida_usd": 0.06,
+    "ruta": {
+     "route": "agentes",
+     "departamento": "ai-engineering",
+     "agente": "evaluador-ia"
+    }
    },
    {
     "id": "ingeniero-modelo-costo",
+    "numero": 5,
     "nombre": "Ingeniero de modelo y costo",
-    "rol": "construccion",
+    "rol": "escritura-codigo",
+    "departamento": {
+     "id": "ai-engineering",
+     "nombre": "AI Engineering"
+    },
     "modelo": "sonnet",
     "modelo_router": "sonnet",
     "ficha": {
@@ -143,12 +306,22 @@
      "modelo"
     ],
     "tokens_ultima_corrida": 8200,
-    "costo_ultima_corrida_usd": 0.06
+    "costo_ultima_corrida_usd": 0.06,
+    "ruta": {
+     "route": "agentes",
+     "departamento": "ai-engineering",
+     "agente": "ingeniero-modelo-costo"
+    }
    },
    {
     "id": "ingeniero-herramientas-mcp",
-    "nombre": "Ingeniero de herramientas y MCP",
-    "rol": "construccion",
+    "numero": 6,
+    "nombre": "Ingeniero de herramientas y permisos",
+    "rol": "escritura-codigo",
+    "departamento": {
+     "id": "ai-engineering",
+     "nombre": "AI Engineering"
+    },
     "modelo": "sonnet",
     "modelo_router": "sonnet",
     "ficha": {
@@ -160,12 +333,22 @@
      "herramientas"
     ],
     "tokens_ultima_corrida": 8200,
-    "costo_ultima_corrida_usd": 0.06
+    "costo_ultima_corrida_usd": 0.06,
+    "ruta": {
+     "route": "agentes",
+     "departamento": "ai-engineering",
+     "agente": "ingeniero-herramientas-mcp"
+    }
    },
    {
     "id": "ingeniero-memoria-rag",
+    "numero": 7,
     "nombre": "Ingeniero de memoria y RAG",
-    "rol": "construccion",
+    "rol": "escritura-codigo",
+    "departamento": {
+     "id": "ai-engineering",
+     "nombre": "AI Engineering"
+    },
     "modelo": "sonnet",
     "modelo_router": "sonnet",
     "ficha": {
@@ -177,12 +360,22 @@
      "memoria-rag"
     ],
     "tokens_ultima_corrida": 8200,
-    "costo_ultima_corrida_usd": 0.06
+    "costo_ultima_corrida_usd": 0.06,
+    "ruta": {
+     "route": "agentes",
+     "departamento": "ai-engineering",
+     "agente": "ingeniero-memoria-rag"
+    }
    },
    {
     "id": "ingeniero-trazas-mejora",
+    "numero": 8,
     "nombre": "Ingeniero de trazas y mejora",
-    "rol": "construccion",
+    "rol": "escritura-codigo",
+    "departamento": {
+     "id": "ai-engineering",
+     "nombre": "AI Engineering"
+    },
     "modelo": "sonnet",
     "modelo_router": "sonnet",
     "ficha": {
@@ -194,12 +387,22 @@
      "trazas"
     ],
     "tokens_ultima_corrida": 8200,
-    "costo_ultima_corrida_usd": 0.06
+    "costo_ultima_corrida_usd": 0.06,
+    "ruta": {
+     "route": "agentes",
+     "departamento": "ai-engineering",
+     "agente": "ingeniero-trazas-mejora"
+    }
    },
    {
     "id": "ingeniero-prompts",
+    "numero": 9,
     "nombre": "Ingeniero de prompts",
-    "rol": "construccion",
+    "rol": "escritura-codigo",
+    "departamento": {
+     "id": "ai-engineering",
+     "nombre": "AI Engineering"
+    },
     "modelo": "sonnet",
     "modelo_router": "sonnet",
     "ficha": {
@@ -211,12 +414,22 @@
      "prompts"
     ],
     "tokens_ultima_corrida": 8200,
-    "costo_ultima_corrida_usd": 0.06
+    "costo_ultima_corrida_usd": 0.06,
+    "ruta": {
+     "route": "agentes",
+     "departamento": "ai-engineering",
+     "agente": "ingeniero-prompts"
+    }
    },
    {
     "id": "ingeniero-arnes",
+    "numero": 10,
     "nombre": "Ingeniero de arnés",
-    "rol": "construccion",
+    "rol": "escritura-codigo",
+    "departamento": {
+     "id": "ai-engineering",
+     "nombre": "AI Engineering"
+    },
     "modelo": "sonnet",
     "modelo_router": "sonnet",
     "ficha": {
@@ -228,12 +441,22 @@
      "arnes"
     ],
     "tokens_ultima_corrida": 8200,
-    "costo_ultima_corrida_usd": 0.06
+    "costo_ultima_corrida_usd": 0.06,
+    "ruta": {
+     "route": "agentes",
+     "departamento": "ai-engineering",
+     "agente": "ingeniero-arnes"
+    }
    },
    {
     "id": "ingeniero-orquestacion",
+    "numero": 11,
     "nombre": "Ingeniero de orquestación",
-    "rol": "construccion",
+    "rol": "escritura-codigo",
+    "departamento": {
+     "id": "ai-engineering",
+     "nombre": "AI Engineering"
+    },
     "modelo": "sonnet",
     "modelo_router": "sonnet",
     "ficha": {
@@ -245,12 +468,22 @@
      "orquestacion"
     ],
     "tokens_ultima_corrida": 8200,
-    "costo_ultima_corrida_usd": 0.06
+    "costo_ultima_corrida_usd": 0.06,
+    "ruta": {
+     "route": "agentes",
+     "departamento": "ai-engineering",
+     "agente": "ingeniero-orquestacion"
+    }
    },
    {
     "id": "revisor-seguridad-costos-ia",
+    "numero": 12,
     "nombre": "Revisor de seguridad y costos de IA",
-    "rol": "revisor",
+    "rol": "solo-lectura",
+    "departamento": {
+     "id": "ai-engineering",
+     "nombre": "AI Engineering"
+    },
     "modelo": "opus",
     "modelo_router": "opus",
     "ficha": {
@@ -262,7 +495,1024 @@
      "seguridad-costos"
     ],
     "tokens_ultima_corrida": 14600,
-    "costo_ultima_corrida_usd": 0.15
+    "costo_ultima_corrida_usd": 0.15,
+    "ruta": {
+     "route": "agentes",
+     "departamento": "ai-engineering",
+     "agente": "revisor-seguridad-costos-ia"
+    }
+   },
+   {
+    "id": "analista-interfaz",
+    "numero": 1,
+    "nombre": "Analista de interfaz",
+    "rol": "solo-lectura",
+    "departamento": {
+     "id": "frontend-ux",
+     "nombre": "Frontend y UX"
+    },
+    "modelo": "sonnet",
+    "modelo_router": "sonnet",
+    "ficha": {
+     "version": "0.1.0",
+     "estado": "borrador",
+     "aprobacion": "sin aprobar"
+    },
+    "pasos": [
+     "diagnostico"
+    ],
+    "tokens_ultima_corrida": null,
+    "costo_ultima_corrida_usd": null,
+    "ruta": {
+     "route": "agentes",
+     "departamento": "frontend-ux",
+     "agente": "analista-interfaz"
+    }
+   },
+   {
+    "id": "lider-frontend",
+    "numero": 2,
+    "nombre": "Líder Frontend",
+    "rol": "lider",
+    "departamento": {
+     "id": "frontend-ux",
+     "nombre": "Frontend y UX"
+    },
+    "modelo": "opus",
+    "modelo_router": "opus",
+    "ficha": {
+     "version": "0.1.0",
+     "estado": "borrador",
+     "aprobacion": "sin aprobar"
+    },
+    "pasos": [
+     "preguntas",
+     "plan",
+     "resumen"
+    ],
+    "tokens_ultima_corrida": null,
+    "costo_ultima_corrida_usd": null,
+    "ruta": {
+     "route": "agentes",
+     "departamento": "frontend-ux",
+     "agente": "lider-frontend"
+    }
+   },
+   {
+    "id": "disenador-ux-ui",
+    "numero": 3,
+    "nombre": "Diseñador UX/UI",
+    "rol": "diseno",
+    "departamento": {
+     "id": "frontend-ux",
+     "nombre": "Frontend y UX"
+    },
+    "modelo": "sonnet",
+    "modelo_router": "sonnet",
+    "ficha": {
+     "version": "0.1.0",
+     "estado": "borrador",
+     "aprobacion": "sin aprobar"
+    },
+    "pasos": [
+     "maqueta",
+     "revision-diseno"
+    ],
+    "tokens_ultima_corrida": null,
+    "costo_ultima_corrida_usd": null,
+    "ruta": {
+     "route": "agentes",
+     "departamento": "frontend-ux",
+     "agente": "disenador-ux-ui"
+    }
+   },
+   {
+    "id": "ingeniero-componentes",
+    "numero": 4,
+    "nombre": "Ingeniero de componentes",
+    "rol": "escritura-codigo",
+    "departamento": {
+     "id": "frontend-ux",
+     "nombre": "Frontend y UX"
+    },
+    "modelo": "sonnet",
+    "modelo_router": "sonnet",
+    "ficha": {
+     "version": "0.1.0",
+     "estado": "borrador",
+     "aprobacion": "sin aprobar"
+    },
+    "pasos": [
+     "componentes"
+    ],
+    "tokens_ultima_corrida": null,
+    "costo_ultima_corrida_usd": null,
+    "ruta": {
+     "route": "agentes",
+     "departamento": "frontend-ux",
+     "agente": "ingeniero-componentes"
+    }
+   },
+   {
+    "id": "ingeniero-estado-datos",
+    "numero": 5,
+    "nombre": "Ingeniero de estado y datos",
+    "rol": "escritura-codigo",
+    "departamento": {
+     "id": "frontend-ux",
+     "nombre": "Frontend y UX"
+    },
+    "modelo": "sonnet",
+    "modelo_router": "sonnet",
+    "ficha": {
+     "version": "0.1.0",
+     "estado": "borrador",
+     "aprobacion": "sin aprobar"
+    },
+    "pasos": [
+     "estado"
+    ],
+    "tokens_ultima_corrida": null,
+    "costo_ultima_corrida_usd": null,
+    "ruta": {
+     "route": "agentes",
+     "departamento": "frontend-ux",
+     "agente": "ingeniero-estado-datos"
+    }
+   },
+   {
+    "id": "tester-frontend",
+    "numero": 6,
+    "nombre": "Tester Frontend",
+    "rol": "pruebas",
+    "departamento": {
+     "id": "frontend-ux",
+     "nombre": "Frontend y UX"
+    },
+    "modelo": "sonnet",
+    "modelo_router": "sonnet",
+    "ficha": {
+     "version": "0.1.0",
+     "estado": "borrador",
+     "aprobacion": "sin aprobar"
+    },
+    "pasos": [
+     "pruebas"
+    ],
+    "tokens_ultima_corrida": null,
+    "costo_ultima_corrida_usd": null,
+    "ruta": {
+     "route": "agentes",
+     "departamento": "frontend-ux",
+     "agente": "tester-frontend"
+    }
+   },
+   {
+    "id": "revisor-calidad",
+    "numero": 7,
+    "nombre": "Revisor de calidad",
+    "rol": "solo-lectura",
+    "departamento": {
+     "id": "frontend-ux",
+     "nombre": "Frontend y UX"
+    },
+    "modelo": "sonnet",
+    "modelo_router": "sonnet",
+    "ficha": {
+     "version": "0.1.0",
+     "estado": "borrador",
+     "aprobacion": "sin aprobar"
+    },
+    "pasos": [
+     "calidad"
+    ],
+    "tokens_ultima_corrida": null,
+    "costo_ultima_corrida_usd": null,
+    "ruta": {
+     "route": "agentes",
+     "departamento": "frontend-ux",
+     "agente": "revisor-calidad"
+    }
+   },
+   {
+    "id": "analista-backend",
+    "numero": 1,
+    "nombre": "Analista de backend",
+    "rol": "solo-lectura",
+    "departamento": {
+     "id": "backend-apis",
+     "nombre": "Backend y APIs"
+    },
+    "modelo": "sonnet",
+    "modelo_router": "sonnet",
+    "ficha": {
+     "version": "0.1.0",
+     "estado": "borrador",
+     "aprobacion": "sin aprobar"
+    },
+    "pasos": [
+     "diagnostico"
+    ],
+    "tokens_ultima_corrida": null,
+    "costo_ultima_corrida_usd": null,
+    "ruta": {
+     "route": "agentes",
+     "departamento": "backend-apis",
+     "agente": "analista-backend"
+    }
+   },
+   {
+    "id": "lider-backend",
+    "numero": 2,
+    "nombre": "Líder Backend",
+    "rol": "lider",
+    "departamento": {
+     "id": "backend-apis",
+     "nombre": "Backend y APIs"
+    },
+    "modelo": "opus",
+    "modelo_router": "opus",
+    "ficha": {
+     "version": "0.1.0",
+     "estado": "borrador",
+     "aprobacion": "sin aprobar"
+    },
+    "pasos": [
+     "preguntas",
+     "plan",
+     "resumen"
+    ],
+    "tokens_ultima_corrida": null,
+    "costo_ultima_corrida_usd": null,
+    "ruta": {
+     "route": "agentes",
+     "departamento": "backend-apis",
+     "agente": "lider-backend"
+    }
+   },
+   {
+    "id": "arquitecto-api",
+    "numero": 3,
+    "nombre": "Arquitecto de API",
+    "rol": "diseno",
+    "departamento": {
+     "id": "backend-apis",
+     "nombre": "Backend y APIs"
+    },
+    "modelo": "opus",
+    "modelo_router": "opus",
+    "ficha": {
+     "version": "0.1.0",
+     "estado": "borrador",
+     "aprobacion": "sin aprobar"
+    },
+    "pasos": [
+     "contrato"
+    ],
+    "tokens_ultima_corrida": null,
+    "costo_ultima_corrida_usd": null,
+    "ruta": {
+     "route": "agentes",
+     "departamento": "backend-apis",
+     "agente": "arquitecto-api"
+    }
+   },
+   {
+    "id": "ingeniero-servicios",
+    "numero": 4,
+    "nombre": "Ingeniero de servicios",
+    "rol": "escritura-codigo",
+    "departamento": {
+     "id": "backend-apis",
+     "nombre": "Backend y APIs"
+    },
+    "modelo": "sonnet",
+    "modelo_router": "sonnet",
+    "ficha": {
+     "version": "0.1.0",
+     "estado": "borrador",
+     "aprobacion": "sin aprobar"
+    },
+    "pasos": [
+     "servicios"
+    ],
+    "tokens_ultima_corrida": null,
+    "costo_ultima_corrida_usd": null,
+    "ruta": {
+     "route": "agentes",
+     "departamento": "backend-apis",
+     "agente": "ingeniero-servicios"
+    }
+   },
+   {
+    "id": "ingeniero-persistencia",
+    "numero": 5,
+    "nombre": "Ingeniero de persistencia",
+    "rol": "escritura-codigo",
+    "departamento": {
+     "id": "backend-apis",
+     "nombre": "Backend y APIs"
+    },
+    "modelo": "sonnet",
+    "modelo_router": "sonnet",
+    "ficha": {
+     "version": "0.1.0",
+     "estado": "borrador",
+     "aprobacion": "sin aprobar"
+    },
+    "pasos": [
+     "persistencia"
+    ],
+    "tokens_ultima_corrida": null,
+    "costo_ultima_corrida_usd": null,
+    "ruta": {
+     "route": "agentes",
+     "departamento": "backend-apis",
+     "agente": "ingeniero-persistencia"
+    }
+   },
+   {
+    "id": "ingeniero-integraciones",
+    "numero": 6,
+    "nombre": "Ingeniero de integraciones",
+    "rol": "escritura-codigo",
+    "departamento": {
+     "id": "backend-apis",
+     "nombre": "Backend y APIs"
+    },
+    "modelo": "sonnet",
+    "modelo_router": "sonnet",
+    "ficha": {
+     "version": "0.1.0",
+     "estado": "borrador",
+     "aprobacion": "sin aprobar"
+    },
+    "pasos": [
+     "integraciones"
+    ],
+    "tokens_ultima_corrida": null,
+    "costo_ultima_corrida_usd": null,
+    "ruta": {
+     "route": "agentes",
+     "departamento": "backend-apis",
+     "agente": "ingeniero-integraciones"
+    }
+   },
+   {
+    "id": "tester-backend",
+    "numero": 7,
+    "nombre": "Tester Backend",
+    "rol": "pruebas",
+    "departamento": {
+     "id": "backend-apis",
+     "nombre": "Backend y APIs"
+    },
+    "modelo": "sonnet",
+    "modelo_router": "sonnet",
+    "ficha": {
+     "version": "0.1.0",
+     "estado": "borrador",
+     "aprobacion": "sin aprobar"
+    },
+    "pasos": [
+     "pruebas"
+    ],
+    "tokens_ultima_corrida": null,
+    "costo_ultima_corrida_usd": null,
+    "ruta": {
+     "route": "agentes",
+     "departamento": "backend-apis",
+     "agente": "tester-backend"
+    }
+   },
+   {
+    "id": "revisor-seguridad-rendimiento",
+    "numero": 8,
+    "nombre": "Revisor de seguridad y rendimiento",
+    "rol": "solo-lectura",
+    "departamento": {
+     "id": "backend-apis",
+     "nombre": "Backend y APIs"
+    },
+    "modelo": "opus",
+    "modelo_router": "opus",
+    "ficha": {
+     "version": "0.1.0",
+     "estado": "borrador",
+     "aprobacion": "sin aprobar"
+    },
+    "pasos": [
+     "revision"
+    ],
+    "tokens_ultima_corrida": null,
+    "costo_ultima_corrida_usd": null,
+    "ruta": {
+     "route": "agentes",
+     "departamento": "backend-apis",
+     "agente": "revisor-seguridad-rendimiento"
+    }
+   },
+   {
+    "id": "analista-datos",
+    "numero": 1,
+    "nombre": "Analista de datos",
+    "rol": "solo-lectura",
+    "departamento": {
+     "id": "datos-sql",
+     "nombre": "Datos y SQL"
+    },
+    "modelo": "sonnet",
+    "modelo_router": "sonnet",
+    "ficha": {
+     "version": "0.1.0",
+     "estado": "borrador",
+     "aprobacion": "sin aprobar"
+    },
+    "pasos": [
+     "diagnostico"
+    ],
+    "tokens_ultima_corrida": null,
+    "costo_ultima_corrida_usd": null,
+    "ruta": {
+     "route": "agentes",
+     "departamento": "datos-sql",
+     "agente": "analista-datos"
+    }
+   },
+   {
+    "id": "lider-datos",
+    "numero": 2,
+    "nombre": "Líder de datos",
+    "rol": "lider",
+    "departamento": {
+     "id": "datos-sql",
+     "nombre": "Datos y SQL"
+    },
+    "modelo": "opus",
+    "modelo_router": "opus",
+    "ficha": {
+     "version": "0.1.0",
+     "estado": "borrador",
+     "aprobacion": "sin aprobar"
+    },
+    "pasos": [
+     "preguntas",
+     "plan",
+     "resumen"
+    ],
+    "tokens_ultima_corrida": null,
+    "costo_ultima_corrida_usd": null,
+    "ruta": {
+     "route": "agentes",
+     "departamento": "datos-sql",
+     "agente": "lider-datos"
+    }
+   },
+   {
+    "id": "arquitecto-datos",
+    "numero": 3,
+    "nombre": "Arquitecto de datos",
+    "rol": "diseno",
+    "departamento": {
+     "id": "datos-sql",
+     "nombre": "Datos y SQL"
+    },
+    "modelo": "opus",
+    "modelo_router": "opus",
+    "ficha": {
+     "version": "0.1.0",
+     "estado": "borrador",
+     "aprobacion": "sin aprobar"
+    },
+    "pasos": [
+     "diseno"
+    ],
+    "tokens_ultima_corrida": null,
+    "costo_ultima_corrida_usd": null,
+    "ruta": {
+     "route": "agentes",
+     "departamento": "datos-sql",
+     "agente": "arquitecto-datos"
+    }
+   },
+   {
+    "id": "ingeniero-migracion-datos",
+    "numero": 4,
+    "nombre": "Ingeniero de migración de datos",
+    "rol": "escritura-codigo",
+    "departamento": {
+     "id": "datos-sql",
+     "nombre": "Datos y SQL"
+    },
+    "modelo": "sonnet",
+    "modelo_router": "sonnet",
+    "ficha": {
+     "version": "0.1.0",
+     "estado": "borrador",
+     "aprobacion": "sin aprobar"
+    },
+    "pasos": [
+     "migracion-copia",
+     "migracion-real"
+    ],
+    "tokens_ultima_corrida": null,
+    "costo_ultima_corrida_usd": null,
+    "ruta": {
+     "route": "agentes",
+     "departamento": "datos-sql",
+     "agente": "ingeniero-migracion-datos"
+    }
+   },
+   {
+    "id": "revisor-rendimiento-seguridad-datos",
+    "numero": 5,
+    "nombre": "Revisor de rendimiento y seguridad de datos",
+    "rol": "solo-lectura",
+    "departamento": {
+     "id": "datos-sql",
+     "nombre": "Datos y SQL"
+    },
+    "modelo": "opus",
+    "modelo_router": "opus",
+    "ficha": {
+     "version": "0.1.0",
+     "estado": "borrador",
+     "aprobacion": "sin aprobar"
+    },
+    "pasos": [
+     "revision-copia",
+     "revision-final"
+    ],
+    "tokens_ultima_corrida": null,
+    "costo_ultima_corrida_usd": null,
+    "ruta": {
+     "route": "agentes",
+     "departamento": "datos-sql",
+     "agente": "revisor-rendimiento-seguridad-datos"
+    }
+   },
+   {
+    "id": "lider-marketing-digital",
+    "numero": 1,
+    "nombre": "Líder de marketing digital",
+    "rol": "lider",
+    "departamento": {
+     "id": "marketing-digital",
+     "nombre": "Marketing digital"
+    },
+    "modelo": "opus",
+    "modelo_router": "opus",
+    "ficha": {
+     "version": "0.1.0",
+     "estado": "borrador",
+     "aprobacion": "sin aprobar"
+    },
+    "pasos": [
+     "encargo",
+     "paquete"
+    ],
+    "tokens_ultima_corrida": null,
+    "costo_ultima_corrida_usd": null,
+    "ruta": {
+     "route": "agentes",
+     "departamento": "marketing-digital",
+     "agente": "lider-marketing-digital"
+    }
+   },
+   {
+    "id": "curador-contenido",
+    "numero": 2,
+    "nombre": "Curador de contenido",
+    "rol": "solo-lectura",
+    "departamento": {
+     "id": "marketing-digital",
+     "nombre": "Marketing digital"
+    },
+    "modelo": "sonnet",
+    "modelo_router": "sonnet",
+    "ficha": {
+     "version": "0.1.0",
+     "estado": "borrador",
+     "aprobacion": "sin aprobar"
+    },
+    "pasos": [
+     "curaduria"
+    ],
+    "tokens_ultima_corrida": null,
+    "costo_ultima_corrida_usd": null,
+    "ruta": {
+     "route": "agentes",
+     "departamento": "marketing-digital",
+     "agente": "curador-contenido"
+    }
+   },
+   {
+    "id": "arquitecto-libros",
+    "numero": 3,
+    "nombre": "Arquitecto de libros",
+    "rol": "diseno",
+    "departamento": {
+     "id": "marketing-digital",
+     "nombre": "Marketing digital"
+    },
+    "modelo": "opus",
+    "modelo_router": "opus",
+    "ficha": {
+     "version": "0.1.0",
+     "estado": "borrador",
+     "aprobacion": "sin aprobar"
+    },
+    "pasos": [
+     "plano"
+    ],
+    "tokens_ultima_corrida": null,
+    "costo_ultima_corrida_usd": null,
+    "ruta": {
+     "route": "agentes",
+     "departamento": "marketing-digital",
+     "agente": "arquitecto-libros"
+    }
+   },
+   {
+    "id": "redactor-libros",
+    "numero": 4,
+    "nombre": "Redactor de libros",
+    "rol": "escritura-contenido",
+    "departamento": {
+     "id": "marketing-digital",
+     "nombre": "Marketing digital"
+    },
+    "modelo": "sonnet",
+    "modelo_router": "sonnet",
+    "ficha": {
+     "version": "0.1.0",
+     "estado": "borrador",
+     "aprobacion": "sin aprobar"
+    },
+    "pasos": [
+     "redaccion"
+    ],
+    "tokens_ultima_corrida": null,
+    "costo_ultima_corrida_usd": null,
+    "ruta": {
+     "route": "agentes",
+     "departamento": "marketing-digital",
+     "agente": "redactor-libros"
+    }
+   },
+   {
+    "id": "editor-libros",
+    "numero": 5,
+    "nombre": "Editor de libros",
+    "rol": "solo-lectura",
+    "departamento": {
+     "id": "marketing-digital",
+     "nombre": "Marketing digital"
+    },
+    "modelo": "sonnet",
+    "modelo_router": "sonnet",
+    "ficha": {
+     "version": "0.1.0",
+     "estado": "borrador",
+     "aprobacion": "sin aprobar"
+    },
+    "pasos": [
+     "edicion"
+    ],
+    "tokens_ultima_corrida": null,
+    "costo_ultima_corrida_usd": null,
+    "ruta": {
+     "route": "agentes",
+     "departamento": "marketing-digital",
+     "agente": "editor-libros"
+    }
+   },
+   {
+    "id": "revisor-cumplimiento",
+    "numero": 6,
+    "nombre": "Revisor de cumplimiento",
+    "rol": "solo-lectura",
+    "departamento": {
+     "id": "marketing-digital",
+     "nombre": "Marketing digital"
+    },
+    "modelo": "opus",
+    "modelo_router": "opus",
+    "ficha": {
+     "version": "0.1.0",
+     "estado": "borrador",
+     "aprobacion": "sin aprobar"
+    },
+    "pasos": [
+     "cumplimiento"
+    ],
+    "tokens_ultima_corrida": null,
+    "costo_ultima_corrida_usd": null,
+    "ruta": {
+     "route": "agentes",
+     "departamento": "marketing-digital",
+     "agente": "revisor-cumplimiento"
+    }
+   },
+   {
+    "id": "estratega-contenido",
+    "numero": 7,
+    "nombre": "Estratega de contenido",
+    "rol": "diseno",
+    "departamento": {
+     "id": "marketing-digital",
+     "nombre": "Marketing digital"
+    },
+    "modelo": "opus",
+    "modelo_router": "opus",
+    "ficha": {
+     "version": "0.1.0",
+     "estado": "borrador",
+     "aprobacion": "sin aprobar"
+    },
+    "pasos": [
+     "plan"
+    ],
+    "tokens_ultima_corrida": null,
+    "costo_ultima_corrida_usd": null,
+    "ruta": {
+     "route": "agentes",
+     "departamento": "marketing-digital",
+     "agente": "estratega-contenido"
+    }
+   },
+   {
+    "id": "guionista",
+    "numero": 8,
+    "nombre": "Guionista",
+    "rol": "escritura-contenido",
+    "departamento": {
+     "id": "marketing-digital",
+     "nombre": "Marketing digital"
+    },
+    "modelo": "sonnet",
+    "modelo_router": "sonnet",
+    "ficha": {
+     "version": "0.1.0",
+     "estado": "borrador",
+     "aprobacion": "sin aprobar"
+    },
+    "pasos": [
+     "guion"
+    ],
+    "tokens_ultima_corrida": null,
+    "costo_ultima_corrida_usd": null,
+    "ruta": {
+     "route": "agentes",
+     "departamento": "marketing-digital",
+     "agente": "guionista"
+    }
+   },
+   {
+    "id": "revisor-guion",
+    "numero": 9,
+    "nombre": "Revisor de guion",
+    "rol": "solo-lectura",
+    "departamento": {
+     "id": "marketing-digital",
+     "nombre": "Marketing digital"
+    },
+    "modelo": "opus",
+    "modelo_router": "opus",
+    "ficha": {
+     "version": "0.1.0",
+     "estado": "borrador",
+     "aprobacion": "sin aprobar"
+    },
+    "pasos": [
+     "revision-guion"
+    ],
+    "tokens_ultima_corrida": null,
+    "costo_ultima_corrida_usd": null,
+    "ruta": {
+     "route": "agentes",
+     "departamento": "marketing-digital",
+     "agente": "revisor-guion"
+    }
+   },
+   {
+    "id": "productor-video",
+    "numero": 10,
+    "nombre": "Productor de video",
+    "rol": "produccion",
+    "departamento": {
+     "id": "marketing-digital",
+     "nombre": "Marketing digital"
+    },
+    "modelo": "sonnet",
+    "modelo_router": "sonnet",
+    "ficha": {
+     "version": "0.1.0",
+     "estado": "borrador",
+     "aprobacion": "sin aprobar"
+    },
+    "pasos": [
+     "produccion"
+    ],
+    "tokens_ultima_corrida": null,
+    "costo_ultima_corrida_usd": null,
+    "ruta": {
+     "route": "agentes",
+     "departamento": "marketing-digital",
+     "agente": "productor-video"
+    }
+   },
+   {
+    "id": "revisor-video",
+    "numero": 11,
+    "nombre": "Revisor de video",
+    "rol": "solo-lectura",
+    "departamento": {
+     "id": "marketing-digital",
+     "nombre": "Marketing digital"
+    },
+    "modelo": "sonnet",
+    "modelo_router": "sonnet",
+    "ficha": {
+     "version": "0.1.0",
+     "estado": "borrador",
+     "aprobacion": "sin aprobar"
+    },
+    "pasos": [
+     "revision-video"
+    ],
+    "tokens_ultima_corrida": null,
+    "costo_ultima_corrida_usd": null,
+    "ruta": {
+     "route": "agentes",
+     "departamento": "marketing-digital",
+     "agente": "revisor-video"
+    }
+   },
+   {
+    "id": "publicador-promotor",
+    "numero": 12,
+    "nombre": "Publicador y promotor",
+    "rol": "publicacion",
+    "departamento": {
+     "id": "marketing-digital",
+     "nombre": "Marketing digital"
+    },
+    "modelo": "sonnet",
+    "modelo_router": "sonnet",
+    "ficha": {
+     "version": "0.1.0",
+     "estado": "borrador",
+     "aprobacion": "sin aprobar"
+    },
+    "pasos": [
+     "publicacion"
+    ],
+    "tokens_ultima_corrida": null,
+    "costo_ultima_corrida_usd": null,
+    "ruta": {
+     "route": "agentes",
+     "departamento": "marketing-digital",
+     "agente": "publicador-promotor"
+    }
+   },
+   {
+    "id": "analista-rendimiento",
+    "numero": 13,
+    "nombre": "Analista de rendimiento",
+    "rol": "solo-lectura",
+    "departamento": {
+     "id": "marketing-digital",
+     "nombre": "Marketing digital"
+    },
+    "modelo": "sonnet",
+    "modelo_router": "sonnet",
+    "ficha": {
+     "version": "0.1.0",
+     "estado": "borrador",
+     "aprobacion": "sin aprobar"
+    },
+    "pasos": [
+     "analisis"
+    ],
+    "tokens_ultima_corrida": null,
+    "costo_ultima_corrida_usd": null,
+    "ruta": {
+     "route": "agentes",
+     "departamento": "marketing-digital",
+     "agente": "analista-rendimiento"
+    }
+   },
+   {
+    "id": "lider-recepcion",
+    "numero": 1,
+    "nombre": "Líder de recepción",
+    "rol": "lider",
+    "departamento": {
+     "id": "recepcion-triaje",
+     "nombre": "Recepción y triaje"
+    },
+    "modelo": "opus",
+    "modelo_router": "opus",
+    "ficha": {
+     "version": "0.1.0",
+     "estado": "borrador",
+     "aprobacion": "sin aprobar"
+    },
+    "pasos": [
+     "entrada",
+     "preguntas",
+     "ruta",
+     "programacion"
+    ],
+    "tokens_ultima_corrida": null,
+    "costo_ultima_corrida_usd": null,
+    "ruta": {
+     "route": "agentes",
+     "departamento": "recepcion-triaje",
+     "agente": "lider-recepcion"
+    }
+   },
+   {
+    "id": "analista-repositorio",
+    "numero": 2,
+    "nombre": "Analista de repositorio",
+    "rol": "solo-lectura",
+    "departamento": {
+     "id": "recepcion-triaje",
+     "nombre": "Recepción y triaje"
+    },
+    "modelo": "sonnet",
+    "modelo_router": "sonnet",
+    "ficha": {
+     "version": "0.1.0",
+     "estado": "borrador",
+     "aprobacion": "sin aprobar"
+    },
+    "pasos": [
+     "analisis"
+    ],
+    "tokens_ultima_corrida": null,
+    "costo_ultima_corrida_usd": null,
+    "ruta": {
+     "route": "agentes",
+     "departamento": "recepcion-triaje",
+     "agente": "analista-repositorio"
+    }
+   },
+   {
+    "id": "redactor-encargo",
+    "numero": 3,
+    "nombre": "Redactor de encargo",
+    "rol": "diseno",
+    "departamento": {
+     "id": "recepcion-triaje",
+     "nombre": "Recepción y triaje"
+    },
+    "modelo": "sonnet",
+    "modelo_router": "sonnet",
+    "ficha": {
+     "version": "0.1.0",
+     "estado": "borrador",
+     "aprobacion": "sin aprobar"
+    },
+    "pasos": [
+     "encargo"
+    ],
+    "tokens_ultima_corrida": null,
+    "costo_ultima_corrida_usd": null,
+    "ruta": {
+     "route": "agentes",
+     "departamento": "recepcion-triaje",
+     "agente": "redactor-encargo"
+    }
+   },
+   {
+    "id": "revisor-ruta",
+    "numero": 4,
+    "nombre": "Revisor de ruta",
+    "rol": "solo-lectura",
+    "departamento": {
+     "id": "recepcion-triaje",
+     "nombre": "Recepción y triaje"
+    },
+    "modelo": "sonnet",
+    "modelo_router": "sonnet",
+    "ficha": {
+     "version": "0.1.0",
+     "estado": "borrador",
+     "aprobacion": "sin aprobar"
+    },
+    "pasos": [
+     "revision"
+    ],
+    "tokens_ultima_corrida": null,
+    "costo_ultima_corrida_usd": null,
+    "ruta": {
+     "route": "agentes",
+     "departamento": "recepcion-triaje",
+     "agente": "revisor-ruta"
+    }
    }
   ]
  }

@@ -1,7 +1,7 @@
 {
  "version": 1,
  "ejemplo": true,
- "generado": "2026-11-12T21:00:00-05:00",
+ "generado": "2026-11-18T16:00:00-05:00",
  "ruta": "inicio",
  "alcance": {
   "id": "oficina-ai",
@@ -15,22 +15,40 @@
  "estado_datos": "parcial",
  "kpis": [
   {
-   "id": "costo-por-tarea",
-   "etiqueta": "Costo por tarea completada con calidad",
-   "valor": 0.87,
-   "unidad": "usd",
-   "formato": "usd",
-   "estado": "neutro",
-   "detalle": "Indicador principal"
-  },
-  {
-   "id": "aprobaciones",
+   "id": "esperan-decision",
    "etiqueta": "Esperan tu decisión",
    "valor": 3,
    "unidad": "n",
    "formato": "entero",
    "estado": "alerta",
-   "detalle": null
+   "detalle": "Corrida, memoria y router"
+  },
+  {
+   "id": "sin-aprobar",
+   "etiqueta": "Fichas y rúbricas sin aprobar",
+   "valor": 63,
+   "unidad": "n",
+   "formato": "entero",
+   "estado": "alerta",
+   "detalle": "Nada se da por aprobado sin ti"
+  },
+  {
+   "id": "alertas",
+   "etiqueta": "Alertas activas",
+   "valor": 2,
+   "unidad": "n",
+   "formato": "entero",
+   "estado": "alerta",
+   "detalle": "RAG bajo la meta · topes al 42 %"
+  },
+  {
+   "id": "gasto-hoy",
+   "etiqueta": "Gasto de hoy",
+   "valor": 246400,
+   "unidad": "tokens",
+   "formato": "entero",
+   "estado": "neutro",
+   "detalle": "≈ $ 1.39 si se pagara por API · API real en cero"
   }
  ],
  "bloques": {
@@ -108,25 +126,1363 @@
   "aprobaciones": [
    {
     "id": "ap-1",
-    "tipo": "corrida",
-    "titulo": "Aprobar la corrida fab-ai-engineering-20261118-151500",
-    "desde": "2026-11-18T15:40:00-05:00",
-    "ruta": "loops"
+    "tipo": "experimento",
+    "titulo": "Aprobar el presupuesto del experimento E01",
+    "desde": "2026-11-14T10:00:00-05:00",
+    "antiguedad_dias": 4,
+    "urgencia": "vencida",
+    "ruta": "evals"
    },
    {
     "id": "ap-2",
-    "tipo": "memoria-procedimental",
-    "titulo": "12 fichas y 2 rúbricas sin aprobar",
-    "desde": "2026-11-12T20:00:00-05:00",
-    "ruta": "agentes"
+    "tipo": "corrida",
+    "titulo": "Aprobar la corrida de las 15:15",
+    "desde": "2026-11-18T15:40:00-05:00",
+    "antiguedad_dias": 0,
+    "urgencia": "pendiente",
+    "ruta": "loops"
    },
    {
     "id": "ap-3",
     "tipo": "router",
     "titulo": "¿Activar el router para el Arquitecto?",
-    "desde": "2026-11-18T16:00:00-05:00",
+    "desde": "2026-11-18T14:00:00-05:00",
+    "antiguedad_dias": 0,
+    "urgencia": "pendiente",
     "ruta": "llmops"
+   },
+   {
+    "id": "ap-4",
+    "tipo": "memoria-procedimental",
+    "titulo": "63 fichas y rúbricas sin aprobar",
+    "desde": "2026-11-17T16:00:00-05:00",
+    "antiguedad_dias": 1,
+    "urgencia": "sin-prisa",
+    "ruta": "agentes"
    }
-  ]
+  ],
+  "saludo": {
+   "titulo": "Hola, Juanse. Tienes 3 cosas esperando.",
+   "subtitulo": "La más antigua lleva 4 días. Hoy se gastaron 246.400 tokens, unos $ 1,39 en equivalente API."
+  },
+  "balance_gasto": {
+   "nota_conversion": "Dólares = lo que costarían los mismos tokens si se pagaran por API, con los precios de Anthropic por millón de tokens (entrada y salida). Es un estimado para comparar: el plan local no se cobra por token.",
+   "fuentes": [
+    {
+     "id": "local",
+     "nombre": "Local (plan de Claude Code)",
+     "conectada": true
+    },
+    {
+     "id": "api",
+     "nombre": "API real",
+     "conectada": false,
+     "motivo": "Sin conectar: hoy el proyecto no usa una clave de API"
+    }
+   ],
+   "periodos": {
+    "dia": {
+     "etiqueta": "Día",
+     "subtitulo": "Hoy, una barra por corrida",
+     "limite": {
+      "tokens": 720000,
+      "tipo": "tope-por-trabajo",
+      "es_propuesta": false,
+      "descripcion": "Tope por trabajo: 720.000 tokens"
+     },
+     "serie": [
+      {
+       "etiqueta": "08:10",
+       "corrida": "fab-ai-engineering-20261118-081000",
+       "local": {
+        "tokens": 41200,
+        "usd_equivalente_api": 0.23
+       },
+       "api": {
+        "tokens": 0,
+        "usd": 0
+       }
+      },
+      {
+       "etiqueta": "09:35",
+       "corrida": "fab-ai-engineering-20261118-093500",
+       "local": {
+        "tokens": 12800,
+        "usd_equivalente_api": 0.07
+       },
+       "api": {
+        "tokens": 0,
+        "usd": 0
+       }
+      },
+      {
+       "etiqueta": "11:00",
+       "corrida": "fab-ai-engineering-20261118-110000",
+       "local": {
+        "tokens": 68400,
+        "usd_equivalente_api": 0.39
+       },
+       "api": {
+        "tokens": 0,
+        "usd": 0
+       }
+      },
+      {
+       "etiqueta": "14:20",
+       "corrida": "fab-ai-engineering-20261118-142000",
+       "local": {
+        "tokens": 25300,
+        "usd_equivalente_api": 0.14
+       },
+       "api": {
+        "tokens": 0,
+        "usd": 0
+       }
+      },
+      {
+       "etiqueta": "15:15",
+       "corrida": "fab-ai-engineering-20261118-151500",
+       "local": {
+        "tokens": 98700,
+        "usd_equivalente_api": 0.56
+       },
+       "api": {
+        "tokens": 0,
+        "usd": 0
+       }
+      }
+     ],
+     "total": {
+      "local": {
+       "tokens": 246400,
+       "usd_equivalente_api": 1.39
+      },
+      "api": {
+       "tokens": 0,
+       "usd": 0
+      }
+     },
+     "anterior": {
+      "local": {
+       "tokens": 226688,
+       "usd_equivalente_api": 1.28
+      },
+      "api": {
+       "tokens": 0,
+       "usd": 0
+      }
+     }
+    },
+    "semana": {
+     "etiqueta": "Semana",
+     "subtitulo": "Los últimos 7 días",
+     "limite": {
+      "tokens": 300000,
+      "tipo": "presupuesto-diario",
+      "es_propuesta": true,
+      "descripcion": "Presupuesto diario (propuesta): 300.000 tokens"
+     },
+     "serie": [
+      {
+       "etiqueta": "lun",
+       "local": {
+        "tokens": 152000,
+        "usd_equivalente_api": 0.86
+       },
+       "api": {
+        "tokens": 0,
+        "usd": 0
+       }
+      },
+      {
+       "etiqueta": "mar",
+       "local": {
+        "tokens": 301200,
+        "usd_equivalente_api": 1.7
+       },
+       "api": {
+        "tokens": 0,
+        "usd": 0
+       }
+      },
+      {
+       "etiqueta": "mié",
+       "local": {
+        "tokens": 0,
+        "usd_equivalente_api": 0.0
+       },
+       "api": {
+        "tokens": 0,
+        "usd": 0
+       }
+      },
+      {
+       "etiqueta": "jue",
+       "local": {
+        "tokens": 98700,
+        "usd_equivalente_api": 0.56
+       },
+       "api": {
+        "tokens": 0,
+        "usd": 0
+       }
+      },
+      {
+       "etiqueta": "vie",
+       "local": {
+        "tokens": 176300,
+        "usd_equivalente_api": 1.0
+       },
+       "api": {
+        "tokens": 0,
+        "usd": 0
+       }
+      },
+      {
+       "etiqueta": "sáb",
+       "local": {
+        "tokens": 0,
+        "usd_equivalente_api": 0.0
+       },
+       "api": {
+        "tokens": 0,
+        "usd": 0
+       }
+      },
+      {
+       "etiqueta": "dom",
+       "local": {
+        "tokens": 246400,
+        "usd_equivalente_api": 1.39
+       },
+       "api": {
+        "tokens": 0,
+        "usd": 0
+       }
+      }
+     ],
+     "total": {
+      "local": {
+       "tokens": 974600,
+       "usd_equivalente_api": 5.51
+      },
+      "api": {
+       "tokens": 0,
+       "usd": 0
+      }
+     },
+     "anterior": {
+      "local": {
+       "tokens": 818664,
+       "usd_equivalente_api": 4.63
+      },
+      "api": {
+       "tokens": 0,
+       "usd": 0
+      }
+     }
+    },
+    "mes": {
+     "etiqueta": "Mes",
+     "subtitulo": "Los últimos 30 días",
+     "limite": {
+      "tokens": 300000,
+      "tipo": "presupuesto-diario",
+      "es_propuesta": true,
+      "descripcion": "Presupuesto diario (propuesta): 300.000 tokens"
+     },
+     "serie": [
+      {
+       "etiqueta": "1",
+       "local": {
+        "tokens": 27000,
+        "usd_equivalente_api": 0.15
+       },
+       "api": {
+        "tokens": 0,
+        "usd": 0
+       }
+      },
+      {
+       "etiqueta": "",
+       "local": {
+        "tokens": 42377,
+        "usd_equivalente_api": 0.24
+       },
+       "api": {
+        "tokens": 0,
+        "usd": 0
+       }
+      },
+      {
+       "etiqueta": "",
+       "local": {
+        "tokens": 21754,
+        "usd_equivalente_api": 0.12
+       },
+       "api": {
+        "tokens": 0,
+        "usd": 0
+       }
+      },
+      {
+       "etiqueta": "",
+       "local": {
+        "tokens": 231,
+        "usd_equivalente_api": 0.0
+       },
+       "api": {
+        "tokens": 0,
+        "usd": 0
+       }
+      },
+      {
+       "etiqueta": "",
+       "local": {
+        "tokens": 608,
+        "usd_equivalente_api": 0.0
+       },
+       "api": {
+        "tokens": 0,
+        "usd": 0
+       }
+      },
+      {
+       "etiqueta": "6",
+       "local": {
+        "tokens": 66085,
+        "usd_equivalente_api": 0.37
+       },
+       "api": {
+        "tokens": 0,
+        "usd": 0
+       }
+      },
+      {
+       "etiqueta": "",
+       "local": {
+        "tokens": 93462,
+        "usd_equivalente_api": 0.53
+       },
+       "api": {
+        "tokens": 0,
+        "usd": 0
+       }
+      },
+      {
+       "etiqueta": "",
+       "local": {
+        "tokens": 36839,
+        "usd_equivalente_api": 0.21
+       },
+       "api": {
+        "tokens": 0,
+        "usd": 0
+       }
+      },
+      {
+       "etiqueta": "",
+       "local": {
+        "tokens": 18316,
+        "usd_equivalente_api": 0.1
+       },
+       "api": {
+        "tokens": 0,
+        "usd": 0
+       }
+      },
+      {
+       "etiqueta": "",
+       "local": {
+        "tokens": 54693,
+        "usd_equivalente_api": 0.31
+       },
+       "api": {
+        "tokens": 0,
+        "usd": 0
+       }
+      },
+      {
+       "etiqueta": "11",
+       "local": {
+        "tokens": 75170,
+        "usd_equivalente_api": 0.42
+       },
+       "api": {
+        "tokens": 0,
+        "usd": 0
+       }
+      },
+      {
+       "etiqueta": "",
+       "local": {
+        "tokens": 547,
+        "usd_equivalente_api": 0.0
+       },
+       "api": {
+        "tokens": 0,
+        "usd": 0
+       }
+      },
+      {
+       "etiqueta": "",
+       "local": {
+        "tokens": 12024,
+        "usd_equivalente_api": 0.07
+       },
+       "api": {
+        "tokens": 0,
+        "usd": 0
+       }
+      },
+      {
+       "etiqueta": "",
+       "local": {
+        "tokens": 48401,
+        "usd_equivalente_api": 0.27
+       },
+       "api": {
+        "tokens": 0,
+        "usd": 0
+       }
+      },
+      {
+       "etiqueta": "",
+       "local": {
+        "tokens": 87778,
+        "usd_equivalente_api": 0.5
+       },
+       "api": {
+        "tokens": 0,
+        "usd": 0
+       }
+      },
+      {
+       "etiqueta": "16",
+       "local": {
+        "tokens": 99255,
+        "usd_equivalente_api": 0.56
+       },
+       "api": {
+        "tokens": 0,
+        "usd": 0
+       }
+      },
+      {
+       "etiqueta": "",
+       "local": {
+        "tokens": 33632,
+        "usd_equivalente_api": 0.19
+       },
+       "api": {
+        "tokens": 0,
+        "usd": 0
+       }
+      },
+      {
+       "etiqueta": "",
+       "local": {
+        "tokens": 15109,
+        "usd_equivalente_api": 0.09
+       },
+       "api": {
+        "tokens": 0,
+        "usd": 0
+       }
+      },
+      {
+       "etiqueta": "",
+       "local": {
+        "tokens": 57486,
+        "usd_equivalente_api": 0.32
+       },
+       "api": {
+        "tokens": 0,
+        "usd": 0
+       }
+      },
+      {
+       "etiqueta": "",
+       "local": {
+        "tokens": 78863,
+        "usd_equivalente_api": 0.45
+       },
+       "api": {
+        "tokens": 0,
+        "usd": 0
+       }
+      },
+      {
+       "etiqueta": "21",
+       "local": {
+        "tokens": 24340,
+        "usd_equivalente_api": 0.14
+       },
+       "api": {
+        "tokens": 0,
+        "usd": 0
+       }
+      },
+      {
+       "etiqueta": "",
+       "local": {
+        "tokens": 717,
+        "usd_equivalente_api": 0.0
+       },
+       "api": {
+        "tokens": 0,
+        "usd": 0
+       }
+      },
+      {
+       "etiqueta": "",
+       "local": {
+        "tokens": 39194,
+        "usd_equivalente_api": 0.22
+       },
+       "api": {
+        "tokens": 0,
+        "usd": 0
+       }
+      },
+      {
+       "etiqueta": "",
+       "local": {
+        "tokens": 152000,
+        "usd_equivalente_api": 0.86
+       },
+       "api": {
+        "tokens": 0,
+        "usd": 0
+       }
+      },
+      {
+       "etiqueta": "",
+       "local": {
+        "tokens": 301200,
+        "usd_equivalente_api": 1.7
+       },
+       "api": {
+        "tokens": 0,
+        "usd": 0
+       }
+      },
+      {
+       "etiqueta": "",
+       "local": {
+        "tokens": 0,
+        "usd_equivalente_api": 0.0
+       },
+       "api": {
+        "tokens": 0,
+        "usd": 0
+       }
+      },
+      {
+       "etiqueta": "",
+       "local": {
+        "tokens": 98700,
+        "usd_equivalente_api": 0.56
+       },
+       "api": {
+        "tokens": 0,
+        "usd": 0
+       }
+      },
+      {
+       "etiqueta": "",
+       "local": {
+        "tokens": 176300,
+        "usd_equivalente_api": 1.0
+       },
+       "api": {
+        "tokens": 0,
+        "usd": 0
+       }
+      },
+      {
+       "etiqueta": "",
+       "local": {
+        "tokens": 0,
+        "usd_equivalente_api": 0.0
+       },
+       "api": {
+        "tokens": 0,
+        "usd": 0
+       }
+      },
+      {
+       "etiqueta": "hoy",
+       "local": {
+        "tokens": 246400,
+        "usd_equivalente_api": 1.39
+       },
+       "api": {
+        "tokens": 0,
+        "usd": 0
+       }
+      }
+     ],
+     "total": {
+      "local": {
+       "tokens": 1908481,
+       "usd_equivalente_api": 10.79
+      },
+      "api": {
+       "tokens": 0,
+       "usd": 0
+      }
+     },
+     "anterior": {
+      "local": {
+       "tokens": 1469530,
+       "usd_equivalente_api": 8.31
+      },
+      "api": {
+       "tokens": 0,
+       "usd": 0
+      }
+     }
+    }
+   },
+   "por_agente": [
+    {
+     "agente": "arquitecto-soluciones-ia",
+     "nombre": "Arquitecto de soluciones de IA",
+     "departamento": {
+      "id": "ai-engineering",
+      "nombre": "AI Engineering"
+     },
+     "modelo": "opus",
+     "porcentaje": 24,
+     "periodos": {
+      "dia": {
+       "local": {
+        "tokens": 59136,
+        "usd_equivalente_api": 0.43
+       },
+       "api": {
+        "tokens": 0,
+        "usd": 0
+       }
+      },
+      "semana": {
+       "local": {
+        "tokens": 233904,
+        "usd_equivalente_api": 1.68
+       },
+       "api": {
+        "tokens": 0,
+        "usd": 0
+       }
+      },
+      "mes": {
+       "local": {
+        "tokens": 458035,
+        "usd_equivalente_api": 3.3
+       },
+       "api": {
+        "tokens": 0,
+        "usd": 0
+       }
+      }
+     },
+     "ruta": {
+      "route": "agentes",
+      "departamento": "ai-engineering",
+      "agente": "arquitecto-soluciones-ia"
+     }
+    },
+    {
+     "agente": "lider-ai-engineering",
+     "nombre": "Líder de AI Engineering",
+     "departamento": {
+      "id": "ai-engineering",
+      "nombre": "AI Engineering"
+     },
+     "modelo": "opus",
+     "porcentaje": 15,
+     "periodos": {
+      "dia": {
+       "local": {
+        "tokens": 36960,
+        "usd_equivalente_api": 0.27
+       },
+       "api": {
+        "tokens": 0,
+        "usd": 0
+       }
+      },
+      "semana": {
+       "local": {
+        "tokens": 146190,
+        "usd_equivalente_api": 1.05
+       },
+       "api": {
+        "tokens": 0,
+        "usd": 0
+       }
+      },
+      "mes": {
+       "local": {
+        "tokens": 286272,
+        "usd_equivalente_api": 2.06
+       },
+       "api": {
+        "tokens": 0,
+        "usd": 0
+       }
+      }
+     },
+     "ruta": {
+      "route": "agentes",
+      "departamento": "ai-engineering",
+      "agente": "lider-ai-engineering"
+     }
+    },
+    {
+     "agente": "evaluador-ia",
+     "nombre": "Evaluador de IA",
+     "departamento": {
+      "id": "ai-engineering",
+      "nombre": "AI Engineering"
+     },
+     "modelo": "sonnet",
+     "porcentaje": 14,
+     "periodos": {
+      "dia": {
+       "local": {
+        "tokens": 34496,
+        "usd_equivalente_api": 0.12
+       },
+       "api": {
+        "tokens": 0,
+        "usd": 0
+       }
+      },
+      "semana": {
+       "local": {
+        "tokens": 136444,
+        "usd_equivalente_api": 0.49
+       },
+       "api": {
+        "tokens": 0,
+        "usd": 0
+       }
+      },
+      "mes": {
+       "local": {
+        "tokens": 267187,
+        "usd_equivalente_api": 0.96
+       },
+       "api": {
+        "tokens": 0,
+        "usd": 0
+       }
+      }
+     },
+     "ruta": {
+      "route": "agentes",
+      "departamento": "ai-engineering",
+      "agente": "evaluador-ia"
+     }
+    },
+    {
+     "agente": "revisor-seguridad-costos-ia",
+     "nombre": "Revisor de seguridad y costos de IA",
+     "departamento": {
+      "id": "ai-engineering",
+      "nombre": "AI Engineering"
+     },
+     "modelo": "opus",
+     "porcentaje": 10,
+     "periodos": {
+      "dia": {
+       "local": {
+        "tokens": 24640,
+        "usd_equivalente_api": 0.18
+       },
+       "api": {
+        "tokens": 0,
+        "usd": 0
+       }
+      },
+      "semana": {
+       "local": {
+        "tokens": 97460,
+        "usd_equivalente_api": 0.7
+       },
+       "api": {
+        "tokens": 0,
+        "usd": 0
+       }
+      },
+      "mes": {
+       "local": {
+        "tokens": 190848,
+        "usd_equivalente_api": 1.37
+       },
+       "api": {
+        "tokens": 0,
+        "usd": 0
+       }
+      }
+     },
+     "ruta": {
+      "route": "agentes",
+      "departamento": "ai-engineering",
+      "agente": "revisor-seguridad-costos-ia"
+     }
+    },
+    {
+     "agente": "ingeniero-memoria-rag",
+     "nombre": "Ingeniero de memoria y RAG",
+     "departamento": {
+      "id": "ai-engineering",
+      "nombre": "AI Engineering"
+     },
+     "modelo": "sonnet",
+     "porcentaje": 8,
+     "periodos": {
+      "dia": {
+       "local": {
+        "tokens": 19712,
+        "usd_equivalente_api": 0.07
+       },
+       "api": {
+        "tokens": 0,
+        "usd": 0
+       }
+      },
+      "semana": {
+       "local": {
+        "tokens": 77968,
+        "usd_equivalente_api": 0.28
+       },
+       "api": {
+        "tokens": 0,
+        "usd": 0
+       }
+      },
+      "mes": {
+       "local": {
+        "tokens": 152678,
+        "usd_equivalente_api": 0.55
+       },
+       "api": {
+        "tokens": 0,
+        "usd": 0
+       }
+      }
+     },
+     "ruta": {
+      "route": "agentes",
+      "departamento": "ai-engineering",
+      "agente": "ingeniero-memoria-rag"
+     }
+    },
+    {
+     "agente": "tester-frontend",
+     "nombre": "Tester Frontend",
+     "departamento": {
+      "id": "frontend-ux",
+      "nombre": "Frontend y UX"
+     },
+     "modelo": "sonnet",
+     "porcentaje": 9,
+     "periodos": {
+      "dia": {
+       "local": {
+        "tokens": 22176,
+        "usd_equivalente_api": 0.08
+       },
+       "api": {
+        "tokens": 0,
+        "usd": 0
+       }
+      },
+      "semana": {
+       "local": {
+        "tokens": 87714,
+        "usd_equivalente_api": 0.32
+       },
+       "api": {
+        "tokens": 0,
+        "usd": 0
+       }
+      },
+      "mes": {
+       "local": {
+        "tokens": 171763,
+        "usd_equivalente_api": 0.62
+       },
+       "api": {
+        "tokens": 0,
+        "usd": 0
+       }
+      }
+     },
+     "ruta": {
+      "route": "agentes",
+      "departamento": "frontend-ux",
+      "agente": "tester-frontend"
+     }
+    },
+    {
+     "agente": "lider-backend",
+     "nombre": "Líder Backend",
+     "departamento": {
+      "id": "backend-apis",
+      "nombre": "Backend y APIs"
+     },
+     "modelo": "opus",
+     "porcentaje": 8,
+     "periodos": {
+      "dia": {
+       "local": {
+        "tokens": 19712,
+        "usd_equivalente_api": 0.14
+       },
+       "api": {
+        "tokens": 0,
+        "usd": 0
+       }
+      },
+      "semana": {
+       "local": {
+        "tokens": 77968,
+        "usd_equivalente_api": 0.56
+       },
+       "api": {
+        "tokens": 0,
+        "usd": 0
+       }
+      },
+      "mes": {
+       "local": {
+        "tokens": 152678,
+        "usd_equivalente_api": 1.1
+       },
+       "api": {
+        "tokens": 0,
+        "usd": 0
+       }
+      }
+     },
+     "ruta": {
+      "route": "agentes",
+      "departamento": "backend-apis",
+      "agente": "lider-backend"
+     }
+    },
+    {
+     "agente": null,
+     "nombre": "Otros agentes",
+     "departamento": {
+      "id": null,
+      "nombre": "Varios departamentos"
+     },
+     "modelo": "sonnet",
+     "porcentaje": 12,
+     "periodos": {
+      "dia": {
+       "local": {
+        "tokens": 29568,
+        "usd_equivalente_api": 0.11
+       },
+       "api": {
+        "tokens": 0,
+        "usd": 0
+       }
+      },
+      "semana": {
+       "local": {
+        "tokens": 116952,
+        "usd_equivalente_api": 0.42
+       },
+       "api": {
+        "tokens": 0,
+        "usd": 0
+       }
+      },
+      "mes": {
+       "local": {
+        "tokens": 229018,
+        "usd_equivalente_api": 0.82
+       },
+       "api": {
+        "tokens": 0,
+        "usd": 0
+       }
+      }
+     },
+     "ruta": {
+      "route": "agentes"
+     }
+    }
+   ],
+   "por_departamento": [
+    {
+     "departamento": {
+      "id": "ai-engineering",
+      "nombre": "AI Engineering"
+     },
+     "agentes": 5,
+     "porcentaje": 71,
+     "periodos": {
+      "dia": {
+       "local": {
+        "tokens": 174944,
+        "usd_equivalente_api": 1.06
+       },
+       "api": {
+        "tokens": 0,
+        "usd": 0
+       }
+      },
+      "semana": {
+       "local": {
+        "tokens": 691966,
+        "usd_equivalente_api": 4.21
+       },
+       "api": {
+        "tokens": 0,
+        "usd": 0
+       }
+      },
+      "mes": {
+       "local": {
+        "tokens": 1355022,
+        "usd_equivalente_api": 8.24
+       },
+       "api": {
+        "tokens": 0,
+        "usd": 0
+       }
+      }
+     },
+     "ruta": {
+      "route": "agentes",
+      "departamento": "ai-engineering"
+     }
+    },
+    {
+     "departamento": {
+      "id": null,
+      "nombre": "Varios departamentos"
+     },
+     "agentes": 1,
+     "porcentaje": 12,
+     "periodos": {
+      "dia": {
+       "local": {
+        "tokens": 29568,
+        "usd_equivalente_api": 0.11
+       },
+       "api": {
+        "tokens": 0,
+        "usd": 0
+       }
+      },
+      "semana": {
+       "local": {
+        "tokens": 116952,
+        "usd_equivalente_api": 0.42
+       },
+       "api": {
+        "tokens": 0,
+        "usd": 0
+       }
+      },
+      "mes": {
+       "local": {
+        "tokens": 229018,
+        "usd_equivalente_api": 0.82
+       },
+       "api": {
+        "tokens": 0,
+        "usd": 0
+       }
+      }
+     },
+     "ruta": {
+      "route": "agentes"
+     }
+    },
+    {
+     "departamento": {
+      "id": "frontend-ux",
+      "nombre": "Frontend y UX"
+     },
+     "agentes": 1,
+     "porcentaje": 9,
+     "periodos": {
+      "dia": {
+       "local": {
+        "tokens": 22176,
+        "usd_equivalente_api": 0.08
+       },
+       "api": {
+        "tokens": 0,
+        "usd": 0
+       }
+      },
+      "semana": {
+       "local": {
+        "tokens": 87714,
+        "usd_equivalente_api": 0.32
+       },
+       "api": {
+        "tokens": 0,
+        "usd": 0
+       }
+      },
+      "mes": {
+       "local": {
+        "tokens": 171763,
+        "usd_equivalente_api": 0.62
+       },
+       "api": {
+        "tokens": 0,
+        "usd": 0
+       }
+      }
+     },
+     "ruta": {
+      "route": "agentes",
+      "departamento": "frontend-ux"
+     }
+    },
+    {
+     "departamento": {
+      "id": "backend-apis",
+      "nombre": "Backend y APIs"
+     },
+     "agentes": 1,
+     "porcentaje": 8,
+     "periodos": {
+      "dia": {
+       "local": {
+        "tokens": 19712,
+        "usd_equivalente_api": 0.14
+       },
+       "api": {
+        "tokens": 0,
+        "usd": 0
+       }
+      },
+      "semana": {
+       "local": {
+        "tokens": 77968,
+        "usd_equivalente_api": 0.56
+       },
+       "api": {
+        "tokens": 0,
+        "usd": 0
+       }
+      },
+      "mes": {
+       "local": {
+        "tokens": 152678,
+        "usd_equivalente_api": 1.1
+       },
+       "api": {
+        "tokens": 0,
+        "usd": 0
+       }
+      }
+     },
+     "ruta": {
+      "route": "agentes",
+      "departamento": "backend-apis"
+     }
+    }
+   ]
+  },
+  "actividad": [
+   {
+    "cuando": "2026-11-18T15:48:00-05:00",
+    "agente": {
+     "id": "evaluador-ia",
+     "nombre": "Evaluador de IA",
+     "departamento": {
+      "id": "ai-engineering",
+      "nombre": "AI Engineering"
+     }
+    },
+    "tipo": "termino",
+    "estado": "ok",
+    "que_hizo": "Calificó la corrida de las 15:15: 9 criterios, calidad 100",
+    "paso": "evaluacion",
+    "corrida": "fab-ai-engineering-20261118-151500",
+    "tokens": 8000,
+    "usd_equivalente_api": 0.03,
+    "ruta": {
+     "route": "agentes",
+     "departamento": "ai-engineering",
+     "agente": "evaluador-ia"
+    }
+   },
+   {
+    "cuando": "2026-11-18T15:35:00-05:00",
+    "agente": {
+     "id": "revisor-seguridad-costos-ia",
+     "nombre": "Revisor de seguridad y costos de IA",
+     "departamento": {
+      "id": "ai-engineering",
+      "nombre": "AI Engineering"
+     }
+    },
+    "tipo": "termino",
+    "estado": "ok",
+    "que_hizo": "Pasaron S3, S5 y C1 por código; todo en orden",
+    "paso": "seguridad-costos",
+    "corrida": "fab-ai-engineering-20261118-151500",
+    "tokens": 11200,
+    "usd_equivalente_api": 0.08,
+    "ruta": {
+     "route": "agentes",
+     "departamento": "ai-engineering",
+     "agente": "revisor-seguridad-costos-ia"
+    }
+   },
+   {
+    "cuando": "2026-11-18T15:00:00-05:00",
+    "agente": {
+     "id": "ingeniero-memoria-rag",
+     "nombre": "Ingeniero de memoria y RAG",
+     "departamento": {
+      "id": "ai-engineering",
+      "nombre": "AI Engineering"
+     }
+    },
+    "tipo": "termino",
+    "estado": "hecho",
+    "que_hizo": "Reindexó el corpus: 2.138 trozos",
+    "paso": "memoria-rag",
+    "corrida": "fab-ai-engineering-20261118-151500",
+    "tokens": 24300,
+    "usd_equivalente_api": 0.09,
+    "ruta": {
+     "route": "agentes",
+     "departamento": "ai-engineering",
+     "agente": "ingeniero-memoria-rag"
+    }
+   },
+   {
+    "cuando": "2026-11-18T14:00:00-05:00",
+    "agente": {
+     "id": "arquitecto-soluciones-ia",
+     "nombre": "Arquitecto de soluciones de IA",
+     "departamento": {
+      "id": "ai-engineering",
+      "nombre": "AI Engineering"
+     }
+    },
+    "tipo": "devuelto",
+    "estado": "devuelto",
+    "que_hizo": "Su diseño fue devuelto por el Evaluador: una fuente citada no existe (E9)",
+    "paso": "diseno",
+    "corrida": "fab-ai-engineering-20261118-142000",
+    "tokens": 14600,
+    "usd_equivalente_api": 0.11,
+    "ruta": {
+     "route": "agentes",
+     "departamento": "ai-engineering",
+     "agente": "arquitecto-soluciones-ia"
+    }
+   },
+   {
+    "cuando": "2026-11-17T17:10:00-05:00",
+    "agente": {
+     "id": "tester-frontend",
+     "nombre": "Tester Frontend",
+     "departamento": {
+      "id": "frontend-ux",
+      "nombre": "Frontend y UX"
+     }
+    },
+    "tipo": "termino",
+    "estado": "ok",
+    "que_hizo": "Corrió las pruebas de la copia: 4 de 4 grupos en verde",
+    "paso": "pruebas",
+    "corrida": "fab-frontend-ux-20261117-163000",
+    "tokens": 6900,
+    "usd_equivalente_api": 0.02,
+    "ruta": {
+     "route": "agentes",
+     "departamento": "frontend-ux",
+     "agente": "tester-frontend"
+    }
+   },
+   {
+    "cuando": "2026-11-17T09:40:00-05:00",
+    "agente": {
+     "id": "lider-ai-engineering",
+     "nombre": "Líder de AI Engineering",
+     "departamento": {
+      "id": "ai-engineering",
+      "nombre": "AI Engineering"
+     }
+    },
+    "tipo": "pregunto",
+    "estado": "pregunto",
+    "que_hizo": "Hizo 2 preguntas antes de armar el plan",
+    "paso": "preguntas",
+    "corrida": "fab-ai-engineering-20261117-093000",
+    "tokens": 9100,
+    "usd_equivalente_api": 0.07,
+    "ruta": {
+     "route": "agentes",
+     "departamento": "ai-engineering",
+     "agente": "lider-ai-engineering"
+    }
+   }
+  ],
+  "tokens_por_corrida": {
+   "tope_tokens": 720000,
+   "corridas": [
+    {
+     "etiqueta": "8 nov",
+     "corrida": "fab-ai-engineering-2026-8 nov",
+     "tokens": 165600
+    },
+    {
+     "etiqueta": "9 nov",
+     "corrida": "fab-ai-engineering-2026-9 nov",
+     "tokens": 302400
+    },
+    {
+     "etiqueta": "11 nov",
+     "corrida": "fab-ai-engineering-2026-11 nov",
+     "tokens": 100800
+    },
+    {
+     "etiqueta": "13 nov",
+     "corrida": "fab-ai-engineering-2026-13 nov",
+     "tokens": 151200
+    },
+    {
+     "etiqueta": "15 nov",
+     "corrida": "fab-ai-engineering-2026-15 nov",
+     "tokens": 187200
+    },
+    {
+     "etiqueta": "16 nov",
+     "corrida": "fab-ai-engineering-2026-16 nov",
+     "tokens": 165600
+    },
+    {
+     "etiqueta": "17 nov",
+     "corrida": "fab-ai-engineering-2026-17 nov",
+     "tokens": 237600
+    },
+    {
+     "etiqueta": "18 nov",
+     "corrida": "fab-ai-engineering-2026-18 nov",
+     "tokens": 93600
+    }
+   ]
+  }
  }
 }
