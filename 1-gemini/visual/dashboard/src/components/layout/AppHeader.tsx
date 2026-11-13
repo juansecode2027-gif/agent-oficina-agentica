@@ -95,46 +95,6 @@ export const AppHeader: React.FC = () => {
         </div>
       </div>
 
-      {/* Center: Three Models Selector Pill */}
-      <div className="hidden lg:flex items-center p-0.5 rounded-lg bg-neutral-900 border border-neutral-800/80 text-xs">
-        <button
-          onClick={() => setVisualModel('model-a')}
-          className={cn(
-            'px-2.5 py-1 rounded-md transition font-medium cursor-pointer',
-            visualModel === 'model-a'
-              ? 'bg-blue-600 text-white shadow-sm'
-              : 'text-neutral-400 hover:text-neutral-200'
-          )}
-          title="Modelo A: Réplica Canónica de Astro Vista (Screenshot exacto)"
-        >
-          Modelo A · Canónico
-        </button>
-        <button
-          onClick={() => setVisualModel('model-b')}
-          className={cn(
-            'px-2.5 py-1 rounded-md transition font-medium cursor-pointer',
-            visualModel === 'model-b'
-              ? 'bg-blue-600 text-white shadow-sm'
-              : 'text-neutral-400 hover:text-neutral-200'
-          )}
-          title="Modelo B: Compact Ops (Alta densidad, barra 220px, badges técnicos)"
-        >
-          Modelo B · Compact Ops
-        </button>
-        <button
-          onClick={() => setVisualModel('model-c')}
-          className={cn(
-            'px-2.5 py-1 rounded-md transition font-medium cursor-pointer',
-            visualModel === 'model-c'
-              ? 'bg-blue-600 text-white shadow-sm'
-              : 'text-neutral-400 hover:text-neutral-200'
-          )}
-          title="Modelo C: Floating Slate (Paneles flotantes, elevación suave)"
-        >
-          Modelo C · Flotante
-        </button>
-      </div>
-
       {/* Right controls matching screenshot */}
       <div className="flex items-center gap-2">
         {/* GitHub icon */}

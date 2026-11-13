@@ -61,10 +61,7 @@ export const DashboardLayout: React.FC = () => {
     <div
       data-theme={theme}
       className={cn(
-        'min-h-screen w-full flex text-neutral-100 font-sans transition-colors duration-200',
-        visualModel === 'model-c'
-          ? 'bg-[radial-gradient(ellipse_80%_80%_at_50%_-20%,rgba(120,119,198,0.15),rgba(255,255,255,0))] bg-neutral-950'
-          : 'bg-neutral-950',
+        'min-h-screen w-full flex bg-neutral-950 text-neutral-100 font-sans transition-colors duration-200',
         isDark ? 'dark' : ''
       )}
     >
@@ -75,13 +72,7 @@ export const DashboardLayout: React.FC = () => {
       <div className="flex-1 flex flex-col min-w-0">
         <AppHeader />
 
-        <main
-          className={cn(
-            'flex-1 p-6 overflow-y-auto max-w-7xl w-full mx-auto',
-            visualModel === 'model-b' && 'p-4',
-            visualModel === 'model-c' && 'p-6 sm:p-8'
-          )}
-        >
+        <main className="flex-1 p-6 overflow-y-auto max-w-7xl w-full mx-auto">
           {renderActivePage()}
         </main>
       </div>
