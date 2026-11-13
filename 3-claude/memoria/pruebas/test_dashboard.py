@@ -95,7 +95,12 @@ class SinDatos(Base):
     def test_sin_corridas_los_numeros_salen_nulos_y_no_ceros(self):
         a, l = self.ag(), self.lp()
         self.assertEqual(a["estado_datos"], "parcial")
-        self.assertTrue(all(x["tokens_ultima_corrida"] is None and x["costo_ultima_corrida_usd"] is None for x in a["bloques"]["agentes"]))
+        for x in a["bloques"]["agentes"]:
+            self.assertEqual(x["gasto"]["corridas"], 0)
+            self.assertTrue(all(v is None for k, v in x["gasto"].items() if k != "corridas"))
+            self.assertTrue(all(v is None for v in x["calidad"].values()) and all(v is None for v in x["topes"].values()))
+        k = {x["id"]: x["valor"] for x in a["kpis"]}
+        self.assertEqual((k["gasto-opus"], k["mas-devuelto"]), (None, None))
         k = {x["id"]: x["valor"] for x in l["kpis"]}
         self.assertEqual((k["corridas"], k["aprobadas"], k["vueltas-media"], k["primer-intento"]), (0, None, None, None))
         self.assertEqual(l["bloques"]["corridas"], [])
@@ -163,8 +168,10 @@ class TodosLosDepartamentos(Base):
         activos = [d["id"] for d in b["departamentos"] if d["activo"]]
         self.assertEqual(activos, ["ai-engineering"])
         otros = [a for a in b["agentes"] if a["departamento"]["id"] != "ai-engineering"]
-        self.assertTrue(otros and all(a["tokens_ultima_corrida"] is None and a["costo_ultima_corrida_usd"] is None for a in otros))
-        self.assertTrue(any(a["tokens_ultima_corrida"] for a in b["agentes"] if a["departamento"]["id"] == "ai-engineering"))
+        self.assertTrue(otros and all(a["gasto"]["tokens"] is None and a["gasto"]["porcentaje"] is None for a in otros))
+        self.assertTrue(any(a["gasto"]["tokens"] for a in b["agentes"] if a["departamento"]["id"] == "ai-engineering"))
+        deps = {d["id"]: d for d in b["departamentos"]}
+        self.assertEqual((deps["ai-engineering"]["gasto_porcentaje"], deps["frontend-ux"]["gasto_porcentaje"]), (100.0, None))
 
     def test_el_router_solo_cambia_el_modelo_donde_existe(self):
         self.corrida(tamano="pequeno")
@@ -173,8 +180,9 @@ class TodosLosDepartamentos(Base):
                 self.assertEqual(a["modelo_router"], a["modelo"], a["id"])
 
     def test_los_indicadores_cuentan_todos_los_agentes(self):
-        k = {x["id"]: x["valor"] for x in self.ag()["kpis"]}
-        self.assertEqual((k["agentes"], k["opus"] + k["sonnet"]), (49, 49))
+        k = {x["id"]: x for x in self.ag()["kpis"]}
+        self.assertEqual(k["agentes"]["valor"], 49)
+        self.assertIn("6 departamentos", k["agentes"]["detalle"])
 
     def test_las_fichas_de_otros_departamentos_tambien_se_pueden_aprobar(self):
         registro.aprobar(["ficha:frontend-ux/lider-frontend"], "Juanse", ruta=self.vig)
@@ -193,6 +201,128 @@ class TodosLosDepartamentos(Base):
         self.assertEqual([d["id"] for d in real["departamentos"]], [d["id"] for d in ej["departamentos"]])
         self.assertEqual(len(real["agentes"]), len(ej["agentes"]))
         self.assertEqual([a["id"] for a in real["agentes"]], [a["id"] for a in ej["agentes"]])
+
+
+class Optimizacion(Base):
+    """El contrato A60: lo que un ingeniero de IA necesita para decidir qué agente optimizar (gasto, devoluciones, fuentes, topes, ficha)."""
+
+    def corrida_con(self, corrida, pasos, correcciones=(), inicio="2026-11-16T10:00:00"):
+        self.hist.mkdir(exist_ok=True)
+        r = {**resumen(corrida=corrida, inicio=inicio), "pasos": pasos, "correcciones": list(correcciones)}
+        (self.hist / f"{corrida}.json").write_text(json.dumps(r), encoding="utf-8")
+
+    def paso(self, agente, tokens, modelo="sonnet", usd=0.1, turnos=None, fuentes=None, nombre="diseno"):
+        p = {"paso": nombre, "agente": agente, "modelo": modelo, "intento": 1, "tokens": tokens, "costo_estimado_usd": usd}
+        if turnos is not None:
+            p["turnos"] = turnos
+        if fuentes is not None:
+            p["fuentes"] = fuentes
+        return p
+
+    def por_id(self):
+        return {x["id"]: x for x in self.ag()["bloques"]["agentes"]}
+
+    def kpis(self):
+        return {x["id"]: x for x in self.ag()["kpis"]}
+
+    def test_la_mediana_por_corrida_no_la_mueve_una_corrida_rara(self):
+        self.corrida_con("c1", [self.paso("evaluador-ia", 10_000)])
+        self.corrida_con("c2", [self.paso("evaluador-ia", 12_000)], inicio="2026-11-17T10:00:00")
+        self.corrida_con("c3", [self.paso("evaluador-ia", 90_000)], inicio="2026-11-18T10:00:00")
+        g = self.por_id()["evaluador-ia"]["gasto"]
+        self.assertEqual((g["corridas"], g["tokens"], g["tokens_mediana_corrida"]), (3, 112_000, 12_000))
+
+    def test_dos_pasos_del_mismo_agente_en_una_corrida_se_suman(self):
+        self.corrida_con("c1", [self.paso("evaluador-ia", 5_000, usd=0.05), self.paso("evaluador-ia", 3_000, usd=0.03, nombre="evaluacion")])
+        g = self.por_id()["evaluador-ia"]["gasto"]
+        self.assertEqual((g["tokens_mediana_corrida"], g["usd_mediana_corrida"]), (8_000, 0.08))
+
+    def test_el_porcentaje_del_gasto_suma_100_entre_los_agentes_con_corridas(self):
+        self.corrida_con("c1", [self.paso("arquitecto-soluciones-ia", 30_000, "opus"), self.paso("evaluador-ia", 10_000)])
+        a = self.por_id()
+        self.assertEqual((a["arquitecto-soluciones-ia"]["gasto"]["porcentaje"], a["evaluador-ia"]["gasto"]["porcentaje"]), (75.0, 25.0))
+        self.assertIsNone(a["analista-ia"]["gasto"]["porcentaje"])        # no trabajó: nulo, no cero
+
+    def test_el_gasto_en_opus_es_la_parte_de_los_tokens_que_uso_opus(self):
+        self.corrida_con("c1", [self.paso("arquitecto-soluciones-ia", 30_000, "opus"), self.paso("evaluador-ia", 10_000, "sonnet")])
+        self.assertEqual(self.kpis()["gasto-opus"]["valor"], 75.0)
+
+    def test_las_devoluciones_cuentan_las_veces_que_el_agente_fue_responsable_de_una_correccion(self):
+        self.corrida_con("c1", [self.paso("arquitecto-soluciones-ia", 1_000, "opus"), self.paso("evaluador-ia", 1_000)],
+                         correcciones=[{"paso": "evaluacion", "vuelta": 1, "responsables": ["arquitecto-soluciones-ia"], "vuelve_a": "diseno"},
+                                       {"paso": "evaluacion", "vuelta": 2, "responsables": ["arquitecto-soluciones-ia", "ingeniero-herramientas"], "vuelve_a": "diseno"}])
+        self.corrida_con("c2", [self.paso("arquitecto-soluciones-ia", 1_000, "opus")], inicio="2026-11-17T10:00:00")
+        c = self.por_id()["arquitecto-soluciones-ia"]["calidad"]
+        self.assertEqual((c["devoluciones"], c["tasa_devolucion"]), (2, 1.0))
+        self.assertEqual(self.por_id()["evaluador-ia"]["calidad"]["devoluciones"], 0)
+        k = self.kpis()["mas-devuelto"]
+        self.assertEqual((k["valor"], k["estado"]), (2, "alerta"))
+        self.assertIn("AI Engineering", k["detalle"])
+
+    def test_sin_devoluciones_el_indicador_dice_cero_no_nulo(self):
+        self.corrida_con("c1", [self.paso("evaluador-ia", 1_000)])
+        k = self.kpis()["mas-devuelto"]
+        self.assertEqual((k["valor"], k["estado"]), (0, "neutro"))
+
+    def test_las_fuentes_citadas_y_falsas_se_suman_por_agente(self):
+        self.corrida_con("c1", [self.paso("evaluador-ia", 1_000, fuentes={"total": 5, "verificadas": 4, "falsas": 1, "sin_comprobar": 0}),
+                                self.paso("evaluador-ia", 1_000, fuentes={"total": 3, "verificadas": 3, "falsas": 0, "sin_comprobar": 0}, nombre="evaluacion")])
+        c = self.por_id()["evaluador-ia"]["calidad"]
+        self.assertEqual((c["fuentes_citadas"], c["fuentes_falsas"]), (8, 1))
+
+    def test_los_topes_comparan_el_peor_paso_con_los_limites_del_arnes(self):
+        self.corrida_con("c1", [self.paso("evaluador-ia", 60_000, turnos=12), self.paso("evaluador-ia", 30_000, turnos=24, nombre="evaluacion")])
+        t = self.por_id()["evaluador-ia"]["topes"]
+        self.assertEqual((t["tokens_max_paso"], t["uso_tope_paso"], t["turnos_max"], t["uso_turnos"]), (60_000, 0.5, 24, 0.8))
+
+    def test_sin_turnos_en_el_historial_el_uso_de_turnos_queda_nulo(self):
+        self.corrida_con("c1", [self.paso("evaluador-ia", 1_000)])
+        t = self.por_id()["evaluador-ia"]["topes"]
+        self.assertEqual((t["turnos_max"], t["uso_turnos"]), (None, None))
+
+    def test_la_ficha_trae_su_tamano_frente_al_limite_del_prompt_de_sistema(self):
+        for a in self.ag()["bloques"]["agentes"]:
+            f = a["ficha"]
+            self.assertGreater(f["caracteres"], 0, a["id"])
+            self.assertEqual(f["uso_limite_sistema"], round(f["caracteres"] / D.MAX_SISTEMA, 3))
+
+    def test_puede_editar_sale_de_los_permisos_y_queda_nulo_donde_no_hay_permisos(self):
+        a = self.por_id()
+        self.assertIs(a["ingeniero-herramientas-mcp"]["puede_editar"], True)
+        self.assertIs(a["lider-ai-engineering"]["puede_editar"], False)       # el Líder dirige, no edita
+        self.assertIsNone(next(x for x in a.values() if x["departamento"]["id"] == "backend-apis")["puede_editar"])
+
+    def test_sin_experimento_el_modelo_esta_por_regla(self):
+        self.assertEqual({a["modelo_evidencia"]["estado"] for a in self.ag()["bloques"]["agentes"]}, {"por-regla"})
+
+    def test_con_experimento_de_10_casos_el_modelo_esta_probado(self):
+        raiz = self.t / "claude"
+        import shutil
+        shutil.copytree(REAL / "departamentos", raiz / "departamentos")
+        shutil.copytree(REAL / "arnes", raiz / "arnes", ignore=shutil.ignore_patterns("__pycache__", "pruebas"))
+        (raiz / "arnes" / "topes" / "evidencia-modelos.json").write_text(json.dumps(
+            {"evaluador-ia": {"calidad_delta": -0.02, "n_casos": 12}, "analista-ia": {"calidad_delta": 0.0, "n_casos": 4}}), encoding="utf-8")
+        a = {x["id"]: x for x in D.agentes(raiz_claude=raiz, historial=self.hist, vigente=self.vig)["bloques"]["agentes"]}
+        self.assertEqual(a["evaluador-ia"]["modelo_evidencia"], {"estado": "probado", "calidad_delta": -0.02, "n_casos": 12})
+        self.assertEqual(a["analista-ia"]["modelo_evidencia"]["estado"], "por-regla")     # 4 casos no alcanzan
+
+    def test_el_router_bajaria_cuenta_los_agentes_que_cambiarian_de_modelo(self):
+        self.corrida(tamano="pequeno")
+        k = self.kpis()["router-bajaria"]
+        bajan = [x for x in self.ag()["bloques"]["agentes"] if x["modelo_router"] != x["modelo"]]
+        self.assertEqual(k["valor"], len(bajan))
+        self.assertGreater(k["valor"], 0)
+
+    def test_los_limites_del_tablero_son_los_del_arnes(self):
+        """Si alguien cambia un tope en el arnés y no aquí, el tablero mediría contra un número viejo."""
+        import re
+        sdk = REAL / "agentes-sdk"
+        fab = (sdk / "correr_fabrica.py").read_text(encoding="utf-8")
+        eje = (sdk / "ejecutor_claude_code.py").read_text(encoding="utf-8")
+        num = lambda texto, nombre: int(re.search(rf"^{nombre}\s*=\s*([\d_]+)", texto, re.M).group(1).replace("_", ""))
+        self.assertEqual(D.TOPE_PASO, num(fab + eje, "TOPE_PASO"))
+        self.assertEqual(D.MAX_TURNOS, num(fab + eje, "MAX_TURNOS"))
+        self.assertEqual(D.MAX_SISTEMA, num(fab + eje, "MAX_SISTEMA"))
 
 
 class ConCorridas(Base):
@@ -217,7 +347,8 @@ class ConCorridas(Base):
     def test_los_agentes_muestran_la_ultima_corrida_y_el_router_con_su_tamano(self):
         self.corrida(corrida="c1", tamano="pequeno")
         a = {x["id"]: x for x in self.ag()["bloques"]["agentes"]}
-        self.assertEqual((a["arquitecto-soluciones-ia"]["tokens_ultima_corrida"], a["arquitecto-soluciones-ia"]["costo_ultima_corrida_usd"]), (12_000, 0.15))
+        g = a["arquitecto-soluciones-ia"]["gasto"]
+        self.assertEqual((g["tokens"], g["tokens_mediana_corrida"], g["usd_mediana_corrida"], g["porcentaje"], g["corridas"]), (12_000, 12_000, 0.15, 60.0, 1))
         self.assertEqual((a["arquitecto-soluciones-ia"]["modelo"], a["arquitecto-soluciones-ia"]["modelo_router"]), ("opus", "sonnet"))
         self.assertEqual(a["lider-ai-engineering"]["modelo_router"], "opus")          # el Líder nunca baja
         self.assertEqual(self.ag()["estado_datos"], "real")
