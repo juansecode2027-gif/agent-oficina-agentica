@@ -1,6 +1,6 @@
 # Estructura del proyecto — Oficina agéntica DevMinus Dubái
 
-**Avance:** 52 de 83 carpetas con contenido.
+**Avance:** 53 de 83 carpetas con contenido.
 
 Generado por `scripts/estructura.py`. No editar a mano: se sobrescribe.
 
@@ -31,7 +31,7 @@ Generado por `scripts/estructura.py`. No editar a mano: se sobrescribe.
 | ⬜ | `3-claude/arnes/versiones/` | Versión vigente del arnés, copia de la anterior y registro de cambios |
 | ⬜ | `3-claude/arnes/perfiles/` | Perfil de cada departamento: equipo, líder, herramientas por rol y orden de pantallas |
 | ✅ | `3-claude/arnes/permisos-por-rol/` | Qué herramienta puede usar cada rol; quien escribe nunca revisa |
-| ⬜ | `3-claude/arnes/topes/` | Máximo de vueltas, de tiempo y de costo por trabajo |
+| ✅ | `3-claude/arnes/topes/` | Máximo de vueltas, de tiempo y de costo por trabajo |
 | ✅ | `3-claude/arnes/grafo/` | Mapa de quién le entrega trabajo a quién en cada loop |
 | ✅ | `3-claude/arnes/motor/` | Motor mínimo del arnés (decisión A18): corre un loop paso a paso con paralelo, correcciones de máximo 3 vueltas, topes, pausa, cola de 3 repos, aprobación y trazas. Sin llamar a Claude: el ejecutor real va aparte |
 | ✅ | `3-claude/arnes/motor/pruebas/` | Pruebas del motor con agentes simulados, sin gastar tokens |

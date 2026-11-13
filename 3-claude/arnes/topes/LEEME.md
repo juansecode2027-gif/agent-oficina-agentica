@@ -1,0 +1,28 @@
+# Topes y modelos
+
+Aquí vive lo que dice **cuánto puede gastar cada agente y con qué modelo**. Los topes en sí los aplica el motor (`3-claude/arnes/motor/topes.py`: 40.000 tokens por llamada y (agentes del piso + 6) × 40.000 por trabajo); esta carpeta guarda la decisión de modelos y la herramienta que la estima.
+
+| Archivo | Qué es |
+|---|---|
+| [modelos.md](modelos.md) | La tabla de modelos por agente de AI Engineering: modelo, tope, por qué, costo estimado por paso y **evidencia**. **Se genera, no se edita a mano.** |
+| [estimador_gasto.py](estimador_gasto.py) | Calcula cuánto costaría un recorrido y cuánto bajaría si algún agente cambiara de modelo, sin gastar tokens, y regenera `modelos.md` |
+| `evidencia-modelos.json` | (Aún no existe.) Aquí se anota el resultado del experimento de modelos, por agente. Cuando exista, `modelos.md` lo muestra |
+| [pruebas/](pruebas/) | Las pruebas del estimador. Una comprueba que `modelos.md` no se quede distinto de las fichas |
+
+## Cómo se usa
+
+```
+python -I 3-claude/arnes/topes/estimador_gasto.py             # escenarios de ahorro
+python -I 3-claude/arnes/topes/estimador_gasto.py --meta 20   # qué cambios bajan el costo al menos 20 %
+python -I 3-claude/arnes/topes/estimador_gasto.py --escribir  # regenera modelos.md
+python -I -m unittest discover -s 3-claude/arnes/topes/pruebas
+```
+
+## Qué dice y qué no dice
+
+- El estimador suma **un paso mínimo por agente** con los costos que ya se midieron (`3-claude/memoria/panel/mediciones-fabrica.json`). Dice cuánto se **podría** ahorrar cambiando de modelo: con los costos de hoy, pasar los 3 agentes que usan Opus a Sonnet bajaría el recorrido mínimo entre 17,9 % y 33,3 % (24,6 % en el caso medio).
+- **No dice si la calidad se mantiene.** Eso lo mide el experimento E01 (ver `Documentación/Evals/indicadores-evals-v1.0-2026-11-11.md`), que sí gasta tokens y no se corre sin el visto bueno de Juanse. Hasta entonces **toda asignación de modelo es por regla, no por medición**, y `modelos.md` lo dice en cada fila.
+- Las cifras en dólares son estimadas por Claude Code con el plan de Juanse: sirven para comparar, no para facturar.
+- La temperatura no se puede fijar con Claude Code, así que no aparece aquí.
+
+Decisión A47.

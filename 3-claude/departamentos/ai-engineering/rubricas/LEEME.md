@@ -17,6 +17,7 @@ Una rúbrica es **la lista exacta de criterios** con la que un revisor califica 
 - La gravedad la fija la rúbrica: `bloquea` devuelve el trabajo al responsable con una nota; `importante` queda en el resumen para Juanse; `sugerencia` es opcional.
 - Solo `bloquea` abre una vuelta de corrección, con el máximo de 3 vueltas del loop.
 - El revisor **no corrige nada**: quien escribe nunca verifica, y quien verifica nunca escribe.
+- Además de los hallazgos, devuelve **todos los criterios de la rúbrica, uno por id, con si cumple** (y su gravedad si no). Eso queda en la traza como el evento `calificacion_rubrica`: ids, sí o no y totales, **nunca texto**. Un criterio que el revisor no nombra queda como **«sin calificar»**, no como cumplido: así una lista de hallazgos vacía deja de significar a la vez «todo bien» y «no se revisó». Es lo que permite calcular la calidad de una corrida.
 
 ## Versiones
 
@@ -29,7 +30,7 @@ Cada rúbrica lleva su `version` en el encabezado, con el formato `mayor.menor.p
 | Un criterio sale, o cambia lo que cuenta como aprobado | el mayor (1.0.0 → 2.0.0) |
 
 - Todo cambio sube la versión y se anota en el historial con la fecha y el porqué. **No se edita una rúbrica sin subir su versión.**
-- **Cada corrida deja en su traza qué versión de la rúbrica usó** (evento `rubrica_aplicada`). Así un resultado se puede leer con la vara que se usó en ese momento y no se recalifican las corridas anteriores.
+- **Cada corrida deja en su traza qué versión de la rúbrica usó** (evento `rubrica_aplicada`, con la versión y un hash corto del texto exacto). Así un resultado se puede leer con la vara que se usó en ese momento y no se recalifican las corridas anteriores.
 - Las edita el Evaluador de IA (es su ruta) y las aprueba Juanse. Las rúbricas nacen en `borrador` y pasan a `vigente` cuando se miden en una corrida real y Juanse las aprueba.
 
 ## Qué falta
