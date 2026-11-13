@@ -56,6 +56,41 @@
      "id": "ai-engineering",
      "nombre": "AI Engineering",
      "activo": true
+    },
+    {
+     "id": "frontend-ux",
+     "nombre": "Frontend y UX",
+     "activo": false
+    },
+    {
+     "id": "backend-apis",
+     "nombre": "Backend y APIs",
+     "activo": false
+    },
+    {
+     "id": "datos-sql",
+     "nombre": "Datos y SQL",
+     "activo": false
+    },
+    {
+     "id": "marketing-digital",
+     "nombre": "Marketing digital",
+     "activo": false
+    },
+    {
+     "id": "recepcion-triaje",
+     "nombre": "Recepción y triaje",
+     "activo": false
+    },
+    {
+     "id": "costos-eficiencia",
+     "nombre": "Costos y eficiencia",
+     "activo": false
+    },
+    {
+     "id": "devops-cloud",
+     "nombre": "DevOps y nube",
+     "activo": false
     }
    ]
   },

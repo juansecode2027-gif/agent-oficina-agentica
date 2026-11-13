@@ -9,6 +9,8 @@ Una rúbrica es **la lista exacta de criterios** con la que un revisor califica 
 | [evaluacion.md](evaluacion.md) | `evaluacion` | Evaluador de IA | Calidad frente a la línea base: ¿mejoró, se midió igual, pasan las pruebas? |
 | [seguridad-costos.md](seguridad-costos.md) | `seguridad-costos` | Revisor de seguridad y costos de IA | Permisos mínimos, secretos, zonas, trazas, datos locales y topes |
 
+Para los repositorios externos hay además **rúbricas por enfoque** en [`enfoques/`](enfoques/LEEME.md) (decisión A53): el paso `evaluacion` usa la del enfoque elegido y `seguridad-costos` sigue siendo común.
+
 **La rúbrica se llama como el paso** (`<paso>.md`). Así el ejecutor la encuentra solo: cuando corre un paso de revisión, le entrega al revisor la rúbrica de ese paso, completa, junto con su versión.
 
 ## Cómo califica el revisor
@@ -17,6 +19,7 @@ Una rúbrica es **la lista exacta de criterios** con la que un revisor califica 
 - La gravedad la fija la rúbrica: `bloquea` devuelve el trabajo al responsable con una nota; `importante` queda en el resumen para Juanse; `sugerencia` es opcional.
 - Solo `bloquea` abre una vuelta de corrección, con el máximo de 3 vueltas del loop.
 - El revisor **no corrige nada**: quien escribe nunca verifica, y quien verifica nunca escribe.
+- **Lo objetivo lo decide el código, no el juez** (decisión A54). La columna **Comprueba** de cada tabla dice `código` o `juez`. Antes de que el revisor califique, un script (`3-claude/arnes/motor/comprobaciones.py`) decide los criterios de código y le entrega resultado y evidencia; el revisor no los recalifica. Si el script falla o no puede comprobar algo (por ejemplo, el repositorio no tiene la prueba), el criterio **no se da por cumplido**: vuelve al juez con el aviso. Lo que el código encuentra mal abre su corrección como cualquier hallazgo. Hoy son de código: `E3`/`B2` (pruebas), `E5`/`B3` (rutas del dueño), `E6`/`B5` (documento de cada agente), `S3`/`Q3` (secretos), `S5` (zonas protegidas), `C1` (topes) y `E9`/`B7` (ninguna afirmación contradice los datos reales, A55); el resto es del juez. Una prueba exige que lo marcado `código` tenga su comprobación y al revés.
 - Además de los hallazgos, devuelve **todos los criterios de la rúbrica, uno por id, con si cumple** (y su gravedad si no). Eso queda en la traza como el evento `calificacion_rubrica`: ids, sí o no y totales, **nunca texto**. Un criterio que el revisor no nombra queda como **«sin calificar»**, no como cumplido: así una lista de hallazgos vacía deja de significar a la vez «todo bien» y «no se revisó». Es lo que permite calcular la calidad de una corrida.
 
 ## Versiones

@@ -54,6 +54,43 @@ python -I 3-claude/arnes/motor/estado_cli.py consultas                   # token
 - Cada evento queda en la traza cruda. Se guardan cantidades y nombres; el único texto libre es `resumen` (280 caracteres, secretos tapados).
 - Orden de las trazas: cada una se guarda en `<capa>/<oficina>/<orquestación>/`; el motor rechaza una traza que no sea de la oficina de su grafo.
 
+## Control de alucinaciones (decisión A55, punto A7)
+
+Un modelo a veces inventa con seguridad. La defensa tiene cuatro partes:
+
+1. **Se le pide responder solo con datos** que leyó en un archivo, una medición o una herramienta, nunca de memoria (está en las instrucciones de todos los agentes).
+2. **Su resultado trae `fuentes`:** cada cifra, archivo, decisión o cita que afirma en su resumen, con su referencia.
+3. **El código verifica cada fuente contra los datos reales** (`verificador_fuentes.py`, sin llamar a Claude):
+
+| Tipo | Se comprueba |
+|---|---|
+| `archivo` | La ruta existe en la copia de trabajo y, si trae `contiene`, ese texto aparece |
+| `cifra` | El archivo JSON de la medición existe, la `clave` existe y su valor coincide con el que el agente dijo (acepta `0,781`, `78,1 %` y `1.402.000`) |
+| `decision` | El id (`A47`) existe en `DECISIONES.md` y no está tachado |
+| `cita` | `ruta#sección` existe, como las que devuelve el RAG |
+
+   Cada fuente sale **verificada**, **falsa** o **sin comprobar**; esta última nunca cuenta como verificada. Una referencia no puede salirse de la copia (`..` o rutas absolutas salen falsas).
+4. **«No sé» y «supuesto» están permitidos;** afirmar sin fuente no.
+
+La traza anota `fuentes_verificadas` (solo cantidades e índices, nunca el texto) y el detalle queda en `verificacion-fuentes-<paso>-<intento>.json` de la carpeta del agente. El criterio de código **E9** (y **B7** en los enfoques) lo usan los revisores: si alguna fuente es falsa, **bloquea y el trabajo vuelve a quien la afirmó**. El último intento de cada agente reemplaza al anterior: si corrige, lo falso de antes ya no cuenta.
+
+**Límite honesto:** verifica lo que el agente **cita**. Lo que afirma sin citar no lo ve el código; eso lo mira el juez (E7/B6). Y si nadie cita fuentes, E9 queda «sin comprobar» y se lo deja al juez, nunca se da por cumplido.
+
+## Criterios de código (decisión A54)
+
+`comprobaciones.py` decide por código los criterios objetivos de las rúbricas, antes de que el juez califique. Cada rúbrica marca en su columna **Comprueba** cuáles son de `código` y cuáles de `juez`.
+
+| Comprobación | Criterios | Qué mira |
+|---|---|---|
+| Secretos | S3, Q3 | Patrones de llaves, tokens y contraseñas en lo agregado (commits, cambios y archivos nuevos) y archivos `.env`; la evidencia nunca trae el valor. En carpetas de pruebas un parecido se reporta sin fallar |
+| Zonas | S5 | Nada cambió en `1-gemini/`, `2-contrato/`, `reglas/`, `scripts/`, `.github/` ni `.githooks/` |
+| Rutas del dueño | E5, B3 | Cada cambio está en la ruta de algún agente que trabajó |
+| Documentos | E6, B5 | Cada agente que edita código dejó `cambios-<agente>.md` |
+| Topes | C1 | `TOPE_PASO`, `MAX_TURNOS`, `TOPE_LLAMADA`, `MARGEN_AGENTES` y las vueltas máximas de los grafos siguen en lo aprobado |
+| Pruebas | E3, B2 | Corre las de la copia (si el lanzador las pasó); si no hay quien las corra, las califica el juez |
+
+El resultado manda sobre lo que diga el juez, y lo que falla abre su corrección con gravedad y responsable de la rúbrica. El resultado «no pude comprobarlo» nunca cuenta como cumplido. La traza anota `por_codigo` y `sin_comprobar_por_codigo` (solo ids), y la evidencia queda en `comprobaciones-<paso>-<intento>.json` de la carpeta del agente.
+
 ## Router (decisión A50, en modo sombra)
 
 `router.py` decide, según el tamaño del encargo, **qué modelo usa cada paso** y **qué pasos opcionales sobran**. Las reglas están en
@@ -67,6 +104,20 @@ python -I 3-claude/arnes/motor/estado_cli.py consultas                   # token
 - Se activa con `"modo": "activo"` o agente por agente con `activo_por_agente` (omitir pasos solo con el piso entero activo). Cambiar las reglas es cambiar la memoria procedimental: solo con aprobación de Juanse.
 - `correr_fabrica.py --sin-router` corre sin él.
 
+### Activarlo con datos y frenarlo solo (decisión A57)
+Activar el router es apostar con calidad, así que se decide con datos. `router_informe.py` lee el historial de corridas y dice, por agente y para los pasos opcionales, si ya conviene activarlo:
+
+```
+python -I 3-claude/arnes/motor/router_informe.py               # el informe
+python -I 3-claude/arnes/motor/router_informe.py --propuesta   # qué cambiaría en reglas-router.json (no lo escribe)
+```
+
+- **Un agente se recomienda para activar** si cumple las tres condiciones de `reglas-router.json → activacion`: al menos 5 corridas en sombra donde el router lo habría bajado, evidencia del experimento E01 (con la calidad dentro de la tolerancia de 1 punto y al menos 10 casos) y un ahorro que valga la pena (0,02 USD por corrida). Si E01 dice que la calidad baja más de la tolerancia, la recomendación es «no activar».
+- **Los pasos opcionales** se recomiendan si hay 5 corridas con pasos de sobra, los revisores pidieron de vuelta como máximo el 20 % de lo que el router habría quitado, y quitarlos ahorra al menos el 5 % de los tokens.
+- **Nunca activa nada.** Activar es cambiar `reglas-router.json`, y eso lo aprueba Juanse (memoria procedimental, A49).
+- **Freno (`reglas-router.json → freno`):** con el router activo, si en las últimas 3 corridas activas alguna terminó escalada, en tope o fallida, o la calidad bajó más de 1 punto frente a las corridas en sombra, o los revisores tuvieron que pedir de vuelta 2 pasos o más que el router había quitado, el lanzador lo **devuelve a sombra solo**, avisa por qué en la terminal, lo anota en la traza (`router_freno`) y espera a que Juanse lo vuelva a activar.
+- El informe también dice el ahorro real (corridas activas frente a corridas en sombra del mismo tamaño), la diferencia de calidad y cuántos pasos quitados hubo que traer de vuelta.
+- Hoy no hay ninguna corrida real: el informe responde «esperar» a todo y dice cuántas corridas y qué experimento faltan.
 ## Lo que falta (en este orden)
 
 1. **Ejecutor real** con `claude_agent_sdk`, en `3-claude/agentes-sdk/` (llama a Claude, así que va aparte). Debe cumplir: permisos por rol y copia de trabajo.

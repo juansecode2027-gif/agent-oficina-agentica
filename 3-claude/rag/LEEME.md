@@ -29,6 +29,24 @@ python -I 3-claude/rag/indicadores.py biblioteca-oficina --texto        # solo t
 python -I -m unittest discover -s 3-claude/rag/pruebas
 ```
 
+## Afinación del 2026-11-13 (decisión A56)
+
+El acierto había caído a **0,75** (de 0,781) porque el corpus creció: más documentos compiten por los mismos cinco lugares. Se movió **una perilla por ciclo** y se midió cada una con el mismo golden set de 32 preguntas:
+
+| Configuración | Acierto | Ahorro de tokens | Tokens por consulta |
+|---|---|---|---|
+| Antes (trozos de 1.800 caracteres, k=5) | 0,750 | 91,1 % | 856 |
+| Perilla 1: k=8 | 0,812 | 85,8 % | 1.355 |
+| Perilla 2: trozos de 900, k=5 | 0,812 | 93,0 % | 673 |
+| Trozos de 900, k=6 | 0,812 | 91,9 % | 782 |
+| **Hoy: trozos de 900, k=8** | **0,844** | **89,3 %** | **1.026** |
+
+- **Trozos más chicos** fue la mejor perilla: sube el acierto y además baja los tokens (cada resultado pesa la mitad). Subir solo `k` también sube el acierto, pero cuesta un 58 % más de tokens.
+- Se eligió k=8 sobre k=5 con trozos de 900 por **margen**: con k=5 el acierto es 26 de 32 (0,812) y basta fallar una pregunta más para quedar bajo la meta de 0,8. k=8 da 27 de 32. Cuesta unos 350 tokens más por consulta.
+- Siguen sin acierto 5 preguntas (q01, q11, q18, q27, q29). Necesitan otra perilla (reordenar resultados) o mejorar el texto de los documentos; no se tocaron.
+- **Consecuencia práctica:** el corpus seguirá creciendo y el acierto volverá a bajar. Conviene volver a medir cada vez que entren muchos documentos nuevos.
+- **Después de este cambio hay que reindexar todo** (los trozos cambiaron de tamaño): `python -I 3-claude/rag/indexador.py biblioteca-oficina --completo` (unos 22 minutos).
+
 ## Reglas
 
 1. **Solo `.md`.** Nunca HTML, `.env`, trazas, `1-gemini/` ni carpetas archivadas.

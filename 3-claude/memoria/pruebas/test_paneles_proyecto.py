@@ -58,7 +58,7 @@ class Fabrica(unittest.TestCase):
     def test_las_rubricas_son_las_escritas_con_su_version_y_sus_criterios(self):
         ids = {r["id"]: r for r in self.f["evals"]["rubricas"]}
         self.assertEqual(set(ids), {"evaluacion", "seguridad-costos"})
-        self.assertEqual((ids["evaluacion"]["criterios"], ids["seguridad-costos"]["criterios"]), (8, 11))
+        self.assertEqual((ids["evaluacion"]["criterios"], ids["seguridad-costos"]["criterios"]), (9, 11))
         self.assertTrue(all(r["version"] and r["estado"] for r in ids.values()))
         self.assertEqual(self.f["resumen"]["rubricas"], 2)
 

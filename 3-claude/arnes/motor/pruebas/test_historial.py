@@ -41,11 +41,29 @@ class Resumen(unittest.TestCase):
         plan, ev = r["pasos"]
         self.assertEqual((plan["modelo"], plan["tokens"], plan["turnos"], plan["costo_estimado_usd"]), ("opus", 1200, 3, 0.15))
         self.assertEqual(plan["ficha"], {"version": "0.2.1", "estado": "borrador"})
-        self.assertEqual(ev["rubrica"], {"nombre": "evaluacion", "version": "1.0.0", "sha": "abc12345"})
+        self.assertEqual(ev["rubrica"], {"nombre": "evaluacion", "enfoque": None, "version": "1.0.0", "sha": "abc12345"})
         self.assertEqual(ev["calificacion"]["calidad"], 75.0)
         self.assertEqual(ev["calificacion"]["no_cumplen"], ["E4:bloquea"])
         self.assertEqual(r["correcciones"][0]["vuelve_a"], ["plan"])
         self.assertEqual(r["aprobaciones"], [{"etiqueta": "final", "aprobada": True, "desde": "terminal"}])
+
+    def test_el_enfoque_de_la_rubrica_queda_en_el_resumen(self):
+        t = traza()
+        for e in t:
+            if e["tipo"] == "rubrica_aplicada":
+                e.update(rubrica="tokens/evaluacion", enfoque="tokens", version="2.0.0")
+        r = H.resumen_de_corrida(t)["pasos"][1]["rubrica"]
+        self.assertEqual((r["nombre"], r["enfoque"], r["version"]), ("tokens/evaluacion", "tokens", "2.0.0"))
+        self.assertIsNone(H.resumen_de_corrida(traza())["pasos"][1]["rubrica"]["enfoque"])    # sin enfoque, nulo
+
+    def test_lo_que_decidio_el_codigo_queda_en_el_resumen(self):
+        t = traza()
+        for e in t:
+            if e["tipo"] == "calificacion_rubrica":
+                e.update(por_codigo=["E3", "E5"], sin_comprobar_por_codigo=["E6"])
+        c = H.resumen_de_corrida(t)["pasos"][1]["calificacion"]
+        self.assertEqual((c["por_codigo"], c["sin_comprobar_por_codigo"]), (["E3", "E5"], ["E6"]))
+        self.assertEqual(H.resumen_de_corrida(traza())["pasos"][1]["calificacion"]["por_codigo"], [])
 
     def test_sin_calificacion_completa_no_hay_calidad(self):
         t = traza()

@@ -51,12 +51,14 @@ def inventario(raiz_claude: Path | None = None) -> dict[str, dict]:
     out: dict[str, dict] = {}
     for depto in sorted(p for p in (rc / "departamentos").iterdir() if p.is_dir() and not p.name.startswith("_")):
         for tipo, carpeta in (("ficha", "agentes"), ("rubrica", "rubricas")):
-            for f in sorted((depto / carpeta).glob("*.md")) if (depto / carpeta).is_dir() else []:
+            # las rúbricas por enfoque viven en rubricas/enfoques/<enfoque>/ (A53)
+            for f in sorted((depto / carpeta).rglob("*.md")) if (depto / carpeta).is_dir() else []:
                 texto = f.read_text(encoding="utf-8")
                 enc = _encabezado(texto)
                 if not enc.get("id"):
                     continue   # LEEME y archivos sin encabezado no son versiones aprobables
-                out[f"{tipo}:{depto.name}/{f.stem}"] = {"tipo": tipo, "piso": depto.name, "id": f.stem, "ruta": f.relative_to(rc).as_posix(),
+                nombre = f.relative_to(depto / carpeta).with_suffix("").as_posix().removeprefix("enfoques/") if tipo == "rubrica" else f.stem
+                out[f"{tipo}:{depto.name}/{nombre}"] = {"tipo": tipo, "piso": depto.name, "id": nombre, "ruta": f.relative_to(rc).as_posix(),
                                                          "version": enc.get("version") or "sin versión", "estado_ficha": enc.get("estado", ""), "sha": sha_del_texto(texto)}
     for f in sorted((rc / "arnes" / "grafo").glob("*.json")):
         texto = f.read_text(encoding="utf-8")
@@ -115,7 +117,7 @@ def uso_de_la_corrida(resumen: dict, vigente: dict[str, dict]) -> dict:
             fichas[p["agente"]] = "sin aprobar" if not apr else ("vigente" if apr["version"] == p["ficha"]["version"] else "otra versión")
         r = p.get("rubrica")
         if r:
-            apr = next((v for k, v in vigente.items() if k.startswith("rubrica:") and k.endswith(f"/{r['nombre']}")), None)
+            apr = next((v for k, v in vigente.items() if k.startswith("rubrica:") and k.split("/", 1)[1] == r["nombre"]), None)
             rubricas[r["nombre"]] = "sin aprobar" if not apr else ("vigente" if apr["sha"] == r.get("sha") else "otra versión")
     todo = list(fichas.values()) + list(rubricas.values())
     return {"fichas": fichas, "rubricas": rubricas, "todo_aprobado": bool(todo) and all(x == "vigente" for x in todo)}

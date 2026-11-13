@@ -34,7 +34,7 @@ from trazas import RAIZ_CLAUDE, leer  # noqa: E402
 VERSION_HISTORIAL = 1
 CARPETA_HISTORIAL = RAIZ_CLAUDE / "evals" / "historial"
 # eventos que se unen al paso que los produjo (el motor los marca con su paso y su agente)
-DEL_PASO = ("uso_claude_code", "ficha_aplicada", "rubrica_aplicada", "calificacion_rubrica")
+DEL_PASO = ("uso_claude_code", "ficha_aplicada", "rubrica_aplicada", "calificacion_rubrica", "fuentes_verificadas")
 YA_TRATADOS = {"corrida_iniciada", "corrida_terminada", "paso_iniciado", "paso_terminado", "correccion", "aprobacion_respondida",
                "ruta_modelo", "ruta_pasos", "tamano_medido", *DEL_PASO}
 
@@ -72,15 +72,18 @@ def resumen_de_corrida(eventos: list[dict]) -> dict:
             if e["tipo"] == "uso_claude_code":
                 p.update({"turnos": e.get("turnos"), "duracion_ms": e.get("duracion_ms"), "costo_estimado_usd": e.get("costo_estimado_usd"),
                           "tokens_cache_lectura": e.get("tokens_cache_lectura")})
+            elif e["tipo"] == "fuentes_verificadas":
+                p["fuentes"] = {k: e.get(k, 0) for k in ("total", "verificadas", "falsas", "sin_comprobar")}
             elif e["tipo"] == "ficha_aplicada":
                 p["ficha"] = {"version": e.get("version"), "estado": e.get("estado_ficha")}
             elif e["tipo"] == "rubrica_aplicada":
-                p["rubrica"] = {"nombre": e.get("rubrica"), "version": e.get("version"), "sha": e.get("sha")}
+                p["rubrica"] = {"nombre": e.get("rubrica"), "enfoque": e.get("enfoque"), "version": e.get("version"), "sha": e.get("sha")}
             else:  # calificacion_rubrica
                 total, cumplen, completa = e.get("total", 0), e.get("cumplen", []), bool(e.get("completa"))
                 p["calificacion"] = {"total": total, "cumplen": cumplen, "no_cumplen": e.get("no_cumplen", []), "sin_calificar": e.get("sin_calificar", []),
                                      "ids_desconocidos": e.get("ids_desconocidos", []), "bloquean": e.get("bloquean", 0),
                                      "hallazgos_que_bloquean": e.get("hallazgos_que_bloquean", 0), "completa": completa,
+                                     "por_codigo": e.get("por_codigo", []), "sin_comprobar_por_codigo": e.get("sin_comprobar_por_codigo", []),
                                      "calidad": round(100 * len(cumplen) / total, 1) if completa and total else None}
     correcciones = [{"paso": e.get("paso"), "vuelta": e.get("vuelta"), "responsables": e.get("responsables", []), "vuelve_a": e.get("vuelve_a", [])}
                     for e in eventos if e["tipo"] == "correccion"]
