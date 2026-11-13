@@ -1,0 +1,92 @@
+{
+ "version": 1,
+ "ejemplo": true,
+ "generado": "2026-11-12T21:00:00-05:00",
+ "rutas": [
+  {
+   "id": "inicio",
+   "etiqueta": "Inicio",
+   "numero": null,
+   "pregunta": "¿Cómo va todo y qué espera mi decisión?"
+  },
+  {
+   "id": "agentes",
+   "etiqueta": "Agentes",
+   "numero": 1,
+   "pregunta": "¿Quién hace qué, con qué modelo y qué versión?"
+  },
+  {
+   "id": "loops",
+   "etiqueta": "Loops",
+   "numero": 2,
+   "pregunta": "¿Cómo corre el trabajo y cómo fueron las corridas?"
+  },
+  {
+   "id": "arnes",
+   "etiqueta": "Arnés",
+   "numero": 3,
+   "pregunta": "¿Qué hace funcionar a los agentes y qué los protege?"
+  },
+  {
+   "id": "llmops",
+   "etiqueta": "LLM / LLMOps",
+   "numero": 4,
+   "pregunta": "¿Qué modelos se usan, cómo se enrutan y cómo se observan?"
+  },
+  {
+   "id": "evals",
+   "etiqueta": "Evals",
+   "numero": 5,
+   "pregunta": "¿Los agentes mejoran?"
+  },
+  {
+   "id": "costos",
+   "etiqueta": "Costos",
+   "numero": 6,
+   "pregunta": "¿Cuánto se gasta y dónde?"
+  }
+ ],
+ "alcances": [
+  {
+   "id": "oficina-ai",
+   "tipo": "oficina",
+   "nombre": "Oficina Artificial Intelligence",
+   "departamentos": [
+    {
+     "id": "ai-engineering",
+     "nombre": "AI Engineering",
+     "activo": true
+    }
+   ]
+  },
+  {
+   "id": "proyectos",
+   "tipo": "proyectos",
+   "nombre": "Proyectos",
+   "repos": [
+    {
+     "id": "todos",
+     "nombre": "Todos los repositorios"
+    },
+    {
+     "id": "repo-a1b2c3d4",
+     "nombre": "repo-ejemplo-asistente",
+     "piso": "backend-apis",
+     "estado": "trabajando"
+    },
+    {
+     "id": "repo-e5f6a7b8",
+     "nombre": "repo-ejemplo-tienda",
+     "piso": "frontend-ux",
+     "estado": "decision"
+    },
+    {
+     "id": "repo-c9d0e1f2",
+     "nombre": "repo-ejemplo-reportes",
+     "piso": "datos-sql",
+     "estado": "terminado"
+    }
+   ]
+  }
+ ]
+}

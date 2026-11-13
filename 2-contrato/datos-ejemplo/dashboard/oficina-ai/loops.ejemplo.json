@@ -1,0 +1,230 @@
+{
+ "version": 1,
+ "ejemplo": true,
+ "generado": "2026-11-12T21:00:00-05:00",
+ "ruta": "loops",
+ "alcance": {
+  "id": "oficina-ai",
+  "tipo": "oficina",
+  "nombre": "Oficina Artificial Intelligence",
+  "departamento": "ai-engineering",
+  "repo": null
+ },
+ "titulo": "Loops",
+ "pregunta": "¿Cómo corre el trabajo y cómo fueron las corridas?",
+ "estado_datos": "parcial",
+ "kpis": [
+  {
+   "id": "corridas",
+   "etiqueta": "Corridas",
+   "valor": 3,
+   "unidad": "n",
+   "formato": "entero",
+   "estado": "neutro",
+   "detalle": null
+  },
+  {
+   "id": "aprobadas",
+   "etiqueta": "Aprobadas",
+   "valor": 2,
+   "unidad": "n",
+   "formato": "entero",
+   "estado": "ok",
+   "detalle": null
+  },
+  {
+   "id": "vueltas-media",
+   "etiqueta": "Vueltas de corrección (media)",
+   "valor": 1.3,
+   "unidad": "n",
+   "formato": "decimal",
+   "estado": "neutro",
+   "detalle": null
+  },
+  {
+   "id": "primer-intento",
+   "etiqueta": "Revisiones aprobadas al primer intento",
+   "valor": 67,
+   "unidad": "%",
+   "formato": "porcentaje",
+   "estado": "alerta",
+   "detalle": null
+  }
+ ],
+ "bloques": {
+  "loops": [
+   {
+    "id": "agente",
+    "nombre": "Loop 1 · Agente",
+    "estado": "construido",
+    "motivo": "Motor, ejecutor real y lanzador probados"
+   },
+   {
+    "id": "verificacion",
+    "nombre": "Loop 2 · Verificación con rúbrica",
+    "estado": "construido",
+    "motivo": "Calificación criterio por criterio, máximo 3 vueltas"
+   },
+   {
+    "id": "eventos",
+    "nombre": "Loop 3 · Eventos",
+    "estado": "pendiente",
+    "motivo": "Aplazado: la fábrica arranca por encargo"
+   },
+   {
+    "id": "hill-climbing",
+    "nombre": "Loop 4 · Hill climbing",
+    "estado": "pendiente",
+    "motivo": "Necesita evals e historial real"
+   }
+  ],
+  "grafo": {
+   "orquestacion": "ai-engineering",
+   "vueltas_maximas": 3,
+   "nodos": [
+    {
+     "id": "escaneo",
+     "agente": "analista-ia",
+     "opcional": false,
+     "revisa": false,
+     "grupo": null
+    },
+    {
+     "id": "plan",
+     "agente": "lider-ai-engineering",
+     "opcional": false,
+     "revisa": false,
+     "grupo": null,
+     "mide_tamano": true
+    },
+    {
+     "id": "diseno",
+     "agente": "arquitecto-soluciones-ia",
+     "opcional": false,
+     "revisa": false,
+     "grupo": null
+    },
+    {
+     "id": "memoria-rag",
+     "agente": "ingeniero-memoria-rag",
+     "opcional": true,
+     "revisa": false,
+     "grupo": "ola-1"
+    },
+    {
+     "id": "modelo",
+     "agente": "ingeniero-modelo-costo",
+     "opcional": true,
+     "revisa": false,
+     "grupo": "ola-1"
+    },
+    {
+     "id": "evaluacion",
+     "agente": "evaluador-ia",
+     "opcional": false,
+     "revisa": true,
+     "grupo": "revisar"
+    },
+    {
+     "id": "seguridad-costos",
+     "agente": "revisor-seguridad-costos-ia",
+     "opcional": false,
+     "revisa": true,
+     "grupo": "revisar"
+    },
+    {
+     "id": "aprobacion",
+     "agente": null,
+     "opcional": false,
+     "revisa": false,
+     "grupo": null,
+     "aprobacion": true
+    }
+   ],
+   "aristas": [
+    {
+     "de": "escaneo",
+     "a": "plan",
+     "tipo": "sigue"
+    },
+    {
+     "de": "plan",
+     "a": "diseno",
+     "tipo": "sigue"
+    },
+    {
+     "de": "diseno",
+     "a": "memoria-rag",
+     "tipo": "sigue"
+    },
+    {
+     "de": "diseno",
+     "a": "modelo",
+     "tipo": "sigue"
+    },
+    {
+     "de": "memoria-rag",
+     "a": "evaluacion",
+     "tipo": "sigue"
+    },
+    {
+     "de": "modelo",
+     "a": "seguridad-costos",
+     "tipo": "sigue"
+    },
+    {
+     "de": "evaluacion",
+     "a": "memoria-rag",
+     "tipo": "corrige"
+    },
+    {
+     "de": "seguridad-costos",
+     "a": "diseno",
+     "tipo": "corrige"
+    },
+    {
+     "de": "evaluacion",
+     "a": "aprobacion",
+     "tipo": "sigue"
+    },
+    {
+     "de": "seguridad-costos",
+     "a": "aprobacion",
+     "tipo": "sigue"
+    }
+   ]
+  },
+  "corridas": [
+   {
+    "corrida": "fab-ai-engineering-20261116-100000",
+    "fecha": "2026-11-16T10:00:00-05:00",
+    "estado": "aprobada",
+    "vueltas": 1,
+    "tokens": 168400,
+    "costo_usd": 1.12,
+    "calidad": 92.0,
+    "tamano": "mediano"
+   },
+   {
+    "corrida": "fab-ai-engineering-20261117-093000",
+    "fecha": "2026-11-17T09:30:00-05:00",
+    "estado": "escalada",
+    "vueltas": 3,
+    "tokens": 301200,
+    "costo_usd": 2.05,
+    "calidad": null,
+    "tamano": "grande"
+   },
+   {
+    "corrida": "fab-ai-engineering-20261118-151500",
+    "fecha": "2026-11-18T15:15:00-05:00",
+    "estado": "aprobada",
+    "vueltas": 0,
+    "tokens": 98700,
+    "costo_usd": 0.61,
+    "calidad": 100.0,
+    "tamano": "pequeno"
+   }
+  ]
+ }
+}
