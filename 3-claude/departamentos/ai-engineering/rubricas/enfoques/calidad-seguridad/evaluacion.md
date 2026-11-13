@@ -4,7 +4,7 @@ nombre: Calidad y seguridad · calidad frente a la línea base
 paso: evaluacion
 revisor: evaluador-ia
 enfoque: calidad-seguridad
-version: 2.0.1
+version: 2.1.0
 fecha: 2026-11-13
 estado: borrador
 ---
@@ -33,6 +33,7 @@ La usa el **Evaluador de IA** en el paso `evaluacion` cuando el repositorio se m
 | B4 | **Una sola perilla por ciclo** (regla 12). Cada ciclo cambia una cosa y se mide | Comparar los cambios con el plan | juez | `importante` | El constructor del cambio |
 | B5 | **Cada agente dejó su documento** `cambios-<agente>.md` con qué cambió y por qué | Que existan en la carpeta de cada agente que trabajó | código | `importante` | El agente que falta |
 | B6 | **Las cifras se pueden reproducir.** Cada número del resumen trae el comando y el archivo de donde sale | Rehacer una cifra al azar del resumen | juez | `importante` | El autor del resumen |
+| B7 | **Nada de lo que los agentes afirman contradice los datos.** Cada cifra, archivo, decisión o cita que citaron en `fuentes` existe y dice lo que afirmaron (lo que afirman sin citar lo mira E7/B6) | Lo comprueba el código contra los archivos y las mediciones reales (control de alucinaciones, A7) | código | `bloquea` | `arquitecto-soluciones-ia` |
 
 ## Criterios del enfoque
 
@@ -53,3 +54,4 @@ La usa el **Evaluador de IA** en el paso `evaluacion` cuando el repositorio se m
 
 - **2.0.0** (2026-11-13): primera versión de la rúbrica por enfoque (decisión A53). Los criterios básicos B1–B6 salen de la rúbrica `evaluacion` v1 (E1–E8), ajustados para repositorios externos. En borrador: falta medirla en una corrida real.
 - **2.0.1** (2026-11-13): se agrega la columna **Comprueba** (`código` o `juez`). Los criterios objetivos los decide un script y no el juez (decisión A54); no cambia qué se considera aprobado. Los de código: B2, B3, B5, Q3.
+- **2.1.0** (2026-11-13): criterio nuevo **B7** (de código): ninguna fuente que un agente citó contradice los datos reales. Sube el menor porque agrega un criterio (decisión A55).

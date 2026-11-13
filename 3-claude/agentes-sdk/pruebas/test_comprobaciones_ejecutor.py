@@ -81,11 +81,11 @@ class CodigoYJuez(Base):
         self.assertIn("NO se pudieron comprobar", falso.llamadas[0][1]["input"])
 
     def test_con_enfoque_los_basicos_de_codigo_tambien_los_decide_el_codigo(self):
-        ids = ["B1", "B2", "B3", "B4", "B5", "B6", "T1", "T2", "T3", "T4", "T5", "T6"]
+        ids = ["B1", "B2", "B3", "B4", "B5", "B6", "B7", "T1", "T2", "T3", "T4", "T5", "T6"]
         _, _, cal = self.revisar(self.todos_cumplen(ids), agente="evaluador-ia", paso="evaluacion", enfoque="tokens",
                                  pruebas=lambda ruta: {"ok": True, "detalle": "4 de 4 grupos en verde"})
-        self.assertEqual(set(cal["por_codigo"]), {"B2"})                        # B3 y B5 esperan a que trabaje alguien; T* son del juez
-        self.assertEqual(set(cal["sin_comprobar_por_codigo"]), {"B3", "B5"})
+        self.assertEqual(set(cal["por_codigo"]), {"B2"})                        # B3, B5 y B7 esperan a que trabaje alguien; T* son del juez
+        self.assertEqual(set(cal["sin_comprobar_por_codigo"]), {"B3", "B5", "B7"})
 
     def test_un_paso_que_no_revisa_no_corre_comprobaciones(self):
         falso = ClaudeCodeFalso()

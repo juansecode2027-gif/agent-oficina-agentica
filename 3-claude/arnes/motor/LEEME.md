@@ -54,6 +54,28 @@ python -I 3-claude/arnes/motor/estado_cli.py consultas                   # token
 - Cada evento queda en la traza cruda. Se guardan cantidades y nombres; el único texto libre es `resumen` (280 caracteres, secretos tapados).
 - Orden de las trazas: cada una se guarda en `<capa>/<oficina>/<orquestación>/`; el motor rechaza una traza que no sea de la oficina de su grafo.
 
+## Control de alucinaciones (decisión A55, punto A7)
+
+Un modelo a veces inventa con seguridad. La defensa tiene cuatro partes:
+
+1. **Se le pide responder solo con datos** que leyó en un archivo, una medición o una herramienta, nunca de memoria (está en las instrucciones de todos los agentes).
+2. **Su resultado trae `fuentes`:** cada cifra, archivo, decisión o cita que afirma en su resumen, con su referencia.
+3. **El código verifica cada fuente contra los datos reales** (`verificador_fuentes.py`, sin llamar a Claude):
+
+| Tipo | Se comprueba |
+|---|---|
+| `archivo` | La ruta existe en la copia de trabajo y, si trae `contiene`, ese texto aparece |
+| `cifra` | El archivo JSON de la medición existe, la `clave` existe y su valor coincide con el que el agente dijo (acepta `0,781`, `78,1 %` y `1.402.000`) |
+| `decision` | El id (`A47`) existe en `DECISIONES.md` y no está tachado |
+| `cita` | `ruta#sección` existe, como las que devuelve el RAG |
+
+   Cada fuente sale **verificada**, **falsa** o **sin comprobar**; esta última nunca cuenta como verificada. Una referencia no puede salirse de la copia (`..` o rutas absolutas salen falsas).
+4. **«No sé» y «supuesto» están permitidos;** afirmar sin fuente no.
+
+La traza anota `fuentes_verificadas` (solo cantidades e índices, nunca el texto) y el detalle queda en `verificacion-fuentes-<paso>-<intento>.json` de la carpeta del agente. El criterio de código **E9** (y **B7** en los enfoques) lo usan los revisores: si alguna fuente es falsa, **bloquea y el trabajo vuelve a quien la afirmó**. El último intento de cada agente reemplaza al anterior: si corrige, lo falso de antes ya no cuenta.
+
+**Límite honesto:** verifica lo que el agente **cita**. Lo que afirma sin citar no lo ve el código; eso lo mira el juez (E7/B6). Y si nadie cita fuentes, E9 queda «sin comprobar» y se lo deja al juez, nunca se da por cumplido.
+
 ## Criterios de código (decisión A54)
 
 `comprobaciones.py` decide por código los criterios objetivos de las rúbricas, antes de que el juez califique. Cada rúbrica marca en su columna **Comprueba** cuáles son de `código` y cuáles de `juez`.

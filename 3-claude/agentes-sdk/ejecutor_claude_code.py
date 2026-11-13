@@ -37,6 +37,7 @@ from copia import Copia, cambios, revertir  # noqa: E402
 from ejecutor import EjecutorFallo, Resultado  # noqa: E402
 from guardia import tools_sdk  # noqa: E402
 from perfil import Perfil  # noqa: E402
+from verificador_fuentes import resumen as resumen_fuentes, verificar as verificar_fuentes  # noqa: E402
 from permisos import coincide, puede_editar  # noqa: E402
 
 MAX_SISTEMA = 24_000
@@ -59,6 +60,14 @@ ESQUEMA_RESULTADO = {
                           "required": ["id", "cumple"]}},
         "preguntas": {"type": "array", "items": {"type": "string"}},
         "activar": {"type": "array", "items": {"type": "string"}, "description": "Pasos opcionales que hacen falta, del más importante al menos importante."},
+        "fuentes": {"type": "array", "description": "De dónde sale cada cifra, archivo, decisión o cita que afirmas en tu resumen.", "items": {"type": "object", "properties": {
+            "afirmacion": {"type": "string", "description": "Lo que afirmas, en una frase corta."},
+            "tipo": {"type": "string", "enum": ["archivo", "cifra", "decision", "cita"]},
+            "referencia": {"type": "string", "description": "archivo: la ruta · cifra: el archivo JSON de la medición · decision: el id (A47) · cita: ruta#sección"},
+            "contiene": {"type": "string", "description": "Opcional: un texto que debe aparecer en el archivo o la decisión."},
+            "clave": {"type": "string", "description": "Solo para cifra: la ruta dentro del JSON, por ejemplo A_recuperacion.hit_rate_at_k."},
+            "valor": {"type": "string", "description": "Solo para cifra: el valor que afirmas."}},
+            "required": ["afirmacion", "tipo", "referencia"]}},
         "tamano": {"type": "string", "enum": ["pequeno", "mediano", "grande"], "description": "Solo si mides el tamaño del encargo."},
         "solicitudes": {"type": "array", "items": {"type": "object", "properties": {
             "pedido": {"type": "string", "description": "Qué necesitabas: herramienta, comando, paquete o ruta."},
@@ -173,6 +182,7 @@ class EjecutorClaudeCode:
         self._lock = threading.Lock()
         self._historial: list[dict] = []
         self._pendientes: dict[str, list[dict]] = {}
+        self._afirmaciones: list[dict] = []   # lo que el código verificó de las fuentes de cada agente: solo el último intento de cada paso (A7)
         self._opcionales = {p["id"] for p in grafo["pasos"] if p.get("opcional")}
         self.pruebas = pruebas   # quién corre las pruebas de la copia (criterios de código); None = esos criterios los califica el juez
         self.enfoque = enfoque   # el enfoque de rúbrica del encargo (repositorios externos); None = la rúbrica base del piso
@@ -205,7 +215,11 @@ class EjecutorClaudeCode:
             "sigue con lo que sí puedes y cuéntalo en tu resumen.",
             "- Nunca leas ni escribas archivos `.env`. Nunca pegues secretos en documentos o resultados.",
             "\n# Cómo terminas\nTu última respuesta es SOLO el resultado en el formato pedido: `resumen`, `documento` (nombre del archivo "
-            "que dejaste en tu carpeta), `hallazgos` (solo si revisas), `preguntas` (lo que le falta saber a Juanse), `activar` y `solicitudes`.",
+            "que dejaste en tu carpeta), `hallazgos` (solo si revisas), `preguntas` (lo que le falta saber a Juanse), `activar`, `fuentes` y `solicitudes`.",
+            "\n# Solo afirmas lo que puedes citar\nResponde solo con datos que leíste en un archivo, una medición o una herramienta, nunca de memoria. "
+            "Cada cifra, archivo, decisión o cita que afirmes en tu `resumen` va en `fuentes`, con su referencia: un programa la comprueba contra los datos reales, "
+            "y una fuente que no existe o no dice lo que afirmas se cuenta como dato inventado y devuelve tu trabajo. "
+            "Si no tienes la fuente, no lo afirmes como un hecho: escribe «no sé» o «supuesto» en el resumen. Decir «no sé» está permitido; inventar no.",
             "\n# Si te falta algo\nSi se te niega una herramienta, un comando, un paquete o una ruta, o te falta algo necesario: no te detengas ni busques rodeos. "
             "Sigue con lo que sí puedes hacer y decláralo en `solicitudes`: `pedido` (qué necesitabas), `para_que` y `parte_pendiente` "
             "(qué parte de tu trabajo quedó sin hacer por eso). Si una duda te impide decidir, déjala en `preguntas`, sigue con tu mejor suposición y dila en el resumen.",
@@ -277,7 +291,7 @@ class EjecutorClaudeCode:
         if len(sistema) > MAX_SISTEMA:  # Windows limita la línea de comandos a unos 32.000 caracteres
             raise EjecutorFallo(f"la ficha y las reglas de {perfil.id} pasan de {MAX_SISTEMA} caracteres: no caben en la línea de comandos")
         rubrica = self._rubrica(paso)
-        automaticos = comprobar(rubrica[2], Contexto(self.copia, self.permisos, sorted({h["agente"] for h in historial}), self.docs, self.pruebas)) if rubrica else None
+        automaticos = comprobar(rubrica[2], Contexto(self.copia, self.permisos, sorted({h["agente"] for h in historial}), self.docs, self.pruebas, afirmaciones=list(self._afirmaciones))) if rubrica else None
         if automaticos:   # la evidencia queda en la carpeta del agente, para revisarla sin volver a correr nada
             (docs_agente / f"comprobaciones-{paso['id']}-{intento}.json").write_text(json.dumps(automaticos, ensure_ascii=False, indent=1), encoding="utf-8")
         entrada = self._tarea(paso, intento, historial, correcciones, rubrica, automaticos)
@@ -333,14 +347,26 @@ class EjecutorClaudeCode:
                         "modelos_usados": sorted((meta.get("modelUsage") or meta.get("model_usage") or {}).keys()),
                         "sesion": meta.get("session_id")})
         solicitudes = self._solicitudes(orden.registro, perfil, paso, entrega)
+        # control de alucinaciones (A7): cada fuente que el agente citó se comprueba contra los datos reales, en código
+        fuentes = entrega.get("fuentes") if isinstance(entrega.get("fuentes"), list) else []
+        veri = verificar_fuentes(fuentes, [self.copia.ruta, self.docs]) if fuentes else []
+        if veri:
+            eventos.append({"tipo": "fuentes_verificadas", **resumen_fuentes(veri)})   # solo cantidades e índices; el motor agrega paso y agente
+            (orden.docs_agente / f"verificacion-fuentes-{paso['id']}-{intento}.json").write_text(json.dumps(
+                [{**v, "afirmacion": fuentes[v["i"]].get("afirmacion") if isinstance(fuentes[v["i"]], dict) else None} for v in veri], ensure_ascii=False, indent=1), encoding="utf-8")
+        with self._lock:   # el último intento reemplaza al anterior: si el agente corrigió, lo falso de antes ya no cuenta
+            self._afirmaciones = [a for a in self._afirmaciones if (a["paso"], a["agente"]) != (paso["id"], perfil.id)]
+            if veri:
+                self._afirmaciones.append({"paso": paso["id"], "agente": perfil.id, **{k: v for k, v in resumen_fuentes(veri).items() if k != "indices_falsos"},
+                                           "falsas": [{"i": v["i"], "tipo": v["tipo"], "motivo": v["motivo"]} for v in veri if v["ok"] is False]})
         hallazgos = [h for h in entrega.get("hallazgos", []) if paso.get("corrige")]
         if paso.get("corrige") and orden.rubrica:   # criterio por criterio: con esto se puede calcular la calidad y distinguir «cumple» de «no se revisó»
             # lo que decidió el código manda sobre lo que diga el juez, y lo que falla abre su corrección como cualquier hallazgo (A54)
             decididos = {i: a for i, a in (orden.automaticos or {}).items() if a["cumple"] is not None}
             criterios = [c for c in (entrega.get("criterios") or []) if not (isinstance(c, dict) and str(c.get("id", "")).strip() in decididos)]
             criterios += [{"id": i, "cumple": a["cumple"], **({} if a["cumple"] else {"gravedad": a["gravedad"]})} for i, a in decididos.items()]
-            hallazgos += [{"gravedad": a["gravedad"], "responsable": a["responsable"], "descripcion": f"[código] {i}: {a['evidencia']}"}
-                          for i, a in decididos.items() if a["cumple"] is False]
+            hallazgos += [{"gravedad": a["gravedad"], "responsable": r, "descripcion": f"[código] {i}: {a['evidencia']}"}
+                          for i, a in decididos.items() if a["cumple"] is False for r in (a.get("responsables") or [a["responsable"]])]
             ev = calificacion(orden.rubrica, criterios, hallazgos)
             ev["por_codigo"] = sorted(decididos)
             ev["sin_comprobar_por_codigo"] = sorted(i for i, a in (orden.automaticos or {}).items() if a["cumple"] is None)

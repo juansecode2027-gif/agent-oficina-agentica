@@ -25,7 +25,7 @@
     "3-claude/rag/evals/**",
     "Documentación/Pendiente para sincronizar con Gemini/datos-ejemplo-memoria/**"
   ],
-  "trozo": {"max_caracteres": 1800},
+  "trozo": {"max_caracteres": 900},
   "embeddings": {"modelo": "BAAI/bge-m3"},
-  "busqueda": {"k": 5, "candidatos": 30, "rrf_k": 60, "umbral_coseno": 0.42}
+  "busqueda": {"k": 8, "candidatos": 30, "rrf_k": 60, "umbral_coseno": 0.42}
 }

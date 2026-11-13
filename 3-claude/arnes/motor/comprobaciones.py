@@ -44,6 +44,7 @@ ARCHIVO_ENV = re.compile(r"(^|/)\.env(\.[^/]*)?$")
 class Veredicto:
     cumple: bool | None      # None = no se pudo comprobar
     evidencia: str
+    responsables: tuple[str, ...] = ()   # si no cumple, quién debe corregir (si va vacío, el que dice la rúbrica)
 
 
 @dataclass
@@ -53,6 +54,7 @@ class Contexto:
     trabajaron: list[str]                 # agentes que ya trabajaron en la corrida
     docs: Path                            # carpeta de los documentos de los agentes
     pruebas: Callable[[Path], dict] | None = None   # corre las pruebas de la copia: {"ok": bool|None, "detalle": str}
+    afirmaciones: list[dict] = field(default_factory=list)   # lo que verificó el código de las fuentes que citó cada agente (A7)
     _cambios: list[tuple[str, str]] | None = field(default=None, repr=False)
 
     def cambios(self) -> list[tuple[str, str]]:
@@ -164,6 +166,23 @@ def pruebas(ctx: Contexto) -> Veredicto:
     return Veredicto(r.get("ok"), str(r.get("detalle", "")))
 
 
+def afirmaciones_con_fuente(ctx: Contexto) -> Veredicto:
+    """Control de alucinaciones (A7): ninguna fuente que un agente citó contradice los datos reales. Solo ve lo que se cita; lo que se afirma sin citar lo mira el juez (E7)."""
+    if not ctx.afirmaciones:
+        return Veredicto(None, "ningún agente citó fuentes todavía: no hay nada que comprobar por código; lo mira el juez (E7)")
+    total = sum(a["total"] for a in ctx.afirmaciones)
+    verificadas = sum(a["verificadas"] for a in ctx.afirmaciones)
+    sin = sum(a["sin_comprobar"] for a in ctx.afirmaciones)
+    falsas = [(a, f) for a in ctx.afirmaciones for f in a["falsas"]]
+    if falsas:
+        detalle = "; ".join(f"{a['paso']}/{a['agente']}: {f['motivo']}" for a, f in falsas[:6]) + (f"; y {len(falsas) - 6} más" if len(falsas) > 6 else "")
+        return Veredicto(False, f"{len(falsas)} afirmación(es) sin respaldo en los datos ({verificadas} de {total} fuentes se verificaron): {detalle}",
+                         tuple(sorted({a["agente"] for a, _ in falsas})))
+    if not verificadas:
+        return Veredicto(None, f"las {total} fuentes citadas quedaron sin comprobar; las mira el juez")
+    return Veredicto(True, f"{verificadas} de {total} fuentes citadas se verificaron contra los datos" + (f" ({sin} sin comprobar)" if sin else ""))
+
+
 COMPROBACIONES: dict[str, Callable[[Contexto], Veredicto]] = {
     "E3": pruebas, "B2": pruebas,
     "E5": rutas_del_dueno, "B3": rutas_del_dueno,
@@ -171,6 +190,7 @@ COMPROBACIONES: dict[str, Callable[[Contexto], Veredicto]] = {
     "S3": secretos, "Q3": secretos,
     "S5": zonas_protegidas,
     "C1": topes,
+    "E9": afirmaciones_con_fuente, "B7": afirmaciones_con_fuente,
 }
 
 
@@ -213,5 +233,5 @@ def comprobar(texto_rubrica: str, ctx: Contexto) -> dict[str, dict]:
             v = cache[fn]
         except Exception as e:  # noqa: BLE001 — una comprobación rota no puede tumbar la corrida: se devuelve al juez con el aviso
             v = Veredicto(None, f"la comprobación falló ({type(e).__name__}); la califica el juez")
-        out[id_] = {"cumple": v.cumple, "evidencia": v.evidencia, "gravedad": c["gravedad"], "responsable": c["responsable"]}
+        out[id_] = {"cumple": v.cumple, "evidencia": v.evidencia, "gravedad": c["gravedad"], "responsable": c["responsable"], "responsables": list(v.responsables)}
     return out

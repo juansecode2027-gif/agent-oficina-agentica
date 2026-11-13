@@ -458,7 +458,7 @@ class FichaEnLaTraza(Base):
 
 class CalificacionEnLaTraza(Base):
     """Lo que el revisor dijo de CADA criterio queda en la traza, para poder calcular la calidad y distinguir «cumple» de «no se revisó»."""
-    IDS_EVALUACION = ["E1", "E2", "E3", "E4", "E5", "E6", "E7", "E8"]
+    IDS_EVALUACION = ["E1", "E2", "E3", "E4", "E5", "E6", "E7", "E8", "E9"]
 
     def revisar(self, criterios, hallazgos=()):
         falso = ClaudeCodeFalso(salida({"resumen": "revisé", "hallazgos": list(hallazgos), "criterios": criterios}))
@@ -478,28 +478,28 @@ class CalificacionEnLaTraza(Base):
         _, _, ev = self.revisar(crit, [{"gravedad": "bloquea", "responsable": "ingeniero-arnes", "descripcion": "E5: se salió de su ruta"}])
         self.assertEqual(len(ev), 1)
         e = ev[0]
-        self.assertEqual((e["rubrica"], e["version"], e["total"]), ("evaluacion", version_de("evaluacion.md"), 8))
-        self.assertEqual(e["cumplen"], ["E1", "E2", "E3", "E4", "E6", "E7", "E8"])
+        self.assertEqual((e["rubrica"], e["version"], e["total"]), ("evaluacion", version_de("evaluacion.md"), 9))
+        self.assertEqual(e["cumplen"], ["E1", "E2", "E3", "E4", "E6", "E7", "E8", "E9"])
         self.assertEqual(e["no_cumplen"], ["E5:bloquea"])
         self.assertEqual((e["sin_calificar"], e["ids_desconocidos"], e["bloquean"], e["hallazgos_que_bloquean"], e["completa"]), ([], [], 1, 1, True))
 
     def test_todo_cumple_no_es_lo_mismo_que_no_se_reviso(self):
         _, _, ev = self.revisar([{"id": i, "cumple": True} for i in self.IDS_EVALUACION])
-        self.assertEqual((len(ev[0]["cumplen"]), ev[0]["no_cumplen"], ev[0]["completa"]), (8, [], True))
+        self.assertEqual((len(ev[0]["cumplen"]), ev[0]["no_cumplen"], ev[0]["completa"]), (9, [], True))
         _, _, ev = self.revisar([])   # el revisor no devolvió criterios: antes esto parecía «todo bien»
         self.assertEqual((ev[0]["cumplen"], ev[0]["sin_calificar"], ev[0]["completa"]), ([], self.IDS_EVALUACION, False))
 
     def test_los_criterios_que_el_revisor_omite_quedan_marcados_sin_calificar(self):
         _, _, ev = self.revisar([{"id": "E1", "cumple": True}, {"id": "E2", "cumple": True}, {"id": "E3", "cumple": False, "gravedad": "bloquea"}])
         e = ev[0]
-        self.assertEqual((e["cumplen"], e["no_cumplen"], e["sin_calificar"]), (["E1", "E2"], ["E3:bloquea"], ["E4", "E5", "E6", "E7", "E8"]))
+        self.assertEqual((e["cumplen"], e["no_cumplen"], e["sin_calificar"]), (["E1", "E2"], ["E3:bloquea"], ["E4", "E5", "E6", "E7", "E8", "E9"]))
         self.assertFalse(e["completa"])
 
     def test_ids_inventados_se_anotan_pero_no_cuentan_y_un_id_repetido_cuenta_una_vez(self):
         crit = [{"id": i, "cumple": True} for i in self.IDS_EVALUACION] + [{"id": "Z9", "cumple": True}, {"id": "E1", "cumple": False}]
         _, _, ev = self.revisar(crit)
         e = ev[0]
-        self.assertEqual((e["ids_desconocidos"], e["total"], len(e["cumplen"]), e["no_cumplen"]), (["Z9"], 8, 8, []))   # el primero que declara E1 manda
+        self.assertEqual((e["ids_desconocidos"], e["total"], len(e["cumplen"]), e["no_cumplen"]), (["Z9"], 9, 9, []))   # el primero que declara E1 manda
 
     def test_un_criterio_que_no_cumple_sin_gravedad_lo_dice(self):
         crit = [{"id": i, "cumple": True} for i in self.IDS_EVALUACION[1:]] + [{"id": "E1", "cumple": False}]
