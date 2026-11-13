@@ -35,7 +35,10 @@ interface PermisoAgente {
 }
 
 interface MemoriaArnes {
-  episodica: string;
+  episodica: {
+    corridas?: number;
+    en_git?: string;
+  } | string;
   semantica: {
     rag_hit: number;
     meta: number;
@@ -210,9 +213,26 @@ export const ArnesPage: React.FC = () => {
                 <Brain className="w-4 h-4 text-orange-500" />
                 <span>1. Memoria Episódica</span>
               </div>
-              <p className="text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed">
-                {memoria.episodica || 'Registro temporal por corrida en base de datos local SQLite y trazas de ejecutor.'}
-              </p>
+              {typeof memoria.episodica === 'object' && memoria.episodica !== null ? (
+                <div className="space-y-2 text-xs">
+                  <div className="p-2 rounded bg-neutral-50 dark:bg-neutral-950 border border-neutral-200 dark:border-neutral-800 flex justify-between items-center">
+                    <span className="text-neutral-500">Corridas registradas</span>
+                    <span className="font-mono font-bold text-neutral-900 dark:text-white">
+                      {memoria.episodica.corridas ?? 'N/A'}
+                    </span>
+                  </div>
+                  <div className="p-2 rounded bg-neutral-50 dark:bg-neutral-950 border border-neutral-200 dark:border-neutral-800 flex justify-between items-center">
+                    <span className="text-neutral-500">Estado en Git</span>
+                    <span className="font-mono text-emerald-600 dark:text-emerald-400">
+                      {memoria.episodica.en_git ?? 'N/A'}
+                    </span>
+                  </div>
+                </div>
+              ) : (
+                <p className="text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed">
+                  {String(memoria.episodica || 'Registro temporal por corrida en base de datos local SQLite y trazas de ejecutor.')}
+                </p>
+              )}
             </div>
 
             {/* Panel 2: Semántica (RAG) */}

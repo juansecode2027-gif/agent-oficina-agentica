@@ -10,6 +10,7 @@ import { ArnesPage } from '../../pages/ArnesPage';
 import { LlmopsPage } from '../../pages/LlmopsPage';
 import { EvalsPage } from '../../pages/EvalsPage';
 import { CostosPage } from '../../pages/CostosPage';
+import { ErrorBoundary } from '../common/ErrorBoundary';
 import { cn } from '../../lib/utils';
 
 export const DashboardLayout: React.FC = () => {
@@ -69,7 +70,9 @@ export const DashboardLayout: React.FC = () => {
         <AppHeader />
 
         <main className="flex-1 p-6 overflow-y-auto max-w-7xl w-full mx-auto">
-          {renderActivePage()}
+          <ErrorBoundary>
+            {renderActivePage()}
+          </ErrorBoundary>
         </main>
       </div>
 
