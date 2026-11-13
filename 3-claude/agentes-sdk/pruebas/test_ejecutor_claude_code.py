@@ -276,6 +276,14 @@ class ConElMotor(Base):
         eventos = leer("f1", Path(self.tmp.name) / "trazas")
         self.assertEqual(sum(e["tipo"] == "uso_claude_code" for e in eventos), 15)
         self.assertEqual(sum(e["tipo"] == "paso_terminado" for e in eventos), 15)
+        fichas = [e for e in eventos if e["tipo"] == "ficha_aplicada"]   # la traza sabe qué versión de la ficha corrió cada paso
+        self.assertEqual(len(fichas), 15)
+        self.assertTrue(all(e.get("agente") in self.perfiles and e.get("version") and e.get("paso") for e in fichas))
+        self.assertEqual({e["agente"] for e in fichas}, {e["agente"] for e in eventos if e["tipo"] == "paso_terminado"})
+        # los dos revisores dejan su calificación en la traza; este claude falso no devuelve criterios, y eso queda a la vista: nada «sin calificar» se toma por cumplido
+        cal = [e for e in eventos if e["tipo"] == "calificacion_rubrica"]
+        self.assertEqual(sorted(e["rubrica"] for e in cal), ["evaluacion", "seguridad-costos"])
+        self.assertTrue(all(e["completa"] is False and e["cumplen"] == [] and len(e["sin_calificar"]) == e["total"] and e.get("agente") and e.get("paso") for e in cal))
 
     def test_si_claude_code_falla_la_corrida_termina_como_fallida(self):
         trazas = Trazas.de_grafo(self.grafo, "f2", Path(self.tmp.name) / "trazas")
@@ -398,6 +406,122 @@ class Rubricas(Base):
         ruta = "3-claude/departamentos/ai-engineering/rubricas/evaluacion.md"
         quienes = [a for a in self.permisos["agentes"] if puede_editar(self.permisos, a, ruta)]
         self.assertEqual(quienes, ["evaluador-ia"])
+
+
+class FichaEnLaTraza(Base):
+    """Cada paso anota qué versión de la ficha (el prompt) corrió: sin eso no se pueden comparar prompts entre corridas."""
+
+    def test_cada_paso_anota_la_version_y_el_estado_de_la_ficha_del_agente(self):
+        res = self.ejecutor(ClaudeCodeFalso()).ejecutar(self.perfiles["lider-ai-engineering"], self.paso("plan"), 1)
+        ev = [e for e in res.eventos if e["tipo"] == "ficha_aplicada"]
+        self.assertEqual(len(ev), 1)
+        perfil = self.perfiles["lider-ai-engineering"]
+        self.assertEqual((ev[0]["version"], ev[0]["estado_ficha"]), (perfil.version, perfil.estado))
+        self.assertRegex(ev[0]["version"], r"^\d+\.\d+\.\d+$")
+        self.assertEqual(ev[0]["estado_ficha"], "borrador")
+
+    def test_un_revisor_anota_su_ficha_y_ademas_su_rubrica(self):
+        res = self.ejecutor(ClaudeCodeFalso()).ejecutar(self.perfiles["evaluador-ia"], self.paso("evaluacion"), 1)
+        self.assertEqual(sorted(e["tipo"] for e in res.eventos if e["tipo"] in ("ficha_aplicada", "rubrica_aplicada")), ["ficha_aplicada", "rubrica_aplicada"])
+
+    def test_la_traza_nunca_lleva_el_texto_de_la_ficha(self):
+        res = self.ejecutor(ClaudeCodeFalso()).ejecutar(self.perfiles["analista-ia"], self.paso("escaneo"), 1)
+        ev = next(e for e in res.eventos if e["tipo"] == "ficha_aplicada")
+        self.assertEqual(set(ev), {"tipo", "version", "estado_ficha"})   # el motor agrega paso y agente; nunca hay contenido
+
+    def test_el_perfil_lee_la_version_y_el_estado_de_su_ficha(self):
+        from perfil import cargar_perfil
+        with tempfile.TemporaryDirectory() as tmp:
+            f = Path(tmp) / "agente-x.md"
+            f.write_text("---\nid: agente-x\nrol: lectura\nmodelo: sonnet\nversion: 3.1.4\nestado: vigente\n---\n# X\n", encoding="utf-8")
+            pf = cargar_perfil(f)
+            self.assertEqual((pf.version, pf.estado), ("3.1.4", "vigente"))
+            g = Path(tmp) / "agente-y.md"
+            g.write_text("---\nid: agente-y\nrol: lectura\nmodelo: sonnet\n---\n# Y\n", encoding="utf-8")
+            self.assertEqual(cargar_perfil(g).version, "sin versión")
+
+
+class CalificacionEnLaTraza(Base):
+    """Lo que el revisor dijo de CADA criterio queda en la traza, para poder calcular la calidad y distinguir «cumple» de «no se revisó»."""
+    IDS_EVALUACION = ["E1", "E2", "E3", "E4", "E5", "E6", "E7", "E8"]
+
+    def revisar(self, criterios, hallazgos=()):
+        falso = ClaudeCodeFalso(salida({"resumen": "revisé", "hallazgos": list(hallazgos), "criterios": criterios}))
+        res = self.ejecutor(falso).ejecutar(self.perfiles["evaluador-ia"], self.paso("evaluacion"), 1)
+        return falso, res, [e for e in res.eventos if e["tipo"] == "calificacion_rubrica"]
+
+    def test_las_rubricas_reales_tienen_sus_ids(self):
+        from ejecutor_claude_code import ids_de_rubrica
+        carpeta = RAIZ_CLAUDE / "departamentos" / "ai-engineering" / "rubricas"
+        self.assertEqual(ids_de_rubrica((carpeta / "evaluacion.md").read_text(encoding="utf-8")), self.IDS_EVALUACION)
+        self.assertEqual(ids_de_rubrica((carpeta / "seguridad-costos.md").read_text(encoding="utf-8")),
+                         ["S1", "S2", "S3", "S4", "S5", "S6", "S7", "S8", "C1", "C2", "C3"])
+
+    def test_calificacion_completa_dice_quien_cumple_quien_no_y_con_que_gravedad(self):
+        crit = [{"id": i, "cumple": i != "E5"} for i in self.IDS_EVALUACION]
+        crit[4]["gravedad"] = "bloquea"
+        _, _, ev = self.revisar(crit, [{"gravedad": "bloquea", "responsable": "ingeniero-arnes", "descripcion": "E5: se salió de su ruta"}])
+        self.assertEqual(len(ev), 1)
+        e = ev[0]
+        self.assertEqual((e["rubrica"], e["version"], e["total"]), ("evaluacion", "1.0.0", 8))
+        self.assertEqual(e["cumplen"], ["E1", "E2", "E3", "E4", "E6", "E7", "E8"])
+        self.assertEqual(e["no_cumplen"], ["E5:bloquea"])
+        self.assertEqual((e["sin_calificar"], e["ids_desconocidos"], e["bloquean"], e["hallazgos_que_bloquean"], e["completa"]), ([], [], 1, 1, True))
+
+    def test_todo_cumple_no_es_lo_mismo_que_no_se_reviso(self):
+        _, _, ev = self.revisar([{"id": i, "cumple": True} for i in self.IDS_EVALUACION])
+        self.assertEqual((len(ev[0]["cumplen"]), ev[0]["no_cumplen"], ev[0]["completa"]), (8, [], True))
+        _, _, ev = self.revisar([])   # el revisor no devolvió criterios: antes esto parecía «todo bien»
+        self.assertEqual((ev[0]["cumplen"], ev[0]["sin_calificar"], ev[0]["completa"]), ([], self.IDS_EVALUACION, False))
+
+    def test_los_criterios_que_el_revisor_omite_quedan_marcados_sin_calificar(self):
+        _, _, ev = self.revisar([{"id": "E1", "cumple": True}, {"id": "E2", "cumple": True}, {"id": "E3", "cumple": False, "gravedad": "bloquea"}])
+        e = ev[0]
+        self.assertEqual((e["cumplen"], e["no_cumplen"], e["sin_calificar"]), (["E1", "E2"], ["E3:bloquea"], ["E4", "E5", "E6", "E7", "E8"]))
+        self.assertFalse(e["completa"])
+
+    def test_ids_inventados_se_anotan_pero_no_cuentan_y_un_id_repetido_cuenta_una_vez(self):
+        crit = [{"id": i, "cumple": True} for i in self.IDS_EVALUACION] + [{"id": "Z9", "cumple": True}, {"id": "E1", "cumple": False}]
+        _, _, ev = self.revisar(crit)
+        e = ev[0]
+        self.assertEqual((e["ids_desconocidos"], e["total"], len(e["cumplen"]), e["no_cumplen"]), (["Z9"], 8, 8, []))   # el primero que declara E1 manda
+
+    def test_un_criterio_que_no_cumple_sin_gravedad_lo_dice(self):
+        crit = [{"id": i, "cumple": True} for i in self.IDS_EVALUACION[1:]] + [{"id": "E1", "cumple": False}]
+        _, _, ev = self.revisar(crit)
+        self.assertEqual((ev[0]["no_cumplen"], ev[0]["bloquean"]), (["E1:sin gravedad"], 0))
+
+    def test_el_revisor_de_seguridad_califica_sus_once_criterios(self):
+        ids = ["S1", "S2", "S3", "S4", "S5", "S6", "S7", "S8", "C1", "C2", "C3"]
+        falso = ClaudeCodeFalso(salida({"resumen": "ok", "criterios": [{"id": i, "cumple": True} for i in ids]}))
+        res = self.ejecutor(falso).ejecutar(self.perfiles["revisor-seguridad-costos-ia"], self.paso("seguridad-costos"), 1)
+        e = next(x for x in res.eventos if x["tipo"] == "calificacion_rubrica")
+        self.assertEqual((e["rubrica"], e["total"], len(e["cumplen"]), e["completa"]), ("seguridad-costos", 11, 11, True))
+
+    def test_un_paso_que_no_revisa_no_genera_calificacion(self):
+        res = self.ejecutor(ClaudeCodeFalso(salida({"resumen": "ok", "criterios": [{"id": "E1", "cumple": True}]}))).ejecutar(self.perfiles["lider-ai-engineering"], self.paso("plan"), 1)
+        self.assertNotIn("calificacion_rubrica", [e["tipo"] for e in res.eventos])
+
+    def test_el_revisor_recibe_la_orden_de_devolver_todos_los_criterios_y_el_esquema_la_acepta(self):
+        import json as _json
+        falso, _, _ = self.revisar([])
+        entrada = falso.llamadas[0][1]["input"]
+        self.assertIn("TODOS los criterios de la rúbrica", entrada)
+        esquema = _json.loads(valor_de(falso.llamadas[0][0], "--json-schema"))
+        self.assertEqual(esquema["properties"]["criterios"]["items"]["required"], ["id", "cumple"])
+
+    def test_la_rubrica_aplicada_lleva_el_hash_de_su_texto(self):
+        import hashlib
+        _, res, _ = self.revisar([])
+        e = next(x for x in res.eventos if x["tipo"] == "rubrica_aplicada")
+        texto = (RAIZ_CLAUDE / "departamentos" / "ai-engineering" / "rubricas" / "evaluacion.md").read_text(encoding="utf-8")
+        self.assertEqual(e["sha"], hashlib.sha256(texto.encode("utf-8")).hexdigest()[:12])
+
+    def test_la_calificacion_no_lleva_texto_solo_ids_y_cantidades(self):
+        crit = [{"id": "E1", "cumple": False, "gravedad": "bloquea"}]
+        _, _, ev = self.revisar(crit, [{"gravedad": "bloquea", "responsable": "ingeniero-arnes", "descripcion": "texto largo con la evidencia"}])
+        self.assertNotIn("texto largo", repr(ev[0]))
+        self.assertTrue(set(ev[0]) <= {"tipo", "rubrica", "version", "total", "cumplen", "no_cumplen", "sin_calificar", "ids_desconocidos", "bloquean", "hallazgos_que_bloquean", "completa"})
 
 
 if __name__ == "__main__":
