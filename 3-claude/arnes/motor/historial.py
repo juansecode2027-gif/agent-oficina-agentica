@@ -35,7 +35,8 @@ VERSION_HISTORIAL = 1
 CARPETA_HISTORIAL = RAIZ_CLAUDE / "evals" / "historial"
 # eventos que se unen al paso que los produjo (el motor los marca con su paso y su agente)
 DEL_PASO = ("uso_claude_code", "ficha_aplicada", "rubrica_aplicada", "calificacion_rubrica")
-YA_TRATADOS = {"corrida_iniciada", "corrida_terminada", "paso_iniciado", "paso_terminado", "correccion", "aprobacion_respondida", *DEL_PASO}
+YA_TRATADOS = {"corrida_iniciada", "corrida_terminada", "paso_iniciado", "paso_terminado", "correccion", "aprobacion_respondida",
+               "ruta_modelo", "ruta_pasos", "tamano_medido", *DEL_PASO}
 
 
 def codigo_corto(nombre: str | None) -> str | None:
@@ -86,6 +87,7 @@ def resumen_de_corrida(eventos: list[dict]) -> dict:
     aprobaciones = [{"etiqueta": e.get("etiqueta"), "aprobada": bool(e.get("aprobada")), "desde": e.get("desde")}
                     for e in eventos if e["tipo"] == "aprobacion_respondida"]
     otros = Counter(e["tipo"] for e in eventos if e["tipo"] not in YA_TRATADOS)
+    router = _router(eventos, pasos)
     return {
         "version": VERSION_HISTORIAL,
         "corrida": eventos[0]["corrida"], "piso": eventos[0].get("piso"), "orquestacion": eventos[0].get("orquestacion"),
@@ -93,7 +95,31 @@ def resumen_de_corrida(eventos: list[dict]) -> dict:
         "inicio": inicio.get("ts") or eventos[0].get("ts"), "fin": fin.get("ts") or eventos[-1].get("ts"),
         "segundos": _segundos(inicio.get("ts") or eventos[0].get("ts"), fin.get("ts") or eventos[-1].get("ts")),
         "estado": fin.get("estado", "sin cerrar"), "vueltas": fin.get("vueltas", 0), "tokens": fin.get("tokens", sum(p["tokens"] for p in pasos)),
-        "pasos": pasos, "correcciones": correcciones, "aprobaciones": aprobaciones, "otros_eventos": dict(sorted(otros.items())),
+        "pasos": pasos, "correcciones": correcciones, "aprobaciones": aprobaciones, "router": router, "otros_eventos": dict(sorted(otros.items())),
+    }
+
+
+def _router(eventos: list[dict], pasos: list[dict]) -> dict | None:
+    """Lo que decidió el router (A50). En modo sombra los pasos corrieron igual: sus tokens y su costo reales dicen cuánto se habría ahorrado."""
+    rutas = [e for e in eventos if e["tipo"] in ("ruta_modelo", "ruta_pasos", "tamano_medido")]
+    if not rutas:
+        return None
+    bajan = [{"paso": e.get("paso"), "agente": e.get("agente"), "intento": e.get("intento"), "ficha": e.get("modelo_ficha"),
+              "router": e.get("modelo_router"), "aplicada": bool(e.get("aplicada")), "motivo": e.get("motivo")}
+             for e in rutas if e["tipo"] == "ruta_modelo" and e.get("cambia")]
+    sobran = sorted({s for e in rutas if e["tipo"] == "ruta_pasos" for s in e.get("sobran", [])})
+    aplicadas = any(e.get("aplicada") for e in rutas if e["tipo"] == "ruta_pasos")
+    claves_bajan = {(b["paso"], b["intento"]) for b in bajan if not b["aplicada"]}
+    corridos_que_sobraban = [p for p in pasos if p["paso"] in sobran] if not aplicadas else []
+    return {
+        "modo": next((e.get("modo") for e in rutas if e.get("modo")), None),
+        "tamano": next((e.get("tamano") for e in rutas if e["tipo"] == "tamano_medido"), None),
+        "modelos_que_bajan": bajan,
+        "pasos_que_sobran": sobran, "pasos_omitidos_de_verdad": aplicadas,
+        # en sombra: lo que costaron de verdad los pasos que el router habría quitado o bajado (el ahorro posible sale de aquí)
+        "tokens_de_pasos_que_sobraban": sum(p["tokens"] for p in corridos_que_sobraban),
+        "costo_de_pasos_que_sobraban_usd": round(sum(p.get("costo_estimado_usd") or 0 for p in corridos_que_sobraban), 4),
+        "costo_de_pasos_que_bajarian_usd": round(sum(p.get("costo_estimado_usd") or 0 for p in pasos if (p["paso"], p["intento"]) in claves_bajan), 4),
     }
 
 

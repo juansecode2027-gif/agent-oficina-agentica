@@ -25,6 +25,8 @@ class Resultado:
     preguntas: list[str] = field(default_factory=list)
     # Ids de pasos opcionales que este resultado activa (el líder decide en su plan cuáles hacen falta)
     activar: list[str] = field(default_factory=list)
+    # Solo el paso que mide el tamaño (grafo: "mide_tamano"): pequeno | mediano | grande. Lo usa el router (A50)
+    tamano: str | None = None
     # Hechos que el ejecutor quiere dejar en la traza (por ejemplo permisos negados): [{"tipo": "...", ...campos}]
     eventos: list[dict] = field(default_factory=list)
     # Lo que el agente necesitó y no tenía: [{"tipo", "pedido", "motivo", "origen", "para_que", "parte_pendiente", "paso", "agente"}].

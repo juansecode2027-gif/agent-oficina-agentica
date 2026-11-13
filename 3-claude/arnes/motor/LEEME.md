@@ -54,6 +54,19 @@ python -I 3-claude/arnes/motor/estado_cli.py consultas                   # token
 - Cada evento queda en la traza cruda. Se guardan cantidades y nombres; el único texto libre es `resumen` (280 caracteres, secretos tapados).
 - Orden de las trazas: cada una se guarda en `<capa>/<oficina>/<orquestación>/`; el motor rechaza una traza que no sea de la oficina de su grafo.
 
+## Router (decisión A50, en modo sombra)
+
+`router.py` decide, según el tamaño del encargo, **qué modelo usa cada paso** y **qué pasos opcionales sobran**. Las reglas están en
+`3-claude/arnes/topes/reglas-router.json` y no llaman a Claude.
+
+- El plan del Líder (en el grafo, `"mide_tamano": true`) devuelve `tamano`: `pequeno`, `mediano` o `grande`.
+- La ficha dice el modelo **máximo**: el router solo baja, nunca sube. No bajan los revisores, el paso que mide ni los agentes de `nunca_bajan`.
+- **Escalar si falla:** lo que una revisión devuelve vuelve con el modelo de la ficha.
+- De los opcionales que activa el plan (del más importante al menos importante) se quedan los primeros `maximo_opcionales[tamano]`. Lo que pide un revisor al corregir corre siempre.
+- **Modo sombra (hoy):** decide y anota en la traza (`tamano_medido`, `ruta_modelo`, `ruta_pasos`) sin cambiar nada. El historial guarda los tokens y el costo reales de lo que habría quitado o bajado: así se mide el ahorro antes de arriesgar calidad.
+- Se activa con `"modo": "activo"` o agente por agente con `activo_por_agente` (omitir pasos solo con el piso entero activo). Cambiar las reglas es cambiar la memoria procedimental: solo con aprobación de Juanse.
+- `correr_fabrica.py --sin-router` corre sin él.
+
 ## Lo que falta (en este orden)
 
 1. **Ejecutor real** con `claude_agent_sdk`, en `3-claude/agentes-sdk/` (llama a Claude, así que va aparte). Debe cumplir: permisos por rol y copia de trabajo.

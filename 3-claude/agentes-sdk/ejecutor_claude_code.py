@@ -57,7 +57,8 @@ ESQUEMA_RESULTADO = {
                           "gravedad": {"type": "string", "enum": ["bloquea", "importante", "sugerencia"]}},
                           "required": ["id", "cumple"]}},
         "preguntas": {"type": "array", "items": {"type": "string"}},
-        "activar": {"type": "array", "items": {"type": "string"}},
+        "activar": {"type": "array", "items": {"type": "string"}, "description": "Pasos opcionales que hacen falta, del más importante al menos importante."},
+        "tamano": {"type": "string", "enum": ["pequeno", "mediano", "grande"], "description": "Solo si mides el tamaño del encargo."},
         "solicitudes": {"type": "array", "items": {"type": "object", "properties": {
             "pedido": {"type": "string", "description": "Qué necesitabas: herramienta, comando, paquete o ruta."},
             "para_que": {"type": "string"},
@@ -212,7 +213,11 @@ class EjecutorClaudeCode:
             partes.append(f"\n## Rúbrica contra la que calificas (`{rubrica[0]}`, versión {rubrica[1]})\n"
                           "Califica con estos criterios y con ningún otro. Cada hallazgo cita el id del criterio que no se cumple y su evidencia.\n\n" + cuerpo)
         if self._opcionales:
-            partes.append(f"Pasos opcionales que puedes activar en `activar` si el plan los necesita: {sorted(self._opcionales)}.")
+            partes.append(f"Pasos opcionales que puedes activar en `activar` si el plan los necesita, del más importante al menos importante: {sorted(self._opcionales)}.")
+        if paso.get("mide_tamano"):
+            partes.append("Mides el TAMAÑO del encargo: devuelve `tamano` = `pequeno` (un cambio acotado, pocos archivos, sin rediseño), "
+                          "`mediano` (varias piezas del mismo sistema) o `grande` (rediseño o varias partes del sistema). Explica en el resumen por qué. "
+                          "Con eso se decide qué modelo y cuántos pasos opcionales hacen falta.")
         if correcciones:
             partes.append("\n## Correcciones que te pidieron los revisores (atiéndelas primero)")
             partes += [f"- [{h.get('gravedad')}] {h.get('descripcion', '')}" for h in correcciones]
@@ -308,6 +313,7 @@ class EjecutorClaudeCode:
         res = Resultado(tokens_entrada=nuevos_in + (leidos if self.contar_cache_lectura else 0),
                         tokens_salida=int(uso.get("output_tokens", 0)), resumen=str(entrega["resumen"]), documento=documento,
                         hallazgos=hallazgos, preguntas=[str(p) for p in entrega.get("preguntas", [])], activar=activar,
+                        tamano=entrega.get("tamano") if paso.get("mide_tamano") and entrega.get("tamano") in ("pequeno", "mediano", "grande") else None,
                         eventos=eventos, solicitudes=solicitudes)
         with self._lock:
             self._historial.append({"paso": paso["id"], "agente": perfil.id, "resumen": res.resumen, "documento": documento})
