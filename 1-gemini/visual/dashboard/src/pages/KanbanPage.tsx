@@ -1,8 +1,5 @@
 import React, { useState } from 'react';
 import {
-  Layers,
-  Sparkles,
-  Terminal,
   Clock,
   CheckCircle2,
   AlertTriangle,
@@ -10,39 +7,118 @@ import {
   Shield,
   RefreshCw,
   Cpu,
-  ArrowRight,
+  Sparkles,
   User,
   Activity,
+  Plus,
+  Filter,
+  Layers,
+  ArrowUpRight,
+  Search,
+  Check,
 } from 'lucide-react';
 import { cn } from '../lib/utils';
 
-// Tipo de tarea adaptado al contexto real del proyecto DevMinus
 interface KanbanTask {
   id: string;
   title: string;
   modulo: 'Agentes' | 'Loops' | 'Arnés' | 'LLMOps' | 'Evals';
   moduloColor: { dark: string; light: string };
   agente: string;
+  rol: string;
   prioridad: 'alta' | 'media' | 'baja';
   tiempo: string;
   meta?: string;
   progreso?: number;
 }
 
-type KanbanProposal = 'tactico' | 'studio' | 'pipeline';
+interface ColumnConfig {
+  id: string;
+  title: string;
+  subtitle: string;
+  accent: {
+    dark: string;
+    light: string;
+    borderDark: string;
+    borderLight: string;
+    bgDark: string;
+    bgLight: string;
+  };
+  icon: React.ReactNode;
+}
 
 export const KanbanPage: React.FC = () => {
-  const [propuesta, setPropuesta] = useState<KanbanProposal>('studio');
+  const [activeModuleFilter, setActiveModuleFilter] = useState<string>('todos');
+  const [searchQuery, setSearchQuery] = useState<string>('');
 
-  // Datos base compartidos entre las 3 propuestas (información esencial y concreta)
-  const columns: { [key: string]: KanbanTask[] } = {
+  const columnsConfig: ColumnConfig[] = [
+    {
+      id: 'Por Hacer',
+      title: 'Por Hacer',
+      subtitle: 'Cola y backlog priorizado',
+      accent: {
+        dark: '#64748b',
+        light: '#475569',
+        borderDark: 'border-slate-800/80',
+        borderLight: 'border-slate-300',
+        bgDark: 'bg-slate-900/20',
+        bgLight: 'bg-slate-500/[0.04]',
+      },
+      icon: <Clock className="w-4 h-4 text-slate-500 dark:text-slate-400" />,
+    },
+    {
+      id: 'En Proceso',
+      title: 'En Proceso',
+      subtitle: 'Ejecución activa de agentes',
+      accent: {
+        dark: '#06b6d4',
+        light: '#0891b2',
+        borderDark: 'border-cyan-800/60',
+        borderLight: 'border-cyan-300',
+        bgDark: 'bg-cyan-950/20',
+        bgLight: 'bg-cyan-500/[0.05]',
+      },
+      icon: <Activity className="w-4 h-4 text-cyan-500 animate-pulse" />,
+    },
+    {
+      id: 'En Revisión',
+      title: 'En Revisión',
+      subtitle: 'Puertas de calidad y líder',
+      accent: {
+        dark: '#a855f7',
+        light: '#9333ea',
+        borderDark: 'border-purple-800/60',
+        borderLight: 'border-purple-300',
+        bgDark: 'bg-purple-950/20',
+        bgLight: 'bg-purple-500/[0.05]',
+      },
+      icon: <Shield className="w-4 h-4 text-purple-500" />,
+    },
+    {
+      id: 'Completado',
+      title: 'Completado',
+      subtitle: 'Verificado con rúbricas OK',
+      accent: {
+        dark: '#10b981',
+        light: '#059669',
+        borderDark: 'border-emerald-800/60',
+        borderLight: 'border-emerald-300',
+        bgDark: 'bg-emerald-950/20',
+        bgLight: 'bg-emerald-500/[0.05]',
+      },
+      icon: <CheckCircle2 className="w-4 h-4 text-emerald-500" />,
+    },
+  ];
+
+  const tasksData: { [key: string]: KanbanTask[] } = {
     'Por Hacer': [
       {
         id: 'DEV-01',
         title: 'Refactorizar guardrails anti-inyección en prompts',
         modulo: 'Arnés',
-        moduloColor: { dark: '#fb923c', light: '#c2410c' },
+        moduloColor: { dark: '#fb923c', light: '#ea580c' },
         agente: 'Cora',
+        rol: 'Seguridad',
         prioridad: 'alta',
         tiempo: 'En cola',
         meta: 'Checklist 8/10',
@@ -51,8 +127,9 @@ export const KanbanPage: React.FC = () => {
         id: 'DEV-02',
         title: 'Calibrar umbrales de router inteligente Opus / Sonnet',
         modulo: 'LLMOps',
-        moduloColor: { dark: '#e879f9', light: '#a21caf' },
+        moduloColor: { dark: '#e879f9', light: '#c026d3' },
         agente: 'Milos',
+        rol: 'Router',
         prioridad: 'media',
         tiempo: 'Estimado 2h',
         meta: 'Ahorro ~18%',
@@ -63,8 +140,9 @@ export const KanbanPage: React.FC = () => {
         id: 'DEV-03',
         title: 'Validación de corrida multi-agente en repositorio cliente',
         modulo: 'Loops',
-        moduloColor: { dark: '#22d3ee', light: '#0e7490' },
+        moduloColor: { dark: '#22d3ee', light: '#0891b2' },
         agente: 'Veva',
+        rol: 'Loop Runner',
         prioridad: 'alta',
         tiempo: 'Paso 3 de 4',
         progreso: 75,
@@ -74,8 +152,9 @@ export const KanbanPage: React.FC = () => {
         id: 'DEV-04',
         title: 'Verificación de rúbricas de tipado estricto en build',
         modulo: 'Evals',
-        moduloColor: { dark: '#34d399', light: '#047857' },
+        moduloColor: { dark: '#34d399', light: '#059669' },
         agente: 'Lyra',
+        rol: 'Evaluador',
         prioridad: 'media',
         tiempo: 'Ejecutando',
         progreso: 45,
@@ -89,9 +168,10 @@ export const KanbanPage: React.FC = () => {
         modulo: 'Agentes',
         moduloColor: { dark: '#a78bfa', light: '#7c3aed' },
         agente: 'Orion',
+        rol: 'Líder capatáz',
         prioridad: 'alta',
         tiempo: 'Esperando OK',
-        meta: 'Líder capatáz',
+        meta: 'Puerta final',
       },
     ],
     'Completado': [
@@ -99,10 +179,11 @@ export const KanbanPage: React.FC = () => {
         id: 'DEV-06',
         title: 'Sincronización de tokens semánticos modo claro/oscuro',
         modulo: 'Arnés',
-        moduloColor: { dark: '#fb923c', light: '#c2410c' },
+        moduloColor: { dark: '#fb923c', light: '#ea580c' },
         agente: 'Orion',
+        rol: 'Líder',
         prioridad: 'media',
-        tiempo: 'Completado',
+        tiempo: 'Verificado',
         meta: '0 errores',
       },
       {
@@ -111,338 +192,332 @@ export const KanbanPage: React.FC = () => {
         modulo: 'Agentes',
         moduloColor: { dark: '#a78bfa', light: '#7c3aed' },
         agente: 'Milos',
+        rol: 'Ingeniería',
         prioridad: 'baja',
-        tiempo: 'Completado',
+        tiempo: 'Verificado',
         meta: '6 secciones',
       },
     ],
   };
 
+  // Filtrado de tareas
+  const filteredTasks = (colName: string): KanbanTask[] => {
+    const list = tasksData[colName] || [];
+    return list.filter((task) => {
+      const matchModule =
+        activeModuleFilter === 'todos' ||
+        task.modulo.toLowerCase() === activeModuleFilter.toLowerCase();
+      const matchSearch =
+        !searchQuery ||
+        task.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        task.id.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        task.agente.toLowerCase().includes(searchQuery.toLowerCase());
+      return matchModule && matchSearch;
+    });
+  };
+
+  const totalTareas = Object.values(tasksData).flat().length;
+  const enProceso = tasksData['En Proceso'].length;
+  const enRevision = tasksData['En Revisión'].length;
+  const completadas = tasksData['Completado'].length;
+
   return (
     <div className="space-y-6">
-      {/* Encabezado con selector de propuesta */}
+      {/* Encabezado Principal */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-border">
         <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-xl font-bold text-text">Tablero Kanban</h1>
-            <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20">
-              3 Propuestas Visuales
+          <div className="flex items-center gap-2.5">
+            <h1 className="text-xl font-bold tracking-tight text-text">
+              Tablero Kanban Operativo
+            </h1>
+            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold tracking-wide uppercase bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/25">
+              Pipeline de Flujo
             </span>
           </div>
-          <p className="text-xs text-text-muted mt-0.5">
-            Información esencial por tarea: sin saturación, adaptada al branding de DevMinus.
+          <p className="text-xs text-text-muted mt-1">
+            Supervisión visual de tareas por módulo y etapa de ciclo de vida de los 12 agentes.
           </p>
         </div>
 
-        {/* Botones de selección de propuesta */}
-        <div className="flex items-center p-1 rounded-xl bg-surface-2 border border-border">
-          <button
-            onClick={() => setPropuesta('studio')}
-            className={cn(
-              'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer',
-              propuesta === 'studio'
-                ? 'bg-surface text-text shadow-xs border border-border'
-                : 'text-text-muted hover:text-text'
-            )}
-          >
-            <Sparkles className="w-3.5 h-3.5 text-blue-500" />
-            <span>Propuesta 1: Studio Glass</span>
-          </button>
+        {/* Indicadores Ejecutivos Rápidos */}
+        <div className="flex items-center gap-2">
+          <div className="px-3 py-1.5 rounded-xl bg-surface border border-border shadow-2xs flex items-center gap-2">
+            <span className="w-2 h-2 rounded-full bg-cyan-500 animate-pulse" />
+            <span className="text-xs text-text-muted">Activas:</span>
+            <span className="text-xs font-bold font-mono text-text">{enProceso}</span>
+          </div>
 
-          <button
-            onClick={() => setPropuesta('tactico')}
-            className={cn(
-              'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer',
-              propuesta === 'tactico'
-                ? 'bg-surface text-text shadow-xs border border-border'
-                : 'text-text-muted hover:text-text'
-            )}
-          >
-            <Terminal className="w-3.5 h-3.5 text-purple-500" />
-            <span>Propuesta 2: Táctico Minimal</span>
-          </button>
+          <div className="px-3 py-1.5 rounded-xl bg-surface border border-border shadow-2xs flex items-center gap-2">
+            <span className="w-2 h-2 rounded-full bg-purple-500" />
+            <span className="text-xs text-text-muted">En Revisión:</span>
+            <span className="text-xs font-bold font-mono text-text">{enRevision}</span>
+          </div>
 
-          <button
-            onClick={() => setPropuesta('pipeline')}
-            className={cn(
-              'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer',
-              propuesta === 'pipeline'
-                ? 'bg-surface text-text shadow-xs border border-border'
-                : 'text-text-muted hover:text-text'
-            )}
-          >
-            <Layers className="w-3.5 h-3.5 text-emerald-500" />
-            <span>Propuesta 3: Pipeline Flujo</span>
-          </button>
+          <div className="px-3 py-1.5 rounded-xl bg-surface border border-border shadow-2xs flex items-center gap-2">
+            <span className="w-2 h-2 rounded-full bg-emerald-500" />
+            <span className="text-xs text-text-muted">Completadas:</span>
+            <span className="text-xs font-bold font-mono text-text">{completadas}</span>
+          </div>
         </div>
       </div>
 
-      {/* Ficha explicativa de la propuesta activa */}
-      <div className="p-3.5 rounded-xl bg-surface border border-border/80 flex items-start gap-3">
-        <div className="p-2 rounded-lg bg-surface-2 border border-border text-blue-500 shrink-0">
-          {propuesta === 'studio' && <Sparkles className="w-4 h-4" />}
-          {propuesta === 'tactico' && <Terminal className="w-4 h-4" />}
-          {propuesta === 'pipeline' && <Layers className="w-4 h-4" />}
-        </div>
-        <div className="text-xs">
-          <span className="font-semibold text-text">
-            {propuesta === 'studio' && 'Propuesta 1 · Studio Glass (Ecosistema Inicio)'}
-            {propuesta === 'tactico' && 'Propuesta 2 · Táctico Minimalista (Línea de Comando)'}
-            {propuesta === 'pipeline' && 'Propuesta 3 · Pipeline de Flujo (Bandas de Estado & Métricas)'}
+      {/* Barra de Filtros y Módulos con Color */}
+      <div className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-2xl bg-surface border border-border shadow-xs">
+        {/* Filtros por Módulo */}
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="text-[11px] font-semibold text-text-muted mr-1.5 flex items-center gap-1">
+            <Filter className="w-3.5 h-3.5" />
+            Módulo:
           </span>
-          <p className="text-text-muted mt-0.5 leading-relaxed">
-            {propuesta === 'studio' &&
-              'Hereda el lenguaje visual de los botones de Inicio: pastilla con el acento del módulo, tarjeta elevada con borde tenue que reacciona al hover, avatar del agente ejecutor y píldora de estado al pie. Muy estética y limpia.'}
-            {propuesta === 'tactico' &&
-              'Enfoque de alta densidad técnica: tarjetas planas ultra-compactas, tipografía nítida, IDs monospace prominentes y una línea de acento superior por columna. Cero ruido ornamental para máxima rapidez mental.'}
-            {propuesta === 'pipeline' &&
-              'Foco en progreso operativo y entregables: cada tarjeta cuenta con una banda lateral de acento por módulo, una barra o métrica de avance clave y columnas diferenciadas sutilmente por su fase de avance.'}
-          </p>
+
+          <button
+            onClick={() => setActiveModuleFilter('todos')}
+            className={cn(
+              'px-2.5 py-1 rounded-lg text-xs font-medium transition cursor-pointer',
+              activeModuleFilter === 'todos'
+                ? 'bg-blue-600 text-white shadow-2xs'
+                : 'bg-surface-2 text-text-muted hover:text-text border border-border'
+            )}
+          >
+            Todos ({totalTareas})
+          </button>
+
+          <button
+            onClick={() => setActiveModuleFilter('arnés')}
+            className={cn(
+              'px-2.5 py-1 rounded-lg text-xs font-medium transition cursor-pointer flex items-center gap-1.5',
+              activeModuleFilter === 'arnés'
+                ? 'bg-orange-500 text-white shadow-2xs font-semibold'
+                : 'bg-orange-500/10 text-orange-600 dark:text-orange-400 hover:bg-orange-500/20 border border-orange-500/20'
+            )}
+          >
+            <span className="w-1.5 h-1.5 rounded-full bg-orange-500" />
+            Arnés
+          </button>
+
+          <button
+            onClick={() => setActiveModuleFilter('loops')}
+            className={cn(
+              'px-2.5 py-1 rounded-lg text-xs font-medium transition cursor-pointer flex items-center gap-1.5',
+              activeModuleFilter === 'loops'
+                ? 'bg-cyan-500 text-white shadow-2xs font-semibold'
+                : 'bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 hover:bg-cyan-500/20 border border-cyan-500/20'
+            )}
+          >
+            <span className="w-1.5 h-1.5 rounded-full bg-cyan-500" />
+            Loops
+          </button>
+
+          <button
+            onClick={() => setActiveModuleFilter('llmops')}
+            className={cn(
+              'px-2.5 py-1 rounded-lg text-xs font-medium transition cursor-pointer flex items-center gap-1.5',
+              activeModuleFilter === 'llmops'
+                ? 'bg-fuchsia-500 text-white shadow-2xs font-semibold'
+                : 'bg-fuchsia-500/10 text-fuchsia-600 dark:text-fuchsia-400 hover:bg-fuchsia-500/20 border border-fuchsia-500/20'
+            )}
+          >
+            <span className="w-1.5 h-1.5 rounded-full bg-fuchsia-500" />
+            LLMOps
+          </button>
+
+          <button
+            onClick={() => setActiveModuleFilter('evals')}
+            className={cn(
+              'px-2.5 py-1 rounded-lg text-xs font-medium transition cursor-pointer flex items-center gap-1.5',
+              activeModuleFilter === 'evals'
+                ? 'bg-emerald-500 text-white shadow-2xs font-semibold'
+                : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/20 border border-emerald-500/20'
+            )}
+          >
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+            Evals
+          </button>
+
+          <button
+            onClick={() => setActiveModuleFilter('agentes')}
+            className={cn(
+              'px-2.5 py-1 rounded-lg text-xs font-medium transition cursor-pointer flex items-center gap-1.5',
+              activeModuleFilter === 'agentes'
+                ? 'bg-purple-600 text-white shadow-2xs font-semibold'
+                : 'bg-purple-500/10 text-purple-600 dark:text-purple-400 hover:bg-purple-500/20 border border-purple-500/20'
+            )}
+          >
+            <span className="w-1.5 h-1.5 rounded-full bg-purple-500" />
+            Agentes
+          </button>
+        </div>
+
+        {/* Búsqueda rápida */}
+        <div className="relative w-full sm:w-60">
+          <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-text-faint" />
+          <input
+            type="text"
+            placeholder="Buscar por ID, título o agente..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="w-full pl-8 pr-3 py-1.5 rounded-xl bg-surface-2 border border-border text-xs text-text placeholder:text-text-faint focus:outline-hidden focus:border-blue-500 transition"
+          />
         </div>
       </div>
 
-      {/* Renderizado de la propuesta seleccionada */}
-      {propuesta === 'studio' && <KanbanStudio columns={columns} />}
-      {propuesta === 'tactico' && <KanbanTactico columns={columns} />}
-      {propuesta === 'pipeline' && <KanbanPipeline columns={columns} />}
-    </div>
-  );
-};
+      {/* Grilla del Tablero Kanban (Pipeline con Bandas de Color) */}
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 items-start">
+        {columnsConfig.map((col) => {
+          const tasks = filteredTasks(col.id);
 
-/* =========================================================================
-   PROPUESTA 1: STUDIO GLASS (Estilo Inicio / Botones del Dashboard)
-   ========================================================================= */
-const KanbanStudio: React.FC<{ columns: { [key: string]: KanbanTask[] } }> = ({ columns }) => {
-  return (
-    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 items-start">
-      {Object.entries(columns).map(([colName, tasks]) => (
-        <div
-          key={colName}
-          className="rounded-2xl bg-surface-2/40 border border-border p-3.5 flex flex-col"
-        >
-          {/* Cabecera de columna */}
-          <div className="flex items-center justify-between pb-3 border-b border-border/70">
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-semibold text-text">{colName}</span>
-              <span className="px-2 py-0.5 rounded-full bg-surface border border-border text-text-muted text-[11px] font-mono font-medium">
-                {tasks.length}
-              </span>
-            </div>
-          </div>
-
-          {/* Tarjetas */}
-          <div className="mt-3.5 space-y-3">
-            {tasks.map((task) => (
+          return (
+            <div
+              key={col.id}
+              className={cn(
+                'rounded-2xl border flex flex-col transition-colors duration-200 overflow-hidden shadow-xs',
+                col.accent.bgLight,
+                'dark:' + col.accent.bgDark,
+                col.accent.borderLight,
+                'dark:' + col.accent.borderDark
+              )}
+            >
+              {/* Barra superior de acento estructural de columna */}
               <div
-                key={task.id}
-                className="p-3.5 rounded-xl bg-surface border border-border hover:border-text-muted/40 transition-all duration-150 shadow-xs group"
-              >
-                {/* Header de la tarjeta: Badge de módulo + ID */}
-                <div className="flex items-center justify-between gap-2">
-                  <span
-                    className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[10px] font-medium"
-                    style={{
-                      backgroundColor: `${task.moduloColor.dark}18`,
-                      color: task.moduloColor.dark,
-                    }}
-                  >
-                    <span
-                      className="w-1.5 h-1.5 rounded-full"
-                      style={{ backgroundColor: task.moduloColor.dark }}
-                    />
-                    {task.modulo}
-                  </span>
-                  <span className="text-[10px] font-mono text-text-faint">{task.id}</span>
-                </div>
+                className="h-1.5 w-full"
+                style={{ backgroundColor: col.accent.dark }}
+              />
 
-                {/* Título esencial */}
-                <h3 className="text-xs font-medium text-text mt-2.5 leading-snug line-clamp-2">
-                  {task.title}
-                </h3>
-
-                {/* Pie con agente y estado */}
-                <div className="mt-3 pt-2.5 border-t border-border/60 flex items-center justify-between text-[11px]">
-                  <div className="flex items-center gap-1.5 text-text-muted">
-                    <div className="w-4 h-4 rounded-full bg-surface-2 border border-border flex items-center justify-center text-[9px] font-bold text-text">
-                      {task.agente[0]}
-                    </div>
-                    <span className="text-[10px] font-medium text-text-muted">{task.agente}</span>
+              {/* Cabecera de Columna */}
+              <div className="p-3.5 pb-3 border-b border-border/70 flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <div className="p-1.5 rounded-lg bg-surface border border-border shadow-2xs">
+                    {col.icon}
                   </div>
-
-                  <span className="text-[10px] font-mono text-text-faint flex items-center gap-1">
-                    <Clock className="w-3 h-3" />
-                    {task.tiempo}
-                  </span>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      ))}
-    </div>
-  );
-};
-
-/* =========================================================================
-   PROPUESTA 2: TÁCTICO MINIMALISTA (Alta densidad, técnico, mono)
-   ========================================================================= */
-const KanbanTactico: React.FC<{ columns: { [key: string]: KanbanTask[] } }> = ({ columns }) => {
-  return (
-    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3 items-start font-sans">
-      {Object.entries(columns).map(([colName, tasks], idx) => {
-        // Línea de acento sutil según la columna
-        const colAccents = ['#64748b', '#06b6d4', '#a855f7', '#10b981'];
-        const accent = colAccents[idx % colAccents.length];
-
-        return (
-          <div
-            key={colName}
-            className="rounded-lg bg-surface border border-border p-2.5 flex flex-col"
-          >
-            {/* Cabecera compacta con acento superior */}
-            <div className="flex items-center justify-between pb-2 border-b border-border">
-              <div className="flex items-center gap-2">
-                <div
-                  className="w-1.5 h-3 rounded-xs"
-                  style={{ backgroundColor: accent }}
-                />
-                <span className="text-[11px] font-bold tracking-tight uppercase text-text">
-                  {colName}
-                </span>
-              </div>
-              <span className="text-[10px] font-mono font-bold text-text-muted">
-                [{tasks.length}]
-              </span>
-            </div>
-
-            {/* Tarjetas compactas */}
-            <div className="mt-2.5 space-y-2">
-              {tasks.map((task) => (
-                <div
-                  key={task.id}
-                  className="p-2.5 rounded-md bg-surface-2/60 border border-border/80 hover:border-text-faint transition-colors cursor-pointer"
-                >
-                  <div className="flex items-center justify-between text-[10px] font-mono">
-                    <span className="text-text-muted font-bold">{task.id}</span>
-                    <span
-                      className="px-1.5 py-0.2 rounded text-[9px] uppercase font-semibold"
-                      style={{
-                        color: task.moduloColor.dark,
-                        backgroundColor: `${task.moduloColor.dark}15`,
-                      }}
-                    >
-                      {task.modulo}
+                  <div>
+                    <h2 className="text-xs font-bold text-text leading-tight">
+                      {col.title}
+                    </h2>
+                    <span className="text-[10px] text-text-muted">
+                      {col.subtitle}
                     </span>
                   </div>
-
-                  <p className="text-xs font-normal text-text mt-1.5 leading-snug">
-                    {task.title}
-                  </p>
-
-                  <div className="mt-2 pt-1.5 border-t border-border/50 flex items-center justify-between text-[10px] text-text-faint font-mono">
-                    <span>@{task.agente.toLowerCase()}</span>
-                    <span>{task.meta || task.tiempo}</span>
-                  </div>
                 </div>
-              ))}
-            </div>
-          </div>
-        );
-      })}
-    </div>
-  );
-};
 
-/* =========================================================================
-   PROPUESTA 3: PIPELINE DE FLUJO (Bandas de módulo & foco en entregables)
-   ========================================================================= */
-const KanbanPipeline: React.FC<{ columns: { [key: string]: KanbanTask[] } }> = ({ columns }) => {
-  return (
-    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 items-start">
-      {Object.entries(columns).map(([colName, tasks], idx) => {
-        const bgHighlights = [
-          'bg-slate-500/5',
-          'bg-cyan-500/5',
-          'bg-purple-500/5',
-          'bg-emerald-500/5',
-        ];
-        const highlight = bgHighlights[idx % bgHighlights.length];
-
-        return (
-          <div
-            key={colName}
-            className={cn(
-              'rounded-xl border border-border p-3.5 flex flex-col',
-              highlight
-            )}
-          >
-            {/* Cabecera */}
-            <div className="flex items-center justify-between pb-2.5 border-b border-border">
-              <span className="text-xs font-bold text-text">{colName}</span>
-              <span className="px-2 py-0.5 rounded-md bg-surface border border-border text-text text-[10px] font-mono font-semibold">
-                {tasks.length}
-              </span>
-            </div>
-
-            {/* Tarjetas con banda lateral */}
-            <div className="mt-3 space-y-2.5">
-              {tasks.map((task) => (
-                <div
-                  key={task.id}
-                  className="rounded-lg bg-surface border border-border shadow-2xs hover:shadow-xs transition overflow-hidden"
+                <span
+                  className="px-2 py-0.5 rounded-full text-xs font-mono font-bold shadow-2xs"
                   style={{
-                    borderLeftWidth: '3.5px',
-                    borderLeftColor: task.moduloColor.dark,
+                    backgroundColor: `${col.accent.dark}20`,
+                    color: col.accent.dark,
                   }}
                 >
-                  <div className="p-3">
-                    <div className="flex items-center justify-between text-[10px]">
-                      <span className="font-semibold text-text-muted">{task.modulo}</span>
-                      <span className="font-mono text-text-faint">{task.id}</span>
-                    </div>
+                  {tasks.length}
+                </span>
+              </div>
 
-                    <h4 className="text-xs font-medium text-text mt-1.5 leading-snug">
-                      {task.title}
-                    </h4>
-
-                    {/* Barra de progreso si está en proceso */}
-                    {task.progreso !== undefined && (
-                      <div className="mt-2.5">
-                        <div className="flex justify-between text-[9px] text-text-muted font-mono mb-1">
-                          <span>Progreso</span>
-                          <span>{task.progreso}%</span>
-                        </div>
-                        <div className="w-full h-1 bg-surface-2 rounded-full overflow-hidden">
-                          <div
-                            className="h-full rounded-full transition-all"
+              {/* Contenedor de Tarjetas */}
+              <div className="p-3 space-y-3 min-h-[360px]">
+                {tasks.length === 0 ? (
+                  <div className="h-32 flex flex-col items-center justify-center text-center p-4 border border-dashed border-border/70 rounded-xl bg-surface/40">
+                    <span className="text-[11px] text-text-muted italic">
+                      Sin tareas en esta etapa
+                    </span>
+                  </div>
+                ) : (
+                  tasks.map((task) => (
+                    <div
+                      key={task.id}
+                      className="rounded-xl bg-surface border border-border hover:border-text-muted/40 transition-all duration-200 shadow-2xs hover:shadow-md hover:-translate-y-0.5 group overflow-hidden"
+                      style={{
+                        borderLeftWidth: '4px',
+                        borderLeftColor: task.moduloColor.dark,
+                      }}
+                    >
+                      <div className="p-3.5 space-y-2.5">
+                        {/* Cabecera de la tarjeta: Badge de módulo + ID */}
+                        <div className="flex items-center justify-between gap-2">
+                          <span
+                            className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[10px] font-semibold tracking-wide"
                             style={{
-                              width: `${task.progreso}%`,
-                              backgroundColor: task.moduloColor.dark,
+                              backgroundColor: `${task.moduloColor.dark}18`,
+                              color: task.moduloColor.dark,
                             }}
-                          />
+                          >
+                            <span
+                              className="w-1.5 h-1.5 rounded-full"
+                              style={{ backgroundColor: task.moduloColor.dark }}
+                            />
+                            {task.modulo}
+                          </span>
+
+                          <span className="px-1.5 py-0.5 rounded bg-surface-2 border border-border text-[10px] font-mono font-medium text-text-muted">
+                            {task.id}
+                          </span>
+                        </div>
+
+                        {/* Título de la tarea */}
+                        <h3 className="text-xs font-semibold text-text leading-snug group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+                          {task.title}
+                        </h3>
+
+                        {/* Barra de Progreso dinámica para tareas en proceso */}
+                        {task.progreso !== undefined && (
+                          <div className="pt-1">
+                            <div className="flex justify-between items-center text-[10px] text-text-muted font-mono mb-1">
+                              <span className="text-text-faint">Avance del loop</span>
+                              <span className="font-bold text-text">{task.progreso}%</span>
+                            </div>
+                            <div className="w-full h-1.5 bg-surface-2 rounded-full overflow-hidden border border-border/60">
+                              <div
+                                className="h-full rounded-full transition-all duration-500"
+                                style={{
+                                  width: `${task.progreso}%`,
+                                  backgroundColor: task.moduloColor.dark,
+                                }}
+                              />
+                            </div>
+                          </div>
+                        )}
+
+                        {/* Pie de tarjeta: Agente asignado y meta/tiempo */}
+                        <div className="pt-2 border-t border-border/60 flex items-center justify-between text-[11px]">
+                          {/* Agente responsable */}
+                          <div className="flex items-center gap-1.5">
+                            <div
+                              className="w-5 h-5 rounded-md flex items-center justify-center text-[9px] font-bold text-white shadow-2xs"
+                              style={{ backgroundColor: task.moduloColor.dark }}
+                              title={`${task.agente} (${task.rol})`}
+                            >
+                              {task.agente[0]}
+                            </div>
+                            <div className="flex flex-col">
+                              <span className="text-[10px] font-medium text-text leading-none">
+                                {task.agente}
+                              </span>
+                              <span className="text-[9px] text-text-faint leading-none mt-0.5">
+                                {task.rol}
+                              </span>
+                            </div>
+                          </div>
+
+                          {/* Meta o tiempo de ciclo */}
+                          <div className="flex items-center gap-1">
+                            {task.meta ? (
+                              <span className="px-2 py-0.5 rounded-md bg-surface-2 border border-border text-[10px] font-mono text-text font-medium">
+                                {task.meta}
+                              </span>
+                            ) : (
+                              <span className="text-[10px] font-mono text-text-faint flex items-center gap-1">
+                                <Clock className="w-3 h-3" />
+                                {task.tiempo}
+                              </span>
+                            )}
+                          </div>
                         </div>
                       </div>
-                    )}
-
-                    {/* Pie esencial: responsable y meta/tiempo */}
-                    <div className="mt-2.5 pt-2 border-t border-border flex items-center justify-between text-[10px]">
-                      <span className="inline-flex items-center gap-1 text-text-muted">
-                        <Bot className="w-3 h-3 text-text-faint" />
-                        {task.agente}
-                      </span>
-                      {task.meta && (
-                        <span className="px-1.5 py-0.5 rounded bg-surface-2 border border-border text-[9px] font-mono text-text-muted">
-                          {task.meta}
-                        </span>
-                      )}
                     </div>
-                  </div>
-                </div>
-              ))}
+                  ))
+                )}
+              </div>
             </div>
-          </div>
-        );
-      })}
+          );
+        })}
+      </div>
     </div>
   );
 };
