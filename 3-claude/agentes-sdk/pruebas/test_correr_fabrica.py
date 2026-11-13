@@ -77,6 +77,28 @@ class Lanzador(Base):
         self.assertEqual(len(avance), 15)                                       # el avance se cuenta en vivo, paso a paso
         self.assertIn("lider-ai-engineering", " ".join(" ".join(c[0]) for c in falso.llamadas) + hook_de(falso.llamadas[0][0]) + " ".join(hook_de(c[0]) for c in falso.llamadas))
 
+    def test_con_carpeta_de_historial_deja_el_resumen_limpio_y_sin_ella_no_escribe(self):
+        res = self.correr(ClaudeCodeFalso(texto_de_la_fabrica), corrida="h1")
+        self.assertIsNone(res["historial"])                                       # por defecto la función no escribe dentro del repo
+        res = self.correr(ClaudeCodeFalso(texto_de_la_fabrica), corrida="h2", carpeta_historial=self.raiz / "historial")
+        ruta = Path(res["historial"])
+        self.assertEqual(ruta, self.raiz / "historial" / "h2.json")
+        resumen = json.loads(ruta.read_text(encoding="utf-8"))
+        self.assertEqual((resumen["corrida"], resumen["estado"], len(resumen["pasos"])), ("h2", "aprobada", 15))
+        self.assertNotIn("repo", resumen["repositorio_codigo"])
+
+    def test_si_el_historial_falla_la_corrida_no_se_pierde(self):
+        bloqueo = self.raiz / "bloqueo"
+        bloqueo.write_text("soy un archivo, no una carpeta", encoding="utf-8")
+        res = self.correr(ClaudeCodeFalso(texto_de_la_fabrica), corrida="h3", carpeta_historial=bloqueo / "dentro")
+        self.assertEqual(res["estado"], "aprobada")
+        self.assertIsNone(res["historial"])
+        self.assertTrue(any("No se pudo escribir el historial" in l for l in self.lineas))
+
+    def test_reconoce_la_carpeta_temporal_del_sistema(self):
+        self.assertTrue(cf.en_temporal(Path(tempfile.gettempdir()) / "algo"))
+        self.assertFalse(cf.en_temporal(Path(Path.home().anchor) / "no-es-temporal-xyz"))
+
     def test_el_tope_por_paso_es_de_120000_y_el_de_40000_cortaria_un_paso_normal(self):
         grande = lambda argv: texto_de_la_fabrica(argv, input_tokens=45_000)         # un paso que lee código: 45 mil tokens nuevos
         self.assertEqual(self.correr(ClaudeCodeFalso(grande), corrida="g1")["estado"], "aprobada")
