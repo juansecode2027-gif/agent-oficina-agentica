@@ -54,6 +54,21 @@ python -I 3-claude/arnes/motor/estado_cli.py consultas                   # token
 - Cada evento queda en la traza cruda. Se guardan cantidades y nombres; el único texto libre es `resumen` (280 caracteres, secretos tapados).
 - Orden de las trazas: cada una se guarda en `<capa>/<oficina>/<orquestación>/`; el motor rechaza una traza que no sea de la oficina de su grafo.
 
+## Criterios de código (decisión A54)
+
+`comprobaciones.py` decide por código los criterios objetivos de las rúbricas, antes de que el juez califique. Cada rúbrica marca en su columna **Comprueba** cuáles son de `código` y cuáles de `juez`.
+
+| Comprobación | Criterios | Qué mira |
+|---|---|---|
+| Secretos | S3, Q3 | Patrones de llaves, tokens y contraseñas en lo agregado (commits, cambios y archivos nuevos) y archivos `.env`; la evidencia nunca trae el valor. En carpetas de pruebas un parecido se reporta sin fallar |
+| Zonas | S5 | Nada cambió en `1-gemini/`, `2-contrato/`, `reglas/`, `scripts/`, `.github/` ni `.githooks/` |
+| Rutas del dueño | E5, B3 | Cada cambio está en la ruta de algún agente que trabajó |
+| Documentos | E6, B5 | Cada agente que edita código dejó `cambios-<agente>.md` |
+| Topes | C1 | `TOPE_PASO`, `MAX_TURNOS`, `TOPE_LLAMADA`, `MARGEN_AGENTES` y las vueltas máximas de los grafos siguen en lo aprobado |
+| Pruebas | E3, B2 | Corre las de la copia (si el lanzador las pasó); si no hay quien las corra, las califica el juez |
+
+El resultado manda sobre lo que diga el juez, y lo que falla abre su corrección con gravedad y responsable de la rúbrica. El resultado «no pude comprobarlo» nunca cuenta como cumplido. La traza anota `por_codigo` y `sin_comprobar_por_codigo` (solo ids), y la evidencia queda en `comprobaciones-<paso>-<intento>.json` de la carpeta del agente.
+
 ## Router (decisión A50, en modo sombra)
 
 `router.py` decide, según el tamaño del encargo, **qué modelo usa cada paso** y **qué pasos opcionales sobran**. Las reglas están en

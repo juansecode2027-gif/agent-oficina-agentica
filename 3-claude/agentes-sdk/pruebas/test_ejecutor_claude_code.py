@@ -27,6 +27,14 @@ from perfil import cargar_perfiles  # noqa: E402
 from permisos import cargar_catalogo, cargar_permisos  # noqa: E402
 from trazas import Trazas, leer  # noqa: E402
 
+def version_de(*partes):
+    """La versión que dice el encabezado de una rúbrica: así las pruebas no se rompen cada vez que sube."""
+    ruta = RAIZ_CLAUDE / "departamentos" / "ai-engineering" / "rubricas"
+    for p in partes:
+        ruta = ruta / p
+    return re.search(r"^version:\s*(\S+)", ruta.read_text(encoding="utf-8"), re.M).group(1)
+
+
 ENTORNO_GIT = {"GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t", "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@t"}
 
 
@@ -283,7 +291,13 @@ class ConElMotor(Base):
         # los dos revisores dejan su calificación en la traza; este claude falso no devuelve criterios, y eso queda a la vista: nada «sin calificar» se toma por cumplido
         cal = [e for e in eventos if e["tipo"] == "calificacion_rubrica"]
         self.assertEqual(sorted(e["rubrica"] for e in cal), ["evaluacion", "seguridad-costos"])
-        self.assertTrue(all(e["completa"] is False and e["cumplen"] == [] and len(e["sin_calificar"]) == e["total"] and e.get("agente") and e.get("paso") for e in cal))
+        # lo que no decide el código y el juez no devolvió queda «sin calificar»; lo que decide el código queda calificado por código (A54)
+        for e in cal:
+            self.assertTrue(e.get("agente") and e.get("paso") and e["completa"] is False, e)
+            self.assertFalse(set(e["por_codigo"]) & set(e["sin_calificar"]), e)
+            decididos = set(e["cumplen"]) | {x.split(":")[0] for x in e["no_cumplen"]}
+            self.assertEqual(decididos, set(e["por_codigo"]), e)               # el único que calificó fue el código
+            self.assertEqual(len(e["sin_calificar"]) + len(decididos), e["total"], e)
 
     def test_si_claude_code_falla_la_corrida_termina_como_fallida(self):
         trazas = Trazas.de_grafo(self.grafo, "f2", Path(self.tmp.name) / "trazas")
@@ -347,18 +361,18 @@ class Rubricas(Base):
         falso = ClaudeCodeFalso()
         res = self.ejecutor(falso).ejecutar(self.perfiles["evaluador-ia"], self.paso("evaluacion"), 1)
         entrada = falso.llamadas[0][1]["input"]
-        self.assertIn("Rúbrica contra la que calificas (`evaluacion`, versión 1.0.0)", entrada)
+        self.assertIn(f"Rúbrica contra la que calificas (`evaluacion`, versión {version_de('evaluacion.md')})", entrada)
         self.assertIn("E1", entrada)
         self.assertIn("Califica con estos criterios y con ningún otro", entrada)
         self.assertNotIn("estado: borrador", entrada)                          # el encabezado de la rúbrica no se le entrega
         evento = next(e for e in res.eventos if e["tipo"] == "rubrica_aplicada")
-        self.assertEqual((evento["rubrica"], evento["version"]), ("evaluacion", "1.0.0"))
+        self.assertEqual((evento["rubrica"], evento["version"]), ("evaluacion", version_de("evaluacion.md")))
 
     def test_el_revisor_de_seguridad_recibe_la_suya(self):
         falso = ClaudeCodeFalso()
         res = self.ejecutor(falso).ejecutar(self.perfiles["revisor-seguridad-costos-ia"], self.paso("seguridad-costos"), 1)
         entrada = falso.llamadas[0][1]["input"]
-        self.assertIn("(`seguridad-costos`, versión 1.0.0)", entrada)
+        self.assertIn(f"(`seguridad-costos`, versión {version_de('seguridad-costos.md')})", entrada)
         self.assertIn("S4", entrada)
         self.assertIn("C1", entrada)
         self.assertEqual([e["rubrica"] for e in res.eventos if e["tipo"] == "rubrica_aplicada"], ["seguridad-costos"])
@@ -393,10 +407,11 @@ class Rubricas(Base):
             for linea in texto.splitlines():
                 if re.match(r"^\| [A-Z]\d+ \|", linea):
                     celdas = [c.strip() for c in linea.strip("|").split("|")]
-                    self.assertEqual(len(celdas), 5, linea)
+                    self.assertEqual(len(celdas), 6, linea)
                     ids.append(celdas[0])
-                    self.assertTrue(any(g in celdas[3] for g in ("bloquea", "importante", "sugerencia")), f"{f.name} {celdas[0]}: sin gravedad")
-                    for ref in re.findall(r"`([a-z\-]+)`", celdas[4]):
+                    self.assertIn(celdas[3], ("código", "juez"), f"{f.name} {celdas[0]}: falta quién lo comprueba")
+                    self.assertTrue(any(g in celdas[4] for g in ("bloquea", "importante", "sugerencia")), f"{f.name} {celdas[0]}: sin gravedad")
+                    for ref in re.findall(r"`([a-z\-]+)`", celdas[5]):
                         self.assertIn(ref, self.perfiles, f"{f.name} {celdas[0]}: el responsable {ref} no existe")
             self.assertEqual(len(ids), len(set(ids)), f"{f.name}: ids repetidos")
             self.assertGreaterEqual(len(ids), 8, f.name)
@@ -463,7 +478,7 @@ class CalificacionEnLaTraza(Base):
         _, _, ev = self.revisar(crit, [{"gravedad": "bloquea", "responsable": "ingeniero-arnes", "descripcion": "E5: se salió de su ruta"}])
         self.assertEqual(len(ev), 1)
         e = ev[0]
-        self.assertEqual((e["rubrica"], e["version"], e["total"]), ("evaluacion", "1.0.0", 8))
+        self.assertEqual((e["rubrica"], e["version"], e["total"]), ("evaluacion", version_de("evaluacion.md"), 8))
         self.assertEqual(e["cumplen"], ["E1", "E2", "E3", "E4", "E6", "E7", "E8"])
         self.assertEqual(e["no_cumplen"], ["E5:bloquea"])
         self.assertEqual((e["sin_calificar"], e["ids_desconocidos"], e["bloquean"], e["hallazgos_que_bloquean"], e["completa"]), ([], [], 1, 1, True))
@@ -521,7 +536,7 @@ class CalificacionEnLaTraza(Base):
         crit = [{"id": "E1", "cumple": False, "gravedad": "bloquea"}]
         _, _, ev = self.revisar(crit, [{"gravedad": "bloquea", "responsable": "ingeniero-arnes", "descripcion": "texto largo con la evidencia"}])
         self.assertNotIn("texto largo", repr(ev[0]))
-        self.assertTrue(set(ev[0]) <= {"tipo", "rubrica", "version", "total", "cumplen", "no_cumplen", "sin_calificar", "ids_desconocidos", "bloquean", "hallazgos_que_bloquean", "completa"})
+        self.assertTrue(set(ev[0]) <= {"tipo", "rubrica", "version", "total", "cumplen", "no_cumplen", "sin_calificar", "ids_desconocidos", "bloquean", "hallazgos_que_bloquean", "completa", "por_codigo", "sin_comprobar_por_codigo"})
 
 
 if __name__ == "__main__":

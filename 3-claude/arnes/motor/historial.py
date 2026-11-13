@@ -81,6 +81,7 @@ def resumen_de_corrida(eventos: list[dict]) -> dict:
                 p["calificacion"] = {"total": total, "cumplen": cumplen, "no_cumplen": e.get("no_cumplen", []), "sin_calificar": e.get("sin_calificar", []),
                                      "ids_desconocidos": e.get("ids_desconocidos", []), "bloquean": e.get("bloquean", 0),
                                      "hallazgos_que_bloquean": e.get("hallazgos_que_bloquean", 0), "completa": completa,
+                                     "por_codigo": e.get("por_codigo", []), "sin_comprobar_por_codigo": e.get("sin_comprobar_por_codigo", []),
                                      "calidad": round(100 * len(cumplen) / total, 1) if completa and total else None}
     correcciones = [{"paso": e.get("paso"), "vuelta": e.get("vuelta"), "responsables": e.get("responsables", []), "vuelve_a": e.get("vuelve_a", [])}
                     for e in eventos if e["tipo"] == "correccion"]

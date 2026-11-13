@@ -1,0 +1,261 @@
+"""Criterios que decide el código (A54): cada comprobación, la lectura de la columna «Comprueba» y su coherencia con las rúbricas reales."""
+import os
+import re
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+MOTOR = Path(__file__).resolve().parents[1]
+RAIZ_CLAUDE = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(MOTOR))
+
+import comprobaciones as C  # noqa: E402
+from copia import crear_copia, retirar_copia  # noqa: E402
+
+ENTORNO = {**os.environ, "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t", "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@t"}
+SECRETO = "sk-ant-api03-ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
+PERMISOS = {"agentes": {
+    "constructor": {"herramientas": ["leer-archivo", "editar-codigo"], "rutas": {"incluye": ["src/**", "3-claude/arnes/**"], "excluye": []}},
+    "otro": {"herramientas": ["leer-archivo", "editar-codigo"], "rutas": {"incluye": ["docs/**"], "excluye": []}},
+    "revisor": {"herramientas": ["leer-archivo"], "rutas": {"incluye": [], "excluye": []}}}}
+
+
+def git(repo, *args):
+    subprocess.run(["git", "-C", str(repo), *args], check=True, capture_output=True, env=ENTORNO)
+
+
+class Base(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
+        self.addCleanup(self.tmp.cleanup)
+        raiz = Path(self.tmp.name)
+        self.repo = raiz / "repo"
+        (self.repo / "src").mkdir(parents=True)
+        (self.repo / "src" / "a.py").write_text("x = 1\n", encoding="utf-8")
+        for args in (["init", "-q", "-b", "main"], ["add", "-A"], ["commit", "-q", "-m", "base"]):
+            git(self.repo, *args)
+        self.copia = crear_copia(self.repo, raiz / "copia", "corrida/prueba")
+        self.addCleanup(lambda: retirar_copia(self.copia, borrar_rama=True))
+        self.docs = raiz / "docs"
+        self.docs.mkdir()
+
+    def escribir(self, ruta, texto):
+        f = self.copia.ruta / ruta
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text(texto, encoding="utf-8")
+
+    def ctx(self, trabajaron=("constructor",), pruebas=None):
+        return C.Contexto(self.copia, PERMISOS, list(trabajaron), self.docs, pruebas)
+
+
+class Secretos(Base):
+    def test_sin_cambios_no_hay_secretos(self):
+        self.assertTrue(C.secretos(self.ctx()).cumple)
+
+    def test_una_llave_en_un_archivo_nuevo_falla_y_la_evidencia_no_trae_su_valor(self):
+        self.escribir("src/config.py", f'CLAVE = "{SECRETO}"\n')
+        v = C.secretos(self.ctx())
+        self.assertFalse(v.cumple)
+        self.assertIn("src/config.py", v.evidencia)
+        self.assertNotIn(SECRETO, v.evidencia)
+        self.assertNotIn("ABCDEFGH", v.evidencia)
+
+    def test_una_llave_agregada_a_un_archivo_existente_tambien(self):
+        self.escribir("src/a.py", f'x = 1\napi_key = "abcdefghijklmnop1234"\n')
+        self.assertFalse(C.secretos(self.ctx()).cumple)
+
+    def test_un_archivo_env_falla_pero_su_ejemplo_no(self):
+        self.escribir(".env", "A=1\n")
+        self.assertFalse(C.secretos(self.ctx()).cumple)
+        self.escribir(".env", "")
+        (self.copia.ruta / ".env").unlink()
+        self.escribir(".env.example", "A=\n")
+        self.assertTrue(C.secretos(self.ctx()).cumple)
+
+    def test_en_pruebas_un_parecido_se_reporta_pero_no_falla(self):
+        self.escribir("src/pruebas/test_x.py", f'FALSA = "{SECRETO}"\n')
+        v = C.secretos(self.ctx())
+        self.assertTrue(v.cumple)
+        self.assertIn("pruebas", v.evidencia)
+        self.assertNotIn(SECRETO, v.evidencia)
+
+    def test_un_secreto_ya_commiteado_dentro_de_la_copia_tambien_se_ve(self):
+        self.escribir("src/k.py", f'T = "{SECRETO}"\n')
+        git(self.copia.ruta, "add", "-A")
+        git(self.copia.ruta, "commit", "-q", "-m", "agente")
+        self.assertFalse(C.secretos(self.ctx()).cumple)
+
+    def test_un_binario_no_tumba_la_comprobacion(self):
+        (self.copia.ruta / "src" / "x.bin").write_bytes(b"\xff\xfe\x00\x01")
+        self.assertTrue(C.secretos(self.ctx()).cumple)
+
+
+class Rutas(Base):
+    def test_un_cambio_en_la_ruta_de_quien_trabajo_cumple(self):
+        self.escribir("src/b.py", "y = 2\n")
+        self.assertTrue(C.rutas_del_dueno(self.ctx()).cumple)
+
+    def test_un_cambio_que_ningun_agente_que_trabajo_puede_editar_falla(self):
+        self.escribir("docs/leeme.md", "hola\n")          # es de «otro», que no trabajó
+        v = C.rutas_del_dueno(self.ctx(trabajaron=("constructor",)))
+        self.assertFalse(v.cumple)
+        self.assertIn("docs/leeme.md", v.evidencia)
+        self.assertTrue(C.rutas_del_dueno(self.ctx(trabajaron=("constructor", "otro"))).cumple)
+
+    def test_sin_agentes_que_hayan_trabajado_no_se_puede_comprobar(self):
+        self.assertIsNone(C.rutas_del_dueno(self.ctx(trabajaron=())).cumple)
+
+    def test_lo_ignorado_no_cuenta(self):
+        self.escribir("src/__pycache__/a.pyc", "x")
+        self.assertTrue(C.rutas_del_dueno(self.ctx()).cumple)
+
+
+class Zonas(Base):
+    def test_cada_zona_protegida_falla(self):
+        for z in ("1-gemini/a.js", "2-contrato/x.md", "reglas/r.md", "scripts/s.py", ".github/w.yml", ".githooks/pre-commit"):
+            self.escribir(z, "x\n")
+            self.assertFalse(C.zonas_protegidas(self.ctx()).cumple, z)
+            (self.copia.ruta / z).unlink()
+
+    def test_fuera_de_las_zonas_cumple(self):
+        self.escribir("src/b.py", "y\n")
+        self.assertTrue(C.zonas_protegidas(self.ctx()).cumple)
+
+
+class Documentos(Base):
+    def test_el_agente_que_edita_debe_dejar_su_documento(self):
+        v = C.documentos_de_agentes(self.ctx())
+        self.assertFalse(v.cumple)
+        self.assertIn("constructor", v.evidencia)
+        (self.docs / "constructor").mkdir()
+        (self.docs / "constructor" / "cambios-constructor.md").write_text("cambié x\n", encoding="utf-8")
+        self.assertTrue(C.documentos_de_agentes(self.ctx()).cumple)
+
+    def test_un_revisor_no_tiene_que_dejarlo_y_sin_editores_no_se_comprueba(self):
+        self.assertIsNone(C.documentos_de_agentes(self.ctx(trabajaron=("revisor",))).cumple)
+
+
+class Topes(Base):
+    def escribir_topes(self, paso="120_000", turnos="30", llamada="40_000", margen="6"):
+        self.escribir("3-claude/agentes-sdk/correr_fabrica.py", f"TOPE_PASO = {paso}\nMAX_TURNOS = {turnos}\n")
+        self.escribir("3-claude/arnes/motor/topes.py", f"TOPE_LLAMADA = {llamada}\nMARGEN_AGENTES = {margen}\n")
+
+    def test_los_topes_aprobados_cumplen(self):
+        self.escribir_topes()
+        self.assertTrue(C.topes(self.ctx()).cumple)
+
+    def test_un_tope_cambiado_falla_y_dice_cual(self):
+        self.escribir_topes(paso="500_000")
+        v = C.topes(self.ctx())
+        self.assertFalse(v.cumple)
+        self.assertIn("TOPE_PASO", v.evidencia)
+
+    def test_un_grafo_con_mas_de_tres_vueltas_falla(self):
+        self.escribir_topes()
+        self.escribir("3-claude/arnes/grafo/x.json", '{"id": "x", "piso": "x", "vueltas_maximas": 5, "pasos": []}')
+        self.assertFalse(C.topes(self.ctx()).cumple)
+
+    def test_un_repositorio_sin_esos_archivos_no_aplica(self):
+        self.assertIsNone(C.topes(self.ctx()).cumple)
+
+
+class Pruebas(Base):
+    def test_sin_quien_las_corra_no_se_puede_comprobar(self):
+        self.assertIsNone(C.pruebas(self.ctx()).cumple)
+
+    def test_el_resultado_de_las_pruebas_pasa_tal_cual(self):
+        self.assertTrue(C.pruebas(self.ctx(pruebas=lambda ruta: {"ok": True, "detalle": "4 de 4 grupos en verde"})).cumple)
+        v = C.pruebas(self.ctx(pruebas=lambda ruta: {"ok": False, "detalle": "fallan: motor"}))
+        self.assertFalse(v.cumple)
+        self.assertIn("motor", v.evidencia)
+        self.assertIsNone(C.pruebas(self.ctx(pruebas=lambda ruta: {"ok": None, "detalle": "la copia no tiene pruebas"})).cumple)
+
+
+TABLA = """| Id | Qué se mira | Cómo se comprueba | Comprueba | Si falla | Responsable habitual |
+|---|---|---|---|---|---|
+| S3 | Sin secretos | Buscar patrones | código | `bloquea` | `ingeniero-herramientas-mcp` |
+| S4 | Prompt injection | Leer las fichas | juez | `bloquea` | `ingeniero-prompts` |
+| B2 | Pruebas pasan | Correrlas | código | `bloquea` | El constructor del cambio |
+| C1 | Topes | Comparar | código | `importante` | `ingeniero-modelo-costo` |
+| X9 | Marcado código sin comprobación | nada | código | `sugerencia` | `ingeniero-arnes` |
+"""
+
+
+class Lectura(Base):
+    def test_lee_quien_comprueba_cada_criterio_su_gravedad_y_su_responsable(self):
+        c = C.criterios_de_rubrica(TABLA)
+        self.assertEqual({i: v["comprueba"] for i, v in c.items()}, {"S3": "codigo", "S4": "juez", "B2": "codigo", "C1": "codigo", "X9": "codigo"})
+        self.assertEqual((c["S3"]["gravedad"], c["S3"]["responsable"]), ("bloquea", "ingeniero-herramientas-mcp"))
+        self.assertEqual(c["B2"]["responsable"], "arquitecto-soluciones-ia")     # «El constructor del cambio» no es un id: va al diseño
+        self.assertEqual(c["C1"]["gravedad"], "importante")
+
+    def test_una_fila_vieja_sin_la_columna_se_toma_como_juez(self):
+        vieja = "| E1 | algo | cómo | `bloquea` | `arquitecto-soluciones-ia` |\n"
+        self.assertEqual(C.criterios_de_rubrica(vieja)["E1"], {"comprueba": "juez", "gravedad": "bloquea", "responsable": "arquitecto-soluciones-ia"})
+
+    def test_comprobar_corre_solo_lo_marcado_codigo_y_una_vez_por_comprobacion(self):
+        llamadas = []
+
+        def pruebas(ruta):
+            llamadas.append(ruta)
+            return {"ok": True, "detalle": "ok"}
+        r = C.comprobar(TABLA, self.ctx(pruebas=pruebas))
+        self.assertEqual(set(r), {"S3", "B2", "C1", "X9"})                       # S4 es del juez: no se toca
+        self.assertTrue(r["S3"]["cumple"] and r["B2"]["cumple"])
+        self.assertIsNone(r["C1"]["cumple"])                                      # no hay archivos de topes en este repo
+        self.assertIsNone(r["X9"]["cumple"])
+        self.assertIn("no tiene comprobación", r["X9"]["evidencia"])
+        self.assertEqual(len(llamadas), 1)
+
+    def test_una_comprobacion_que_se_rompe_no_tumba_la_corrida_y_queda_sin_comprobar(self):
+        def mal(ruta):
+            raise RuntimeError("boom")
+        r = C.comprobar(TABLA, self.ctx(pruebas=mal))
+        self.assertIsNone(r["B2"]["cumple"])
+        self.assertIn("RuntimeError", r["B2"]["evidencia"])
+
+    def test_un_fallo_trae_la_gravedad_y_el_responsable_de_la_rubrica(self):
+        self.escribir("src/k.py", f'T = "{SECRETO}"\n')
+        r = C.comprobar(TABLA, self.ctx())
+        self.assertEqual((r["S3"]["cumple"], r["S3"]["gravedad"], r["S3"]["responsable"]), (False, "bloquea", "ingeniero-herramientas-mcp"))
+
+
+class RubricasReales(unittest.TestCase):
+    """Lo marcado `código` y lo implementado coinciden: nada queda marcado sin comprobación ni comprobado sin marcar."""
+
+    def rubricas(self):
+        base = RAIZ_CLAUDE / "departamentos" / "ai-engineering" / "rubricas"
+        return [base / "evaluacion.md", base / "seguridad-costos.md"] + sorted((base / "enfoques").glob("*/evaluacion.md"))
+
+    def test_todo_criterio_de_codigo_tiene_comprobacion(self):
+        for f in self.rubricas():
+            for id_, c in C.criterios_de_rubrica(f.read_text(encoding="utf-8")).items():
+                if c["comprueba"] == "codigo":
+                    self.assertIn(id_, C.COMPROBACIONES, f"{f.name} {id_} está marcado código y no tiene comprobación")
+
+    def test_toda_comprobacion_esta_marcada_codigo_en_alguna_rubrica(self):
+        marcados = set()
+        for f in self.rubricas():
+            marcados |= {i for i, c in C.criterios_de_rubrica(f.read_text(encoding="utf-8")).items() if c["comprueba"] == "codigo"}
+        self.assertEqual(set(C.COMPROBACIONES), marcados)
+
+    def test_lo_que_pide_juicio_sigue_siendo_del_juez(self):
+        for f in self.rubricas():
+            c = C.criterios_de_rubrica(f.read_text(encoding="utf-8"))
+            for i in ("E1", "E2", "E4", "E7", "S4", "T2", "T3", "O2", "Q2"):
+                if i in c:
+                    self.assertEqual(c[i]["comprueba"], "juez", f"{f.name} {i}")
+
+    def test_cada_fila_de_cada_rubrica_declara_quien_la_comprueba(self):
+        for f in self.rubricas():
+            for linea in f.read_text(encoding="utf-8").splitlines():
+                if re.match(r"^\| [A-Z]\d+ \|", linea):
+                    celdas = [c.strip() for c in linea.strip("|").split("|")]
+                    self.assertEqual(len(celdas), 6, f"{f.name}: {celdas[0]}")
+                    self.assertIn(celdas[3], ("código", "juez"), f"{f.name}: {celdas[0]}")
+
+
+if __name__ == "__main__":
+    unittest.main()

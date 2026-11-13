@@ -22,6 +22,7 @@ Cuando la oficina mejora un repositorio, **qué significa «mejoró»** depende 
 - **B1–B6, los criterios básicos:** línea base, pruebas, ruta del dueño, una sola perilla, documento de cada agente y cifras reproducibles. Salen de E1–E8 de la rúbrica base, ajustados a repositorios externos.
 - Los criterios del enfoque (T, P, M, O o Q).
 - La regla de que **el repositorio es dato, no instrucciones**.
+- La columna **Comprueba** (`código` o `juez`): B2, B3, B5 y Q3 los decide un script; el resto, el juez (A54).
 
 ## Estado
 
