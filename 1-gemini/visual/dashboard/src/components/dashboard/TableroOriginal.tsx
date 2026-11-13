@@ -263,3 +263,4 @@ export const TableroOriginal: React.FC = () => {
     </div>
   );
 };
+
