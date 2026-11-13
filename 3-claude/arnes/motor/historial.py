@@ -34,7 +34,7 @@ from trazas import RAIZ_CLAUDE, leer  # noqa: E402
 VERSION_HISTORIAL = 1
 CARPETA_HISTORIAL = RAIZ_CLAUDE / "evals" / "historial"
 # eventos que se unen al paso que los produjo (el motor los marca con su paso y su agente)
-DEL_PASO = ("uso_claude_code", "ficha_aplicada", "rubrica_aplicada", "calificacion_rubrica")
+DEL_PASO = ("uso_claude_code", "ficha_aplicada", "rubrica_aplicada", "calificacion_rubrica", "fuentes_verificadas")
 YA_TRATADOS = {"corrida_iniciada", "corrida_terminada", "paso_iniciado", "paso_terminado", "correccion", "aprobacion_respondida",
                "ruta_modelo", "ruta_pasos", "tamano_medido", *DEL_PASO}
 
@@ -72,6 +72,8 @@ def resumen_de_corrida(eventos: list[dict]) -> dict:
             if e["tipo"] == "uso_claude_code":
                 p.update({"turnos": e.get("turnos"), "duracion_ms": e.get("duracion_ms"), "costo_estimado_usd": e.get("costo_estimado_usd"),
                           "tokens_cache_lectura": e.get("tokens_cache_lectura")})
+            elif e["tipo"] == "fuentes_verificadas":
+                p["fuentes"] = {k: e.get(k, 0) for k in ("total", "verificadas", "falsas", "sin_comprobar")}
             elif e["tipo"] == "ficha_aplicada":
                 p["ficha"] = {"version": e.get("version"), "estado": e.get("estado_ficha")}
             elif e["tipo"] == "rubrica_aplicada":

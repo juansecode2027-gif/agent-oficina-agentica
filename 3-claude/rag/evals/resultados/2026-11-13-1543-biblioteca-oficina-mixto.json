@@ -1,0 +1,605 @@
+{
+  "corpus": "biblioteca-oficina",
+  "fecha": "2026-11-13T15:43:40",
+  "modo": "mixto",
+  "k": 5,
+  "preguntas": 32,
+  "A_recuperacion": {
+    "hit_rate_at_k": 0.75,
+    "mrr": 0.539,
+    "context_precision": 0.369,
+    "context_recall": 0.609
+  },
+  "B_generacion": "pendiente: necesita el ejecutor real y un juez (fidelidad, exactitud, citas, «no sé»)",
+  "C_operacion": {
+    "latencia_p50_ms": 190.2,
+    "latencia_p95_ms": 217.1,
+    "tokens_por_consulta": 855.9,
+    "tokens_leyendo_archivos_por_consulta": 9572.8,
+    "ahorro_de_tokens": 0.911,
+    "error_rate": 0.0
+  },
+  "D_usuarios": "pendiente: necesita uso real (feedback y escalaciones)",
+  "prueba_de_valor": {
+    "pasa": false,
+    "regla": "hit rate ≥ 0.8 y ahorro de tokens ≥ 80% frente a leer los archivos completos"
+  },
+  "detalle": [
+    {
+      "id": "q01",
+      "pregunta": "¿Cuántas vueltas máximas tiene un loop de corrección antes de escalar?",
+      "acierta": false,
+      "rango": null,
+      "precision": 0.0,
+      "recall": 0.0,
+      "tokens": 238,
+      "tokens_leyendo_archivos": 2294,
+      "no_se": false,
+      "citas": [
+        "3-claude/departamentos/ai-engineering/agentes/lider-ai-engineering.md#Líder AI Engineering › 8. Cuándo escala",
+        "3-claude/departamentos/datos-sql/agentes/lider-datos.md#Líder de datos › 8. Cuándo escala",
+        "3-claude/departamentos/backend-apis/agentes/lider-backend.md#Líder Backend › 8. Cuándo escala",
+        "3-claude/departamentos/marketing-digital/orquestaciones/libros.md#Libros › 5. Loops de corrección",
+        "3-claude/departamentos/_plantilla/orquestacion.md#<Nombre> › 5. Loops de corrección"
+      ]
+    },
+    {
+      "id": "q02",
+      "pregunta": "¿Los repositorios que analiza la oficina se consideran de confianza?",
+      "acierta": true,
+      "rango": 1,
+      "precision": 0.2,
+      "recall": 0.5,
+      "tokens": 850,
+      "tokens_leyendo_archivos": 15745,
+      "no_se": false,
+      "citas": [
+        "DECISIONES.md#A32",
+        "3-claude/departamentos/backend-apis/compartidos/reglas.md#Reglas del piso Backend › Seguridad (siempre)",
+        "3-claude/departamentos/datos-sql/compartidos/reglas.md#Reglas del piso Datos › Seguridad (siempre)",
+        "3-claude/departamentos/frontend-ux/compartidos/reglas.md#Reglas del piso Frontend › Seguridad (siempre)",
+        "3-claude/departamentos/recepcion-triaje/compartidos/reglas.md#Reglas del piso Recepción y triaje › Seguridad (siempre)"
+      ]
+    },
+    {
+      "id": "q03",
+      "pregunta": "¿Dónde se guardan las trazas crudas de una corrida?",
+      "acierta": true,
+      "rango": 1,
+      "precision": 0.2,
+      "recall": 1.0,
+      "tokens": 1057,
+      "tokens_leyendo_archivos": 2339,
+      "no_se": false,
+      "citas": [
+        "3-claude/memoria/LEEME.md#Memoria del proyecto (hangar 11) › Episódica: las tres capas",
+        "DECISIONES.md#A48",
+        "3-claude/evals/historial/LEEME.md#Historial de corridas › Cómo se usa",
+        "DECISIONES.md#A37",
+        "3-claude/evals/historial/LEEME.md#Historial de corridas › Qué NO lleva (a propósito)"
+      ]
+    },
+    {
+      "id": "q04",
+      "pregunta": "¿Las trazas se pueden apagar?",
+      "acierta": false,
+      "rango": null,
+      "precision": 0.2,
+      "recall": 0.0,
+      "tokens": 844,
+      "tokens_leyendo_archivos": 17354,
+      "no_se": false,
+      "citas": [
+        "3-claude/departamentos/ai-engineering/agentes/ingeniero-trazas-mejora.md#Ingeniero de trazas y mejora › 6. Preguntas que le tocan",
+        "Documentación/RAG/LEEME.md#RAG › Cómo se relaciona con el resto del proyecto",
+        "DECISIONES.md#A48",
+        "3-claude/departamentos/ai-engineering/agentes/ingeniero-trazas-mejora.md#Ingeniero de trazas y mejora › 9. Instrucciones",
+        "3-claude/memoria/procedimental/LEEME.md#Memoria procedimental › Reglas"
+      ]
+    },
+    {
+      "id": "q05",
+      "pregunta": "¿Qué agentes tiene el piso Frontend?",
+      "acierta": true,
+      "rango": 1,
+      "precision": 0.4,
+      "recall": 1.0,
+      "tokens": 558,
+      "tokens_leyendo_archivos": 537,
+      "no_se": false,
+      "citas": [
+        "3-claude/departamentos/frontend-ux/LEEME.md#Piso Frontend › Equipo (7 agentes, una orquestación)",
+        "3-claude/departamentos/frontend-ux/compartidos/reglas.md#Reglas del piso Frontend",
+        "3-claude/departamentos/frontend-ux/agentes/lider-frontend.md#Líder Frontend › 1. Rol",
+        "3-claude/departamentos/frontend-ux/LEEME.md#Piso Frontend › Archivos",
+        "3-claude/departamentos/backend-apis/LEEME.md#Piso Backend › Equipo (8 agentes, una orquestación)"
+      ]
+    },
+    {
+      "id": "q06",
+      "pregunta": "¿Quién puede correr las pruebas con Vitest en Frontend?",
+      "acierta": false,
+      "rango": null,
+      "precision": 0.0,
+      "recall": 0.0,
+      "tokens": 786,
+      "tokens_leyendo_archivos": 912,
+      "no_se": false,
+      "citas": [
+        "Documentación/Frontend/pensum-frontend_v1.1_2026-11-12.md#Pensum de Frontend: de cero a experto › 8. Fase 6 — Calidad profesional › 8.2 Pruebas › Frameworks y herramientas",
+        "DECISIONES.md#A36",
+        "3-claude/departamentos/frontend-ux/agentes/tester-frontend.md#Tester Frontend › 4. Qué puede hacer",
+        "3-claude/departamentos/frontend-ux/agentes/tester-frontend.md#Tester Frontend › 8. Cuándo escala",
+        "3-claude/departamentos/frontend-ux/agentes/tester-frontend.md#Tester Frontend › 9. Instrucciones"
+      ]
+    },
+    {
+      "id": "q07",
+      "pregunta": "¿Qué es el Loop 3 de un agente?",
+      "acierta": true,
+      "rango": 1,
+      "precision": 1.0,
+      "recall": 0.5,
+      "tokens": 1005,
+      "tokens_leyendo_archivos": 44011,
+      "no_se": false,
+      "citas": [
+        "Documentación/Loop y trazas/guia-agent-loop-v1.17-2026-11-07.md#Guía de Loop Engineering con LangChain › 9El concepto: qué es el Loop 3 › Ficha del Loop 3",
+        "Documentación/Loop y trazas/guia-agent-loop-v1.17-2026-11-07.md#Guía de Loop Engineering con LangChain › 9El concepto: qué es el Loop 3",
+        "Documentación/Loop y trazas/guia-agent-loop-v1.17-2026-11-07.md#Guía de Loop Engineering con LangChain › 17Quién es quién: el agente (o rol) de cada loop, su tarea y su objetivo › La regla",
+        "Documentación/Loop y trazas/guia-agent-loop-v1.17-2026-11-07.md#Guía de Loop Engineering con LangChain › 13El concepto: qué es el Loop 4 › Los cuatro loops, uno dentro del otro",
+        "Documentación/Loop y trazas/guia-agent-loop-v1.17-2026-11-07.md#Guía de Loop Engineering con LangChain › 17Quién es quién: el agente (o rol) de cada loop, su tarea y su objetivo › Tabla: qué agente le corresponde a cada loop"
+      ]
+    },
+    {
+      "id": "q08",
+      "pregunta": "¿Qué es el hill climbing del Loop 4?",
+      "acierta": true,
+      "rango": 1,
+      "precision": 1.0,
+      "recall": 0.5,
+      "tokens": 1189,
+      "tokens_leyendo_archivos": 44011,
+      "no_se": false,
+      "citas": [
+        "Documentación/Loop y trazas/guia-agent-loop-v1.17-2026-11-07.md#Guía de Loop Engineering con LangChain › 13El concepto: qué es el Loop 4 › Hill climbing: escalar la colina con niebla",
+        "Documentación/Loop y trazas/guia-agent-loop-v1.17-2026-11-07.md#Guía de Loop Engineering con LangChain › 13El concepto: qué es el Loop 4 › Ficha del Loop 4",
+        "Documentación/Loop y trazas/guia-agent-loop-v1.17-2026-11-07.md#Guía de Loop Engineering con LangChain › 13El concepto: qué es el Loop 4 › Los cuatro loops, uno dentro del otro",
+        "Documentación/Loop y trazas/guia-agent-loop-v1.17-2026-11-07.md#Guía de Loop Engineering con LangChain › 13El concepto: qué es el Loop 4 › Cómo se sincroniza con los otros loops",
+        "Documentación/Loop y trazas/guia-agent-loop-v1.17-2026-11-07.md#Guía de Loop Engineering con LangChain › 32Registro de versiones"
+      ]
+    },
+    {
+      "id": "q09",
+      "pregunta": "¿Qué mide Context Precision en un RAG?",
+      "acierta": true,
+      "rango": 4,
+      "precision": 0.2,
+      "recall": 0.5,
+      "tokens": 896,
+      "tokens_leyendo_archivos": 13663,
+      "no_se": false,
+      "citas": [
+        "Documentación/Evals/evals-teoria.md#Evals · teoría › 5. Las 16 fórmulas › 5.11 Context precision y context recall · RAG",
+        "Documentación/Evals/evals-teoria.md#Evals · teoría › 4. Las 10 categorías de evals › 4.4 Retrieval (RAG) · La búsqueda",
+        "Documentación/RAG/decisiones-rag/decision-rag-biblioteca-oficina.md#Decisión RAG · Biblioteca de la oficina › La evidencia: se midió antes de decidir",
+        "Documentación/RAG/rag-teoria.md#RAG de punta a punta: teoría › Métricas de un RAG",
+        "Documentación/RAG/arquitectura-rag-oficina.md#Arquitectura del RAG de la oficina › Indicadores"
+      ]
+    },
+    {
+      "id": "q10",
+      "pregunta": "¿Qué es el reranking en un RAG y es obligatorio?",
+      "acierta": true,
+      "rango": 2,
+      "precision": 0.6,
+      "recall": 1.0,
+      "tokens": 1545,
+      "tokens_leyendo_archivos": 13663,
+      "no_se": false,
+      "citas": [
+        "Documentación/AI Engineer/agente-listado-v1.0-2026-11-11.md#Agente listado › 7. RAG — Retrieval-Augmented Generation (conocimiento externo)",
+        "Documentación/RAG/rag-manual-vs-frameworks.md#RAG manual vs RAG con frameworks › 4. Parte B · Construir RAG con frameworks › B7. Retriever",
+        "Documentación/RAG/LEEME.md#RAG",
+        "Documentación/RAG/rag-teoria.md#RAG de punta a punta: teoría › Los 14 pasos › Fase 3 · Operar",
+        "Documentación/RAG/rag-teoria.md#RAG de punta a punta: teoría › Los 14 pasos › Fase 2 · Consulta y streaming"
+      ]
+    },
+    {
+      "id": "q11",
+      "pregunta": "¿Cuál es el tope de tokens por llamada a un agente?",
+      "acierta": false,
+      "rango": null,
+      "precision": 0.0,
+      "recall": 0.0,
+      "tokens": 294,
+      "tokens_leyendo_archivos": 501,
+      "no_se": false,
+      "citas": [
+        "3-claude/departamentos/marketing-digital/agentes/guionista.md#Guionista",
+        "3-claude/departamentos/recepcion-triaje/orquestaciones/recepcion.md#Recepción › 8. Topes",
+        "3-claude/departamentos/backend-apis/agentes/lider-backend.md#Líder Backend",
+        "3-claude/departamentos/datos-sql/orquestaciones/nucleo-datos.md#Núcleo de Datos › 8. Topes",
+        "3-claude/departamentos/backend-apis/agentes/tester-backend.md#Tester Backend"
+      ]
+    },
+    {
+      "id": "q12",
+      "pregunta": "¿Cómo se calcula el tope de tokens por trabajo de un piso?",
+      "acierta": false,
+      "rango": null,
+      "precision": 0.0,
+      "recall": 0.0,
+      "tokens": 531,
+      "tokens_leyendo_archivos": 501,
+      "no_se": false,
+      "citas": [
+        "3-claude/arnes/topes/LEEME.md#Topes y modelos",
+        "3-claude/departamentos/ai-engineering/criterios-de-exito.md#Criterios de éxito de la fábrica › Topes que acompañan a los criterios",
+        "3-claude/departamentos/backend-apis/orquestaciones/nucleo-backend.md#Núcleo de Backend › 8. Topes",
+        "3-claude/departamentos/datos-sql/orquestaciones/nucleo-datos.md#Núcleo de Datos › 8. Topes",
+        "3-claude/departamentos/frontend-ux/orquestaciones/frontend.md#Orquestación Frontend › 8. Topes"
+      ]
+    },
+    {
+      "id": "q13",
+      "pregunta": "¿Qué revisa el Revisor de seguridad y costos de IA?",
+      "acierta": true,
+      "rango": 3,
+      "precision": 0.8,
+      "recall": 1.0,
+      "tokens": 200,
+      "tokens_leyendo_archivos": 479,
+      "no_se": false,
+      "citas": [
+        "3-claude/departamentos/ai-engineering/agentes/revisor-seguridad-costos-ia.md#Revisor de seguridad y costos de IA",
+        "3-claude/departamentos/ai-engineering/agentes/revisor-seguridad-costos-ia.md#Revisor de seguridad y costos de IA › 7. Revisión",
+        "3-claude/departamentos/ai-engineering/agentes/revisor-seguridad-costos-ia.md#Revisor de seguridad y costos de IA › 1. Rol",
+        "3-claude/departamentos/ai-engineering/rubricas/seguridad-costos.md#Rúbrica · Seguridad, permisos y costos",
+        "3-claude/departamentos/ai-engineering/agentes/revisor-seguridad-costos-ia.md#Revisor de seguridad y costos de IA › 3. Qué entrega"
+      ]
+    },
+    {
+      "id": "q14",
+      "pregunta": "¿Qué pasa si Juanse rechaza la aprobación final de un piso?",
+      "acierta": true,
+      "rango": 4,
+      "precision": 0.2,
+      "recall": 0.5,
+      "tokens": 593,
+      "tokens_leyendo_archivos": 17309,
+      "no_se": false,
+      "citas": [
+        "3-claude/departamentos/_plantilla/orquestacion.md#<Nombre> › 6. Aprobación",
+        "3-claude/rag/LEEME.md#RAG de la oficina › Comandos (desde la raíz del repositorio)",
+        "3-claude/departamentos/marketing-digital/orquestaciones/libros.md#Libros › 6. Aprobación",
+        "DECISIONES.md#A30",
+        "3-claude/catalogo-herramientas/solicitudes/LEEME.md#Solicitudes de herramientas y permisos › Cómo se decide"
+      ]
+    },
+    {
+      "id": "q15",
+      "pregunta": "¿Por qué Blockchain y Marketing digital son edificios independientes?",
+      "acierta": true,
+      "rango": 2,
+      "precision": 0.4,
+      "recall": 1.0,
+      "tokens": 1032,
+      "tokens_leyendo_archivos": 15015,
+      "no_se": false,
+      "citas": [
+        "Documentación/Pendiente para sincronizar con Gemini/v1.0_2026-11-03_estructura-para-sincronizar-con-gemini.md#Estructura para sincronizar con la parte visual de Gemini › 5. Plano del campus: frameworks de IA, edificios independientes y la torre › Edificios independientes: Blockchain y Marketing digital",
+        "DECISIONES.md#A24",
+        "Documentación/Pendiente para sincronizar con Gemini/v1.0_2026-11-03_estructura-para-sincronizar-con-gemini.md#Estructura para sincronizar con la parte visual de Gemini › 16. Bloque de datos para la app de Gemini",
+        "Documentación/Pendiente para sincronizar con Gemini/v1.0_2026-11-03_estructura-para-sincronizar-con-gemini.md#Estructura para sincronizar con la parte visual de Gemini › 5. Plano del campus: frameworks de IA, edificios independientes y la torre › Qué cambia en la torre",
+        "DECISIONES.md#P2"
+      ]
+    },
+    {
+      "id": "q16",
+      "pregunta": "¿Cuál es el stack tecnológico por defecto de la oficina?",
+      "acierta": true,
+      "rango": 1,
+      "precision": 0.4,
+      "recall": 1.0,
+      "tokens": 934,
+      "tokens_leyendo_archivos": 15266,
+      "no_se": false,
+      "citas": [
+        "DECISIONES.md#A35",
+        "Documentación/Planeación del proyecto/v1.9_2026-10-30_planeacion-oficina-ai-engineer-devminus.md#Planeación del proyecto · Oficina AI Engineer y Torre DevMinus › 7. Departamentos agentizados › 7.2Regla general: preguntar el stack tecnológico",
+        "3-claude/catalogo-herramientas/LEEME.md#Catálogo de herramientas",
+        "Documentación/Planeación del proyecto/v1.9_2026-10-30_planeacion-oficina-ai-engineer-devminus.md#Planeación del proyecto · Oficina AI Engineer y Torre DevMinus › 8. Pisos de cuartos de herramientas › Relación con la regla del stack",
+        "Documentación/Planeación del proyecto/v1.9_2026-10-30_planeacion-oficina-ai-engineer-devminus.md#Planeación del proyecto · Oficina AI Engineer y Torre DevMinus › 6. Planeación del prompt principal y estructura visual › 6.2Reglas de operación decididas"
+      ]
+    },
+    {
+      "id": "q17",
+      "pregunta": "¿En qué se diferencia el Archivador de la memoria?",
+      "acierta": true,
+      "rango": 1,
+      "precision": 0.4,
+      "recall": 1.0,
+      "tokens": 1194,
+      "tokens_leyendo_archivos": 15015,
+      "no_se": false,
+      "citas": [
+        "DECISIONES.md#A34",
+        "DECISIONES.md#A19",
+        "Documentación/Artefactos Candidatos/indice-artefactos_v1.1_2026-11-01.md#Índice de artefactos › Artefactos › Nudo de memoria",
+        "3-claude/departamentos/ai-engineering/agentes/ingeniero-memoria-rag.md#Ingeniero de memoria y RAG › 1. Rol",
+        "Documentación/RAG/rag-manual-vs-frameworks.md#RAG manual vs RAG con frameworks › 3. Parte A · Construir RAG a mano (sin frameworks) › A5. Guardar en un almacén vectorial"
+      ]
+    },
+    {
+      "id": "q18",
+      "pregunta": "¿Qué herramientas de agente hay en el catálogo?",
+      "acierta": false,
+      "rango": null,
+      "precision": 0.0,
+      "recall": 0.0,
+      "tokens": 936,
+      "tokens_leyendo_archivos": 1124,
+      "no_se": false,
+      "citas": [
+        "3-claude/arnes/permisos-por-rol/LEEME.md#Permisos por rol",
+        "3-claude/catalogo-herramientas/LEEME.md#Catálogo de herramientas",
+        "Documentación/Planeación del proyecto/v1.9_2026-10-30_planeacion-oficina-ai-engineer-devminus.md#Planeación del proyecto · Oficina AI Engineer y Torre DevMinus › 8. Pisos de cuartos de herramientas › Reglas del catálogo",
+        "Documentación/AI Engineer/agente-listado-v1.0-2026-11-11.md#Agente listado › 17. Checklist para el proyecto › 17.7 Herramientas (conceptos 43 a 49)",
+        "Documentación/Planeación del proyecto/v1.9_2026-10-30_planeacion-oficina-ai-engineer-devminus.md#Planeación del proyecto · Oficina AI Engineer y Torre DevMinus › 7. Departamentos agentizados › Quién pregunta qué cuando falta un dato"
+      ]
+    },
+    {
+      "id": "q19",
+      "pregunta": "¿Qué es el first-pass rate?",
+      "acierta": true,
+      "rango": 1,
+      "precision": 0.4,
+      "recall": 1.0,
+      "tokens": 1271,
+      "tokens_leyendo_archivos": 7831,
+      "no_se": false,
+      "citas": [
+        "Documentación/Evals/evals-teoria.md#Evals · teoría › 5. Las 16 fórmulas › 5.5 Lift · Mejora del reintento",
+        "Documentación/Loop y trazas/guia-agent-loop-v1.17-2026-11-07.md#Guía de Loop Engineering con LangChain › 27Método para bajar el costo, paso a paso › Cómo se mueve un número: causa y efecto",
+        "Documentación/Loop y trazas/guia-agent-loop-v1.17-2026-11-07.md#Guía de Loop Engineering con LangChain › 18Qué debe mirar el agente analista: 28 parámetros y patrones que llevan a decisiones › A · Calidad: ¿el agente acierta?",
+        "Documentación/Evals/evals-teoria.md#Evals · teoría › 5. Las 16 fórmulas › 5.3 First-pass rate · Aprobado al primer intento",
+        "Documentación/Loop y trazas/guia-agent-loop-v1.17-2026-11-07.md#Guía de Loop Engineering con LangChain › 21Los indicadores y cómo leerlos"
+      ]
+    },
+    {
+      "id": "q20",
+      "pregunta": "¿Cuáles son las cinco capas del checklist de ingeniería agéntica?",
+      "acierta": true,
+      "rango": 1,
+      "precision": 1.0,
+      "recall": 1.0,
+      "tokens": 535,
+      "tokens_leyendo_archivos": 8768,
+      "no_se": false,
+      "citas": [
+        "Documentación/AI Engineer/checklist-ingenieria-agentica-teoria.md#Checklist completo: ingeniería agéntica (solo teoría) › 12. Capa 5 · Seguridad y gobernanza",
+        "Documentación/AI Engineer/checklist-ingenieria-agentica-teoria.md#Checklist completo: ingeniería agéntica (solo teoría) › 5. Mapa de ubicación por capas y frameworks",
+        "Documentación/AI Engineer/checklist-ingenieria-agentica-teoria.md#Checklist completo: ingeniería agéntica (solo teoría) › 5. Mapa de ubicación por capas y frameworks › Qué framework aplica en cada capa",
+        "Documentación/AI Engineer/checklist-ingenieria-agentica-teoria.md#Checklist completo: ingeniería agéntica (solo teoría) › 4. Dónde ubicar cada cosa › Dónde ubicar cada lista",
+        "Documentación/AI Engineer/checklist-ingenieria-agentica-teoria.md#Checklist completo: ingeniería agéntica (solo teoría) › 5. Mapa de ubicación por capas y frameworks › Las dos listas y su nombre técnico"
+      ]
+    },
+    {
+      "id": "q21",
+      "pregunta": "¿Qué es la idempotencia en una orquestación?",
+      "acierta": true,
+      "rango": 2,
+      "precision": 0.4,
+      "recall": 1.0,
+      "tokens": 750,
+      "tokens_leyendo_archivos": 8768,
+      "no_se": false,
+      "citas": [
+        "3-claude/departamentos/ai-engineering/agentes/ingeniero-orquestacion.md#Ingeniero de orquestación › 1. Rol",
+        "Documentación/AI Engineer/checklist-ingenieria-agentica-teoria.md#Checklist completo: ingeniería agéntica (solo teoría) › 10. Capa 3 · Orquestación multiagente › O8 · Idempotencia",
+        "3-claude/departamentos/ai-engineering/agentes/ingeniero-orquestacion.md#Ingeniero de orquestación",
+        "Documentación/AI Engineer/checklist-ingenieria-agentica-teoria.md#Checklist completo: ingeniería agéntica (solo teoría) › 2. Lista 1 · Diseño de orquestación multiagente › Qué tener en cuenta en una orquestación",
+        "3-claude/departamentos/_plantilla/orquestacion.md#<Nombre> › 2. Entrada"
+      ]
+    },
+    {
+      "id": "q22",
+      "pregunta": "¿Qué hace el Ingeniero de migración de datos antes de tocar datos reales?",
+      "acierta": true,
+      "rango": 1,
+      "precision": 1.0,
+      "recall": 0.5,
+      "tokens": 415,
+      "tokens_leyendo_archivos": 1376,
+      "no_se": false,
+      "citas": [
+        "3-claude/departamentos/datos-sql/agentes/ingeniero-migracion-datos.md#Ingeniero de migración de datos › 1. Rol",
+        "3-claude/departamentos/datos-sql/agentes/ingeniero-migracion-datos.md#Ingeniero de migración de datos › 4. Qué puede hacer",
+        "3-claude/departamentos/datos-sql/agentes/ingeniero-migracion-datos.md#Ingeniero de migración de datos › 3. Qué entrega",
+        "3-claude/departamentos/datos-sql/agentes/ingeniero-migracion-datos.md#Ingeniero de migración de datos › 9. Instrucciones",
+        "3-claude/departamentos/datos-sql/agentes/ingeniero-migracion-datos.md#Ingeniero de migración de datos"
+      ]
+    },
+    {
+      "id": "q23",
+      "pregunta": "¿Quién escribe el contrato de API en Backend?",
+      "acierta": true,
+      "rango": 2,
+      "precision": 0.6,
+      "recall": 1.0,
+      "tokens": 1143,
+      "tokens_leyendo_archivos": 1416,
+      "no_se": false,
+      "citas": [
+        "Documentación/Planeación del proyecto/v1.9_2026-10-30_planeacion-oficina-ai-engineer-devminus.md#Planeación del proyecto · Oficina AI Engineer y Torre DevMinus › 7. Departamentos agentizados › 7.5Departamento 3: Backend y APIs",
+        "3-claude/departamentos/backend-apis/agentes/arquitecto-api.md#Arquitecto de API › 9. Instrucciones",
+        "3-claude/departamentos/backend-apis/orquestaciones/nucleo-backend.md#Núcleo de Backend › 3. Loop principal",
+        "3-claude/departamentos/backend-apis/agentes/arquitecto-api.md#Arquitecto de API › 2. Qué recibe",
+        "3-claude/departamentos/backend-apis/agentes/tester-backend.md#Tester Backend › 9. Instrucciones"
+      ]
+    },
+    {
+      "id": "q24",
+      "pregunta": "¿Cuándo hace falta un RAG y cuándo no?",
+      "acierta": true,
+      "rango": 3,
+      "precision": 0.2,
+      "recall": 0.5,
+      "tokens": 1237,
+      "tokens_leyendo_archivos": 4042,
+      "no_se": false,
+      "citas": [
+        "Documentación/AI Engineer/agente-listado-v1.0-2026-11-11.md#Agente listado › 17. Checklist para el proyecto › 17.6 RAG (conceptos 33 a 42)",
+        "Documentación/AI Engineer/agente-listado-v1.0-2026-11-11.md#Agente listado › 17. Checklist para el proyecto › 17.12 Evals (conceptos 72 a 77)",
+        "Documentación/Planeación del proyecto/claude-replanteo-piso-ai-engineering.md#Mensaje para la sesión de Claude del proyecto de Dubái: replantear el piso AI Engineering › Mensaje para pegar",
+        "Documentación/RAG/rag-manual-vs-frameworks.md#RAG manual vs RAG con frameworks › 3. Parte A · Construir RAG a mano (sin frameworks) › A7. Recuperar los trozos relevantes (retrieval)",
+        "Documentación/RAG/rag-manual-vs-frameworks.md#RAG manual vs RAG con frameworks › 3. Parte A · Construir RAG a mano (sin frameworks) › A12. Dar herramientas al modelo (opcional)"
+      ]
+    },
+    {
+      "id": "q25",
+      "pregunta": "¿Cuándo se justifica dividir un departamento en células?",
+      "acierta": true,
+      "rango": 3,
+      "precision": 0.2,
+      "recall": 0.5,
+      "tokens": 636,
+      "tokens_leyendo_archivos": 15015,
+      "no_se": false,
+      "citas": [
+        "Documentación/Planeación del proyecto/v1.1_2026-11-03_arnes-compartido-oficina-devminus.md#Arnés de agentes: tres niveles y células › 4. Células dentro de un departamento",
+        "Documentación/Planeación del proyecto/v1.1_2026-11-03_arnes-compartido-oficina-devminus.md#Arnés de agentes: tres niveles y células › 4. Células dentro de un departamento › 4.1 Cuándo una célula se justifica",
+        "DECISIONES.md#A9",
+        "Documentación/Planeación del proyecto/v1.1_2026-11-03_arnes-compartido-oficina-devminus.md#Arnés de agentes: tres niveles y células › 4. Células dentro de un departamento › 4.3 Identidad y ubicación de una célula",
+        "Documentación/Planeación del proyecto/v1.1_2026-11-03_arnes-compartido-oficina-devminus.md#Arnés de agentes: tres niveles y células › 4. Células dentro de un departamento › 4.2 Reglas"
+      ]
+    },
+    {
+      "id": "q26",
+      "pregunta": "¿Qué carpeta no puede editar Claude?",
+      "acierta": true,
+      "rango": 4,
+      "precision": 0.2,
+      "recall": 1.0,
+      "tokens": 967,
+      "tokens_leyendo_archivos": 730,
+      "no_se": false,
+      "citas": [
+        "3-claude/LEEME.md#3-claude — todo lo que se hace desde Claude",
+        "LEEME.md#Oficina agéntica DevMinus Dubái › Archivos de la raíz y de quién son",
+        "3-claude/LEEME.md#3-claude — todo lo que se hace desde Claude › Qué va aquí",
+        "CLAUDE.md#Oficina agéntica DevMinus Dubái › Excepción a la plantilla del laboratorio",
+        "NOTAS.md#Notas del proyecto › 2026-11-01"
+      ]
+    },
+    {
+      "id": "q27",
+      "pregunta": "¿Qué es un grader o revisor del Loop 2?",
+      "acierta": false,
+      "rango": null,
+      "precision": 0.0,
+      "recall": 0.0,
+      "tokens": 1196,
+      "tokens_leyendo_archivos": 2822,
+      "no_se": false,
+      "citas": [
+        "Documentación/Loop y trazas/guia-agent-loop-v1.17-2026-11-07.md#Guía de Loop Engineering con LangChain › 7El concepto: qué es el Loop 2 › Las tres piezas clave",
+        "Documentación/Loop y trazas/guia-agent-loop-v1.17-2026-11-07.md#Guía de Loop Engineering con LangChain › 8Cómo se construye el Loop 2 › Variables nuevas que agrega el Loop 2",
+        "Documentación/Loop y trazas/guia-agent-loop-v1.17-2026-11-07.md#Guía de Loop Engineering con LangChain › 21Los indicadores y cómo leerlos › Cómo leer los números juntos",
+        "Documentación/Loop y trazas/guia-agent-loop-v1.17-2026-11-07.md#Guía de Loop Engineering con LangChain › 8Cómo se construye el Loop 2",
+        "Documentación/Loop y trazas/guia-agent-loop-v1.17-2026-11-07.md#Guía de Loop Engineering con LangChain › 18Qué debe mirar el agente analista: 28 parámetros y patrones que llevan a decisiones › E · Señales de usuarios: lo que el revisor no vio"
+      ]
+    },
+    {
+      "id": "q28",
+      "pregunta": "¿Desde dónde se puede responder una aprobación y cuál gana?",
+      "acierta": true,
+      "rango": 1,
+      "precision": 0.4,
+      "recall": 1.0,
+      "tokens": 1051,
+      "tokens_leyendo_archivos": 2294,
+      "no_se": false,
+      "citas": [
+        "3-claude/arnes/motor/LEEME.md#Motor mínimo del arnés › Reglas que hace cumplir",
+        "Documentación/Pendiente para sincronizar con Gemini/v1.0_2026-11-03_estructura-para-sincronizar-con-gemini.md#Estructura para sincronizar con la parte visual de Gemini › 3. Hangar 12 · Centro de operaciones (en la plaza central) › Reglas",
+        "3-claude/departamentos/backend-apis/orquestaciones/nucleo-backend.md#Núcleo de Backend › 6. Aprobación",
+        "3-claude/arnes/motor/LEEME.md#Motor mínimo del arnés",
+        "3-claude/departamentos/recepcion-triaje/orquestaciones/recepcion.md#Recepción › 6. Aprobación"
+      ]
+    },
+    {
+      "id": "q29",
+      "pregunta": "¿Qué hace el Analista de rendimiento de Marketing digital?",
+      "acierta": false,
+      "rango": null,
+      "precision": 0.4,
+      "recall": 0.0,
+      "tokens": 655,
+      "tokens_leyendo_archivos": 373,
+      "no_se": false,
+      "citas": [
+        "3-claude/departamentos/marketing-digital/agentes/analista-rendimiento.md#Analista de rendimiento",
+        "3-claude/departamentos/marketing-digital/agentes/analista-rendimiento.md#Analista de rendimiento › 9. Instrucciones",
+        "3-claude/departamentos/marketing-digital/LEEME.md#Marketing digital › Equipo (13 agentes, dos orquestaciones)",
+        "Documentación/Marketing digital/v1.0_2026-11-06_flujo-marketing-digital.md#Flujo de Marketing digital › Orquestación 2 · Videos y canal (pasos 9 a 16) › Analista de rendimiento",
+        "3-claude/departamentos/marketing-digital/agentes/lider-marketing-digital.md#Líder de marketing digital › 2. Qué recibe"
+      ]
+    },
+    {
+      "id": "q30",
+      "pregunta": "¿Qué candidato aplazado hay para la entrada de proyectos por artefacto?",
+      "acierta": true,
+      "rango": 2,
+      "precision": 0.6,
+      "recall": 1.0,
+      "tokens": 614,
+      "tokens_leyendo_archivos": 15015,
+      "no_se": false,
+      "citas": [
+        "3-claude/departamentos/recepcion-triaje/LEEME.md#Piso Recepción y triaje › No construido todavía",
+        "DECISIONES.md#P25",
+        "DECISIONES.md#P13",
+        "Documentación/Evals/LEEME.md#Evals › Cuando saquemos nuestros propios evals",
+        "DECISIONES.md#A33"
+      ]
+    },
+    {
+      "id": "q31",
+      "pregunta": "¿Qué datos guarda una traza y cuáles no?",
+      "acierta": true,
+      "rango": 1,
+      "precision": 0.2,
+      "recall": 1.0,
+      "tokens": 910,
+      "tokens_leyendo_archivos": 2339,
+      "no_se": false,
+      "citas": [
+        "3-claude/memoria/LEEME.md#Memoria del proyecto (hangar 11) › Configuración de las trazas (regla A37: encendidas desde el primer día)",
+        "Documentación/Loop y trazas/guia-agent-loop-v1.17-2026-11-07.md#Guía de Loop Engineering con LangChain › 18Qué debe mirar el agente analista: 28 parámetros y patrones que llevan a decisiones › F · Salud del propio ciclo de mejora",
+        "Documentación/Loop y trazas/guia-agent-loop-v1.17-2026-11-07.md#Guía de Loop Engineering con LangChain › 19Cuándo compartir loops entre agentes: beneficios, límites, costos y tips › La traza cuando varios agentes comparten componentes › Cómo se ve un caso que pasa por varios agentes",
+        "Documentación/Loop y trazas/guia-agent-loop-v1.17-2026-11-07.md#Guía de Loop Engineering con LangChain › 19Cuándo compartir loops entre agentes: beneficios, límites, costos y tips › La traza cuando varios agentes comparten componentes",
+        "Documentación/Loop y trazas/guia-agent-loop-v1.17-2026-11-07.md#Guía de Loop Engineering con LangChain › 19Cuándo compartir loops entre agentes: beneficios, límites, costos y tips › Cómo se guarda la traza › Ruta A, con LangSmith"
+      ]
+    },
+    {
+      "id": "q32",
+      "pregunta": "¿Cuál es el loop del piso Datos y cuántas aprobaciones tiene?",
+      "acierta": true,
+      "rango": 1,
+      "precision": 0.2,
+      "recall": 0.5,
+      "tokens": 1327,
+      "tokens_leyendo_archivos": 15801,
+      "no_se": false,
+      "citas": [
+        "3-claude/departamentos/datos-sql/orquestaciones/nucleo-datos.md#Núcleo de Datos › 6. Aprobación",
+        "Documentación/Pendiente para sincronizar con Gemini/v1.0_2026-11-03_estructura-para-sincronizar-con-gemini.md#Estructura para sincronizar con la parte visual de Gemini › 16. Bloque de datos para la app de Gemini",
+        "3-claude/departamentos/datos-sql/proceso.md#Piso Datos · el proceso de datos frente a lo que tenemos",
+        "Documentación/Pendiente para sincronizar con Gemini/v1.0_2026-11-03_estructura-para-sincronizar-con-gemini.md#Estructura para sincronizar con la parte visual de Gemini › 3. Hangar 12 · Centro de operaciones (en la plaza central) › Reglas",
+        "3-claude/departamentos/datos-sql/compartidos/reglas.md#Reglas del piso Datos › Trabajo"
+      ]
+    }
+  ]
+}

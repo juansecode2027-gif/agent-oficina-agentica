@@ -97,7 +97,7 @@ class Eleccion(Base):
         aplicada = next(e for e in res.eventos if e["tipo"] == "rubrica_aplicada")
         self.assertEqual((aplicada["rubrica"], aplicada["enfoque"], aplicada["version"]), ("tokens/evaluacion", "tokens", version_de("enfoques", "tokens", "evaluacion.md")))
         cal = next(e for e in res.eventos if e["tipo"] == "calificacion_rubrica")
-        self.assertEqual((cal["total"], cal["cumplen"], cal["no_cumplen"], cal["completa"]), (12, ["B1"], ["T2:bloquea"], False))
+        self.assertEqual((cal["total"], cal["cumplen"], cal["no_cumplen"], cal["completa"]), (13, ["B1"], ["T2:bloquea"], False))
 
     def test_sin_enfoque_la_traza_dice_enfoque_nulo(self):
         res = self.ejecutor(ClaudeCodeFalso()).ejecutar(self.perfiles["evaluador-ia"], self.paso("evaluacion"), 1)
