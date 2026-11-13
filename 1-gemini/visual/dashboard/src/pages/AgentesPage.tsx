@@ -21,6 +21,7 @@ import {
   Clock,
   ArrowRight,
   FileText,
+  Building2,
 } from 'lucide-react';
 import { useDashboardStore } from '../store/useDashboardStore';
 import {
@@ -31,12 +32,18 @@ import {
 import { SectionHeader } from '../components/common/SectionHeader';
 import { SectionPillsNav } from '../components/common/SectionPillsNav';
 import { EmptyState } from '../components/common/EmptyState';
+import { getDepartmentDotColor } from '../lib/accents';
 import { cn } from '../lib/utils';
 
-interface AgenteItem {
+export interface AgenteItem {
   id: string;
+  numero?: number;
   nombre: string;
   rol: string;
+  departamento?: {
+    id: string;
+    nombre: string;
+  };
   modelo: string;
   modelo_router: string;
   ficha: {
@@ -47,18 +54,50 @@ interface AgenteItem {
   pasos: string[];
   tokens_ultima_corrida: number | null;
   costo_ultima_corrida_usd: number | null;
+  ruta?: {
+    route: string;
+    departamento?: string;
+    agente?: string;
+  };
+}
+
+export interface DepartamentoInfo {
+  id: string;
+  nombre: string;
+  activo: boolean;
+  agentes_total: number;
+  opus: number;
+  sonnet: number;
+  haiku: number;
+  fichas_aprobadas: number;
+  estado: 'con-agentes' | 'sin-agentes';
+  ruta: {
+    route: string;
+    departamento?: string;
+  };
 }
 
 interface BloquesAgentes {
-  departamento: {
+  departamento?: {
     id: string;
     nombre: string;
   };
+  departamentos?: DepartamentoInfo[];
   agentes: AgenteItem[];
 }
 
 export const AgentesPage: React.FC = () => {
-  const { alcance, repo, setActiveRoute, modo } = useDashboardStore();
+  const {
+    alcance,
+    repo,
+    setActiveRoute,
+    modo,
+    departamento: selectedDept,
+    agente: targetAgent,
+    setDepartamento,
+    setAgente,
+  } = useDashboardStore();
+
   const isLight = modo === 'claro';
   const [data, setData] = useState<SectionPayload<BloquesAgentes> | null>(null);
   const [loading, setLoading] = useState(true);
@@ -85,6 +124,20 @@ export const AgentesPage: React.FC = () => {
     };
   }, [alcance, repo]);
 
+  const { agentes = [], departamentos = [], departamento: singleDept } = data?.bloques || {};
+
+  // Auto-apertura de agente cuando viene por URL / store
+  useEffect(() => {
+    if (agentes.length > 0 && targetAgent) {
+      const found = agentes.find(
+        (a) => a.id === targetAgent || a.id.toLowerCase().includes(targetAgent.toLowerCase())
+      );
+      if (found) {
+        setSelectedAgent(found);
+      }
+    }
+  }, [agentes, targetAgent]);
+
   if (loading) {
     return (
       <div className="space-y-6 animate-pulse">
@@ -104,8 +157,6 @@ export const AgentesPage: React.FC = () => {
       </div>
     );
   }
-
-  const { agentes = [], departamento } = data.bloques || {};
 
   // Función para obtener la identidad de color y rol del agente adaptada al entorno
   const getAgentRoleIdentity = (ag: AgenteItem) => {
@@ -182,8 +233,18 @@ export const AgentesPage: React.FC = () => {
     };
   };
 
-  // Filtrado de agentes
+  // Filtrado de agentes por departamento, modelo y búsqueda
+  const currentDeptInfo = departamentos.find((d) => d.id === selectedDept);
+  const isDeptInactive = currentDeptInfo && !currentDeptInfo.activo && currentDeptInfo.agentes_total > 0;
+
   const filteredAgentes = agentes.filter((ag) => {
+    // Filtro por departamento
+    if (selectedDept) {
+      const agDeptId = ag.departamento?.id;
+      if (agDeptId && agDeptId !== selectedDept) return false;
+      if (!agDeptId && !ag.id.includes(selectedDept)) return false;
+    }
+
     const isOpus = ag.modelo.toLowerCase().includes('opus');
     const isSonnet = ag.modelo.toLowerCase().includes('sonnet');
     const routerDifiere = ag.modelo.toLowerCase() !== ag.modelo_router.toLowerCase();
@@ -205,7 +266,7 @@ export const AgentesPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* Botón de regreso a Inicio y Departamento */}
+      {/* Botón de regreso a Inicio y Departamento Activo */}
       <div className="flex items-center justify-between">
         <button
           onClick={() => setActiveRoute('inicio')}
@@ -215,14 +276,25 @@ export const AgentesPage: React.FC = () => {
           <span>Volver a Inicio</span>
         </button>
 
-        {departamento && (
+        <div className="flex items-center gap-2">
+          {selectedDept && (
+            <button
+              onClick={() => setDepartamento(null)}
+              className="text-xs text-purple-600 dark:text-purple-400 hover:underline flex items-center gap-1"
+            >
+              <span>Ver todos los departamentos</span>
+              <X className="w-3.5 h-3.5" />
+            </button>
+          )}
+
           <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/10 border border-purple-500/20 shadow-2xs">
             <span className="w-2 h-2 rounded-full bg-purple-500 animate-pulse" />
             <span className="text-xs font-semibold text-purple-700 dark:text-purple-300">
-              Piso {departamento.nombre} · {agentes.length} Agentes
+              {selectedDept ? `Departamento: ${currentDeptInfo?.nombre || selectedDept}` : 'Todos los departamentos'} ·{' '}
+              {filteredAgentes.length} Agentes
             </span>
           </div>
-        )}
+        </div>
       </div>
 
       {/* Encabezado y KPIs con Identidad de Color y Branding */}
@@ -238,6 +310,82 @@ export const AgentesPage: React.FC = () => {
 
       {/* Fila de navegación rápida entre secciones */}
       <SectionPillsNav />
+
+      {/* =========================================================================
+          PANEL DE DEPARTAMENTOS (Contrato §11)
+         ========================================================================= */}
+      {departamentos.length > 0 && (
+        <div className="space-y-2">
+          <div className="flex items-center justify-between text-xs text-text-muted font-mono">
+            <span className="flex items-center gap-1.5 font-bold uppercase tracking-wider text-text">
+              <Building2 className="w-3.5 h-3.5 text-purple-500" />
+              Departamentos de la Torre
+            </span>
+            <span>Selecciona un departamento para filtrar su equipo</span>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-2.5">
+            {/* Botón "Todos los departamentos" */}
+            <button
+              onClick={() => setDepartamento(null)}
+              className={cn(
+                'p-3 rounded-xl border text-left transition-all duration-150 cursor-pointer flex flex-col justify-between shadow-2xs',
+                selectedDept === null
+                  ? 'bg-sel text-sel-t font-semibold shadow-xs border-current'
+                  : 'bg-surface hover:bg-surface-2 text-text border-border'
+              )}
+            >
+              <div className="text-xs font-bold truncate">Todos</div>
+              <div className="text-[10px] text-text-muted mt-1 font-mono">
+                {agentes.length} agentes
+              </div>
+            </button>
+
+            {/* Un botón por departamento */}
+            {departamentos.map((dept) => {
+              const isSelected = selectedDept === dept.id;
+              const isSinAgentes = dept.estado === 'sin-agentes';
+              const dotColor = getDepartmentDotColor(dept.id, modo);
+
+              return (
+                <button
+                  key={dept.id}
+                  disabled={isSinAgentes}
+                  onClick={() => setDepartamento(dept.id)}
+                  className={cn(
+                    'p-3 rounded-xl border text-left transition-all duration-150 flex flex-col justify-between shadow-2xs relative overflow-hidden',
+                    isSinAgentes
+                      ? 'opacity-50 cursor-not-allowed bg-surface-2/40 border-border'
+                      : isSelected
+                      ? 'bg-sel text-sel-t font-semibold shadow-xs border-current cursor-pointer'
+                      : 'bg-surface hover:bg-surface-2 text-text border-border cursor-pointer'
+                  )}
+                >
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    <span
+                      className="w-2 h-2 rounded-full shrink-0 shadow-2xs"
+                      style={{ backgroundColor: dotColor }}
+                    />
+                    <span className="text-xs font-bold truncate">
+                      {dept.nombre}
+                    </span>
+                  </div>
+
+                  <div className="text-[10px] mt-1 font-mono text-text-muted truncate">
+                    {isSinAgentes ? (
+                      <span className="italic">Sin agentes todavía</span>
+                    ) : (
+                      <span>
+                        {dept.agentes_total} ag · {dept.opus} Op / {dept.sonnet} So
+                      </span>
+                    )}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       {/* Barra de Búsqueda, Filtros y Switch de Vista */}
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 p-3 rounded-2xl bg-surface border border-border shadow-xs">
@@ -257,7 +405,7 @@ export const AgentesPage: React.FC = () => {
                 : 'bg-surface-2 text-text-muted hover:text-text border border-border'
             )}
           >
-            Todos ({agentes.length})
+            Todos ({filteredAgentes.length})
           </button>
 
           <button
@@ -270,7 +418,7 @@ export const AgentesPage: React.FC = () => {
             )}
           >
             <Sparkles className="w-3 h-3 text-amber-600 dark:text-amber-400" />
-            Opus ({agentes.filter((a) => a.modelo.toLowerCase().includes('opus')).length})
+            Opus ({filteredAgentes.filter((a) => a.modelo.toLowerCase().includes('opus')).length})
           </button>
 
           <button
@@ -283,7 +431,7 @@ export const AgentesPage: React.FC = () => {
             )}
           >
             <Cpu className="w-3 h-3 text-sky-600 dark:text-sky-400" />
-            Sonnet ({agentes.filter((a) => a.modelo.toLowerCase().includes('sonnet')).length})
+            Sonnet ({filteredAgentes.filter((a) => a.modelo.toLowerCase().includes('sonnet')).length})
           </button>
 
           <button
@@ -343,7 +491,17 @@ export const AgentesPage: React.FC = () => {
       </div>
 
       {/* Contenedor Principal: Vista Tabla o Vista Grid */}
-      {filteredAgentes.length === 0 ? (
+      {isDeptInactive ? (
+        <div className="rounded-2xl border border-border bg-surface p-8 text-center space-y-2">
+          <Building2 className="w-8 h-8 text-text-muted mx-auto opacity-40" />
+          <h3 className="text-sm font-bold text-text">
+            Este departamento todavía no tiene agentes con datos medidos.
+          </h3>
+          <p className="text-xs text-text-muted max-w-md mx-auto">
+            Las especificaciones y fichas existen en el repositorio, pero aún no se han registrado corridas activas de ejecución.
+          </p>
+        </div>
+      ) : filteredAgentes.length === 0 ? (
         <EmptyState
           titulo="No se encontraron agentes"
           mensaje="Ningún agente coincide con los filtros o el término de búsqueda ingresado."
@@ -357,7 +515,7 @@ export const AgentesPage: React.FC = () => {
                 Catálogo de Agentes Autónomos ({filteredAgentes.length})
               </h3>
               <span className="px-2 py-0.5 rounded-full bg-purple-500/10 text-purple-700 dark:text-purple-300 text-[10px] font-mono font-semibold">
-                Contrato A51
+                Contrato A51 / A59
               </span>
             </div>
             <span className="text-[11px] text-text-faint">
@@ -369,7 +527,9 @@ export const AgentesPage: React.FC = () => {
             <table className="w-full text-left text-xs">
               <thead className="bg-surface-2 text-text-muted border-b border-border text-[11px]">
                 <tr>
+                  <th className="px-3 py-3 font-semibold text-center w-12">#</th>
                   <th className="px-4 py-3 font-semibold">Agente & Identidad</th>
+                  <th className="px-4 py-3 font-semibold">Departamento</th>
                   <th className="px-4 py-3 font-semibold">Especialidad / Rol</th>
                   <th className="px-4 py-3 font-semibold">Modelo Asignado</th>
                   <th className="px-4 py-3 font-semibold">Router en Sombra</th>
@@ -381,10 +541,14 @@ export const AgentesPage: React.FC = () => {
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
-                {filteredAgentes.map((ag) => {
+                {filteredAgentes.map((ag, idx) => {
                   const roleId = getAgentRoleIdentity(ag);
                   const isOpus = ag.modelo.toLowerCase().includes('opus');
                   const routerDifiere = ag.modelo.toLowerCase() !== ag.modelo_router.toLowerCase();
+                  const deptId = ag.departamento?.id;
+                  const deptNombre = ag.departamento?.nombre || 'AI Engineering';
+                  const dotColor = getDepartmentDotColor(deptId, modo);
+                  const numDisplay = ag.numero ?? idx + 1;
 
                   return (
                     <tr
@@ -392,6 +556,11 @@ export const AgentesPage: React.FC = () => {
                       onClick={() => setSelectedAgent(ag)}
                       className="hover:bg-purple-500/[0.03] transition-colors cursor-pointer group"
                     >
+                      {/* Número de posición dentro del departamento */}
+                      <td className="px-3 py-3.5 text-center font-mono font-bold text-text-faint text-xs">
+                        #{numDisplay}
+                      </td>
+
                       {/* Agente: Avatar + Nombre + ID */}
                       <td className="px-4 py-3.5 font-medium text-text">
                         <div className="flex items-center gap-3">
@@ -412,6 +581,17 @@ export const AgentesPage: React.FC = () => {
                             </div>
                           </div>
                         </div>
+                      </td>
+
+                      {/* Departamento con punto de color */}
+                      <td className="px-4 py-3.5">
+                        <span className="inline-flex items-center gap-1.5 text-xs text-text font-medium">
+                          <span
+                            className="w-2 h-2 rounded-full shadow-2xs shrink-0"
+                            style={{ backgroundColor: dotColor }}
+                          />
+                          <span className="truncate max-w-[120px]">{deptNombre}</span>
+                        </span>
                       </td>
 
                       {/* Rol */}
@@ -503,12 +683,16 @@ export const AgentesPage: React.FC = () => {
 
                       {/* Tokens */}
                       <td className="px-4 py-3.5 font-mono text-text text-xs">
-                        {formatValue(ag.tokens_ultima_corrida, 'tokens', 'entero')}
+                        {ag.tokens_ultima_corrida !== null
+                          ? formatValue(ag.tokens_ultima_corrida, 'tokens', 'entero')
+                          : '—'}
                       </td>
 
                       {/* Costo USD */}
                       <td className="px-4 py-3.5 font-mono font-bold text-text text-xs">
-                        {formatValue(ag.costo_ultima_corrida_usd, 'usd', 'usd')}
+                        {ag.costo_ultima_corrida_usd !== null
+                          ? formatValue(ag.costo_ultima_corrida_usd, 'usd', 'usd')
+                          : '—'}
                       </td>
 
                       {/* Acción Detalle */}
@@ -528,10 +712,14 @@ export const AgentesPage: React.FC = () => {
       ) : (
         /* ================= VISTA FICHAS VISUALES (GRID DE TARJETAS) ================= */
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-          {filteredAgentes.map((ag) => {
+          {filteredAgentes.map((ag, idx) => {
             const roleId = getAgentRoleIdentity(ag);
             const isOpus = ag.modelo.toLowerCase().includes('opus');
             const routerDifiere = ag.modelo.toLowerCase() !== ag.modelo_router.toLowerCase();
+            const deptId = ag.departamento?.id;
+            const deptNombre = ag.departamento?.nombre || 'AI Engineering';
+            const dotColor = getDepartmentDotColor(deptId, modo);
+            const numDisplay = ag.numero ?? idx + 1;
 
             return (
               <div
@@ -543,7 +731,6 @@ export const AgentesPage: React.FC = () => {
                   borderTopColor: roleId.accentColor,
                 }}
               >
-                {/* Cabecera de la Ficha: Avatar, Nombre, ID y Modelo */}
                 <div>
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-center gap-3">
@@ -556,9 +743,14 @@ export const AgentesPage: React.FC = () => {
                         <Bot className="w-5 h-5" />
                       </div>
                       <div>
-                        <h4 className="font-bold text-sm text-text group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors">
-                          {ag.nombre}
-                        </h4>
+                        <div className="flex items-center gap-1.5">
+                          <span className="text-[10px] font-mono font-bold text-text-faint">
+                            #{numDisplay}
+                          </span>
+                          <h4 className="font-bold text-sm text-text group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors truncate">
+                            {ag.nombre}
+                          </h4>
+                        </div>
                         <span className="text-[10px] font-mono text-text-faint">
                           {ag.id}
                         </span>
@@ -578,8 +770,16 @@ export const AgentesPage: React.FC = () => {
                     )}
                   </div>
 
-                  {/* Etiqueta de Rol */}
-                  <div className="mt-3">
+                  {/* Departamento y Rol */}
+                  <div className="mt-3 flex items-center gap-2 flex-wrap">
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-surface-2 border border-border text-[10px] font-medium text-text">
+                      <span
+                        className="w-1.5 h-1.5 rounded-full"
+                        style={{ backgroundColor: dotColor }}
+                      />
+                      <span>{deptNombre}</span>
+                    </span>
+
                     <span
                       className={cn(
                         'inline-block px-2.5 py-0.5 rounded-lg text-[10px] font-semibold tracking-wide border',
@@ -614,7 +814,9 @@ export const AgentesPage: React.FC = () => {
                       Ficha v{ag.ficha.version} · {ag.pasos?.length || 0} pasos
                     </span>
                     <span className="font-mono text-text font-bold text-xs mt-0.5">
-                      {formatValue(ag.costo_ultima_corrida_usd, 'usd', 'usd')}
+                      {ag.costo_ultima_corrida_usd !== null
+                        ? formatValue(ag.costo_ultima_corrida_usd, 'usd', 'usd')
+                        : '—'}
                     </span>
                   </div>
 
@@ -650,16 +852,33 @@ export const AgentesPage: React.FC = () => {
                       {selectedAgent.nombre}
                     </h3>
                     <span className="text-xs text-text-muted font-mono">
-                      {selectedAgent.id} · {selectedAgent.rol}
+                      #{selectedAgent.numero || 1} · {selectedAgent.id} · {selectedAgent.rol}
                     </span>
                   </div>
                 </div>
                 <button
-                  onClick={() => setSelectedAgent(null)}
+                  onClick={() => {
+                    setSelectedAgent(null);
+                    setAgente(null);
+                  }}
                   className="p-1.5 rounded-lg text-text-muted hover:text-text hover:bg-surface-2 transition cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
+              </div>
+
+              {/* Departamento de Pertenencia */}
+              <div className="p-3 rounded-xl border border-border bg-surface-2 flex items-center justify-between">
+                <span className="text-xs text-text-muted">Departamento Asignado</span>
+                <span className="text-xs font-bold text-text flex items-center gap-1.5">
+                  <span
+                    className="w-2 h-2 rounded-full"
+                    style={{
+                      backgroundColor: getDepartmentDotColor(selectedAgent.departamento?.id, modo),
+                    }}
+                  />
+                  <span>{selectedAgent.departamento?.nombre || 'AI Engineering'}</span>
+                </span>
               </div>
 
               {/* Comparación Cognitiva: Modelo Asignado vs Router */}
@@ -738,13 +957,17 @@ export const AgentesPage: React.FC = () => {
                 <div className="p-3 rounded-xl border border-border bg-surface-2">
                   <span className="text-[10px] text-text-faint block">Tokens Última Corrida</span>
                   <span className="text-sm font-mono font-bold text-text mt-1 block">
-                    {formatValue(selectedAgent.tokens_ultima_corrida, 'tokens', 'entero')}
+                    {selectedAgent.tokens_ultima_corrida !== null
+                      ? formatValue(selectedAgent.tokens_ultima_corrida, 'tokens', 'entero')
+                      : 'Sin datos'}
                   </span>
                 </div>
                 <div className="p-3 rounded-xl border border-border bg-surface-2">
                   <span className="text-[10px] text-text-faint block">Costo USD</span>
                   <span className="text-sm font-mono font-bold text-text mt-1 block">
-                    {formatValue(selectedAgent.costo_ultima_corrida_usd, 'usd', 'usd')}
+                    {selectedAgent.costo_ultima_corrida_usd !== null
+                      ? formatValue(selectedAgent.costo_ultima_corrida_usd, 'usd', 'usd')
+                      : 'Sin datos'}
                   </span>
                 </div>
               </div>
@@ -752,7 +975,10 @@ export const AgentesPage: React.FC = () => {
 
             <div className="pt-4 border-t border-border flex justify-end">
               <button
-                onClick={() => setSelectedAgent(null)}
+                onClick={() => {
+                  setSelectedAgent(null);
+                  setAgente(null);
+                }}
                 className="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-semibold transition cursor-pointer shadow-xs"
               >
                 Cerrar Ficha Técnica

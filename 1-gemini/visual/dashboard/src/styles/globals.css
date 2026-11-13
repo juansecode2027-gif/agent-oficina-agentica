@@ -21,6 +21,15 @@
   --color-status-alerta: var(--status-alerta);
   --color-status-error: var(--status-error);
   --color-status-neutro: var(--status-neutro);
+
+  /* Sistema de color B (Magnitud de gasto y estado) */
+  --color-rojo: var(--rojo);
+  --color-alerta-b: var(--alerta-b);
+  --color-m1: var(--m1);
+  --color-m2: var(--m2);
+  --color-m3: var(--m3);
+  --color-sel: var(--sel);
+  --color-sel-t: var(--sel-t);
 }
 
 @layer base {
@@ -48,6 +57,15 @@
     --status-alerta: #d97706;
     --status-error: #dc2626;
     --status-neutro: #64748b;
+
+    /* Sistema de Color B (modo claro) */
+    --rojo: #c0392b;
+    --alerta-b: #a15c00;
+    --m1: #2563eb40;
+    --m2: #2563eb9e;
+    --m3: #2563eb;
+    --sel: #0e1220;
+    --sel-t: #ffffff;
 
     /* Tokens estándar shadcn mapeados a la paleta */
     --background: 220 20% 97%;
@@ -96,6 +114,15 @@
     --status-alerta: #f59e0b;
     --status-error: #ef4444;
     --status-neutro: #94a3b8;
+
+    /* Sistema de Color B (modo oscuro) */
+    --rojo: #f87171;
+    --alerta-b: #f5a524;
+    --m1: #3b82f640;
+    --m2: #3b82f69e;
+    --m3: #3b82f6;
+    --sel: #e9ecf3;
+    --sel-t: #0b0d12;
 
     /* Tokens estándar shadcn para modo oscuro */
     --background: 225 24% 6%;

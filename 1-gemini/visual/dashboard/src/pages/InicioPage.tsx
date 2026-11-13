@@ -7,7 +7,10 @@ import {
   Cpu,
   Award,
   DollarSign,
-  CheckCircle2,
+  TrendingUp,
+  Clock,
+  Sparkles,
+  Layers,
 } from 'lucide-react';
 import { useDashboardStore, RouteId } from '../store/useDashboardStore';
 import {
@@ -15,10 +18,25 @@ import {
   SectionPayload,
   formatValue,
 } from '../lib/DashboardDataSource';
-import { ROUTE_ACCENTS } from '../lib/accents';
+import { ROUTE_ACCENTS, getStatusBadge } from '../lib/accents';
 import { SectionHeader } from '../components/common/SectionHeader';
 import { EmptyState } from '../components/common/EmptyState';
-import { TableroOriginal } from '../components/dashboard/TableroOriginal';
+import {
+  BalanceGastoPanel,
+  BalanceGastoData,
+} from '../components/dashboard/BalanceGastoPanel';
+import {
+  BandejaDecisionesPanel,
+  AprobacionItem,
+} from '../components/dashboard/BandejaDecisionesPanel';
+import {
+  ActividadAgentesPanel,
+  ActividadItem,
+} from '../components/dashboard/ActividadAgentesPanel';
+import {
+  TokensTopePanel,
+  TokensPorCorridaData,
+} from '../components/dashboard/TokensTopePanel';
 import { cn } from '../lib/utils';
 
 interface TarjetaInicio {
@@ -37,6 +55,14 @@ interface TarjetaInicio {
 
 interface BloquesInicio {
   tarjetas: TarjetaInicio[];
+  aprobaciones?: AprobacionItem[];
+  saludo?: {
+    titulo: string;
+    subtitulo: string;
+  };
+  balance_gasto?: BalanceGastoData;
+  actividad?: ActividadItem[];
+  tokens_por_corrida?: TokensPorCorridaData;
 }
 
 const ROUTE_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
@@ -75,7 +101,6 @@ export const InicioPage: React.FC = () => {
   // Atajos de teclado: teclas 1 a 6 enfocan el botón correspondiente
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      // Ignorar si el usuario está escribiendo en un input, textarea o usando modificadores
       if (
         e.target instanceof HTMLInputElement ||
         e.target instanceof HTMLTextAreaElement ||
@@ -109,7 +134,7 @@ export const InicioPage: React.FC = () => {
             <div key={i} className="h-44 bg-surface-2 rounded-xl"></div>
           ))}
         </div>
-        <div className="h-80 bg-surface-2 rounded-xl mt-6"></div>
+        <div className="h-96 bg-surface-2 rounded-xl mt-6"></div>
       </div>
     );
   }
@@ -125,11 +150,18 @@ export const InicioPage: React.FC = () => {
     );
   }
 
-  const { tarjetas = [] } = data.bloques || {};
+  const {
+    tarjetas = [],
+    saludo,
+    balance_gasto,
+    aprobaciones = [],
+    actividad = [],
+    tokens_por_corrida,
+  } = data.bloques || {};
 
   return (
     <div className="space-y-8">
-      {/* 1 & 2. Encabezado con Aviso «Datos de ejemplo», Título «Inicio», Pregunta y KPIs del contrato */}
+      {/* 1. Encabezado con Aviso «Datos de ejemplo», Título «Inicio» y Pregunta */}
       <SectionHeader
         routeId="inicio"
         numero={null}
@@ -137,10 +169,10 @@ export const InicioPage: React.FC = () => {
         pregunta={data.pregunta}
         ejemplo={data.ejemplo}
         estadoDatos={data.estado_datos}
-        kpis={data.kpis}
+        kpis={[]} // Los KPIs se renderizan abajo en su posición estructurada
       />
 
-      {/* 3. Franja de accesos: una sola fila con los seis botones */}
+      {/* 2. Franja de accesos: una sola fila con los seis botones (teclas 1 a 6) */}
       <div className="space-y-2">
         <div className="flex items-center justify-between">
           <span className="text-[11px] font-mono uppercase tracking-wider text-text-faint font-medium">
@@ -240,14 +272,11 @@ export const InicioPage: React.FC = () => {
                       <span className="truncate">{t.alerta.texto}</span>
                     </div>
                   ) : (
-                    <div className="flex items-center gap-1 text-text-faint font-mono truncate">
-                      <CheckCircle2 className="w-3 h-3 shrink-0 text-emerald-500/70" />
-                      <span className="truncate">Operación normal</span>
-                    </div>
+                    <span className="text-text-faint font-mono">Sin alertas</span>
                   )}
 
                   {data.ejemplo && (
-                    <span className="px-1 py-0.2 rounded bg-amber-500/10 text-amber-700 dark:text-amber-400 font-mono text-[9px] border border-amber-500/20 shrink-0">
+                    <span className="px-1 py-0.2 rounded text-[9px] font-mono uppercase tracking-wider text-text-faint bg-surface-2 border border-border/60">
                       ejemplo
                     </span>
                   )}
@@ -258,8 +287,119 @@ export const InicioPage: React.FC = () => {
         </div>
       </div>
 
-      {/* 4. Tablero original de shadcn debajo, a todo el ancho */}
-      <TableroOriginal />
+      {/* =========================================================================
+          PARTE DE ABAJO DE INICIO: SALUDO + 4 KPIS + FILA 1 + FILA 2
+         ========================================================================= */}
+
+      {/* 1. Saludo personalizado */}
+      {saludo && (
+        <div className="pt-2 space-y-1">
+          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-text">
+            {saludo.titulo}
+          </h2>
+          <p className="text-xs sm:text-sm text-text-muted font-medium">
+            {saludo.subtitulo}
+          </p>
+        </div>
+      )}
+
+      {/* 2. Cuatro indicadores (kpis en el orden del archivo) */}
+      {data.kpis && data.kpis.length > 0 && (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+          {data.kpis.map((kpi) => {
+            const status = getStatusBadge(kpi.estado);
+            const isNull = kpi.valor === null || kpi.valor === undefined;
+            const displayVal = formatValue(kpi.valor, kpi.unidad, kpi.formato);
+
+            // Acentos semánticos según el KPI
+            const isAlerta = kpi.estado === 'alerta';
+            const isGasto = kpi.id.includes('gasto');
+            const accentLineColor = isAlerta
+              ? modo === 'claro' ? '#c2410c' : '#fb923c'
+              : isGasto
+              ? modo === 'claro' ? '#2563eb' : '#3b82f6'
+              : modo === 'claro' ? '#6d28d9' : '#a78bfa';
+
+            return (
+              <div
+                key={kpi.id}
+                className="rounded-xl border bg-surface p-4 flex flex-col justify-between transition-all duration-200 shadow-2xs hover:shadow-md hover:-translate-y-0.5 relative overflow-hidden border-border"
+              >
+                {/* Remate superior de acento estructural */}
+                <div
+                  className="absolute top-0 left-0 right-0 h-[2.5px]"
+                  style={{ backgroundColor: accentLineColor }}
+                />
+
+                {/* Etiqueta pequeña y gris arriba + Estado con ícono y texto */}
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-medium text-text-muted line-clamp-1">
+                    {kpi.etiqueta}
+                  </span>
+
+                  <span
+                    className={cn(
+                      'px-1.5 py-0.5 rounded text-[10px] font-semibold flex items-center gap-1 shrink-0',
+                      status.classes
+                    )}
+                  >
+                    <span>{status.icon}</span>
+                    <span className="text-[9px] uppercase font-mono">{status.label}</span>
+                  </span>
+                </div>
+
+                {/* Número grande en monospace tabular */}
+                <div className="mt-3">
+                  <div
+                    className={cn(
+                      'font-bold tracking-tight font-mono',
+                      isNull
+                        ? 'text-sm text-text-faint italic'
+                        : 'text-3xl text-text'
+                    )}
+                  >
+                    {displayVal}
+                  </div>
+                </div>
+
+                {/* Variación o nota abajo */}
+                {kpi.detalle ? (
+                  <div className="mt-3 pt-2 border-t border-border/60 text-[11px] text-text-faint flex items-center gap-1.5">
+                    <Clock className="w-3 h-3 text-text-muted shrink-0" />
+                    <span className="truncate">{kpi.detalle}</span>
+                  </div>
+                ) : (
+                  <div className="mt-3 pt-2 border-t border-border/60 text-[10px] text-text-faint font-mono">
+                    <span>Sin notas adicionales</span>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {/* 3. Fila 1 (dos columnas, 1.75 : 1): Balance de gasto + Bandeja de decisiones */}
+      <div className="grid grid-cols-1 lg:grid-cols-[1.75fr_1fr] gap-6 items-start">
+        {balance_gasto ? (
+          <BalanceGastoPanel data={balance_gasto} />
+        ) : (
+          <div className="rounded-2xl border border-border bg-surface p-6">
+            <EmptyState
+              titulo="Balance de gasto"
+              mensaje="Sin datos de balance de gasto todavía para este alcance."
+            />
+          </div>
+        )}
+
+        <BandejaDecisionesPanel aprobaciones={aprobaciones} />
+      </div>
+
+      {/* 4. Fila 2 (mismas proporciones 1.75 : 1): Actividad de los agentes + Tokens frente al tope */}
+      <div className="grid grid-cols-1 lg:grid-cols-[1.75fr_1fr] gap-6 items-start">
+        <ActividadAgentesPanel actividad={actividad} />
+        <TokensTopePanel data={tokens_por_corrida} />
+      </div>
     </div>
   );
 };

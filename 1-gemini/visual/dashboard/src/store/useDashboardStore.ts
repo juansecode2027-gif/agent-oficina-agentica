@@ -27,6 +27,12 @@ export type RouteId =
 export type AlcanceId = 'oficina-ai' | 'proyectos';
 export type ModoColor = 'oscuro' | 'claro';
 
+export interface NavTarget {
+  route: RouteId | string;
+  departamento?: string | null;
+  agente?: string | null;
+}
+
 export interface DashboardState {
   visualModel: 'model-a' | 'model-b' | 'model-c';
   activeRoute: RouteId;
@@ -34,6 +40,8 @@ export interface DashboardState {
   repo: string;
   theme: string;
   modo: ModoColor;
+  departamento: string | null;
+  agente: string | null;
   sidebarOpen: boolean;
   searchOpen: boolean;
   searchQuery: string;
@@ -45,6 +53,9 @@ export interface DashboardState {
   setRepo: (repo: string) => void;
   setTheme: (theme: string) => void;
   setModo: (modo: ModoColor) => void;
+  setDepartamento: (departamento: string | null) => void;
+  setAgente: (agente: string | null) => void;
+  navigateTo: (target: string | NavTarget) => void;
   toggleModo: () => void;
   toggleSidebar: () => void;
   setSidebarOpen: (open: boolean) => void;
@@ -62,6 +73,8 @@ const getInitialState = () => {
       repo: 'todos',
       theme: 'astro-vista',
       modo: 'oscuro' as ModoColor,
+      departamento: null,
+      agente: null,
     };
   }
 
@@ -72,6 +85,8 @@ const getInitialState = () => {
   const alcance = (params.get('alcance') as AlcanceId) || 'oficina-ai';
   const repo = params.get('repo') || 'todos';
   const theme = params.get('theme') || 'astro-vista';
+  const departamento = params.get('departamento') || null;
+  const agente = params.get('agente') || null;
 
   // Modo: 1. URL (?modo=), 2. localStorage, 3. Preferencia del sistema
   let modo: ModoColor = 'oscuro';
@@ -101,7 +116,7 @@ const getInitialState = () => {
     root.classList.add('light');
   }
 
-  return { route: routeParam, alcance, repo, theme, modo };
+  return { route: routeParam, alcance, repo, theme, modo, departamento, agente };
 };
 
 const initial = getInitialState();
@@ -113,6 +128,8 @@ export const useDashboardStore = create<DashboardState>((set, get) => ({
   repo: initial.repo,
   theme: initial.theme,
   modo: initial.modo,
+  departamento: initial.departamento,
+  agente: initial.agente,
   sidebarOpen: true,
   searchOpen: false,
   searchQuery: '',
@@ -143,6 +160,33 @@ export const useDashboardStore = create<DashboardState>((set, get) => ({
     applyModoToDom(modo);
     syncUrl({ modo });
     set({ modo });
+  },
+  setDepartamento: (departamento) => {
+    syncUrl({ departamento: departamento || undefined });
+    set({ departamento });
+  },
+  setAgente: (agente) => {
+    syncUrl({ agente: agente || undefined });
+    set({ agente });
+  },
+  navigateTo: (target) => {
+    if (typeof target === 'string') {
+      const canonical = target === 'overview' ? 'inicio' : (target as RouteId);
+      syncUrl({ route: canonical, departamento: undefined, agente: undefined });
+      set({ activeRoute: canonical, departamento: null, agente: null });
+    } else {
+      const canonical = (target.route === 'overview' ? 'inicio' : target.route) as RouteId;
+      syncUrl({
+        route: canonical,
+        departamento: target.departamento || undefined,
+        agente: target.agente || undefined,
+      });
+      set({
+        activeRoute: canonical,
+        departamento: target.departamento || null,
+        agente: target.agente || null,
+      });
+    }
   },
   toggleModo: () => {
     const next = get().modo === 'oscuro' ? 'claro' : 'oscuro';
@@ -177,7 +221,15 @@ function applyModoToDom(modo: ModoColor) {
   }
 }
 
-function syncUrl(updates: Partial<{ route: string; alcance: string; repo: string; theme: string; modo: string }>) {
+function syncUrl(updates: Partial<{
+  route: string;
+  alcance: string;
+  repo: string;
+  theme: string;
+  modo: string;
+  departamento?: string;
+  agente?: string;
+}>) {
   if (typeof window === 'undefined') return;
   const url = new URL(window.location.href);
   if (updates.route !== undefined) url.searchParams.set('route', updates.route);
@@ -188,5 +240,15 @@ function syncUrl(updates: Partial<{ route: string; alcance: string; repo: string
   }
   if (updates.theme !== undefined) url.searchParams.set('theme', updates.theme);
   if (updates.modo !== undefined) url.searchParams.set('modo', updates.modo);
-  window.history.replaceState({}, '', url.toString());
+
+  if (updates.departamento !== undefined) {
+    if (updates.departamento) url.searchParams.set('departamento', updates.departamento);
+    else url.searchParams.delete('departamento');
+  }
+  if (updates.agente !== undefined) {
+    if (updates.agente) url.searchParams.set('agente', updates.agente);
+    else url.searchParams.delete('agente');
+  }
+
+  window.history.pushState({}, '', url.toString());
 }
