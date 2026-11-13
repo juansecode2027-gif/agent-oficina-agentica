@@ -1,0 +1,203 @@
+export interface RutaMeta {
+  id: string;
+  etiqueta: string;
+  numero: number | null;
+  pregunta: string;
+}
+
+export interface DepartamentoMeta {
+  id: string;
+  nombre: string;
+  activo: boolean;
+}
+
+export interface RepoMeta {
+  id: string;
+  nombre: string;
+  piso?: string;
+  estado?: string;
+}
+
+export interface AlcanceMeta {
+  id: string;
+  tipo: 'oficina' | 'proyectos';
+  nombre: string;
+  departamentos?: DepartamentoMeta[];
+  repos?: RepoMeta[];
+}
+
+export interface AlcancesData {
+  version: number;
+  ejemplo: boolean;
+  generado: string;
+  rutas: RutaMeta[];
+  alcances: AlcanceMeta[];
+}
+
+export interface KPI {
+  id: string;
+  etiqueta: string;
+  valor: number | string | null;
+  unidad: string;
+  formato: 'entero' | 'decimal' | 'porcentaje' | 'usd' | 'texto';
+  estado: 'ok' | 'alerta' | 'error' | 'neutro';
+  detalle: string | null;
+}
+
+export interface SectionPayload<T = any> {
+  version: number;
+  ejemplo: boolean;
+  generado: string;
+  ruta: string;
+  alcance: {
+    id: string;
+    tipo: 'oficina' | 'proyectos';
+    nombre: string;
+    departamento?: string | null;
+    repo?: string | null;
+  };
+  titulo: string;
+  pregunta: string;
+  estado_datos: 'real' | 'parcial' | 'sin-datos';
+  kpis: KPI[];
+  bloques: T;
+  fuente?: 'real' | 'ejemplo' | 'ejemplo-fallback';
+}
+
+/**
+ * Validador estricto para asegurar que lo devuelto es JSON válido con version: 1
+ */
+async function fetchStrictJson<T>(url: string): Promise<T | null> {
+  try {
+    const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
+    if (!res.ok) return null;
+    const contentType = res.headers.get('content-type') || '';
+    if (!contentType.includes('application/json')) return null;
+    const data = await res.json();
+    if (!data || typeof data !== 'object' || data.version !== 1) return null;
+    return data as T;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Carga la configuración de alcances y rutas
+ */
+export async function fetchAlcances(): Promise<AlcancesData | null> {
+  const real = await fetchStrictJson<AlcancesData>('/__dashboard/real/alcances.json');
+  if (real) return real;
+  return await fetchStrictJson<AlcancesData>('/__dashboard/ejemplo/alcances.json');
+}
+
+/**
+ * Carga los datos de una sección siguiendo el orden estricto de cascada:
+ * 1. real del alcance
+ * 2. ejemplo del alcance
+ * 3. ejemplo de oficina-ai para esa ruta
+ */
+export async function fetchSectionData<T = any>(
+  alcanceId: string,
+  rutaId: string,
+  repoId?: string | null
+): Promise<SectionPayload<T> | null> {
+  let folder = alcanceId;
+  if (alcanceId === 'proyectos') {
+    if (repoId && repoId !== 'todos') {
+      folder = `proyectos--${repoId}`;
+    } else {
+      folder = 'proyectos';
+    }
+  }
+
+  // 1. Intento: Real del alcance
+  const realData = await fetchStrictJson<SectionPayload<T>>(
+    `/__dashboard/real/${folder}/${rutaId}.json`
+  );
+  if (realData) {
+    return { ...realData, fuente: 'real' };
+  }
+
+  // 2. Intento: Ejemplo del alcance
+  const ejemploData = await fetchStrictJson<SectionPayload<T>>(
+    `/__dashboard/ejemplo/${folder}/${rutaId}.json`
+  );
+  if (ejemploData) {
+    return { ...ejemploData, fuente: 'ejemplo' };
+  }
+
+  // 3. Intento: Ejemplo de oficina-ai para esa ruta
+  if (folder !== 'oficina-ai') {
+    const fallbackData = await fetchStrictJson<SectionPayload<T>>(
+      `/__dashboard/ejemplo/oficina-ai/${rutaId}.json`
+    );
+    if (fallbackData) {
+      return { ...fallbackData, fuente: 'ejemplo-fallback' };
+    }
+  }
+
+  return null;
+}
+
+/**
+ * Formateador de números y valores en español colombiano (es-CO)
+ * Reglas:
+ * - valor null/undefined -> "sin datos todavía"
+ * - separador de miles con punto (.)
+ * - decimales con coma (,)
+ * - formato porcentaje: si <= 1 es fracción (0.781 -> 78,1 %)
+ */
+export function formatValue(
+  valor: number | string | null | undefined,
+  unidad: string,
+  formato: 'entero' | 'decimal' | 'porcentaje' | 'usd' | 'texto'
+): string {
+  if (valor === null || valor === undefined) {
+    return 'sin datos todavía';
+  }
+
+  if (formato === 'texto') {
+    return String(valor);
+  }
+
+  const num = typeof valor === 'number' ? valor : parseFloat(String(valor));
+  if (isNaN(num)) return String(valor);
+
+  switch (formato) {
+    case 'usd': {
+      // Formato es-CO para dólares: $ 3,78 o $ 1.250,00
+      const formatted = new Intl.NumberFormat('es-CO', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      }).format(num);
+      return `$ ${formatted}`;
+    }
+    case 'porcentaje': {
+      let pct = num;
+      if (pct <= 1 && pct > 0) {
+        pct = pct * 100;
+      }
+      const formatted = new Intl.NumberFormat('es-CO', {
+        minimumFractionDigits: 1,
+        maximumFractionDigits: 1,
+      }).format(pct);
+      return `${formatted} %`;
+    }
+    case 'decimal': {
+      const formatted = new Intl.NumberFormat('es-CO', {
+        minimumFractionDigits: 1,
+        maximumFractionDigits: 2,
+      }).format(num);
+      return unidad && unidad !== 'n' ? `${formatted} ${unidad}` : formatted;
+    }
+    case 'entero': {
+      const formatted = new Intl.NumberFormat('es-CO', {
+        maximumFractionDigits: 0,
+      }).format(num);
+      return unidad && unidad !== 'n' ? `${formatted} ${unidad}` : formatted;
+    }
+    default:
+      return String(valor);
+  }
+}
+

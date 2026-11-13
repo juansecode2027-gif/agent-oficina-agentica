@@ -1,68 +1,93 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   LayoutDashboard,
-  FolderKanban,
-  Box,
-  Users,
-  Kanban,
-  MessageSquare,
-  Sparkles,
-  ClipboardList,
-  CodeXml,
-  Shapes,
-  Crown,
-  ChevronDown,
-  ChevronRight,
+  Bot,
+  RotateCcw,
+  Shield,
+  Zap,
+  Award,
+  DollarSign,
   ChevronsUpDown,
-  Plus,
+  Building2,
+  FolderGit2,
+  Check,
 } from 'lucide-react';
-import { useDashboardStore } from '../../store/useDashboardStore';
+import { useDashboardStore, RouteId, AlcanceId } from '../../store/useDashboardStore';
+import { ROUTE_ACCENTS } from '../../lib/accents';
 import { cn } from '../../lib/utils';
 
 export const AppSidebar: React.FC = () => {
   const {
     activeRoute,
     setActiveRoute,
+    alcance,
+    setAlcance,
+    repo,
+    setRepo,
     sidebarOpen,
+    alcancesMeta,
+    loadAlcances,
   } = useDashboardStore();
 
-  const [formsOpen, setFormsOpen] = useState(true);
+  const [scopeDropdownOpen, setScopeDropdownOpen] = useState(false);
+  const [repoDropdownOpen, setRepoDropdownOpen] = useState(false);
+
+  useEffect(() => {
+    if (!alcancesMeta) {
+      loadAlcances();
+    }
+  }, [alcancesMeta, loadAlcances]);
 
   const sidebarWidth = !sidebarOpen ? 'w-16' : 'w-64';
 
-  const navItemClass = (isActive: boolean) =>
-    cn(
-      'flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-all duration-150 select-none cursor-pointer',
-      isActive
-        ? 'bg-blue-600 text-white font-medium shadow-sm shadow-blue-500/20'
-        : 'text-neutral-400 hover:text-neutral-100 hover:bg-neutral-800/50'
-    );
+  const navRoutes: { id: RouteId; num: number | null; label: string; icon: React.ElementType }[] = [
+    { id: 'inicio', num: null, label: 'Inicio', icon: LayoutDashboard },
+    { id: 'agentes', num: 1, label: 'Agentes', icon: Bot },
+    { id: 'loops', num: 2, label: 'Loops', icon: RotateCcw },
+    { id: 'arnes', num: 3, label: 'Arnés', icon: Shield },
+    { id: 'llmops', num: 4, label: 'LLM / LLMOps', icon: Zap },
+    { id: 'evals', num: 5, label: 'Evals', icon: Award },
+    { id: 'costos', num: 6, label: 'Costos', icon: DollarSign },
+  ];
+
+  const currentAlcanceMeta = alcancesMeta?.alcances.find((a) => a.id === alcance);
+  const reposList = alcancesMeta?.alcances.find((a) => a.id === 'proyectos')?.repos || [];
+  const currentRepoName = reposList.find((r) => r.id === repo)?.nombre || 'Todos los repositorios';
 
   return (
     <aside
       className={cn(
-        'flex flex-col transition-all duration-200 select-none z-30 shrink-0 bg-neutral-950 border-r border-neutral-800/80 min-h-screen',
+        'flex flex-col transition-all duration-200 select-none z-30 shrink-0 bg-neutral-950 border-r border-neutral-800/80 min-h-screen text-neutral-200',
         sidebarWidth
       )}
     >
-      {/* Top Organization Switcher */}
-      <div className="p-3 border-b border-neutral-800/60">
+      {/* 1. Selector de Alcance (Reemplaza a "Create Organization") */}
+      <div className="p-3 border-b border-neutral-800/60 relative">
         <div
+          onClick={() => setScopeDropdownOpen(!scopeDropdownOpen)}
           className={cn(
-            'flex items-center gap-3 p-2 rounded-xl bg-neutral-900/60 hover:bg-neutral-800/60 transition cursor-pointer border border-neutral-800/50',
+            'flex items-center gap-3 p-2 rounded-xl bg-neutral-900/90 hover:bg-neutral-800/80 transition cursor-pointer border border-neutral-800',
             !sidebarOpen && 'justify-center p-1'
           )}
         >
-          <div className="w-8 h-8 rounded-lg bg-orange-600 flex items-center justify-center shrink-0 shadow-md shadow-orange-600/30">
-            <Plus className="w-5 h-5 text-white stroke-[2.5]" />
+          <div className="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center shrink-0 font-bold text-white shadow-md shadow-blue-600/30">
+            {alcance === 'oficina-ai' ? (
+              <Building2 className="w-4 h-4 text-white" />
+            ) : (
+              <FolderGit2 className="w-4 h-4 text-white" />
+            )}
           </div>
           {sidebarOpen && (
             <div className="flex-1 min-w-0">
               <div className="text-xs font-semibold text-neutral-100 truncate">
-                Create organization
+                {alcance === 'oficina-ai'
+                  ? 'Oficina Artificial Intelligence'
+                  : 'Proyectos'}
               </div>
-              <div className="text-[11px] text-neutral-400 truncate">
-                Get started
+              <div className="text-[10px] text-neutral-400 truncate">
+                {alcance === 'oficina-ai'
+                  ? 'Piso AI Engineering'
+                  : currentRepoName}
               </div>
             </div>
           )}
@@ -70,198 +95,142 @@ export const AppSidebar: React.FC = () => {
             <ChevronsUpDown className="w-4 h-4 text-neutral-400 shrink-0" />
           )}
         </div>
+
+        {/* Dropdown de Alcance */}
+        {scopeDropdownOpen && (
+          <div className="absolute top-16 left-3 right-3 bg-neutral-900 border border-neutral-800 rounded-xl p-1.5 shadow-2xl z-50 animate-in fade-in zoom-in-95 duration-100 text-xs">
+            <div className="px-2 py-1 text-[10px] font-bold text-neutral-500 uppercase tracking-wider">
+              Seleccionar Alcance
+            </div>
+
+            <button
+              onClick={() => {
+                setAlcance('oficina-ai');
+                setScopeDropdownOpen(false);
+              }}
+              className={cn(
+                'w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-left transition cursor-pointer',
+                alcance === 'oficina-ai'
+                  ? 'bg-blue-600 text-white font-semibold'
+                  : 'text-neutral-300 hover:bg-neutral-800'
+              )}
+            >
+              <div className="flex items-center gap-2 truncate">
+                <Building2 className="w-3.5 h-3.5" />
+                <span className="truncate">Oficina Artificial Intelligence</span>
+              </div>
+              {alcance === 'oficina-ai' && <Check className="w-3.5 h-3.5" />}
+            </button>
+
+            <button
+              onClick={() => {
+                setAlcance('proyectos');
+                setScopeDropdownOpen(false);
+              }}
+              className={cn(
+                'w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-left transition cursor-pointer mt-0.5',
+                alcance === 'proyectos'
+                  ? 'bg-blue-600 text-white font-semibold'
+                  : 'text-neutral-300 hover:bg-neutral-800'
+              )}
+            >
+              <div className="flex items-center gap-2 truncate">
+                <FolderGit2 className="w-3.5 h-3.5" />
+                <span className="truncate">Proyectos (Repositorios)</span>
+              </div>
+              {alcance === 'proyectos' && <Check className="w-3.5 h-3.5" />}
+            </button>
+          </div>
+        )}
+
+        {/* Segundo Selector: Repositorios (Solo cuando alcance === 'proyectos') */}
+        {sidebarOpen && alcance === 'proyectos' && (
+          <div className="mt-2 relative">
+            <div
+              onClick={() => setRepoDropdownOpen(!repoDropdownOpen)}
+              className="px-2.5 py-1.5 rounded-lg bg-neutral-900/60 border border-neutral-800 hover:border-neutral-700 flex items-center justify-between text-[11px] text-neutral-300 cursor-pointer"
+            >
+              <span className="truncate">{currentRepoName}</span>
+              <ChevronsUpDown className="w-3 h-3 text-neutral-500 shrink-0 ml-1" />
+            </div>
+
+            {repoDropdownOpen && (
+              <div className="absolute top-8 left-0 right-0 bg-neutral-900 border border-neutral-800 rounded-xl p-1 shadow-2xl z-50 max-h-48 overflow-y-auto">
+                {reposList.map((r) => (
+                  <button
+                    key={r.id}
+                    onClick={() => {
+                      setRepo(r.id);
+                      setRepoDropdownOpen(false);
+                    }}
+                    className={cn(
+                      'w-full text-left px-2 py-1.5 rounded-md text-[11px] transition flex items-center justify-between',
+                      repo === r.id
+                        ? 'bg-blue-600 text-white font-medium'
+                        : 'text-neutral-400 hover:bg-neutral-800 hover:text-neutral-200'
+                    )}
+                  >
+                    <span className="truncate">{r.nombre}</span>
+                    {repo === r.id && <Check className="w-3 h-3" />}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
       </div>
 
-      {/* Navigation Sections */}
-      <div className="flex-1 overflow-y-auto px-3 py-4 space-y-6">
-        {/* Group: Overview */}
-        <div>
-          {sidebarOpen && (
-            <div className="px-3 mb-2 font-medium text-neutral-500 uppercase tracking-wider text-xs">
-              Overview
-            </div>
-          )}
-          <nav className="space-y-1">
-            <button
-              onClick={() => setActiveRoute('overview')}
-              className={navItemClass(activeRoute === 'overview')}
-              title="Dashboard"
-            >
-              <LayoutDashboard className="w-4 h-4 shrink-0" />
-              {sidebarOpen && <span>Dashboard</span>}
-            </button>
+      {/* 2. Lista de las 7 Secciones Fijas */}
+      <div className="flex-1 overflow-y-auto px-3 py-4 space-y-1">
+        {sidebarOpen && (
+          <div className="px-3 mb-2 font-medium text-neutral-500 uppercase tracking-wider text-[11px]">
+            Secciones
+          </div>
+        )}
 
-            <button
-              onClick={() => setActiveRoute('workspaces')}
-              className={navItemClass(activeRoute === 'workspaces')}
-              title="Workspaces"
-            >
-              <FolderKanban className="w-4 h-4 shrink-0" />
-              {sidebarOpen && <span>Workspaces</span>}
-            </button>
+        <nav className="space-y-1">
+          {navRoutes.map((r) => {
+            const isActive = activeRoute === r.id;
+            const Icon = r.icon;
+            const accent = ROUTE_ACCENTS[r.id];
 
-            <button
-              onClick={() => setActiveRoute('product')}
-              className={navItemClass(activeRoute === 'product')}
-              title="Product"
-            >
-              <Box className="w-4 h-4 shrink-0" />
-              {sidebarOpen && <span>Product</span>}
-            </button>
-
-            <button
-              onClick={() => setActiveRoute('users')}
-              className={navItemClass(activeRoute === 'users')}
-              title="Users"
-            >
-              <Users className="w-4 h-4 shrink-0" />
-              {sidebarOpen && <span>Users</span>}
-            </button>
-
-            <button
-              onClick={() => setActiveRoute('kanban')}
-              className={navItemClass(activeRoute === 'kanban')}
-              title="Kanban"
-            >
-              <Kanban className="w-4 h-4 shrink-0" />
-              {sidebarOpen && <span>Kanban</span>}
-            </button>
-
-            <button
-              onClick={() => setActiveRoute('chat')}
-              className={navItemClass(activeRoute === 'chat')}
-              title="Chat"
-            >
-              <MessageSquare className="w-4 h-4 shrink-0" />
-              {sidebarOpen && <span>Chat</span>}
-            </button>
-
-            <button
-              onClick={() => setActiveRoute('ai-chat')}
-              className={navItemClass(activeRoute === 'ai-chat')}
-              title="AI Chat"
-            >
-              <Sparkles className="w-4 h-4 shrink-0" />
-              {sidebarOpen && <span>AI Chat</span>}
-            </button>
-          </nav>
-        </div>
-
-        {/* Group: Elements */}
-        <div>
-          {sidebarOpen && (
-            <div className="px-3 mb-2 font-medium text-neutral-500 uppercase tracking-wider text-xs">
-              Elements
-            </div>
-          )}
-          <nav className="space-y-1">
-            {/* Forms Dropdown */}
-            <div>
+            return (
               <button
-                onClick={() => setFormsOpen(!formsOpen)}
-                className="w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm text-neutral-400 hover:text-neutral-100 hover:bg-neutral-800/50 transition cursor-pointer select-none"
+                key={r.id}
+                onClick={() => setActiveRoute(r.id)}
+                className={cn(
+                  'w-full flex items-center gap-3 px-3 py-2 rounded-lg text-xs transition select-none cursor-pointer text-left',
+                  isActive
+                    ? 'bg-blue-600 text-white font-semibold shadow-xs shadow-blue-500/30'
+                    : 'text-neutral-400 hover:text-neutral-100 hover:bg-neutral-800/50'
+                )}
+                title={r.label}
               >
-                <div className="flex items-center gap-3">
-                  <ClipboardList className="w-4 h-4 shrink-0" />
-                  {sidebarOpen && <span>Forms</span>}
-                </div>
-                {sidebarOpen && (
-                  <div>
-                    {formsOpen ? (
-                      <ChevronDown className="w-3.5 h-3.5 text-neutral-500" />
-                    ) : (
-                      <ChevronRight className="w-3.5 h-3.5 text-neutral-500" />
+                {r.num !== null ? (
+                  <span
+                    className={cn(
+                      'w-4 h-4 rounded flex items-center justify-center font-mono text-[10px] font-bold shrink-0',
+                      isActive ? 'bg-white/20 text-white' : 'text-neutral-400'
                     )}
-                  </div>
+                  >
+                    {r.num}
+                  </span>
+                ) : (
+                  <Icon className="w-4 h-4 shrink-0" />
+                )}
+
+                {sidebarOpen && (
+                  <span className="truncate flex-1">
+                    {r.num !== null ? `${r.num} · ${r.label}` : r.label}
+                  </span>
                 )}
               </button>
-
-              {sidebarOpen && formsOpen && (
-                <div className="ml-7 mt-1 pl-2 border-l border-neutral-800/80 space-y-1">
-                  <button
-                    onClick={() => setActiveRoute('forms/basic')}
-                    className={cn(
-                      'w-full text-left px-2 py-1.5 rounded text-xs transition cursor-pointer block',
-                      activeRoute === 'forms/basic'
-                        ? 'text-white font-medium bg-neutral-800/70'
-                        : 'text-neutral-400 hover:text-neutral-200'
-                    )}
-                  >
-                    Basic Form
-                  </button>
-                  <button
-                    onClick={() => setActiveRoute('forms/multi-step')}
-                    className={cn(
-                      'w-full text-left px-2 py-1.5 rounded text-xs transition cursor-pointer block',
-                      activeRoute === 'forms/multi-step'
-                        ? 'text-white font-medium bg-neutral-800/70'
-                        : 'text-neutral-400 hover:text-neutral-200'
-                    )}
-                  >
-                    Multi-Step Form
-                  </button>
-                  <button
-                    onClick={() => setActiveRoute('forms/sheet')}
-                    className={cn(
-                      'w-full text-left px-2 py-1.5 rounded text-xs transition cursor-pointer block',
-                      activeRoute === 'forms/sheet'
-                        ? 'text-white font-medium bg-neutral-800/70'
-                        : 'text-neutral-400 hover:text-neutral-200'
-                    )}
-                  >
-                    Sheet & Dialog
-                  </button>
-                  <button
-                    onClick={() => setActiveRoute('forms/advanced')}
-                    className={cn(
-                      'w-full text-left px-2 py-1.5 rounded text-xs transition cursor-pointer block',
-                      activeRoute === 'forms/advanced'
-                        ? 'text-white font-medium bg-neutral-800/70'
-                        : 'text-neutral-400 hover:text-neutral-200'
-                    )}
-                  >
-                    Advanced Patterns
-                  </button>
-                </div>
-              )}
-            </div>
-
-            <button
-              onClick={() => setActiveRoute('react-query')}
-              className={navItemClass(activeRoute === 'react-query')}
-              title="React Query"
-            >
-              <CodeXml className="w-4 h-4 shrink-0" />
-              {sidebarOpen && <span>React Query</span>}
-            </button>
-
-            <button
-              onClick={() => setActiveRoute('icons')}
-              className={navItemClass(activeRoute === 'icons')}
-              title="Icons"
-            >
-              <Shapes className="w-4 h-4 shrink-0" />
-              {sidebarOpen && <span>Icons</span>}
-            </button>
-
-            <button
-              onClick={() => setActiveRoute('pro')}
-              className={navItemClass(activeRoute === 'pro')}
-              title="Pro"
-            >
-              <Crown className="w-4 h-4 shrink-0" />
-              {sidebarOpen && (
-                <div className="flex items-center justify-between flex-1">
-                  <span>Pro</span>
-                  <ChevronRight className="w-3.5 h-3.5 text-neutral-500" />
-                </div>
-              )}
-            </button>
-          </nav>
-        </div>
+            );
+          })}
+        </nav>
       </div>
 
-      {/* User Footer Profile */}
+      {/* 3. Pie de Usuario (Privacidad: Juanse sin correo real) */}
       <div className="p-3 border-t border-neutral-800/60">
         <div
           className={cn(
@@ -269,21 +238,18 @@ export const AppSidebar: React.FC = () => {
             !sidebarOpen && 'justify-center p-1'
           )}
         >
-          <div className="w-8 h-8 rounded-lg overflow-hidden shrink-0 border border-neutral-700/60 bg-emerald-950 flex items-center justify-center text-xs font-bold text-emerald-400 shadow-inner">
-            <span className="text-[10px] text-emerald-300">JC</span>
+          <div className="w-8 h-8 rounded-lg overflow-hidden shrink-0 bg-neutral-800 border border-neutral-700 flex items-center justify-center text-xs font-bold text-neutral-200">
+            J
           </div>
           {sidebarOpen && (
             <div className="flex-1 min-w-0">
-              <div className="text-xs font-medium text-neutral-100 truncate">
-                Juanse Correa
+              <div className="text-xs font-semibold text-neutral-200 truncate">
+                Juanse
               </div>
               <div className="text-[10px] text-neutral-400 truncate">
-                juansebascorrea2011@gmail.com
+                Operaciones
               </div>
             </div>
-          )}
-          {sidebarOpen && (
-            <ChevronsUpDown className="w-4 h-4 text-neutral-400 shrink-0" />
           )}
         </div>
       </div>

@@ -1,85 +1,143 @@
 import { create } from 'zustand';
+import { AlcancesData, fetchAlcances } from '../lib/DashboardDataSource';
 
-export type VisualModel = 'model-a' | 'model-b' | 'model-c';
-export type ThemeName = 
-  | 'astro-vista'
-  | 'vercel'
-  | 'claude'
-  | 'discord'
-  | 'supabase'
-  | 'mono'
-  | 'notebook'
-  | 'light-green'
-  | 'zen'
-  | 'whatsapp';
+export type RouteId = 'inicio' | 'agentes' | 'loops' | 'arnes' | 'llmops' | 'evals' | 'costos';
+export type AlcanceId = 'oficina-ai' | 'proyectos';
+export type ModoColor = 'oscuro' | 'claro';
 
 export interface DashboardState {
-  activeRoute: string;
-  visualModel: VisualModel;
-  theme: ThemeName;
-  isDark: boolean;
+  visualModel: 'model-a' | 'model-b' | 'model-c';
+  activeRoute: RouteId;
+  alcance: AlcanceId;
+  repo: string;
+  theme: string;
+  modo: ModoColor;
   sidebarOpen: boolean;
   searchOpen: boolean;
   searchQuery: string;
-  
-  setActiveRoute: (route: string) => void;
-  setVisualModel: (model: VisualModel) => void;
-  setTheme: (theme: ThemeName) => void;
-  toggleDarkMode: () => void;
+  alcancesMeta: AlcancesData | null;
+  loadingAlcances: boolean;
+
+  setActiveRoute: (route: RouteId) => void;
+  setAlcance: (alcance: AlcanceId) => void;
+  setRepo: (repo: string) => void;
+  setTheme: (theme: string) => void;
+  setModo: (modo: ModoColor) => void;
+  toggleModo: () => void;
   toggleSidebar: () => void;
   setSidebarOpen: (open: boolean) => void;
   setSearchOpen: (open: boolean) => void;
   setSearchQuery: (query: string) => void;
+  loadAlcances: () => Promise<void>;
 }
 
-// Helper to initialize from URL query params
-const getInitialFromUrl = () => {
-  if (typeof window === 'undefined') return { model: 'model-a' as VisualModel, route: 'overview', theme: 'astro-vista' as ThemeName };
+// Helper para leer parámetros iniciales desde la URL y localStorage
+const getInitialState = () => {
+  if (typeof window === 'undefined') {
+    return {
+      route: 'inicio' as RouteId,
+      alcance: 'oficina-ai' as AlcanceId,
+      repo: 'todos',
+      theme: 'astro-vista',
+      modo: 'oscuro' as ModoColor,
+    };
+  }
+
   const params = new URLSearchParams(window.location.search);
-  const model = (params.get('model') as VisualModel) || 'model-a';
-  const route = params.get('route') || 'overview';
-  const theme = (params.get('theme') as ThemeName) || 'astro-vista';
-  return { model, route, theme };
+  const route = (params.get('route') as RouteId) || 'inicio';
+  const alcance = (params.get('alcance') as AlcanceId) || 'oficina-ai';
+  const repo = params.get('repo') || 'todos';
+  const theme = params.get('theme') || 'astro-vista';
+
+  // Modo: 1. URL (?modo=), 2. localStorage, 3. Preferencia del sistema
+  let modo: ModoColor = 'oscuro';
+  const paramModo = params.get('modo');
+  if (paramModo === 'claro' || paramModo === 'oscuro') {
+    modo = paramModo;
+  } else {
+    try {
+      const saved = localStorage.getItem('dashboard_modo');
+      if (saved === 'claro' || saved === 'oscuro') {
+        modo = saved;
+      } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
+        modo = 'claro';
+      }
+    } catch {
+      // Ignorar error de localStorage
+    }
+  }
+
+  return { route, alcance, repo, theme, modo };
 };
 
-const initial = getInitialFromUrl();
+const initial = getInitialState();
 
-export const useDashboardStore = create<DashboardState>((set) => ({
+export const useDashboardStore = create<DashboardState>((set, get) => ({
+  visualModel: 'model-a',
   activeRoute: initial.route,
-  visualModel: initial.model,
+  alcance: initial.alcance,
+  repo: initial.repo,
   theme: initial.theme,
-  isDark: true,
+  modo: initial.modo,
   sidebarOpen: true,
   searchOpen: false,
   searchQuery: '',
+  alcancesMeta: null,
+  loadingAlcances: false,
 
   setActiveRoute: (route) => {
-    if (typeof window !== 'undefined') {
-      const url = new URL(window.location.href);
-      url.searchParams.set('route', route);
-      window.history.replaceState({}, '', url.toString());
-    }
+    syncUrl({ route });
     set({ activeRoute: route });
   },
-  setVisualModel: (visualModel) => {
-    if (typeof window !== 'undefined') {
-      const url = new URL(window.location.href);
-      url.searchParams.set('model', visualModel);
-      window.history.replaceState({}, '', url.toString());
-    }
-    set({ visualModel });
+  setAlcance: (alcance) => {
+    syncUrl({ alcance });
+    set({ alcance });
+  },
+  setRepo: (repo) => {
+    syncUrl({ repo });
+    set({ repo });
   },
   setTheme: (theme) => {
-    if (typeof window !== 'undefined') {
-      const url = new URL(window.location.href);
-      url.searchParams.set('theme', theme);
-      window.history.replaceState({}, '', url.toString());
-    }
+    syncUrl({ theme });
     set({ theme });
   },
-  toggleDarkMode: () => set((state) => ({ isDark: !state.isDark })),
+  setModo: (modo) => {
+    try {
+      localStorage.setItem('dashboard_modo', modo);
+    } catch {}
+    syncUrl({ modo });
+    set({ modo });
+  },
+  toggleModo: () => {
+    const next = get().modo === 'oscuro' ? 'claro' : 'oscuro';
+    try {
+      localStorage.setItem('dashboard_modo', next);
+    } catch {}
+    syncUrl({ modo: next });
+    set({ modo: next });
+  },
   toggleSidebar: () => set((state) => ({ sidebarOpen: !state.sidebarOpen })),
   setSidebarOpen: (sidebarOpen) => set({ sidebarOpen }),
   setSearchOpen: (searchOpen) => set({ searchOpen }),
   setSearchQuery: (searchQuery) => set({ searchQuery }),
+
+  loadAlcances: async () => {
+    set({ loadingAlcances: true });
+    const data = await fetchAlcances();
+    set({ alcancesMeta: data, loadingAlcances: false });
+  },
 }));
+
+function syncUrl(updates: Partial<{ route: string; alcance: string; repo: string; theme: string; modo: string }>) {
+  if (typeof window === 'undefined') return;
+  const url = new URL(window.location.href);
+  if (updates.route !== undefined) url.searchParams.set('route', updates.route);
+  if (updates.alcance !== undefined) url.searchParams.set('alcance', updates.alcance);
+  if (updates.repo !== undefined) {
+    if (updates.repo) url.searchParams.set('repo', updates.repo);
+    else url.searchParams.delete('repo');
+  }
+  if (updates.theme !== undefined) url.searchParams.set('theme', updates.theme);
+  if (updates.modo !== undefined) url.searchParams.set('modo', updates.modo);
+  window.history.replaceState({}, '', url.toString());
+}

@@ -1,71 +1,67 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useDashboardStore } from '../../store/useDashboardStore';
 import { AppSidebar } from './AppSidebar';
 import { AppHeader } from './AppHeader';
 import { CommandPalette } from './CommandPalette';
-import { OverviewPage } from '../../pages/OverviewPage';
-import { WorkspacesPage } from '../../pages/WorkspacesPage';
-import { ProductPage } from '../../pages/ProductPage';
-import { UsersPage } from '../../pages/UsersPage';
-import { KanbanPage } from '../../pages/KanbanPage';
-import { ChatPage } from '../../pages/ChatPage';
-import { AiChatPage } from '../../pages/AiChatPage';
-import { FormsBasicPage } from '../../pages/FormsBasicPage';
-import { FormsMultiStepPage } from '../../pages/FormsMultiStepPage';
-import { FormsSheetPage } from '../../pages/FormsSheetPage';
-import { FormsAdvancedPage } from '../../pages/FormsAdvancedPage';
-import { ReactQueryPage } from '../../pages/ReactQueryPage';
-import { IconsPage } from '../../pages/IconsPage';
-import { ProPage } from '../../pages/ProPage';
+import { InicioPage } from '../../pages/InicioPage';
+import { AgentesPage } from '../../pages/AgentesPage';
+import { LoopsPage } from '../../pages/LoopsPage';
+import { ArnesPage } from '../../pages/ArnesPage';
+import { LlmopsPage } from '../../pages/LlmopsPage';
+import { EvalsPage } from '../../pages/EvalsPage';
+import { CostosPage } from '../../pages/CostosPage';
 import { cn } from '../../lib/utils';
 
 export const DashboardLayout: React.FC = () => {
-  const { activeRoute, visualModel, theme, isDark } = useDashboardStore();
+  const { activeRoute, theme, modo, loadAlcances } = useDashboardStore();
+
+  useEffect(() => {
+    loadAlcances();
+  }, [loadAlcances]);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (modo === 'oscuro') {
+      root.classList.add('dark');
+      root.classList.remove('light');
+    } else {
+      root.classList.remove('dark');
+      root.classList.add('light');
+    }
+  }, [modo]);
 
   const renderActivePage = () => {
     switch (activeRoute) {
-      case 'overview':
-        return <OverviewPage />;
-      case 'workspaces':
-        return <WorkspacesPage />;
-      case 'product':
-        return <ProductPage />;
-      case 'users':
-        return <UsersPage />;
-      case 'kanban':
-        return <KanbanPage />;
-      case 'chat':
-        return <ChatPage />;
-      case 'ai-chat':
-        return <AiChatPage />;
-      case 'forms/basic':
-        return <FormsBasicPage />;
-      case 'forms/multi-step':
-        return <FormsMultiStepPage />;
-      case 'forms/sheet':
-        return <FormsSheetPage />;
-      case 'forms/advanced':
-        return <FormsAdvancedPage />;
-      case 'react-query':
-        return <ReactQueryPage />;
-      case 'icons':
-        return <IconsPage />;
-      case 'pro':
-        return <ProPage />;
+      case 'inicio':
+        return <InicioPage />;
+      case 'agentes':
+        return <AgentesPage />;
+      case 'loops':
+        return <LoopsPage />;
+      case 'arnes':
+        return <ArnesPage />;
+      case 'llmops':
+        return <LlmopsPage />;
+      case 'evals':
+        return <EvalsPage />;
+      case 'costos':
+        return <CostosPage />;
       default:
-        return <OverviewPage />;
+        return <InicioPage />;
     }
   };
+
+  const isDark = modo === 'oscuro';
 
   return (
     <div
       data-theme={theme}
       className={cn(
-        'min-h-screen w-full flex bg-neutral-950 text-neutral-100 font-sans transition-colors duration-200',
-        isDark ? 'dark' : ''
+        'min-h-screen w-full flex font-sans transition-colors duration-200',
+        isDark ? 'dark bg-neutral-950 text-neutral-100' : 'bg-neutral-50 text-neutral-900'
       )}
     >
-      {/* Sidebar */}
+      {/* Sidebar con selector de alcance y 7 secciones */}
       <AppSidebar />
 
       {/* Main Content Area */}

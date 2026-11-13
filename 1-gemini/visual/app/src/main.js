@@ -1420,7 +1420,7 @@ class DubaiMegafactoryApp {
           return;
         }
         if (hitObj.userData?.isGiantScreenWall) {
-          window.location.href = 'http://localhost:5174/?model=model-a';
+          window.location.href = 'http://localhost:5174/?alcance=oficina-ai&route=inicio';
           return;
         }
         if (hitObj.userData?.openConceptId && CONCEPTS[hitObj.userData.openConceptId]) {
