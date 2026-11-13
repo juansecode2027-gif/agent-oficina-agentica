@@ -26,3 +26,9 @@ python -I -m unittest discover -s 3-claude/arnes/topes/pruebas
 - La temperatura no se puede fijar con Claude Code, así que no aparece aquí.
 
 Decisión A47.
+
+## Reglas del router (`reglas-router.json`)
+
+Por piso: el modo (`sombra` o `activo`), quién nunca baja de modelo, el modelo máximo por tamaño del encargo y cuántos pasos opcionales se quedan.
+Hoy AI Engineering está en **sombra**: en un encargo pequeño el router bajaría al Arquitecto de Opus a Sonnet y dejaría 2 opcionales, pero solo lo anota.
+Lo usa `3-claude/arnes/motor/router.py` (decisión A50).
