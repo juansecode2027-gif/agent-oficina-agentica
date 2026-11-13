@@ -114,10 +114,85 @@ class SinDatos(Base):
         self.vig.write_text(json.dumps(vig), encoding="utf-8")
         self.assertEqual(ficha(self.ag()), "cambiado")
 
-    def test_los_agentes_salen_en_el_orden_del_grafo_con_sus_pasos(self):
-        a = self.ag()["bloques"]["agentes"]
+    def test_los_agentes_de_ai_engineering_salen_en_el_orden_del_grafo_con_sus_pasos(self):
+        a = [x for x in self.ag()["bloques"]["agentes"] if x["departamento"]["id"] == "ai-engineering"]
         self.assertEqual((a[0]["id"], len(a)), ("analista-ia", 12))
         self.assertEqual(next(x for x in a if x["id"] == "lider-ai-engineering")["pasos"], ["preguntas", "plan", "resumen"])
+
+
+class TodosLosDepartamentos(Base):
+    """El contrato A59: los agentes de todos los departamentos, numerados dentro de cada uno."""
+
+    def test_salen_los_ocho_departamentos_con_sus_conteos_y_los_49_agentes(self):
+        b = self.ag()["bloques"]
+        deps = {d["id"]: d for d in b["departamentos"]}
+        self.assertEqual([d["id"] for d in b["departamentos"]], [d for d, _ in D.DEPARTAMENTOS])
+        self.assertEqual({k: v["agentes_total"] for k, v in deps.items()},
+                         {"ai-engineering": 12, "frontend-ux": 7, "backend-apis": 8, "datos-sql": 5, "marketing-digital": 13, "recepcion-triaje": 4, "costos-eficiencia": 0, "devops-cloud": 0})
+        self.assertEqual(len(b["agentes"]), 49)
+        self.assertEqual(sum(d["agentes_total"] for d in deps.values()), 49)
+        for d in deps.values():
+            self.assertEqual(d["opus"] + d["sonnet"] + d["haiku"], d["agentes_total"])
+
+    def test_los_departamentos_sin_agentes_se_marcan_asi(self):
+        deps = {d["id"]: d for d in self.ag()["bloques"]["departamentos"]}
+        for i in ("costos-eficiencia", "devops-cloud"):
+            self.assertEqual((deps[i]["estado"], deps[i]["agentes_total"], deps[i]["activo"]), ("sin-agentes", 0, False))
+        self.assertEqual(deps["frontend-ux"]["estado"], "con-agentes")
+
+    def test_la_numeracion_empieza_en_1_en_cada_departamento_y_no_se_repite(self):
+        por = {}
+        for a in self.ag()["bloques"]["agentes"]:
+            por.setdefault(a["departamento"]["id"], []).append(a["numero"])
+        for dep, nums in por.items():
+            self.assertEqual(nums, list(range(1, len(nums) + 1)), dep)
+
+    def test_cada_agente_lleva_su_departamento_y_su_ruta(self):
+        for a in self.ag()["bloques"]["agentes"]:
+            self.assertEqual(a["ruta"], {"route": "agentes", "departamento": a["departamento"]["id"], "agente": a["id"]})
+        deps = self.ag()["bloques"]["departamentos"]
+        self.assertEqual(deps[1]["ruta"], {"route": "agentes", "departamento": "frontend-ux"})
+
+    def test_los_ids_de_los_agentes_no_se_repiten_entre_departamentos(self):
+        ids = [a["id"] for a in self.ag()["bloques"]["agentes"]]
+        self.assertEqual(len(ids), len(set(ids)))
+
+    def test_solo_el_departamento_con_corridas_muestra_tokens_y_esta_activo(self):
+        self.corrida()
+        b = self.ag()["bloques"]
+        activos = [d["id"] for d in b["departamentos"] if d["activo"]]
+        self.assertEqual(activos, ["ai-engineering"])
+        otros = [a for a in b["agentes"] if a["departamento"]["id"] != "ai-engineering"]
+        self.assertTrue(otros and all(a["tokens_ultima_corrida"] is None and a["costo_ultima_corrida_usd"] is None for a in otros))
+        self.assertTrue(any(a["tokens_ultima_corrida"] for a in b["agentes"] if a["departamento"]["id"] == "ai-engineering"))
+
+    def test_el_router_solo_cambia_el_modelo_donde_existe(self):
+        self.corrida(tamano="pequeno")
+        for a in self.ag()["bloques"]["agentes"]:
+            if a["departamento"]["id"] != "ai-engineering":
+                self.assertEqual(a["modelo_router"], a["modelo"], a["id"])
+
+    def test_los_indicadores_cuentan_todos_los_agentes(self):
+        k = {x["id"]: x["valor"] for x in self.ag()["kpis"]}
+        self.assertEqual((k["agentes"], k["opus"] + k["sonnet"]), (49, 49))
+
+    def test_las_fichas_de_otros_departamentos_tambien_se_pueden_aprobar(self):
+        registro.aprobar(["ficha:frontend-ux/lider-frontend"], "Juanse", ruta=self.vig)
+        ficha = next(x for x in self.ag()["bloques"]["agentes"] if x["id"] == "lider-frontend")["ficha"]["aprobacion"]
+        self.assertEqual(ficha, "vigente")
+
+    def test_los_alcances_traen_los_ocho_departamentos_y_el_formato_del_ejemplo(self):
+        real, ej = D.alcances(), ejemplo("alcances.ejemplo.json")
+        deps = real["alcances"][0]["departamentos"]
+        self.assertEqual([d["id"] for d in deps], [d["id"] for d in ej["alcances"][0]["departamentos"]])
+        self.assertEqual(set(deps[0]), set(ej["alcances"][0]["departamentos"][0]))
+
+    def test_el_formato_de_los_departamentos_es_el_del_ejemplo(self):
+        real, ej = self.ag()["bloques"], ejemplo("oficina-ai", "agentes.ejemplo.json")["bloques"]
+        self.assertEqual(set(real["departamentos"][0]), set(ej["departamentos"][0]))
+        self.assertEqual([d["id"] for d in real["departamentos"]], [d["id"] for d in ej["departamentos"]])
+        self.assertEqual(len(real["agentes"]), len(ej["agentes"]))
+        self.assertEqual([a["id"] for a in real["agentes"]], [a["id"] for a in ej["agentes"]])
 
 
 class ConCorridas(Base):

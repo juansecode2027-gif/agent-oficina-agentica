@@ -42,6 +42,9 @@ RUTAS = [
 ]
 PISO = "ai-engineering"
 NOMBRES_PISO = {"ai-engineering": "AI Engineering"}
+# Los departamentos de la torre, en el orden del contrato (A59). Los dos últimos todavía no tienen agentes escritos.
+DEPARTAMENTOS = [("ai-engineering", "AI Engineering"), ("frontend-ux", "Frontend y UX"), ("backend-apis", "Backend y APIs"), ("datos-sql", "Datos y SQL"),
+                 ("marketing-digital", "Marketing digital"), ("recepcion-triaje", "Recepción y triaje"), ("costos-eficiencia", "Costos y eficiencia"), ("devops-cloud", "DevOps y nube")]
 
 
 def _ahora() -> str:
@@ -63,7 +66,7 @@ def _sobre(ruta: str, estado_datos: str, kpis: list[dict], bloques: dict) -> dic
 
 
 # ---------- lectura de las corridas ----------
-def leer_historial(carpeta: Path | None = None) -> list[dict]:
+def leer_historial(carpeta: Path | None = None, piso: str = PISO) -> list[dict]:
     """Los resúmenes de corridas de `evals/historial/`, de la más vieja a la más nueva."""
     carpeta = Path(carpeta or HISTORIAL)
     if not carpeta.is_dir():
@@ -74,7 +77,7 @@ def leer_historial(carpeta: Path | None = None) -> list[dict]:
             d = json.loads(f.read_text(encoding="utf-8"))
         except ValueError:
             continue   # un archivo dañado no tumba el dashboard
-        if d.get("version") == 1 and d.get("piso") == PISO:
+        if d.get("version") == 1 and d.get("piso") == piso:
             out.append(d)
     return sorted(out, key=lambda d: d.get("inicio") or "")
 
@@ -104,42 +107,62 @@ def _grafo(raiz_claude: Path) -> dict:
     raise FileNotFoundError(f"no hay grafo para {PISO}")
 
 
+def _pasos_del_piso(rc: Path, piso: str) -> list[dict]:
+    """Los pasos de todas las orquestaciones de un piso, en el orden de sus grafos (Marketing digital tiene dos)."""
+    out: list[dict] = []
+    for f in sorted((rc / "arnes" / "grafo").glob("*.json")):
+        g = json.loads(f.read_text(encoding="utf-8"))
+        if g.get("piso") == piso:
+            out += g["pasos"]
+    return out
+
+
 def agentes(raiz_claude: Path | None = None, historial: Path | None = None, vigente: Path | None = None) -> dict:
+    """Los agentes de todos los departamentos, numerados dentro de cada uno (contrato A59, §11)."""
     rc = Path(raiz_claude or RAIZ_CLAUDE)
-    perfiles = cargar_perfiles(rc / "departamentos" / PISO / "agentes")
-    grafo = _grafo(rc)
-    pasos_de: dict[str, list[dict]] = {}
-    for p in grafo["pasos"]:
-        if p.get("agente"):
-            pasos_de.setdefault(p["agente"], []).append(p)
-    orden = {p["agente"]: i for i, p in enumerate(grafo["pasos"]) if p.get("agente")}
-    corridas = leer_historial(historial)
-    ultima = corridas[-1] if corridas else None
-    router = cargar_router(PISO, set(perfiles), rc / "arnes" / "topes" / "reglas-router.json")
-    if router and ultima:
-        router.registrar_tamano((ultima.get("router") or {}).get("tamano"))
     est = registro.estado(registro.inventario(rc), registro.cargar_vigente(vigente))
-    lista = []
-    for pid in sorted(perfiles, key=lambda a: orden.get(a, 999)):
-        pf = perfiles[pid]
-        propios = pasos_de.get(pid, [])
-        modelo_router = pf.modelo
-        if router and propios:
-            modelo_router = router.decidir_modelo(propios[0], pid, pf.modelo).modelo_router
-        mios = [p for p in (ultima or {}).get("pasos", []) if p.get("agente") == pid]
-        lista.append({"id": pid, "nombre": pf.nombre, "rol": pf.rol, "modelo": pf.modelo, "modelo_router": modelo_router,
-                      "ficha": {"version": pf.version, "estado": pf.estado or "sin estado", "aprobacion": est.get(f"ficha:{PISO}/{pid}", "sin aprobar")},
-                      "pasos": [p["id"] for p in propios],
-                      "tokens_ultima_corrida": sum(p.get("tokens", 0) for p in mios) if mios else None,
-                      "costo_ultima_corrida_usd": _suma([p.get("costo_estimado_usd") for p in mios]) if mios else None})
+    departamentos, lista, hay_datos = [], [], False
+    for did, dnombre in DEPARTAMENTOS:
+        carpeta = rc / "departamentos" / did / "agentes"
+        perfiles = cargar_perfiles(carpeta) if carpeta.is_dir() else {}
+        pasos_dict = _pasos_del_piso(rc, did)
+        pasos_de: dict[str, list[dict]] = {}
+        for p in pasos_dict:
+            if p.get("agente"):
+                pasos_de.setdefault(p["agente"], []).append(p)
+        orden = {a: k for k, a in enumerate(pasos_de)}
+        corridas = leer_historial(historial, did)
+        ultima = corridas[-1] if corridas else None
+        hay_datos = hay_datos or bool(corridas)
+        router = cargar_router(did, set(perfiles), rc / "arnes" / "topes" / "reglas-router.json") if perfiles else None
+        if router and ultima:
+            router.registrar_tamano((ultima.get("router") or {}).get("tamano"))
+        propios_dep = []
+        for n, pid in enumerate(sorted(perfiles, key=lambda a: (orden.get(a, 999), a)), start=1):
+            pf = perfiles[pid]
+            propios = pasos_de.get(pid, [])
+            modelo_router = router.decidir_modelo(propios[0], pid, pf.modelo).modelo_router if router and propios else pf.modelo
+            mios = [p for p in (ultima or {}).get("pasos", []) if p.get("agente") == pid]
+            propios_dep.append({"id": pid, "numero": n, "nombre": pf.nombre, "rol": pf.rol, "departamento": {"id": did, "nombre": dnombre}, "modelo": pf.modelo,
+                                "modelo_router": modelo_router,
+                                "ficha": {"version": pf.version, "estado": pf.estado or "sin estado", "aprobacion": est.get(f"ficha:{did}/{pid}", "sin aprobar")},
+                                "pasos": list(dict.fromkeys(p["id"] for p in propios)),
+                                "tokens_ultima_corrida": sum(p.get("tokens", 0) for p in mios) if mios else None,
+                                "costo_ultima_corrida_usd": _suma([p.get("costo_estimado_usd") for p in mios]) if mios else None,
+                                "ruta": {"route": "agentes", "departamento": did, "agente": pid}})
+        lista += propios_dep
+        cuenta = lambda m: sum(1 for a in propios_dep if a["modelo"] == m)
+        departamentos.append({"id": did, "nombre": dnombre, "activo": bool(corridas), "agentes_total": len(propios_dep), "opus": cuenta("opus"), "sonnet": cuenta("sonnet"),
+                              "haiku": cuenta("haiku"), "fichas_aprobadas": sum(1 for a in propios_dep if a["ficha"]["aprobacion"] == "vigente"),
+                              "estado": "con-agentes" if propios_dep else "sin-agentes", "ruta": {"route": "agentes", "departamento": did}})
     n = lambda m: sum(1 for a in lista if a["modelo"] == m)
     aprobadas = sum(1 for a in lista if a["ficha"]["aprobacion"] == "vigente")
-    kpis = [kpi("agentes", "Agentes", len(lista), "n", "entero"), kpi("opus", "Con Opus", n("opus"), "n", "entero"),
+    con = sum(1 for d in departamentos if d["agentes_total"])
+    kpis = [kpi("agentes", "Agentes", len(lista), "n", "entero", "neutro", f"En {con} departamentos"), kpi("opus", "Con Opus", n("opus"), "n", "entero"),
             kpi("sonnet", "Con Sonnet", n("sonnet"), "n", "entero"),
             kpi("fichas-aprobadas", "Fichas aprobadas", aprobadas, "n", "entero", "ok" if aprobadas == len(lista) else "alerta",
                 "Todas las fichas están aprobadas" if aprobadas == len(lista) else f"{len(lista) - aprobadas} fichas sin aprobar o cambiadas")]
-    return _sobre("agentes", "real" if ultima else "parcial", kpis,
-                  {"departamento": {"id": PISO, "nombre": NOMBRES_PISO.get(PISO, PISO)}, "agentes": lista})
+    return _sobre("agentes", "real" if hay_datos else "parcial", kpis, {"departamentos": departamentos, "agentes": lista})
 
 
 # ---------- Loops ----------
@@ -207,16 +230,16 @@ def loops(raiz_claude: Path | None = None, historial: Path | None = None) -> dic
 
 
 # ---------- alcances ----------
-def alcances(raiz_claude: Path | None = None) -> dict:
+def alcances(raiz_claude: Path | None = None, historial: Path | None = None) -> dict:
+    deps = [{"id": d, "nombre": n, "activo": bool(leer_historial(historial, d))} for d, n in DEPARTAMENTOS]
     return {"version": VERSION, "ejemplo": False, "generado": _ahora(), "rutas": RUTAS, "alcances": [
-        {"id": "oficina-ai", "tipo": "oficina", "nombre": "Oficina Artificial Intelligence",
-         "departamentos": [{"id": PISO, "nombre": NOMBRES_PISO.get(PISO, PISO), "activo": True}]},
+        {"id": "oficina-ai", "tipo": "oficina", "nombre": "Oficina Artificial Intelligence", "departamentos": deps},
         {"id": "proyectos", "tipo": "proyectos", "nombre": "Proyectos", "repos": [{"id": "todos", "nombre": "Todos los repositorios"}]}]}
 
 
 def publicar(salida: Path | None = None, raiz_claude: Path | None = None, historial: Path | None = None, vigente: Path | None = None) -> list[Path]:
     salida = Path(salida or SALIDA)
-    archivos = {"alcances.json": alcances(raiz_claude),
+    archivos = {"alcances.json": alcances(raiz_claude, historial),
                 "oficina-ai/agentes.json": agentes(raiz_claude, historial, vigente),
                 "oficina-ai/loops.json": loops(raiz_claude, historial)}
     rutas = []
