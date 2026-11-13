@@ -32,6 +32,7 @@ from pathlib import Path
 RAIZ_CLAUDE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ_CLAUDE / "arnes" / "motor"))
 
+from comprobaciones import Contexto, comprobar  # noqa: E402
 from copia import Copia, cambios, revertir  # noqa: E402
 from ejecutor import EjecutorFallo, Resultado  # noqa: E402
 from guardia import tools_sdk  # noqa: E402
@@ -90,6 +91,7 @@ class Orden:
     registro: Path
     docs_agente: Path
     rubrica: tuple[str, str, str] | None = None   # (nombre, versión, texto) de la rúbrica del paso, si es una revisión
+    automaticos: dict | None = None               # lo que el código ya decidió de esa rúbrica (A54): id -> {cumple, evidencia, gravedad, responsable}
 
 
 def _json_de_texto(texto: str) -> dict | None:
@@ -159,7 +161,7 @@ class EjecutorClaudeCode:
     def __init__(self, *, claude_exe: str, piso: str, perfiles: dict[str, Perfil], permisos: dict, catalogo: dict[str, dict],
                  copia: Copia, docs: Path, encargo: str, grafo: dict, raiz_claude: Path = RAIZ_CLAUDE,
                  python: str = sys.executable, timeout: int = 1200, runner=subprocess.run,
-                 contar_cache_lectura: bool = False, setting_sources: str = "", max_turnos: int = 30, enfoque: str | None = None):
+                 contar_cache_lectura: bool = False, setting_sources: str = "", max_turnos: int = 30, enfoque: str | None = None, pruebas=None):
         faltan = set(perfiles) - set(permisos.get("agentes", {}))
         if faltan:  # sin permisos escritos no se corre: es la regla, no un descuido
             raise EjecutorFallo(f"faltan permisos por rol para: {sorted(faltan)}")
@@ -172,6 +174,7 @@ class EjecutorClaudeCode:
         self._historial: list[dict] = []
         self._pendientes: dict[str, list[dict]] = {}
         self._opcionales = {p["id"] for p in grafo["pasos"] if p.get("opcional")}
+        self.pruebas = pruebas   # quién corre las pruebas de la copia (criterios de código); None = esos criterios los califica el juez
         self.enfoque = enfoque   # el enfoque de rúbrica del encargo (repositorios externos); None = la rúbrica base del piso
         if enfoque and enfoque not in enfoques_disponibles(piso, self.raiz_claude):
             raise EjecutorFallo(f"el enfoque «{enfoque}» no existe en {piso}; hay: {enfoques_disponibles(piso, self.raiz_claude)}")
@@ -208,7 +211,8 @@ class EjecutorClaudeCode:
             "(qué parte de tu trabajo quedó sin hacer por eso). Si una duda te impide decidir, déjala en `preguntas`, sigue con tu mejor suposición y dila en el resumen.",
         ])
 
-    def _tarea(self, paso: dict, intento: int, historial: list[dict], correcciones: list[dict], rubrica: tuple | None = None) -> str:
+    def _tarea(self, paso: dict, intento: int, historial: list[dict], correcciones: list[dict], rubrica: tuple | None = None,
+               automaticos: dict | None = None) -> str:
         """Lo que cambia en cada paso: el encargo, el paso, las correcciones pedidas y lo que ya se hizo."""
         partes = [f"Encargo de Juanse:\n{self.encargo}",
                   f"\n# Este paso\nPaso `{paso['id']}`, intento {intento}. Hazlo según tu ficha y entrega el resultado."]
@@ -221,6 +225,15 @@ class EjecutorClaudeCode:
             cuerpo = re.sub(r"\A---\n.*?\n---\n", "", rubrica[2], flags=re.S).strip()
             partes.append(f"\n## Rúbrica contra la que calificas (`{rubrica[0]}`, versión {rubrica[1]})\n"
                           "Califica con estos criterios y con ningún otro. Cada hallazgo cita el id del criterio que no se cumple y su evidencia.\n\n" + cuerpo)
+        if automaticos:
+            decididos = {i: a for i, a in automaticos.items() if a["cumple"] is not None}
+            if decididos:
+                partes.append("\n## Criterios que ya comprobó el código (no los recalifiques ni los devuelvas en `criterios`)\n" + "\n".join(
+                    f"- {i}: {'CUMPLE' if a['cumple'] else 'NO CUMPLE'} · {a['evidencia']}" for i, a in decididos.items()))
+            pendientes = [i for i, a in automaticos.items() if a["cumple"] is None]
+            if pendientes:
+                partes.append("\n## Criterios de código que NO se pudieron comprobar (califícalos tú, con evidencia)\n" + "\n".join(
+                    f"- {i}: {automaticos[i]['evidencia']}" for i in pendientes))
         if self._opcionales:
             partes.append(f"Pasos opcionales que puedes activar en `activar` si el plan los necesita, del más importante al menos importante: {sorted(self._opcionales)}.")
         if paso.get("mide_tamano"):
@@ -264,7 +277,10 @@ class EjecutorClaudeCode:
         if len(sistema) > MAX_SISTEMA:  # Windows limita la línea de comandos a unos 32.000 caracteres
             raise EjecutorFallo(f"la ficha y las reglas de {perfil.id} pasan de {MAX_SISTEMA} caracteres: no caben en la línea de comandos")
         rubrica = self._rubrica(paso)
-        entrada = self._tarea(paso, intento, historial, correcciones, rubrica)
+        automaticos = comprobar(rubrica[2], Contexto(self.copia, self.permisos, sorted({h["agente"] for h in historial}), self.docs, self.pruebas)) if rubrica else None
+        if automaticos:   # la evidencia queda en la carpeta del agente, para revisarla sin volver a correr nada
+            (docs_agente / f"comprobaciones-{paso['id']}-{intento}.json").write_text(json.dumps(automaticos, ensure_ascii=False, indent=1), encoding="utf-8")
+        entrada = self._tarea(paso, intento, historial, correcciones, rubrica, automaticos)
         # copia de lo enviado, para la carpeta del agente en el Archivador: qué se le pidió exactamente en este paso
         (docs_agente / f"instrucciones-{paso['id']}-{intento}.md").write_text(
             sistema + "\n\n---\n# Mensaje del paso\n" + entrada, encoding="utf-8")
@@ -283,7 +299,7 @@ class EjecutorClaudeCode:
                 "--json-schema", json.dumps(ESQUEMA_RESULTADO), "--no-session-persistence",
                 "--disable-slash-commands", "--strict-mcp-config"]
         env = {k: v for k, v in os.environ.items() if k not in QUITAR_DEL_ENTORNO}
-        return Orden(argv, entrada, env, self.copia.ruta, registro, docs_agente, rubrica)
+        return Orden(argv, entrada, env, self.copia.ruta, registro, docs_agente, rubrica, automaticos)
 
     # ---------- ejecución ----------
     def ejecutar(self, perfil: Perfil, paso: dict, intento: int) -> Resultado:
@@ -319,7 +335,16 @@ class EjecutorClaudeCode:
         solicitudes = self._solicitudes(orden.registro, perfil, paso, entrega)
         hallazgos = [h for h in entrega.get("hallazgos", []) if paso.get("corrige")]
         if paso.get("corrige") and orden.rubrica:   # criterio por criterio: con esto se puede calcular la calidad y distinguir «cumple» de «no se revisó»
-            eventos.append(calificacion(orden.rubrica, entrega.get("criterios"), hallazgos))
+            # lo que decidió el código manda sobre lo que diga el juez, y lo que falla abre su corrección como cualquier hallazgo (A54)
+            decididos = {i: a for i, a in (orden.automaticos or {}).items() if a["cumple"] is not None}
+            criterios = [c for c in (entrega.get("criterios") or []) if not (isinstance(c, dict) and str(c.get("id", "")).strip() in decididos)]
+            criterios += [{"id": i, "cumple": a["cumple"], **({} if a["cumple"] else {"gravedad": a["gravedad"]})} for i, a in decididos.items()]
+            hallazgos += [{"gravedad": a["gravedad"], "responsable": a["responsable"], "descripcion": f"[código] {i}: {a['evidencia']}"}
+                          for i, a in decididos.items() if a["cumple"] is False]
+            ev = calificacion(orden.rubrica, criterios, hallazgos)
+            ev["por_codigo"] = sorted(decididos)
+            ev["sin_comprobar_por_codigo"] = sorted(i for i, a in (orden.automaticos or {}).items() if a["cumple"] is None)
+            eventos.append(ev)
         documento = entrega.get("documento")
         if documento and not (orden.docs_agente / documento).is_file():
             eventos.append({"tipo": "documento_no_encontrado", "resumen": f"el agente dijo {documento} pero no existe en su carpeta"})

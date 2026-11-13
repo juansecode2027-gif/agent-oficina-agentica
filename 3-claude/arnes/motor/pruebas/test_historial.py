@@ -56,6 +56,15 @@ class Resumen(unittest.TestCase):
         self.assertEqual((r["nombre"], r["enfoque"], r["version"]), ("tokens/evaluacion", "tokens", "2.0.0"))
         self.assertIsNone(H.resumen_de_corrida(traza())["pasos"][1]["rubrica"]["enfoque"])    # sin enfoque, nulo
 
+    def test_lo_que_decidio_el_codigo_queda_en_el_resumen(self):
+        t = traza()
+        for e in t:
+            if e["tipo"] == "calificacion_rubrica":
+                e.update(por_codigo=["E3", "E5"], sin_comprobar_por_codigo=["E6"])
+        c = H.resumen_de_corrida(t)["pasos"][1]["calificacion"]
+        self.assertEqual((c["por_codigo"], c["sin_comprobar_por_codigo"]), (["E3", "E5"], ["E6"]))
+        self.assertEqual(H.resumen_de_corrida(traza())["pasos"][1]["calificacion"]["por_codigo"], [])
+
     def test_sin_calificacion_completa_no_hay_calidad(self):
         t = traza()
         for e in t:

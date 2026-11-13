@@ -14,7 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import correr_fabrica as cf  # noqa: E402
 import ejecutor_claude_code as ecc  # noqa: E402
 from ejecutor import EjecutorFallo  # noqa: E402
-from test_ejecutor_claude_code import RAIZ_CLAUDE, Base, ClaudeCodeFalso, salida  # noqa: E402
+from test_ejecutor_claude_code import RAIZ_CLAUDE, Base, ClaudeCodeFalso, salida, version_de  # noqa: E402
 
 PISO = "ai-engineering"
 ENFOQUES = RAIZ_CLAUDE / "departamentos" / PISO / "rubricas" / "enfoques"
@@ -36,7 +36,8 @@ class Forma(unittest.TestCase):
         for enfoque, ruta in self.archivos().items():
             texto = ruta.read_text(encoding="utf-8")
             enc = dict(l.split(": ", 1) for l in re.match(r"---\n(.*?)\n---", texto, re.S).group(1).splitlines())
-            self.assertEqual((enc["enfoque"], enc["paso"], enc["revisor"], enc["version"], enc["estado"]), (enfoque, "evaluacion", "evaluador-ia", "2.0.0", "borrador"), enfoque)
+            self.assertEqual((enc["enfoque"], enc["paso"], enc["revisor"], enc["version"], enc["estado"]), (enfoque, "evaluacion", "evaluador-ia", enc["version"], "borrador"), enfoque)
+            self.assertRegex(enc["version"], r"^2\.\d+\.\d+$", enfoque)
             self.assertEqual(enc["id"], f"{enfoque}--evaluacion")
 
     def test_los_ids_son_unicos_y_traen_los_basicos(self):
@@ -51,10 +52,11 @@ class Forma(unittest.TestCase):
         for enfoque, ruta in self.archivos().items():
             for fila in re.findall(r"^\| [A-Z]\d+ \|.*$", ruta.read_text(encoding="utf-8"), re.M):
                 celdas = [c.strip() for c in fila.strip("|").split("|")]
-                self.assertEqual(len(celdas), 5, f"{enfoque}: {fila[:40]}")
-                for ag in re.findall(r"`([a-z]+(?:-[a-z]+)+)`", celdas[4]):
+                self.assertEqual(len(celdas), 6, f"{enfoque}: {fila[:40]}")
+                for ag in re.findall(r"`([a-z]+(?:-[a-z]+)+)`", celdas[5]):
                     self.assertIn(ag, agentes, f"{enfoque} {celdas[0]}")
-                self.assertRegex(celdas[3], r"`(bloquea|importante|sugerencia)`", f"{enfoque} {celdas[0]}")
+                self.assertRegex(celdas[4], r"`(bloquea|importante|sugerencia)`", f"{enfoque} {celdas[0]}")
+                self.assertIn(celdas[3], ("código", "juez"), f"{enfoque} {celdas[0]}")
 
     def test_la_regla_de_dato_no_instruccion_y_los_15_por_ciento_estan_escritos(self):
         t = self.archivos()["tokens"].read_text(encoding="utf-8")
@@ -67,16 +69,16 @@ class Forma(unittest.TestCase):
 class Eleccion(Base):
     def test_sin_enfoque_se_usa_la_rubrica_base_como_siempre(self):
         r = self.ejecutor(ClaudeCodeFalso())._rubrica(self.paso("evaluacion"))
-        self.assertEqual((r[0], r[1]), ("evaluacion", "1.0.0"))
+        self.assertEqual((r[0], r[1]), ("evaluacion", version_de("evaluacion.md")))
 
     def test_con_enfoque_el_paso_de_evaluacion_usa_la_del_enfoque(self):
         r = self.ejecutor(ClaudeCodeFalso(), enfoque="tokens")._rubrica(self.paso("evaluacion"))
-        self.assertEqual((r[0], r[1]), ("tokens/evaluacion", "2.0.0"))
+        self.assertEqual((r[0], r[1]), ("tokens/evaluacion", version_de("enfoques", "tokens", "evaluacion.md")))
         self.assertIn("T2", r[2])
 
     def test_seguridad_y_costos_sigue_siendo_comun_aunque_haya_enfoque(self):
         r = self.ejecutor(ClaudeCodeFalso(), enfoque="tokens")._rubrica(self.paso("seguridad-costos"))
-        self.assertEqual((r[0], r[1]), ("seguridad-costos", "1.0.0"))
+        self.assertEqual((r[0], r[1]), ("seguridad-costos", version_de("seguridad-costos.md")))
 
     def test_un_paso_que_no_revisa_no_lleva_rubrica(self):
         self.assertIsNone(self.ejecutor(ClaudeCodeFalso(), enfoque="tokens")._rubrica(self.paso("diseno")))
@@ -93,7 +95,7 @@ class Eleccion(Base):
         self.assertIn("tokens/evaluacion", entrada)
         self.assertIn("T2", entrada)
         aplicada = next(e for e in res.eventos if e["tipo"] == "rubrica_aplicada")
-        self.assertEqual((aplicada["rubrica"], aplicada["enfoque"], aplicada["version"]), ("tokens/evaluacion", "tokens", "2.0.0"))
+        self.assertEqual((aplicada["rubrica"], aplicada["enfoque"], aplicada["version"]), ("tokens/evaluacion", "tokens", version_de("enfoques", "tokens", "evaluacion.md")))
         cal = next(e for e in res.eventos if e["tipo"] == "calificacion_rubrica")
         self.assertEqual((cal["total"], cal["cumplen"], cal["no_cumplen"], cal["completa"]), (12, ["B1"], ["T2:bloquea"], False))
 
