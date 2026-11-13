@@ -1,5 +1,16 @@
 import React from 'react';
-import { AlertTriangle, Info, ArrowUpRight } from 'lucide-react';
+import {
+  AlertTriangle,
+  Info,
+  ArrowUpRight,
+  Sparkles,
+  Cpu,
+  Bot,
+  ShieldAlert,
+  CheckCircle2,
+  Clock,
+  Layers,
+} from 'lucide-react';
 import { KPI, formatValue } from '../../lib/DashboardDataSource';
 import { ROUTE_ACCENTS, getStatusBadge } from '../../lib/accents';
 import { RouteId } from '../../store/useDashboardStore';
@@ -26,16 +37,90 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({
 }) => {
   const accent = ROUTE_ACCENTS[routeId] || ROUTE_ACCENTS.inicio;
 
+  // Asignación de identidad visual y color correlacionado para cada KPI
+  const getKpiVisualIdentity = (kpi: KPI) => {
+    const id = kpi.id.toLowerCase();
+    const etiqueta = kpi.etiqueta.toLowerCase();
+
+    // 1. Detección semántica por contenido/concepto
+    if (id.includes('opus') || etiqueta.includes('opus')) {
+      return {
+        accentColor: '#d97706', // Ámbar / Oro cálido de Opus
+        bgTint: 'bg-amber-500/[0.04] dark:bg-amber-950/20',
+        borderTint: 'border-amber-300/80 dark:border-amber-800/60',
+        icon: <Sparkles className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />,
+        badgeText: 'Tier Cognitivo Alto',
+        badgeClass: 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-400/30',
+      };
+    }
+
+    if (id.includes('sonnet') || etiqueta.includes('sonnet')) {
+      return {
+        accentColor: '#0284c7', // Azul / Cian de agilidad Sonnet
+        bgTint: 'bg-sky-500/[0.04] dark:bg-sky-950/20',
+        borderTint: 'border-sky-300/80 dark:border-sky-800/60',
+        icon: <Cpu className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />,
+        badgeText: 'Tier Ejecución Ágil',
+        badgeClass: 'bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-400/30',
+      };
+    }
+
+    if (id.includes('agente') || etiqueta.includes('agente')) {
+      return {
+        accentColor: accent.darkHex,
+        bgTint: 'bg-purple-500/[0.04] dark:bg-purple-950/20',
+        borderTint: 'border-purple-300/80 dark:border-purple-800/60',
+        icon: <Bot className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />,
+        badgeText: 'Fuerza Total',
+        badgeClass: 'bg-purple-500/15 text-purple-700 dark:text-purple-300 border-purple-400/30',
+      };
+    }
+
+    if (kpi.estado === 'alerta' || id.includes('aprobada')) {
+      return {
+        accentColor: '#ea580c', // Naranja alerta
+        bgTint: 'bg-orange-500/[0.05] dark:bg-orange-950/25',
+        borderTint: 'border-orange-300 dark:border-orange-800/70',
+        icon: <ShieldAlert className="w-3.5 h-3.5 text-orange-600 dark:text-orange-400" />,
+        badgeText: 'Requiere Atención',
+        badgeClass: 'bg-orange-500/15 text-orange-700 dark:text-orange-300 border-orange-400/30',
+      };
+    }
+
+    if (kpi.estado === 'ok') {
+      return {
+        accentColor: '#10b981', // Verde OK
+        bgTint: 'bg-emerald-500/[0.04] dark:bg-emerald-950/20',
+        borderTint: 'border-emerald-300 dark:border-emerald-800/60',
+        icon: <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />,
+        badgeText: 'Óptimo',
+        badgeClass: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-400/30',
+      };
+    }
+
+    // Default: color del módulo de la sección
+    return {
+      accentColor: accent.darkHex,
+      bgTint: 'bg-surface',
+      borderTint: 'border-border',
+      icon: <Layers className="w-3.5 h-3.5 text-text-muted" />,
+      badgeText: null,
+      badgeClass: 'bg-surface-2 text-text-muted border-border',
+    };
+  };
+
   return (
     <div className="space-y-4">
       {/* 1. Franja clara y visible de Datos de Ejemplo */}
       {ejemplo && (
-        <div className="flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-amber-500/15 border-2 border-amber-500/40 text-amber-950 dark:text-amber-200 text-xs font-semibold shadow-xs">
+        <div className="flex items-center gap-3 px-4 py-2.5 rounded-xl bg-amber-500/10 border-2 border-amber-500/30 text-amber-950 dark:text-amber-200 text-xs font-semibold shadow-xs">
           <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
           <div className="flex-1">
-            <span>Datos de ejemplo: estos números son inventados para comprobar la interfaz antes de que Claude entregue los datos reales.</span>
+            <span>
+              Datos de ejemplo: estos números son inventados para comprobar la interfaz antes de que Claude entregue los datos reales.
+            </span>
           </div>
-          <span className="px-2 py-0.5 rounded bg-amber-500/20 text-[10px] font-mono uppercase tracking-wider text-amber-900 dark:text-amber-300">
+          <span className="px-2 py-0.5 rounded-md bg-amber-500/20 text-[10px] font-mono font-bold uppercase tracking-wider text-amber-900 dark:text-amber-300 border border-amber-500/30">
             Simulación
           </span>
         </div>
@@ -45,7 +130,9 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({
       {!ejemplo && estadoDatos === 'parcial' && (
         <div className="flex items-center gap-2 px-4 py-2 rounded-xl bg-blue-500/10 border border-blue-500/30 text-blue-900 dark:text-blue-200 text-xs font-medium">
           <Info className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0" />
-          <span>Datos parciales: la fábrica está operando y algunas métricas históricas aún se están consolidando.</span>
+          <span>
+            Datos parciales: la fábrica está operando y algunas métricas históricas aún se están consolidando.
+          </span>
         </div>
       )}
 
@@ -55,7 +142,7 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({
           <div className="flex items-center gap-2.5">
             {numero !== null && (
               <span
-                className="w-6 h-6 rounded-md flex items-center justify-center font-mono font-bold text-xs text-white shadow-xs"
+                className="w-7 h-7 rounded-lg flex items-center justify-center font-mono font-bold text-xs text-white shadow-xs"
                 style={{ backgroundColor: accent.darkHex }}
               >
                 {numero}
@@ -75,10 +162,11 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({
         </div>
       </div>
 
-      {/* Fila estándar de KPIs de la sección */}
+      {/* Fila estructurada de KPIs con correlación de color y branding */}
       {kpis && kpis.length > 0 && (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
           {kpis.map((kpi) => {
+            const visual = getKpiVisualIdentity(kpi);
             const status = getStatusBadge(kpi.estado);
             const isNull = kpi.valor === null || kpi.valor === undefined;
             const displayVal = formatValue(kpi.valor, kpi.unidad, kpi.formato);
@@ -86,41 +174,80 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({
             return (
               <div
                 key={kpi.id}
-                className="p-4 rounded-xl border bg-surface border-border hover:border-text-faint transition-colors shadow-xs flex flex-col justify-between"
+                className={cn(
+                  'rounded-xl border bg-surface p-4 flex flex-col justify-between transition-all duration-200 shadow-2xs hover:shadow-md hover:-translate-y-0.5 relative overflow-hidden',
+                  visual.bgTint,
+                  visual.borderTint
+                )}
               >
-                <div className="flex items-start justify-between gap-2">
-                  <span className="text-xs font-medium text-text-muted line-clamp-1">
-                    {kpi.etiqueta}
-                  </span>
-                  <span
-                    className={cn(
-                      'px-1.5 py-0.5 rounded text-[10px] font-semibold flex items-center gap-1 shrink-0',
-                      status.classes
-                    )}
-                    title={`Estado: ${status.label}`}
-                  >
-                    <span>{status.icon}</span>
-                    <span className="text-[9px] uppercase font-mono">{status.label}</span>
-                  </span>
+                {/* Remate superior de acento de 2.5px */}
+                <div
+                  className="absolute top-0 left-0 right-0 h-[2.5px]"
+                  style={{ backgroundColor: visual.accentColor }}
+                />
+
+                {/* Cabecera del KPI: Etiqueta + Ícono + Badge Semántico */}
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-1.5">
+                    <div
+                      className="w-5 h-5 rounded-md flex items-center justify-center shadow-2xs"
+                      style={{ backgroundColor: `${visual.accentColor}18` }}
+                    >
+                      {visual.icon}
+                    </div>
+                    <span className="text-xs font-semibold text-text line-clamp-1">
+                      {kpi.etiqueta}
+                    </span>
+                  </div>
+
+                  {visual.badgeText ? (
+                    <span
+                      className={cn(
+                        'px-1.5 py-0.5 rounded text-[9px] font-bold tracking-wide uppercase border',
+                        visual.badgeClass
+                      )}
+                    >
+                      {visual.badgeText}
+                    </span>
+                  ) : (
+                    <span
+                      className={cn(
+                        'px-1.5 py-0.5 rounded text-[10px] font-semibold flex items-center gap-1 shrink-0',
+                        status.classes
+                      )}
+                    >
+                      <span>{status.icon}</span>
+                      <span className="text-[9px] uppercase font-mono">{status.label}</span>
+                    </span>
+                  )}
                 </div>
 
-                <div className="mt-2.5">
+                {/* Cifra grande con formato es-CO */}
+                <div className="mt-3">
                   <div
                     className={cn(
-                      'font-bold tracking-tight',
+                      'font-bold tracking-tight font-mono',
                       isNull
-                        ? 'text-sm text-text-faint font-mono italic'
-                        : 'text-2xl text-text'
+                        ? 'text-sm text-text-faint italic'
+                        : 'text-3xl text-text'
                     )}
                   >
                     {displayVal}
                   </div>
                 </div>
 
-                {kpi.detalle && (
-                  <div className="mt-2 pt-2 border-t border-border/70 text-[11px] text-text-faint flex items-center gap-1">
-                    <ArrowUpRight className="w-3 h-3 shrink-0 text-text-muted" />
+                {/* Pie explicativo o alerta */}
+                {kpi.detalle ? (
+                  <div className="mt-3 pt-2 border-t border-border/60 flex items-center gap-1.5 text-[11px] font-medium text-amber-700 dark:text-amber-400">
+                    <AlertTriangle className="w-3.5 h-3.5 shrink-0 text-amber-600 dark:text-amber-400" />
                     <span className="truncate">{kpi.detalle}</span>
+                  </div>
+                ) : (
+                  <div className="mt-3 pt-2 border-t border-border/60 flex items-center justify-between text-[10px] text-text-faint font-mono">
+                    <span>Estado: Operativo</span>
+                    <span className="flex items-center gap-0.5 text-text-muted">
+                      <Clock className="w-2.5 h-2.5" /> En tiempo real
+                    </span>
                   </div>
                 )}
               </div>

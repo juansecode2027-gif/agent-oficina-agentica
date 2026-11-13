@@ -32,8 +32,8 @@ export const SectionPillsNav: React.FC = () => {
   const { activeRoute, setActiveRoute } = useDashboardStore();
 
   return (
-    <div className="w-full overflow-x-auto pb-1 pt-1 -mt-2">
-      <div className="flex items-center gap-1.5 min-w-max">
+    <div className="w-full overflow-x-auto pb-1 pt-1 -mt-1">
+      <div className="flex items-center gap-2 min-w-max p-1 rounded-xl bg-surface-2/40 border border-border">
         {PILLS.map((p) => {
           const isActive = activeRoute === p.id;
           const accent = ROUTE_ACCENTS[p.id] || ROUTE_ACCENTS.inicio;
@@ -44,14 +44,16 @@ export const SectionPillsNav: React.FC = () => {
               key={p.id}
               onClick={() => setActiveRoute(p.id)}
               className={cn(
-                'flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-150 cursor-pointer border select-none',
+                'flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs transition-all duration-200 cursor-pointer select-none font-medium',
                 isActive
-                  ? 'bg-surface shadow-xs text-text border-current font-semibold'
-                  : 'bg-surface-2/60 hover:bg-surface-2 text-text-muted hover:text-text border-border'
+                  ? 'bg-surface shadow-xs font-bold'
+                  : 'hover:bg-surface/60 text-text-muted hover:text-text'
               )}
               style={
                 isActive
                   ? {
+                      borderWidth: '1.5px',
+                      borderStyle: 'solid',
                       borderColor: accent.darkHex,
                       color: accent.darkHex,
                     }
@@ -59,7 +61,15 @@ export const SectionPillsNav: React.FC = () => {
               }
               aria-current={isActive ? 'page' : undefined}
             >
-              <Icon className="w-3.5 h-3.5 shrink-0" />
+              <div
+                className="w-4 h-4 rounded-md flex items-center justify-center shrink-0"
+                style={{
+                  backgroundColor: `${accent.darkHex}22`,
+                  color: accent.darkHex,
+                }}
+              >
+                <Icon className="w-3 h-3" />
+              </div>
               <span>{p.label}</span>
             </button>
           );
