@@ -1,0 +1,183 @@
+{
+ "version": 1,
+ "ejemplo": true,
+ "generado": "2026-11-12T21:00:00-05:00",
+ "ruta": "costos",
+ "alcance": {
+  "id": "oficina-ai",
+  "tipo": "oficina",
+  "nombre": "Oficina Artificial Intelligence",
+  "departamento": "ai-engineering",
+  "repo": null
+ },
+ "titulo": "Costos",
+ "pregunta": "¿Cuánto se gasta y dónde?",
+ "estado_datos": "parcial",
+ "kpis": [
+  {
+   "id": "tokens",
+   "etiqueta": "Tokens",
+   "valor": 568300,
+   "unidad": "tokens",
+   "formato": "entero",
+   "estado": "neutro",
+   "detalle": null
+  },
+  {
+   "id": "costo",
+   "etiqueta": "Costo estimado",
+   "valor": 3.78,
+   "unidad": "usd",
+   "formato": "usd",
+   "estado": "neutro",
+   "detalle": null
+  },
+  {
+   "id": "por-corrida",
+   "etiqueta": "Costo por corrida",
+   "valor": 1.26,
+   "unidad": "usd",
+   "formato": "usd",
+   "estado": "neutro",
+   "detalle": null
+  },
+  {
+   "id": "tope",
+   "etiqueta": "Uso del tope por trabajo",
+   "valor": 42,
+   "unidad": "%",
+   "formato": "porcentaje",
+   "estado": "ok",
+   "detalle": "Tope: 720.000 tokens"
+  }
+ ],
+ "bloques": {
+  "total": {
+   "tokens": 568300,
+   "costo_usd": 3.78,
+   "corridas": 3
+  },
+  "por_agente": [
+   {
+    "agente": "analista-ia",
+    "tokens": 34000,
+    "costo_usd": 0.2
+   },
+   {
+    "agente": "lider-ai-engineering",
+    "tokens": 52000,
+    "costo_usd": 0.45
+   },
+   {
+    "agente": "arquitecto-soluciones-ia",
+    "tokens": 52000,
+    "costo_usd": 0.45
+   },
+   {
+    "agente": "evaluador-ia",
+    "tokens": 34000,
+    "costo_usd": 0.2
+   },
+   {
+    "agente": "ingeniero-modelo-costo",
+    "tokens": 34000,
+    "costo_usd": 0.2
+   },
+   {
+    "agente": "ingeniero-herramientas-mcp",
+    "tokens": 34000,
+    "costo_usd": 0.2
+   },
+   {
+    "agente": "ingeniero-memoria-rag",
+    "tokens": 34000,
+    "costo_usd": 0.2
+   },
+   {
+    "agente": "ingeniero-trazas-mejora",
+    "tokens": 34000,
+    "costo_usd": 0.2
+   },
+   {
+    "agente": "ingeniero-prompts",
+    "tokens": 34000,
+    "costo_usd": 0.2
+   },
+   {
+    "agente": "ingeniero-arnes",
+    "tokens": 34000,
+    "costo_usd": 0.2
+   },
+   {
+    "agente": "ingeniero-orquestacion",
+    "tokens": 34000,
+    "costo_usd": 0.2
+   },
+   {
+    "agente": "revisor-seguridad-costos-ia",
+    "tokens": 52000,
+    "costo_usd": 0.45
+   }
+  ],
+  "por_loop": [
+   {
+    "loop": "agente",
+    "tokens": 402000,
+    "costo_usd": 2.6
+   },
+   {
+    "loop": "verificacion",
+    "tokens": 166300,
+    "costo_usd": 1.18
+   }
+  ],
+  "por_modelo": [
+   {
+    "modelo": "opus",
+    "tokens": 156000,
+    "costo_usd": 1.35
+   },
+   {
+    "modelo": "sonnet",
+    "tokens": 412300,
+    "costo_usd": 2.43
+   }
+  ],
+  "serie": [
+   {
+    "fecha": "2026-11-16",
+    "tokens": 168400,
+    "costo_usd": 1.12
+   },
+   {
+    "fecha": "2026-11-17",
+    "tokens": 301200,
+    "costo_usd": 2.05
+   },
+   {
+    "fecha": "2026-11-18",
+    "tokens": 98700,
+    "costo_usd": 0.61
+   }
+  ],
+  "escenarios_modelo": [
+   {
+    "nombre": "Hoy",
+    "reduccion_pct": {
+     "bajo": 0.0,
+     "medio": 0.0,
+     "alto": 0.0
+    }
+   },
+   {
+    "nombre": "Pasar los 3 Opus a Sonnet",
+    "reduccion_pct": {
+     "bajo": -33.3,
+     "medio": -24.6,
+     "alto": -17.9
+    }
+   }
+  ],
+  "nota": "Costos estimados por Claude Code con el plan de Juanse: sirven para comparar, no para facturar."
+ }
+}

@@ -1,0 +1,209 @@
+{
+ "version": 1,
+ "ejemplo": true,
+ "generado": "2026-11-12T21:00:00-05:00",
+ "ruta": "llmops",
+ "alcance": {
+  "id": "oficina-ai",
+  "tipo": "oficina",
+  "nombre": "Oficina Artificial Intelligence",
+  "departamento": "ai-engineering",
+  "repo": null
+ },
+ "titulo": "LLM / LLMOps",
+ "pregunta": "¿Qué modelos se usan, cómo se enrutan y cómo se observan?",
+ "estado_datos": "parcial",
+ "kpis": [
+  {
+   "id": "router-modo",
+   "etiqueta": "Router",
+   "valor": null,
+   "unidad": "texto",
+   "formato": "texto",
+   "estado": "neutro",
+   "detalle": "Modo sombra: decide y anota, no cambia nada"
+  },
+  {
+   "id": "ahorro-posible",
+   "etiqueta": "Ahorro posible del router",
+   "valor": 18.4,
+   "unidad": "%",
+   "formato": "porcentaje",
+   "estado": "neutro",
+   "detalle": null
+  },
+  {
+   "id": "p50",
+   "etiqueta": "Tiempo por paso (mediana)",
+   "valor": 42,
+   "unidad": "s",
+   "formato": "entero",
+   "estado": "neutro",
+   "detalle": null
+  },
+  {
+   "id": "eventos",
+   "etiqueta": "Eventos en trazas",
+   "valor": 1284,
+   "unidad": "n",
+   "formato": "entero",
+   "estado": "neutro",
+   "detalle": null
+  }
+ ],
+ "bloques": {
+  "modelos": [
+   {
+    "agente": "analista-ia",
+    "ficha": "sonnet",
+    "router": "sonnet",
+    "evidencia": "pendiente: experimento E01"
+   },
+   {
+    "agente": "lider-ai-engineering",
+    "ficha": "opus",
+    "router": "opus",
+    "evidencia": "pendiente: experimento E01"
+   },
+   {
+    "agente": "arquitecto-soluciones-ia",
+    "ficha": "opus",
+    "router": "sonnet",
+    "evidencia": "pendiente: experimento E01"
+   },
+   {
+    "agente": "evaluador-ia",
+    "ficha": "sonnet",
+    "router": "sonnet",
+    "evidencia": "pendiente: experimento E01"
+   },
+   {
+    "agente": "ingeniero-modelo-costo",
+    "ficha": "sonnet",
+    "router": "sonnet",
+    "evidencia": "pendiente: experimento E01"
+   },
+   {
+    "agente": "ingeniero-herramientas-mcp",
+    "ficha": "sonnet",
+    "router": "sonnet",
+    "evidencia": "pendiente: experimento E01"
+   },
+   {
+    "agente": "ingeniero-memoria-rag",
+    "ficha": "sonnet",
+    "router": "sonnet",
+    "evidencia": "pendiente: experimento E01"
+   },
+   {
+    "agente": "ingeniero-trazas-mejora",
+    "ficha": "sonnet",
+    "router": "sonnet",
+    "evidencia": "pendiente: experimento E01"
+   },
+   {
+    "agente": "ingeniero-prompts",
+    "ficha": "sonnet",
+    "router": "sonnet",
+    "evidencia": "pendiente: experimento E01"
+   },
+   {
+    "agente": "ingeniero-arnes",
+    "ficha": "sonnet",
+    "router": "sonnet",
+    "evidencia": "pendiente: experimento E01"
+   },
+   {
+    "agente": "ingeniero-orquestacion",
+    "ficha": "sonnet",
+    "router": "sonnet",
+    "evidencia": "pendiente: experimento E01"
+   },
+   {
+    "agente": "revisor-seguridad-costos-ia",
+    "ficha": "opus",
+    "router": "opus",
+    "evidencia": "pendiente: experimento E01"
+   }
+  ],
+  "router": {
+   "modo": "sombra",
+   "reglas_version": "0.1.0",
+   "tamano_ultima_corrida": "pequeno",
+   "pasos_que_sobran": [
+    "prompts",
+    "arnes",
+    "trazas"
+   ],
+   "tokens_de_pasos_que_sobraban": 24600,
+   "costo_de_pasos_que_sobraban_usd": 0.18,
+   "costo_de_pasos_que_bajarian_usd": 0.15
+  },
+  "latencia": [
+   {
+    "paso": "plan",
+    "p50_s": 61,
+    "p95_s": 88
+   },
+   {
+    "paso": "diseno",
+    "p50_s": 74,
+    "p95_s": 102
+   },
+   {
+    "paso": "memoria-rag",
+    "p50_s": 39,
+    "p95_s": 55
+   }
+  ],
+  "trazas": {
+   "encendidas": true,
+   "corridas": 3,
+   "eventos": 1284,
+   "ultima": "fab-ai-engineering-20261118-151500"
+  },
+  "versionado": {
+   "fichas": 12,
+   "rubricas": 2,
+   "grafos": 7,
+   "aprobadas": 0
+  },
+  "checklist": [
+   {
+    "codigo": "M1",
+    "punto": "Elección y enrutamiento de modelos",
+    "estado": "parcial"
+   },
+   {
+    "codigo": "M2",
+    "punto": "Prompts por rol",
+    "estado": "parcial"
+   },
+   {
+    "codigo": "M3",
+    "punto": "Determinismo (temperatura)",
+    "estado": "no-aplica"
+   },
+   {
+    "codigo": "L1",
+    "punto": "Observabilidad (trazas)",
+    "estado": "completo"
+   },
+   {
+    "codigo": "L4",
+    "punto": "Costo y latencia",
+    "estado": "parcial"
+   },
+   {
+    "codigo": "L5",
+    "punto": "Monitoreo y feedback",
+    "estado": "parcial"
+   },
+   {
+    "codigo": "L6",
+    "punto": "Versionado",
+    "estado": "completo"
+   }
+  ]
+ }
+}

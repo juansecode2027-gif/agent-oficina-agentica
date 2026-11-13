@@ -1,0 +1,222 @@
+{
+ "version": 1,
+ "ejemplo": true,
+ "generado": "2026-11-12T21:00:00-05:00",
+ "ruta": "arnes",
+ "alcance": {
+  "id": "oficina-ai",
+  "tipo": "oficina",
+  "nombre": "Oficina Artificial Intelligence",
+  "departamento": "ai-engineering",
+  "repo": null
+ },
+ "titulo": "Arnés",
+ "pregunta": "¿Qué hace funcionar a los agentes y qué los protege?",
+ "estado_datos": "parcial",
+ "kpis": [
+  {
+   "id": "checklist",
+   "etiqueta": "Puntos completos",
+   "valor": 7,
+   "unidad": "n",
+   "formato": "entero",
+   "estado": "neutro",
+   "detalle": "7 de 13"
+  },
+  {
+   "id": "rag-hit",
+   "etiqueta": "Acierto del RAG",
+   "valor": 0.781,
+   "unidad": "%",
+   "formato": "porcentaje",
+   "estado": "alerta",
+   "detalle": "Meta 0,80"
+  },
+  {
+   "id": "negados",
+   "etiqueta": "Permisos negados (última corrida)",
+   "valor": 2,
+   "unidad": "n",
+   "formato": "entero",
+   "estado": "neutro",
+   "detalle": null
+  },
+  {
+   "id": "deshechos",
+   "etiqueta": "Cambios deshechos fuera de ruta",
+   "valor": 0,
+   "unidad": "n",
+   "formato": "entero",
+   "estado": "ok",
+   "detalle": null
+  }
+ ],
+ "bloques": {
+  "topes": {
+   "tokens_por_llamada": 40000,
+   "tokens_por_paso": 120000,
+   "tokens_por_trabajo": 720000,
+   "turnos_por_paso": 30,
+   "vueltas_maximas": 3
+  },
+  "permisos": [
+   {
+    "agente": "analista-ia",
+    "herramientas": 4,
+    "rutas": 0
+   },
+   {
+    "agente": "lider-ai-engineering",
+    "herramientas": 4,
+    "rutas": 0
+   },
+   {
+    "agente": "arquitecto-soluciones-ia",
+    "herramientas": 4,
+    "rutas": 0
+   },
+   {
+    "agente": "evaluador-ia",
+    "herramientas": 4,
+    "rutas": 0
+   },
+   {
+    "agente": "ingeniero-modelo-costo",
+    "herramientas": 7,
+    "rutas": 3
+   },
+   {
+    "agente": "ingeniero-herramientas-mcp",
+    "herramientas": 7,
+    "rutas": 3
+   },
+   {
+    "agente": "ingeniero-memoria-rag",
+    "herramientas": 7,
+    "rutas": 3
+   },
+   {
+    "agente": "ingeniero-trazas-mejora",
+    "herramientas": 7,
+    "rutas": 3
+   },
+   {
+    "agente": "ingeniero-prompts",
+    "herramientas": 7,
+    "rutas": 3
+   },
+   {
+    "agente": "ingeniero-arnes",
+    "herramientas": 7,
+    "rutas": 3
+   },
+   {
+    "agente": "ingeniero-orquestacion",
+    "herramientas": 7,
+    "rutas": 3
+   },
+   {
+    "agente": "revisor-seguridad-costos-ia",
+    "herramientas": 4,
+    "rutas": 0
+   }
+  ],
+  "guardia": {
+   "negados": 2,
+   "deshechos": 0
+  },
+  "memoria": {
+   "episodica": {
+    "corridas": 3,
+    "en_git": "historial limpio"
+   },
+   "semantica": {
+    "rag_hit": 0.781,
+    "meta": 0.8,
+    "preguntas": 32,
+    "fallan": [
+     "q01",
+     "q04",
+     "q11",
+     "q12",
+     "q18",
+     "q27",
+     "q29"
+    ]
+   },
+   "procedimental": {
+    "vigente": 0,
+    "cambiado": 0,
+    "sin_aprobar": 58,
+    "retirado": 0
+   }
+  },
+  "checklist": [
+   {
+    "codigo": "A1",
+    "punto": "Loop del agente y condición de parada",
+    "estado": "completo"
+   },
+   {
+    "codigo": "A2",
+    "punto": "Gestión del contexto",
+    "estado": "parcial"
+   },
+   {
+    "codigo": "A3",
+    "punto": "Diseño de tools",
+    "estado": "completo"
+   },
+   {
+    "codigo": "A4",
+    "punto": "Salida estructurada",
+    "estado": "completo"
+   },
+   {
+    "codigo": "A5",
+    "punto": "Memoria de corto y largo plazo",
+    "estado": "parcial"
+   },
+   {
+    "codigo": "A6",
+    "punto": "Recuperación de datos (RAG)",
+    "estado": "parcial"
+   },
+   {
+    "codigo": "A7",
+    "punto": "Control de alucinaciones",
+    "estado": "parcial"
+   },
+   {
+    "codigo": "A8",
+    "punto": "Streaming y tiempos de espera",
+    "estado": "parcial"
+   },
+   {
+    "codigo": "S1",
+    "punto": "Permisos mínimos",
+    "estado": "completo"
+   },
+   {
+    "codigo": "S2",
+    "punto": "Guardrails y límites",
+    "estado": "completo"
+   },
+   {
+    "codigo": "S3",
+    "punto": "Protección contra prompt injection",
+    "estado": "parcial"
+   },
+   {
+    "codigo": "S4",
+    "punto": "Confirmaciones y sandboxing",
+    "estado": "completo"
+   },
+   {
+    "codigo": "S5",
+    "punto": "Auditoría",
+    "estado": "completo"
+   }
+  ]
+ }
+}
