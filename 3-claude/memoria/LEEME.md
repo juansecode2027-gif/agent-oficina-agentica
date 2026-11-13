@@ -29,6 +29,24 @@ python -I -m unittest discover -s 3-claude/memoria/pruebas    # 16 pruebas
 
 También publica `loop.json`, los datos del monitor del loop de cada oficina: el grafo del loop (nodos y aristas, con el paralelo y la vuelta de corrección), sus partes según la teoría, la corrida más reciente paso a paso, indicadores de la teoría de evals y sugerencias de optimización y costo. El costo se mide en tokens.
 
+## Dashboard (`dashboard.py`, decisión A52)
+
+Genera los datos reales del dashboard del contrato A51 (`2-contrato/dashboard.md`) en `feed/dashboard/` (Git lo ignora):
+
+```
+python -I 3-claude/memoria/dashboard.py            # alcances.json, oficina-ai/agentes.json y oficina-ai/loops.json
+```
+
+| Sección | Estado | De dónde sale |
+|---|---|---|
+| Alcances | ✅ | Reglas fijas del contrato |
+| Agentes | ✅ | Fichas, grafo, registro de versiones aprobadas (A49), reglas del router y la última corrida del historial |
+| Loops | ✅ | Grafo, rúbricas y el historial de corridas (`evals/historial/`) |
+| Inicio, Arnés, LLM/LLMOps, Evals, Costos y Proyectos | ❌ | Se suman cuando existan sus datos (script de indicadores y corridas reales); mientras tanto el dashboard usa los ejemplos del contrato |
+
+Sin corridas, los números salen `null` («sin datos todavía»), nunca cero. Un costo al que le falta el dato de algún paso queda `null`: un total incompleto parecería completo.
+No publica texto de los agentes ni nombres de repositorios. Una prueba compara las claves con los ejemplos del contrato.
+
 ## Panel de agentes (`panel-agentes.json`)
 
 Cuarto monitor, para la pantalla «PANEL PARA AGENTES DEL PROYECTO» de la oficina de AI Engineering. Lo genera `panel_agentes.py` y sale de los archivos de Claude, sin inventar nada: fichas de los agentes, grafos, permisos por rol, catálogo de herramientas y `panel/agentes-ai-engineering.json` (función y una mejora por agente).
