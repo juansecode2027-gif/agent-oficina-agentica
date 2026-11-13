@@ -21,7 +21,8 @@
     },
     {
       "id": "plan",
-      "agente": "lider-ai-engineering"
+      "agente": "lider-ai-engineering",
+      "mide_tamano": true
     },
     {
       "id": "diseno",

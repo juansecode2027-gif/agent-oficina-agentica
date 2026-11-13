@@ -1,0 +1,14 @@
+{
+ "version": "0.1.0",
+ "estado": "borrador",
+ "nota": "Reglas del router (decisión A50). Modo sombra: decide y anota, no cambia nada. Cambiarlas es cambiar la memoria procedimental: con aprobación de Juanse. Tamaños: pequeno, mediano, grande. null = sin límite (se queda lo de la ficha o todos los opcionales).",
+ "pisos": {
+  "ai-engineering": {
+   "modo": "sombra",
+   "activo_por_agente": [],
+   "nunca_bajan": ["lider-ai-engineering", "revisor-seguridad-costos-ia", "evaluador-ia"],
+   "modelo_maximo_por_tamano": {"pequeno": "sonnet", "mediano": null, "grande": null},
+   "maximo_opcionales": {"pequeno": 2, "mediano": 4, "grande": null}
+  }
+ }
+}

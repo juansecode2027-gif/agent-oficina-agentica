@@ -17,7 +17,7 @@ from __future__ import annotations
 import json
 import threading
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 from aprobacion import Aprobador
@@ -25,6 +25,7 @@ from ejecutor import Ejecutor, EjecutorFallo, Resultado
 from solicitudes import registrar as registrar_solicitudes
 from solicitudes import texto_aprobacion
 from perfil import Perfil
+from router import Router
 from topes import Presupuesto, TopeExcedido, tope_por_trabajo
 from trazas import Trazas
 
@@ -79,12 +80,16 @@ def validar_grafo(grafo: dict, perfiles: dict[str, Perfil]) -> None:
             raise GrafoInvalido(f"el paso {paso['id']}: «si_preguntas» solo va en las puertas de aprobación")
         if paso.get("opcional") and agente is None:
             raise GrafoInvalido(f"el paso {paso['id']}: «opcional» solo va en pasos con agente")
+        if paso.get("mide_tamano") and (agente is None or paso.get("opcional") or paso.get("corrige")):
+            raise GrafoInvalido(f"el paso {paso['id']}: «mide_tamano» va en un paso de trabajo fijo (no opcional ni de revisión)")
+    if sum(1 for p in grafo["pasos"] if p.get("mide_tamano")) > 1:
+        raise GrafoInvalido("solo un paso puede medir el tamaño del encargo")
 
 
 class Motor:
     def __init__(self, grafo: dict, perfiles: dict[str, Perfil], ejecutor: Ejecutor, trazas: Trazas,
                  aprobador: Aprobador, archivo_pausa: Path | None = None, presupuesto: Presupuesto | None = None,
-                 carpeta_solicitudes: Path | None = None):
+                 carpeta_solicitudes: Path | None = None, router: Router | None = None):
         validar_grafo(grafo, perfiles)
         if trazas is None:
             raise ValueError("las trazas siempre están encendidas: el motor no corre sin una traza (decisión A37)")
@@ -101,6 +106,8 @@ class Motor:
         self._preguntas: list[str] = []     # preguntas pendientes para Juanse
         self._solicitudes: list[dict] = []  # lo que los agentes necesitaron y no tenían (no frena la corrida)
         self.carpeta_solicitudes = Path(carpeta_solicitudes) if carpeta_solicitudes else None
+        self.router = router                # decide modelo y opcionales por tamaño; en modo sombra solo anota (A50)
+        self._omitidos_por_router: set[str] = set()
         self._lock = threading.Lock()
 
     # ---------- utilidades ----------
@@ -144,6 +151,12 @@ class Motor:
         with self._lock:
             intento = self._intentos.get(paso["id"], 0) + 1
             self._intentos[paso["id"]] = intento
+        if self.router:
+            dec = self.router.decidir_modelo(paso, perfil.id, perfil.modelo)
+            self._ev("ruta_modelo", paso=paso["id"], agente=perfil.id, modelo_ficha=dec.modelo_ficha, modelo_router=dec.modelo_router,
+                     cambia=dec.cambia, aplicada=dec.aplicada, modo=self.router.modo, tamano=self.router.tamano, motivo=dec.motivo, intento=intento)
+            if dec.aplicada:
+                perfil = replace(perfil, modelo=dec.modelo_router)
         self._ev("paso_iniciado", paso=paso["id"], agente=perfil.id, modelo=perfil.modelo, intento=intento, vuelta=self.vueltas)
         res = self.ejecutor.ejecutar(perfil, paso, intento)
         with self._lock:
@@ -229,7 +242,8 @@ class Motor:
             ejecutables = [p for p in grupo if p.get("agente")]
             omitidos = [p for p in ejecutables if p.get("opcional") and p["id"] not in self._activados]
             for p in omitidos:
-                self._ev("paso_omitido", paso=p["id"], agente=p["agente"], motivo="opcional: el líder no lo activó")
+                motivo = (f"el router: encargo {self.router.tamano}" if p["id"] in self._omitidos_por_router else "opcional: el líder no lo activó")
+                self._ev("paso_omitido", paso=p["id"], agente=p["agente"], motivo=motivo)
             ejecutables = [p for p in ejecutables if p not in omitidos]
             if not ejecutables:
                 continue
@@ -242,7 +256,19 @@ class Motor:
                 self._ev("paso_fallido", paso="+".join(p["id"] for p in ejecutables), resumen=str(e))
                 return self._terminar("fallida", str(e))
             for p, res in zip(ejecutables, resultados):
-                self._activados.update(res.activar)
+                if self.router and p.get("mide_tamano") and self.router.registrar_tamano(res.tamano):
+                    self._ev("tamano_medido", paso=p["id"], agente=p["agente"], tamano=res.tamano)
+                activar = list(res.activar)
+                if self.router and activar:
+                    quedan, sobran, maximo = self.router.filtrar_opcionales(activar)
+                    if sobran:
+                        aplicada = self.router.pasos_activos()
+                        self._ev("ruta_pasos", paso=p["id"], tamano=self.router.tamano, maximo=maximo, quedan=quedan, sobran=sobran,
+                                 aplicada=aplicada, modo=self.router.modo)
+                        if aplicada:
+                            activar = quedan
+                            self._omitidos_por_router.update(sobran)
+                self._activados.update(activar)
                 self._preguntas.extend(res.preguntas)
                 for s in res.solicitudes:
                     self._solicitudes.append({"paso": p["id"], "agente": p["agente"], **s})
@@ -267,6 +293,9 @@ class Motor:
                     return self._terminar("escalada", f"{maximo} vueltas sin resolver en {ids}")
                 destinos = {c.get("vuelve", {}).get(h.get("responsable", ""), c.get("por_defecto")) for _, c, bl in bloqueos for h in bl}
                 destinos.discard(None)
+                if self.router:   # escalar si falla: lo que vuelve a trabajar, vuelve con el modelo de su ficha
+                    self.router.escalar(destinos)
+                self._omitidos_por_router -= destinos
                 self._activados.update(destinos)  # si un revisor pide el trabajo de un opcional, ese opcional ya hace falta
                 self._ev("correccion", paso=ids, vuelta=self.vueltas, responsables=responsables, vuelve_a=sorted(destinos))
                 # vuelven a trabajar los responsables, y después se vuelve a correr a TODOS los revisores del grupo:

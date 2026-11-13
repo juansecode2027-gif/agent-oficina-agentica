@@ -234,12 +234,12 @@ class Episodica(unittest.TestCase):
     def test_publicar_escribe_los_tres_monitores_y_la_oficina_solo_el_suyo(self):
         salida = Path(self.tmp.name) / "feed"
         ind = publicar.publicar(salida, self.estado, raiz_episodica=self.raiz)
-        self.assertEqual([m["id"] for m in ind["monitores"]], ["semantica", "episodica", "procedimental", "loop", "panel-agentes"])
-        for n in ("indice", "semantica", "episodica", "procedimental", "loop", "panel-agentes"):
+        self.assertEqual([m["id"] for m in ind["monitores"]], ["semantica", "episodica", "procedimental", "loop", "panel-agentes", "paneles-proyecto"])
+        for n in ("indice", "semantica", "episodica", "procedimental", "loop", "panel-agentes", "paneles-proyecto"):
             self.assertIn("version", json.loads((salida / f"{n}.json").read_text(encoding="utf-8")))
         sal2 = Path(self.tmp.name) / "oficina"
         ind2 = publicar.publicar(sal2, self.estado, "recepcion-triaje", raiz_episodica=self.raiz)
-        self.assertEqual([m["id"] for m in ind2["monitores"]], ["episodica", "loop", "panel-agentes"])
+        self.assertEqual([m["id"] for m in ind2["monitores"]], ["episodica", "loop", "panel-agentes", "paneles-proyecto"])
         self.assertFalse((sal2 / "semantica.json").exists())
 
 

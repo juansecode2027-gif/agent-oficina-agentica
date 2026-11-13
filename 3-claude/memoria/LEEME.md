@@ -8,6 +8,8 @@ Tres tipos de memoria, con los nombres oficiales que lleva el letrero del hangar
 | `episodica/` | Episodic Memory | Lo que pasó: trazas de los loops en tres capas | **No** (puede traer datos de repositorios) |
 | `procedimental/` | Procedural Memory | Cómo se hace: versiones aprobadas de perfiles, reglas, pasos de loop y casos de prueba | Sí |
 
+> `procedimental/` ya tiene su registro de versiones aprobadas (`registro.py`, `vigente.json`): ver su `LEEME.md`.
+
 ## Los tres monitores del hangar
 
 Dentro del hangar 11 hay tres monitores, uno por memoria. Gemini los dibuja; la lógica que los alimenta es `publicar.py` (Claude), que genera un JSON por monitor en `feed/` (Git lo ignora):
@@ -32,12 +34,29 @@ También publica `loop.json`, los datos del monitor del loop de cada oficina: el
 Cuarto monitor, para la pantalla «PANEL PARA AGENTES DEL PROYECTO» de la oficina de AI Engineering. Lo genera `panel_agentes.py` y sale de los archivos de Claude, sin inventar nada: fichas de los agentes, grafos, permisos por rol, catálogo de herramientas y `panel/agentes-ai-engineering.json` (función y una mejora por agente).
 
 - **Departamentos → agentes:** cada departamento con su botón; uno sin fichas sale con `agentes: []`.
-- **Cuatro loops por agente** con estado `construido`, `diseñado`, `pendiente` o `no-aplica`, y el motivo. Hoy ninguno está `construido`: falta el ejecutor real. Cada paso trae cinco textos: simple, técnico, qué se hizo, por qué y cómo mejorar.
+- **Cuatro loops por agente** con estado `construido`, `diseñado`, `pendiente` o `no-aplica`, y el motivo. El Loop 1 sale `construido` solo si existe el ejecutor real (`agentes-sdk/ejecutor_claude_code.py`); los demás loops no se fingen. Cada paso trae cinco textos: simple, técnico, qué se hizo, por qué y cómo mejorar.
 - **Arnés, modelo, prompt y proceso:** herramientas y rutas desde los permisos, topes, trazas, memoria, revisores (según el grafo) y las secciones de la ficha.
 - **Repositorios:** vacío hasta que entre uno. Los datos de ejemplo para construir la pantalla viven en `2-contrato/datos-ejemplo/` y llevan `"ejemplo": true`.
 - **Evals y métricas:** vacíos hasta que haya corridas reales.
 
 El alcance por piso se aplica al generar los datos. Una oficina no puede abrir las trazas de otro piso (`traza()` lo rechaza). La memoria privada de Claude, que vive fuera del repositorio, nunca se publica.
+
+## Tablero del proyecto (`paneles-proyecto.json`)
+
+Quinto monitor, para el Tablero «Dos puertas» (decisión A46): la fábrica (objetivo 1) y los repositorios (objetivo 2). Lo genera `paneles_proyecto.py` con la forma de `2-contrato/datos-ejemplo/paneles-proyecto.ejemplo.json`. Se publica tanto para el Centro como para cada oficina.
+
+| Bloque | De dónde sale |
+|---|---|
+| Agentes, modelos y topes | Las fichas de `departamentos/ai-engineering/agentes/` y la fórmula de topes del arnés |
+| Loops y pasos del proceso | El panel de agentes (`panel_agentes.py`), que lee fichas y grafos |
+| Rúbricas (versión, estado, criterios) | `departamentos/ai-engineering/rubricas/*.md` |
+| RAG (recuperación, ahorro, preguntas que fallan) | El último resultado de `3-claude/rag/evals/resultados/` |
+| Conceptos listos del checklist | La tabla de totales de `Documentación/AI Engineer/agente-listado-*.md` |
+| Mediciones de las pruebas (tokens, tiempo, caché, costo) | `memoria/panel/mediciones-fabrica.json`, con su fuente y su fecha |
+| Tokens de corridas reales | El índice de trazas, solo del piso `ai-engineering`; si hay, reemplazan a los de las pruebas y `tokens_origen` lo dice |
+| Repositorios | La cola (SQLite) con su estado. Sus indicadores, agentes y arnés salen `null` hasta que una corrida real los mida **en el propio repositorio** (regla 11): el panel muestra el estado vacío |
+
+Nada se inventa: lo que no existe sale `null` o vacío. Agrega un campo al ejemplo del contrato: `objetivo_repositorios` (el texto del objetivo 2). Los estados de los loops usan el mismo vocabulario del panel de agentes (`construido`, `diseñado`, `pendiente`, `no-aplica`).
 
 ## Episódica: las tres capas
 

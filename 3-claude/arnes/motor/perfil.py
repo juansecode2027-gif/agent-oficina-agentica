@@ -26,6 +26,8 @@ class Perfil:
     tope_tokens_por_llamada: int
     orquestaciones: tuple[str, ...]
     ruta: Path
+    version: str = "sin versión"   # la de su ficha: la traza la anota para poder comparar prompts
+    estado: str = ""               # borrador o vigente
 
 
 def _lista(valor: str) -> tuple[str, ...]:
@@ -60,6 +62,8 @@ def cargar_perfil(ruta: Path) -> Perfil:
         tope_tokens_por_llamada=int(datos.get("tope_tokens_por_llamada", TOPE_POR_DEFECTO)),
         orquestaciones=_lista(datos.get("orquestaciones", "")),
         ruta=Path(ruta),
+        version=datos.get("version") or "sin versión",
+        estado=datos.get("estado", ""),
     )
 
 

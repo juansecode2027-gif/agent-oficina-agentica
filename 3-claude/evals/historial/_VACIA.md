@@ -1,6 +1,6 @@
 # Carpeta vacía — pendiente
 
-**Para:** Máximo de vueltas, de tiempo y de costo por trabajo
+**Para:** Resumen limpio de cada corrida (sin texto ni nombres), versionado en Git para no perder la medición
 
 Esta carpeta forma parte de la estructura full stack del proyecto y se deja
 creada a propósito, aunque todavía no tenga contenido.

@@ -1,0 +1,154 @@
+{
+ "version": 1,
+ "ejemplo": true,
+ "generado": "2026-11-12T21:00:00-05:00",
+ "ruta": "evals",
+ "alcance": {
+  "id": "oficina-ai",
+  "tipo": "oficina",
+  "nombre": "Oficina Artificial Intelligence",
+  "departamento": "ai-engineering",
+  "repo": null
+ },
+ "titulo": "Evals",
+ "pregunta": "¿Los agentes mejoran?",
+ "estado_datos": "parcial",
+ "kpis": [
+  {
+   "id": "principal",
+   "etiqueta": "Costo por tarea completada con calidad",
+   "valor": 0.87,
+   "unidad": "usd",
+   "formato": "usd",
+   "estado": "neutro",
+   "detalle": "Calidad sostenida: tolerancia 1 punto"
+  },
+  {
+   "id": "calidad-media",
+   "etiqueta": "Calidad media",
+   "valor": 96.0,
+   "unidad": "puntos",
+   "formato": "decimal",
+   "estado": "ok",
+   "detalle": null
+  },
+  {
+   "id": "rag-hit",
+   "etiqueta": "Acierto del RAG",
+   "valor": 0.781,
+   "unidad": "%",
+   "formato": "porcentaje",
+   "estado": "alerta",
+   "detalle": null
+  },
+  {
+   "id": "experimentos",
+   "etiqueta": "Experimentos hechos",
+   "valor": 1,
+   "unidad": "n",
+   "formato": "entero",
+   "estado": "neutro",
+   "detalle": "1 de 6"
+  }
+ ],
+ "bloques": {
+  "calidad_por_corrida": [
+   {
+    "corrida": "fab-ai-engineering-20261116-100000",
+    "fecha": "2026-11-16T10:00:00-05:00",
+    "calidad": 92.0
+   },
+   {
+    "corrida": "fab-ai-engineering-20261117-093000",
+    "fecha": "2026-11-17T09:30:00-05:00",
+    "calidad": null
+   },
+   {
+    "corrida": "fab-ai-engineering-20261118-151500",
+    "fecha": "2026-11-18T15:15:00-05:00",
+    "calidad": 100.0
+   }
+  ],
+  "rubricas": [
+   {
+    "id": "evaluacion",
+    "nombre": "Calidad frente a la línea base",
+    "version": "1.0.0",
+    "aprobacion": "sin aprobar",
+    "criterios": 6,
+    "cumplen_pct": 83.3
+   },
+   {
+    "id": "seguridad-costos",
+    "nombre": "Seguridad y costos",
+    "version": "1.0.0",
+    "aprobacion": "sin aprobar",
+    "criterios": 8,
+    "cumplen_pct": 100.0
+   }
+  ],
+  "experimentos": [
+   {
+    "id": "E00",
+    "nombre": "RAG: texto contra mixta",
+    "estado": "hecho",
+    "resultado": "Mixta 0,812 contra texto 0,531"
+   },
+   {
+    "id": "E01",
+    "nombre": "Modelo por rol",
+    "estado": "pendiente",
+    "resultado": null
+   },
+   {
+    "id": "E02",
+    "nombre": "Versión de la ficha",
+    "estado": "pendiente",
+    "resultado": null
+   },
+   {
+    "id": "E03",
+    "nombre": "Contexto",
+    "estado": "pendiente",
+    "resultado": null
+   },
+   {
+    "id": "E04",
+    "nombre": "Caché",
+    "estado": "pendiente",
+    "resultado": null
+   },
+   {
+    "id": "E05",
+    "nombre": "Flujo",
+    "estado": "pendiente",
+    "resultado": null
+   }
+  ],
+  "rag": {
+   "hit": 0.781,
+   "meta": 0.8,
+   "fallan": [
+    "q01",
+    "q04",
+    "q11",
+    "q12",
+    "q18",
+    "q27",
+    "q29"
+   ]
+  },
+  "checklist": [
+   {
+    "codigo": "L2",
+    "punto": "Evaluaciones y datasets",
+    "estado": "parcial"
+   },
+   {
+    "codigo": "L3",
+    "punto": "Pruebas de regresión",
+    "estado": "parcial"
+   }
+  ]
+ }
+}

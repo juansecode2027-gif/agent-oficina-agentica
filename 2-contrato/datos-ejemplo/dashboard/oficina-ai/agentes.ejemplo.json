@@ -1,0 +1,269 @@
+{
+ "version": 1,
+ "ejemplo": true,
+ "generado": "2026-11-12T21:00:00-05:00",
+ "ruta": "agentes",
+ "alcance": {
+  "id": "oficina-ai",
+  "tipo": "oficina",
+  "nombre": "Oficina Artificial Intelligence",
+  "departamento": "ai-engineering",
+  "repo": null
+ },
+ "titulo": "Agentes",
+ "pregunta": "¿Quién hace qué, con qué modelo y qué versión?",
+ "estado_datos": "parcial",
+ "kpis": [
+  {
+   "id": "agentes",
+   "etiqueta": "Agentes",
+   "valor": 12,
+   "unidad": "n",
+   "formato": "entero",
+   "estado": "neutro",
+   "detalle": null
+  },
+  {
+   "id": "opus",
+   "etiqueta": "Con Opus",
+   "valor": 3,
+   "unidad": "n",
+   "formato": "entero",
+   "estado": "neutro",
+   "detalle": null
+  },
+  {
+   "id": "sonnet",
+   "etiqueta": "Con Sonnet",
+   "valor": 9,
+   "unidad": "n",
+   "formato": "entero",
+   "estado": "neutro",
+   "detalle": null
+  },
+  {
+   "id": "fichas-aprobadas",
+   "etiqueta": "Fichas aprobadas",
+   "valor": 0,
+   "unidad": "n",
+   "formato": "entero",
+   "estado": "alerta",
+   "detalle": "Ninguna ficha está aprobada todavía"
+  }
+ ],
+ "bloques": {
+  "departamento": {
+   "id": "ai-engineering",
+   "nombre": "AI Engineering"
+  },
+  "agentes": [
+   {
+    "id": "analista-ia",
+    "nombre": "Analista de IA",
+    "rol": "solo-lectura",
+    "modelo": "sonnet",
+    "modelo_router": "sonnet",
+    "ficha": {
+     "version": "0.2.0",
+     "estado": "borrador",
+     "aprobacion": "sin aprobar"
+    },
+    "pasos": [
+     "escaneo"
+    ],
+    "tokens_ultima_corrida": 8200,
+    "costo_ultima_corrida_usd": 0.06
+   },
+   {
+    "id": "lider-ai-engineering",
+    "nombre": "Líder de AI Engineering",
+    "rol": "lider",
+    "modelo": "opus",
+    "modelo_router": "opus",
+    "ficha": {
+     "version": "0.2.1",
+     "estado": "borrador",
+     "aprobacion": "sin aprobar"
+    },
+    "pasos": [
+     "preguntas",
+     "plan",
+     "resumen"
+    ],
+    "tokens_ultima_corrida": 14600,
+    "costo_ultima_corrida_usd": 0.15
+   },
+   {
+    "id": "arquitecto-soluciones-ia",
+    "nombre": "Arquitecto de soluciones de IA",
+    "rol": "diseno",
+    "modelo": "opus",
+    "modelo_router": "sonnet",
+    "ficha": {
+     "version": "0.2.0",
+     "estado": "borrador",
+     "aprobacion": "sin aprobar"
+    },
+    "pasos": [
+     "diseno"
+    ],
+    "tokens_ultima_corrida": 14600,
+    "costo_ultima_corrida_usd": 0.15
+   },
+   {
+    "id": "evaluador-ia",
+    "nombre": "Evaluador de IA",
+    "rol": "revisor",
+    "modelo": "sonnet",
+    "modelo_router": "sonnet",
+    "ficha": {
+     "version": "0.2.0",
+     "estado": "borrador",
+     "aprobacion": "sin aprobar"
+    },
+    "pasos": [
+     "linea-base",
+     "evaluacion"
+    ],
+    "tokens_ultima_corrida": 8200,
+    "costo_ultima_corrida_usd": 0.06
+   },
+   {
+    "id": "ingeniero-modelo-costo",
+    "nombre": "Ingeniero de modelo y costo",
+    "rol": "construccion",
+    "modelo": "sonnet",
+    "modelo_router": "sonnet",
+    "ficha": {
+     "version": "0.2.1",
+     "estado": "borrador",
+     "aprobacion": "sin aprobar"
+    },
+    "pasos": [
+     "modelo"
+    ],
+    "tokens_ultima_corrida": 8200,
+    "costo_ultima_corrida_usd": 0.06
+   },
+   {
+    "id": "ingeniero-herramientas-mcp",
+    "nombre": "Ingeniero de herramientas y MCP",
+    "rol": "construccion",
+    "modelo": "sonnet",
+    "modelo_router": "sonnet",
+    "ficha": {
+     "version": "0.2.0",
+     "estado": "borrador",
+     "aprobacion": "sin aprobar"
+    },
+    "pasos": [
+     "herramientas"
+    ],
+    "tokens_ultima_corrida": 8200,
+    "costo_ultima_corrida_usd": 0.06
+   },
+   {
+    "id": "ingeniero-memoria-rag",
+    "nombre": "Ingeniero de memoria y RAG",
+    "rol": "construccion",
+    "modelo": "sonnet",
+    "modelo_router": "sonnet",
+    "ficha": {
+     "version": "0.2.0",
+     "estado": "borrador",
+     "aprobacion": "sin aprobar"
+    },
+    "pasos": [
+     "memoria-rag"
+    ],
+    "tokens_ultima_corrida": 8200,
+    "costo_ultima_corrida_usd": 0.06
+   },
+   {
+    "id": "ingeniero-trazas-mejora",
+    "nombre": "Ingeniero de trazas y mejora",
+    "rol": "construccion",
+    "modelo": "sonnet",
+    "modelo_router": "sonnet",
+    "ficha": {
+     "version": "0.2.0",
+     "estado": "borrador",
+     "aprobacion": "sin aprobar"
+    },
+    "pasos": [
+     "trazas"
+    ],
+    "tokens_ultima_corrida": 8200,
+    "costo_ultima_corrida_usd": 0.06
+   },
+   {
+    "id": "ingeniero-prompts",
+    "nombre": "Ingeniero de prompts",
+    "rol": "construccion",
+    "modelo": "sonnet",
+    "modelo_router": "sonnet",
+    "ficha": {
+     "version": "0.2.0",
+     "estado": "borrador",
+     "aprobacion": "sin aprobar"
+    },
+    "pasos": [
+     "prompts"
+    ],
+    "tokens_ultima_corrida": 8200,
+    "costo_ultima_corrida_usd": 0.06
+   },
+   {
+    "id": "ingeniero-arnes",
+    "nombre": "Ingeniero de arnés",
+    "rol": "construccion",
+    "modelo": "sonnet",
+    "modelo_router": "sonnet",
+    "ficha": {
+     "version": "0.2.0",
+     "estado": "borrador",
+     "aprobacion": "sin aprobar"
+    },
+    "pasos": [
+     "arnes"
+    ],
+    "tokens_ultima_corrida": 8200,
+    "costo_ultima_corrida_usd": 0.06
+   },
+   {
+    "id": "ingeniero-orquestacion",
+    "nombre": "Ingeniero de orquestación",
+    "rol": "construccion",
+    "modelo": "sonnet",
+    "modelo_router": "sonnet",
+    "ficha": {
+     "version": "0.2.0",
+     "estado": "borrador",
+     "aprobacion": "sin aprobar"
+    },
+    "pasos": [
+     "orquestacion"
+    ],
+    "tokens_ultima_corrida": 8200,
+    "costo_ultima_corrida_usd": 0.06
+   },
+   {
+    "id": "revisor-seguridad-costos-ia",
+    "nombre": "Revisor de seguridad y costos de IA",
+    "rol": "revisor",
+    "modelo": "opus",
+    "modelo_router": "opus",
+    "ficha": {
+     "version": "0.2.0",
+     "estado": "borrador",
+     "aprobacion": "sin aprobar"
+    },
+    "pasos": [
+     "seguridad-costos"
+    ],
+    "tokens_ultima_corrida": 14600,
+    "costo_ultima_corrida_usd": 0.15
+   }
+  ]
+ }
+}

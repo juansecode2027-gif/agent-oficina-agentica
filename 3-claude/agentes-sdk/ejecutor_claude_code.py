@@ -18,6 +18,7 @@ por eso es un agente y vive aquí y no en `scripts/`.
 from __future__ import annotations
 
 import glob
+import hashlib
 import json
 import os
 import re
@@ -49,8 +50,15 @@ ESQUEMA_RESULTADO = {
             "gravedad": {"type": "string", "enum": ["bloquea", "importante", "sugerencia"]},
             "responsable": {"type": "string"}, "descripcion": {"type": "string"}},
             "required": ["gravedad", "responsable", "descripcion"]}},
+        "criterios": {"type": "array", "description": "Solo si revisas: TODOS los criterios de la rúbrica, uno por id, con si se cumple.",
+                      "items": {"type": "object", "properties": {
+                          "id": {"type": "string", "description": "El id del criterio, por ejemplo E1 o S3."},
+                          "cumple": {"type": "boolean"},
+                          "gravedad": {"type": "string", "enum": ["bloquea", "importante", "sugerencia"]}},
+                          "required": ["id", "cumple"]}},
         "preguntas": {"type": "array", "items": {"type": "string"}},
-        "activar": {"type": "array", "items": {"type": "string"}},
+        "activar": {"type": "array", "items": {"type": "string"}, "description": "Pasos opcionales que hacen falta, del más importante al menos importante."},
+        "tamano": {"type": "string", "enum": ["pequeno", "mediano", "grande"], "description": "Solo si mides el tamaño del encargo."},
         "solicitudes": {"type": "array", "items": {"type": "object", "properties": {
             "pedido": {"type": "string", "description": "Qué necesitabas: herramienta, comando, paquete o ruta."},
             "para_que": {"type": "string"},
@@ -114,6 +122,33 @@ def interpretar_salida(salida: str, max_turnos: int | None = None) -> tuple[dict
     return entrega, obj
 
 
+def ids_de_rubrica(texto: str) -> list[str]:
+    """Los ids de los criterios de una rúbrica: las filas de sus tablas (E1, S3, C2…)."""
+    return re.findall(r"^\| ([A-Z]\d+) \|", texto, re.M)
+
+
+def calificacion(rubrica: tuple[str, str, str], criterios: list | None, hallazgos: list[dict]) -> dict:
+    """El evento de traza con lo que el revisor dijo de cada criterio. Solo ids, sí o no y totales.
+
+    Distingue tres cosas que una lista de hallazgos vacía mezcla: cumple (`cumplen`), no cumple (`no_cumplen`, con su gravedad)
+    y **no se revisó** (`sin_calificar`: el revisor no nombró el criterio). Un criterio que el revisor repite se cuenta una vez, el primero.
+    """
+    esperados = ids_de_rubrica(rubrica[2])
+    dados: dict[str, dict] = {}
+    for c in criterios or []:
+        if isinstance(c, dict) and str(c.get("id", "")).strip():
+            dados.setdefault(str(c["id"]).strip(), c)
+    no_cumplen = [i for i in esperados if i in dados and dados[i].get("cumple") is not True]
+    sin_calificar = [i for i in esperados if i not in dados]
+    return {"tipo": "calificacion_rubrica", "rubrica": rubrica[0], "version": rubrica[1], "total": len(esperados),
+            "cumplen": [i for i in esperados if i in dados and dados[i].get("cumple") is True],
+            "no_cumplen": [f"{i}:{dados[i].get('gravedad') or 'sin gravedad'}" for i in no_cumplen],
+            "sin_calificar": sin_calificar, "ids_desconocidos": sorted(set(dados) - set(esperados)),
+            "bloquean": sum(1 for i in no_cumplen if dados[i].get("gravedad") == "bloquea"),
+            "hallazgos_que_bloquean": sum(1 for h in hallazgos if h.get("gravedad") == "bloquea"),
+            "completa": not sin_calificar}
+
+
 class EjecutorClaudeCode:
     def __init__(self, *, claude_exe: str, piso: str, perfiles: dict[str, Perfil], permisos: dict, catalogo: dict[str, dict],
                  copia: Copia, docs: Path, encargo: str, grafo: dict, raiz_claude: Path = RAIZ_CLAUDE,
@@ -170,13 +205,19 @@ class EjecutorClaudeCode:
                   f"\n# Este paso\nPaso `{paso['id']}`, intento {intento}. Hazlo según tu ficha y entrega el resultado."]
         if paso.get("corrige"):
             partes.append("Es un paso de REVISIÓN: no corrijas nada tú. Devuelve `hallazgos` con gravedad `bloquea`, `importante` o "
-                          "`sugerencia`, y en `responsable` el id del agente que debe corregir cada uno. Si todo está bien, `hallazgos` va vacío.")
+                          "`sugerencia`, y en `responsable` el id del agente que debe corregir cada uno. Si todo está bien, `hallazgos` va vacío. "
+                          "Devuelve además `criterios`: TODOS los criterios de la rúbrica, uno por id, con `cumple` verdadero o falso (y su `gravedad` si no cumple). "
+                          "Uno que no puedas comprobar va con `cumple` falso y un hallazgo que lo diga; no lo omitas.")
         if rubrica:
             cuerpo = re.sub(r"\A---\n.*?\n---\n", "", rubrica[2], flags=re.S).strip()
             partes.append(f"\n## Rúbrica contra la que calificas (`{rubrica[0]}`, versión {rubrica[1]})\n"
                           "Califica con estos criterios y con ningún otro. Cada hallazgo cita el id del criterio que no se cumple y su evidencia.\n\n" + cuerpo)
         if self._opcionales:
-            partes.append(f"Pasos opcionales que puedes activar en `activar` si el plan los necesita: {sorted(self._opcionales)}.")
+            partes.append(f"Pasos opcionales que puedes activar en `activar` si el plan los necesita, del más importante al menos importante: {sorted(self._opcionales)}.")
+        if paso.get("mide_tamano"):
+            partes.append("Mides el TAMAÑO del encargo: devuelve `tamano` = `pequeno` (un cambio acotado, pocos archivos, sin rediseño), "
+                          "`mediano` (varias piezas del mismo sistema) o `grande` (rediseño o varias partes del sistema). Explica en el resumen por qué. "
+                          "Con eso se decide qué modelo y cuántos pasos opcionales hacen falta.")
         if correcciones:
             partes.append("\n## Correcciones que te pidieron los revisores (atiéndelas primero)")
             partes += [f"- [{h.get('gravedad')}] {h.get('descripcion', '')}" for h in correcciones]
@@ -247,8 +288,10 @@ class EjecutorClaudeCode:
         entrega, meta = interpretar_salida(r.stdout, self.max_turnos)
 
         eventos = self._eventos_de_la_guardia(orden.registro)
+        # qué versión de la ficha (el prompt del agente) corrió este paso: sin esto no se pueden comparar prompts
+        eventos.append({"tipo": "ficha_aplicada", "version": perfil.version, "estado_ficha": perfil.estado})   # el motor agrega paso y agente
         if orden.rubrica:  # qué versión de la rúbrica calificó esta corrida: así un resultado se lee con la vara de ese momento
-            eventos.append({"tipo": "rubrica_aplicada", "rubrica": orden.rubrica[0], "version": orden.rubrica[1]})
+            eventos.append({"tipo": "rubrica_aplicada", "rubrica": orden.rubrica[0], "version": orden.rubrica[1], "sha": hashlib.sha256(orden.rubrica[2].encode("utf-8")).hexdigest()[:12]})
         eventos += self._revisar_cambios(perfil)
         uso = meta.get("usage") or {}
         nuevos_in = int(uso.get("input_tokens", 0)) + int(uso.get("cache_creation_input_tokens", 0))
@@ -260,6 +303,8 @@ class EjecutorClaudeCode:
                         "sesion": meta.get("session_id")})
         solicitudes = self._solicitudes(orden.registro, perfil, paso, entrega)
         hallazgos = [h for h in entrega.get("hallazgos", []) if paso.get("corrige")]
+        if paso.get("corrige") and orden.rubrica:   # criterio por criterio: con esto se puede calcular la calidad y distinguir «cumple» de «no se revisó»
+            eventos.append(calificacion(orden.rubrica, entrega.get("criterios"), hallazgos))
         documento = entrega.get("documento")
         if documento and not (orden.docs_agente / documento).is_file():
             eventos.append({"tipo": "documento_no_encontrado", "resumen": f"el agente dijo {documento} pero no existe en su carpeta"})
@@ -268,6 +313,7 @@ class EjecutorClaudeCode:
         res = Resultado(tokens_entrada=nuevos_in + (leidos if self.contar_cache_lectura else 0),
                         tokens_salida=int(uso.get("output_tokens", 0)), resumen=str(entrega["resumen"]), documento=documento,
                         hallazgos=hallazgos, preguntas=[str(p) for p in entrega.get("preguntas", [])], activar=activar,
+                        tamano=entrega.get("tamano") if paso.get("mide_tamano") and entrega.get("tamano") in ("pequeno", "mediano", "grande") else None,
                         eventos=eventos, solicitudes=solicitudes)
         with self._lock:
             self._historial.append({"paso": paso["id"], "agente": perfil.id, "resumen": res.resumen, "documento": documento})

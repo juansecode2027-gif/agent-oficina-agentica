@@ -1,0 +1,132 @@
+{
+ "version": 1,
+ "ejemplo": true,
+ "generado": "2026-11-12T21:00:00-05:00",
+ "ruta": "inicio",
+ "alcance": {
+  "id": "oficina-ai",
+  "tipo": "oficina",
+  "nombre": "Oficina Artificial Intelligence",
+  "departamento": "ai-engineering",
+  "repo": null
+ },
+ "titulo": "Inicio",
+ "pregunta": "¿Cómo va todo y qué espera mi decisión?",
+ "estado_datos": "parcial",
+ "kpis": [
+  {
+   "id": "costo-por-tarea",
+   "etiqueta": "Costo por tarea completada con calidad",
+   "valor": 0.87,
+   "unidad": "usd",
+   "formato": "usd",
+   "estado": "neutro",
+   "detalle": "Indicador principal"
+  },
+  {
+   "id": "aprobaciones",
+   "etiqueta": "Esperan tu decisión",
+   "valor": 3,
+   "unidad": "n",
+   "formato": "entero",
+   "estado": "alerta",
+   "detalle": null
+  }
+ ],
+ "bloques": {
+  "tarjetas": [
+   {
+    "ruta": "agentes",
+    "cifra": {
+     "valor": 12,
+     "unidad": "agentes",
+     "formato": "entero"
+    },
+    "subtitulo": "3 Opus · 9 Sonnet",
+    "alerta": {
+     "nivel": "alerta",
+     "texto": "12 fichas sin aprobar"
+    }
+   },
+   {
+    "ruta": "loops",
+    "cifra": {
+     "valor": 3,
+     "unidad": "corridas",
+     "formato": "entero"
+    },
+    "subtitulo": "Última: aprobada, 0 vueltas",
+    "alerta": null
+   },
+   {
+    "ruta": "arnes",
+    "cifra": {
+     "valor": 81,
+     "unidad": "%",
+     "formato": "porcentaje"
+    },
+    "subtitulo": "Checklist del arnés completo",
+    "alerta": {
+     "nivel": "alerta",
+     "texto": "RAG por debajo de la meta"
+    }
+   },
+   {
+    "ruta": "llmops",
+    "cifra": {
+     "valor": 18.4,
+     "unidad": "%",
+     "formato": "porcentaje"
+    },
+    "subtitulo": "Ahorro posible del router (sombra)",
+    "alerta": null
+   },
+   {
+    "ruta": "evals",
+    "cifra": {
+     "valor": null,
+     "unidad": "puntos",
+     "formato": "decimal"
+    },
+    "subtitulo": "Calidad media: sin datos todavía",
+    "alerta": {
+     "nivel": "neutro",
+     "texto": "Falta la primera corrida real"
+    }
+   },
+   {
+    "ruta": "costos",
+    "cifra": {
+     "valor": 3.78,
+     "unidad": "usd",
+     "formato": "usd"
+    },
+    "subtitulo": "568.300 tokens en 3 corridas",
+    "alerta": null
+   }
+  ],
+  "aprobaciones": [
+   {
+    "id": "ap-1",
+    "tipo": "corrida",
+    "titulo": "Aprobar la corrida fab-ai-engineering-20261118-151500",
+    "desde": "2026-11-18T15:40:00-05:00",
+    "ruta": "loops"
+   },
+   {
+    "id": "ap-2",
+    "tipo": "memoria-procedimental",
+    "titulo": "12 fichas y 2 rúbricas sin aprobar",
+    "desde": "2026-11-12T20:00:00-05:00",
+    "ruta": "agentes"
+   },
+   {
+    "id": "ap-3",
+    "tipo": "router",
+    "titulo": "¿Activar el router para el Arquitecto?",
+    "desde": "2026-11-18T16:00:00-05:00",
+    "ruta": "llmops"
+   }
+  ]
+ }
+}

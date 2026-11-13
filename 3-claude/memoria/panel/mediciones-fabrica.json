@@ -1,0 +1,38 @@
+{
+  "_nota": "Mediciones de la fábrica que no se pueden recalcular desde los archivos: salen de las pruebas reales con Claude Code (12 pasos mínimos, uno por agente). Cada cifra trae su fuente y su fecha. Cuando haya corridas reales, el monitor usa las trazas y este archivo queda como referencia. Se actualiza solo cuando se vuelve a medir.",
+  "fecha": "2026-11-11",
+  "fuente": "pruebas reales con Claude Code 2.1.322 (prueba_de_humo.py --real y la prueba del Analista)",
+  "pasos_medidos": 12,
+  "tokens_pruebas": 172178,
+  "segundos_por_paso": [
+    9,
+    18
+  ],
+  "cache_leida_por_paso": [
+    14000,
+    42000
+  ],
+  "costo_paso_minimo": [
+    {
+      "modelo": "opus",
+      "usd": "≈ 0,15"
+    },
+    {
+      "modelo": "sonnet",
+      "usd": "0,05 a 0,08"
+    }
+  ],
+  "nota_costo": "Costos estimados por Claude Code con tu plan: sirven para comparar, no para facturar.",
+  "costo_paso_minimo_usd": {
+    "opus": {
+      "bajo": 0.15,
+      "medio": 0.15,
+      "alto": 0.15
+    },
+    "sonnet": {
+      "bajo": 0.05,
+      "medio": 0.065,
+      "alto": 0.08
+    }
+  }
+}

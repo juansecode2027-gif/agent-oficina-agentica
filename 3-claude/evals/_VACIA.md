@@ -1,6 +1,6 @@
 # Carpeta vacía — pendiente
 
-**Para:** Cómo se hace: versiones aprobadas de perfiles, reglas, pasos de loop y casos de prueba. Solo cambia con aprobación de Juanse
+**Para:** Datos para medir si la oficina mejora: historial de corridas, casos de regresión y experimentos
 
 Esta carpeta forma parte de la estructura full stack del proyecto y se deja
 creada a propósito, aunque todavía no tenga contenido.

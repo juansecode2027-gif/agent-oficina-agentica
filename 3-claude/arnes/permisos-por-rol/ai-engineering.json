@@ -226,7 +226,9 @@
         ],
         "excluye": [
           "3-claude/**/pruebas/**",
-          "3-claude/memoria/semantica/**"
+          "3-claude/memoria/semantica/**",
+          "3-claude/memoria/procedimental/vigente.json",
+          "3-claude/memoria/procedimental/registro.py"
         ]
       }
     },
