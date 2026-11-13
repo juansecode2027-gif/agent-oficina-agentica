@@ -62,7 +62,7 @@ export const AppSidebar: React.FC = () => {
       )}
       style={{ minHeight: isModelC ? 'calc(100vh - 24px)' : '100vh' }}
     >
-      {/* Top Organization Switcher */}
+      {/* Top Organization Switcher: DevMinus Dubai */}
       <div className="p-3 border-b border-neutral-800/60">
         <div
           className={cn(
@@ -70,16 +70,17 @@ export const AppSidebar: React.FC = () => {
             !sidebarOpen && 'justify-center p-1'
           )}
         >
-          <div className="w-8 h-8 rounded-lg bg-orange-600 flex items-center justify-center shrink-0 shadow-md shadow-orange-600/30">
-            <Plus className="w-5 h-5 text-white stroke-[2.5]" />
+          <div className="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center shrink-0 shadow-md shadow-blue-600/30 font-bold text-white text-xs">
+            DM
           </div>
           {sidebarOpen && (
             <div className="flex-1 min-w-0">
-              <div className="text-xs font-semibold text-neutral-100 truncate">
-                Create organization
+              <div className="text-xs font-semibold text-neutral-100 truncate flex items-center gap-1.5">
+                <span>DevMinus Dubai</span>
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
               </div>
-              <div className="text-[11px] text-neutral-400 truncate">
-                Get started
+              <div className="text-[11px] text-blue-400 truncate font-medium">
+                Piso 4 · AI Engineering
               </div>
             </div>
           )}
@@ -91,7 +92,7 @@ export const AppSidebar: React.FC = () => {
 
       {/* Navigation Sections */}
       <div className="flex-1 overflow-y-auto px-3 py-4 space-y-6">
-        {/* Group: Overview */}
+        {/* Group: AI Engineering */}
         <div>
           {sidebarOpen && (
             <div
@@ -100,76 +101,67 @@ export const AppSidebar: React.FC = () => {
                 isModelB ? 'text-[10px]' : 'text-xs'
               )}
             >
-              Overview
+              AI Engineering
             </div>
           )}
           <nav className="space-y-1">
             <button
               onClick={() => setActiveRoute('overview')}
               className={navItemClass(activeRoute === 'overview')}
-              title="Dashboard"
+              title="Resumen Ejecutivo"
             >
               <LayoutDashboard className="w-4 h-4 shrink-0" />
-              {sidebarOpen && <span>Dashboard</span>}
-            </button>
-
-            <button
-              onClick={() => setActiveRoute('workspaces')}
-              className={navItemClass(activeRoute === 'workspaces')}
-              title="Workspaces"
-            >
-              <FolderKanban className="w-4 h-4 shrink-0" />
-              {sidebarOpen && <span>Workspaces</span>}
-            </button>
-
-            <button
-              onClick={() => setActiveRoute('product')}
-              className={navItemClass(activeRoute === 'product')}
-              title="Product"
-            >
-              <Box className="w-4 h-4 shrink-0" />
-              {sidebarOpen && <span>Product</span>}
+              {sidebarOpen && <span>Resumen Ejecutivo</span>}
             </button>
 
             <button
               onClick={() => setActiveRoute('users')}
               className={navItemClass(activeRoute === 'users')}
-              title="Users"
+              title="12 Agentes en Puesto"
             >
               <Users className="w-4 h-4 shrink-0" />
-              {sidebarOpen && <span>Users</span>}
+              {sidebarOpen && <span>12 Agentes en Puesto</span>}
+            </button>
+
+            <button
+              onClick={() => setActiveRoute('product')}
+              className={navItemClass(activeRoute === 'product')}
+              title="Proceso (17 Pasos)"
+            >
+              <Box className="w-4 h-4 shrink-0" />
+              {sidebarOpen && <span>Proceso (17 Pasos)</span>}
             </button>
 
             <button
               onClick={() => setActiveRoute('kanban')}
               className={navItemClass(activeRoute === 'kanban')}
-              title="Kanban"
+              title="Kanban Operativo"
             >
               <Kanban className="w-4 h-4 shrink-0" />
-              {sidebarOpen && <span>Kanban</span>}
+              {sidebarOpen && <span>Kanban Operativo</span>}
             </button>
 
             <button
               onClick={() => setActiveRoute('chat')}
               className={navItemClass(activeRoute === 'chat')}
-              title="Chat"
+              title="Canal del Equipo"
             >
               <MessageSquare className="w-4 h-4 shrink-0" />
-              {sidebarOpen && <span>Chat</span>}
+              {sidebarOpen && <span>Canal del Equipo</span>}
             </button>
 
             <button
               onClick={() => setActiveRoute('ai-chat')}
               className={navItemClass(activeRoute === 'ai-chat')}
-              title="AI Chat"
+              title="Terminal Agéntica"
             >
               <Sparkles className="w-4 h-4 shrink-0" />
-              {sidebarOpen && <span>AI Chat</span>}
+              {sidebarOpen && <span>Terminal Agéntica</span>}
             </button>
           </nav>
         </div>
 
-        {/* Group: Elements */}
+        {/* Group: Arnés & Telemetría */}
         <div>
           {sidebarOpen && (
             <div
@@ -178,7 +170,7 @@ export const AppSidebar: React.FC = () => {
                 isModelB ? 'text-[10px]' : 'text-xs'
               )}
             >
-              Elements
+              Arnés & Telemetría
             </div>
           )}
           <nav className="space-y-1">
@@ -193,7 +185,7 @@ export const AppSidebar: React.FC = () => {
               >
                 <div className="flex items-center gap-3">
                   <ClipboardList className="w-4 h-4 shrink-0" />
-                  {sidebarOpen && <span>Forms</span>}
+                  {sidebarOpen && <span>Bandeja & Formularios</span>}
                 </div>
                 {sidebarOpen && (
                   <div>
@@ -217,7 +209,7 @@ export const AppSidebar: React.FC = () => {
                         : 'text-neutral-400 hover:text-neutral-200'
                     )}
                   >
-                    Basic Form
+                    Bandeja de Decisiones
                   </button>
                   <button
                     onClick={() => setActiveRoute('forms/multi-step')}
@@ -228,7 +220,7 @@ export const AppSidebar: React.FC = () => {
                         : 'text-neutral-400 hover:text-neutral-200'
                     )}
                   >
-                    Multi-Step Form
+                    Asistente de Corrida
                   </button>
                   <button
                     onClick={() => setActiveRoute('forms/sheet')}
@@ -239,7 +231,7 @@ export const AppSidebar: React.FC = () => {
                         : 'text-neutral-400 hover:text-neutral-200'
                     )}
                   >
-                    Sheet & Dialog
+                    Configuración de Despliegue
                   </button>
                   <button
                     onClick={() => setActiveRoute('forms/advanced')}
@@ -250,7 +242,7 @@ export const AppSidebar: React.FC = () => {
                         : 'text-neutral-400 hover:text-neutral-200'
                     )}
                   >
-                    Advanced Patterns
+                    Guardrails & Headers
                   </button>
                 </div>
               )}
@@ -259,30 +251,30 @@ export const AppSidebar: React.FC = () => {
             <button
               onClick={() => setActiveRoute('react-query')}
               className={navItemClass(activeRoute === 'react-query')}
-              title="React Query"
+              title="Loops & Rúbricas"
             >
               <CodeXml className="w-4 h-4 shrink-0" />
-              {sidebarOpen && <span>React Query</span>}
+              {sidebarOpen && <span>Loops & Rúbricas</span>}
             </button>
 
             <button
               onClick={() => setActiveRoute('icons')}
               className={navItemClass(activeRoute === 'icons')}
-              title="Icons"
+              title="Iconografía"
             >
               <Shapes className="w-4 h-4 shrink-0" />
-              {sidebarOpen && <span>Icons</span>}
+              {sidebarOpen && <span>Iconografía</span>}
             </button>
 
             <button
               onClick={() => setActiveRoute('pro')}
               className={navItemClass(activeRoute === 'pro')}
-              title="Pro"
+              title="Infraestructura Pro"
             >
               <Crown className="w-4 h-4 shrink-0" />
               {sidebarOpen && (
                 <div className="flex items-center justify-between flex-1">
-                  <span>Pro</span>
+                  <span>Infraestructura Pro</span>
                   <ChevronRight className="w-3.5 h-3.5 text-neutral-500" />
                 </div>
               )}
@@ -308,8 +300,8 @@ export const AppSidebar: React.FC = () => {
               <div className="text-xs font-medium text-neutral-100 truncate">
                 Juanse Correa
               </div>
-              <div className="text-[10px] text-neutral-400 truncate">
-                juansebascorrea2011@qmai...
+              <div className="text-[10px] text-emerald-400 font-medium truncate">
+                Director de Operaciones
               </div>
             </div>
           )}

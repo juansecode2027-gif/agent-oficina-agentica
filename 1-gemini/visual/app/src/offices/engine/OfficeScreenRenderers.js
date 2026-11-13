@@ -191,13 +191,13 @@ function drawFooterReportBar(ctx, w, h, normMode, snapshot) {
   ctx.fillStyle = '#94a3b8';
   ctx.font = '12px "JetBrains Mono", Consolas, monospace';
   ctx.fillText(
-    `DESTINO WEB AL HACER CLIC EN LA PANTALLA: ${targetUrl} (nueva pestaña)`,
+    `DESTINO AL HACER CLIC: Dashboard Oficial DevMinus Dubai (Modelo A) ↗`,
     24,
     footY + 23
   );
 
-  // Botón esquina inferior derecha "Abrir informe completo ↗"
-  const btnText = 'ABRIR INFORME COMPLETO ↗';
+  // Botón esquina inferior derecha "ENTRAR AL DASHBOARD ↗"
+  const btnText = 'ENTRAR AL DASHBOARD ↗';
   ctx.font = 'bold 13px "JetBrains Mono", Consolas, monospace';
   const btnW = ctx.measureText(btnText).width + 28;
   const btnX = w - btnW - 24;

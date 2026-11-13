@@ -1420,7 +1420,7 @@ class DubaiMegafactoryApp {
           return;
         }
         if (hitObj.userData?.isGiantScreenWall) {
-          this.openTableroAgentes('#proyecto');
+          window.location.href = 'http://localhost:5174/?model=model-a';
           return;
         }
         if (hitObj.userData?.openConceptId && CONCEPTS[hitObj.userData.openConceptId]) {
@@ -1477,7 +1477,7 @@ class DubaiMegafactoryApp {
           }
           if (hitObj.userData?.isGiantScreenWall) {
             if (tooltip) {
-              tooltip.innerHTML = `<span class="text-[#42A9F2] font-semibold">Pantalla Gigante</span> · Clic para abrir el Tablero del proyecto (Dos puertas) ↗`;
+              tooltip.innerHTML = `<span class="text-[#42A9F2] font-semibold">Pantalla Gigante</span> · Clic para entrar al Dashboard (Modelo A) ↗`;
               tooltip.style.left = `${Math.min(window.innerWidth - 260, e.clientX + 14)}px`;
               tooltip.style.top = `${Math.max(64, e.clientY - 18)}px`;
               tooltip.classList.remove('hidden');

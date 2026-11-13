@@ -11,6 +11,7 @@ import {
   Type,
   Layers,
   Sparkles,
+  Building2,
 } from 'lucide-react';
 import { useDashboardStore, VisualModel, ThemeName } from '../../store/useDashboardStore';
 import { cn } from '../../lib/utils';
@@ -66,7 +67,7 @@ export const AppHeader: React.FC = () => {
           : 'bg-neutral-950/90 border-neutral-800/80'
       )}
     >
-      {/* Left: Sidebar toggle & Breadcrumbs */}
+      {/* Left: Sidebar toggle, Return to 3D Office, & Breadcrumbs */}
       <div className="flex items-center gap-3">
         <button
           onClick={toggleSidebar}
@@ -76,7 +77,16 @@ export const AppHeader: React.FC = () => {
           <PanelLeft className="w-4 h-4" />
         </button>
 
-        <div className="flex items-center gap-2 text-xs font-normal">
+        <a
+          href="http://localhost:5173/?concept=oficina-ai"
+          className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-blue-600/20 hover:bg-blue-600/30 border border-blue-500/40 text-blue-300 hover:text-white text-xs font-medium transition cursor-pointer shadow-xs"
+          title="Regresar a la Oficina 3D interactiva"
+        >
+          <Building2 className="w-3.5 h-3.5 text-blue-400 shrink-0" />
+          <span>← Volver a la Oficina 3D</span>
+        </a>
+
+        <div className="hidden md:flex items-center gap-2 text-xs font-normal">
           <span className="text-neutral-400">Dashboard</span>
           <span className="text-neutral-600">/</span>
           <span className="text-neutral-100 font-medium">
