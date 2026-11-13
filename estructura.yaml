@@ -61,6 +61,12 @@ carpetas:
   - ruta: 3-claude/backend/preguntas-stack
     para: Preguntas al dueño cuando falta el stack y memoria de las respuestas como decisiones del proyecto
 
+  - ruta: 3-claude/evals
+    para: Datos para medir si la oficina mejora: historial de corridas, casos de regresión y experimentos
+
+  - ruta: 3-claude/evals/historial
+    para: Resumen limpio de cada corrida (sin texto ni nombres), versionado en Git para no perder la medición
+
   - ruta: 3-claude/backend/costos
     para: Registro de consumo por agente, loop, piso y repositorio, y aplicación de topes
 
@@ -78,6 +84,9 @@ carpetas:
 
   - ruta: 3-claude/arnes/topes
     para: Máximo de vueltas, de tiempo y de costo por trabajo
+
+  - ruta: 3-claude/arnes/pruebas
+    para: Pruebas de las herramientas sueltas del arnés (respaldo mensual)
 
   - ruta: 3-claude/arnes/grafo
     para: Mapa de quién le entrega trabajo a quién en cada loop

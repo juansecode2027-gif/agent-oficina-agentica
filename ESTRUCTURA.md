@@ -1,6 +1,6 @@
 # Estructura del proyecto — Oficina agéntica DevMinus Dubái
 
-**Avance:** 53 de 83 carpetas con contenido.
+**Avance:** 54 de 86 carpetas con contenido.
 
 Generado por `scripts/estructura.py`. No editar a mano: se sobrescribe.
 
@@ -26,12 +26,15 @@ Generado por `scripts/estructura.py`. No editar a mano: se sobrescribe.
 | ⬜ | `3-claude/backend/aprobacion/` | Recibe aprobar o rechazar (cambio, producción, migraciones) y aplica la regla de quién aprueba |
 | ⬜ | `3-claude/backend/repos/` | Registro de repos y conexión con GitHub (una sola aplicación instalada en la organización) |
 | ⬜ | `3-claude/backend/preguntas-stack/` | Preguntas al dueño cuando falta el stack y memoria de las respuestas como decisiones del proyecto |
+| ⬜ | `3-claude/evals/` | Datos para medir si la oficina mejora: historial de corridas, casos de regresión y experimentos |
+| ⬜ | `3-claude/evals/historial/` | Resumen limpio de cada corrida (sin texto ni nombres), versionado en Git para no perder la medición |
 | ⬜ | `3-claude/backend/costos/` | Registro de consumo por agente, loop, piso y repositorio, y aplicación de topes |
 | ✅ | `3-claude/arnes/` | Arnés compartido: lo que hace funcionar a todos los agentes (no debe depender del modelo) |
 | ⬜ | `3-claude/arnes/versiones/` | Versión vigente del arnés, copia de la anterior y registro de cambios |
 | ⬜ | `3-claude/arnes/perfiles/` | Perfil de cada departamento: equipo, líder, herramientas por rol y orden de pantallas |
 | ✅ | `3-claude/arnes/permisos-por-rol/` | Qué herramienta puede usar cada rol; quien escribe nunca revisa |
 | ✅ | `3-claude/arnes/topes/` | Máximo de vueltas, de tiempo y de costo por trabajo |
+| ✅ | `3-claude/arnes/pruebas/` | Pruebas de las herramientas sueltas del arnés (respaldo mensual) |
 | ✅ | `3-claude/arnes/grafo/` | Mapa de quién le entrega trabajo a quién en cada loop |
 | ✅ | `3-claude/arnes/motor/` | Motor mínimo del arnés (decisión A18): corre un loop paso a paso con paralelo, correcciones de máximo 3 vueltas, topes, pausa, cola de 3 repos, aprobación y trazas. Sin llamar a Claude: el ejecutor real va aparte |
 | ✅ | `3-claude/arnes/motor/pruebas/` | Pruebas del motor con agentes simulados, sin gastar tokens |

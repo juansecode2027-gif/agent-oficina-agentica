@@ -15,8 +15,10 @@ Gasta del plan, por eso `--real` es obligatorio: sin él solo muestra lo que har
 from __future__ import annotations
 
 import argparse
+import os
 import subprocess
 import sys
+import tempfile
 import time
 from dataclasses import replace
 from datetime import datetime
@@ -31,6 +33,7 @@ from aprobacion import AprobadorEstado, AprobadorFijo, AprobadorTerminal  # noqa
 from copia import crear_copia  # noqa: E402
 from ejecutor_claude_code import EjecutorClaudeCode, descubrir_claude  # noqa: E402
 from estado import Estado  # noqa: E402
+from historial import CARPETA_HISTORIAL, exportar as exportar_historial  # noqa: E402
 from motor import Motor, cargar_grafo  # noqa: E402
 from perfil import cargar_perfiles  # noqa: E402
 from permisos import cargar_catalogo, cargar_permisos  # noqa: E402
@@ -99,14 +102,34 @@ def tablero_de_exito(estado: str, vueltas: int, tokens: int, tope_trabajo: int, 
     ]
 
 
+def raiz_corridas_por_defecto() -> Path:
+    """Dónde se guardan las copias y los documentos de cada corrida (OFICINA_RAIZ_CORRIDAS la mueve a un lugar estable)."""
+    return Path(os.environ.get("OFICINA_RAIZ_CORRIDAS") or RAIZ_CLAUDE / "arnes" / "estado-local" / "corridas")
+
+
+def trazas_por_defecto() -> Path:
+    import trazas
+    return Path(trazas.RAIZ_EPISODICA)
+
+
+def en_temporal(ruta: Path) -> bool:
+    """True si la ruta cuelga de la carpeta temporal del sistema: ahí el sistema borra sin avisar."""
+    try:
+        Path(ruta).resolve().relative_to(Path(tempfile.gettempdir()).resolve())
+        return True
+    except ValueError:
+        return False
+
+
 def correr(piso: str, encargo: str, *, repo: Path = RAIZ_REPO, claude_exe: str | None = None, aprobador=None, tope_paso: int = TOPE_PASO,
            max_turnos: int = MAX_TURNOS, timeout: int = 1200, corrida: str | None = None, raiz_corridas: Path | None = None,
            raiz_trazas: Path | None = None, carpeta_solicitudes: Path | None = None, correr_pruebas: bool = True, runner=subprocess.run,
-           salida=print, estado: Estado | None = None, sembrar: tuple[str, ...] = ("3-claude/db/rag.sqlite",)) -> dict:
+           salida=print, estado: Estado | None = None, sembrar: tuple[str, ...] = ("3-claude/db/rag.sqlite",),
+           carpeta_historial: Path | None = None) -> dict:
     perfiles = {k: replace(v, tope_tokens_por_llamada=tope_paso) for k, v in cargar_perfiles(RAIZ_CLAUDE / "departamentos" / piso / "agentes").items()}
     grafo = next(g for g in (cargar_grafo(f) for f in sorted((RAIZ_CLAUDE / "arnes" / "grafo").glob("*.json"))) if g["piso"] == piso and g["id"] == piso)
     corrida = corrida or f"fab-{piso}-{datetime.now():%Y%m%d-%H%M%S}"
-    base = (raiz_corridas or RAIZ_CLAUDE / "arnes" / "estado-local" / "corridas") / corrida
+    base = (raiz_corridas or raiz_corridas_por_defecto()) / corrida
     copia = crear_copia(repo, base / "copia", f"corrida/{corrida}", sembrar=sembrar)
     docs = base / "documentos"
     salida(f"Copia de trabajo: {copia.ruta}\nRama: {copia.rama}\nDocumentos de los agentes: {docs}\n")
@@ -124,9 +147,16 @@ def correr(piso: str, encargo: str, *, repo: Path = RAIZ_REPO, claude_exe: str |
             estado.indexar(corrida)
     pruebas = correr_pruebas_de_la_copia(copia.ruta) if correr_pruebas else None
     eventos = leer(corrida, raiz_trazas)
+    historial = None
+    if carpeta_historial is not None:   # el resumen limpio que sí se guarda en Git; si falla, la corrida no se pierde
+        try:
+            historial = str(exportar_historial(corrida, raiz_trazas, carpeta_historial))
+            salida(f"Historial de la corrida: {historial}")
+        except Exception as e:  # noqa: BLE001
+            salida(f"⚠ No se pudo escribir el historial ({e}). Se puede repetir: python -I 3-claude/arnes/motor/historial.py {corrida}")
     tablero = tablero_de_exito(r.estado, r.vueltas, r.tokens, motor.presupuesto.tope_trabajo, eventos, grafo, pruebas)
     return {"corrida": corrida, "estado": r.estado, "vueltas": r.vueltas, "tokens": r.tokens, "rama": copia.rama, "copia": str(copia.ruta),
-            "documentos": str(docs), "tablero": tablero, "eventos": eventos, "detalle": r.detalle}
+            "documentos": str(docs), "tablero": tablero, "eventos": eventos, "detalle": r.detalle, "historial": historial}
 
 
 def imprimir_tablero(res: dict, salida=print) -> None:
@@ -157,6 +187,10 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--max-turnos", type=int, default=MAX_TURNOS)
     ap.add_argument("--timeout", type=int, default=1200, help="segundos máximos por paso")
     ap.add_argument("--sin-pruebas", action="store_true", help="no correr las pruebas del proyecto en la copia al final")
+    ap.add_argument("--raiz-trazas", help="dónde guardar las trazas crudas (por defecto, junto al código; o OFICINA_RAIZ_TRAZAS)")
+    ap.add_argument("--raiz-corridas", help="dónde guardar copias y documentos (por defecto, arnes/estado-local; o OFICINA_RAIZ_CORRIDAS)")
+    ap.add_argument("--sin-historial", action="store_true", help="no escribir el resumen limpio en 3-claude/evals/historial/")
+    ap.add_argument("--permitir-temporal", action="store_true", help="correr aunque las trazas o las corridas queden en la carpeta temporal (se pueden perder)")
     args = ap.parse_args(argv)
 
     encargo = ENCARGO_DE_PRUEBA if args.encargo_de_prueba else (Path(args.encargo_archivo).read_text(encoding="utf-8") if args.encargo_archivo else args.encargo)
@@ -179,12 +213,24 @@ def main(argv: list[str] | None = None) -> int:
             print(f"  {p['id']:<22} {quien}" + ("  [opcional]" if p.get("opcional") else ""))
         return 0
 
+    raiz_trazas = Path(args.raiz_trazas) if args.raiz_trazas else None
+    raiz_corridas = Path(args.raiz_corridas) if args.raiz_corridas else None
+    en_riesgo = [("trazas", raiz_trazas or trazas_por_defecto()), ("corridas", raiz_corridas or raiz_corridas_por_defecto())]
+    en_riesgo = [(n, r) for n, r in en_riesgo if en_temporal(r)]
+    if en_riesgo and not args.permitir_temporal:
+        for n, r in en_riesgo:
+            print(f"Las {n} quedarían en {r}, dentro de la carpeta temporal del sistema, que se borra sin avisar.")
+        print("Una corrida real gasta del plan y sus datos no se pueden rehacer. Corre desde la carpeta principal del repositorio, o elige un lugar estable:\n"
+              "  --raiz-trazas D:/oficina/trazas --raiz-corridas D:/oficina/corridas   (o las variables OFICINA_RAIZ_TRAZAS y OFICINA_RAIZ_CORRIDAS)\n"
+              "Si de verdad quieres seguir, agrega --permitir-temporal.")
+        return 2
     estado = Estado() if args.por_estado else None
     corrida = f"fab-{args.piso}-{datetime.now():%Y%m%d-%H%M%S}"   # se fija aquí porque la aprobación por estado necesita conocerlo
     aprobador = AprobadorFijo(True) if args.auto else (AprobadorEstado(estado, corrida, args.piso, espera_max=3600) if estado else AprobadorTerminal())
     try:
         res = correr(args.piso, encargo, repo=Path(args.repo), aprobador=aprobador, tope_paso=args.tope_paso, max_turnos=args.max_turnos,
-                     timeout=args.timeout, correr_pruebas=not args.sin_pruebas, estado=estado, corrida=corrida)
+                     timeout=args.timeout, correr_pruebas=not args.sin_pruebas, estado=estado, corrida=corrida, raiz_trazas=raiz_trazas,
+                     raiz_corridas=raiz_corridas, carpeta_historial=None if args.sin_historial else CARPETA_HISTORIAL)
     finally:
         if estado:
             estado.close()

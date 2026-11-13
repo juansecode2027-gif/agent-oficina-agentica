@@ -34,7 +34,9 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 RAIZ_CLAUDE = Path(__file__).resolve().parents[2]
-RAIZ_EPISODICA = RAIZ_CLAUDE / "memoria" / "episodica"
+# Dónde viven las trazas. Por defecto, junto al código; la variable OFICINA_RAIZ_TRAZAS las lleva a un lugar estable
+# (útil cuando el código corre desde una copia temporal y las trazas no deben perderse con ella).
+RAIZ_EPISODICA = Path(os.environ.get("OFICINA_RAIZ_TRAZAS") or RAIZ_CLAUDE / "memoria" / "episodica")
 MAX_RESUMEN = 280
 _SEGMENTO = re.compile(r"[A-Za-z0-9_\-]+")
 
