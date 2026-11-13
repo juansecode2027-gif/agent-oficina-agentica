@@ -104,6 +104,20 @@ El resultado manda sobre lo que diga el juez, y lo que falla abre su corrección
 - Se activa con `"modo": "activo"` o agente por agente con `activo_por_agente` (omitir pasos solo con el piso entero activo). Cambiar las reglas es cambiar la memoria procedimental: solo con aprobación de Juanse.
 - `correr_fabrica.py --sin-router` corre sin él.
 
+### Activarlo con datos y frenarlo solo (decisión A57)
+Activar el router es apostar con calidad, así que se decide con datos. `router_informe.py` lee el historial de corridas y dice, por agente y para los pasos opcionales, si ya conviene activarlo:
+
+```
+python -I 3-claude/arnes/motor/router_informe.py               # el informe
+python -I 3-claude/arnes/motor/router_informe.py --propuesta   # qué cambiaría en reglas-router.json (no lo escribe)
+```
+
+- **Un agente se recomienda para activar** si cumple las tres condiciones de `reglas-router.json → activacion`: al menos 5 corridas en sombra donde el router lo habría bajado, evidencia del experimento E01 (con la calidad dentro de la tolerancia de 1 punto y al menos 10 casos) y un ahorro que valga la pena (0,02 USD por corrida). Si E01 dice que la calidad baja más de la tolerancia, la recomendación es «no activar».
+- **Los pasos opcionales** se recomiendan si hay 5 corridas con pasos de sobra, los revisores pidieron de vuelta como máximo el 20 % de lo que el router habría quitado, y quitarlos ahorra al menos el 5 % de los tokens.
+- **Nunca activa nada.** Activar es cambiar `reglas-router.json`, y eso lo aprueba Juanse (memoria procedimental, A49).
+- **Freno (`reglas-router.json → freno`):** con el router activo, si en las últimas 3 corridas activas alguna terminó escalada, en tope o fallida, o la calidad bajó más de 1 punto frente a las corridas en sombra, o los revisores tuvieron que pedir de vuelta 2 pasos o más que el router había quitado, el lanzador lo **devuelve a sombra solo**, avisa por qué en la terminal, lo anota en la traza (`router_freno`) y espera a que Juanse lo vuelva a activar.
+- El informe también dice el ahorro real (corridas activas frente a corridas en sombra del mismo tamaño), la diferencia de calidad y cuántos pasos quitados hubo que traer de vuelta.
+- Hoy no hay ninguna corrida real: el informe responde «esperar» a todo y dice cuántas corridas y qué experimento faltan.
 ## Lo que falta (en este orden)
 
 1. **Ejecutor real** con `claude_agent_sdk`, en `3-claude/agentes-sdk/` (llama a Claude, así que va aparte). Debe cumplir: permisos por rol y copia de trabajo.

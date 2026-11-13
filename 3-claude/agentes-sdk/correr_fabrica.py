@@ -138,7 +138,9 @@ def correr(piso: str, encargo: str, *, repo: Path = RAIZ_REPO, claude_exe: str |
                               catalogo=cargar_catalogo(), copia=copia, docs=docs, encargo=encargo, grafo=grafo, timeout=timeout, runner=runner,
                               max_turnos=max_turnos, enfoque=enfoque, pruebas=correr_pruebas_de_la_copia if correr_pruebas else None)
     trazas = Trazas.de_grafo(grafo, corrida, raiz_trazas)
-    router = cargar_router(piso, set(perfiles), reglas_router) if usar_router else None
+    router = cargar_router(piso, set(perfiles), reglas_router, carpeta_historial) if usar_router else None
+    if router and router.freno_motivo:
+        salida(f"⚠ Router frenado: vuelve a sombra por esto: {router.freno_motivo}. Para activarlo de nuevo hay que cambiar reglas-router.json con tu aprobación.\n")
     if router:
         salida(f"Router: modo {router.modo}" + (" (decide y anota; los agentes siguen con el modelo de su ficha)" if router.modo == "sombra" else "") + "\n")
     motor = Motor(grafo, perfiles, ConProgreso(real, salida), trazas, aprobador or AprobadorTerminal(),

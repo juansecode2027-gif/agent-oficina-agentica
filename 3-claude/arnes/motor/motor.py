@@ -191,6 +191,8 @@ class Motor:
     def correr(self, repo: str = "") -> Corrida:
         self._ev("corrida_iniciada", repositorio=repo, vueltas_maximas=self.grafo.get("vueltas_maximas", 3),
                  tope_trabajo=self.presupuesto.tope_trabajo)
+        if self.router and self.router.freno_motivo:   # el freno apagó el router: queda dicho en la traza, con su porqué
+            self._ev("router_freno", resumen=self.router.freno_motivo)
         pasos = self.grafo["pasos"]
         indice = {p["id"]: i for i, p in enumerate(pasos)}
         cola_de_pasos = list(pasos)  # lo que falta por correr, en orden

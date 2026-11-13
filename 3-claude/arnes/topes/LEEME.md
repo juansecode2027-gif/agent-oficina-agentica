@@ -32,3 +32,8 @@ Decisión A47.
 Por piso: el modo (`sombra` o `activo`), quién nunca baja de modelo, el modelo máximo por tamaño del encargo y cuántos pasos opcionales se quedan.
 Hoy AI Engineering está en **sombra**: en un encargo pequeño el router bajaría al Arquitecto de Opus a Sonnet y dejaría 2 opcionales, pero solo lo anota.
 Lo usa `3-claude/arnes/motor/router.py` (decisión A50).
+
+Dos secciones más (decisión A57): `activacion` (las condiciones para recomendar activar el router: corridas mínimas, ahorro mínimo, tolerancia de calidad, casos mínimos de E01 y si se exige E01) y `freno` (cuándo el router activo vuelve solo a sombra). Las lee `router_informe.py`.
+
+### `evidencia-modelos.json` (lo que deja el experimento E01)
+Por agente: `{"fecha": "2026-11-20", "resumen": "Sonnet empata en calidad", "calidad_delta": -0.5, "n_casos": 12}`. `calidad_delta` son los puntos de calidad con el modelo menor frente a la ficha (negativo = peor); `n_casos` cuántos casos se compararon. `resumen` aparece en `modelos.md`; los otros dos los usa el informe del router para decidir. Hoy el archivo no existe: ningún agente tiene evidencia.
