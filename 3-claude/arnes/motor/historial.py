@@ -75,7 +75,7 @@ def resumen_de_corrida(eventos: list[dict]) -> dict:
             elif e["tipo"] == "ficha_aplicada":
                 p["ficha"] = {"version": e.get("version"), "estado": e.get("estado_ficha")}
             elif e["tipo"] == "rubrica_aplicada":
-                p["rubrica"] = {"nombre": e.get("rubrica"), "version": e.get("version"), "sha": e.get("sha")}
+                p["rubrica"] = {"nombre": e.get("rubrica"), "enfoque": e.get("enfoque"), "version": e.get("version"), "sha": e.get("sha")}
             else:  # calificacion_rubrica
                 total, cumplen, completa = e.get("total", 0), e.get("cumplen", []), bool(e.get("completa"))
                 p["calificacion"] = {"total": total, "cumplen": cumplen, "no_cumplen": e.get("no_cumplen", []), "sin_calificar": e.get("sin_calificar", []),

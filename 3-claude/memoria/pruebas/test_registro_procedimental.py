@@ -119,5 +119,30 @@ class UsoDeLaCorrida(Base):
         self.assertFalse(u["todo_aprobado"])
 
 
+class RubricasPorEnfoque(Base):
+    def setUp(self):
+        super().setUp()
+        d = self.rc / "departamentos" / "piso-x" / "rubricas" / "enfoques" / "tokens"
+        d.mkdir(parents=True)
+        (d / "evaluacion.md").write_text("---\nid: tokens--evaluacion\nenfoque: tokens\nversion: 2.0.0\nestado: borrador\n---\n# R2\n", encoding="utf-8")
+        (d.parent / "LEEME.md").write_text("# sin encabezado\n", encoding="utf-8")
+
+    def test_la_rubrica_del_enfoque_entra_al_inventario_con_su_nombre_y_sin_pisar_la_base(self):
+        inv = R.inventario(self.rc)
+        self.assertIn("rubrica:piso-x/tokens/evaluacion", inv)
+        self.assertIn("rubrica:piso-x/evaluacion", inv)
+        self.assertEqual((inv["rubrica:piso-x/tokens/evaluacion"]["version"], inv["rubrica:piso-x/evaluacion"]["version"]), ("2.0.0", "1.0.0"))
+        self.assertNotIn("rubrica:piso-x/LEEME", inv)
+
+    def test_la_corrida_cruza_cada_rubrica_por_su_nombre_exacto(self):
+        self.aprobar(claves=["rubrica:piso-x/tokens/evaluacion"])
+        vig = R.cargar_vigente(self.vig)
+        sha = R.inventario(self.rc)["rubrica:piso-x/tokens/evaluacion"]["sha"]
+        con_enfoque = {"pasos": [{"agente": "evaluador-ia", "rubrica": {"nombre": "tokens/evaluacion", "version": "2.0.0", "sha": sha}}]}
+        base = {"pasos": [{"agente": "evaluador-ia", "rubrica": {"nombre": "evaluacion", "version": "1.0.0", "sha": "x"}}]}
+        self.assertEqual(R.uso_de_la_corrida(con_enfoque, vig)["rubricas"], {"tokens/evaluacion": "vigente"})
+        self.assertEqual(R.uso_de_la_corrida(base, vig)["rubricas"], {"evaluacion": "sin aprobar"})   # la base no se confunde con la del enfoque
+
+
 if __name__ == "__main__":
     unittest.main()
