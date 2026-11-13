@@ -1,21 +1,19 @@
 import React, { useState } from 'react';
 import { Search, UserPlus, MoreHorizontal, ShieldCheck, Mail } from 'lucide-react';
-import { useDashboardStore } from '../store/useDashboardStore';
 import { cn } from '../lib/utils';
 
 export const UsersPage: React.FC = () => {
-  const { visualModel } = useDashboardStore();
   const [filter, setFilter] = useState('');
 
   const users = [
     {
       id: 'USR-01',
-      name: 'Juanse Correa',
-      email: 'juansebascorrea2011@gmail.com',
+      name: 'Alex Morgan',
+      email: 'alex.morgan@ejemplo.com',
       role: 'Super Admin',
       status: 'Active',
       lastSeen: 'Now',
-      avatar: 'JC',
+      avatar: 'AM',
       avatarBg: 'bg-emerald-600',
     },
     {
@@ -71,8 +69,8 @@ export const UsersPage: React.FC = () => {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl font-bold text-neutral-100">Users</h1>
-          <p className="text-xs text-neutral-400 mt-0.5">
+          <h1 className="text-xl font-bold text-text">Users</h1>
+          <p className="text-xs text-text-muted mt-0.5">
             Manage organization members, assign roles, and audit logins.
           </p>
         </div>
@@ -82,21 +80,21 @@ export const UsersPage: React.FC = () => {
         </button>
       </div>
 
-      <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-neutral-900 border border-neutral-800 text-xs w-72">
-        <Search className="w-3.5 h-3.5 text-neutral-500" />
+      <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-surface border border-border text-xs w-72">
+        <Search className="w-3.5 h-3.5 text-text-faint" />
         <input
           type="text"
           placeholder="Filter members..."
           value={filter}
           onChange={(e) => setFilter(e.target.value)}
-          className="flex-1 bg-transparent text-neutral-200 placeholder:text-neutral-500 focus:outline-none"
+          className="flex-1 bg-transparent text-text placeholder:text-text-faint focus:outline-none"
         />
       </div>
 
-      <div className="rounded-xl bg-neutral-900/50 border border-neutral-800 overflow-hidden">
+      <div className="rounded-xl bg-surface border border-border overflow-hidden shadow-xs">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-neutral-900/80 text-neutral-400 border-b border-neutral-800">
+            <thead className="bg-surface-2 text-text-muted border-b border-border">
               <tr>
                 <th className="px-4 py-3 font-semibold">User</th>
                 <th className="px-4 py-3 font-semibold">Role</th>
@@ -105,11 +103,11 @@ export const UsersPage: React.FC = () => {
                 <th className="px-4 py-3 font-semibold text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-neutral-800/60">
+            <tbody className="divide-y divide-border">
               {filtered.map((user) => (
                 <tr
                   key={user.id}
-                  className="hover:bg-neutral-800/30 transition text-neutral-200"
+                  className="hover:bg-surface-2/60 transition text-text"
                 >
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-3">
@@ -122,39 +120,39 @@ export const UsersPage: React.FC = () => {
                         {user.avatar}
                       </div>
                       <div className="min-w-0">
-                        <div className="font-medium text-neutral-100 flex items-center gap-1.5">
+                        <div className="font-medium text-text flex items-center gap-1.5">
                           <span>{user.name}</span>
                           {user.role === 'Super Admin' && (
-                            <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
+                            <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
                           )}
                         </div>
-                        <div className="text-[11px] text-neutral-500 truncate flex items-center gap-1">
-                          <Mail className="w-3 h-3" />
+                        <div className="text-[11px] text-text-muted truncate flex items-center gap-1">
+                          <Mail className="w-3 h-3 text-text-faint" />
                           {user.email}
                         </div>
                       </div>
                     </div>
                   </td>
-                  <td className="px-4 py-3 font-medium text-neutral-300">
+                  <td className="px-4 py-3 font-medium text-text-muted">
                     {user.role}
                   </td>
                   <td className="px-4 py-3">
                     <span
                       className={cn(
-                        'px-2 py-0.5 rounded text-[10px] font-semibold',
+                        'px-2 py-0.5 rounded text-[10px] font-semibold border',
                         user.status === 'Active'
-                          ? 'bg-emerald-950 text-emerald-400 border border-emerald-800/50'
+                          ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 border-emerald-300 dark:border-emerald-800/60'
                           : user.status === 'Offline'
-                          ? 'bg-neutral-800 text-neutral-400 border border-neutral-700'
-                          : 'bg-blue-950 text-blue-400 border border-blue-800/50'
+                          ? 'bg-surface-2 text-text-muted border-border'
+                          : 'bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300 border-blue-300 dark:border-blue-800/60'
                       )}
                     >
                       {user.status}
                     </span>
                   </td>
-                  <td className="px-4 py-3 text-neutral-500">{user.lastSeen}</td>
+                  <td className="px-4 py-3 text-text-muted">{user.lastSeen}</td>
                   <td className="px-4 py-3 text-right">
-                    <button className="p-1 rounded text-neutral-400 hover:text-white hover:bg-neutral-800 transition">
+                    <button className="p-1 rounded text-text-muted hover:text-text hover:bg-surface-2 transition">
                       <MoreHorizontal className="w-4 h-4" />
                     </button>
                   </td>
@@ -167,4 +165,3 @@ export const UsersPage: React.FC = () => {
     </div>
   );
 };
-

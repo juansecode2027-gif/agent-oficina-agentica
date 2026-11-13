@@ -1,12 +1,8 @@
 import React from 'react';
 import { Plus, Users, Folder, Shield, ArrowUpRight } from 'lucide-react';
-import { useDashboardStore } from '../store/useDashboardStore';
 import { cn } from '../lib/utils';
 
 export const WorkspacesPage: React.FC = () => {
-  const { visualModel } = useDashboardStore();
-  const isModelC = visualModel === 'model-c';
-
   const workspaces = [
     {
       name: 'Engineering Hub',
@@ -46,8 +42,8 @@ export const WorkspacesPage: React.FC = () => {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-xl font-bold text-neutral-100">Workspaces</h1>
-          <p className="text-xs text-neutral-400 mt-0.5">
+          <h1 className="text-xl font-bold text-text">Workspaces</h1>
+          <p className="text-xs text-text-muted mt-0.5">
             Manage your team environments, roles, and project permissions.
           </p>
         </div>
@@ -61,12 +57,7 @@ export const WorkspacesPage: React.FC = () => {
         {workspaces.map((ws, i) => (
           <div
             key={i}
-            className={cn(
-              'p-5 border transition-all',
-              isModelC
-                ? 'rounded-2xl bg-neutral-900/60 backdrop-blur-md border-neutral-800/80 shadow-lg'
-                : 'rounded-xl bg-neutral-900/50 border-neutral-800/80'
-            )}
+            className="p-5 rounded-xl bg-surface border border-border shadow-xs transition-colors"
           >
             <div className="flex items-start justify-between">
               <div className="flex items-center gap-3">
@@ -79,33 +70,33 @@ export const WorkspacesPage: React.FC = () => {
                   {ws.name.slice(0, 2).toUpperCase()}
                 </div>
                 <div>
-                  <h3 className="text-sm font-semibold text-neutral-100">
+                  <h3 className="text-sm font-semibold text-text">
                     {ws.name}
                   </h3>
-                  <div className="flex items-center gap-2 mt-0.5 text-xs text-neutral-400">
+                  <div className="flex items-center gap-2 mt-0.5 text-xs text-text-muted">
                     <span className="flex items-center gap-1">
-                      <Shield className="w-3 h-3 text-neutral-500" />
+                      <Shield className="w-3 h-3 text-text-faint" />
                       {ws.role}
                     </span>
                     <span>•</span>
-                    <span className="text-emerald-400 font-medium">
+                    <span className="text-emerald-600 dark:text-emerald-400 font-medium">
                       {ws.status}
                     </span>
                   </div>
                 </div>
               </div>
-              <button className="p-1 rounded text-neutral-400 hover:text-white hover:bg-neutral-800 transition">
+              <button className="p-1 rounded text-text-muted hover:text-text hover:bg-surface-2 transition">
                 <ArrowUpRight className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="mt-5 pt-4 border-t border-neutral-800/60 flex items-center justify-between text-xs text-neutral-400">
+            <div className="mt-5 pt-4 border-t border-border flex items-center justify-between text-xs text-text-muted">
               <div className="flex items-center gap-1.5">
-                <Users className="w-3.5 h-3.5 text-neutral-500" />
+                <Users className="w-3.5 h-3.5 text-text-faint" />
                 <span>{ws.members} Members</span>
               </div>
               <div className="flex items-center gap-1.5">
-                <Folder className="w-3.5 h-3.5 text-neutral-500" />
+                <Folder className="w-3.5 h-3.5 text-text-faint" />
                 <span>{ws.projects} Active Repos</span>
               </div>
             </div>
@@ -115,4 +106,3 @@ export const WorkspacesPage: React.FC = () => {
     </div>
   );
 };
-

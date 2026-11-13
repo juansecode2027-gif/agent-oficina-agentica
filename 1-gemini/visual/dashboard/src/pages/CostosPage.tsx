@@ -15,6 +15,7 @@ import {
   formatValue,
 } from '../lib/DashboardDataSource';
 import { SectionHeader } from '../components/common/SectionHeader';
+import { SectionPillsNav } from '../components/common/SectionPillsNav';
 import { EmptyState } from '../components/common/EmptyState';
 import { cn } from '../lib/utils';
 
@@ -85,8 +86,8 @@ export const CostosPage: React.FC = () => {
   if (loading) {
     return (
       <div className="space-y-6 animate-pulse">
-        <div className="h-28 bg-neutral-200 dark:bg-neutral-900 rounded-xl"></div>
-        <div className="h-80 bg-neutral-200 dark:bg-neutral-900 rounded-xl"></div>
+        <div className="h-28 bg-surface-2 rounded-xl"></div>
+        <div className="h-80 bg-surface-2 rounded-xl"></div>
       </div>
     );
   }
@@ -119,10 +120,10 @@ export const CostosPage: React.FC = () => {
       <div className="flex items-center justify-between">
         <button
           onClick={() => setActiveRoute('inicio')}
-          className="flex items-center gap-1.5 text-xs text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-100 transition cursor-pointer"
+          className="flex items-center gap-1.5 text-xs text-text-muted hover:text-text transition cursor-pointer"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
-          <span>← Volver a Inicio</span>
+          <span>Volver a Inicio</span>
         </button>
       </div>
 
@@ -137,11 +138,14 @@ export const CostosPage: React.FC = () => {
         kpis={data.kpis}
       />
 
+      {/* Fila de navegación rápida entre secciones */}
+      <SectionPillsNav />
+
       {/* 1. Serie Temporal de Consumo (Área con Acento Ámbar) */}
       {serie.length > 0 && (
-        <div className="p-5 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900/50 space-y-4 shadow-xs">
-          <div className="flex items-center justify-between border-b border-neutral-200 dark:border-neutral-800 pb-3">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-neutral-600 dark:text-neutral-400">
+        <div className="p-5 rounded-xl border border-border bg-surface space-y-4 shadow-xs">
+          <div className="flex items-center justify-between border-b border-border pb-3">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-text-muted">
               Gasto Estimado en el Tiempo
             </h3>
             <span className="text-xs font-mono font-bold text-amber-600 dark:text-amber-400">
@@ -180,14 +184,14 @@ export const CostosPage: React.FC = () => {
             </svg>
           </div>
 
-          <div className="grid grid-cols-3 gap-2 text-center text-xs font-mono pt-2 border-t border-neutral-100 dark:border-neutral-800">
+          <div className="grid grid-cols-3 gap-2 text-center text-xs font-mono pt-2 border-t border-border">
             {serie.map((s, idx) => (
               <div key={idx}>
-                <span className="text-neutral-500 block text-[10px]">{s.fecha}</span>
-                <span className="font-bold text-neutral-900 dark:text-white">
+                <span className="text-text-faint block text-[10px]">{s.fecha}</span>
+                <span className="font-bold text-text">
                   {formatValue(s.costo_usd, 'usd', 'usd')}
                 </span>
-                <span className="text-[10px] text-neutral-400 block font-sans">
+                <span className="text-[10px] text-text-muted block font-sans">
                   ({formatValue(s.tokens, 'tokens', 'entero')})
                 </span>
               </div>
@@ -198,95 +202,93 @@ export const CostosPage: React.FC = () => {
 
       {/* 2. Desglose de Costos por Agente */}
       <div>
-        <h3 className="text-xs font-bold uppercase tracking-wider text-neutral-600 dark:text-neutral-400 mb-3">
-          Consumo y Costo por Agente
+        <h3 className="text-xs font-bold uppercase tracking-wider text-text-muted mb-3">
+          Gasto Acumulado por Agente
         </h3>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          {por_agente.map((ag) => (
-            <div
-              key={ag.agente}
-              className="p-3.5 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900/50 shadow-xs flex flex-col justify-between"
-            >
-              <div>
-                <span className="text-xs font-bold text-neutral-900 dark:text-neutral-100 font-mono truncate block">
-                  {ag.agente}
-                </span>
-                <span className="text-[11px] text-neutral-500 font-mono block mt-1">
-                  {formatValue(ag.tokens, 'tokens', 'entero')}
-                </span>
-              </div>
-              <div className="mt-3 pt-2 border-t border-neutral-100 dark:border-neutral-800 text-sm font-mono font-bold text-amber-600 dark:text-amber-400">
-                {formatValue(ag.costo_usd, 'usd', 'usd')}
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* 3. Tabla por Repositorio (Solo en Alcance Proyectos) */}
-      {esProyectos && por_repo.length > 0 && (
-        <div>
-          <div className="flex items-center gap-2 mb-3">
-            <FolderGit2 className="w-4 h-4 text-amber-500" />
-            <h3 className="text-xs font-bold uppercase tracking-wider text-neutral-600 dark:text-neutral-400">
-              Desglose de Costos por Repositorio
-            </h3>
-          </div>
-
-          <div className="rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900/50 overflow-hidden shadow-xs">
-            <table className="w-full text-left text-xs font-mono">
-              <thead className="bg-neutral-50 dark:bg-neutral-900/80 text-neutral-500 border-b border-neutral-200 dark:border-neutral-800">
+        <div className="rounded-xl border border-border bg-surface overflow-hidden shadow-xs">
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead className="bg-surface-2 text-text-muted border-b border-border">
                 <tr>
-                  <th className="px-4 py-3 font-semibold font-sans">Repositorio</th>
-                  <th className="px-4 py-3 font-semibold font-sans">Piso / Función</th>
-                  <th className="px-4 py-3 font-semibold font-sans">Corridas</th>
-                  <th className="px-4 py-3 font-semibold font-sans">Tokens</th>
-                  <th className="px-4 py-3 font-semibold font-sans">Costo Total</th>
+                  <th className="px-4 py-3 font-semibold">Agente</th>
+                  <th className="px-4 py-3 font-semibold">Tokens Consumidos</th>
+                  <th className="px-4 py-3 font-semibold">Inversión (USD)</th>
+                  <th className="px-4 py-3 font-semibold">Proporción del Total</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-neutral-100 dark:divide-neutral-800/60">
-                {por_repo.map((r) => (
-                  <tr key={r.repo} className="hover:bg-neutral-50 dark:hover:bg-neutral-800/40 transition">
-                    <td className="px-4 py-3 font-semibold text-amber-600 dark:text-amber-400">
-                      <div>{r.nombre}</div>
-                      <div className="text-[10px] text-neutral-400">{r.repo}</div>
-                    </td>
-                    <td className="px-4 py-3 font-sans text-neutral-600 dark:text-neutral-300">
-                      {r.piso}
-                    </td>
-                    <td className="px-4 py-3">{r.corridas}</td>
-                    <td className="px-4 py-3">{formatValue(r.tokens, 'tokens', 'entero')}</td>
-                    <td className="px-4 py-3 font-bold text-neutral-900 dark:text-white">
-                      {formatValue(r.costo_usd, 'usd', 'usd')}
-                    </td>
-                  </tr>
-                ))}
+              <tbody className="divide-y divide-border">
+                {por_agente.map((a) => {
+                  const pct = total?.costo_usd ? (a.costo_usd / total.costo_usd) * 100 : 0;
+
+                  return (
+                    <tr key={a.agente} className="hover:bg-surface-2/60 transition">
+                      <td className="px-4 py-3 font-mono font-medium text-text">
+                        {a.agente}
+                      </td>
+                      <td className="px-4 py-3 font-mono text-text">
+                        {formatValue(a.tokens, 'tokens', 'entero')}
+                      </td>
+                      <td className="px-4 py-3 font-mono font-bold text-amber-600 dark:text-amber-400">
+                        {formatValue(a.costo_usd, 'usd', 'usd')}
+                      </td>
+                      <td className="px-4 py-3">
+                        <div className="flex items-center gap-2">
+                          <div className="w-24 bg-surface-2 h-2 rounded-full overflow-hidden border border-border">
+                            <div
+                              className="bg-amber-500 h-full rounded-full"
+                              style={{ width: `${pct}%` }}
+                            />
+                          </div>
+                          <span className="text-[11px] font-mono text-text-muted">
+                            {pct.toFixed(1)}%
+                          </span>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
         </div>
-      )}
+      </div>
 
-      {/* 4. Escenarios de Ahorro y Simulación de Modelos */}
+      {/* 3. Escenarios de Reducción con Modelos */}
       {escenarios_modelo.length > 0 && (
-        <div className="p-5 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900/50 space-y-3 shadow-xs">
-          <div className="flex items-center gap-2">
-            <TrendingDown className="w-4 h-4 text-emerald-500" />
-            <h3 className="text-xs font-bold uppercase tracking-wider text-neutral-700 dark:text-neutral-300">
-              Escenarios de Reducción de Costos con Router
-            </h3>
-          </div>
+        <div>
+          <h3 className="text-xs font-bold uppercase tracking-wider text-text-muted mb-3">
+            Escenarios de Ahorro y Optimización de Modelo
+          </h3>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {escenarios_modelo.map((sc, idx) => (
+              <div
+                key={idx}
+                className="p-4 rounded-xl border border-border bg-surface space-y-3 shadow-xs"
+              >
+                <div className="flex items-center gap-2 text-xs font-bold text-text">
+                  <Coins className="w-4 h-4 text-amber-500" />
+                  <span>{sc.nombre}</span>
+                </div>
 
-          <div className="divide-y divide-neutral-100 dark:divide-neutral-800 text-xs">
-            {escenarios_modelo.map((esc, i) => (
-              <div key={i} className="py-2.5 flex items-center justify-between">
-                <span className="font-medium text-neutral-900 dark:text-neutral-100">
-                  {esc.nombre}
-                </span>
-                <div className="flex items-center gap-4 font-mono text-[11px]">
-                  <span>Bajo: <strong className="text-emerald-500">{esc.reduccion_pct.bajo} %</strong></span>
-                  <span>Medio: <strong className="text-emerald-500">{esc.reduccion_pct.medio} %</strong></span>
-                  <span>Alto: <strong className="text-emerald-500">{esc.reduccion_pct.alto} %</strong></span>
+                <div className="grid grid-cols-3 gap-2 text-center text-xs font-mono">
+                  <div className="p-2 rounded-lg bg-surface-2 border border-border">
+                    <span className="text-[10px] text-text-faint block">Bajo</span>
+                    <span className="font-bold text-emerald-600 dark:text-emerald-400">
+                      -{sc.reduccion_pct.bajo}%
+                    </span>
+                  </div>
+                  <div className="p-2 rounded-lg bg-surface-2 border border-border">
+                    <span className="text-[10px] text-text-faint block">Medio</span>
+                    <span className="font-bold text-amber-600 dark:text-amber-400">
+                      -{sc.reduccion_pct.medio}%
+                    </span>
+                  </div>
+                  <div className="p-2 rounded-lg bg-surface-2 border border-border">
+                    <span className="text-[10px] text-text-faint block">Alto</span>
+                    <span className="font-bold text-text">
+                      -{sc.reduccion_pct.alto}%
+                    </span>
+                  </div>
                 </div>
               </div>
             ))}
@@ -294,14 +296,58 @@ export const CostosPage: React.FC = () => {
         </div>
       )}
 
-      {/* Nota técnica al pie */}
+      {/* 4. Tabla por Repositorio (cuando el alcance es proyectos) */}
+      {esProyectos && por_repo.length > 0 && (
+        <div>
+          <h3 className="text-xs font-bold uppercase tracking-wider text-text-muted mb-3">
+            Costos Distribuidos por Repositorio
+          </h3>
+          <div className="rounded-xl border border-border bg-surface overflow-hidden shadow-xs">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-surface-2 text-text-muted border-b border-border">
+                  <tr>
+                    <th className="px-4 py-3 font-semibold">Repositorio</th>
+                    <th className="px-4 py-3 font-semibold">Piso</th>
+                    <th className="px-4 py-3 font-semibold">Corridas</th>
+                    <th className="px-4 py-3 font-semibold">Tokens</th>
+                    <th className="px-4 py-3 font-semibold">Costo Total</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border">
+                  {por_repo.map((r) => (
+                    <tr key={r.repo} className="hover:bg-surface-2/60 transition">
+                      <td className="px-4 py-3 font-medium text-text">
+                        <div className="flex items-center gap-2">
+                          <FolderGit2 className="w-3.5 h-3.5 text-text-muted" />
+                          <span>{r.nombre}</span>
+                        </div>
+                        <span className="text-[10px] font-mono text-text-faint">{r.repo}</span>
+                      </td>
+                      <td className="px-4 py-3 text-text-muted">{r.piso}</td>
+                      <td className="px-4 py-3 font-mono text-text">{r.corridas}</td>
+                      <td className="px-4 py-3 font-mono text-text">
+                        {formatValue(r.tokens, 'tokens', 'entero')}
+                      </td>
+                      <td className="px-4 py-3 font-mono font-bold text-amber-600 dark:text-amber-400">
+                        {formatValue(r.costo_usd, 'usd', 'usd')}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Nota al pie */}
       {nota && (
-        <div className="flex items-center gap-2 p-3 rounded-lg bg-neutral-100 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 text-xs text-neutral-500">
-          <Info className="w-4 h-4 shrink-0 text-neutral-400" />
+        <div className="flex items-start gap-2 p-3.5 rounded-xl border border-border bg-surface-2 text-xs text-text-muted">
+          <Info className="w-4 h-4 text-text-faint shrink-0 mt-0.5" />
           <span>{nota}</span>
         </div>
       )}
     </div>
   );
 };
-

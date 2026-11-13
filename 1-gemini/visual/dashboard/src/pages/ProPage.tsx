@@ -1,5 +1,6 @@
 import React from 'react';
-import { Check, Crown, Zap, Shield, Sparkles } from 'lucide-react';
+import { Check, Crown } from 'lucide-react';
+import { cn } from '../lib/utils';
 
 export const ProPage: React.FC = () => {
   const plans = [
@@ -47,14 +48,14 @@ export const ProPage: React.FC = () => {
   return (
     <div className="space-y-6 max-w-5xl mx-auto">
       <div className="text-center space-y-2 py-4">
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-950 text-blue-400 border border-blue-800/60 text-xs font-semibold">
+        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300 border border-blue-300 dark:border-blue-800/60 text-xs font-semibold">
           <Crown className="w-3.5 h-3.5" />
           <span>Pro Subscription</span>
         </div>
-        <h1 className="text-2xl font-bold text-neutral-100">
+        <h1 className="text-2xl font-bold text-text">
           Scale your Agentic Operations
         </h1>
-        <p className="text-xs text-neutral-400 max-w-lg mx-auto">
+        <p className="text-xs text-text-muted max-w-lg mx-auto">
           Choose the plan that fits your engineering volume, throughput, and agent swarm capabilities.
         </p>
       </div>
@@ -63,11 +64,12 @@ export const ProPage: React.FC = () => {
         {plans.map((p) => (
           <div
             key={p.name}
-            className={`p-6 rounded-2xl flex flex-col justify-between transition-all relative ${
+            className={cn(
+              'p-6 rounded-2xl flex flex-col justify-between transition-all relative shadow-xs',
               p.highlight
-                ? 'bg-neutral-900 border-2 border-blue-600 shadow-xl shadow-blue-500/10'
-                : 'bg-neutral-900/40 border border-neutral-800'
-            }`}
+                ? 'bg-surface border-2 border-blue-600 shadow-xl shadow-blue-500/10'
+                : 'bg-surface border border-border'
+            )}
           >
             {p.highlight && (
               <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full bg-blue-600 text-white text-[10px] font-bold uppercase tracking-wider">
@@ -76,18 +78,18 @@ export const ProPage: React.FC = () => {
             )}
 
             <div>
-              <h3 className="text-sm font-bold text-neutral-100">{p.name}</h3>
-              <p className="text-xs text-neutral-400 mt-1">{p.desc}</p>
+              <h3 className="text-sm font-bold text-text">{p.name}</h3>
+              <p className="text-xs text-text-muted mt-1">{p.desc}</p>
 
               <div className="mt-4 flex items-baseline gap-1">
-                <span className="text-3xl font-extrabold text-white">{p.price}</span>
-                <span className="text-xs text-neutral-500">/{p.period}</span>
+                <span className="text-3xl font-extrabold text-text">{p.price}</span>
+                <span className="text-xs text-text-muted">/{p.period}</span>
               </div>
 
-              <div className="mt-6 space-y-2.5 border-t border-neutral-800/80 pt-6">
+              <div className="mt-6 space-y-2.5 border-t border-border pt-6">
                 {p.features.map((f, i) => (
-                  <div key={i} className="flex items-center gap-2 text-xs text-neutral-300">
-                    <Check className="w-4 h-4 text-emerald-400 shrink-0" />
+                  <div key={i} className="flex items-center gap-2 text-xs text-text-muted">
+                    <Check className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
                     <span>{f}</span>
                   </div>
                 ))}
@@ -95,11 +97,12 @@ export const ProPage: React.FC = () => {
             </div>
 
             <button
-              className={`w-full mt-8 py-2 rounded-xl text-xs font-semibold transition cursor-pointer ${
+              className={cn(
+                'w-full mt-8 py-2 rounded-xl text-xs font-semibold transition cursor-pointer',
                 p.highlight
-                  ? 'bg-blue-600 hover:bg-blue-500 text-white shadow-md shadow-blue-500/20'
-                  : 'bg-neutral-800 hover:bg-neutral-700 text-neutral-200'
-              }`}
+                  ? 'bg-blue-600 hover:bg-blue-500 text-white shadow-xs'
+                  : 'bg-surface-2 hover:bg-border text-text border border-border'
+              )}
             >
               {p.btn}
             </button>
@@ -109,4 +112,3 @@ export const ProPage: React.FC = () => {
     </div>
   );
 };
-

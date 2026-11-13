@@ -15,6 +15,7 @@ import {
   formatValue,
 } from '../lib/DashboardDataSource';
 import { SectionHeader } from '../components/common/SectionHeader';
+import { SectionPillsNav } from '../components/common/SectionPillsNav';
 import { EmptyState } from '../components/common/EmptyState';
 import { cn } from '../lib/utils';
 
@@ -82,8 +83,8 @@ export const LlmopsPage: React.FC = () => {
   if (loading) {
     return (
       <div className="space-y-6 animate-pulse">
-        <div className="h-28 bg-neutral-200 dark:bg-neutral-900 rounded-xl"></div>
-        <div className="h-96 bg-neutral-200 dark:bg-neutral-900 rounded-xl"></div>
+        <div className="h-28 bg-surface-2 rounded-xl"></div>
+        <div className="h-96 bg-surface-2 rounded-xl"></div>
       </div>
     );
   }
@@ -107,10 +108,10 @@ export const LlmopsPage: React.FC = () => {
       <div className="flex items-center justify-between">
         <button
           onClick={() => setActiveRoute('inicio')}
-          className="flex items-center gap-1.5 text-xs text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-100 transition cursor-pointer"
+          className="flex items-center gap-1.5 text-xs text-text-muted hover:text-text transition cursor-pointer"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
-          <span>← Volver a Inicio</span>
+          <span>Volver a Inicio</span>
         </button>
       </div>
 
@@ -125,39 +126,42 @@ export const LlmopsPage: React.FC = () => {
         kpis={data.kpis}
       />
 
+      {/* Fila de navegación rápida entre secciones */}
+      <SectionPillsNav />
+
       {/* Panel del Router en Sombra */}
       {router && (
-        <div className="p-5 rounded-xl border border-fuchsia-200 dark:border-fuchsia-900/50 bg-fuchsia-50/20 dark:bg-fuchsia-950/15 space-y-4 shadow-xs">
+        <div className="p-5 rounded-xl border border-fuchsia-300 dark:border-fuchsia-900/50 bg-fuchsia-50/30 dark:bg-fuchsia-950/15 space-y-4 shadow-xs">
           <div className="flex items-center justify-between border-b border-fuchsia-200 dark:border-fuchsia-900/40 pb-3">
             <div className="flex items-center gap-2">
               <Zap className="w-4 h-4 text-fuchsia-600 dark:text-fuchsia-400" />
-              <h3 className="text-xs font-bold uppercase tracking-wider text-neutral-900 dark:text-neutral-100">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-text">
                 Router de Modelos · Modo: {router.modo}
               </h3>
             </div>
-            <span className="text-[11px] font-mono text-fuchsia-600 dark:text-fuchsia-400">
+            <span className="text-[11px] font-mono text-fuchsia-700 dark:text-fuchsia-400">
               Reglas v{router.reglas_version}
             </span>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-            <div className="p-3 rounded-lg bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800">
-              <span className="text-neutral-500 block text-[10px] font-mono">Última Corrida</span>
-              <span className="text-sm font-bold text-neutral-900 dark:text-white capitalize mt-0.5 block">
+            <div className="p-3 rounded-lg bg-surface border border-border">
+              <span className="text-text-faint block text-[10px] font-mono">Última Corrida</span>
+              <span className="text-sm font-bold text-text capitalize mt-0.5 block">
                 {router.tamano_ultima_corrida}
               </span>
             </div>
 
-            <div className="p-3 rounded-lg bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800">
-              <span className="text-neutral-500 block text-[10px] font-mono">Pasos Redundantes</span>
-              <span className="text-sm font-bold text-neutral-900 dark:text-white mt-0.5 block">
+            <div className="p-3 rounded-lg bg-surface border border-border">
+              <span className="text-text-faint block text-[10px] font-mono">Pasos Redundantes</span>
+              <span className="text-sm font-bold text-text mt-0.5 block">
                 {router.pasos_que_sobran} pasos
               </span>
             </div>
 
-            <div className="p-3 rounded-lg bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800">
-              <span className="text-neutral-500 block text-[10px] font-mono">Operación Actual</span>
-              <span className="text-xs font-semibold text-fuchsia-600 dark:text-fuchsia-400 mt-0.5 block">
+            <div className="p-3 rounded-lg bg-surface border border-border">
+              <span className="text-text-faint block text-[10px] font-mono">Operación Actual</span>
+              <span className="text-xs font-semibold text-fuchsia-700 dark:text-fuchsia-400 mt-0.5 block">
                 Anota sin interferir
               </span>
             </div>
@@ -167,13 +171,13 @@ export const LlmopsPage: React.FC = () => {
 
       {/* Tabla de Modelos por Agente */}
       <div>
-        <h3 className="text-xs font-bold uppercase tracking-wider text-neutral-600 dark:text-neutral-400 mb-3">
+        <h3 className="text-xs font-bold uppercase tracking-wider text-text-muted mb-3">
           Asignación de Modelos: Ficha frente a Router
         </h3>
-        <div className="rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900/50 overflow-hidden shadow-xs">
+        <div className="rounded-xl border border-border bg-surface overflow-hidden shadow-xs">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-neutral-50 dark:bg-neutral-900/80 text-neutral-500 dark:text-neutral-400 border-b border-neutral-200 dark:border-neutral-800">
+              <thead className="bg-surface-2 text-text-muted border-b border-border">
                 <tr>
                   <th className="px-4 py-3 font-semibold">Agente</th>
                   <th className="px-4 py-3 font-semibold">Modelo en Ficha</th>
@@ -181,23 +185,23 @@ export const LlmopsPage: React.FC = () => {
                   <th className="px-4 py-3 font-semibold">Evidencia Empírica</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-neutral-100 dark:divide-neutral-800/60">
+              <tbody className="divide-y divide-border">
                 {modelos.map((m, idx) => (
-                  <tr key={idx} className="hover:bg-neutral-50 dark:hover:bg-neutral-800/40 transition">
-                    <td className="px-4 py-3 font-medium font-mono text-neutral-900 dark:text-neutral-100">
+                  <tr key={idx} className="hover:bg-surface-2/60 transition">
+                    <td className="px-4 py-3 font-medium font-mono text-text">
                       {m.agente}
                     </td>
                     <td className="px-4 py-3">
-                      <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-neutral-100 dark:bg-neutral-800 text-neutral-800 dark:text-neutral-200">
+                      <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-surface-2 text-text-muted border border-border">
                         {m.ficha}
                       </span>
                     </td>
                     <td className="px-4 py-3">
-                      <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-fuchsia-100 dark:bg-fuchsia-950 text-fuchsia-700 dark:text-fuchsia-300 border border-fuchsia-300 dark:border-fuchsia-800/50">
+                      <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-fuchsia-100 dark:bg-fuchsia-950 text-fuchsia-800 dark:text-fuchsia-300 border border-fuchsia-300 dark:border-fuchsia-800/50">
                         {m.router}
                       </span>
                     </td>
-                    <td className="px-4 py-3 text-neutral-500 text-[11px]">
+                    <td className="px-4 py-3 text-text-muted text-[11px]">
                       {m.evidencia}
                     </td>
                   </tr>
@@ -211,16 +215,16 @@ export const LlmopsPage: React.FC = () => {
       {/* Latencia por Paso */}
       {latencia.length > 0 && (
         <div>
-          <h3 className="text-xs font-bold uppercase tracking-wider text-neutral-600 dark:text-neutral-400 mb-3">
+          <h3 className="text-xs font-bold uppercase tracking-wider text-text-muted mb-3">
             Latencia por Paso (Segundos)
           </h3>
           <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-3">
             {latencia.map((l) => (
               <div
                 key={l.paso}
-                className="p-3 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900/50 shadow-xs flex flex-col justify-between"
+                className="p-3 rounded-xl border border-border bg-surface shadow-xs flex flex-col justify-between"
               >
-                <span className="text-[11px] font-bold text-neutral-800 dark:text-neutral-200 truncate">
+                <span className="text-[11px] font-bold text-text truncate">
                   {l.paso}
                 </span>
                 <span className="text-base font-mono font-bold text-fuchsia-600 dark:text-fuchsia-400 mt-1">
@@ -235,24 +239,24 @@ export const LlmopsPage: React.FC = () => {
       {/* Checklist M y L */}
       {checklist.length > 0 && (
         <div>
-          <h3 className="text-xs font-bold uppercase tracking-wider text-neutral-600 dark:text-neutral-400 mb-3">
+          <h3 className="text-xs font-bold uppercase tracking-wider text-text-muted mb-3">
             Checklist de Modelos y Observabilidad (M1–M3, L1–L6)
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
             {checklist.map((c) => (
               <div
                 key={c.codigo}
-                className="p-3.5 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900/50 flex items-start justify-between gap-3 shadow-xs"
+                className="p-3.5 rounded-xl border border-border bg-surface flex items-start justify-between gap-3 shadow-xs"
               >
                 <div className="flex items-start gap-2.5">
-                  <span className="font-mono font-bold text-xs px-1.5 py-0.5 rounded bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300">
+                  <span className="font-mono font-bold text-xs px-1.5 py-0.5 rounded bg-surface-2 text-text-muted border border-border">
                     {c.codigo}
                   </span>
-                  <span className="text-xs font-medium text-neutral-800 dark:text-neutral-200 leading-snug">
+                  <span className="text-xs font-medium text-text leading-snug">
                     {c.punto}
                   </span>
                 </div>
-                <span className="px-2 py-0.5 rounded text-[10px] font-semibold border capitalize bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300">
+                <span className="px-2 py-0.5 rounded text-[10px] font-semibold border capitalize bg-surface-2 text-text-muted border-border">
                   {c.estado}
                 </span>
               </div>
@@ -263,4 +267,3 @@ export const LlmopsPage: React.FC = () => {
     </div>
   );
 };
-

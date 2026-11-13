@@ -18,27 +18,27 @@ export const FormsAdvancedPage: React.FC = () => {
   return (
     <div className="space-y-6 max-w-4xl">
       <div>
-        <h1 className="text-xl font-bold text-neutral-100">
+        <h1 className="text-xl font-bold text-text">
           Advanced Dynamic Forms
         </h1>
-        <p className="text-xs text-neutral-400 mt-0.5">
+        <p className="text-xs text-text-muted mt-0.5">
           Dynamic key-value array rows and dependent inputs.
         </p>
       </div>
 
-      <div className="p-6 rounded-xl bg-neutral-900/50 border border-neutral-800 space-y-5">
+      <div className="p-6 rounded-xl bg-surface border border-border space-y-5 shadow-xs">
         <div className="flex items-center justify-between">
           <div>
-            <h3 className="text-sm font-semibold text-neutral-100">
+            <h3 className="text-sm font-semibold text-text">
               Custom HTTP Headers & Environment Tokens
             </h3>
-            <p className="text-xs text-neutral-500">
+            <p className="text-xs text-text-muted">
               Injected into external MCP server payloads during workflow execution.
             </p>
           </div>
           <button
             onClick={addRow}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-neutral-200 text-xs font-medium transition cursor-pointer"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-2 hover:bg-border text-text text-xs font-medium transition cursor-pointer border border-border"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Add Row</span>
@@ -52,17 +52,17 @@ export const FormsAdvancedPage: React.FC = () => {
                 type="text"
                 placeholder="Header Name"
                 defaultValue={h.key}
-                className="w-1/3 px-3 py-2 rounded-lg bg-neutral-900 border border-neutral-800 text-xs text-neutral-100 focus:outline-none focus:border-blue-500"
+                className="w-1/3 px-3 py-2 rounded-lg bg-surface-2 border border-border text-xs text-text font-mono focus:outline-none focus:border-blue-500"
               />
               <input
                 type="text"
                 placeholder="Value"
                 defaultValue={h.value}
-                className="flex-1 px-3 py-2 rounded-lg bg-neutral-900 border border-neutral-800 text-xs text-neutral-100 focus:outline-none focus:border-blue-500"
+                className="flex-1 px-3 py-2 rounded-lg bg-surface-2 border border-border text-xs text-text font-mono focus:outline-none focus:border-blue-500"
               />
               <button
                 onClick={() => removeRow(i)}
-                className="p-2 rounded-lg text-neutral-500 hover:text-rose-400 hover:bg-neutral-800 transition"
+                className="p-2 rounded-lg text-text-muted hover:text-rose-500 hover:bg-surface-2 transition cursor-pointer"
               >
                 <Trash2 className="w-4 h-4" />
               </button>
@@ -70,8 +70,8 @@ export const FormsAdvancedPage: React.FC = () => {
           ))}
         </div>
 
-        <div className="pt-4 border-t border-neutral-800/80 flex items-center justify-between">
-          <div className="flex items-center gap-1.5 text-xs text-emerald-400">
+        <div className="pt-4 border-t border-border flex items-center justify-between">
+          <div className="flex items-center gap-1.5 text-xs text-emerald-600 dark:text-emerald-400 font-medium">
             <CheckCircle2 className="w-3.5 h-3.5" />
             <span>Schema validation passed</span>
           </div>
@@ -83,4 +83,3 @@ export const FormsAdvancedPage: React.FC = () => {
     </div>
   );
 };
-

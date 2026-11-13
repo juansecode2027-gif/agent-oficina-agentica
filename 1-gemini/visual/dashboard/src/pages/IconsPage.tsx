@@ -63,8 +63,8 @@ export const IconsPage: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-xl font-bold text-neutral-100">Icons Gallery</h1>
-        <p className="text-xs text-neutral-400 mt-0.5">
+        <h1 className="text-xl font-bold text-text">Icons Gallery</h1>
+        <p className="text-xs text-text-muted mt-0.5">
           Curated collection of Lucide icons. Click any icon to copy its JSX component.
         </p>
       </div>
@@ -77,14 +77,14 @@ export const IconsPage: React.FC = () => {
             <button
               key={item.name}
               onClick={() => handleCopy(item.name)}
-              className="p-4 rounded-xl bg-neutral-900/50 hover:bg-neutral-800/60 border border-neutral-800 hover:border-neutral-700 transition flex flex-col items-center justify-center gap-2 text-center group cursor-pointer"
+              className="p-4 rounded-xl bg-surface hover:bg-surface-2 border border-border hover:border-text-faint transition flex flex-col items-center justify-center gap-2 text-center group cursor-pointer shadow-xs"
             >
-              <Icon className="w-5 h-5 text-neutral-400 group-hover:text-blue-400 transition" />
-              <span className="text-[11px] text-neutral-300 font-mono truncate w-full">
+              <Icon className="w-5 h-5 text-text-muted group-hover:text-blue-500 transition" />
+              <span className="text-[11px] text-text font-mono truncate w-full">
                 {item.name}
               </span>
               {isCopied && (
-                <span className="text-[9px] text-emerald-400 font-bold">
+                <span className="text-[9px] text-emerald-600 dark:text-emerald-400 font-bold">
                   Copied!
                 </span>
               )}
@@ -95,4 +95,3 @@ export const IconsPage: React.FC = () => {
     </div>
   );
 };
-

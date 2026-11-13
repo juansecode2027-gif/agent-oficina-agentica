@@ -15,6 +15,7 @@ import {
   formatValue,
 } from '../lib/DashboardDataSource';
 import { SectionHeader } from '../components/common/SectionHeader';
+import { SectionPillsNav } from '../components/common/SectionPillsNav';
 import { EmptyState } from '../components/common/EmptyState';
 import { cn } from '../lib/utils';
 
@@ -75,8 +76,8 @@ export const EvalsPage: React.FC = () => {
   if (loading) {
     return (
       <div className="space-y-6 animate-pulse">
-        <div className="h-28 bg-neutral-200 dark:bg-neutral-900 rounded-xl"></div>
-        <div className="h-72 bg-neutral-200 dark:bg-neutral-900 rounded-xl"></div>
+        <div className="h-28 bg-surface-2 rounded-xl"></div>
+        <div className="h-72 bg-surface-2 rounded-xl"></div>
       </div>
     );
   }
@@ -105,10 +106,10 @@ export const EvalsPage: React.FC = () => {
       <div className="flex items-center justify-between">
         <button
           onClick={() => setActiveRoute('inicio')}
-          className="flex items-center gap-1.5 text-xs text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-100 transition cursor-pointer"
+          className="flex items-center gap-1.5 text-xs text-text-muted hover:text-text transition cursor-pointer"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
-          <span>← Volver a Inicio</span>
+          <span>Volver a Inicio</span>
         </button>
       </div>
 
@@ -123,9 +124,12 @@ export const EvalsPage: React.FC = () => {
         kpis={data.kpis}
       />
 
+      {/* Fila de navegación rápida entre secciones */}
+      <SectionPillsNav />
+
       {/* 1. Evolución de la Calidad por Corrida */}
       <div>
-        <h3 className="text-xs font-bold uppercase tracking-wider text-neutral-600 dark:text-neutral-400 mb-3">
+        <h3 className="text-xs font-bold uppercase tracking-wider text-text-muted mb-3">
           Evolución de la Calidad por Corrida (Puntos 0–100)
         </h3>
 
@@ -135,9 +139,9 @@ export const EvalsPage: React.FC = () => {
             mensaje="La métrica de calidad se graficará tan pronto se completen corridas evaluadas."
           />
         ) : (
-          <div className="p-5 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900/50 space-y-4 shadow-xs">
+          <div className="p-5 rounded-xl border border-border bg-surface space-y-4 shadow-xs">
             <div className="flex items-center justify-between">
-              <span className="text-xs text-neutral-500 font-mono">
+              <span className="text-xs text-text-muted font-mono">
                 Línea base esperada: 80 puntos
               </span>
               <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
@@ -179,13 +183,13 @@ export const EvalsPage: React.FC = () => {
               </svg>
             </div>
 
-            <div className="flex items-center justify-between text-[11px] font-mono text-neutral-500 pt-2 border-t border-neutral-100 dark:border-neutral-800">
+            <div className="flex items-center justify-between text-[11px] font-mono text-text-muted pt-2 border-t border-border">
               {calidad_por_corrida.map((c) => (
                 <div key={c.corrida} className="text-center">
-                  <div className="font-bold text-neutral-800 dark:text-neutral-200">
+                  <div className="font-bold text-text">
                     {c.calidad !== null ? `${c.calidad} pts` : 'sin datos'}
                   </div>
-                  <div className="text-[10px] text-neutral-400 truncate max-w-[140px]">
+                  <div className="text-[10px] text-text-faint truncate max-w-[140px]">
                     {c.corrida.replace('fab-ai-engineering-', '')}
                   </div>
                 </div>
@@ -197,33 +201,33 @@ export const EvalsPage: React.FC = () => {
 
       {/* 2. Rúbricas de Verificación */}
       <div>
-        <h3 className="text-xs font-bold uppercase tracking-wider text-neutral-600 dark:text-neutral-400 mb-3">
+        <h3 className="text-xs font-bold uppercase tracking-wider text-text-muted mb-3">
           Rúbricas del Loop 2
         </h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {rubricas.map((r) => (
             <div
               key={r.id}
-              className="p-5 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900/50 space-y-3 shadow-xs"
+              className="p-5 rounded-xl border border-border bg-surface space-y-3 shadow-xs"
             >
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Award className="w-4 h-4 text-emerald-500" />
-                  <h4 className="text-sm font-bold text-neutral-900 dark:text-neutral-100">
+                  <h4 className="text-sm font-bold text-text">
                     {r.nombre}
                   </h4>
                 </div>
-                <span className="font-mono text-xs text-neutral-400">v{r.version}</span>
+                <span className="font-mono text-xs text-text-faint">v{r.version}</span>
               </div>
 
               <div className="flex items-center justify-between text-xs pt-1">
-                <span className="text-neutral-500">{r.criterios} criterios calificados</span>
+                <span className="text-text-muted">{r.criterios} criterios calificados</span>
                 <span className="font-mono font-bold text-emerald-600 dark:text-emerald-400">
                   {formatValue(r.cumplen_pct, '%', 'porcentaje')} cumplen
                 </span>
               </div>
 
-              <div className="w-full bg-neutral-200 dark:bg-neutral-800 h-2 rounded-full overflow-hidden">
+              <div className="w-full bg-surface-2 h-2 rounded-full overflow-hidden border border-border">
                 <div
                   className="bg-emerald-500 h-full rounded-full"
                   style={{ width: `${r.cumplen_pct}%` }}
@@ -231,8 +235,8 @@ export const EvalsPage: React.FC = () => {
               </div>
 
               <div className="flex items-center justify-between text-[11px] pt-1">
-                <span className="text-neutral-400">Estado de aprobación:</span>
-                <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-400 border border-amber-300 dark:border-amber-800/60">
+                <span className="text-text-muted">Estado de aprobación:</span>
+                <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-400 border border-amber-300 dark:border-amber-800/60">
                   {r.aprobacion}
                 </span>
               </div>
@@ -243,24 +247,24 @@ export const EvalsPage: React.FC = () => {
 
       {/* 3. Experimentos E00–E05 */}
       <div>
-        <h3 className="text-xs font-bold uppercase tracking-wider text-neutral-600 dark:text-neutral-400 mb-3">
+        <h3 className="text-xs font-bold uppercase tracking-wider text-text-muted mb-3">
           Experimentos E00–E05 (Mejora Continua)
         </h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           {experimentos.map((e) => (
             <div
               key={e.id}
-              className="p-3.5 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900/50 flex items-start justify-between gap-3 shadow-xs"
+              className="p-3.5 rounded-xl border border-border bg-surface flex items-start justify-between gap-3 shadow-xs"
             >
               <div className="flex items-start gap-2.5">
-                <div className="w-7 h-7 rounded-lg bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-mono font-bold text-xs shrink-0">
+                <div className="w-7 h-7 rounded-lg bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 flex items-center justify-center font-mono font-bold text-xs shrink-0">
                   {e.id}
                 </div>
                 <div>
-                  <div className="text-xs font-bold text-neutral-900 dark:text-neutral-100">
+                  <div className="text-xs font-bold text-text">
                     {e.nombre}
                   </div>
-                  <div className="text-[11px] text-neutral-500 mt-0.5">
+                  <div className="text-[11px] text-text-muted mt-0.5">
                     {e.resultado}
                   </div>
                 </div>
@@ -271,7 +275,7 @@ export const EvalsPage: React.FC = () => {
                   'px-2 py-0.5 rounded text-[10px] font-semibold border capitalize shrink-0',
                   e.estado === 'hecho'
                     ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 border-emerald-300 dark:border-emerald-800/60'
-                    : 'bg-neutral-100 text-neutral-600 dark:bg-neutral-800 dark:text-neutral-400 border-neutral-300 dark:border-neutral-700'
+                    : 'bg-surface-2 text-text-muted border-border'
                 )}
               >
                 {e.estado}
@@ -283,4 +287,3 @@ export const EvalsPage: React.FC = () => {
     </div>
   );
 };
-

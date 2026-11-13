@@ -1,7 +1,29 @@
 import { create } from 'zustand';
 import { AlcancesData, fetchAlcances } from '../lib/DashboardDataSource';
 
-export type RouteId = 'inicio' | 'agentes' | 'loops' | 'arnes' | 'llmops' | 'evals' | 'costos';
+export type RouteId =
+  | 'inicio'
+  | 'agentes'
+  | 'loops'
+  | 'arnes'
+  | 'llmops'
+  | 'evals'
+  | 'costos'
+  | 'overview'
+  | 'workspaces'
+  | 'product'
+  | 'users'
+  | 'kanban'
+  | 'chat'
+  | 'ai-chat'
+  | 'forms/basic'
+  | 'forms/multi-step'
+  | 'forms/sheet'
+  | 'forms/advanced'
+  | 'react-query'
+  | 'icons'
+  | 'pro';
+
 export type AlcanceId = 'oficina-ai' | 'proyectos';
 export type ModoColor = 'oscuro' | 'claro';
 
@@ -31,7 +53,7 @@ export interface DashboardState {
   loadAlcances: () => Promise<void>;
 }
 
-// Helper para leer parámetros iniciales desde la URL y localStorage
+// Helper para leer parámetros iniciales desde la URL, localStorage o preferencias del SO
 const getInitialState = () => {
   if (typeof window === 'undefined') {
     return {
@@ -44,7 +66,9 @@ const getInitialState = () => {
   }
 
   const params = new URLSearchParams(window.location.search);
-  const route = (params.get('route') as RouteId) || 'inicio';
+  let routeParam = (params.get('route') as RouteId) || 'inicio';
+  if (routeParam === 'overview') routeParam = 'inicio';
+
   const alcance = (params.get('alcance') as AlcanceId) || 'oficina-ai';
   const repo = params.get('repo') || 'todos';
   const theme = params.get('theme') || 'astro-vista';
@@ -67,7 +91,17 @@ const getInitialState = () => {
     }
   }
 
-  return { route, alcance, repo, theme, modo };
+  // Aplicar inmediatamente la clase al root sin parpadeo (FOUC)
+  const root = document.documentElement;
+  if (modo === 'oscuro') {
+    root.classList.add('dark');
+    root.classList.remove('light');
+  } else {
+    root.classList.remove('dark');
+    root.classList.add('light');
+  }
+
+  return { route: routeParam, alcance, repo, theme, modo };
 };
 
 const initial = getInitialState();
@@ -86,8 +120,9 @@ export const useDashboardStore = create<DashboardState>((set, get) => ({
   loadingAlcances: false,
 
   setActiveRoute: (route) => {
-    syncUrl({ route });
-    set({ activeRoute: route });
+    const canonicalRoute = route === 'overview' ? 'inicio' : route;
+    syncUrl({ route: canonicalRoute });
+    set({ activeRoute: canonicalRoute });
   },
   setAlcance: (alcance) => {
     syncUrl({ alcance });
@@ -105,6 +140,7 @@ export const useDashboardStore = create<DashboardState>((set, get) => ({
     try {
       localStorage.setItem('dashboard_modo', modo);
     } catch {}
+    applyModoToDom(modo);
     syncUrl({ modo });
     set({ modo });
   },
@@ -113,6 +149,7 @@ export const useDashboardStore = create<DashboardState>((set, get) => ({
     try {
       localStorage.setItem('dashboard_modo', next);
     } catch {}
+    applyModoToDom(next);
     syncUrl({ modo: next });
     set({ modo: next });
   },
@@ -127,6 +164,18 @@ export const useDashboardStore = create<DashboardState>((set, get) => ({
     set({ alcancesMeta: data, loadingAlcances: false });
   },
 }));
+
+function applyModoToDom(modo: ModoColor) {
+  if (typeof document === 'undefined') return;
+  const root = document.documentElement;
+  if (modo === 'oscuro') {
+    root.classList.add('dark');
+    root.classList.remove('light');
+  } else {
+    root.classList.remove('dark');
+    root.classList.add('light');
+  }
+}
 
 function syncUrl(updates: Partial<{ route: string; alcance: string; repo: string; theme: string; modo: string }>) {
   if (typeof window === 'undefined') return;

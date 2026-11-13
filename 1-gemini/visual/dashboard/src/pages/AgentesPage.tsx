@@ -16,6 +16,7 @@ import {
   formatValue,
 } from '../lib/DashboardDataSource';
 import { SectionHeader } from '../components/common/SectionHeader';
+import { SectionPillsNav } from '../components/common/SectionPillsNav';
 import { EmptyState } from '../components/common/EmptyState';
 import { cn } from '../lib/utils';
 
@@ -68,8 +69,8 @@ export const AgentesPage: React.FC = () => {
   if (loading) {
     return (
       <div className="space-y-6 animate-pulse">
-        <div className="h-28 bg-neutral-200 dark:bg-neutral-900 rounded-xl"></div>
-        <div className="h-96 bg-neutral-200 dark:bg-neutral-900 rounded-xl"></div>
+        <div className="h-28 bg-surface-2 rounded-xl"></div>
+        <div className="h-96 bg-surface-2 rounded-xl"></div>
       </div>
     );
   }
@@ -93,14 +94,14 @@ export const AgentesPage: React.FC = () => {
       <div className="flex items-center justify-between">
         <button
           onClick={() => setActiveRoute('inicio')}
-          className="flex items-center gap-1.5 text-xs text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-100 transition cursor-pointer"
+          className="flex items-center gap-1.5 text-xs text-text-muted hover:text-text transition cursor-pointer"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
-          <span>← Volver a Inicio</span>
+          <span>Volver a Inicio</span>
         </button>
 
         {departamento && (
-          <span className="text-xs font-semibold px-2.5 py-1 rounded-md bg-violet-500/10 text-violet-700 dark:text-violet-300 border border-violet-500/20">
+          <span className="text-xs font-semibold px-2.5 py-1 rounded-md bg-purple-500/10 text-purple-700 dark:text-purple-300 border border-purple-500/20">
             {departamento.nombre}
           </span>
         )}
@@ -117,6 +118,9 @@ export const AgentesPage: React.FC = () => {
         kpis={data.kpis}
       />
 
+      {/* Fila de navegación rápida entre secciones */}
+      <SectionPillsNav />
+
       {/* Tabla de Agentes */}
       {agentes.length === 0 ? (
         <EmptyState
@@ -124,19 +128,19 @@ export const AgentesPage: React.FC = () => {
           mensaje="No se encontraron fichas de agentes para este departamento o repositorio."
         />
       ) : (
-        <div className="rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900/50 overflow-hidden shadow-xs">
-          <div className="p-4 border-b border-neutral-200 dark:border-neutral-800 flex items-center justify-between">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-neutral-600 dark:text-neutral-400">
+        <div className="rounded-xl border border-border bg-surface overflow-hidden shadow-xs">
+          <div className="p-4 border-b border-border flex items-center justify-between">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-text-muted">
               Listado de Agentes ({agentes.length})
             </h3>
-            <span className="text-[11px] text-neutral-500">
+            <span className="text-[11px] text-text-faint">
               Haz clic en cualquier fila para ver la ficha completa
             </span>
           </div>
 
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-neutral-50 dark:bg-neutral-900/80 text-neutral-500 dark:text-neutral-400 border-b border-neutral-200 dark:border-neutral-800">
+              <thead className="bg-surface-2 text-text-muted border-b border-border">
                 <tr>
                   <th className="px-4 py-3 font-semibold">Agente</th>
                   <th className="px-4 py-3 font-semibold">Rol</th>
@@ -149,7 +153,7 @@ export const AgentesPage: React.FC = () => {
                   <th className="px-4 py-3 font-semibold text-right">Detalle</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-neutral-100 dark:divide-neutral-800/60">
+              <tbody className="divide-y divide-border">
                 {agentes.map((ag) => {
                   const routerDifiere = ag.modelo.toLowerCase() !== ag.modelo_router.toLowerCase();
 
@@ -157,20 +161,20 @@ export const AgentesPage: React.FC = () => {
                     <tr
                       key={ag.id}
                       onClick={() => setSelectedAgent(ag)}
-                      className="hover:bg-neutral-50 dark:hover:bg-neutral-800/40 transition cursor-pointer"
+                      className="hover:bg-surface-2/60 transition cursor-pointer"
                     >
-                      <td className="px-4 py-3 font-medium text-neutral-900 dark:text-neutral-100">
+                      <td className="px-4 py-3 font-medium text-text">
                         <div className="flex items-center gap-2">
-                          <Bot className="w-4 h-4 text-violet-500 shrink-0" />
+                          <Bot className="w-4 h-4 text-purple-500 shrink-0" />
                           <span className="font-semibold">{ag.nombre}</span>
                         </div>
-                        <div className="text-[10px] text-neutral-400 font-mono mt-0.5">
+                        <div className="text-[10px] text-text-faint font-mono mt-0.5">
                           {ag.id}
                         </div>
                       </td>
 
                       <td className="px-4 py-3">
-                        <span className="px-2 py-0.5 rounded text-[10px] font-mono capitalize bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300">
+                        <span className="px-2 py-0.5 rounded text-[10px] font-mono capitalize bg-surface-2 text-text-muted border border-border">
                           {ag.rol}
                         </span>
                       </td>
@@ -190,11 +194,11 @@ export const AgentesPage: React.FC = () => {
 
                       <td className="px-4 py-3">
                         {routerDifiere ? (
-                          <div className="text-[11px] text-violet-600 dark:text-violet-400 font-medium">
+                          <div className="text-[11px] text-purple-600 dark:text-purple-400 font-medium">
                             <span>Router bajaría a {ag.modelo_router}</span>
                           </div>
                         ) : (
-                          <span className="text-[11px] text-neutral-400">
+                          <span className="text-[11px] text-text-faint">
                             Coincide ({ag.modelo_router})
                           </span>
                         )}
@@ -202,43 +206,36 @@ export const AgentesPage: React.FC = () => {
 
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-1.5">
-                          <span className="font-mono text-[11px]">v{ag.ficha.version}</span>
+                          <span className="text-[11px] font-mono font-medium text-text">
+                            v{ag.ficha.version}
+                          </span>
                           <span
                             className={cn(
-                              'px-1.5 py-0.2 rounded text-[9px] font-bold uppercase',
-                              ag.ficha.aprobacion.toLowerCase().includes('sin')
-                                ? 'bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-400 border border-amber-300 dark:border-amber-800/50'
-                                : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-400 border border-emerald-300 dark:border-emerald-800/50'
+                              'px-1.5 py-0.2 rounded text-[9px] font-semibold uppercase',
+                              ag.ficha.estado === 'activa'
+                                ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-400'
+                                : 'bg-surface-2 text-text-muted'
                             )}
                           >
-                            {ag.ficha.aprobacion}
+                            {ag.ficha.estado}
                           </span>
                         </div>
                       </td>
 
-                      <td className="px-4 py-3">
-                        <div className="flex flex-wrap gap-1 max-w-[150px]">
-                          {ag.pasos.map((p, idx) => (
-                            <span
-                              key={idx}
-                              className="px-1.5 py-0.2 rounded bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300 font-mono text-[10px]"
-                            >
-                              {p}
-                            </span>
-                          ))}
-                        </div>
+                      <td className="px-4 py-3 text-text-muted text-[11px]">
+                        {ag.pasos?.length || 0} pasos
                       </td>
 
-                      <td className="px-4 py-3 font-mono text-neutral-700 dark:text-neutral-300">
+                      <td className="px-4 py-3 font-mono text-text">
                         {formatValue(ag.tokens_ultima_corrida, 'tokens', 'entero')}
                       </td>
 
-                      <td className="px-4 py-3 font-mono font-semibold text-neutral-900 dark:text-neutral-100">
+                      <td className="px-4 py-3 font-mono font-semibold text-text">
                         {formatValue(ag.costo_ultima_corrida_usd, 'usd', 'usd')}
                       </td>
 
                       <td className="px-4 py-3 text-right">
-                        <ChevronRight className="w-4 h-4 text-neutral-400 ml-auto" />
+                        <ChevronRight className="w-4 h-4 text-text-faint inline-block" />
                       </td>
                     </tr>
                   );
@@ -249,111 +246,90 @@ export const AgentesPage: React.FC = () => {
         </div>
       )}
 
-      {/* Sheet Lateral: Ficha Detallada del Agente */}
+      {/* Panel Deslizante (Sheet) para Detalle del Agente */}
       {selectedAgent && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-black/60 backdrop-blur-xs">
-          <div className="w-full max-w-md bg-white dark:bg-neutral-900 border-l border-neutral-200 dark:border-neutral-800 h-full p-6 flex flex-col justify-between shadow-2xl animate-in slide-in-from-right duration-200">
-            <div>
-              <div className="flex items-center justify-between pb-4 border-b border-neutral-200 dark:border-neutral-800">
+        <div className="fixed inset-0 z-50 flex justify-end bg-black/60 backdrop-blur-xs animate-in fade-in duration-150">
+          <div className="w-full max-w-md bg-surface border-l border-border h-full p-6 overflow-y-auto shadow-2xl flex flex-col justify-between">
+            <div className="space-y-6">
+              <div className="flex items-center justify-between border-b border-border pb-4">
                 <div className="flex items-center gap-2">
-                  <Bot className="w-5 h-5 text-violet-500" />
-                  <h3 className="text-base font-bold text-neutral-900 dark:text-neutral-100">
-                    Ficha del Agente
+                  <Bot className="w-5 h-5 text-purple-500" />
+                  <h3 className="font-bold text-base text-text">
+                    {selectedAgent.nombre}
                   </h3>
                 </div>
                 <button
                   onClick={() => setSelectedAgent(null)}
-                  className="p-1 rounded-md text-neutral-400 hover:text-neutral-900 dark:hover:text-white"
+                  className="p-1 rounded-lg text-text-muted hover:text-text hover:bg-surface-2 transition cursor-pointer"
                 >
-                  <X className="w-5 h-5" />
+                  <X className="w-4 h-4" />
                 </button>
               </div>
 
-              <div className="mt-5 space-y-4 text-xs">
-                <div>
-                  <label className="text-neutral-400 uppercase font-mono text-[10px]">
-                    Nombre del Agente
-                  </label>
-                  <div className="text-base font-bold text-neutral-900 dark:text-white mt-0.5">
-                    {selectedAgent.nombre}
-                  </div>
-                  <div className="text-neutral-400 font-mono text-[11px]">
-                    ID: {selectedAgent.id}
-                  </div>
+              <div>
+                <span className="text-[10px] font-mono uppercase text-text-faint tracking-wider">
+                  Identificador y Rol
+                </span>
+                <div className="text-xs font-mono font-semibold text-text mt-0.5">
+                  {selectedAgent.id} · {selectedAgent.rol}
                 </div>
+              </div>
 
-                <div className="grid grid-cols-2 gap-3 pt-2">
-                  <div className="p-3 rounded-lg bg-neutral-50 dark:bg-neutral-950 border border-neutral-200 dark:border-neutral-800">
-                    <span className="text-[10px] text-neutral-400 font-mono">Rol de Operación</span>
-                    <div className="font-semibold capitalize text-neutral-800 dark:text-neutral-200 mt-1">
-                      {selectedAgent.rol}
-                    </div>
-                  </div>
-
-                  <div className="p-3 rounded-lg bg-neutral-50 dark:bg-neutral-950 border border-neutral-200 dark:border-neutral-800">
-                    <span className="text-[10px] text-neutral-400 font-mono">Modelo Asignado</span>
-                    <div className="font-semibold uppercase text-violet-600 dark:text-violet-400 mt-1">
-                      {selectedAgent.modelo}
-                    </div>
-                  </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div className="p-3 rounded-xl border border-border bg-surface-2">
+                  <span className="text-[10px] text-text-faint block">Modelo en Ficha</span>
+                  <span className="text-sm font-bold text-text mt-1 block">
+                    {selectedAgent.modelo}
+                  </span>
                 </div>
-
-                <div className="p-3 rounded-lg bg-neutral-50 dark:bg-neutral-950 border border-neutral-200 dark:border-neutral-800 space-y-1.5">
-                  <span className="text-[10px] text-neutral-400 font-mono">Estado de la Ficha</span>
-                  <div className="flex items-center justify-between text-xs">
-                    <span>Versión:</span>
-                    <span className="font-mono font-semibold">v{selectedAgent.ficha.version}</span>
-                  </div>
-                  <div className="flex items-center justify-between text-xs">
-                    <span>Estado:</span>
-                    <span className="capitalize">{selectedAgent.ficha.estado}</span>
-                  </div>
-                  <div className="flex items-center justify-between text-xs">
-                    <span>Aprobación:</span>
-                    <span className="font-semibold text-amber-600 dark:text-amber-400">
-                      {selectedAgent.ficha.aprobacion}
-                    </span>
-                  </div>
+                <div className="p-3 rounded-xl border border-border bg-surface-2">
+                  <span className="text-[10px] text-text-faint block">Router en Sombra</span>
+                  <span className="text-sm font-bold text-purple-600 dark:text-purple-400 mt-1 block">
+                    {selectedAgent.modelo_router}
+                  </span>
                 </div>
+              </div>
 
-                <div>
-                  <label className="text-neutral-400 uppercase font-mono text-[10px]">
-                    Pasos Asignados en el Pipeline
-                  </label>
-                  <div className="flex flex-wrap gap-1.5 mt-1.5">
-                    {selectedAgent.pasos.map((p, i) => (
-                      <span
-                        key={i}
-                        className="px-2 py-1 rounded bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-200 font-mono text-xs"
-                      >
-                        {p}
+              <div>
+                <span className="text-[10px] font-mono uppercase text-text-faint tracking-wider block mb-2">
+                  Pasos de Trabajo Asignados ({selectedAgent.pasos?.length || 0})
+                </span>
+                <div className="space-y-1.5 max-h-48 overflow-y-auto pr-1">
+                  {selectedAgent.pasos?.map((paso, idx) => (
+                    <div
+                      key={idx}
+                      className="text-xs p-2 rounded-lg bg-surface-2 text-text border border-border flex items-center gap-2"
+                    >
+                      <span className="w-4 h-4 rounded-full bg-border flex items-center justify-center text-[10px] font-mono font-bold text-text-muted">
+                        {idx + 1}
                       </span>
-                    ))}
-                  </div>
+                      <span className="truncate">{paso}</span>
+                    </div>
+                  ))}
                 </div>
+              </div>
 
-                <div className="grid grid-cols-2 gap-3 pt-2">
-                  <div className="p-3 rounded-lg bg-neutral-50 dark:bg-neutral-950 border border-neutral-200 dark:border-neutral-800">
-                    <span className="text-[10px] text-neutral-400 font-mono">Tokens (Última)</span>
-                    <div className="font-mono font-bold text-neutral-900 dark:text-white mt-1">
-                      {formatValue(selectedAgent.tokens_ultima_corrida, 'tokens', 'entero')}
-                    </div>
-                  </div>
-
-                  <div className="p-3 rounded-lg bg-neutral-50 dark:bg-neutral-950 border border-neutral-200 dark:border-neutral-800">
-                    <span className="text-[10px] text-neutral-400 font-mono">Costo Estimado</span>
-                    <div className="font-mono font-bold text-neutral-900 dark:text-white mt-1">
-                      {formatValue(selectedAgent.costo_ultima_corrida_usd, 'usd', 'usd')}
-                    </div>
-                  </div>
+              <div className="p-4 rounded-xl border border-border bg-surface-2 space-y-2">
+                <div className="text-xs font-semibold text-text">Ficha de Especificación</div>
+                <div className="text-xs text-text-muted flex justify-between">
+                  <span>Versión:</span>
+                  <span className="font-mono text-text">v{selectedAgent.ficha.version}</span>
+                </div>
+                <div className="text-xs text-text-muted flex justify-between">
+                  <span>Estado:</span>
+                  <span className="font-mono text-text capitalize">{selectedAgent.ficha.estado}</span>
+                </div>
+                <div className="text-xs text-text-muted flex justify-between">
+                  <span>Aprobación:</span>
+                  <span className="font-mono text-text">{selectedAgent.ficha.aprobacion}</span>
                 </div>
               </div>
             </div>
 
-            <div className="pt-4 border-t border-neutral-200 dark:border-neutral-800 flex justify-end">
+            <div className="pt-4 border-t border-border flex justify-end">
               <button
                 onClick={() => setSelectedAgent(null)}
-                className="px-4 py-2 rounded-lg bg-neutral-900 dark:bg-neutral-100 text-white dark:text-neutral-900 text-xs font-semibold cursor-pointer"
+                className="px-4 py-2 rounded-lg bg-surface-2 hover:bg-border text-xs font-semibold text-text transition cursor-pointer"
               >
                 Cerrar Ficha
               </button>
@@ -364,4 +340,3 @@ export const AgentesPage: React.FC = () => {
     </div>
   );
 };
-

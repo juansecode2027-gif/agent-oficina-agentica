@@ -1,10 +1,8 @@
 import React, { useState } from 'react';
 import { Search, Filter, Plus, MoreHorizontal, ArrowUpDown } from 'lucide-react';
-import { useDashboardStore } from '../store/useDashboardStore';
 import { cn } from '../lib/utils';
 
 export const ProductPage: React.FC = () => {
-  const { visualModel } = useDashboardStore();
   const [filter, setFilter] = useState('');
 
   const products = [
@@ -65,8 +63,8 @@ export const ProductPage: React.FC = () => {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl font-bold text-neutral-100">Product Catalog</h1>
-          <p className="text-xs text-neutral-400 mt-0.5">
+          <h1 className="text-xl font-bold text-text">Product Catalog</h1>
+          <p className="text-xs text-text-muted mt-0.5">
             Manage product inventory, pricing, and availability states.
           </p>
         </div>
@@ -79,33 +77,33 @@ export const ProductPage: React.FC = () => {
       </div>
 
       <div className="flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-neutral-900 border border-neutral-800 text-xs w-72">
-          <Search className="w-3.5 h-3.5 text-neutral-500" />
+        <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-surface border border-border text-xs w-72">
+          <Search className="w-3.5 h-3.5 text-text-faint" />
           <input
             type="text"
             placeholder="Filter products..."
             value={filter}
             onChange={(e) => setFilter(e.target.value)}
-            className="flex-1 bg-transparent text-neutral-200 placeholder:text-neutral-500 focus:outline-none"
+            className="flex-1 bg-transparent text-text placeholder:text-text-faint focus:outline-none"
           />
         </div>
-        <button className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-neutral-900 border border-neutral-800 text-xs text-neutral-300 hover:bg-neutral-800 transition">
-          <Filter className="w-3.5 h-3.5 text-neutral-400" />
+        <button className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface border border-border text-xs text-text-muted hover:text-text hover:bg-surface-2 transition">
+          <Filter className="w-3.5 h-3.5 text-text-faint" />
           <span>Filters</span>
         </button>
       </div>
 
-      <div className="rounded-xl bg-neutral-900/50 border border-neutral-800 overflow-hidden">
+      <div className="rounded-xl bg-surface border border-border overflow-hidden shadow-xs">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-neutral-900/80 text-neutral-400 border-b border-neutral-800">
+            <thead className="bg-surface-2 text-text-muted border-b border-border">
               <tr>
                 <th className="px-4 py-3 font-semibold">Product</th>
                 <th className="px-4 py-3 font-semibold">Category</th>
                 <th className="px-4 py-3 font-semibold">
                   <div className="flex items-center gap-1 cursor-pointer">
                     <span>Price</span>
-                    <ArrowUpDown className="w-3 h-3 text-neutral-500" />
+                    <ArrowUpDown className="w-3 h-3 text-text-faint" />
                   </div>
                 </th>
                 <th className="px-4 py-3 font-semibold">Stock</th>
@@ -114,40 +112,40 @@ export const ProductPage: React.FC = () => {
                 <th className="px-4 py-3 font-semibold text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-neutral-800/60">
+            <tbody className="divide-y divide-border">
               {filtered.map((item) => (
                 <tr
                   key={item.id}
-                  className="hover:bg-neutral-800/30 transition text-neutral-200"
+                  className="hover:bg-surface-2/60 transition text-text"
                 >
                   <td className="px-4 py-3">
-                    <div className="font-medium text-neutral-100">{item.name}</div>
-                    <div className="text-[10px] text-neutral-500 font-mono">
+                    <div className="font-medium text-text">{item.name}</div>
+                    <div className="text-[10px] text-text-faint font-mono">
                       {item.id}
                     </div>
                   </td>
-                  <td className="px-4 py-3 text-neutral-400">{item.category}</td>
-                  <td className="px-4 py-3 font-semibold font-mono text-neutral-100">
+                  <td className="px-4 py-3 text-text-muted">{item.category}</td>
+                  <td className="px-4 py-3 font-semibold font-mono text-text">
                     {item.price}
                   </td>
                   <td className="px-4 py-3 font-mono">{item.stock}</td>
                   <td className="px-4 py-3">
                     <span
                       className={cn(
-                        'px-2 py-0.5 rounded text-[10px] font-semibold',
+                        'px-2 py-0.5 rounded text-[10px] font-semibold border',
                         item.status === 'In Stock'
-                          ? 'bg-emerald-950 text-emerald-400 border border-emerald-800/50'
+                          ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 border-emerald-300 dark:border-emerald-800/60'
                           : item.status === 'Low Stock'
-                          ? 'bg-amber-950 text-amber-400 border border-amber-800/50'
-                          : 'bg-rose-950 text-rose-400 border border-rose-800/50'
+                          ? 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300 border-amber-300 dark:border-amber-800/60'
+                          : 'bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300 border-rose-300 dark:border-rose-800/60'
                       )}
                     >
                       {item.status}
                     </span>
                   </td>
-                  <td className="px-4 py-3 text-neutral-500">{item.updated}</td>
+                  <td className="px-4 py-3 text-text-muted">{item.updated}</td>
                   <td className="px-4 py-3 text-right">
-                    <button className="p-1 rounded text-neutral-400 hover:text-white hover:bg-neutral-800 transition">
+                    <button className="p-1 rounded text-text-muted hover:text-text hover:bg-surface-2 transition">
                       <MoreHorizontal className="w-4 h-4" />
                     </button>
                   </td>
@@ -160,4 +158,3 @@ export const ProductPage: React.FC = () => {
     </div>
   );
 };
-

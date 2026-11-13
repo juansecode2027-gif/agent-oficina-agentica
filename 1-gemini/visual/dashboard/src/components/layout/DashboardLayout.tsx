@@ -10,6 +10,19 @@ import { ArnesPage } from '../../pages/ArnesPage';
 import { LlmopsPage } from '../../pages/LlmopsPage';
 import { EvalsPage } from '../../pages/EvalsPage';
 import { CostosPage } from '../../pages/CostosPage';
+import { WorkspacesPage } from '../../pages/WorkspacesPage';
+import { ProductPage } from '../../pages/ProductPage';
+import { UsersPage } from '../../pages/UsersPage';
+import { KanbanPage } from '../../pages/KanbanPage';
+import { ChatPage } from '../../pages/ChatPage';
+import { AiChatPage } from '../../pages/AiChatPage';
+import { FormsBasicPage } from '../../pages/FormsBasicPage';
+import { FormsMultiStepPage } from '../../pages/FormsMultiStepPage';
+import { FormsSheetPage } from '../../pages/FormsSheetPage';
+import { FormsAdvancedPage } from '../../pages/FormsAdvancedPage';
+import { ReactQueryPage } from '../../pages/ReactQueryPage';
+import { IconsPage } from '../../pages/IconsPage';
+import { ProPage } from '../../pages/ProPage';
 import { ErrorBoundary } from '../common/ErrorBoundary';
 import { cn } from '../../lib/utils';
 
@@ -34,6 +47,7 @@ export const DashboardLayout: React.FC = () => {
   const renderActivePage = () => {
     switch (activeRoute) {
       case 'inicio':
+      case 'overview':
         return <InicioPage />;
       case 'agentes':
         return <AgentesPage />;
@@ -47,6 +61,32 @@ export const DashboardLayout: React.FC = () => {
         return <EvalsPage />;
       case 'costos':
         return <CostosPage />;
+      case 'workspaces':
+        return <WorkspacesPage />;
+      case 'product':
+        return <ProductPage />;
+      case 'users':
+        return <UsersPage />;
+      case 'kanban':
+        return <KanbanPage />;
+      case 'chat':
+        return <ChatPage />;
+      case 'ai-chat':
+        return <AiChatPage />;
+      case 'forms/basic':
+        return <FormsBasicPage />;
+      case 'forms/multi-step':
+        return <FormsMultiStepPage />;
+      case 'forms/sheet':
+        return <FormsSheetPage />;
+      case 'forms/advanced':
+        return <FormsAdvancedPage />;
+      case 'react-query':
+        return <ReactQueryPage />;
+      case 'icons':
+        return <IconsPage />;
+      case 'pro':
+        return <ProPage />;
       default:
         return <InicioPage />;
     }
@@ -58,11 +98,11 @@ export const DashboardLayout: React.FC = () => {
     <div
       data-theme={theme}
       className={cn(
-        'min-h-screen w-full flex font-sans transition-colors duration-200',
-        isDark ? 'dark bg-neutral-950 text-neutral-100' : 'bg-neutral-50 text-neutral-900'
+        'min-h-screen w-full flex font-sans transition-colors duration-200 bg-bg text-text',
+        isDark ? 'dark' : ''
       )}
     >
-      {/* Sidebar con selector de alcance y 7 secciones */}
+      {/* Sidebar con selector de alcance y menú original shadcn */}
       <AppSidebar />
 
       {/* Main Content Area */}

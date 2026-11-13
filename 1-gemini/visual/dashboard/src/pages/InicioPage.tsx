@@ -1,12 +1,13 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import {
-  ArrowRight,
   AlertTriangle,
-  Clock,
-  ShieldCheck,
-  ChevronRight,
-  Building2,
-  ExternalLink,
+  Bot,
+  Repeat,
+  Shield,
+  Cpu,
+  Award,
+  DollarSign,
+  CheckCircle2,
 } from 'lucide-react';
 import { useDashboardStore, RouteId } from '../store/useDashboardStore';
 import {
@@ -14,9 +15,10 @@ import {
   SectionPayload,
   formatValue,
 } from '../lib/DashboardDataSource';
-import { ROUTE_ACCENTS, getStatusBadge } from '../lib/accents';
+import { ROUTE_ACCENTS } from '../lib/accents';
 import { SectionHeader } from '../components/common/SectionHeader';
 import { EmptyState } from '../components/common/EmptyState';
+import { TableroOriginal } from '../components/dashboard/TableroOriginal';
 import { cn } from '../lib/utils';
 
 interface TarjetaInicio {
@@ -33,23 +35,26 @@ interface TarjetaInicio {
   } | null;
 }
 
-interface AprobacionInicio {
-  id: string;
-  tipo: string;
-  titulo: string;
-  desde: string;
-  ruta: RouteId;
-}
-
 interface BloquesInicio {
   tarjetas: TarjetaInicio[];
-  aprobaciones: AprobacionInicio[];
 }
 
+const ROUTE_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
+  agentes: Bot,
+  loops: Repeat,
+  arnes: Shield,
+  llmops: Cpu,
+  evals: Award,
+  costos: DollarSign,
+};
+
 export const InicioPage: React.FC = () => {
-  const { alcance, repo, setActiveRoute } = useDashboardStore();
+  const { alcance, repo, setActiveRoute, alcancesMeta } = useDashboardStore();
   const [data, setData] = useState<SectionPayload<BloquesInicio> | null>(null);
   const [loading, setLoading] = useState(true);
+
+  // Referencias a los botones de la franja para teclas 1 a 6
+  const buttonRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   useEffect(() => {
     let isMounted = true;
@@ -67,15 +72,44 @@ export const InicioPage: React.FC = () => {
     };
   }, [alcance, repo]);
 
+  // Atajos de teclado: teclas 1 a 6 enfocan el botón correspondiente
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      // Ignorar si el usuario está escribiendo en un input, textarea o usando modificadores
+      if (
+        e.target instanceof HTMLInputElement ||
+        e.target instanceof HTMLTextAreaElement ||
+        e.metaKey ||
+        e.ctrlKey ||
+        e.altKey
+      ) {
+        return;
+      }
+
+      const keyNum = parseInt(e.key, 10);
+      if (keyNum >= 1 && keyNum <= 6) {
+        const targetBtn = buttonRefs.current[keyNum - 1];
+        if (targetBtn) {
+          e.preventDefault();
+          targetBtn.focus();
+        }
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
+
   if (loading) {
     return (
       <div className="space-y-6 animate-pulse">
-        <div className="h-28 bg-neutral-200 dark:bg-neutral-900 rounded-xl"></div>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="h-28 bg-surface-2 rounded-xl"></div>
+        <div className="grid grid-cols-2 min-[620px]:grid-cols-3 min-[1180px]:grid-cols-6 gap-3">
           {[1, 2, 3, 4, 5, 6].map((i) => (
-            <div key={i} className="h-44 bg-neutral-200 dark:bg-neutral-900 rounded-xl"></div>
+            <div key={i} className="h-44 bg-surface-2 rounded-xl"></div>
           ))}
         </div>
+        <div className="h-80 bg-surface-2 rounded-xl mt-6"></div>
       </div>
     );
   }
@@ -91,22 +125,11 @@ export const InicioPage: React.FC = () => {
     );
   }
 
-  const { tarjetas = [], aprobaciones = [] } = data.bloques || {};
-
-  // Nombres y números visibles de las secciones
-  const routeMeta: Record<RouteId, { num: number; label: string }> = {
-    inicio: { num: 0, label: 'Inicio' },
-    agentes: { num: 1, label: 'Agentes' },
-    loops: { num: 2, label: 'Loops' },
-    arnes: { num: 3, label: 'Arnés' },
-    llmops: { num: 4, label: 'LLM / LLMOps' },
-    evals: { num: 5, label: 'Evals' },
-    costos: { num: 6, label: 'Costos' },
-  };
+  const { tarjetas = [] } = data.bloques || {};
 
   return (
     <div className="space-y-8">
-      {/* Encabezado y KPIs */}
+      {/* 1 & 2. Encabezado con Aviso «Datos de ejemplo», Título «Inicio», Pregunta y KPIs del contrato */}
       <SectionHeader
         routeId="inicio"
         numero={null}
@@ -117,94 +140,116 @@ export const InicioPage: React.FC = () => {
         kpis={data.kpis}
       />
 
-      {/* Panel de Botones Grandes (Cuadrícula 3x2 en escritorio) */}
-      <div>
-        <div className="flex items-center justify-between mb-3">
-          <h2 className="text-sm font-bold uppercase tracking-wider text-neutral-600 dark:text-neutral-400">
-            Secciones del Proyecto · Pulsa para entrar
-          </h2>
-          <span className="text-xs text-neutral-500 font-mono">6 Módulos</span>
+      {/* 3. Franja de accesos: una sola fila con los seis botones */}
+      <div className="space-y-2">
+        <div className="flex items-center justify-between">
+          <span className="text-[11px] font-mono uppercase tracking-wider text-text-faint font-medium">
+            Ir a una sección · teclas 1 a 6
+          </span>
+          <span className="text-[11px] font-mono text-text-faint">
+            Enter para entrar
+          </span>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {tarjetas.map((t) => {
-            const meta = routeMeta[t.ruta] || { num: 0, label: t.ruta };
+        <div className="grid grid-cols-2 min-[620px]:grid-cols-3 min-[1180px]:grid-cols-6 gap-3">
+          {tarjetas.map((t, idx) => {
+            const metaRuta = alcancesMeta?.rutas?.find((r) => r.id === t.ruta);
+            const routeNum = metaRuta?.numero ?? idx + 1;
+            const routeName = metaRuta?.etiqueta ?? t.ruta;
             const accent = ROUTE_ACCENTS[t.ruta] || ROUTE_ACCENTS.inicio;
+            const Icon = ROUTE_ICONS[t.ruta] || Bot;
+
             const isNull = t.cifra.valor === null || t.cifra.valor === undefined;
             const displayVal = formatValue(t.cifra.valor, t.cifra.unidad, t.cifra.formato);
 
             return (
               <button
                 key={t.ruta}
+                ref={(el) => {
+                  buttonRefs.current[idx] = el;
+                }}
                 onClick={() => setActiveRoute(t.ruta)}
                 className={cn(
-                  'group p-5 rounded-xl border text-left transition-all duration-150 cursor-pointer flex flex-col justify-between relative overflow-hidden shadow-xs hover:shadow-md',
-                  'bg-white dark:bg-neutral-900/60 border-neutral-200 dark:border-neutral-800/80 hover:border-neutral-400 dark:hover:border-neutral-700'
+                  'group p-3.5 rounded-xl border bg-surface border-border text-left transition-all duration-150 cursor-pointer',
+                  'flex flex-col justify-between h-48 select-none shadow-xs outline-none',
+                  'hover:-translate-y-px hover:shadow-md focus-visible:-translate-y-px focus-visible:ring-2 focus-visible:ring-offset-2'
                 )}
+                style={
+                  {
+                    '--hover-border': accent.darkHex,
+                  } as React.CSSProperties
+                }
+                onMouseEnter={(e) => (e.currentTarget.style.borderColor = accent.darkHex)}
+                onMouseLeave={(e) => (e.currentTarget.style.borderColor = '')}
+                onFocus={(e) => (e.currentTarget.style.borderColor = accent.darkHex)}
+                onBlur={(e) => (e.currentTarget.style.borderColor = '')}
+                title={`Sección ${routeNum}: ${routeName} (Tecla ${routeNum})`}
               >
-                {/* Franja superior con el acento de la sección */}
-                <div
-                  className="absolute top-0 left-0 right-0 h-1.5 transition-opacity opacity-90 group-hover:opacity-100"
-                  style={{ backgroundColor: accent.darkHex }}
-                />
-
+                {/* Cabecera del botón: Pastilla con ícono al 15% de fondo, nombre y número */}
                 <div>
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <span
-                        className="w-5 h-5 rounded flex items-center justify-center font-mono font-bold text-[11px] text-white"
-                        style={{ backgroundColor: accent.darkHex }}
+                  <div className="flex items-center justify-between gap-1.5">
+                    <div className="flex items-center gap-1.5 min-w-0">
+                      <div
+                        className="w-6 h-6 rounded-md flex items-center justify-center shrink-0"
+                        style={{
+                          backgroundColor: `${accent.darkHex}26`, // 15% opacidad
+                          color: accent.darkHex,
+                        }}
                       >
-                        {meta.num}
-                      </span>
-                      <span className="text-xs font-bold text-neutral-700 dark:text-neutral-200 group-hover:text-neutral-950 dark:group-hover:text-white transition">
-                        {meta.label}
+                        <Icon className="w-3.5 h-3.5" />
+                      </div>
+                      <span className="text-xs font-semibold text-text truncate group-hover:text-text transition-colors">
+                        {routeName}
                       </span>
                     </div>
 
-                    {/* Marca de dato de ejemplo en cada tarjeta (Ajuste 1) */}
-                    {data.ejemplo && (
-                      <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
-                        ejemplo
-                      </span>
-                    )}
+                    <span
+                      className="w-4 h-4 rounded-full flex items-center justify-center text-[10px] font-mono font-bold shrink-0 text-white shadow-2xs"
+                      style={{ backgroundColor: accent.darkHex }}
+                    >
+                      {routeNum}
+                    </span>
                   </div>
 
                   {/* Cifra Clave */}
-                  <div className="mt-4">
+                  <div className="mt-3">
                     <div
                       className={cn(
-                        'font-bold tracking-tight',
+                        'tabular-nums tracking-tight',
                         isNull
-                          ? 'text-sm font-mono text-neutral-400 dark:text-neutral-500 italic'
-                          : 'text-3xl text-neutral-900 dark:text-white'
+                          ? 'text-xs text-text-faint font-mono italic mt-1'
+                          : 'text-2xl font-bold text-text leading-tight'
                       )}
                     >
                       {displayVal}
                     </div>
-                    <div className="text-xs text-neutral-500 mt-1 line-clamp-1">
+
+                    {/* Subtítulo en una sola línea, gris, con puntos suspensivos */}
+                    <div className="text-[11px] text-text-muted mt-1 truncate">
                       {t.subtitulo}
                     </div>
                   </div>
                 </div>
 
-                {/* Pie de la tarjeta: Alerta y botón de navegación */}
-                <div className="mt-5 pt-3 border-t border-neutral-100 dark:border-neutral-800/60 flex items-center justify-between">
+                {/* Pie del botón: Alerta o «Operación normal» y etiqueta «ejemplo» */}
+                <div className="pt-2 border-t border-border/70 flex items-center justify-between text-[10px]">
                   {t.alerta ? (
-                    <div className="flex items-center gap-1.5 text-xs text-amber-600 dark:text-amber-400 font-medium">
-                      <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
-                      <span className="truncate max-w-[190px]">{t.alerta.texto}</span>
+                    <div className="flex items-center gap-1 text-amber-600 dark:text-amber-400 font-medium truncate max-w-[85%]">
+                      <AlertTriangle className="w-3 h-3 shrink-0" />
+                      <span className="truncate">{t.alerta.texto}</span>
                     </div>
                   ) : (
-                    <span className="text-[11px] text-neutral-400 dark:text-neutral-600 font-mono">
-                      Operación normal
-                    </span>
+                    <div className="flex items-center gap-1 text-text-faint font-mono truncate">
+                      <CheckCircle2 className="w-3 h-3 shrink-0 text-emerald-500/70" />
+                      <span className="truncate">Operación normal</span>
+                    </div>
                   )}
 
-                  <div className="flex items-center gap-1 text-xs font-medium text-neutral-500 group-hover:text-blue-500 transition">
-                    <span>Entrar</span>
-                    <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition" />
-                  </div>
+                  {data.ejemplo && (
+                    <span className="px-1 py-0.2 rounded bg-amber-500/10 text-amber-700 dark:text-amber-400 font-mono text-[9px] border border-amber-500/20 shrink-0">
+                      ejemplo
+                    </span>
+                  )}
                 </div>
               </button>
             );
@@ -212,78 +257,8 @@ export const InicioPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Bandeja de Aprobaciones (Hoja azul hielo) */}
-      <div className="p-6 rounded-2xl border border-[#C3D5EA] dark:border-blue-900/40 bg-[#DCE9F7]/70 dark:bg-blue-950/20 backdrop-blur-xs space-y-4">
-        <div className="flex items-center justify-between">
-          <div>
-            <h3 className="text-sm font-bold text-[#0E1A2E] dark:text-blue-200 flex items-center gap-2">
-              <ShieldCheck className="w-4 h-4 text-blue-600 dark:text-blue-400" />
-              <span>Bandeja de Aprobaciones · Esperan tu Decisión</span>
-            </h3>
-            <p className="text-xs text-[#3F5373] dark:text-blue-300/80 mt-0.5">
-              Decisiones pendientes en el arnés que requieren validación humana (HITL).
-            </p>
-          </div>
-          <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-blue-600 text-white">
-            {aprobaciones.length} Pendientes
-          </span>
-        </div>
-
-        {aprobaciones.length === 0 ? (
-          <EmptyState
-            titulo="No hay aprobaciones pendientes"
-            mensaje="Todas las decisiones y rúbricas del arnés han sido resueltas."
-          />
-        ) : (
-          <div className="space-y-2.5">
-            {aprobaciones.map((ap) => (
-              <div
-                key={ap.id}
-                onClick={() => setActiveRoute(ap.ruta)}
-                className="p-3.5 rounded-xl bg-[#F5F9FE] dark:bg-neutral-900 border border-[#C3D5EA] dark:border-neutral-800 flex items-center justify-between gap-3 hover:border-blue-500 transition cursor-pointer group shadow-xs"
-              >
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-7 h-7 rounded-lg bg-blue-100 dark:bg-blue-950 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
-                    <Clock className="w-4 h-4" />
-                  </div>
-                  <div className="min-w-0">
-                    <div className="text-xs font-semibold text-neutral-900 dark:text-neutral-100 truncate group-hover:text-blue-600 dark:group-hover:text-blue-400 transition">
-                      {ap.titulo}
-                    </div>
-                    <div className="text-[11px] text-neutral-500 flex items-center gap-2">
-                      <span className="capitalize font-mono text-[10px] bg-neutral-200 dark:bg-neutral-800 px-1.5 py-0.2 rounded">
-                        {ap.tipo}
-                      </span>
-                      <span>•</span>
-                      <span>Sección {ap.ruta}</span>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-2 shrink-0">
-                  <button className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-medium transition flex items-center gap-1 shadow-xs">
-                    <span>Revisar</span>
-                    <ChevronRight className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
-
-      {/* Botón inferior alternativo de regreso a la Oficina 3D */}
-      <div className="pt-4 border-t border-neutral-200 dark:border-neutral-800 flex items-center justify-between text-xs text-neutral-500">
-        <span>DevMinus Dubai · Complejo Industrial Agéntico</span>
-        <a
-          href="http://localhost:5173/?concept=oficina-ai"
-          className="flex items-center gap-1.5 text-blue-600 dark:text-blue-400 font-medium hover:underline"
-        >
-          <Building2 className="w-4 h-4" />
-          <span>Volver a la Oficina 3D interactiva ↗</span>
-        </a>
-      </div>
+      {/* 4. Tablero original de shadcn debajo, a todo el ancho */}
+      <TableroOriginal />
     </div>
   );
 };
-

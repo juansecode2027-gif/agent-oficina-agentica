@@ -1,14 +1,12 @@
 import React, { useState } from 'react';
-import { Sparkles, Send, Bot, User, CornerDownLeft, RefreshCw } from 'lucide-react';
-import { useDashboardStore } from '../store/useDashboardStore';
+import { Sparkles, Send, Bot, User, CornerDownLeft } from 'lucide-react';
 import { cn } from '../lib/utils';
 
 export const AiChatPage: React.FC = () => {
-  const { visualModel } = useDashboardStore();
   const [messages, setMessages] = useState([
     {
       role: 'assistant',
-      text: 'Hello Juanse! I am your AI assistant within the DevMinus workspace. How can I help you today with your models, architecture, or codebase?',
+      text: 'Hello! I am your AI assistant within the workspace. How can I help you today with your models, architecture, or codebase?',
     },
   ]);
   const [input, setInput] = useState('');
@@ -16,7 +14,7 @@ export const AiChatPage: React.FC = () => {
 
   const starters = [
     'Analyze the Dotted Area Chart trends',
-    'Compare Model A vs Model B density',
+    'Review agent memory architecture',
     'Draft a new workflow state transition',
     'Check token budgets for AI agents',
   ];
@@ -31,14 +29,11 @@ export const AiChatPage: React.FC = () => {
 
     setTimeout(() => {
       let reply = '';
-      if (query.includes('Model A') || query.includes('Model B')) {
-        reply =
-          '**Model Comparison:**\n- **Model A (Canónico):** Exact Astro Vista replica with standard 256px sidebar and balanced 20px card padding.\n- **Model B (Compact Ops):** 220px rail sidebar, py-1 item heights, monospace numeric tags for high-throughput monitoring.\n- **Model C (Floating Slate):** Floating border glass navigation with backdrop-filter blur and elevated drop shadows.';
-      } else if (query.includes('Chart')) {
+      if (query.includes('Chart')) {
         reply =
           'The Dotted Area Chart indicates a 12.5% increase in desktop visitors peaking at 380k in November, while mobile traffic maintains a stable floor around 140k. Total conversion remains healthy at 4.5% month-over-month.';
       } else {
-        reply = `I have processed your query: "${query}". All system components are operating within normal parameters on port 5174.`;
+        reply = `I have processed your query: "${query}". All system components are operating within normal parameters.`;
       }
 
       setMessages((prev) => [...prev, { role: 'assistant', text: reply }]);
@@ -50,20 +45,20 @@ export const AiChatPage: React.FC = () => {
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-xl font-bold text-neutral-100 flex items-center gap-2">
+          <h1 className="text-xl font-bold text-text flex items-center gap-2">
             <span>AI Chat</span>
-            <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-blue-950 text-blue-400 border border-blue-800/50">
-              GPT-4o / Claude 3.5 Sonnet
+            <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300 border border-blue-300 dark:border-blue-800/50">
+              Claude 3.5 Sonnet / Opus
             </span>
           </h1>
-          <p className="text-xs text-neutral-400 mt-0.5">
+          <p className="text-xs text-text-muted mt-0.5">
             Interactive AI assistant with contextual workspace awareness.
           </p>
         </div>
       </div>
 
-      <div className="h-[620px] rounded-xl bg-neutral-900/50 border border-neutral-800 flex flex-col overflow-hidden">
-        {/* Messages */}
+      <div className="h-[620px] rounded-xl bg-surface border border-border flex flex-col overflow-hidden shadow-xs">
+        {/* Messages scroll area */}
         <div className="flex-1 overflow-y-auto p-4 space-y-4">
           {messages.map((m, idx) => (
             <div
@@ -74,24 +69,22 @@ export const AiChatPage: React.FC = () => {
               )}
             >
               {m.role === 'assistant' && (
-                <div className="w-8 h-8 rounded-lg bg-blue-600/20 border border-blue-500/40 text-blue-400 flex items-center justify-center shrink-0">
+                <div className="w-8 h-8 rounded-full bg-blue-600/15 text-blue-600 dark:text-blue-400 border border-border flex items-center justify-center shrink-0">
                   <Bot className="w-4 h-4" />
                 </div>
               )}
-
               <div
                 className={cn(
-                  'p-3.5 rounded-2xl max-w-lg leading-relaxed text-xs shadow-sm whitespace-pre-wrap',
+                  'max-w-xl p-3.5 rounded-2xl text-xs leading-relaxed',
                   m.role === 'user'
-                    ? 'bg-blue-600 text-white rounded-tr-none'
-                    : 'bg-neutral-900 text-neutral-200 border border-neutral-800 rounded-tl-none'
+                    ? 'bg-blue-600 text-white rounded-br-xs'
+                    : 'bg-surface-2 border border-border text-text rounded-bl-xs'
                 )}
               >
                 {m.text}
               </div>
-
               {m.role === 'user' && (
-                <div className="w-8 h-8 rounded-lg bg-emerald-600/20 border border-emerald-500/40 text-emerald-400 flex items-center justify-center shrink-0">
+                <div className="w-8 h-8 rounded-full bg-surface-2 border border-border flex items-center justify-center text-text-muted shrink-0">
                   <User className="w-4 h-4" />
                 </div>
               )}
@@ -99,36 +92,38 @@ export const AiChatPage: React.FC = () => {
           ))}
 
           {isTyping && (
-            <div className="flex items-center gap-2 text-xs text-neutral-400 animate-pulse">
-              <Bot className="w-4 h-4 text-blue-400" />
-              <span>AI is thinking...</span>
+            <div className="flex items-center gap-2 text-xs text-text-muted">
+              <div className="w-8 h-8 rounded-full bg-blue-600/15 text-blue-600 border border-border flex items-center justify-center shrink-0">
+                <Sparkles className="w-4 h-4 animate-spin" />
+              </div>
+              <span className="animate-pulse">AI is generating response...</span>
             </div>
           )}
         </div>
 
-        {/* Prompt Starters */}
-        <div className="px-4 py-2 border-t border-neutral-800/60 bg-neutral-950/40 flex items-center gap-2 overflow-x-auto">
+        {/* Suggestion starters */}
+        <div className="px-4 py-2 border-t border-border bg-surface flex items-center gap-2 overflow-x-auto">
           {starters.map((s, i) => (
             <button
               key={i}
               onClick={() => handleSend(s)}
-              className="px-2.5 py-1 rounded-full bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 text-[11px] text-neutral-400 hover:text-neutral-200 transition whitespace-nowrap cursor-pointer shrink-0"
+              className="text-[11px] whitespace-nowrap px-2.5 py-1 rounded-full bg-surface-2 hover:bg-border text-text-muted hover:text-text transition cursor-pointer border border-border"
             >
               {s}
             </button>
           ))}
         </div>
 
-        {/* Input box */}
-        <div className="p-3 border-t border-neutral-800 bg-neutral-950/40">
-          <div className="flex items-center gap-2 p-2 rounded-xl bg-neutral-900 border border-neutral-800 focus-within:border-neutral-700">
+        {/* Input Bar */}
+        <div className="p-3 border-t border-border bg-surface-2/40">
+          <div className="flex items-center gap-2 p-2 rounded-xl bg-surface border border-border focus-within:border-blue-500">
             <input
               type="text"
-              placeholder="Ask anything about the system..."
+              placeholder="Ask anything about the workspace..."
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && handleSend()}
-              className="flex-1 bg-transparent text-xs text-neutral-100 placeholder:text-neutral-500 focus:outline-none px-2"
+              className="flex-1 bg-transparent text-xs text-text placeholder:text-text-faint focus:outline-none px-1"
             />
             <button
               onClick={() => handleSend()}
@@ -142,4 +137,3 @@ export const AiChatPage: React.FC = () => {
     </div>
   );
 };
-

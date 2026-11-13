@@ -1,161 +1,160 @@
 @import "tailwindcss";
 
+@theme {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-border: var(--border);
+  --color-text: var(--text);
+  --color-text-muted: var(--text-muted);
+  --color-text-faint: var(--text-faint);
+
+  --color-accent-inicio: var(--accent-inicio);
+  --color-accent-agentes: var(--accent-agentes);
+  --color-accent-loops: var(--accent-loops);
+  --color-accent-arnes: var(--accent-arnes);
+  --color-accent-llmops: var(--accent-llmops);
+  --color-accent-evals: var(--accent-evals);
+  --color-accent-costos: var(--accent-costos);
+
+  --color-status-ok: var(--status-ok);
+  --color-status-alerta: var(--status-alerta);
+  --color-status-error: var(--status-error);
+  --color-status-neutro: var(--status-neutro);
+}
+
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 240 10% 3.9%;
+    /* Modo Claro (Paleta semántica con leve toque azul) */
+    --bg: #f3f5f9;
+    --surface: #ffffff;
+    --surface-2: #eef1f6;
+    --border: #dde2eb;
+    --text: #0e1220;
+    --text-muted: #586175;
+    --text-faint: #8d94a4;
+
+    /* Acentos de sección (modo claro: oscurecidos para contraste AA >= 4.5:1) */
+    --accent-inicio: #2563eb;
+    --accent-agentes: #7c3aed;
+    --accent-loops: #0e7490;
+    --accent-arnes: #c2410c;
+    --accent-llmops: #a21caf;
+    --accent-evals: #047857;
+    --accent-costos: #b45309;
+
+    /* Semáforos (modo claro) */
+    --status-ok: #16a34a;
+    --status-alerta: #d97706;
+    --status-error: #dc2626;
+    --status-neutro: #64748b;
+
+    /* Tokens estándar shadcn mapeados a la paleta */
+    --background: 220 20% 97%;
+    --foreground: 228 39% 9%;
     --card: 0 0% 100%;
-    --card-foreground: 240 10% 3.9%;
+    --card-foreground: 228 39% 9%;
     --popover: 0 0% 100%;
-    --popover-foreground: 240 10% 3.9%;
-    --primary: 240 5.9% 10%;
-    --primary-foreground: 0 0% 98%;
-    --secondary: 240 4.8% 95.9%;
-    --secondary-foreground: 240 5.9% 10%;
-    --muted: 240 4.8% 95.9%;
-    --muted-foreground: 240 3.8% 46.1%;
-    --accent: 240 4.8% 95.9%;
-    --accent-foreground: 240 5.9% 10%;
+    --popover-foreground: 228 39% 9%;
+    --primary: 221.2 83.2% 53.3%;
+    --primary-foreground: 210 40% 98%;
+    --secondary: 220 18% 95%;
+    --secondary-foreground: 228 39% 9%;
+    --muted: 220 18% 95%;
+    --muted-foreground: 222 14% 40%;
+    --accent: 220 18% 95%;
+    --accent-foreground: 228 39% 9%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 98%;
-    --border: 240 5.9% 90%;
-    --input: 240 5.9% 90%;
-    --ring: 240 5.9% 10%;
+    --border: 220 18% 89%;
+    --input: 220 18% 89%;
+    --ring: 221.2 83.2% 53.3%;
     --radius: 0.5rem;
-    --chart-1: 217 91% 60%;
-    --chart-2: 24 95% 53%;
-    --chart-3: 142 71% 45%;
-    --chart-4: 262 83% 58%;
-    --chart-5: 340 75% 55%;
   }
 
-  /* Default Dark / Astro Vista */
-  .dark,
-  [data-theme="astro-vista"].dark {
-    --background: 240 10% 4.5%;
-    --foreground: 0 0% 98%;
-    --card: 240 10% 7%;
-    --card-foreground: 0 0% 98%;
-    --popover: 240 10% 7%;
-    --popover-foreground: 0 0% 98%;
+  .dark {
+    /* Modo Oscuro (Paleta semántica con leve toque azul) */
+    --bg: #0b0d12;
+    --surface: #11141b;
+    --surface-2: #171b24;
+    --border: #232937;
+    --text: #eceef3;
+    --text-muted: #8d94a4;
+    --text-faint: #586175;
+
+    /* Acentos de sección (modo oscuro) */
+    --accent-inicio: #3b82f6;
+    --accent-agentes: #a78bfa;
+    --accent-loops: #22d3ee;
+    --accent-arnes: #fb923c;
+    --accent-llmops: #e879f9;
+    --accent-evals: #34d399;
+    --accent-costos: #fbbf24;
+
+    /* Semáforos (modo oscuro) */
+    --status-ok: #22c55e;
+    --status-alerta: #f59e0b;
+    --status-error: #ef4444;
+    --status-neutro: #94a3b8;
+
+    /* Tokens estándar shadcn para modo oscuro */
+    --background: 225 24% 6%;
+    --foreground: 220 20% 94%;
+    --card: 224 23% 9%;
+    --card-foreground: 220 20% 94%;
+    --popover: 224 23% 9%;
+    --popover-foreground: 220 20% 94%;
     --primary: 217.2 91.2% 59.8%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 240 6% 14%;
-    --secondary-foreground: 0 0% 98%;
-    --muted: 240 6% 14%;
-    --muted-foreground: 240 5% 65%;
-    --accent: 240 6% 15%;
-    --accent-foreground: 0 0% 98%;
+    --secondary: 222 21% 12%;
+    --secondary-foreground: 220 20% 94%;
+    --muted: 222 21% 12%;
+    --muted-foreground: 222 11% 60%;
+    --accent: 222 21% 14%;
+    --accent-foreground: 220 20% 94%;
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 0 0% 98%;
-    --border: 240 6% 15%;
-    --input: 240 6% 18%;
+    --border: 223 22% 18%;
+    --input: 223 22% 18%;
     --ring: 217.2 91.2% 59.8%;
-    --radius: 0.5rem;
-    --chart-1: 217 91% 60%;
-    --chart-2: 24 95% 53%;
   }
 
+  /* Temas visuales en modo oscuro */
   [data-theme="vercel"].dark {
-    --background: 0 0% 0%;
-    --foreground: 0 0% 100%;
-    --card: 0 0% 4%;
-    --card-foreground: 0 0% 100%;
-    --primary: 0 0% 98%;
-    --primary-foreground: 0 0% 9%;
-    --border: 0 0% 15%;
+    --bg: #000000;
+    --surface: #0a0a0a;
+    --surface-2: #141414;
+    --border: #222222;
   }
-
   [data-theme="claude"].dark {
-    --background: 25 15% 7%;
-    --foreground: 30 20% 95%;
-    --card: 25 15% 10%;
-    --card-foreground: 30 20% 95%;
-    --primary: 25 80% 55%;
-    --primary-foreground: 0 0% 100%;
-    --border: 25 15% 18%;
+    --bg: #14100c;
+    --surface: #1b1612;
+    --surface-2: #241d18;
+    --border: #352a22;
   }
-
   [data-theme="discord"].dark {
-    --background: 220 18% 12%;
-    --foreground: 220 20% 96%;
-    --card: 223 15% 15%;
-    --card-foreground: 220 20% 96%;
-    --primary: 235 86% 65%;
-    --primary-foreground: 0 0% 100%;
-    --border: 220 15% 20%;
+    --bg: #10131c;
+    --surface: #181c28;
+    --surface-2: #202636;
+    --border: #2c344a;
   }
-
   [data-theme="supabase"].dark {
-    --background: 160 20% 6%;
-    --foreground: 160 10% 95%;
-    --card: 160 18% 9%;
-    --card-foreground: 160 10% 95%;
-    --primary: 153 60% 53%;
-    --primary-foreground: 160 20% 6%;
-    --border: 160 15% 16%;
-  }
-
-  [data-theme="mono"].dark {
-    --background: 0 0% 5%;
-    --foreground: 0 0% 95%;
-    --card: 0 0% 8%;
-    --card-foreground: 0 0% 95%;
-    --primary: 0 0% 90%;
-    --primary-foreground: 0 0% 10%;
-    --border: 0 0% 18%;
-    font-family: var(--font-mono, monospace);
-  }
-
-  [data-theme="notebook"].dark {
-    --background: 35 25% 10%;
-    --foreground: 40 30% 92%;
-    --card: 35 20% 13%;
-    --card-foreground: 40 30% 92%;
-    --primary: 38 92% 50%;
-    --primary-foreground: 0 0% 10%;
-    --border: 35 20% 22%;
-  }
-
-  [data-theme="light-green"].dark {
-    --background: 150 15% 7%;
-    --foreground: 150 20% 95%;
-    --card: 150 15% 10%;
-    --card-foreground: 150 20% 95%;
-    --primary: 142 71% 45%;
-    --primary-foreground: 0 0% 100%;
-    --border: 150 15% 18%;
-  }
-
-  [data-theme="zen"].dark {
-    --background: 240 4% 9%;
-    --foreground: 240 5% 90%;
-    --card: 240 4% 12%;
-    --card-foreground: 240 5% 90%;
-    --primary: 240 5% 85%;
-    --primary-foreground: 240 4% 10%;
-    --border: 240 4% 20%;
-  }
-
-  [data-theme="whatsapp"].dark {
-    --background: 160 25% 7%;
-    --foreground: 160 15% 95%;
-    --card: 160 20% 10%;
-    --card-foreground: 160 15% 95%;
-    --primary: 142 70% 49%;
-    --primary-foreground: 0 0% 100%;
-    --border: 160 20% 17%;
+    --bg: #0a110e;
+    --surface: #111a16;
+    --surface-2: #17241f;
+    --border: #23372f;
   }
 }
 
 body {
-  background-color: hsl(var(--background));
-  color: hsl(var(--foreground));
+  background-color: var(--bg);
+  color: var(--text);
   font-family: 'Geist Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   overflow-x: hidden;
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
 
-/* Custom scrollbars */
+/* Barras de desplazamiento finas adaptativas */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -164,10 +163,9 @@ body {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: hsl(var(--border));
+  background: var(--border);
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: hsl(var(--muted-foreground) / 0.5);
+  background: var(--text-muted);
 }
-

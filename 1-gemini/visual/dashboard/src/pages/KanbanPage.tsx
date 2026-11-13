@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
-import { Plus, MoreHorizontal, Clock, Tag } from 'lucide-react';
-import { useDashboardStore } from '../store/useDashboardStore';
+import { Plus, Clock, Tag } from 'lucide-react';
 import { cn } from '../lib/utils';
 
 interface Task {
@@ -12,10 +11,7 @@ interface Task {
 }
 
 export const KanbanPage: React.FC = () => {
-  const { visualModel } = useDashboardStore();
-  const isModelC = visualModel === 'model-c';
-
-  const [columns, setColumns] = useState<{ [key: string]: Task[] }>({
+  const [columns] = useState<{ [key: string]: Task[] }>({
     'To Do': [
       {
         id: 'TASK-101',
@@ -78,11 +74,11 @@ export const KanbanPage: React.FC = () => {
   const priorityColor = (p: Task['priority']) => {
     switch (p) {
       case 'high':
-        return 'text-rose-400 bg-rose-950/60 border-rose-800/50';
+        return 'text-rose-700 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/60 border-rose-200 dark:border-rose-800/50';
       case 'medium':
-        return 'text-amber-400 bg-amber-950/60 border-amber-800/50';
+        return 'text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/60 border-amber-200 dark:border-amber-800/50';
       case 'low':
-        return 'text-emerald-400 bg-emerald-950/60 border-emerald-800/50';
+        return 'text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 border-emerald-200 dark:border-emerald-800/50';
     }
   };
 
@@ -90,8 +86,8 @@ export const KanbanPage: React.FC = () => {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-xl font-bold text-neutral-100">Kanban Board</h1>
-          <p className="text-xs text-neutral-400 mt-0.5">
+          <h1 className="text-xl font-bold text-text">Kanban Board</h1>
+          <p className="text-xs text-text-muted mt-0.5">
             Track sprints, tickets, and operational workflow stages.
           </p>
         </div>
@@ -105,21 +101,18 @@ export const KanbanPage: React.FC = () => {
         {Object.entries(columns).map(([colName, tasks]) => (
           <div
             key={colName}
-            className={cn(
-              'rounded-xl bg-neutral-900/40 border border-neutral-800/80 p-3 flex flex-col',
-              isModelC && 'rounded-2xl backdrop-blur-md'
-            )}
+            className="rounded-xl bg-surface-2/60 border border-border p-3 flex flex-col shadow-xs"
           >
-            <div className="flex items-center justify-between pb-3 border-b border-neutral-800">
+            <div className="flex items-center justify-between pb-3 border-b border-border">
               <div className="flex items-center gap-2">
-                <span className="text-xs font-bold text-neutral-200">
+                <span className="text-xs font-bold text-text">
                   {colName}
                 </span>
-                <span className="px-1.5 py-0.2 rounded-full bg-neutral-800 text-neutral-400 text-[10px] font-mono">
+                <span className="px-1.5 py-0.2 rounded-full bg-surface border border-border text-text-muted text-[10px] font-mono">
                   {tasks.length}
                 </span>
               </div>
-              <button className="text-neutral-500 hover:text-neutral-300">
+              <button className="text-text-muted hover:text-text cursor-pointer">
                 <Plus className="w-3.5 h-3.5" />
               </button>
             </div>
@@ -128,10 +121,10 @@ export const KanbanPage: React.FC = () => {
               {tasks.map((task) => (
                 <div
                   key={task.id}
-                  className="p-3.5 rounded-lg bg-neutral-900 border border-neutral-800/80 hover:border-neutral-700 transition shadow-sm cursor-grab active:cursor-grabbing"
+                  className="p-3.5 rounded-lg bg-surface border border-border hover:border-text-faint transition shadow-xs cursor-grab active:cursor-grabbing"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[10px] font-mono text-neutral-500">
+                    <span className="text-[10px] font-mono text-text-faint">
                       {task.id}
                     </span>
                     <span
@@ -143,16 +136,16 @@ export const KanbanPage: React.FC = () => {
                       {task.priority}
                     </span>
                   </div>
-                  <h4 className="text-xs font-medium text-neutral-200 mt-2 line-clamp-2">
+                  <h4 className="text-xs font-medium text-text mt-2 line-clamp-2">
                     {task.title}
                   </h4>
-                  <div className="mt-3 pt-2 border-t border-neutral-800/60 flex items-center justify-between text-[10px] text-neutral-400">
+                  <div className="mt-3 pt-2 border-t border-border flex items-center justify-between text-[10px] text-text-muted">
                     <span className="flex items-center gap-1">
-                      <Tag className="w-3 h-3 text-neutral-500" />
+                      <Tag className="w-3 h-3 text-text-faint" />
                       {task.tag}
                     </span>
-                    <span className="flex items-center gap-1 font-mono">
-                      <Clock className="w-3 h-3 text-neutral-500" />
+                    <span className="flex items-center gap-1 font-mono text-text-faint">
+                      <Clock className="w-3 h-3 text-text-faint" />
                       {task.due}
                     </span>
                   </div>
@@ -165,4 +158,3 @@ export const KanbanPage: React.FC = () => {
     </div>
   );
 };
-
