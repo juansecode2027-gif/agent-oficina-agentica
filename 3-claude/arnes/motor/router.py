@@ -47,6 +47,7 @@ class Decision:
 class Router:
     reglas: dict
     tamano: str | None = None
+    freno_motivo: str | None = None   # si no es None, el freno devolvió el router a sombra por este motivo (A57)
     _escalados: set[str] = field(default_factory=set)
 
     @property
@@ -112,14 +113,20 @@ def validar_reglas(reglas: dict, agentes: set[str]) -> None:
             raise ReglasInvalidas(f"tamaño desconocido: {t}")
         if n is not None and (not isinstance(n, int) or n < 0):
             raise ReglasInvalidas(f"maximo_opcionales[{t}] debe ser un entero desde 0, o null")
+    for seccion in ("activacion", "freno"):
+        for k, v in reglas.get(seccion, {}).items():
+            if not isinstance(v, (int, float, bool)) or (not isinstance(v, bool) and v < 0):
+                raise ReglasInvalidas(f"{seccion}.{k} debe ser un número desde 0 (o verdadero/falso)")
     for clave in ("nunca_bajan", "activo_por_agente"):
         desconocidos = set(reglas.get(clave, [])) - agentes
         if desconocidos:
             raise ReglasInvalidas(f"{clave} nombra agentes que no existen en el piso: {sorted(desconocidos)}")
 
 
-def cargar_router(piso: str, agentes: set[str], ruta: Path | None = None) -> Router | None:
-    """El router del piso, o None si las reglas no tienen una sección para él (entonces el motor corre como siempre)."""
+def cargar_router(piso: str, agentes: set[str], ruta: Path | None = None, historial: Path | None = None) -> Router | None:
+    """El router del piso, o None si las reglas no tienen una sección para él (entonces el motor corre como siempre).
+    Con `historial`, si el router está activo y las últimas corridas activas salieron mal, **vuelve a sombra solo** (freno, A57):
+    el motivo queda en `freno_motivo` y el motor lo anota en la traza. Volver a activarlo lo decide Juanse."""
     ruta = Path(ruta or REGLAS)
     if not ruta.is_file():
         return None
@@ -128,4 +135,9 @@ def cargar_router(piso: str, agentes: set[str], ruta: Path | None = None) -> Rou
     if reglas is None:
         return None
     validar_reglas(reglas, agentes)
+    if historial is not None and (reglas.get("modo") == "activo" or reglas.get("activo_por_agente")):
+        from router_informe import evaluar_freno, leer_historial
+        motivo = evaluar_freno(leer_historial(historial, piso), reglas.get("freno"))
+        if motivo:
+            return Router({**reglas, "modo": "sombra", "activo_por_agente": []}, freno_motivo=motivo)
     return Router(reglas)
