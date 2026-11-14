@@ -36,9 +36,10 @@ interface MemberItem {
 }
 
 export const UsersPage: React.FC = () => {
-  const modo = useDashboardStore((state) => state.modo);
+  const { modo, navigateTo } = useDashboardStore();
   const [filter, setFilter] = useState('');
   const [selectedDept, setSelectedDept] = useState<string>('todos');
+  const [tipoFiltro, setTipoFiltro] = useState<'todos' | 'humanos' | 'agentes'>('todos');
 
   const members: MemberItem[] = [
     {
@@ -158,6 +159,11 @@ export const UsersPage: React.FC = () => {
   ];
 
   const filtered = members.filter((m) => {
+    const matchesTipo =
+      tipoFiltro === 'todos' ||
+      (tipoFiltro === 'humanos' && !m.isAIAgent) ||
+      (tipoFiltro === 'agentes' && m.isAIAgent);
+
     const matchesQuery =
       m.name.toLowerCase().includes(filter.toLowerCase()) ||
       m.email.toLowerCase().includes(filter.toLowerCase()) ||
@@ -169,7 +175,7 @@ export const UsersPage: React.FC = () => {
       (m.department && m.department.id === selectedDept) ||
       (m.isCreator && selectedDept === 'todos');
 
-    return matchesQuery && matchesDept;
+    return matchesTipo && matchesQuery && matchesDept;
   });
 
   return (
@@ -195,22 +201,61 @@ export const UsersPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Toolbar: Search & Dept Filter */}
+      {/* Toolbar: Search, Type Filter & Dept Filter */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-surface border border-border text-xs w-72 focus-within:border-action/60 transition">
-          <Search className="w-3.5 h-3.5 text-text-faint shrink-0" />
-          <input
-            type="text"
-            placeholder="Buscar por nombre, rol, email o departamento..."
-            value={filter}
-            onChange={(e) => setFilter(e.target.value)}
-            className="flex-1 bg-transparent text-text placeholder:text-text-faint focus:outline-none"
-          />
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-surface border border-border text-xs w-72 focus-within:border-action/60 transition">
+            <Search className="w-3.5 h-3.5 text-text-faint shrink-0" />
+            <input
+              type="text"
+              placeholder="Buscar por nombre, rol, email o departamento..."
+              value={filter}
+              onChange={(e) => setFilter(e.target.value)}
+              className="flex-1 bg-transparent text-text placeholder:text-text-faint focus:outline-none"
+            />
+          </div>
+
+          {/* Filtro por tipo: Todos / Humanos / Agentes IA */}
+          <div className="inline-flex items-center gap-1 bg-surface-2 p-1 rounded-lg border border-border text-xs">
+            <button
+              onClick={() => setTipoFiltro('todos')}
+              className={cn(
+                'px-2.5 py-1 rounded-md text-xs font-medium transition cursor-pointer',
+                tipoFiltro === 'todos'
+                  ? 'bg-surface text-text shadow-xs font-semibold'
+                  : 'text-text-muted hover:text-text'
+              )}
+            >
+              Todos ({members.length})
+            </button>
+            <button
+              onClick={() => setTipoFiltro('humanos')}
+              className={cn(
+                'px-2.5 py-1 rounded-md text-xs font-medium transition cursor-pointer',
+                tipoFiltro === 'humanos'
+                  ? 'bg-surface text-text shadow-xs font-semibold'
+                  : 'text-text-muted hover:text-text'
+              )}
+            >
+              Humanos ({members.filter((m) => !m.isAIAgent).length})
+            </button>
+            <button
+              onClick={() => setTipoFiltro('agentes')}
+              className={cn(
+                'px-2.5 py-1 rounded-md text-xs font-medium transition cursor-pointer',
+                tipoFiltro === 'agentes'
+                  ? 'bg-surface text-text shadow-xs font-semibold'
+                  : 'text-text-muted hover:text-text'
+              )}
+            >
+              Agentes IA ({members.filter((m) => m.isAIAgent).length})
+            </button>
+          </div>
         </div>
 
         <div className="flex items-center gap-2 text-xs">
           <Filter className="w-3.5 h-3.5 text-text-muted" />
-          <span className="text-text-muted">Filtrar:</span>
+          <span className="text-text-muted">Departamento:</span>
           <select
             value={selectedDept}
             onChange={(e) => setSelectedDept(e.target.value)}
@@ -360,17 +405,26 @@ export const UsersPage: React.FC = () => {
                     </td>
                     <td className="px-4 py-3">
                       {member.department && (
-                        <div className="flex items-center gap-1.5">
+                        <button
+                          onClick={() =>
+                            navigateTo({
+                              route: 'agentes',
+                              departamento: member.department?.id,
+                            })
+                          }
+                          className="flex items-center gap-1.5 hover:underline cursor-pointer group text-left"
+                          title={`Ver agentes de ${member.department.nombre}`}
+                        >
                           <span
                             className="w-2.5 h-2.5 rounded-full shrink-0 shadow-xs"
                             style={{
                               backgroundColor: getDepartmentDotColor(member.department.id, modo),
                             }}
                           />
-                          <span className="font-medium text-text">
+                          <span className="font-medium text-text group-hover:text-action transition-colors">
                             {member.department.nombre}
                           </span>
-                        </div>
+                        </button>
                       )}
                     </td>
                     <td className="px-4 py-3">
@@ -402,9 +456,24 @@ export const UsersPage: React.FC = () => {
                       </div>
                     </td>
                     <td className="px-4 py-3 text-right">
-                      <button className="p-1 rounded text-text-muted hover:text-text hover:bg-surface-2 transition cursor-pointer">
-                        <MoreHorizontal className="w-4 h-4" />
-                      </button>
+                      {member.department ? (
+                        <button
+                          onClick={() =>
+                            navigateTo({
+                              route: 'agentes',
+                              departamento: member.department?.id,
+                            })
+                          }
+                          className="px-2 py-1 rounded text-[11px] font-medium text-action hover:bg-action/10 transition cursor-pointer"
+                          title="Ver agentes de este departamento"
+                        >
+                          Ver agentes →
+                        </button>
+                      ) : (
+                        <button className="p-1 rounded text-text-muted hover:text-text hover:bg-surface-2 transition cursor-pointer">
+                          <MoreHorizontal className="w-4 h-4" />
+                        </button>
+                      )}
                     </td>
                   </tr>
                 );
