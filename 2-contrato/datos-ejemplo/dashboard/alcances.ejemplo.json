@@ -44,6 +44,12 @@
    "etiqueta": "Costos",
    "numero": 6,
    "pregunta": "¿Cuánto se gasta y dónde?"
+  },
+  {
+   "id": "enterprise",
+   "etiqueta": "Claude Enterprise",
+   "numero": 7,
+   "pregunta": "¿Cuánto costaría la oficina si cada agente fuera una persona con su asiento de Claude Enterprise?"
   }
  ],
  "alcances": [

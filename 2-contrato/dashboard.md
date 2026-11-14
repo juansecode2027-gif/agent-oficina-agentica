@@ -30,6 +30,7 @@ Los identificadores son por función y **no cambian**. El número es solo la eti
 | `llmops` | 4 · LLM / LLMOps | ¿Qué modelos se usan, cómo se enrutan y cómo se observan? | M1, M3, L1, L4–L6 |
 | `evals` | 5 · Evals | ¿Los agentes mejoran? | L2, L3 |
 | `costos` | 6 · Costos | ¿Cuánto se gasta y dónde? | L4 |
+| `enterprise` | 7 · Claude Enterprise | ¿Cuánto costaría la oficina si cada agente fuera una persona con su asiento de Claude Enterprise? | — (simulación, §13) |
 
 ## 4. Dirección (URL)
 
@@ -43,6 +44,7 @@ Parámetros: `alcance`, `repo` (solo en proyectos), `route` (el que ya usa el da
 |---|---|---|
 | Alcances y rutas | `3-claude/memoria/feed/dashboard/alcances.json` | `2-contrato/datos-ejemplo/dashboard/alcances.ejemplo.json` |
 | Una sección | `3-claude/memoria/feed/dashboard/<alcance>/<ruta>.json` | `2-contrato/datos-ejemplo/dashboard/<alcance>/<ruta>.ejemplo.json` |
+| Sección Claude Enterprise (§13) | `3-claude/memoria/feed/dashboard/oficina-ai/enterprise.json` | `2-contrato/datos-ejemplo/dashboard/oficina-ai/enterprise.ejemplo.json` |
 
 `<alcance>` es `oficina-ai`, `proyectos` (todos los repositorios) o `proyectos--<repo>` (un repositorio).
 
@@ -99,6 +101,7 @@ Mismo branding en todas: tecnológico y sobrio. Cambia solo el **color de acento
 | `llmops` | Fucsia |
 | `evals` | Esmeralda |
 | `costos` | Ámbar |
+| `enterprise` | **Rosa intenso, destacado** (`#BE185D` en claro, `#F472B6` en oscuro). Es la **única sección con el botón relleno** (fondo del acento) en vez de con borde, para que sobresalga de las demás (§13) |
 
 El acento es identidad, no significado. El semáforo (`estado`) siempre va con ícono y texto, nunca solo con color. Cada sección funciona en modo oscuro y claro.
 
@@ -223,3 +226,46 @@ Al filtrar por un departamento, el dashboard recalcula `agentes`, `router-bajari
 - `tokens_ultima_corrida` y `costo_ultima_corrida_usd`: una sola corrida engaña. Los reemplaza la mediana por corrida.
 - La columna «Detalle»: la fila entera abre el detalle.
 - La columna «Departamento» cuando hay un departamento elegido: sobra.
+
+## 13. Simulación de costos con Claude Enterprise (ampliación del 2026-11-14, decisión A61)
+
+Responde: **¿cuánto costaría la oficina si cada agente fuera una persona con su asiento de Claude Enterprise?** No mide salarios: mide el gasto de tokens de la organización, generado por la actividad de los agentes, cobrado como lo cobra Claude Enterprise. Es una **simulación**: en Enterprise real los asientos son por persona, y un agente que corre solo se cobra solo por uso de API.
+
+### Cómo cobra Enterprise (datos reales, consultados el 2026-11-14)
+- **US$20 por asiento al mes**, facturado al año, con **mínimo de 20 asientos** (página de precios de Claude).
+- **El uso se cobra aparte, a precio de API** (Claude, Claude Code y Cowork). No hay límite de uso por asiento: el administrador pone **topes de gasto** por organización y por usuario (centro de ayuda de Anthropic).
+- Precios de API por millón de tokens (entrada / salida): Opus 5.5 4 / 20, Sonnet 5.5 2 / 10, Haiku 5.5 0,10 / 0,50.
+- Todo vive en `3-claude/arnes/topes/enterprise.json` (precios, fuentes, fecha de consulta y topes). Si Anthropic cambia los precios, se cambia ahí.
+
+### El archivo
+Es una **sección propia**: ruta `enterprise`, botón **«7 · Claude Enterprise»**, archivo `oficina-ai/enterprise.json`. **Toda** la información de Enterprise vive solo aquí: Inicio y Costos no la muestran. Inicio solo trae su tarjeta en la franja de accesos (`tarjetas[]`, con el costo del mes simulado), como las demás secciones. Mismo formato común (§6) más `simulado: true` y `hoy` (la fecha de corte). Por ahora existe solo en el alcance `oficina-ai`.
+
+| Bloque | Qué trae |
+|---|---|
+| `supuestos` | El supuesto principal («cada agente cuenta como una persona con su asiento»), precio del asiento, mínimo, facturación, cómo se cobra el uso, precios de API por modelo, `fuentes[]` con su URL, `consultado`, `prorrateo` y `aviso` |
+| `organizacion` | `asientos` (uno por agente), `asientos_cobrados` (con el mínimo), `asientos_por_minimo`, `asientos_usd_mes`, `asientos_usd_ano`, `asientos_usd_dia` y `tope_usd_mes{valor, es_propuesta}` |
+| `periodos{dia, semana, mes}` | `etiqueta`, `subtitulo`, `dias`, `serie[]`, `total{tokens, asientos_usd, uso_usd, total_usd}`, `solo_api{total_usd}`, `tope_usd{valor, es_propuesta}` y `uso_tope` |
+| `por_departamento[]` | Los 8 departamentos: `asientos`, `asientos_usd_mes`, `uso_usd_mes`, `total_usd_mes`, `tope_usd_mes{valor, es_propuesta}`, `uso_tope`, `agentes_activos`, `vacantes_ociosas`, `estado` y `ruta` |
+| `por_agente[]` | Cada agente: `asiento_usd_mes`, `uso_usd_mes`, `total_usd_mes`, `tokens_mes`, `corridas_mes`, `activo` y `ruta` |
+
+**`serie[]`:** en `dia`, una barra por corrida de hoy (`etiqueta` con la hora, `corrida`, `tokens`, `uso_usd`); los asientos del día van solo en el `total`. En `semana` (los últimos 7 días, `etiqueta` lun…dom) y `mes` (del 1 a hoy, `etiqueta` con el número del día), una barra por día con `fecha`, `tokens`, `asientos_usd`, `uso_usd` y `total_usd`.
+
+### Los cinco indicadores (`kpis`)
+| id | Qué dice |
+|---|---|
+| `costo-mes` | Asientos del mes completo + uso del mes hasta hoy |
+| `peso-asientos` | Qué parte de ese costo son asientos (0 a 100) |
+| `vacantes-ociosas` | Agentes que no trabajaron en el mes y pagan su asiento igual. Alerta si hay alguna |
+| `costo-por-vacante-usada` | El costo del mes dividido entre los agentes que sí trabajaron |
+| `proyeccion-mes` | Asientos + el uso al ritmo de este mes hasta fin de mes. Alerta desde el 80 % del tope |
+
+### Reglas
+1. **Los dólares los calcula Claude.** El uso sale del costo que midió Claude Code en cada paso (a precio de API); si falta, se calcula con los tokens y los precios por modelo. Si un paso no tiene ni lo uno ni lo otro, el total queda en `null`: un total incompleto no se presenta como completo.
+2. **Los asientos se conocen siempre; el uso no.** Sin corridas en el historial, los asientos salen con su valor y todo lo de uso en `null` («sin datos todavía»). Con corridas, un día sin actividad sí es **cero real**.
+3. **Prorrateo:** los asientos se pagan al año; un día cuesta los asientos del mes × 12 ÷ 365. El tope de un período es el del mes repartido igual, salvo `mes`, que usa el tope del mes completo.
+4. **Los topes son una propuesta** (`es_propuesta: true`) hasta que Juanse los fije: hoy, el doble de los asientos de cada departamento. Los departamentos sin agentes no tienen asientos ni tope.
+5. Todo lleva el aviso de **simulación** visible en pantalla, con la fecha de consulta de los precios.
+6. Nada de esto trae texto de los agentes: solo conteos, tokens y dólares.
+
+### Color
+El acento de la sección es el **rosa intenso destacado** (§8): su botón es el único relleno. Dentro de la sección, los asientos van en un **color neutro** (gris del tema) y el uso en el **azul** de los datos: así se ve cuánto es fijo y cuánto es actividad. La línea del tope y los umbrales siguen el sistema B (§10): ámbar desde el 80 %, rojo desde el 100 %.

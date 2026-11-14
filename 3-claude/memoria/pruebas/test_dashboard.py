@@ -415,7 +415,7 @@ class Grafo(Base):
 class Publicar(Base):
     def test_escribe_los_tres_archivos_y_se_pueden_leer(self):
         rutas = D.publicar(self.t / "feed", historial=self.hist, vigente=self.vig)
-        self.assertEqual(sorted(r.relative_to(self.t / "feed").as_posix() for r in rutas), ["alcances.json", "oficina-ai/agentes.json", "oficina-ai/loops.json"])
+        self.assertEqual(sorted(r.relative_to(self.t / "feed").as_posix() for r in rutas), ["alcances.json", "oficina-ai/agentes.json", "oficina-ai/enterprise.json", "oficina-ai/loops.json"])
         for r in rutas:
             self.assertEqual(json.loads(r.read_text(encoding="utf-8"))["version"], 1)
 
