@@ -121,6 +121,19 @@
     },
     "subtitulo": "568.300 tokens en 3 corridas",
     "alerta": null
+   },
+   {
+    "ruta": "enterprise",
+    "cifra": {
+     "valor": 997.57,
+     "unidad": "usd",
+     "formato": "usd"
+    },
+    "subtitulo": "Costo del mes simulado · 49 asientos",
+    "alerta": {
+     "nivel": "neutro",
+     "texto": "Simulación"
+    }
    }
   ],
   "aprobaciones": [
