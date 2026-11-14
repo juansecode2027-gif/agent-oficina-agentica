@@ -147,10 +147,14 @@ Es el diseño de persistencia ya acordado (A48):
 | 5 | Herramientas | **Los permisos de `frontend-ux.json` quedan como están.** Cada paquete nuevo pide aprobación y la corrida sigue sin él (A42). No se agrega herramienta de capturas: el responsive, cuando se mida, será revisión del juez |
 | 6 | Tope de gasto | **El de la fórmula del arnés: 520.000 tokens por corrida** ((7 agentes + 6) × 40.000), con 120.000 por paso y 30 turnos. Se ajusta después de ver la primera corrida |
 
-### Lo que falta decidir del kit
-7. ¿Se aprueba el kit tal como está?
-8. ¿Se construye el comparador de versiones (pieza 5) o queda aplazado (P34)?
-9. El presupuesto diario de tokens: 300.000 es una propuesta, la cifra la fijas tú.
+### Respuestas sobre el kit
+| # | Punto | Respuesta |
+|---|---|---|
+| 8 | Comparador de versiones (pieza 5) | **Aplazado (P34)** hasta tener criterios, rúbricas y casos de Frontend, el juez calibrado y una corrida real terminada |
+| 9 | Presupuesto diario de tokens | **300.000, provisional.** Una corrida de AI Engineering (hasta 720.000) lo pasaría en un día y el tablero avisaría en ámbar y rojo. Se ajusta con el gasto real después de las primeras corridas |
+
+### Lo que falta
+7. **Aprobar el kit tal como está.** Se decide al leer este documento.
 
 ## 10. Lo que queda aplazado
 
