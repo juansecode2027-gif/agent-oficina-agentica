@@ -43,14 +43,14 @@ export const UsersPage: React.FC = () => {
   const members: MemberItem[] = [
     {
       id: 'CREATOR-01',
-      name: 'Juan Sebastian Correa',
-      email: 'juansebascorrea2011@gmail.com',
+      name: 'Usuario de ejemplo',
+      email: 'usuario@ejemplo.com',
       isCreator: true,
       isAIAgent: false,
       role: 'Creador del proyecto · Arquitecto Principal',
       status: 'Activo',
       lastActive: 'En línea ahora',
-      avatar: 'JC',
+      avatar: 'UE',
       avatarBg: 'bg-gradient-to-br from-amber-500 to-orange-600 text-white shadow-sm ring-2 ring-amber-400/50',
     },
     {
@@ -250,7 +250,7 @@ export const UsersPage: React.FC = () => {
                       key={member.id}
                       className={cn(
                         'transition text-text relative',
-                        // Resaltado horizontal distintivo de borde a borde para Juan Sebastian Correa
+                        // Resaltado horizontal distintivo de borde a borde para el Creador del proyecto
                         'bg-gradient-to-r from-amber-500/15 via-orange-500/15 to-amber-500/10',
                         'dark:from-amber-500/20 dark:via-orange-500/15 dark:to-amber-500/10',
                         'border-y-2 border-amber-500/60 dark:border-amber-400/60',

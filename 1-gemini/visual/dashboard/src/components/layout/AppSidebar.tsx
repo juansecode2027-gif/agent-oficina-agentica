@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   LayoutDashboard,
   FolderKanban,
@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import { useDashboardStore } from '../../store/useDashboardStore';
 import { cn } from '../../lib/utils';
+import { fetchSectionData } from '../../lib/DashboardDataSource';
 
 export const AppSidebar: React.FC = () => {
   const {
@@ -41,6 +42,39 @@ export const AppSidebar: React.FC = () => {
   const [formsOpen, setFormsOpen] = useState(true);
   const [accountOpen, setAccountOpen] = useState(true);
   const [alcanceDropdownOpen, setAlcanceDropdownOpen] = useState(false);
+  const [counts, setCounts] = useState<{ agentes: number; depts: number } | null>(null);
+
+  useEffect(() => {
+    let cancel = false;
+    fetchSectionData('oficina-ai', 'agentes')
+      .then((data) => {
+        if (cancel || !data || !data.bloques) return;
+        const b = data.bloques;
+        const totalAgentes = Array.isArray(b.agentes)
+          ? b.agentes.length
+          : Array.isArray(b.departamentos)
+          ? b.departamentos.reduce((acc: number, d: any) => acc + (d.agentes_total || 0), 0)
+          : 0;
+        const conAgentesDepts = Array.isArray(b.departamentos)
+          ? b.departamentos.filter(
+              (d: any) => d.estado === 'con-agentes' || (d.agentes_total && d.agentes_total > 0)
+            ).length
+          : 0;
+
+        if (totalAgentes > 0 && conAgentesDepts > 0) {
+          setCounts({ agentes: totalAgentes, depts: conAgentesDepts });
+        }
+      })
+      .catch(() => {});
+
+    return () => {
+      cancel = true;
+    };
+  }, []);
+
+  const oficinaSubtitulo = counts
+    ? `${counts.agentes} agentes · ${counts.depts} departamentos`
+    : null;
 
   const repos = alcancesMeta?.alcances?.find((a) => a.tipo === 'proyectos')?.repos || [];
 
@@ -96,7 +130,9 @@ export const AppSidebar: React.FC = () => {
                 sidebarOpen
                   ? undefined
                   : alcance === 'oficina-ai'
-                  ? 'Oficina AI (49 agentes · 6 depts)'
+                  ? oficinaSubtitulo
+                    ? `Oficina AI (${oficinaSubtitulo})`
+                    : 'Oficina AI'
                   : 'Proyectos'
               }
               aria-expanded={alcanceDropdownOpen}
@@ -116,13 +152,17 @@ export const AppSidebar: React.FC = () => {
                   <div className="text-sm font-semibold text-sidebar-foreground truncate leading-tight">
                     {alcance === 'oficina-ai' ? 'Oficina AI' : 'Proyectos'}
                   </div>
-                  <div className="text-xs text-sidebar-foreground/70 truncate leading-tight mt-0.5">
-                    {alcance === 'oficina-ai'
-                      ? '49 agentes · 6 departamentos'
-                      : repo === 'todos'
-                      ? 'Todos los repositorios'
-                      : repo}
-                  </div>
+                  {alcance === 'oficina-ai' ? (
+                    oficinaSubtitulo && (
+                      <div className="text-xs text-sidebar-foreground/70 truncate leading-tight mt-0.5">
+                        {oficinaSubtitulo}
+                      </div>
+                    )
+                  ) : (
+                    <div className="text-xs text-sidebar-foreground/70 truncate leading-tight mt-0.5">
+                      {repo === 'todos' ? 'Todos los repositorios' : repo}
+                    </div>
+                  )}
                 </div>
               )}
 
@@ -178,9 +218,11 @@ export const AppSidebar: React.FC = () => {
                     <Building2 className="w-4 h-4 text-action" />
                     <div>
                       <div className="leading-tight font-semibold">Oficina AI</div>
-                      <div className="text-xs text-sidebar-foreground/70">
-                        49 agentes · 6 departamentos
-                      </div>
+                      {oficinaSubtitulo && (
+                        <div className="text-xs text-sidebar-foreground/70">
+                          {oficinaSubtitulo}
+                        </div>
+                      )}
                     </div>
                   </div>
                   {alcance === 'oficina-ai' && <Check className="w-3.5 h-3.5 text-action" />}
@@ -472,19 +514,19 @@ export const AppSidebar: React.FC = () => {
               'w-full h-12 flex items-center gap-2 px-2 rounded-md hover:bg-sidebar-accent transition-colors cursor-pointer select-none',
               !sidebarOpen && 'justify-center px-0'
             )}
-            title={sidebarOpen ? undefined : 'Juanse Correa'}
+            title={sidebarOpen ? undefined : 'Usuario de ejemplo'}
           >
             {/* Avatar redondo de 32 px */}
             <div className="w-8 h-8 rounded-full bg-sidebar-accent text-sidebar-accent-foreground flex items-center justify-center font-semibold text-xs border border-sidebar-border shrink-0">
-              JC
+              UE
             </div>
             {sidebarOpen && (
               <div className="flex-1 min-w-0">
                 <div className="text-sm font-semibold text-sidebar-foreground truncate leading-none">
-                  Juanse Correa
+                  Usuario de ejemplo
                 </div>
                 <div className="text-xs text-sidebar-foreground/70 truncate leading-none mt-1">
-                  juansebascorrea2011@gmail.com
+                  usuario@ejemplo.com
                 </div>
               </div>
             )}
