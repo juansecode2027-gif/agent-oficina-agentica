@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowRight, Bot, Check, AlertTriangle, HelpCircle, Activity } from 'lucide-react';
+import { Bot, Check, AlertTriangle, ArrowRight } from 'lucide-react';
 import { useDashboardStore } from '../../store/useDashboardStore';
 import { formatValue } from '../../lib/DashboardDataSource';
 import { getDepartmentDotColor } from '../../lib/accents';
@@ -33,11 +33,10 @@ interface ActividadAgentesPanelProps {
   actividad?: ActividadItem[];
 }
 
-// Helper para calcular tiempo relativo legible
 function formatearHoraRelativa(isoString: string): string {
   try {
     const fecha = new Date(isoString);
-    const ahora = new Date('2026-11-18T16:00:00-05:00'); // Fecha base del generador/contrato
+    const ahora = new Date('2026-11-18T16:00:00-05:00');
     const diffMs = ahora.getTime() - fecha.getTime();
     const diffMins = Math.round(diffMs / (1000 * 60));
 
@@ -59,28 +58,27 @@ export const ActividadAgentesPanel: React.FC<ActividadAgentesPanelProps> = ({
   const { modo, navigateTo } = useDashboardStore();
 
   return (
-    <div className="rounded-2xl border border-border bg-surface p-5 space-y-4 shadow-xs flex flex-col justify-between">
+    <div className="rounded-xl border border-border bg-surface p-5 space-y-4 shadow-2xs flex flex-col justify-between">
       <div>
-        {/* Encabezado */}
-        <div className="flex items-center justify-between pb-3 border-b border-border/70">
+        {/* Encabezado estilo Recent Sales */}
+        <div className="flex items-center justify-between pb-3 border-b border-border">
           <div>
-            <h2 className="text-base font-bold text-text tracking-tight flex items-center gap-2">
-              <Activity className="w-4 h-4 text-cyan-500 animate-pulse" />
+            <h3 className="text-sm font-semibold text-text tracking-tight flex items-center gap-2">
               <span>Actividad de los agentes</span>
-            </h2>
+            </h3>
             <p className="text-xs text-text-muted mt-0.5">
-              Últimas acciones registradas en el loop de trabajo agéntico
+              Se registraron {actividad.length} acciones de ejecución esta semana.
             </p>
           </div>
         </div>
 
-        {/* Lista de Actividad */}
-        <div className="mt-3 space-y-2.5">
+        {/* Lista de Actividad estilo Recent Sales */}
+        <div className="mt-3 divide-y divide-border/60">
           {actividad.length === 0 ? (
-            <div className="p-8 rounded-xl border border-dashed border-border flex flex-col items-center justify-center text-center">
+            <div className="py-8 flex flex-col items-center justify-center text-center">
               <Bot className="w-8 h-8 text-text-muted mb-2 opacity-50" />
               <p className="text-xs text-text-muted max-w-xs">
-                Todavía ningún agente ha trabajado. Cuando se dispare el primero, aquí verás qué hizo.
+                Todavía ningún agente ha trabajado en este alcance.
               </p>
             </div>
           ) : (
@@ -90,89 +88,69 @@ export const ActividadAgentesPanel: React.FC<ActividadAgentesPanelProps> = ({
               const dotColor = getDepartmentDotColor(deptId, modo);
               const horaRel = formatearHoraRelativa(act.cuando);
 
-              // Iniciales del agente
               const iniciales = act.agente.nombre
                 .split(' ')
                 .map((n) => n[0])
                 .slice(0, 2)
                 .join('');
 
-              // Estado: DEVUELTO usa color de alerta; las demás ok o neutro
-              const est = (act.estado || '').toLowerCase();
-              const isDevuelto = est === 'devuelto';
-              const isOk = est === 'ok' || est === 'hecho';
+              const isDevuelto = (act.estado || '').toLowerCase() === 'devuelto';
 
               return (
                 <div
                   key={idx}
                   onClick={() => navigateTo(act.ruta as any)}
                   tabIndex={0}
-                  role="link"
+                  role="button"
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' || e.key === ' ') {
                       e.preventDefault();
                       navigateTo(act.ruta as any);
                     }
                   }}
-                  className="group p-3 rounded-xl bg-surface-2/40 hover:bg-surface-2 border border-border/80 hover:border-blue-500/40 transition-all duration-150 cursor-pointer flex items-center justify-between gap-3 shadow-2xs outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                  className="py-3 flex items-center justify-between gap-3 group cursor-pointer hover:bg-surface-2/60 px-2 -mx-2 rounded-lg transition"
                 >
-                  <div className="flex items-center gap-3 min-w-0 flex-1">
-                    {/* Avatar redondo con iniciales */}
-                    <div className="w-8 h-8 rounded-full bg-surface border border-border flex items-center justify-center text-[11px] font-bold text-text shadow-2xs shrink-0">
-                      {iniciales}
-                    </div>
-
-                    <div className="min-w-0 flex-1 space-y-0.5">
-                      {/* Nombre del agente + punto de departamento + hora relativa */}
-                      <div className="flex items-center gap-2 flex-wrap text-xs">
-                        <span className="font-bold text-text truncate group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
-                          {act.agente.nombre}
-                        </span>
-
-                        <span className="flex items-center gap-1 text-[10px] text-text-muted font-medium">
-                          <span
-                            className="w-[9px] h-[9px] rounded-full inline-block shadow-2xs"
-                            style={{ backgroundColor: dotColor }}
-                            title={`Departamento: ${deptNombre}`}
-                          />
-                          <span>{deptNombre}</span>
-                        </span>
-
-                        <span className="text-[10px] text-text-faint font-mono">
-                          · {horaRel}
-                        </span>
-                      </div>
-
-                      {/* Qué hizo + Badge de estado */}
-                      <div className="flex items-center gap-2 text-xs">
-                        <span
-                          className={cn(
-                            'px-1.5 py-0.2 rounded text-[9px] font-mono font-bold uppercase tracking-wider shrink-0 border',
-                            isDevuelto
-                              ? 'bg-amber-100 text-amber-950 border-amber-300 dark:bg-amber-950/70 dark:text-amber-300 dark:border-amber-800'
-                              : isOk
-                              ? 'bg-emerald-100 text-emerald-950 border-emerald-300 dark:bg-emerald-950/70 dark:text-emerald-300 dark:border-emerald-800'
-                              : 'bg-surface-2 text-text-muted border-border'
-                          )}
-                        >
-                          {act.estado.toUpperCase()}
-                        </span>
-
-                        <p className="text-xs text-text-muted truncate">
-                          {act.que_hizo ? act.que_hizo : 'Sin detalle (solo cantidades)'}
-                        </p>
-                      </div>
-                    </div>
+                  {/* Avatar redondo con anillo fino del color de su departamento */}
+                  <div
+                    className="w-9 h-9 rounded-full flex items-center justify-center text-xs font-bold font-mono text-text shadow-2xs shrink-0 border"
+                    style={{
+                      borderColor: dotColor,
+                      backgroundColor: `${dotColor}18`,
+                    }}
+                    title={`Departamento: ${deptNombre}`}
+                  >
+                    {iniciales}
                   </div>
 
-                  {/* Tokens y acción "Ir →" */}
-                  <div className="flex items-center gap-3 shrink-0 text-right">
-                    <span className="text-xs font-mono font-semibold text-text">
-                      {formatValue(act.tokens, 'tokens', 'entero')}
-                    </span>
+                  {/* Nombre en negrita + línea gris debajo */}
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-2">
+                      <h4 className="text-xs font-semibold text-text truncate group-hover:text-action transition-colors">
+                        {act.agente.nombre}
+                      </h4>
+                      <span className="text-[10px] text-text-faint font-mono">
+                        · {horaRel}
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-text-muted truncate mt-0.5">
+                      {act.que_hizo || 'Sin detalle (solo cantidades)'}
+                    </p>
+                  </div>
 
-                    <span className="text-xs font-semibold text-blue-600 dark:text-blue-400 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity flex items-center gap-0.5">
-                      Ir <ArrowRight className="w-3 h-3" />
+                  {/* Valor en números tabulares a la derecha */}
+                  <div className="text-right shrink-0">
+                    <div className="font-mono text-xs font-semibold text-text tabular-nums">
+                      +{formatValue(act.tokens, 'tokens', 'entero')}
+                    </div>
+                    <span
+                      className={cn(
+                        'inline-flex items-center gap-1 text-[9px] font-mono uppercase px-1.5 py-0.2 rounded mt-0.5',
+                        isDevuelto
+                          ? 'bg-state-alerta text-white font-bold'
+                          : 'text-text-muted bg-surface-2 border border-border'
+                      )}
+                    >
+                      {act.estado}
                     </span>
                   </div>
                 </div>
@@ -182,9 +160,9 @@ export const ActividadAgentesPanel: React.FC<ActividadAgentesPanelProps> = ({
         </div>
       </div>
 
-      {/* Nota de privacidad al pie */}
-      <div className="pt-3 border-t border-border/60 text-[11px] text-text-faint">
-        Para repositorios externos solo se muestran códigos y cantidades, nunca el texto de lo que hizo el agente.
+      <div className="pt-3 border-t border-border text-[11px] text-text-faint flex items-center justify-between">
+        <span>Datos derivados del historial de ejecución</span>
+        <ArrowRight className="w-3.5 h-3.5 text-text-muted" />
       </div>
     </div>
   );

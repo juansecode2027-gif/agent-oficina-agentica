@@ -17,6 +17,7 @@ import {
 import { SectionHeader } from '../components/common/SectionHeader';
 import { SectionPillsNav } from '../components/common/SectionPillsNav';
 import { EmptyState } from '../components/common/EmptyState';
+import { DottedAreaChart } from '../components/dashboard/DottedAreaChart';
 import { cn } from '../lib/utils';
 
 interface GastoPorAgente {
@@ -141,54 +142,25 @@ export const CostosPage: React.FC = () => {
       {/* Fila de navegación rápida entre secciones */}
       <SectionPillsNav />
 
-      {/* 1. Serie Temporal de Consumo (Área con Acento Ámbar) */}
+      {/* 1. Serie Temporal de Consumo (Dotted Area Chart como la plantilla) */}
       {serie.length > 0 && (
         <div className="p-5 rounded-xl border border-border bg-surface space-y-4 shadow-xs">
-          <div className="flex items-center justify-between border-b border-border pb-3">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-text-muted">
-              Gasto Estimado en el Tiempo
-            </h3>
-            <span className="text-xs font-mono font-bold text-amber-600 dark:text-amber-400">
-              Total acumulado: {formatValue(total?.costo_usd, 'usd', 'usd')}
-            </span>
-          </div>
+          <DottedAreaChart
+            data={serie.map((s) => ({
+              label: s.fecha,
+              value1: s.costo_usd,
+            }))}
+            title="Gasto Estimado en el Tiempo"
+            subtitle={`Total acumulado: ${formatValue(total?.costo_usd, 'usd', 'usd')}`}
+            serie1Name="USD"
+            height={160}
+          />
 
-          <div className="w-full h-44 relative flex items-center justify-center">
-            <svg
-              className="w-full h-full overflow-visible"
-              viewBox="0 0 600 140"
-              preserveAspectRatio="none"
-            >
-              <defs>
-                <linearGradient id="amberCostGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#f59e0b" stopOpacity={0.25} />
-                  <stop offset="100%" stopColor="#f59e0b" stopOpacity={0.0} />
-                </linearGradient>
-              </defs>
-
-              <path
-                d="M 20,140 L 20,60 C 150,55 300,10 450,15 C 520,40 550,85 580,85 L 580,140 Z"
-                fill="url(#amberCostGrad)"
-              />
-              <path
-                d="M 20,60 C 150,55 300,10 450,15 C 520,40 550,85 580,85"
-                fill="none"
-                stroke="#f59e0b"
-                strokeWidth="2.5"
-                strokeDasharray="4 4"
-                strokeLinecap="round"
-              />
-              <circle cx="20" cy="60" r="4" fill="#f59e0b" />
-              <circle cx="300" cy="10" r="4" fill="#f59e0b" />
-              <circle cx="580" cy="85" r="4" fill="#f59e0b" />
-            </svg>
-          </div>
-
-          <div className="grid grid-cols-3 gap-2 text-center text-xs font-mono pt-2 border-t border-border">
+          <div className="grid grid-cols-3 gap-2 text-center text-xs font-mono pt-3 border-t border-border">
             {serie.map((s, idx) => (
-              <div key={idx}>
-                <span className="text-text-faint block text-[10px]">{s.fecha}</span>
-                <span className="font-bold text-text">
+              <div key={idx} className="bg-surface-2/40 p-2 rounded-lg">
+                <span className="text-text-faint block text-[10px] uppercase">{s.fecha}</span>
+                <span className="font-bold text-text text-sm">
                   {formatValue(s.costo_usd, 'usd', 'usd')}
                 </span>
                 <span className="text-[10px] text-text-muted block font-sans">

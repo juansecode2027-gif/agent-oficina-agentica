@@ -8,9 +8,8 @@ import {
   Award,
   DollarSign,
   TrendingUp,
-  Clock,
-  Sparkles,
-  Layers,
+  TrendingDown,
+  ArrowUpRight,
 } from 'lucide-react';
 import { useDashboardStore, RouteId } from '../store/useDashboardStore';
 import {
@@ -18,7 +17,7 @@ import {
   SectionPayload,
   formatValue,
 } from '../lib/DashboardDataSource';
-import { ROUTE_ACCENTS, getStatusBadge } from '../lib/accents';
+import { ROUTE_ACCENTS } from '../lib/accents';
 import { SectionHeader } from '../components/common/SectionHeader';
 import { EmptyState } from '../components/common/EmptyState';
 import {
@@ -79,7 +78,6 @@ export const InicioPage: React.FC = () => {
   const [data, setData] = useState<SectionPayload<BloquesInicio> | null>(null);
   const [loading, setLoading] = useState(true);
 
-  // Referencias a los botones de la franja para teclas 1 a 6
   const buttonRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   useEffect(() => {
@@ -127,21 +125,21 @@ export const InicioPage: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="space-y-6 animate-pulse">
-        <div className="h-28 bg-surface-2 rounded-xl"></div>
-        <div className="grid grid-cols-2 min-[620px]:grid-cols-3 min-[1180px]:grid-cols-6 gap-3">
+      <div className="space-y-4 animate-pulse" aria-busy="true">
+        <div className="h-24 bg-surface-2 rounded-xl"></div>
+        <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-4">
           {[1, 2, 3, 4, 5, 6].map((i) => (
-            <div key={i} className="h-44 bg-surface-2 rounded-xl"></div>
+            <div key={i} className="h-36 bg-surface-2 rounded-xl"></div>
           ))}
         </div>
-        <div className="h-96 bg-surface-2 rounded-xl mt-6"></div>
+        <div className="h-80 bg-surface-2 rounded-xl mt-4"></div>
       </div>
     );
   }
 
   if (!data) {
     return (
-      <div className="space-y-6">
+      <div className="space-y-4">
         <EmptyState
           titulo="Error al cargar Inicio"
           mensaje="No se pudo obtener la configuración de inicio para este alcance."
@@ -160,8 +158,8 @@ export const InicioPage: React.FC = () => {
   } = data.bloques || {};
 
   return (
-    <div className="space-y-8">
-      {/* 1. Encabezado con Aviso «Datos de ejemplo», Título «Inicio» y Pregunta */}
+    <div className="space-y-4">
+      {/* 1. Encabezado de Sección Oficial */}
       <SectionHeader
         routeId="inicio"
         numero={null}
@@ -169,21 +167,17 @@ export const InicioPage: React.FC = () => {
         pregunta={data.pregunta}
         ejemplo={data.ejemplo}
         estadoDatos={data.estado_datos}
-        kpis={[]} // Los KPIs se renderizan abajo en su posición estructurada
+        kpis={[]}
       />
 
-      {/* 2. Franja de accesos: una sola fila con los seis botones (teclas 1 a 6) */}
+      {/* 2. Franja de accesos: fila con los seis botones (teclas 1 a 6) */}
       <div className="space-y-2">
-        <div className="flex items-center justify-between">
-          <span className="text-[11px] font-mono uppercase tracking-wider text-text-faint font-medium">
-            Ir a una sección · teclas 1 a 6
-          </span>
-          <span className="text-[11px] font-mono text-text-faint">
-            Enter para entrar
-          </span>
+        <div className="flex items-center justify-between text-[11px] font-mono text-text-faint">
+          <span>Ir a una sección · teclas 1 a 6</span>
+          <span>Enter para entrar</span>
         </div>
 
-        <div className="grid grid-cols-2 min-[620px]:grid-cols-3 min-[1180px]:grid-cols-6 gap-3">
+        <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-4">
           {tarjetas.map((t, idx) => {
             const metaRuta = alcancesMeta?.rutas?.find((r) => r.id === t.ruta);
             const routeNum = metaRuta?.numero ?? idx + 1;
@@ -202,42 +196,29 @@ export const InicioPage: React.FC = () => {
                   buttonRefs.current[idx] = el;
                 }}
                 onClick={() => setActiveRoute(t.ruta)}
-                className={cn(
-                  'group p-3.5 rounded-xl border bg-surface border-border text-left transition-all duration-150 cursor-pointer',
-                  'flex flex-col justify-between h-48 select-none shadow-xs outline-none',
-                  'hover:-translate-y-px hover:shadow-md focus-visible:-translate-y-px focus-visible:ring-2 focus-visible:ring-offset-2'
-                )}
-                style={
-                  {
-                    '--hover-border': accentHex,
-                  } as React.CSSProperties
-                }
-                onMouseEnter={(e) => (e.currentTarget.style.borderColor = accentHex)}
-                onMouseLeave={(e) => (e.currentTarget.style.borderColor = '')}
-                onFocus={(e) => (e.currentTarget.style.borderColor = accentHex)}
-                onBlur={(e) => (e.currentTarget.style.borderColor = '')}
+                className="group p-4 rounded-xl border border-border bg-surface text-left transition-all hover:border-action cursor-pointer flex flex-col justify-between h-44 shadow-2xs outline-none focus-visible:ring-2 focus-visible:ring-action"
                 title={`Sección ${routeNum}: ${routeName} (Tecla ${routeNum})`}
               >
-                {/* Cabecera del botón: Pastilla con ícono al 15% de fondo, nombre y número */}
                 <div>
                   <div className="flex items-center justify-between gap-1.5">
-                    <div className="flex items-center gap-1.5 min-w-0">
+                    <div className="flex items-center gap-2 min-w-0">
                       <div
-                        className="w-6 h-6 rounded-md flex items-center justify-center shrink-0"
+                        className="w-6 h-6 rounded-md flex items-center justify-center shrink-0 border"
                         style={{
-                          backgroundColor: `${accentHex}20`,
+                          borderColor: `${accentHex}40`,
+                          backgroundColor: `${accentHex}15`,
                           color: accentHex,
                         }}
                       >
                         <Icon className="w-3.5 h-3.5" />
                       </div>
-                      <span className="text-xs font-semibold text-text truncate group-hover:text-text transition-colors">
+                      <span className="text-xs font-semibold text-text truncate">
                         {routeName}
                       </span>
                     </div>
 
                     <span
-                      className="w-4 h-4 rounded-full flex items-center justify-center text-[10px] font-mono font-bold shrink-0 text-white shadow-2xs"
+                      className="w-4 h-4 rounded-full flex items-center justify-center text-[10px] font-mono font-bold shrink-0 text-white"
                       style={{ backgroundColor: accentHex }}
                     >
                       {routeNum}
@@ -248,26 +229,25 @@ export const InicioPage: React.FC = () => {
                   <div className="mt-3">
                     <div
                       className={cn(
-                        'tabular-nums tracking-tight',
+                        'tabular-nums tracking-tight font-mono',
                         isNull
-                          ? 'text-xs text-text-faint font-mono italic mt-1'
+                          ? 'text-xs text-text-faint italic mt-1 font-normal'
                           : 'text-2xl font-bold text-text leading-tight'
                       )}
                     >
                       {displayVal}
                     </div>
 
-                    {/* Subtítulo en una sola línea, gris, con puntos suspensivos */}
                     <div className="text-[11px] text-text-muted mt-1 truncate">
                       {t.subtitulo}
                     </div>
                   </div>
                 </div>
 
-                {/* Pie del botón: Alerta o «Operación normal» y etiqueta «ejemplo» */}
-                <div className="pt-2 border-t border-border/70 flex items-center justify-between text-[10px]">
+                {/* Pie del botón */}
+                <div className="pt-2 border-t border-border flex items-center justify-between text-[10px]">
                   {t.alerta ? (
-                    <div className="flex items-center gap-1 text-amber-600 dark:text-amber-400 font-medium truncate max-w-[85%]">
+                    <div className="flex items-center gap-1 text-state-alerta font-medium truncate max-w-[85%]">
                       <AlertTriangle className="w-3 h-3 shrink-0" />
                       <span className="truncate">{t.alerta.texto}</span>
                     </div>
@@ -276,7 +256,7 @@ export const InicioPage: React.FC = () => {
                   )}
 
                   {data.ejemplo && (
-                    <span className="px-1 py-0.2 rounded text-[9px] font-mono uppercase tracking-wider text-text-faint bg-surface-2 border border-border/60">
+                    <span className="px-1 py-0.2 rounded text-[9px] font-mono uppercase tracking-wider text-text-faint bg-surface-2 border border-border">
                       ejemplo
                     </span>
                   )}
@@ -287,104 +267,95 @@ export const InicioPage: React.FC = () => {
         </div>
       </div>
 
-      {/* =========================================================================
-          PARTE DE ABAJO DE INICIO: SALUDO + 4 KPIS + FILA 1 + FILA 2
-         ========================================================================= */}
-
-      {/* 1. Saludo personalizado */}
+      {/* 3. Saludo estilo Overview (Hi, Welcome back 👋) */}
       {saludo && (
-        <div className="pt-2 space-y-1">
+        <div className="pt-2">
           <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-text">
             {saludo.titulo}
           </h2>
-          <p className="text-xs sm:text-sm text-text-muted font-medium">
+          <p className="text-xs sm:text-sm text-text-muted mt-0.5">
             {saludo.subtitulo}
           </p>
         </div>
       )}
 
-      {/* 2. Cuatro indicadores (kpis en el orden del archivo) */}
+      {/* 4. Cuatro indicadores (Overview KPI Cards pattern) */}
       {data.kpis && data.kpis.length > 0 && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {data.kpis.map((kpi) => {
-            const status = getStatusBadge(kpi.estado);
             const isNull = kpi.valor === null || kpi.valor === undefined;
-            const displayVal = formatValue(kpi.valor, kpi.unidad, kpi.formato);
-
-            // Acentos semánticos según el KPI
+            const displayVal = formatValue(kpi.valor, kpi.unidad as any, kpi.formato as any);
             const isAlerta = kpi.estado === 'alerta';
-            const isGasto = kpi.id.includes('gasto');
-            const accentLineColor = isAlerta
-              ? modo === 'claro' ? '#c2410c' : '#fb923c'
-              : isGasto
-              ? modo === 'claro' ? '#2563eb' : '#3b82f6'
-              : modo === 'claro' ? '#6d28d9' : '#a78bfa';
+            const isOk = kpi.estado === 'ok';
 
             return (
               <div
                 key={kpi.id}
-                className="rounded-xl border bg-surface p-4 flex flex-col justify-between transition-all duration-200 shadow-2xs hover:shadow-md hover:-translate-y-0.5 relative overflow-hidden border-border"
+                className="p-4 rounded-xl border border-border bg-surface flex flex-col justify-between shadow-2xs hover:border-text-muted/40 transition-all"
               >
-                {/* Remate superior de acento estructural */}
-                <div
-                  className="absolute top-0 left-0 right-0 h-[2.5px]"
-                  style={{ backgroundColor: accentLineColor }}
-                />
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-medium text-text-muted line-clamp-1">
+                      {kpi.etiqueta}
+                    </span>
 
-                {/* Etiqueta pequeña y gris arriba + Estado con ícono y texto */}
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-medium text-text-muted line-clamp-1">
-                    {kpi.etiqueta}
-                  </span>
+                    {/* Pastilla de tendencia en la esquina superior derecha */}
+                    {isAlerta ? (
+                      <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[10px] font-mono font-semibold border border-state-alerta/30 text-state-alerta">
+                        <TrendingDown className="w-2.5 h-2.5" />
+                        <span>atención</span>
+                      </span>
+                    ) : isOk ? (
+                      <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[10px] font-mono font-semibold border border-state-ok/30 text-state-ok">
+                        <TrendingUp className="w-2.5 h-2.5" />
+                        <span>óptimo</span>
+                      </span>
+                    ) : null}
+                  </div>
 
-                  <span
-                    className={cn(
-                      'px-1.5 py-0.5 rounded text-[10px] font-semibold flex items-center gap-1 shrink-0',
-                      status.classes
-                    )}
-                  >
-                    <span>{status.icon}</span>
-                    <span className="text-[9px] uppercase font-mono">{status.label}</span>
-                  </span>
-                </div>
-
-                {/* Número grande en monospace tabular */}
-                <div className="mt-3">
-                  <div
-                    className={cn(
-                      'font-bold tracking-tight font-mono',
-                      isNull
-                        ? 'text-sm text-text-faint italic'
-                        : 'text-3xl text-text'
-                    )}
-                  >
-                    {displayVal}
+                  <div className="mt-2">
+                    <span
+                      className={cn(
+                        'font-mono tracking-tight tabular-nums',
+                        isNull
+                          ? 'text-sm text-text-faint italic font-normal'
+                          : 'text-2xl sm:text-3xl font-semibold text-text'
+                      )}
+                    >
+                      {displayVal}
+                    </span>
                   </div>
                 </div>
 
-                {/* Variación o nota abajo */}
-                {kpi.detalle ? (
-                  <div className="mt-3 pt-2 border-t border-border/60 text-[11px] text-text-faint flex items-center gap-1.5">
-                    <Clock className="w-3 h-3 text-text-muted shrink-0" />
-                    <span className="truncate">{kpi.detalle}</span>
+                {/* Línea divisoria y parte inferior */}
+                <div className="border-t border-border mt-3 pt-2">
+                  <div className="text-xs font-semibold text-text flex items-center gap-1 line-clamp-1">
+                    <span
+                      className={cn(
+                        'truncate',
+                        isAlerta ? 'text-state-alerta' : isOk ? 'text-state-ok' : 'text-text'
+                      )}
+                    >
+                      {kpi.detalle || 'Operación normal'}
+                    </span>
+                    <ArrowUpRight className="w-3 h-3 text-text-faint shrink-0" />
                   </div>
-                ) : (
-                  <div className="mt-3 pt-2 border-t border-border/60 text-[10px] text-text-faint font-mono">
-                    <span>Sin notas adicionales</span>
-                  </div>
-                )}
+                  <span className="text-[10px] text-text-muted block mt-0.5">
+                    Métrica de control en tiempo real
+                  </span>
+                </div>
               </div>
             );
           })}
         </div>
       )}
 
-      {/* 3. Fila 1 (dos columnas, 1.75 : 1): Balance de gasto + Bandeja de decisiones */}
-      <div className="grid grid-cols-1 lg:grid-cols-[1.75fr_1fr] gap-6 items-start">
+      {/* 5. Fila 1: Balance de gasto (60%) + Bandeja de decisiones (40%) */}
+      <div className="grid grid-cols-1 lg:grid-cols-[1.75fr_1fr] gap-4 items-start">
         {balance_gasto ? (
           <BalanceGastoPanel data={balance_gasto} />
         ) : (
-          <div className="rounded-2xl border border-border bg-surface p-6">
+          <div className="rounded-xl border border-border bg-surface p-6">
             <EmptyState
               titulo="Balance de gasto"
               mensaje="Sin datos de balance de gasto todavía para este alcance."
@@ -395,8 +366,8 @@ export const InicioPage: React.FC = () => {
         <BandejaDecisionesPanel aprobaciones={aprobaciones} />
       </div>
 
-      {/* 4. Fila 2 (mismas proporciones 1.75 : 1): Actividad de los agentes + Tokens frente al tope */}
-      <div className="grid grid-cols-1 lg:grid-cols-[1.75fr_1fr] gap-6 items-start">
+      {/* 6. Fila 2: Actividad de los agentes (60%) + Tokens frente al tope (40%) */}
+      <div className="grid grid-cols-1 lg:grid-cols-[1.75fr_1fr] gap-4 items-start">
         <ActividadAgentesPanel actividad={actividad} />
         <TokensTopePanel data={tokens_por_corrida} />
       </div>

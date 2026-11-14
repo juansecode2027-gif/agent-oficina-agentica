@@ -1,9 +1,20 @@
 import React, { useState } from 'react';
 import {
   LayoutDashboard,
+  Users,
+  Repeat,
+  ShieldCheck,
+  Cpu,
+  CheckCircle2,
+  Coins,
+  ChevronDown,
+  ChevronRight,
+  ChevronsUpDown,
+  Building2,
+  FolderGit2,
+  Check,
   FolderKanban,
   Box,
-  Users,
   Kanban,
   MessageSquare,
   Sparkles,
@@ -11,15 +22,10 @@ import {
   CodeXml,
   Shapes,
   Crown,
-  ChevronDown,
-  ChevronRight,
-  ChevronsUpDown,
-  Building2,
-  FolderGit2,
-  Check,
 } from 'lucide-react';
-import { useDashboardStore } from '../../store/useDashboardStore';
+import { useDashboardStore, RouteId } from '../../store/useDashboardStore';
 import { cn } from '../../lib/utils';
+import { getDepartmentDotColor } from '../../lib/accents';
 
 export const AppSidebar: React.FC = () => {
   const {
@@ -31,24 +37,35 @@ export const AppSidebar: React.FC = () => {
     setRepo,
     alcancesMeta,
     sidebarOpen,
+    departamento: activeDept,
+    setDepartamento,
+    modo,
   } = useDashboardStore();
 
-  const [formsOpen, setFormsOpen] = useState(true);
+  const [agentesExpanded, setAgentesExpanded] = useState(true);
+  const [ejemplosExpanded, setEjemplosExpanded] = useState(false);
   const [alcanceDropdownOpen, setAlcanceDropdownOpen] = useState(false);
 
   const sidebarWidth = !sidebarOpen ? 'w-16' : 'w-64';
 
-  const isDashboardActive = activeRoute === 'inicio' || activeRoute === 'overview';
+  const departamentos = [
+    { id: 'ai-engineering', nombre: 'AI Engineering', count: 12 },
+    { id: 'frontend-ux', nombre: 'Frontend y UX', count: 7 },
+    { id: 'backend-apis', nombre: 'Backend y APIs', count: 9 },
+    { id: 'datos-sql', nombre: 'Datos y SQL', count: 8 },
+    { id: 'marketing-digital', nombre: 'Marketing digital', count: 7 },
+    { id: 'recepcion-triaje', nombre: 'Recepción y triaje', count: 6 },
+  ];
+
+  const repos = alcancesMeta?.alcances?.find((a) => a.tipo === 'proyectos')?.repos || [];
 
   const navItemClass = (isActive: boolean) =>
     cn(
-      'flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-all duration-150 select-none cursor-pointer',
+      'w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-all select-none cursor-pointer text-left',
       isActive
-        ? 'bg-blue-600 text-white font-medium shadow-xs shadow-blue-500/20'
+        ? 'bg-blue-600/10 dark:bg-blue-950/40 text-text font-medium'
         : 'text-text-muted hover:text-text hover:bg-surface-2'
     );
-
-  const repos = alcancesMeta?.alcances?.find((a) => a.tipo === 'proyectos')?.repos || [];
 
   return (
     <aside
@@ -57,45 +74,46 @@ export const AppSidebar: React.FC = () => {
         sidebarWidth
       )}
     >
-      {/* Selector de Alcance (Arriba, estilo caja shadcn con flechas arriba/abajo) */}
+      {/* 1. Selector de Alcance (Estilo Organization Switcher de la plantilla) */}
       <div className="p-3 border-b border-border relative">
         <div
           onClick={() => setAlcanceDropdownOpen(!alcanceDropdownOpen)}
           className={cn(
-            'flex items-center gap-3 p-2 rounded-xl bg-surface-2/80 hover:bg-surface-2 transition cursor-pointer border border-border',
+            'flex items-center gap-3 p-2 rounded-xl bg-surface-2/60 hover:bg-surface-2 transition cursor-pointer border border-border',
             !sidebarOpen && 'justify-center p-1'
           )}
-          title="Cambiar alcance o repositorio"
+          title="Cambiar alcance o proyecto"
         >
-          <div className="w-8 h-8 rounded-lg bg-orange-600 flex items-center justify-center shrink-0 shadow-xs shadow-orange-600/30">
+          {/* Cuadrado de acción naranja */}
+          <div className="w-8 h-8 rounded-lg bg-action text-action-t flex items-center justify-center shrink-0 shadow-xs font-bold text-sm">
             {alcance === 'oficina-ai' ? (
-              <Building2 className="w-4 h-4 text-white" />
+              <Building2 className="w-4 h-4" />
             ) : (
-              <FolderGit2 className="w-4 h-4 text-white" />
+              <FolderGit2 className="w-4 h-4" />
             )}
           </div>
 
           {sidebarOpen && (
             <div className="flex-1 min-w-0">
-              <div className="text-xs font-semibold text-text truncate">
+              <div className="text-xs font-bold text-text truncate">
                 {alcance === 'oficina-ai' ? 'Oficina AI' : 'Proyectos'}
               </div>
               <div className="text-[11px] text-text-muted truncate">
                 {alcance === 'oficina-ai'
-                  ? 'AI Engineering'
+                  ? '49 agentes · 6 departamentos'
                   : repo === 'todos'
-                  ? 'Todos los repos'
+                  ? 'Todos los repositorios'
                   : repo}
               </div>
             </div>
           )}
 
           {sidebarOpen && (
-            <ChevronsUpDown className="w-4 h-4 text-text-muted shrink-0" />
+            <ChevronsUpDown className="w-4 h-4 text-text-faint shrink-0" />
           )}
         </div>
 
-        {/* Dropdown de Selección de Alcance */}
+        {/* Dropdown de Alcances */}
         {alcanceDropdownOpen && sidebarOpen && (
           <div className="absolute top-full left-3 right-3 mt-1.5 p-2 bg-surface rounded-xl border border-border shadow-2xl z-50 space-y-2 animate-in fade-in zoom-in-95 duration-100">
             <div className="text-[10px] uppercase font-bold text-text-faint px-2 tracking-wider">
@@ -103,7 +121,6 @@ export const AppSidebar: React.FC = () => {
             </div>
 
             <div className="space-y-1">
-              {/* Opción 1: Oficina AI */}
               <button
                 onClick={() => {
                   setAlcance('oficina-ai');
@@ -112,21 +129,20 @@ export const AppSidebar: React.FC = () => {
                 className={cn(
                   'w-full flex items-center justify-between p-2 rounded-lg text-xs transition cursor-pointer text-left',
                   alcance === 'oficina-ai'
-                    ? 'bg-blue-600/10 text-blue-600 dark:text-blue-400 font-semibold'
+                    ? 'bg-action/10 text-action font-semibold'
                     : 'text-text hover:bg-surface-2'
                 )}
               >
                 <div className="flex items-center gap-2">
-                  <Building2 className="w-3.5 h-3.5 text-orange-500" />
+                  <Building2 className="w-4 h-4 text-action" />
                   <div>
-                    <div className="leading-tight">Oficina AI</div>
-                    <div className="text-[10px] text-text-muted">AI Engineering</div>
+                    <div className="leading-tight font-bold">Oficina AI</div>
+                    <div className="text-[10px] text-text-muted">49 agentes · 6 depts</div>
                   </div>
                 </div>
-                {alcance === 'oficina-ai' && <Check className="w-3.5 h-3.5 text-blue-500" />}
+                {alcance === 'oficina-ai' && <Check className="w-3.5 h-3.5 text-action" />}
               </button>
 
-              {/* Opción 2: Proyectos (Todos) */}
               <button
                 onClick={() => {
                   setAlcance('proyectos');
@@ -136,24 +152,23 @@ export const AppSidebar: React.FC = () => {
                 className={cn(
                   'w-full flex items-center justify-between p-2 rounded-lg text-xs transition cursor-pointer text-left',
                   alcance === 'proyectos' && repo === 'todos'
-                    ? 'bg-blue-600/10 text-blue-600 dark:text-blue-400 font-semibold'
+                    ? 'bg-action/10 text-action font-semibold'
                     : 'text-text hover:bg-surface-2'
                 )}
               >
                 <div className="flex items-center gap-2">
-                  <FolderGit2 className="w-3.5 h-3.5 text-cyan-500" />
+                  <FolderGit2 className="w-4 h-4 text-chart-1" />
                   <div>
-                    <div className="leading-tight">Proyectos</div>
+                    <div className="leading-tight font-bold">Proyectos</div>
                     <div className="text-[10px] text-text-muted">Todos los repositorios</div>
                   </div>
                 </div>
                 {alcance === 'proyectos' && repo === 'todos' && (
-                  <Check className="w-3.5 h-3.5 text-blue-500" />
+                  <Check className="w-3.5 h-3.5 text-action" />
                 )}
               </button>
             </div>
 
-            {/* Repositorios individuales si existen */}
             {repos.length > 0 && (
               <div className="pt-2 border-t border-border space-y-1 max-h-36 overflow-y-auto">
                 <div className="text-[10px] uppercase font-bold text-text-faint px-2 tracking-wider">
@@ -170,13 +185,13 @@ export const AppSidebar: React.FC = () => {
                     className={cn(
                       'w-full flex items-center justify-between px-2 py-1.5 rounded-lg text-xs transition cursor-pointer text-left',
                       alcance === 'proyectos' && repo === r.id
-                        ? 'bg-blue-600/10 text-blue-600 dark:text-blue-400 font-semibold'
+                        ? 'bg-action/10 text-action font-semibold'
                         : 'text-text hover:bg-surface-2'
                     )}
                   >
                     <span className="truncate">{r.nombre}</span>
                     {alcance === 'proyectos' && repo === r.id && (
-                      <Check className="w-3.5 h-3.5 text-blue-500 shrink-0" />
+                      <Check className="w-3.5 h-3.5 text-action shrink-0" />
                     )}
                   </button>
                 ))}
@@ -186,202 +201,284 @@ export const AppSidebar: React.FC = () => {
         )}
       </div>
 
-      {/* Navegación Shadcn Original */}
+      {/* 2. Navegación Principal */}
       <div className="flex-1 overflow-y-auto px-3 py-4 space-y-6">
-        {/* Grupo 1: Overview */}
+        {/* GRUPO: OFICINA (Las 7 secciones del contrato) */}
         <div>
           {sidebarOpen && (
-            <div className="px-3 mb-2 font-semibold text-text-faint uppercase tracking-wider text-xs">
-              Overview
+            <div className="px-3 mb-2 font-semibold text-text-faint uppercase tracking-wider text-xs font-mono">
+              Oficina
             </div>
           )}
           <nav className="space-y-1">
+            {/* Inicio */}
             <button
               onClick={() => setActiveRoute('inicio')}
-              className={navItemClass(isDashboardActive)}
-              title="Dashboard"
+              className={navItemClass(activeRoute === 'inicio')}
+              title="Inicio"
             >
-              <LayoutDashboard className="w-4 h-4 shrink-0" />
-              {sidebarOpen && <span>Dashboard</span>}
+              <LayoutDashboard className="w-4 h-4 shrink-0 text-text-muted" />
+              {sidebarOpen && (
+                <div className="flex items-center justify-between flex-1">
+                  <span>Inicio</span>
+                  <span className="px-1.5 py-0.2 rounded-full text-[10px] font-mono font-bold bg-action text-action-t">
+                    3
+                  </span>
+                </div>
+              )}
             </button>
 
+            {/* 1 · Agentes (Desplegable como Forms) */}
+            <div>
+              <div
+                className={cn(
+                  'w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm transition-all cursor-pointer',
+                  activeRoute === 'agentes' && !activeDept
+                    ? 'bg-blue-600/10 dark:bg-blue-950/40 text-text font-medium'
+                    : 'text-text-muted hover:text-text hover:bg-surface-2'
+                )}
+                onClick={() => {
+                  setActiveRoute('agentes');
+                  setDepartamento(null);
+                }}
+                title="1 · Agentes"
+              >
+                <div className="flex items-center gap-3">
+                  <Users className="w-4 h-4 shrink-0 text-text-muted" />
+                  {sidebarOpen && <span>1 · Agentes</span>}
+                </div>
+                {sidebarOpen && (
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-[10px] font-mono text-text-faint">49</span>
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setAgentesExpanded(!agentesExpanded);
+                      }}
+                      className="p-0.5 hover:bg-surface rounded"
+                    >
+                      {agentesExpanded ? (
+                        <ChevronDown className="w-3.5 h-3.5 text-text-muted" />
+                      ) : (
+                        <ChevronRight className="w-3.5 h-3.5 text-text-muted" />
+                      )}
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              {/* Sub-departamentos con línea guía vertical */}
+              {sidebarOpen && agentesExpanded && (
+                <div className="ml-7 mt-1 pl-2 border-l border-border space-y-1">
+                  {departamentos.map((dept) => {
+                    const isSelected = activeRoute === 'agentes' && activeDept === dept.id;
+                    const dotColor = getDepartmentDotColor(dept.id, modo);
+
+                    return (
+                      <button
+                        key={dept.id}
+                        onClick={() => {
+                          setActiveRoute('agentes');
+                          setDepartamento(dept.id);
+                        }}
+                        className={cn(
+                          'w-full flex items-center justify-between px-2 py-1.5 rounded-md text-xs transition cursor-pointer text-left',
+                          isSelected
+                            ? 'text-text font-semibold bg-surface-2'
+                            : 'text-text-muted hover:text-text hover:bg-surface-2/60'
+                        )}
+                      >
+                        <div className="flex items-center gap-2 truncate">
+                          <span
+                            className="w-2 h-2 rounded-full shrink-0"
+                            style={{ backgroundColor: dotColor }}
+                          />
+                          <span className="truncate">{dept.nombre}</span>
+                        </div>
+                        <span className="text-[10px] text-text-faint font-mono ml-1">
+                          {dept.count}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
+            {/* 2 · Loops */}
             <button
-              onClick={() => setActiveRoute('workspaces')}
-              className={navItemClass(activeRoute === 'workspaces')}
-              title="Workspaces"
+              onClick={() => setActiveRoute('loops')}
+              className={navItemClass(activeRoute === 'loops')}
+              title="2 · Loops"
             >
-              <FolderKanban className="w-4 h-4 shrink-0" />
-              {sidebarOpen && <span>Workspaces</span>}
+              <Repeat className="w-4 h-4 shrink-0 text-text-muted" />
+              {sidebarOpen && <span>2 · Loops</span>}
             </button>
 
+            {/* 3 · Arnés */}
             <button
-              onClick={() => setActiveRoute('product')}
-              className={navItemClass(activeRoute === 'product')}
-              title="Product"
+              onClick={() => setActiveRoute('arnes')}
+              className={navItemClass(activeRoute === 'arnes')}
+              title="3 · Arnés"
             >
-              <Box className="w-4 h-4 shrink-0" />
-              {sidebarOpen && <span>Product</span>}
+              <ShieldCheck className="w-4 h-4 shrink-0 text-text-muted" />
+              {sidebarOpen && (
+                <div className="flex items-center justify-between flex-1">
+                  <span>3 · Arnés</span>
+                  <span className="px-1.5 py-0.2 rounded-full text-[10px] font-mono bg-state-alerta text-white font-bold">
+                    81%
+                  </span>
+                </div>
+              )}
             </button>
 
+            {/* 4 · LLMOps */}
             <button
-              onClick={() => setActiveRoute('users')}
-              className={navItemClass(activeRoute === 'users')}
-              title="Users"
+              onClick={() => setActiveRoute('llmops')}
+              className={navItemClass(activeRoute === 'llmops')}
+              title="4 · LLM / LLMOps"
             >
-              <Users className="w-4 h-4 shrink-0" />
-              {sidebarOpen && <span>Users</span>}
+              <Cpu className="w-4 h-4 shrink-0 text-text-muted" />
+              {sidebarOpen && <span>4 · LLM / LLMOps</span>}
             </button>
 
+            {/* 5 · Evals */}
             <button
-              onClick={() => setActiveRoute('kanban')}
-              className={navItemClass(activeRoute === 'kanban')}
-              title="Kanban"
+              onClick={() => setActiveRoute('evals')}
+              className={navItemClass(activeRoute === 'evals')}
+              title="5 · Evals"
             >
-              <Kanban className="w-4 h-4 shrink-0" />
-              {sidebarOpen && <span>Kanban</span>}
+              <CheckCircle2 className="w-4 h-4 shrink-0 text-text-muted" />
+              {sidebarOpen && <span>5 · Evals</span>}
             </button>
 
+            {/* 6 · Costos */}
             <button
-              onClick={() => setActiveRoute('chat')}
-              className={navItemClass(activeRoute === 'chat')}
-              title="Chat"
+              onClick={() => setActiveRoute('costos')}
+              className={navItemClass(activeRoute === 'costos')}
+              title="6 · Costos"
             >
-              <MessageSquare className="w-4 h-4 shrink-0" />
-              {sidebarOpen && <span>Chat</span>}
-            </button>
-
-            <button
-              onClick={() => setActiveRoute('ai-chat')}
-              className={navItemClass(activeRoute === 'ai-chat')}
-              title="AI Chat"
-            >
-              <Sparkles className="w-4 h-4 shrink-0" />
-              {sidebarOpen && <span>AI Chat</span>}
+              <Coins className="w-4 h-4 shrink-0 text-text-muted" />
+              {sidebarOpen && <span>6 · Costos</span>}
             </button>
           </nav>
         </div>
 
-        {/* Grupo 2: Elements */}
+        {/* GRUPO: EJEMPLOS DE LA PLANTILLA (Plegado por defecto) */}
         <div>
-          {sidebarOpen && (
-            <div className="px-3 mb-2 font-semibold text-text-faint uppercase tracking-wider text-xs">
-              Elements
-            </div>
-          )}
-          <nav className="space-y-1">
-            {/* Forms con subpáginas colapsables */}
-            <div>
+          <button
+            onClick={() => setEjemplosExpanded(!ejemplosExpanded)}
+            className="w-full flex items-center justify-between px-3 mb-2 font-semibold text-text-faint uppercase tracking-wider text-xs font-mono cursor-pointer"
+          >
+            {sidebarOpen && <span>Ejemplos de la plantilla</span>}
+            {sidebarOpen && (
+              <div>
+                {ejemplosExpanded ? (
+                  <ChevronDown className="w-3.5 h-3.5 text-text-faint" />
+                ) : (
+                  <ChevronRight className="w-3.5 h-3.5 text-text-faint" />
+                )}
+              </div>
+            )}
+          </button>
+
+          {ejemplosExpanded && (
+            <nav className="space-y-1">
               <button
-                onClick={() => setFormsOpen(!formsOpen)}
-                className={cn(
-                  'w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm transition-all duration-150 cursor-pointer',
-                  activeRoute.startsWith('forms')
-                    ? 'text-blue-600 dark:text-blue-400 font-medium'
-                    : 'text-text-muted hover:text-text hover:bg-surface-2'
-                )}
-                title="Forms"
+                onClick={() => setActiveRoute('workspaces')}
+                className={navItemClass(activeRoute === 'workspaces')}
+                title="Workspaces"
               >
-                <div className="flex items-center gap-3">
-                  <ClipboardList className="w-4 h-4 shrink-0" />
-                  {sidebarOpen && <span>Forms</span>}
-                </div>
-                {sidebarOpen && (
-                  <div>
-                    {formsOpen ? (
-                      <ChevronDown className="w-3.5 h-3.5 text-text-muted" />
-                    ) : (
-                      <ChevronRight className="w-3.5 h-3.5 text-text-muted" />
-                    )}
-                  </div>
-                )}
+                <FolderKanban className="w-4 h-4 shrink-0" />
+                {sidebarOpen && <span>Workspaces</span>}
               </button>
 
-              {sidebarOpen && formsOpen && (
-                <div className="ml-7 mt-1 pl-2 border-l border-border space-y-1">
-                  <button
-                    onClick={() => setActiveRoute('forms/basic')}
-                    className={cn(
-                      'w-full text-left px-2 py-1.5 rounded text-xs transition cursor-pointer block',
-                      activeRoute === 'forms/basic'
-                        ? 'text-text font-semibold bg-surface-2'
-                        : 'text-text-muted hover:text-text'
-                    )}
-                  >
-                    Basic Form
-                  </button>
-                  <button
-                    onClick={() => setActiveRoute('forms/multi-step')}
-                    className={cn(
-                      'w-full text-left px-2 py-1.5 rounded text-xs transition cursor-pointer block',
-                      activeRoute === 'forms/multi-step'
-                        ? 'text-text font-semibold bg-surface-2'
-                        : 'text-text-muted hover:text-text'
-                    )}
-                  >
-                    Multi-Step Form
-                  </button>
-                  <button
-                    onClick={() => setActiveRoute('forms/sheet')}
-                    className={cn(
-                      'w-full text-left px-2 py-1.5 rounded text-xs transition cursor-pointer block',
-                      activeRoute === 'forms/sheet'
-                        ? 'text-text font-semibold bg-surface-2'
-                        : 'text-text-muted hover:text-text'
-                    )}
-                  >
-                    Sheet & Dialog
-                  </button>
-                  <button
-                    onClick={() => setActiveRoute('forms/advanced')}
-                    className={cn(
-                      'w-full text-left px-2 py-1.5 rounded text-xs transition cursor-pointer block',
-                      activeRoute === 'forms/advanced'
-                        ? 'text-text font-semibold bg-surface-2'
-                        : 'text-text-muted hover:text-text'
-                    )}
-                  >
-                    Advanced Patterns
-                  </button>
-                </div>
-              )}
-            </div>
+              <button
+                onClick={() => setActiveRoute('product')}
+                className={navItemClass(activeRoute === 'product')}
+                title="Product"
+              >
+                <Box className="w-4 h-4 shrink-0" />
+                {sidebarOpen && <span>Product</span>}
+              </button>
 
-            <button
-              onClick={() => setActiveRoute('react-query')}
-              className={navItemClass(activeRoute === 'react-query')}
-              title="React Query"
-            >
-              <CodeXml className="w-4 h-4 shrink-0" />
-              {sidebarOpen && <span>React Query</span>}
-            </button>
+              <button
+                onClick={() => setActiveRoute('users')}
+                className={navItemClass(activeRoute === 'users')}
+                title="Users"
+              >
+                <Users className="w-4 h-4 shrink-0" />
+                {sidebarOpen && <span>Users</span>}
+              </button>
 
-            <button
-              onClick={() => setActiveRoute('icons')}
-              className={navItemClass(activeRoute === 'icons')}
-              title="Icons"
-            >
-              <Shapes className="w-4 h-4 shrink-0" />
-              {sidebarOpen && <span>Icons</span>}
-            </button>
+              <button
+                onClick={() => setActiveRoute('kanban')}
+                className={navItemClass(activeRoute === 'kanban')}
+                title="Kanban"
+              >
+                <Kanban className="w-4 h-4 shrink-0" />
+                {sidebarOpen && <span>Kanban</span>}
+              </button>
 
-            <button
-              onClick={() => setActiveRoute('pro')}
-              className={navItemClass(activeRoute === 'pro')}
-              title="Pro"
-            >
-              <Crown className="w-4 h-4 shrink-0" />
-              {sidebarOpen && (
-                <div className="flex items-center justify-between flex-1">
-                  <span>Pro</span>
-                  <ChevronRight className="w-3.5 h-3.5 text-text-muted" />
-                </div>
-              )}
-            </button>
-          </nav>
+              <button
+                onClick={() => setActiveRoute('chat')}
+                className={navItemClass(activeRoute === 'chat')}
+                title="Chat"
+              >
+                <MessageSquare className="w-4 h-4 shrink-0" />
+                {sidebarOpen && <span>Chat</span>}
+              </button>
+
+              <button
+                onClick={() => setActiveRoute('ai-chat')}
+                className={navItemClass(activeRoute === 'ai-chat')}
+                title="AI Chat"
+              >
+                <Sparkles className="w-4 h-4 shrink-0" />
+                {sidebarOpen && <span>AI Chat</span>}
+              </button>
+
+              <button
+                onClick={() => setActiveRoute('forms/basic')}
+                className={navItemClass(activeRoute.startsWith('forms'))}
+                title="Forms"
+              >
+                <ClipboardList className="w-4 h-4 shrink-0" />
+                {sidebarOpen && <span>Forms</span>}
+              </button>
+
+              <button
+                onClick={() => setActiveRoute('react-query')}
+                className={navItemClass(activeRoute === 'react-query')}
+                title="React Query"
+              >
+                <CodeXml className="w-4 h-4 shrink-0" />
+                {sidebarOpen && <span>React Query</span>}
+              </button>
+
+              <button
+                onClick={() => setActiveRoute('icons')}
+                className={navItemClass(activeRoute === 'icons')}
+                title="Icons"
+              >
+                <Shapes className="w-4 h-4 shrink-0" />
+                {sidebarOpen && <span>Icons</span>}
+              </button>
+
+              <button
+                onClick={() => setActiveRoute('pro')}
+                className={navItemClass(activeRoute === 'pro')}
+                title="Pro"
+              >
+                <Crown className="w-4 h-4 shrink-0" />
+                {sidebarOpen && <span>Pro</span>}
+              </button>
+            </nav>
+          )}
         </div>
       </div>
 
-      {/* Menú de usuario abajo (Usuario de ejemplo, nunca datos reales) */}
+      {/* 3. Menú de Usuario abajo (Usuario de ejemplo, nunca datos reales) */}
       <div className="p-3 border-t border-border">
         <div
           className={cn(
@@ -389,21 +486,21 @@ export const AppSidebar: React.FC = () => {
             !sidebarOpen && 'justify-center p-1'
           )}
         >
-          <div className="w-8 h-8 rounded-lg overflow-hidden shrink-0 border border-border bg-blue-600/15 text-blue-600 dark:text-blue-400 flex items-center justify-center text-xs font-bold shadow-2xs">
-            <span className="text-[10px]">UE</span>
+          <div className="w-8 h-8 rounded-lg overflow-hidden shrink-0 border border-border bg-action/15 text-action flex items-center justify-center text-xs font-bold shadow-2xs">
+            <span className="text-[10px] font-mono">UE</span>
           </div>
           {sidebarOpen && (
             <div className="flex-1 min-w-0">
-              <div className="text-xs font-medium text-text truncate">
+              <div className="text-xs font-semibold text-text truncate">
                 Usuario de ejemplo
               </div>
-              <div className="text-[10px] text-text-muted truncate">
+              <div className="text-[10px] text-text-muted truncate font-mono">
                 usuario@ejemplo.com
               </div>
             </div>
           )}
           {sidebarOpen && (
-            <ChevronsUpDown className="w-4 h-4 text-text-muted shrink-0" />
+            <ChevronsUpDown className="w-4 h-4 text-text-faint shrink-0" />
           )}
         </div>
       </div>
