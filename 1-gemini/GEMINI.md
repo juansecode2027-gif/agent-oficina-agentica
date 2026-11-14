@@ -3,7 +3,7 @@
 Estas decisiones fijan el flujo y la identidad visual de la aplicación real (`1-gemini/visual/app/`) para futuras sesiones. No las reviertas sin confirmación explícita de Juanse.
 
 ## Ruta de navegación principal (oficina 3D → Dos puertas → AI Engineering)
-1. **Pantalla Gigante 3D** (`isGiantScreenWall` en `?concept=oficina-ai`) y **botón superior «Tablero de agentes ↗»** (`#btn-open-tablero-top`) abren siempre **`#proyecto`** (portada «Dos puertas»), conservando `?concept=oficina-ai` en la URL.
+1. **Botón superior «Dashboard General ↗»** (`#btn-open-tablero-top`) y botón de comandos (`#btn-open-tablero`) abren directamente el Dashboard General (`http://localhost:5174/?alcance=oficina-ai&route=inicio`). La **Pantalla Gigante 3D** (`isGiantScreenWall` en `?concept=oficina-ai`) y rutas `#proyecto` abren la portada «Dos puertas», conservando `?concept=oficina-ai` en la URL.
 2. **Puerta 1 («1 · La fábrica · La arquitectura de agentes»)** en `#proyecto` navega siempre directo a **`#ai-engineering/resumen`** (`?concept=oficina-ai#ai-engineering/resumen`, la vista Resumen completa).
    - `#proyecto/fabrica` (`resumen`, `agentes`, `arnes`, `llm`, `llmops`, `evals`) se mantiene accesible desde el botón secundario al pie de Puerta 1 y por ruta hash directa.
 3. **Puerta 2 («2 · Los repositorios»)** en `#proyecto` navega a **`#proyecto/repos`** (Kanban de 4 columnas) y sus detalles **`#proyecto/repos/<id>[/<pestaña>]`**.

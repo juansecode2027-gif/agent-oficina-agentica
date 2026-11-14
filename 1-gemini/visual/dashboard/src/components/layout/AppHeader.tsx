@@ -59,6 +59,8 @@ export const AppHeader: React.FC = () => {
     'datos-sql': 'Datos y SQL',
     'marketing-digital': 'Marketing digital',
     'recepcion-triaje': 'Recepción y triaje',
+    'costos-eficiencia': 'Costos y eficiencia',
+    'devops-cloud': 'DevOps y nube',
   };
 
   return (
@@ -99,7 +101,7 @@ export const AppHeader: React.FC = () => {
 
           <button
             onClick={() => {
-              if (activeRoute === 'agentes' && departamento) {
+              if ((activeRoute === 'agentes' || activeRoute === 'loops') && departamento) {
                 setDepartamento(null);
               }
             }}
@@ -113,7 +115,7 @@ export const AppHeader: React.FC = () => {
             {routeNames[activeRoute] || activeRoute}
           </button>
 
-          {activeRoute === 'agentes' && departamento && (
+          {(activeRoute === 'agentes' || activeRoute === 'loops') && departamento && (
             <>
               <ChevronRight className="w-3.5 h-3.5 text-text-faint shrink-0" />
               <span className="text-text font-bold">

@@ -101,7 +101,8 @@ export async function fetchAlcances(): Promise<AlcancesData | null> {
 export async function fetchSectionData<T = any>(
   alcanceId: string,
   rutaId: string,
-  repoId?: string | null
+  repoId?: string | null,
+  departamentoId?: string | null
 ): Promise<SectionPayload<T> | null> {
   let folder = alcanceId;
   if (alcanceId === 'proyectos') {
@@ -110,6 +111,58 @@ export async function fetchSectionData<T = any>(
     } else {
       folder = 'proyectos';
     }
+  }
+
+  // Tratamiento de monitor de Loops por departamento (Contrato §14)
+  if (rutaId === 'loops' && departamentoId && departamentoId !== 'ai-engineering') {
+    const customFileName = `loops--${departamentoId}`;
+
+    // 1. Real: /__dashboard/real/oficina-ai/loops--<departamento>.json
+    const realDeptData = await fetchStrictJson<SectionPayload<T>>(
+      `/__dashboard/real/${folder}/${customFileName}.json`
+    );
+    if (realDeptData) {
+      return { ...realDeptData, fuente: 'real' };
+    }
+
+    // 2. Ejemplo: /__dashboard/ejemplo/oficina-ai/loops--<departamento>.json
+    const ejemploDeptData = await fetchStrictJson<SectionPayload<T>>(
+      `/__dashboard/ejemplo/${folder}/${customFileName}.json`
+    );
+    if (ejemploDeptData) {
+      return { ...ejemploDeptData, fuente: 'ejemplo' };
+    }
+
+    // 3. Si no existe ni real ni ejemplo, muestra sección vacía con "sin datos todavía"
+    // (REGLA: NUNCA mostrar los datos de otro departamento).
+    return {
+      version: 1,
+      ejemplo: false,
+      generado: new Date().toISOString(),
+      ruta: 'loops',
+      alcance: {
+        id: alcanceId,
+        tipo: 'oficina',
+        nombre: 'Oficina Artificial Intelligence',
+        departamento: departamentoId,
+        repo: repoId || null,
+      },
+      titulo: 'Loops',
+      pregunta: '¿Cómo corre el trabajo y cómo fueron las corridas?',
+      estado_datos: 'sin-datos',
+      kpis: [
+        { id: 'corridas', etiqueta: 'Corridas', valor: null, unidad: 'n', formato: 'entero', estado: 'neutro', detalle: 'Sin datos todavía' },
+        { id: 'aprobadas', etiqueta: 'Aprobadas', valor: null, unidad: 'n', formato: 'entero', estado: 'neutro', detalle: null },
+        { id: 'vueltas-media', etiqueta: 'Vueltas de corrección (media)', valor: null, unidad: 'n', formato: 'decimal', estado: 'neutro', detalle: null },
+        { id: 'primer-intento', etiqueta: 'Revisiones aprobadas al primer intento', valor: null, unidad: '%', formato: 'porcentaje', estado: 'neutro', detalle: null },
+      ],
+      bloques: {
+        loops: [],
+        grafo: null,
+        corridas: [],
+      } as any,
+      fuente: 'real',
+    };
   }
 
   // 1. Intento: Real del alcance
