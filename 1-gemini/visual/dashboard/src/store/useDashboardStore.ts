@@ -9,6 +9,7 @@ export type RouteId =
   | 'llmops'
   | 'evals'
   | 'costos'
+  | 'enterprise'
   | 'overview'
   | 'workspaces'
   | 'product'

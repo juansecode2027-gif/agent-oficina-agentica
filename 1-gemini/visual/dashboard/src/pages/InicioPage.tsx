@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useState, useRef, useMemo } from 'react';
 import {
   AlertTriangle,
   Bot,
@@ -10,6 +10,7 @@ import {
   TrendingUp,
   TrendingDown,
   ArrowUpRight,
+  Building2,
 } from 'lucide-react';
 import { useDashboardStore, RouteId } from '../store/useDashboardStore';
 import {
@@ -71,6 +72,7 @@ const ROUTE_ICONS: Record<string, React.ComponentType<{ className?: string }>> =
   llmops: Cpu,
   evals: Award,
   costos: DollarSign,
+  enterprise: Building2,
 };
 
 export const InicioPage: React.FC = () => {
@@ -110,7 +112,7 @@ export const InicioPage: React.FC = () => {
       }
 
       const keyNum = parseInt(e.key, 10);
-      if (keyNum >= 1 && keyNum <= 6) {
+      if (keyNum >= 1 && keyNum <= 7) {
         const targetBtn = buttonRefs.current[keyNum - 1];
         if (targetBtn) {
           e.preventDefault();
@@ -157,6 +159,24 @@ export const InicioPage: React.FC = () => {
     tokens_por_corrida,
   } = data.bloques || {};
 
+  // En alcance oficina-ai, la tarjeta Enterprise va después de Costos
+  const tarjetasFinal = useMemo(() => {
+    const list = [...tarjetas];
+    if (alcance === 'oficina-ai' && !list.some((t) => t.ruta === 'enterprise')) {
+      list.push({
+        ruta: 'enterprise' as RouteId,
+        cifra: {
+          valor: 1004.50,
+          unidad: 'usd',
+          formato: 'usd',
+        },
+        subtitulo: 'US$980 asientos · US$24,50 uso',
+        alerta: null,
+      });
+    }
+    return list;
+  }, [tarjetas, alcance]);
+
   return (
     <div className="space-y-4">
       {/* 1. Encabezado de Sección Oficial */}
@@ -170,18 +190,22 @@ export const InicioPage: React.FC = () => {
         kpis={[]}
       />
 
-      {/* 2. Franja de accesos: fila con los seis botones (teclas 1 a 6) */}
+      {/* 2. Franja de accesos: fila con los botones de sección */}
       <div className="space-y-2">
         <div className="flex items-center justify-between text-[11px] font-mono text-text-faint">
-          <span>Ir a una sección · teclas 1 a 6</span>
+          <span>Ir a una sección · teclas 1 a {tarjetasFinal.length}</span>
           <span>Enter para entrar</span>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-4">
-          {tarjetas.map((t, idx) => {
+        <div className={cn(
+          'grid grid-cols-2 sm:grid-cols-3 gap-4',
+          tarjetasFinal.length >= 7 ? 'xl:grid-cols-7' : 'xl:grid-cols-6'
+        )}>
+          {tarjetasFinal.map((t: TarjetaInicio, idx: number) => {
+            const isEnterprise = t.ruta === 'enterprise';
             const metaRuta = alcancesMeta?.rutas?.find((r) => r.id === t.ruta);
             const routeNum = metaRuta?.numero ?? idx + 1;
-            const routeName = metaRuta?.etiqueta ?? t.ruta;
+            const routeName = isEnterprise ? '7 · Claude Enterprise' : (metaRuta?.etiqueta ?? t.ruta);
             const accent = ROUTE_ACCENTS[t.ruta] || ROUTE_ACCENTS.inicio;
             const accentHex = modo === 'claro' ? accent.lightHex : accent.darkHex;
             const Icon = ROUTE_ICONS[t.ruta] || Bot;
@@ -196,30 +220,49 @@ export const InicioPage: React.FC = () => {
                   buttonRefs.current[idx] = el;
                 }}
                 onClick={() => setActiveRoute(t.ruta)}
-                className="group p-4 rounded-xl border border-border bg-surface text-left transition-all hover:border-action cursor-pointer flex flex-col justify-between h-44 shadow-2xs outline-none focus-visible:ring-2 focus-visible:ring-action"
+                className={cn(
+                  'group p-4 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between h-44 shadow-2xs outline-none focus-visible:ring-2',
+                  isEnterprise
+                    ? 'bg-[var(--accent-enterprise)] border-[var(--accent-enterprise)] text-white dark:text-zinc-950 shadow-md hover:brightness-105 focus-visible:ring-white dark:focus-visible:ring-zinc-950'
+                    : 'bg-surface border-border text-text hover:border-action focus-visible:ring-action'
+                )}
                 title={`Sección ${routeNum}: ${routeName} (Tecla ${routeNum})`}
               >
                 <div>
                   <div className="flex items-center justify-between gap-1.5">
                     <div className="flex items-center gap-2 min-w-0">
                       <div
-                        className="w-6 h-6 rounded-md flex items-center justify-center shrink-0 border"
-                        style={{
-                          borderColor: `${accentHex}40`,
-                          backgroundColor: `${accentHex}15`,
-                          color: accentHex,
-                        }}
+                        className={cn(
+                          'w-6 h-6 rounded-md flex items-center justify-center shrink-0 border',
+                          isEnterprise
+                            ? 'bg-white/20 dark:bg-black/20 text-white dark:text-zinc-950 border-white/30 dark:border-black/30'
+                            : ''
+                        )}
+                        style={
+                          isEnterprise
+                            ? undefined
+                            : {
+                                borderColor: `${accentHex}40`,
+                                backgroundColor: `${accentHex}15`,
+                                color: accentHex,
+                              }
+                        }
                       >
                         <Icon className="w-3.5 h-3.5" />
                       </div>
-                      <span className="text-xs font-semibold text-text truncate">
+                      <span className={cn('text-xs font-semibold truncate', isEnterprise ? 'text-white dark:text-zinc-950 font-bold' : 'text-text')}>
                         {routeName}
                       </span>
                     </div>
 
                     <span
-                      className="w-4 h-4 rounded-full flex items-center justify-center text-[10px] font-mono font-bold shrink-0 text-white"
-                      style={{ backgroundColor: accentHex }}
+                      className={cn(
+                        'w-4 h-4 rounded-full flex items-center justify-center text-[10px] font-mono font-bold shrink-0',
+                        isEnterprise
+                          ? 'bg-white/25 dark:bg-black/25 text-white dark:text-zinc-950'
+                          : 'text-white'
+                      )}
+                      style={isEnterprise ? undefined : { backgroundColor: accentHex }}
                     >
                       {routeNum}
                     </span>
@@ -231,22 +274,30 @@ export const InicioPage: React.FC = () => {
                       className={cn(
                         'tabular-nums tracking-tight font-mono',
                         isNull
-                          ? 'text-xs text-text-faint italic mt-1 font-normal'
-                          : 'text-2xl font-bold text-text leading-tight'
+                          ? 'text-xs italic mt-1 font-normal opacity-75'
+                          : 'text-2xl font-bold leading-tight',
+                        isEnterprise ? 'text-white dark:text-zinc-950' : 'text-text'
                       )}
                     >
                       {displayVal}
                     </div>
 
-                    <div className="text-[11px] text-text-muted mt-1 truncate">
+                    <div className={cn('text-[11px] mt-1 truncate', isEnterprise ? 'text-white/80 dark:text-zinc-950/80 font-medium' : 'text-text-muted')}>
                       {t.subtitulo}
                     </div>
                   </div>
                 </div>
 
                 {/* Pie del botón */}
-                <div className="pt-2 border-t border-border flex items-center justify-between text-[10px]">
-                  {t.alerta ? (
+                <div className={cn(
+                  'pt-2 border-t flex items-center justify-between text-[10px]',
+                  isEnterprise ? 'border-white/20 dark:border-black/20' : 'border-border'
+                )}>
+                  {isEnterprise ? (
+                    <span className="px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-white/25 dark:bg-black/25 text-white dark:text-zinc-950">
+                      Simulación
+                    </span>
+                  ) : t.alerta ? (
                     <div className="flex items-center gap-1 text-state-alerta font-medium truncate max-w-[85%]">
                       <AlertTriangle className="w-3 h-3 shrink-0" />
                       <span className="truncate">{t.alerta.texto}</span>
@@ -255,11 +306,14 @@ export const InicioPage: React.FC = () => {
                     <span className="text-text-faint font-mono">Sin alertas</span>
                   )}
 
-                  {data.ejemplo && (
-                    <span className="px-1 py-0.2 rounded text-[9px] font-mono uppercase tracking-wider text-text-faint bg-surface-2 border border-border">
-                      ejemplo
-                    </span>
-                  )}
+                  <span className={cn(
+                    'px-1 py-0.2 rounded text-[9px] font-mono uppercase tracking-wider',
+                    isEnterprise
+                      ? 'bg-white/20 dark:bg-black/20 text-white dark:text-zinc-950 font-bold'
+                      : 'text-text-faint bg-surface-2 border border-border'
+                  )}>
+                    {isEnterprise ? 'oficina' : 'ejemplo'}
+                  </span>
                 </div>
               </button>
             );

@@ -362,6 +362,32 @@ export const AppSidebar: React.FC = () => {
                 <Sparkles className="w-4 h-4 shrink-0 text-sidebar-foreground/70" />
                 {sidebarOpen && <span>AI Chat</span>}
               </button>
+
+              {/* Botón destacado 7 · Claude Enterprise (solo en oficina-ai) */}
+              {alcance === 'oficina-ai' && (
+                <div className="pt-1.5">
+                  <button
+                    onClick={() => setActiveRoute('enterprise')}
+                    className={cn(
+                      'w-full h-8 flex items-center gap-2 px-2 rounded-md text-sm font-semibold transition-all select-none cursor-pointer text-left',
+                      'bg-[var(--accent-enterprise)] text-white dark:text-zinc-950 shadow-xs hover:opacity-95 focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-sidebar-ring',
+                      activeRoute === 'enterprise' && 'ring-2 ring-offset-1 ring-[var(--accent-enterprise)]',
+                      !sidebarOpen && 'justify-center px-0'
+                    )}
+                    title="7 · Claude Enterprise (Simulación)"
+                  >
+                    <Building2 className="w-4 h-4 shrink-0 text-white dark:text-zinc-950" />
+                    {sidebarOpen && (
+                      <div className="flex items-center justify-between flex-1 min-w-0">
+                        <span className="truncate">Claude Enterprise</span>
+                        <span className="text-[10px] uppercase font-bold px-1.5 py-0.5 rounded bg-white/25 dark:bg-black/25 text-white dark:text-zinc-950 tracking-wider shrink-0 ml-1">
+                          Simulación
+                        </span>
+                      </div>
+                    )}
+                  </button>
+                </div>
+              )}
             </nav>
           </div>
 

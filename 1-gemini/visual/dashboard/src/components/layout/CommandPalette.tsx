@@ -61,6 +61,7 @@ export const CommandPalette: React.FC = () => {
     { id: 'llmops', title: '4 · LLM / LLMOps', subtitle: 'Router de modelos, latencias y guardrails', icon: Cpu },
     { id: 'evals', title: '5 · Evals', subtitle: 'Calidad histórica, rúbricas de evaluación y experimentos', icon: Award },
     { id: 'costos', title: '6 · Costos', subtitle: 'Inversión por agente, escenarios de modelo y repos', icon: DollarSign },
+    { id: 'enterprise', title: '7 · Claude Enterprise', subtitle: 'Simulación de costos por asiento y tokens API', icon: Building2 },
 
     // Páginas Demo Shadcn
     { id: 'workspaces', title: 'Workspaces', subtitle: 'Espacios de trabajo y proyectos', icon: FolderKanban },

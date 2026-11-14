@@ -36,6 +36,7 @@ export const AppHeader: React.FC = () => {
     llmops: '4 · LLM / LLMOps',
     evals: '5 · Evals',
     costos: '6 · Costos',
+    enterprise: '7 · Claude Enterprise',
     workspaces: 'Workspaces',
     product: 'Product',
     users: 'Users',

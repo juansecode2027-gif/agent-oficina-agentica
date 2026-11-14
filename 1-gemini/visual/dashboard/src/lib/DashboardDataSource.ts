@@ -85,9 +85,21 @@ async function fetchStrictJson<T>(url: string): Promise<T | null> {
  * Carga la configuración de alcances y rutas
  */
 export async function fetchAlcances(): Promise<AlcancesData | null> {
-  const real = await fetchStrictJson<AlcancesData>('/__dashboard/real/alcances.json');
-  if (real) return real;
-  return await fetchStrictJson<AlcancesData>('/__dashboard/ejemplo/alcances.json');
+  let data = await fetchStrictJson<AlcancesData>('/__dashboard/real/alcances.json');
+  if (!data) {
+    data = await fetchStrictJson<AlcancesData>('/__dashboard/ejemplo/alcances.json');
+  }
+  if (data && Array.isArray(data.rutas)) {
+    if (!data.rutas.some((r) => r.id === 'enterprise')) {
+      data.rutas.push({
+        id: 'enterprise',
+        etiqueta: '7 · Claude Enterprise',
+        numero: 7,
+        pregunta: '¿Cuánto costaría la oficina si cada agente fuera una persona con su asiento de Claude Enterprise?',
+      });
+    }
+  }
+  return data;
 }
 
 /**
@@ -136,7 +148,46 @@ export async function fetchSectionData<T = any>(
     }
   }
 
+  // 4. Intento: Fallback a datos locales en public
+  try {
+    const localFallback = await fetchStrictJson<SectionPayload<T>>(
+      `/data/${folder}/${rutaId}.ejemplo.json`
+    );
+    if (localFallback) {
+      return { ...localFallback, fuente: 'ejemplo' };
+    }
+  } catch {}
+
   return null;
+}
+
+/**
+ * Formato oficial es-CO para dólares en el dashboard:
+ * - Enteros: «US$980»
+ * - Con centavos: «US$32,22»
+ * - Menos de un centavo: «US$0,0934» (4 decimales)
+ * - Nulo/indefinido: «—»
+ */
+export function formatUsd(valor: number | null | undefined): string {
+  if (valor === null || valor === undefined) return '—';
+  const num = typeof valor === 'number' ? valor : parseFloat(String(valor));
+  if (isNaN(num)) return '—';
+
+  const abs = Math.abs(num);
+  if (abs > 0 && abs < 0.01) {
+    const formatted = new Intl.NumberFormat('es-CO', {
+      minimumFractionDigits: 4,
+      maximumFractionDigits: 4,
+    }).format(num);
+    return `US$${formatted}`;
+  }
+
+  const isInteger = Number.isInteger(num);
+  const formatted = new Intl.NumberFormat('es-CO', {
+    minimumFractionDigits: isInteger ? 0 : 2,
+    maximumFractionDigits: 2,
+  }).format(num);
+  return `US$${formatted}`;
 }
 
 /**

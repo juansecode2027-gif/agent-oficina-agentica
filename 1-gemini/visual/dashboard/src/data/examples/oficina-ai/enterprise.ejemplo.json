@@ -1,0 +1,1161 @@
+{
+  "version": 1,
+  "ejemplo": true,
+  "simulado": true,
+  "generado": "2026-11-14T10:00:00-05:00",
+  "hoy": "2026-11-14",
+  "ruta": "enterprise",
+  "alcance": {
+    "id": "oficina-ai",
+    "tipo": "oficina",
+    "nombre": "Oficina Artificial Intelligence"
+  },
+  "titulo": "Claude Enterprise",
+  "pregunta": "¿Cuánto costaría la oficina si cada agente fuera una persona con su asiento de Claude Enterprise?",
+  "estado_datos": "real",
+  "kpis": [
+    {
+      "id": "costo-mes",
+      "etiqueta": "Costo del mes",
+      "valor": 1004.5,
+      "unidad": "usd",
+      "formato": "usd",
+      "estado": "neutro",
+      "detalle": "US,00 de asientos + US,50 de uso"
+    },
+    {
+      "id": "parte-asientos",
+      "etiqueta": "Parte que son asientos",
+      "valor": 0.976,
+      "unidad": "%",
+      "formato": "porcentaje",
+      "estado": "neutro",
+      "detalle": "97,6 % del costo total corresponde a licencias"
+    },
+    {
+      "id": "vacantes-ociosas",
+      "etiqueta": "Vacantes ociosas",
+      "valor": 7,
+      "unidad": "n",
+      "formato": "entero",
+      "estado": "alerta",
+      "detalle": "7 agentes sin corridas en el mes actual"
+    },
+    {
+      "id": "costo-vacante-usada",
+      "etiqueta": "Costo por vacante usada",
+      "valor": 23.92,
+      "unidad": "usd",
+      "formato": "usd",
+      "estado": "neutro",
+      "detalle": "US.004,50 entre 42 agentes con actividad"
+    },
+    {
+      "id": "proyeccion-cierre",
+      "etiqueta": "Proyección al cierre del mes",
+      "valor": 1018.8,
+      "unidad": "usd",
+      "formato": "usd",
+      "estado": "neutro",
+      "detalle": "Dentro del tope propuesto de US.200"
+    }
+  ],
+  "bloques": {
+    "supuestos": {
+      "supuesto_principal": "Simulación: cada agente opera con un asiento Claude Enterprise (US/mes con facturación anual, mínimo 20 asientos) más uso por API según consumo de tokens.",
+      "precio_asiento_usd_mes": 20,
+      "minimo_asientos": 20,
+      "facturacion": "Anual por adelantado (US/asiento/año)",
+      "cobro_uso": "Uso a precio oficial de API por millón de tokens procesados",
+      "prorrateo_diario": "US,22/día en la organización (US,657/asiento/día)",
+      "precios_api": [
+        {
+          "modelo": "Claude 3.5 Sonnet",
+          "entrada_usd_m": 3,
+          "salida_usd_m": 15,
+          "cache_lectura_usd_m": 0.3,
+          "cache_escritura_usd_m": 3.75
+        },
+        {
+          "modelo": "Claude 3 Opus",
+          "entrada_usd_m": 15,
+          "salida_usd_m": 75,
+          "cache_lectura_usd_m": 1.5,
+          "cache_escritura_usd_m": 18.75
+        },
+        {
+          "modelo": "Claude 3.5 Haiku",
+          "entrada_usd_m": 0.8,
+          "salida_usd_m": 4,
+          "cache_lectura_usd_m": 0.08,
+          "cache_escritura_usd_m": 1
+        }
+      ],
+      "fuentes": [
+        {
+          "titulo": "Anthropic Claude Enterprise Pricing & Plans",
+          "url": "https://www.anthropic.com/pricing"
+        },
+        {
+          "titulo": "Anthropic API Pricing Sheet (Model Overview)",
+          "url": "https://docs.anthropic.com/en/docs/about-claude/models"
+        }
+      ],
+      "fecha_consulta": "2026-11-13",
+      "aviso": "Esta simulación es una proyección de costos para toma de decisiones y gobernanza de tokens. No constituye factura ni compromiso contractual con Anthropic."
+    },
+    "organizacion": {
+      "asientos_agentes": 49,
+      "asientos_cobrados": 49,
+      "minimo_aplica": false,
+      "usd_mes": 980,
+      "usd_ano": 11760,
+      "usd_dia": 32.22,
+      "tope_mes_usd": 1200,
+      "es_propuesta": true,
+      "nota_minimo": "La organización supera el mínimo de 20 asientos (49 agentes con asiento asignado)."
+    },
+    "periodos": {
+      "dia": {
+        "etiqueta": "Hoy",
+        "asientos_hoy_usd": 32.22,
+        "tope_usd": {
+          "valor": 40,
+          "es_propuesta": true
+        },
+        "total": {
+          "asientos_usd": 32.22,
+          "uso_usd": 3.78,
+          "total_usd": 36,
+          "uso_tope": 0.9
+        },
+        "corridas": [
+          {
+            "etiqueta": "Corrida #03",
+            "corrida": "corrida-03",
+            "tokens": 215400,
+            "uso_usd": 1.45
+          },
+          {
+            "etiqueta": "Corrida #02",
+            "corrida": "corrida-02",
+            "tokens": 182100,
+            "uso_usd": 1.21
+          },
+          {
+            "etiqueta": "Corrida #01",
+            "corrida": "corrida-01",
+            "tokens": 170800,
+            "uso_usd": 1.12
+          }
+        ]
+      },
+      "semana": {
+        "etiqueta": "Esta semana",
+        "tope_usd": {
+          "valor": 280,
+          "es_propuesta": true
+        },
+        "total": {
+          "asientos_usd": 225.53,
+          "uso_usd": 8.19,
+          "total_usd": 233.72,
+          "uso_tope": 0.835
+        },
+        "serie": [
+          {
+            "etiqueta": "Lun",
+            "fecha": "2026-11-09",
+            "asientos_usd": 32.22,
+            "uso_usd": 0.92,
+            "total_usd": 33.14
+          },
+          {
+            "etiqueta": "Mar",
+            "fecha": "2026-11-10",
+            "asientos_usd": 32.22,
+            "uso_usd": 1.15,
+            "total_usd": 33.37
+          },
+          {
+            "etiqueta": "Mié",
+            "fecha": "2026-11-11",
+            "asientos_usd": 32.22,
+            "uso_usd": 0.84,
+            "total_usd": 33.06
+          },
+          {
+            "etiqueta": "Jue",
+            "fecha": "2026-11-12",
+            "asientos_usd": 32.22,
+            "uso_usd": 1.5,
+            "total_usd": 33.72
+          },
+          {
+            "etiqueta": "Vie",
+            "fecha": "2026-11-13",
+            "asientos_usd": 32.22,
+            "uso_usd": 3.78,
+            "total_usd": 36
+          },
+          {
+            "etiqueta": "Sáb",
+            "fecha": "2026-11-14",
+            "asientos_usd": 32.22,
+            "uso_usd": 0,
+            "total_usd": 32.22
+          },
+          {
+            "etiqueta": "Dom",
+            "fecha": "2026-11-15",
+            "asientos_usd": 32.21,
+            "uso_usd": 0,
+            "total_usd": 32.21
+          }
+        ]
+      },
+      "mes": {
+        "etiqueta": "Este mes",
+        "tope_usd": {
+          "valor": 1200,
+          "es_propuesta": true
+        },
+        "total": {
+          "asientos_usd": 980,
+          "uso_usd": 24.5,
+          "total_usd": 1004.5,
+          "uso_tope": 0.837
+        },
+        "serie": [
+          {
+            "etiqueta": "Sem 44",
+            "fecha": "2026-11-01",
+            "asientos_usd": 228.67,
+            "uso_usd": 4.8,
+            "total_usd": 233.47
+          },
+          {
+            "etiqueta": "Sem 45",
+            "fecha": "2026-11-08",
+            "asientos_usd": 228.67,
+            "uso_usd": 11.51,
+            "total_usd": 240.18
+          },
+          {
+            "etiqueta": "Sem 46",
+            "fecha": "2026-11-15",
+            "asientos_usd": 228.67,
+            "uso_usd": 8.19,
+            "total_usd": 236.86
+          },
+          {
+            "etiqueta": "Sem 47",
+            "fecha": "2026-11-22",
+            "asientos_usd": 293.99,
+            "uso_usd": 0,
+            "total_usd": 293.99
+          }
+        ]
+      }
+    },
+    "por_departamento": [
+      {
+        "id": "ai-engineering",
+        "nombre": "AI Engineering",
+        "agentes_total": 12,
+        "asientos": 12,
+        "asientos_usd_mes": 240,
+        "uso_usd_mes": 6,
+        "total_usd_mes": 246,
+        "tope_usd": {
+          "valor": 295,
+          "es_propuesta": true
+        },
+        "uso_tope": 0.834,
+        "vacantes_ociosas": 1,
+        "estado": "con-agentes",
+        "ruta": {
+          "route": "enterprise",
+          "departamento": "ai-engineering"
+        }
+      },
+      {
+        "id": "frontend-ux",
+        "nombre": "Frontend y UX",
+        "agentes_total": 7,
+        "asientos": 7,
+        "asientos_usd_mes": 140,
+        "uso_usd_mes": 3.5,
+        "total_usd_mes": 143.5,
+        "tope_usd": {
+          "valor": 172,
+          "es_propuesta": true
+        },
+        "uso_tope": 0.834,
+        "vacantes_ociosas": 0,
+        "estado": "con-agentes",
+        "ruta": {
+          "route": "enterprise",
+          "departamento": "frontend-ux"
+        }
+      },
+      {
+        "id": "backend-apis",
+        "nombre": "Backend y APIs",
+        "agentes_total": 8,
+        "asientos": 8,
+        "asientos_usd_mes": 160,
+        "uso_usd_mes": 4,
+        "total_usd_mes": 164,
+        "tope_usd": {
+          "valor": 197,
+          "es_propuesta": true
+        },
+        "uso_tope": 0.832,
+        "vacantes_ociosas": 0,
+        "estado": "con-agentes",
+        "ruta": {
+          "route": "enterprise",
+          "departamento": "backend-apis"
+        }
+      },
+      {
+        "id": "datos-sql",
+        "nombre": "Datos y SQL",
+        "agentes_total": 5,
+        "asientos": 5,
+        "asientos_usd_mes": 100,
+        "uso_usd_mes": 2.5,
+        "total_usd_mes": 102.5,
+        "tope_usd": {
+          "valor": 123,
+          "es_propuesta": true
+        },
+        "uso_tope": 0.833,
+        "vacantes_ociosas": 0,
+        "estado": "con-agentes",
+        "ruta": {
+          "route": "enterprise",
+          "departamento": "datos-sql"
+        }
+      },
+      {
+        "id": "marketing-digital",
+        "nombre": "Marketing digital",
+        "agentes_total": 13,
+        "asientos": 13,
+        "asientos_usd_mes": 260,
+        "uso_usd_mes": 6.5,
+        "total_usd_mes": 266.5,
+        "tope_usd": {
+          "valor": 320,
+          "es_propuesta": true
+        },
+        "uso_tope": 0.833,
+        "vacantes_ociosas": 2,
+        "estado": "con-agentes",
+        "ruta": {
+          "route": "enterprise",
+          "departamento": "marketing-digital"
+        }
+      },
+      {
+        "id": "recepcion-triaje",
+        "nombre": "Recepción y triaje",
+        "agentes_total": 4,
+        "asientos": 4,
+        "asientos_usd_mes": 80,
+        "uso_usd_mes": 2,
+        "total_usd_mes": 82,
+        "tope_usd": {
+          "valor": 98,
+          "es_propuesta": true
+        },
+        "uso_tope": 0.837,
+        "vacantes_ociosas": 0,
+        "estado": "con-agentes",
+        "ruta": {
+          "route": "enterprise",
+          "departamento": "recepcion-triaje"
+        }
+      },
+      {
+        "id": "costos-eficiencia",
+        "nombre": "Costos y eficiencia",
+        "agentes_total": 0,
+        "asientos": 0,
+        "asientos_usd_mes": 0,
+        "uso_usd_mes": null,
+        "total_usd_mes": 0,
+        "tope_usd": {
+          "valor": 0,
+          "es_propuesta": true
+        },
+        "uso_tope": 0,
+        "vacantes_ociosas": 0,
+        "estado": "sin-agentes",
+        "ruta": {
+          "route": "enterprise",
+          "departamento": "costos-eficiencia"
+        }
+      },
+      {
+        "id": "devops-cloud",
+        "nombre": "DevOps y nube",
+        "agentes_total": 0,
+        "asientos": 0,
+        "asientos_usd_mes": 0,
+        "uso_usd_mes": null,
+        "total_usd_mes": 0,
+        "tope_usd": {
+          "valor": 0,
+          "es_propuesta": true
+        },
+        "uso_tope": 0,
+        "vacantes_ociosas": 0,
+        "estado": "sin-agentes",
+        "ruta": {
+          "route": "enterprise",
+          "departamento": "devops-cloud"
+        }
+      }
+    ],
+    "por_agente": [
+      {
+        "id": "ingeniero-modelo-costo",
+        "nombre": "Ingeniero de modelo y costo",
+        "departamento": {
+          "id": "ai-engineering",
+          "nombre": "AI Engineering"
+        },
+        "modelo": "sonnet",
+        "activo": true,
+        "asiento_usd_mes": 20,
+        "uso_usd_mes": 0.8,
+        "total_usd_mes": 20.8,
+        "tokens_mes": 266667,
+        "corridas": 1
+      },
+      {
+        "id": "ingeniero-arnes",
+        "nombre": "Ingeniero de arnés",
+        "departamento": {
+          "id": "ai-engineering",
+          "nombre": "AI Engineering"
+        },
+        "modelo": "sonnet",
+        "activo": true,
+        "asiento_usd_mes": 20,
+        "uso_usd_mes": 0.8,
+        "total_usd_mes": 20.8,
+        "tokens_mes": 266667,
+        "corridas": 2
+      },
+      {
+        "id": "disenador-ux-ui",
+        "nombre": "Diseñador UX/UI",
+        "departamento": {
+          "id": "frontend-ux",
+          "nombre": "Frontend y UX"
+        },
+        "modelo": "sonnet",
+        "activo": true,
+        "asiento_usd_mes": 20,
+        "uso_usd_mes": 0.8,
+        "total_usd_mes": 20.8,
+        "tokens_mes": 266667,
+        "corridas": 3
+      },
+      {
+        "id": "analista-backend",
+        "nombre": "Analista de backend",
+        "departamento": {
+          "id": "backend-apis",
+          "nombre": "Backend y APIs"
+        },
+        "modelo": "sonnet",
+        "activo": true,
+        "asiento_usd_mes": 20,
+        "uso_usd_mes": 0.8,
+        "total_usd_mes": 20.8,
+        "tokens_mes": 266667,
+        "corridas": 4
+      },
+      {
+        "id": "arquitecto-datos",
+        "nombre": "Arquitecto de datos",
+        "departamento": {
+          "id": "datos-sql",
+          "nombre": "Datos y SQL"
+        },
+        "modelo": "opus",
+        "activo": true,
+        "asiento_usd_mes": 20,
+        "uso_usd_mes": 0.8,
+        "total_usd_mes": 20.8,
+        "tokens_mes": 266667,
+        "corridas": 2
+      },
+      {
+        "id": "arquitecto-libros",
+        "nombre": "Arquitecto de libros",
+        "departamento": {
+          "id": "marketing-digital",
+          "nombre": "Marketing digital"
+        },
+        "modelo": "opus",
+        "activo": true,
+        "asiento_usd_mes": 20,
+        "uso_usd_mes": 0.8,
+        "total_usd_mes": 20.8,
+        "tokens_mes": 266667,
+        "corridas": 3
+      },
+      {
+        "id": "guionista",
+        "nombre": "Guionista",
+        "departamento": {
+          "id": "marketing-digital",
+          "nombre": "Marketing digital"
+        },
+        "modelo": "sonnet",
+        "activo": true,
+        "asiento_usd_mes": 20,
+        "uso_usd_mes": 0.8,
+        "total_usd_mes": 20.8,
+        "tokens_mes": 266667,
+        "corridas": 4
+      },
+      {
+        "id": "analista-rendimiento",
+        "nombre": "Analista de rendimiento",
+        "departamento": {
+          "id": "marketing-digital",
+          "nombre": "Marketing digital"
+        },
+        "modelo": "sonnet",
+        "activo": true,
+        "asiento_usd_mes": 20,
+        "uso_usd_mes": 0.8,
+        "total_usd_mes": 20.8,
+        "tokens_mes": 266667,
+        "corridas": 1
+      },
+      {
+        "id": "evaluador-ia",
+        "nombre": "Evaluador de IA",
+        "departamento": {
+          "id": "ai-engineering",
+          "nombre": "AI Engineering"
+        },
+        "modelo": "sonnet",
+        "activo": true,
+        "asiento_usd_mes": 20,
+        "uso_usd_mes": 0.65,
+        "total_usd_mes": 20.65,
+        "tokens_mes": 216667,
+        "corridas": 4
+      },
+      {
+        "id": "lider-frontend",
+        "nombre": "Líder Frontend",
+        "departamento": {
+          "id": "frontend-ux",
+          "nombre": "Frontend y UX"
+        },
+        "modelo": "opus",
+        "activo": true,
+        "asiento_usd_mes": 20,
+        "uso_usd_mes": 0.65,
+        "total_usd_mes": 20.65,
+        "tokens_mes": 216667,
+        "corridas": 2
+      },
+      {
+        "id": "revisor-calidad",
+        "nombre": "Revisor de calidad",
+        "departamento": {
+          "id": "frontend-ux",
+          "nombre": "Frontend y UX"
+        },
+        "modelo": "sonnet",
+        "activo": true,
+        "asiento_usd_mes": 20,
+        "uso_usd_mes": 0.65,
+        "total_usd_mes": 20.65,
+        "tokens_mes": 216667,
+        "corridas": 3
+      },
+      {
+        "id": "ingeniero-persistencia",
+        "nombre": "Ingeniero de persistencia",
+        "departamento": {
+          "id": "backend-apis",
+          "nombre": "Backend y APIs"
+        },
+        "modelo": "sonnet",
+        "activo": true,
+        "asiento_usd_mes": 20,
+        "uso_usd_mes": 0.65,
+        "total_usd_mes": 20.65,
+        "tokens_mes": 216667,
+        "corridas": 4
+      },
+      {
+        "id": "lider-datos",
+        "nombre": "Líder de datos",
+        "departamento": {
+          "id": "datos-sql",
+          "nombre": "Datos y SQL"
+        },
+        "modelo": "opus",
+        "activo": true,
+        "asiento_usd_mes": 20,
+        "uso_usd_mes": 0.65,
+        "total_usd_mes": 20.65,
+        "tokens_mes": 216667,
+        "corridas": 1
+      },
+      {
+        "id": "curador-contenido",
+        "nombre": "Curador de contenido",
+        "departamento": {
+          "id": "marketing-digital",
+          "nombre": "Marketing digital"
+        },
+        "modelo": "sonnet",
+        "activo": true,
+        "asiento_usd_mes": 20,
+        "uso_usd_mes": 0.65,
+        "total_usd_mes": 20.65,
+        "tokens_mes": 216667,
+        "corridas": 2
+      },
+      {
+        "id": "estratega-contenido",
+        "nombre": "Estratega de contenido",
+        "departamento": {
+          "id": "marketing-digital",
+          "nombre": "Marketing digital"
+        },
+        "modelo": "opus",
+        "activo": true,
+        "asiento_usd_mes": 20,
+        "uso_usd_mes": 0.65,
+        "total_usd_mes": 20.65,
+        "tokens_mes": 216667,
+        "corridas": 3
+      },
+      {
+        "id": "publicador-promotor",
+        "nombre": "Publicador y promotor",
+        "departamento": {
+          "id": "marketing-digital",
+          "nombre": "Marketing digital"
+        },
+        "modelo": "sonnet",
+        "activo": true,
+        "asiento_usd_mes": 20,
+        "uso_usd_mes": 0.65,
+        "total_usd_mes": 20.65,
+        "tokens_mes": 216667,
+        "corridas": 4
+      },
+      {
+        "id": "arquitecto-soluciones-ia",
+        "nombre": "Arquitecto de agentes y orquestación",
+        "departamento": {
+          "id": "ai-engineering",
+          "nombre": "AI Engineering"
+        },
+        "modelo": "opus",
+        "activo": true,
+        "asiento_usd_mes": 20,
+        "uso_usd_mes": 0.5,
+        "total_usd_mes": 20.5,
+        "tokens_mes": 166667,
+        "corridas": 3
+      },
+      {
+        "id": "ingeniero-trazas-mejora",
+        "nombre": "Ingeniero de trazas y mejora",
+        "departamento": {
+          "id": "ai-engineering",
+          "nombre": "AI Engineering"
+        },
+        "modelo": "sonnet",
+        "activo": true,
+        "asiento_usd_mes": 20,
+        "uso_usd_mes": 0.5,
+        "total_usd_mes": 20.5,
+        "tokens_mes": 166667,
+        "corridas": 4
+      },
+      {
+        "id": "analista-interfaz",
+        "nombre": "Analista de interfaz",
+        "departamento": {
+          "id": "frontend-ux",
+          "nombre": "Frontend y UX"
+        },
+        "modelo": "sonnet",
+        "activo": true,
+        "asiento_usd_mes": 20,
+        "uso_usd_mes": 0.5,
+        "total_usd_mes": 20.5,
+        "tokens_mes": 166667,
+        "corridas": 1
+      },
+      {
+        "id": "tester-frontend",
+        "nombre": "Tester Frontend",
+        "departamento": {
+          "id": "frontend-ux",
+          "nombre": "Frontend y UX"
+        },
+        "modelo": "sonnet",
+        "activo": true,
+        "asiento_usd_mes": 20,
+        "uso_usd_mes": 0.5,
+        "total_usd_mes": 20.5,
+        "tokens_mes": 166667,
+        "corridas": 2
+      },
+      {
+        "id": "ingeniero-servicios",
+        "nombre": "Ingeniero de servicios",
+        "departamento": {
+          "id": "backend-apis",
+          "nombre": "Backend y APIs"
+        },
+        "modelo": "sonnet",
+        "activo": true,
+        "asiento_usd_mes": 20,
+        "uso_usd_mes": 0.5,
+        "total_usd_mes": 20.5,
+        "tokens_mes": 166667,
+        "corridas": 3
+      },
+      {
+        "id": "analista-datos",
+        "nombre": "Analista de datos",
+        "departamento": {
+          "id": "datos-sql",
+          "nombre": "Datos y SQL"
+        },
+        "modelo": "sonnet",
+        "activo": true,
+        "asiento_usd_mes": 20,
+        "uso_usd_mes": 0.5,
+        "total_usd_mes": 20.5,
+        "tokens_mes": 166667,
+        "corridas": 4
+      },
+      {
+        "id": "revisor-cumplimiento",
+        "nombre": "Revisor de cumplimiento",
+        "departamento": {
+          "id": "marketing-digital",
+          "nombre": "Marketing digital"
+        },
+        "modelo": "opus",
+        "activo": true,
+        "asiento_usd_mes": 20,
+        "uso_usd_mes": 0.5,
+        "total_usd_mes": 20.5,
+        "tokens_mes": 166667,
+        "corridas": 2
+      },
+      {
+        "id": "revisor-video",
+        "nombre": "Revisor de video",
+        "departamento": {
+          "id": "marketing-digital",
+          "nombre": "Marketing digital"
+        },
+        "modelo": "sonnet",
+        "activo": true,
+        "asiento_usd_mes": 20,
+        "uso_usd_mes": 0.5,
+        "total_usd_mes": 20.5,
+        "tokens_mes": 166667,
+        "corridas": 3
+      },
+      {
+        "id": "redactor-encargo",
+        "nombre": "Redactor de encargo",
+        "departamento": {
+          "id": "recepcion-triaje",
+          "nombre": "Recepción y triaje"
+        },
+        "modelo": "sonnet",
+        "activo": true,
+        "asiento_usd_mes": 20,
+        "uso_usd_mes": 0.5,
+        "total_usd_mes": 20.5,
+        "tokens_mes": 166667,
+        "corridas": 4
+      },
+      {
+        "id": "lider-ai-engineering",
+        "nombre": "Líder AI Engineering",
+        "departamento": {
+          "id": "ai-engineering",
+          "nombre": "AI Engineering"
+        },
+        "modelo": "opus",
+        "activo": true,
+        "asiento_usd_mes": 20,
+        "uso_usd_mes": 0.35,
+        "total_usd_mes": 20.35,
+        "tokens_mes": 116667,
+        "corridas": 2
+      },
+      {
+        "id": "ingeniero-memoria-rag",
+        "nombre": "Ingeniero de memoria y RAG",
+        "departamento": {
+          "id": "ai-engineering",
+          "nombre": "AI Engineering"
+        },
+        "modelo": "sonnet",
+        "activo": true,
+        "asiento_usd_mes": 20,
+        "uso_usd_mes": 0.35,
+        "total_usd_mes": 20.35,
+        "tokens_mes": 116667,
+        "corridas": 3
+      },
+      {
+        "id": "revisor-seguridad-costos-ia",
+        "nombre": "Revisor de seguridad y costos de IA",
+        "departamento": {
+          "id": "ai-engineering",
+          "nombre": "AI Engineering"
+        },
+        "modelo": "opus",
+        "activo": true,
+        "asiento_usd_mes": 20,
+        "uso_usd_mes": 0.35,
+        "total_usd_mes": 20.35,
+        "tokens_mes": 116667,
+        "corridas": 4
+      },
+      {
+        "id": "arquitecto-api",
+        "nombre": "Arquitecto de API",
+        "departamento": {
+          "id": "backend-apis",
+          "nombre": "Backend y APIs"
+        },
+        "modelo": "opus",
+        "activo": true,
+        "asiento_usd_mes": 20,
+        "uso_usd_mes": 0.35,
+        "total_usd_mes": 20.35,
+        "tokens_mes": 116667,
+        "corridas": 2
+      },
+      {
+        "id": "revisor-seguridad-rendimiento",
+        "nombre": "Revisor de seguridad y rendimiento",
+        "departamento": {
+          "id": "backend-apis",
+          "nombre": "Backend y APIs"
+        },
+        "modelo": "opus",
+        "activo": true,
+        "asiento_usd_mes": 20,
+        "uso_usd_mes": 0.35,
+        "total_usd_mes": 20.35,
+        "tokens_mes": 116667,
+        "corridas": 3
+      },
+      {
+        "id": "revisor-rendimiento-seguridad-datos",
+        "nombre": "Revisor de rendimiento y seguridad de datos",
+        "departamento": {
+          "id": "datos-sql",
+          "nombre": "Datos y SQL"
+        },
+        "modelo": "opus",
+        "activo": true,
+        "asiento_usd_mes": 20,
+        "uso_usd_mes": 0.35,
+        "total_usd_mes": 20.35,
+        "tokens_mes": 116667,
+        "corridas": 4
+      },
+      {
+        "id": "editor-libros",
+        "nombre": "Editor de libros",
+        "departamento": {
+          "id": "marketing-digital",
+          "nombre": "Marketing digital"
+        },
+        "modelo": "sonnet",
+        "activo": true,
+        "asiento_usd_mes": 20,
+        "uso_usd_mes": 0.35,
+        "total_usd_mes": 20.35,
+        "tokens_mes": 116667,
+        "corridas": 1
+      },
+      {
+        "id": "productor-video",
+        "nombre": "Productor de video",
+        "departamento": {
+          "id": "marketing-digital",
+          "nombre": "Marketing digital"
+        },
+        "modelo": "sonnet",
+        "activo": true,
+        "asiento_usd_mes": 20,
+        "uso_usd_mes": 0.35,
+        "total_usd_mes": 20.35,
+        "tokens_mes": 116667,
+        "corridas": 2
+      },
+      {
+        "id": "analista-repositorio",
+        "nombre": "Analista de repositorio",
+        "departamento": {
+          "id": "recepcion-triaje",
+          "nombre": "Recepción y triaje"
+        },
+        "modelo": "sonnet",
+        "activo": true,
+        "asiento_usd_mes": 20,
+        "uso_usd_mes": 0.35,
+        "total_usd_mes": 20.35,
+        "tokens_mes": 116667,
+        "corridas": 3
+      },
+      {
+        "id": "ingeniero-herramientas-mcp",
+        "nombre": "Ingeniero de herramientas y permisos",
+        "departamento": {
+          "id": "ai-engineering",
+          "nombre": "AI Engineering"
+        },
+        "modelo": "sonnet",
+        "activo": true,
+        "asiento_usd_mes": 20,
+        "uso_usd_mes": 0.2,
+        "total_usd_mes": 20.2,
+        "tokens_mes": 66667,
+        "corridas": 2
+      },
+      {
+        "id": "ingeniero-orquestacion",
+        "nombre": "Ingeniero de orquestación",
+        "departamento": {
+          "id": "ai-engineering",
+          "nombre": "AI Engineering"
+        },
+        "modelo": "sonnet",
+        "activo": true,
+        "asiento_usd_mes": 20,
+        "uso_usd_mes": 0.2,
+        "total_usd_mes": 20.2,
+        "tokens_mes": 66667,
+        "corridas": 3
+      },
+      {
+        "id": "ingeniero-componentes",
+        "nombre": "Ingeniero de componentes",
+        "departamento": {
+          "id": "frontend-ux",
+          "nombre": "Frontend y UX"
+        },
+        "modelo": "sonnet",
+        "activo": true,
+        "asiento_usd_mes": 20,
+        "uso_usd_mes": 0.2,
+        "total_usd_mes": 20.2,
+        "tokens_mes": 66667,
+        "corridas": 4
+      },
+      {
+        "id": "lider-backend",
+        "nombre": "Líder Backend",
+        "departamento": {
+          "id": "backend-apis",
+          "nombre": "Backend y APIs"
+        },
+        "modelo": "opus",
+        "activo": true,
+        "asiento_usd_mes": 20,
+        "uso_usd_mes": 0.2,
+        "total_usd_mes": 20.2,
+        "tokens_mes": 66667,
+        "corridas": 1
+      },
+      {
+        "id": "tester-backend",
+        "nombre": "Tester Backend",
+        "departamento": {
+          "id": "backend-apis",
+          "nombre": "Backend y APIs"
+        },
+        "modelo": "sonnet",
+        "activo": true,
+        "asiento_usd_mes": 20,
+        "uso_usd_mes": 0.2,
+        "total_usd_mes": 20.2,
+        "tokens_mes": 66667,
+        "corridas": 2
+      },
+      {
+        "id": "ingeniero-migracion-datos",
+        "nombre": "Ingeniero de migración de datos",
+        "departamento": {
+          "id": "datos-sql",
+          "nombre": "Datos y SQL"
+        },
+        "modelo": "sonnet",
+        "activo": true,
+        "asiento_usd_mes": 20,
+        "uso_usd_mes": 0.2,
+        "total_usd_mes": 20.2,
+        "tokens_mes": 66667,
+        "corridas": 3
+      },
+      {
+        "id": "redactor-libros",
+        "nombre": "Redactor de libros",
+        "departamento": {
+          "id": "marketing-digital",
+          "nombre": "Marketing digital"
+        },
+        "modelo": "sonnet",
+        "activo": true,
+        "asiento_usd_mes": 20,
+        "uso_usd_mes": 0.2,
+        "total_usd_mes": 20.2,
+        "tokens_mes": 66667,
+        "corridas": 4
+      },
+      {
+        "id": "lider-recepcion",
+        "nombre": "Líder de recepción",
+        "departamento": {
+          "id": "recepcion-triaje",
+          "nombre": "Recepción y triaje"
+        },
+        "modelo": "opus",
+        "activo": true,
+        "asiento_usd_mes": 20,
+        "uso_usd_mes": 0.2,
+        "total_usd_mes": 20.2,
+        "tokens_mes": 66667,
+        "corridas": 2
+      },
+      {
+        "id": "analista-ia",
+        "nombre": "Analista de IA",
+        "departamento": {
+          "id": "ai-engineering",
+          "nombre": "AI Engineering"
+        },
+        "modelo": "sonnet",
+        "activo": false,
+        "asiento_usd_mes": 20,
+        "uso_usd_mes": null,
+        "total_usd_mes": 20,
+        "tokens_mes": null,
+        "corridas": 0
+      },
+      {
+        "id": "ingeniero-prompts",
+        "nombre": "Ingeniero de prompts",
+        "departamento": {
+          "id": "ai-engineering",
+          "nombre": "AI Engineering"
+        },
+        "modelo": "sonnet",
+        "activo": false,
+        "asiento_usd_mes": 20,
+        "uso_usd_mes": null,
+        "total_usd_mes": 20,
+        "tokens_mes": null,
+        "corridas": 0
+      },
+      {
+        "id": "ingeniero-estado-datos",
+        "nombre": "Ingeniero de estado y datos",
+        "departamento": {
+          "id": "frontend-ux",
+          "nombre": "Frontend y UX"
+        },
+        "modelo": "sonnet",
+        "activo": false,
+        "asiento_usd_mes": 20,
+        "uso_usd_mes": null,
+        "total_usd_mes": 20,
+        "tokens_mes": null,
+        "corridas": 0
+      },
+      {
+        "id": "ingeniero-integraciones",
+        "nombre": "Ingeniero de integraciones",
+        "departamento": {
+          "id": "backend-apis",
+          "nombre": "Backend y APIs"
+        },
+        "modelo": "sonnet",
+        "activo": false,
+        "asiento_usd_mes": 20,
+        "uso_usd_mes": null,
+        "total_usd_mes": 20,
+        "tokens_mes": null,
+        "corridas": 0
+      },
+      {
+        "id": "lider-marketing-digital",
+        "nombre": "Líder de marketing digital",
+        "departamento": {
+          "id": "marketing-digital",
+          "nombre": "Marketing digital"
+        },
+        "modelo": "opus",
+        "activo": false,
+        "asiento_usd_mes": 20,
+        "uso_usd_mes": null,
+        "total_usd_mes": 20,
+        "tokens_mes": null,
+        "corridas": 0
+      },
+      {
+        "id": "revisor-guion",
+        "nombre": "Revisor de guion",
+        "departamento": {
+          "id": "marketing-digital",
+          "nombre": "Marketing digital"
+        },
+        "modelo": "opus",
+        "activo": false,
+        "asiento_usd_mes": 20,
+        "uso_usd_mes": null,
+        "total_usd_mes": 20,
+        "tokens_mes": null,
+        "corridas": 0
+      },
+      {
+        "id": "revisor-ruta",
+        "nombre": "Revisor de ruta",
+        "departamento": {
+          "id": "recepcion-triaje",
+          "nombre": "Recepción y triaje"
+        },
+        "modelo": "sonnet",
+        "activo": false,
+        "asiento_usd_mes": 20,
+        "uso_usd_mes": null,
+        "total_usd_mes": 20,
+        "tokens_mes": null,
+        "corridas": 0
+      }
+    ]
+  }
+}

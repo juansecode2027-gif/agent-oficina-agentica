@@ -47,6 +47,11 @@ export const ROUTE_ACCENTS: Record<string, RouteAccent> = {
     darkHex: '#f26b3a',
     lightHex: '#e0531f',
   },
+  enterprise: {
+    name: 'enterprise',
+    darkHex: '#F472B6',
+    lightHex: '#BE185D',
+  },
 };
 
 export function getAccentHex(routeId: string, modo: 'claro' | 'oscuro'): string {

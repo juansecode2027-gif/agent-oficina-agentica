@@ -35,6 +35,7 @@
   --color-accent-llmops: var(--chart-5);
   --color-accent-evals: var(--state-ok);
   --color-accent-costos: var(--chart-2);
+  --color-accent-enterprise: var(--accent-enterprise);
 
   --color-status-ok: var(--state-ok);
   --color-status-alerta: var(--state-alerta);
@@ -90,6 +91,9 @@
     /* Selección */
     --sel: #171717;
     --sel-t: #ffffff;
+
+    /* Acento Claude Enterprise (rosa intenso) */
+    --accent-enterprise: #BE185D;
 
     /* Tokens shadcn estándar mapeados */
     --background: 0 0% 96%;
@@ -155,6 +159,9 @@
     /* Selección */
     --sel: #ededed;
     --sel-t: #171717;
+
+    /* Acento Claude Enterprise (rosa intenso) */
+    --accent-enterprise: #F472B6;
 
     /* Tokens shadcn estándar para modo oscuro */
     --background: 0 0% 9%;
