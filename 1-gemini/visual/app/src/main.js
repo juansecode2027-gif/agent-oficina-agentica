@@ -85,7 +85,7 @@ class DubaiMegafactoryApp {
     this.initInteraction();
     document.getElementById('btn-open-tablero-top')?.addEventListener('click', (e) => {
       e.stopPropagation();
-      this.openTableroAgentes('#proyecto');
+      window.location.href = 'http://localhost:5174/?alcance=oficina-ai&route=inicio';
     });
     if (
       new URLSearchParams(window.location.search).get('panel') === 'tablero' ||
@@ -1815,7 +1815,7 @@ class DubaiMegafactoryApp {
       const openTableroBtn = document.getElementById('btn-open-tablero');
       openTableroBtn?.addEventListener('click', (e) => {
         e.stopPropagation();
-        this.openTableroAgentes('#ai-engineering/resumen');
+        window.location.href = 'http://localhost:5174/?alcance=oficina-ai&route=inicio';
       });
 
       const openReportBtn = document.getElementById('btn-open-office-report');
