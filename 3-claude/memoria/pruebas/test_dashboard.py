@@ -360,6 +360,41 @@ class ConCorridas(Base):
         self.assertEqual([f["corrida"] for f in self.lp()["bloques"]["corridas"]], ["c1"])
 
 
+class OtrosPisos(Base):
+    """El generador de Loops sirve a cualquier piso: Frontend lee su grafo, su historial y sus rúbricas, no los de AI Engineering."""
+
+    def test_frontend_lee_su_propio_grafo(self):
+        g = D.loops(historial=self.hist, piso="frontend-ux")
+        self.assertEqual(g["alcance"]["departamento"], "frontend-ux")
+        grafo = g["bloques"]["grafo"]
+        self.assertEqual((grafo["orquestacion"], len(grafo["nodos"])), ("frontend-ux", 12))
+        ids = {n["id"] for n in grafo["nodos"]}
+        self.assertTrue({"diagnostico", "maqueta", "calidad"} <= ids and "diseno" not in ids)
+
+    def test_las_corridas_de_un_piso_no_aparecen_en_el_otro(self):
+        self.corrida()                                    # una corrida de AI Engineering
+        ai = D.loops(historial=self.hist)
+        fe = D.loops(historial=self.hist, piso="frontend-ux")
+        self.assertEqual(len(ai["bloques"]["corridas"]), 1)
+        self.assertEqual(fe["bloques"]["corridas"], [])
+        self.assertEqual(next(k for k in fe["kpis"] if k["id"] == "corridas")["valor"], 0)
+        self.assertEqual(fe["estado_datos"], "parcial")
+
+    def test_sin_rubricas_el_loop_2_de_frontend_sale_disenado(self):
+        loops = {x["id"]: x for x in D.loops(historial=self.hist, piso="frontend-ux")["bloques"]["loops"]}
+        self.assertEqual(loops["verificacion"]["estado"], "diseñado")
+        self.assertEqual(loops["verificacion"]["motivo"], "Faltan las rúbricas")
+
+    def test_un_piso_con_varios_grafos_usa_el_primero_y_uno_que_no_existe_falla_claro(self):
+        self.assertEqual(D.loops(historial=self.hist, piso="marketing-digital")["bloques"]["grafo"]["orquestacion"], "marketing-digital/libros")
+        with self.assertRaises(FileNotFoundError):
+            D.loops(historial=self.hist, piso="no-existe")
+
+    def test_por_defecto_sigue_siendo_ai_engineering(self):
+        g = D.loops(historial=self.hist)
+        self.assertEqual((g["alcance"]["departamento"], g["bloques"]["grafo"]["orquestacion"]), ("ai-engineering", "ai-engineering"))
+
+
 class Grafo(Base):
     def test_el_grafo_trae_revisores_opcionales_correcciones_y_el_paso_que_mide(self):
         g = self.lp()["bloques"]["grafo"]
