@@ -46,6 +46,16 @@
   --color-m1: var(--chart-1);
   --color-m2: var(--chart-1);
   --color-m3: var(--chart-1);
+
+  /* Tokens de barra lateral shadcn */
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
 }
 
 @layer base {
@@ -102,6 +112,16 @@
     --input: 0 0% 90%;
     --ring: 18 84% 50%;
     --radius: 0.5rem;
+
+    /* Tokens Sidebar de Shadcn (Modo Claro) */
+    --sidebar: #ffffff;
+    --sidebar-foreground: #171717;
+    --sidebar-primary: #e0531f;
+    --sidebar-primary-foreground: #ffffff;
+    --sidebar-accent: #f4f4f5;
+    --sidebar-accent-foreground: #171717;
+    --sidebar-border: #e5e5e5;
+    --sidebar-ring: #e0531f;
   }
 
   .dark {
@@ -156,6 +176,16 @@
     --border-color: #2a2a2a;
     --input: 0 0% 18%;
     --ring: 16 88% 59%;
+
+    /* Tokens Sidebar de Shadcn (Modo Oscuro) */
+    --sidebar: #171717;
+    --sidebar-foreground: #ededed;
+    --sidebar-primary: #f26b3a;
+    --sidebar-primary-foreground: #ffffff;
+    --sidebar-accent: #262626;
+    --sidebar-accent-foreground: #ededed;
+    --sidebar-border: #2a2a2a;
+    --sidebar-ring: #f26b3a;
   }
 }
 
