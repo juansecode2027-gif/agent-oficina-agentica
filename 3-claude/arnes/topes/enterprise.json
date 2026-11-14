@@ -1,0 +1,36 @@
+{
+  "version": "0.1.0",
+  "fecha": "2026-11-14",
+  "que_es": "Supuestos de la simulación de costos con Claude Enterprise (decisión A61). Cada agente cuenta como una persona con su asiento. Los topes son una propuesta: los fija Juanse.",
+  "modelo_de_cobro": "Claude Enterprise",
+  "asiento_usd_mes": 20,
+  "minimo_asientos": 20,
+  "facturacion": "anual",
+  "uso": "Se cobra aparte del asiento, a precio de API, por los tokens que se gastan en Claude, Claude Code y Cowork.",
+  "limites": "Enterprise no limita el uso por asiento: el administrador pone topes de gasto para la organización y para cada usuario. Aquí se simulan por organización y por departamento.",
+  "precios_api_usd_por_millon": {
+    "opus": {"modelo": "claude-opus-5-5", "entrada": 4.0, "salida": 20.0, "cache_lectura": 0.20},
+    "sonnet": {"modelo": "claude-sonnet-5-5", "entrada": 2.0, "salida": 10.0, "cache_lectura": 0.10},
+    "haiku": {"modelo": "claude-haiku-5-5", "entrada": 0.10, "salida": 0.50, "cache_lectura": null, "nota": "Hasta 100.000 tokens de entrada por llamada; por encima cuesta 0,50 / 2,50"}
+  },
+  "topes_usd_mes": {
+    "es_propuesta": true,
+    "regla_de_la_propuesta": "El doble de lo que cuestan los asientos del departamento: deja un margen de uso igual al costo fijo",
+    "organizacion": 1960,
+    "por_departamento": {
+      "ai-engineering": 480,
+      "frontend-ux": 280,
+      "backend-apis": 320,
+      "datos-sql": 200,
+      "marketing-digital": 520,
+      "recepcion-triaje": 160
+    }
+  },
+  "fuentes": [
+    {"que": "Precio del asiento, mínimo de asientos y facturación anual", "url": "https://claude.com/pricing"},
+    {"que": "Uso a precio de API, sin límite por asiento y topes de gasto por organización y por usuario", "url": "https://support.claude.com/en/articles/9797531-what-is-the-enterprise-plan"},
+    {"que": "Precios de API por modelo", "url": "Documentación de modelos de la API de Claude (consultada en la guía de la API)"}
+  ],
+  "consultado": "2026-11-14",
+  "aviso": "Simulación. En Enterprise real los asientos son por persona y los agentes que corren solos se cobran solo por uso de API. Revisa la página de precios antes de usar estas cifras para una decisión: pueden cambiar."
+}
