@@ -12,10 +12,14 @@ import {
   Shapes,
   Crown,
   CircleUser,
-  Plus,
   ChevronDown,
   ChevronRight,
   ChevronsUpDown,
+  Building2,
+  FolderGit2,
+  Check,
+  PanelLeftClose,
+  PanelLeftOpen,
 } from 'lucide-react';
 import { useDashboardStore } from '../../store/useDashboardStore';
 import { cn } from '../../lib/utils';
@@ -24,12 +28,21 @@ export const AppSidebar: React.FC = () => {
   const {
     activeRoute,
     setActiveRoute,
+    alcance,
+    setAlcance,
+    repo,
+    setRepo,
+    alcancesMeta,
     sidebarOpen,
     setSidebarOpen,
+    toggleSidebar,
   } = useDashboardStore();
 
   const [formsOpen, setFormsOpen] = useState(true);
   const [accountOpen, setAccountOpen] = useState(true);
+  const [alcanceDropdownOpen, setAlcanceDropdownOpen] = useState(false);
+
+  const repos = alcancesMeta?.alcances?.find((a) => a.tipo === 'proyectos')?.repos || [];
 
   const navItemClass = (isActive: boolean) =>
     cn(
@@ -69,38 +82,173 @@ export const AppSidebar: React.FC = () => {
           sidebarOpen && 'flex fixed inset-y-0 left-0 w-64 shadow-2xl'
         )}
       >
-        {/* 1. Selector Superior: Create organization / Get started */}
-        <div className="p-2 border-b border-sidebar-border">
-          <div
-            className={cn(
-              'w-full h-12 flex items-center gap-2 px-2 rounded-md transition-colors cursor-pointer text-left hover:bg-sidebar-accent',
-              !sidebarOpen && 'justify-center px-0'
-            )}
-            title={sidebarOpen ? undefined : 'Create organization'}
-          >
-            {/* Cuadrado naranja con ícono + blanco */}
-            <div className="w-8 h-8 rounded-lg bg-action text-white flex items-center justify-center shrink-0 shadow-xs">
-              <Plus className="w-5 h-5 text-white stroke-[2.5]" />
-            </div>
-
-            {sidebarOpen && (
-              <div className="flex-1 min-w-0">
-                <div className="text-sm font-semibold text-sidebar-foreground truncate leading-tight">
-                  Create organization
-                </div>
-                <div className="text-xs text-sidebar-foreground/70 truncate leading-tight mt-0.5">
-                  Get started
-                </div>
+        {/* 1. Selector Superior de Alcance (Oficina AI / Proyectos) + Botón para esconder/mostrar */}
+        <div className="p-2 border-b border-sidebar-border relative">
+          <div className="flex items-center gap-1.5">
+            {/* Botón principal del selector */}
+            <button
+              onClick={() => setAlcanceDropdownOpen(!alcanceDropdownOpen)}
+              className={cn(
+                'flex-1 h-12 flex items-center gap-2 px-2 rounded-md transition-colors cursor-pointer text-left hover:bg-sidebar-accent focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-sidebar-ring min-w-0',
+                !sidebarOpen && 'justify-center px-0'
+              )}
+              title={
+                sidebarOpen
+                  ? undefined
+                  : alcance === 'oficina-ai'
+                  ? 'Oficina AI (49 agentes · 6 depts)'
+                  : 'Proyectos'
+              }
+              aria-expanded={alcanceDropdownOpen}
+              aria-label="Selector de alcance"
+            >
+              {/* Cuadrado naranja con ícono */}
+              <div className="w-8 h-8 rounded-lg bg-action text-white flex items-center justify-center shrink-0 shadow-xs">
+                {alcance === 'oficina-ai' ? (
+                  <Building2 className="w-4 h-4 text-white" />
+                ) : (
+                  <FolderGit2 className="w-4 h-4 text-white" />
+                )}
               </div>
-            )}
 
-            {sidebarOpen && (
-              <ChevronsUpDown className="w-4 h-4 text-sidebar-foreground/70 shrink-0 ml-auto" />
+              {sidebarOpen && (
+                <div className="flex-1 min-w-0">
+                  <div className="text-sm font-semibold text-sidebar-foreground truncate leading-tight">
+                    {alcance === 'oficina-ai' ? 'Oficina AI' : 'Proyectos'}
+                  </div>
+                  <div className="text-xs text-sidebar-foreground/70 truncate leading-tight mt-0.5">
+                    {alcance === 'oficina-ai'
+                      ? '49 agentes · 6 departamentos'
+                      : repo === 'todos'
+                      ? 'Todos los repositorios'
+                      : repo}
+                  </div>
+                </div>
+              )}
+
+              {sidebarOpen && (
+                <ChevronsUpDown className="w-4 h-4 text-sidebar-foreground/70 shrink-0 ml-1" />
+              )}
+            </button>
+
+            {/* Botón para esconder o volver a poner el panel lateral */}
+            {sidebarOpen ? (
+              <button
+                onClick={toggleSidebar}
+                className="p-2 rounded-md hover:bg-sidebar-accent text-sidebar-foreground/70 hover:text-sidebar-foreground transition-colors cursor-pointer shrink-0"
+                title="Esconder panel lateral (Ctrl+B)"
+                aria-label="Esconder panel lateral"
+              >
+                <PanelLeftClose className="w-4 h-4" />
+              </button>
+            ) : (
+              <button
+                onClick={toggleSidebar}
+                className="w-full h-8 mt-1 flex items-center justify-center rounded-md hover:bg-sidebar-accent text-sidebar-foreground/70 hover:text-sidebar-foreground transition-colors cursor-pointer"
+                title="Mostrar panel lateral"
+                aria-label="Mostrar panel lateral"
+              >
+                <PanelLeftOpen className="w-4 h-4" />
+              </button>
             )}
           </div>
+
+          {/* Menú desplegable para cambiar entre Oficina AI y Proyectos */}
+          {alcanceDropdownOpen && sidebarOpen && (
+            <div className="absolute top-full left-2 right-2 mt-1 p-1 bg-sidebar rounded-md border border-sidebar-border shadow-xl z-50 space-y-1 animate-in fade-in zoom-in-95 duration-100">
+              <div className="text-xs font-medium text-sidebar-foreground/70 px-2 py-1">
+                Cambiar alcance
+              </div>
+
+              <div className="space-y-0.5">
+                {/* Opción Oficina AI */}
+                <button
+                  onClick={() => {
+                    setAlcance('oficina-ai');
+                    setAlcanceDropdownOpen(false);
+                  }}
+                  className={cn(
+                    'w-full flex items-center justify-between px-2 py-1.5 rounded-md text-xs transition-colors cursor-pointer text-left',
+                    alcance === 'oficina-ai'
+                      ? 'bg-sidebar-accent text-sidebar-accent-foreground font-semibold'
+                      : 'text-sidebar-foreground hover:bg-sidebar-accent'
+                  )}
+                >
+                  <div className="flex items-center gap-2">
+                    <Building2 className="w-4 h-4 text-action" />
+                    <div>
+                      <div className="leading-tight font-semibold">Oficina AI</div>
+                      <div className="text-xs text-sidebar-foreground/70">
+                        49 agentes · 6 departamentos
+                      </div>
+                    </div>
+                  </div>
+                  {alcance === 'oficina-ai' && <Check className="w-3.5 h-3.5 text-action" />}
+                </button>
+
+                {/* Opción Proyectos */}
+                <button
+                  onClick={() => {
+                    setAlcance('proyectos');
+                    setRepo('todos');
+                    setAlcanceDropdownOpen(false);
+                  }}
+                  className={cn(
+                    'w-full flex items-center justify-between px-2 py-1.5 rounded-md text-xs transition-colors cursor-pointer text-left',
+                    alcance === 'proyectos' && repo === 'todos'
+                      ? 'bg-sidebar-accent text-sidebar-accent-foreground font-semibold'
+                      : 'text-sidebar-foreground hover:bg-sidebar-accent'
+                  )}
+                >
+                  <div className="flex items-center gap-2">
+                    <FolderGit2 className="w-4 h-4 text-chart-1" />
+                    <div>
+                      <div className="leading-tight font-semibold">Proyectos</div>
+                      <div className="text-xs text-sidebar-foreground/70">
+                        Todos los repositorios
+                      </div>
+                    </div>
+                  </div>
+                  {alcance === 'proyectos' && repo === 'todos' && (
+                    <Check className="w-3.5 h-3.5 text-action" />
+                  )}
+                </button>
+              </div>
+
+              {/* Lista de repositorios si aplica */}
+              {repos.length > 0 && (
+                <div className="pt-1 border-t border-sidebar-border space-y-0.5 max-h-36 overflow-y-auto">
+                  <div className="text-xs font-medium text-sidebar-foreground/70 px-2 py-1">
+                    Repositorios
+                  </div>
+                  {repos.map((r) => (
+                    <button
+                      key={r.id}
+                      onClick={() => {
+                        setAlcance('proyectos');
+                        setRepo(r.id);
+                        setAlcanceDropdownOpen(false);
+                      }}
+                      className={cn(
+                        'w-full flex items-center justify-between px-2 py-1.5 rounded-md text-xs transition-colors cursor-pointer text-left',
+                        alcance === 'proyectos' && repo === r.id
+                          ? 'bg-sidebar-accent text-sidebar-accent-foreground font-semibold'
+                          : 'text-sidebar-foreground hover:bg-sidebar-accent'
+                      )}
+                    >
+                      <span className="truncate">{r.nombre}</span>
+                      {alcance === 'proyectos' && repo === r.id && (
+                        <Check className="w-3.5 h-3.5 text-action shrink-0" />
+                      )}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
         </div>
 
-        {/* 2. Secciones de Navegación */}
+        {/* 2. Secciones de Navegación de la plantilla */}
         <div className="flex-1 overflow-y-auto p-2 space-y-4">
           {/* Grupo: Overview */}
           <div>
