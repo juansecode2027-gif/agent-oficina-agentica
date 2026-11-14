@@ -17,7 +17,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
-from datetime import datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 RAIZ_CLAUDE = Path(__file__).resolve().parents[1]
@@ -39,6 +39,7 @@ RUTAS = [
     {"id": "llmops", "etiqueta": "LLM / LLMOps", "numero": 4, "pregunta": "¿Qué modelos se usan, cómo se enrutan y cómo se observan?"},
     {"id": "evals", "etiqueta": "Evals", "numero": 5, "pregunta": "¿Los agentes mejoran?"},
     {"id": "costos", "etiqueta": "Costos", "numero": 6, "pregunta": "¿Cuánto se gasta y dónde?"},
+    {"id": "enterprise", "etiqueta": "Claude Enterprise", "numero": 7, "pregunta": "¿Cuánto costaría la oficina si cada agente fuera una persona con su asiento de Claude Enterprise?"},
 ]
 PISO = "ai-engineering"
 NOMBRES_PISO = {"ai-engineering": "AI Engineering"}
@@ -311,6 +312,179 @@ def loops(raiz_claude: Path | None = None, historial: Path | None = None, piso: 
                    "corridas": filas}, piso)
 
 
+# ---------- Simulación con Claude Enterprise (contrato §13, decisión A61) ----------
+ENTERPRISE = RAIZ_CLAUDE / "arnes" / "topes" / "enterprise.json"
+DIAS_SEMANA = ["lun", "mar", "mié", "jue", "vie", "sáb", "dom"]
+
+
+def _config_enterprise(ruta: Path | None = None) -> dict:
+    return json.loads(Path(ruta or ENTERPRISE).read_text(encoding="utf-8"))
+
+
+def _leer_todas(carpeta: Path | None = None) -> list[dict]:
+    """Las corridas de todos los pisos (la organización entera gasta)."""
+    carpeta = Path(carpeta or HISTORIAL)
+    if not carpeta.is_dir():
+        return []
+    out = []
+    for f in sorted(carpeta.glob("*.json")):
+        try:
+            d = json.loads(f.read_text(encoding="utf-8"))
+        except ValueError:
+            continue
+        if d.get("version") == 1:
+            out.append(d)
+    return sorted(out, key=lambda d: d.get("inicio") or "")
+
+
+def _usd_paso(p: dict, precios: dict) -> float | None:
+    """El costo de un paso a precio de API: el que midió Claude Code; si falta, se calcula con los tokens y los precios por modelo."""
+    if p.get("costo_estimado_usd") is not None:
+        return p["costo_estimado_usd"]
+    pr = precios.get(p.get("modelo") or "")
+    e, sal = p.get("tokens_entrada"), p.get("tokens_salida")
+    if not pr or e is None or sal is None:
+        return None
+    cache = (p.get("tokens_cache_lectura") or 0) * (pr.get("cache_lectura") or 0)
+    return round((e * pr["entrada"] + sal * pr["salida"] + cache) / 1_000_000, 6)
+
+
+def _r(x: float | None, n: int = 2) -> float | None:
+    return None if x is None else round(x, n)
+
+
+def costo_enterprise(raiz_claude: Path | None = None, historial: Path | None = None, hoy: date | None = None, config: Path | dict | None = None) -> dict:
+    """Cuánto costaría la oficina si cada agente fuera una persona con su asiento de Claude Enterprise: asientos fijos + uso a precio de API."""
+    rc = Path(raiz_claude or RAIZ_CLAUDE)
+    cfg = config if isinstance(config, dict) else _config_enterprise(config)
+    hoy = hoy or date.today()
+    precio, minimo, precios = cfg["asiento_usd_mes"], cfg["minimo_asientos"], cfg["precios_api_usd_por_millon"]
+    topes = cfg.get("topes_usd_mes") or {}
+    propuesta = bool(topes.get("es_propuesta", True))
+
+    lista, deps = [], []
+    for did, dnombre in DEPARTAMENTOS:
+        carpeta = rc / "departamentos" / did / "agentes"
+        perf = cargar_perfiles(carpeta) if carpeta.is_dir() else {}
+        for pid in sorted(perf):
+            lista.append({"id": pid, "nombre": perf[pid].nombre, "modelo": perf[pid].modelo, "departamento": {"id": did, "nombre": dnombre}})
+        deps.append((did, dnombre, len(perf)))
+    depto_de = {a["id"]: a["departamento"]["id"] for a in lista}
+    asientos = len(lista)
+    cobrados = max(asientos, minimo) if asientos else 0
+    asientos_mes = cobrados * precio
+    asientos_dia = asientos_mes * 12 / 365          # facturación anual repartida entre los días del año
+
+    corridas = _leer_todas(historial)
+    hay = bool(corridas)
+    pasos = []
+    for c in corridas:
+        ini = c.get("inicio") or ""
+        try:
+            f = datetime.fromisoformat(ini).date()
+        except ValueError:
+            continue
+        for p in c.get("pasos", []):
+            pasos.append({"fecha": f, "hora": ini[11:16], "corrida": c.get("corrida"), "agente": p.get("agente"),
+                          "tokens": p.get("tokens", 0), "usd": _usd_paso(p, precios)})
+
+    def uso(ps):
+        if not hay:
+            return None
+        return 0.0 if not ps else _suma([x["usd"] for x in ps])
+
+    def tokens(ps):
+        return None if not hay else sum(x["tokens"] for x in ps)
+
+    def periodo(etiqueta, subtitulo, desde, por_corrida, tope_valor):
+        ps = [x for x in pasos if desde <= x["fecha"] <= hoy]
+        dias = (hoy - desde).days + 1
+        serie = []
+        if por_corrida:
+            grupos = {}
+            for x in ps:
+                grupos.setdefault(x["corrida"], []).append(x)
+            for cid, g in grupos.items():
+                serie.append({"etiqueta": g[0]["hora"], "corrida": cid, "tokens": tokens(g), "uso_usd": _r(uso(g), 4)})
+        else:
+            for k in range(dias):
+                d = desde + timedelta(days=k)
+                g = [x for x in ps if x["fecha"] == d]
+                u = uso(g)
+                serie.append({"etiqueta": DIAS_SEMANA[d.weekday()] if etiqueta == "Semana" else str(d.day), "fecha": d.isoformat(), "tokens": tokens(g),
+                              "asientos_usd": _r(asientos_dia), "uso_usd": _r(u, 4), "total_usd": _r(None if u is None else asientos_dia + u)})
+        a, u = asientos_dia * dias, uso(ps)
+        total = None if u is None else a + u
+        tope = None if tope_valor is None else tope_valor * (1 if desde == hoy.replace(day=1) and not por_corrida else dias * 12 / 365)
+        return {"etiqueta": etiqueta, "subtitulo": subtitulo, "dias": dias, "serie": serie,
+                "total": {"tokens": tokens(ps), "asientos_usd": _r(a), "uso_usd": _r(u), "total_usd": _r(total)},
+                "solo_api": {"total_usd": _r(u)},
+                "tope_usd": {"valor": _r(tope), "es_propuesta": propuesta},
+                "uso_tope": None if total is None or not tope else round(total / tope, 3)}
+
+    tope_org = topes.get("organizacion")
+    ini_mes = hoy.replace(day=1)
+    periodos = {"dia": periodo("Día", "Hoy, una barra por corrida; los asientos del día van en el total", hoy, True, tope_org),
+                "semana": periodo("Semana", "Últimos 7 días, una barra por día: asientos + uso", hoy - timedelta(days=6), False, tope_org),
+                "mes": periodo("Mes", "Del 1 a hoy, una barra por día: asientos + uso", ini_mes, False, tope_org)}
+
+    del_mes = [x for x in pasos if ini_mes <= x["fecha"] <= hoy]
+    por_agente = []
+    for a in lista:
+        ps = [x for x in del_mes if x["agente"] == a["id"]]
+        u = uso(ps)
+        por_agente.append({"agente": a["id"], "nombre": a["nombre"], "modelo": a["modelo"], "departamento": a["departamento"],
+                           "asiento_usd_mes": precio, "uso_usd_mes": _r(u, 4), "total_usd_mes": _r(None if u is None else precio + u, 4),
+                           "tokens_mes": tokens(ps), "corridas_mes": None if not hay else len({x["corrida"] for x in ps}),
+                           "activo": None if not hay else bool(ps), "ruta": {"route": "agentes", "departamento": a["departamento"]["id"], "agente": a["id"]}})
+    por_departamento = []
+    for did, dnombre, n in deps:
+        ps = [x for x in del_mes if depto_de.get(x["agente"]) == did]
+        u = uso(ps)
+        tv = (topes.get("por_departamento") or {}).get(did)
+        total = None if u is None else n * precio + u
+        activos = None if not hay else len({x["agente"] for x in ps})
+        por_departamento.append({"departamento": {"id": did, "nombre": dnombre}, "asientos": n, "asientos_usd_mes": n * precio,
+                                 "uso_usd_mes": _r(u), "total_usd_mes": _r(total), "tope_usd_mes": {"valor": tv, "es_propuesta": propuesta},
+                                 "uso_tope": None if total is None or not tv else round(total / tv, 3),
+                                 "agentes_activos": activos, "vacantes_ociosas": None if activos is None else n - activos,
+                                 "estado": "con-agentes" if n else "sin-agentes", "ruta": {"route": "agentes", "departamento": did}})
+
+    u_mes = periodos["mes"]["total"]["uso_usd"]
+    costo_mes = None if u_mes is None else asientos_mes + u_mes
+    activos = None if not hay else sum(1 for a in por_agente if a["activo"])
+    ociosas = None if activos is None else asientos - activos
+    import calendar
+    dias_mes = calendar.monthrange(hoy.year, hoy.month)[1]
+    proy = None if u_mes is None else asientos_mes + u_mes / hoy.day * dias_mes
+    sin = "Aparece con la primera corrida real"
+    kpis = [kpi("costo-mes", "Costo del mes con Enterprise", _r(costo_mes), "usd", "usd", "neutro",
+                f"US${asientos_mes:,.0f} de asientos + uso a precio de API" if costo_mes is not None else f"Asientos: US${asientos_mes:,.0f} al mes. {sin}"),
+            kpi("peso-asientos", "Parte que son asientos", None if not costo_mes else round(100 * asientos_mes / costo_mes, 1), "%", "porcentaje", "neutro",
+                "Lo fijo frente a lo que cuesta la actividad" if costo_mes else sin),
+            kpi("vacantes-ociosas", "Vacantes ociosas", ociosas, "n", "entero", "alerta" if ociosas else "neutro",
+                f"De {asientos} agentes, no trabajaron este mes y pagan su asiento igual" if ociosas is not None else sin),
+            kpi("costo-por-vacante-usada", "Costo por vacante usada", None if not activos or costo_mes is None else _r(costo_mes / activos), "usd", "usd", "neutro",
+                "El costo del mes dividido entre los agentes que sí trabajaron" if activos and costo_mes is not None else sin),
+            kpi("proyeccion-mes", "Proyección al cierre del mes", _r(proy), "usd", "usd",
+                "alerta" if proy is not None and tope_org and proy >= 0.8 * tope_org else "neutro",
+                f"Si el uso sigue al ritmo de este mes (tope {'propuesto ' if propuesta else ''}US${tope_org:,.0f})" if proy is not None and tope_org else sin)]
+
+    supuestos = {k: cfg.get(k) for k in ("modelo_de_cobro", "asiento_usd_mes", "minimo_asientos", "facturacion", "uso", "limites",
+                                         "precios_api_usd_por_millon", "fuentes", "consultado", "aviso")}
+    supuestos["supuesto_principal"] = "Cada agente cuenta como una persona con su asiento de Claude Enterprise"
+    supuestos["prorrateo"] = "Los asientos se pagan al año; un día cuesta asientos del mes × 12 ÷ 365"
+    organizacion = {"asientos": asientos, "asientos_cobrados": cobrados, "asientos_por_minimo": cobrados - asientos,
+                    "asientos_usd_mes": asientos_mes, "asientos_usd_ano": asientos_mes * 12, "asientos_usd_dia": _r(asientos_dia, 4),
+                    "tope_usd_mes": {"valor": tope_org, "es_propuesta": propuesta}}
+    r = next(x for x in RUTAS if x["id"] == "enterprise")
+    return {"version": VERSION, "ejemplo": False, "generado": _ahora(), "ruta": "enterprise", "alcance": _alcance_oficina(None),
+            "titulo": r["etiqueta"], "pregunta": r["pregunta"],
+            "estado_datos": "real" if hay else "parcial", "simulado": True, "hoy": hoy.isoformat(), "kpis": kpis,
+            "bloques": {"supuestos": supuestos, "organizacion": organizacion, "periodos": periodos,
+                        "por_departamento": por_departamento, "por_agente": por_agente}}
+
+
 # ---------- alcances ----------
 def alcances(raiz_claude: Path | None = None, historial: Path | None = None) -> dict:
     deps = [{"id": d, "nombre": n, "activo": bool(leer_historial(historial, d))} for d, n in DEPARTAMENTOS]
@@ -323,7 +497,8 @@ def publicar(salida: Path | None = None, raiz_claude: Path | None = None, histor
     salida = Path(salida or SALIDA)
     archivos = {"alcances.json": alcances(raiz_claude, historial),
                 "oficina-ai/agentes.json": agentes(raiz_claude, historial, vigente),
-                "oficina-ai/loops.json": loops(raiz_claude, historial)}
+                "oficina-ai/loops.json": loops(raiz_claude, historial),
+                "oficina-ai/enterprise.json": costo_enterprise(raiz_claude, historial)}
     rutas = []
     for rel, datos in archivos.items():
         f = salida / rel
