@@ -8,7 +8,7 @@ Hoy, cada vez que llega un proyecto, los agentes de Frontend preguntan el stack 
 ## Las tres capas
 | Capa | Qué contiene | Ejemplo |
 |---|---|---|
-| Brandings | Colores, tipografía, espacios y tono, como tokens | Dashboard (el del sistema de color B), landing, otros después |
+| Brandings y familias | Colores, tipografía, espacios y tono, como tokens, junto con el stack de cada familia (unas 3 familias) | Familia 1: la del dashboard; las otras se suman después |
 | Piezas | Componentes reutilizables, ya probados | Tarjeta de indicador, tabla con filtros, widget de decisiones, formulario, barra lateral |
 | Plantillas de proyecto | Un proyecto armado con un branding y un conjunto de piezas | Un modelo por cada tipo de dashboard (ver abajo), «Landing por defecto» |
 
@@ -32,6 +32,35 @@ Reglas de los modelos:
 - **Un dashboard puede mezclar tipos** (por ejemplo, el de la oficina tiene Inicio ejecutivo y Agentes de tablas). Cada sección usa el modelo de su tipo.
 - **La regla 5 manda sobre el modelo:** si el repositorio ya tiene su estilo y el trabajo es mejorarlo, se respeta lo suyo; el modelo solo sirve de referencia de buenas prácticas.
 - **La semilla:** la plantilla shadcn que ya usa el dashboard de Gemini trae ejemplos de tres tipos (Overview, Users y Kanban). Se parte de ahí.
+
+## Familias de branding y confirmación humana (pedido de Juanse, 2026-11-13)
+
+### Familias: un branding con su stack
+La unidad que se elige no es solo el branding, sino la **familia**: un branding **junto con su stack**. Juanse quiere llegar a **unas 3 familias**, para poder escoger entre ellas. Se sigue empezando con una (la del dashboard) y se suman las otras cuando las diseñe.
+
+| Familia | Qué trae | Estado |
+|---|---|---|
+| Familia 1 (dashboard) | El branding del sistema de color B y el stack de la plantilla shadcn: React + Vite, TypeScript, Tailwind + CSS Modules | Existe en el dashboard de Gemini |
+| Familia 2 | Por diseñar | Pendiente |
+| Familia 3 | Por diseñar | Pendiente |
+
+Las alternativas de stack que ya figuran en A35 (por ejemplo Next.js o Vue) pueden ser el stack de una familia nueva. Qué stack lleva cada familia lo decide Juanse.
+
+### Regla de coherencia dentro de un mismo proyecto
+Cuando un proyecto lleva **más de una pieza grande** (por ejemplo un dashboard y una landing), **todas usan la misma familia**: el mismo branding y el mismo stack. No se mezclan familias dentro de un proyecto. Lo que cambia entre una landing y un dashboard es el **modelo** (la forma de la pantalla), no la familia.
+
+### El widget de confirmación: una decisión más, no un widget nuevo
+Antes de construir, estando en la oficina de Frontend, aparece en pantalla una **confirmación de lo que se va a construir**, que Juanse aprueba con un clic. Es un aval humano, nunca automático. Ejemplo del texto:
+
+> Voy a construir 2 piezas para este proyecto: un **dashboard de administración** y una **landing**.
+> Las dos usan la **Familia 1**: branding del dashboard y stack React + Vite + Tailwind + CSS Modules.
+> ¿Confirmas?  [Confirmar] [Cambiar de familia] [Cambiar las piezas]
+
+- **No hace falta un widget nuevo.** El widget de decisiones (A45, `2-contrato/decisiones.md`) ya sirve para esto: el agente pide por su resultado, el motor lo registra y el widget lo muestra con clics. Ya tiene un antecedente igual: la **elección del enfoque de rúbricas** de un repositorio. Esta confirmación sería **un tipo de decisión más**, de una opción o de sí o no.
+- Respeta las reglas de A45: **nunca se asume un sí** y la opción recomendada **nunca viene preseleccionada**.
+- **Quién la pide:** el Líder Frontend, en el paso del plan, cuando ya sabe qué piezas se van a construir y qué familia corresponde. Hoy el Líder junta las preguntas de stack en `responder-preguntas`; esta confirmación reemplazaría esas preguntas cuando el proyecto es nuevo.
+- **Si el repositorio ya tiene su estilo** (regla 5), la confirmación no ofrece familias: muestra lo que el repositorio ya tiene y lo que se va a mejorar.
+- La parte visual de la confirmación la haría Gemini, dentro del widget que ya está en el contrato.
 
 ## Cómo lo encuentran los agentes: un RAG y un agente (pedido de Juanse, 2026-11-13)
 La idea de Juanse es **montar un RAG propio del catálogo y un agente que lo atienda**, para que el agente que construye encuentre la pieza o el modelo que necesita **sin leer todos los archivos**.
