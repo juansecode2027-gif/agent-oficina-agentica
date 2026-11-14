@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef, useMemo } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import {
   AlertTriangle,
   Bot,
@@ -159,24 +159,6 @@ export const InicioPage: React.FC = () => {
     tokens_por_corrida,
   } = data.bloques || {};
 
-  // En alcance oficina-ai, la tarjeta Enterprise va después de Costos
-  const tarjetasFinal = useMemo(() => {
-    const list = [...tarjetas];
-    if (alcance === 'oficina-ai' && !list.some((t) => t.ruta === 'enterprise')) {
-      list.push({
-        ruta: 'enterprise' as RouteId,
-        cifra: {
-          valor: 1004.50,
-          unidad: 'usd',
-          formato: 'usd',
-        },
-        subtitulo: 'US$980 asientos · US$24,50 uso',
-        alerta: null,
-      });
-    }
-    return list;
-  }, [tarjetas, alcance]);
-
   return (
     <div className="space-y-4">
       {/* 1. Encabezado de Sección Oficial */}
@@ -193,15 +175,15 @@ export const InicioPage: React.FC = () => {
       {/* 2. Franja de accesos: fila con los botones de sección */}
       <div className="space-y-2">
         <div className="flex items-center justify-between text-[11px] font-mono text-text-faint">
-          <span>Ir a una sección · teclas 1 a {tarjetasFinal.length}</span>
+          <span>Ir a una sección · teclas 1 a {tarjetas.length}</span>
           <span>Enter para entrar</span>
         </div>
 
         <div className={cn(
           'grid grid-cols-2 sm:grid-cols-3 gap-4',
-          tarjetasFinal.length >= 7 ? 'xl:grid-cols-7' : 'xl:grid-cols-6'
+          tarjetas.length >= 7 ? 'xl:grid-cols-7' : 'xl:grid-cols-6'
         )}>
-          {tarjetasFinal.map((t: TarjetaInicio, idx: number) => {
+          {tarjetas.map((t: TarjetaInicio, idx: number) => {
             const isEnterprise = t.ruta === 'enterprise';
             const metaRuta = alcancesMeta?.rutas?.find((r) => r.id === t.ruta);
             const routeNum = metaRuta?.numero ?? idx + 1;

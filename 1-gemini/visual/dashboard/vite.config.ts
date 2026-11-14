@@ -36,13 +36,6 @@ function dashboardDataPlugin(): Plugin {
               ? safeSubPath
               : safeSubPath.replace(/\.json$/, '.ejemplo.json');
             targetFile = path.resolve(EJEMPLO_DIR, fileName);
-            // Fallback a ejemplos de 1-gemini si no existe en 2-contrato
-            if (!fs.existsSync(targetFile)) {
-              const localFallback = path.resolve(__dirname, 'src/data/examples', fileName);
-              if (fs.existsSync(localFallback)) {
-                targetFile = localFallback;
-              }
-            }
           }
 
           if (!fs.existsSync(targetFile)) {
@@ -76,10 +69,6 @@ function dashboardDataPlugin(): Plugin {
       try {
         if (fs.existsSync(EJEMPLO_DIR)) {
           fs.cpSync(EJEMPLO_DIR, outDir, { recursive: true });
-        }
-        const localExamples = path.resolve(__dirname, 'src/data/examples');
-        if (fs.existsSync(localExamples)) {
-          fs.cpSync(localExamples, outDir, { recursive: true });
         }
       } catch (err) {
         console.warn('[dashboardDataPlugin] Warning al copiar ejemplos a dist:', err);

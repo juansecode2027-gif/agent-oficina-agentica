@@ -1,22 +1,14 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import {
   Building2,
-  DollarSign,
   AlertTriangle,
-  ArrowUpRight,
-  TrendingUp,
-  Users,
-  Cpu,
-  Search,
+  ArrowUpDown,
   Filter,
+  Search,
   CheckCircle2,
+  Calendar,
   ExternalLink,
   Info,
-  Calendar,
-  Layers,
-  Sparkles,
-  ChevronDown,
-  ArrowUpDown,
   FileText,
 } from 'lucide-react';
 import { useDashboardStore } from '../store/useDashboardStore';
@@ -24,45 +16,48 @@ import { SectionPayload, fetchSectionData, formatUsd, formatValue } from '../lib
 import { getDepartmentDotColor } from '../lib/accents';
 import { cn } from '../lib/utils';
 
-interface PreciosApiModel {
+interface PrecioApiModel {
   modelo: string;
-  entrada_usd_m: number;
-  salida_usd_m: number;
-  cache_lectura_usd_m: number;
-  cache_escritura_usd_m: number;
+  entrada: number;
+  salida: number;
+  cache_lectura: number | null;
+  nota?: string;
 }
 
 interface FuenteItem {
-  titulo: string;
+  que: string;
   url: string;
 }
 
 interface SupuestosEnterprise {
-  supuesto_principal: string;
-  precio_asiento_usd_mes: number;
+  modelo_de_cobro: string;
+  asiento_usd_mes: number;
   minimo_asientos: number;
   facturacion: string;
-  cobro_uso: string;
-  prorrateo_diario: string;
-  precios_api: PreciosApiModel[];
+  uso: string;
+  limites: string;
+  precios_api_usd_por_millon: Record<string, PrecioApiModel>;
   fuentes: FuenteItem[];
-  fecha_consulta: string;
+  consultado: string;
   aviso: string;
+  supuesto_principal: string;
+  prorrateo: string;
 }
 
 interface OrganizacionEnterprise {
-  asientos_agentes: number;
+  asientos: number;
   asientos_cobrados: number;
-  minimo_aplica: boolean;
-  usd_mes: number;
-  usd_ano: number;
-  usd_dia: number;
-  tope_mes_usd: number;
-  es_propuesta: boolean;
-  nota_minimo?: string | null;
+  asientos_por_minimo: number;
+  asientos_usd_mes: number;
+  asientos_usd_ano: number;
+  asientos_usd_dia: number;
+  tope_usd_mes: {
+    valor: number;
+    es_propuesta: boolean;
+  };
 }
 
-interface CorridaEnterprise {
+interface CorridaDiaEnterprise {
   etiqueta: string;
   corrida: string;
   tokens: number;
@@ -71,66 +66,78 @@ interface CorridaEnterprise {
 
 interface SeriePuntoEnterprise {
   etiqueta: string;
-  fecha: string;
+  fecha?: string;
+  tokens: number;
   asientos_usd: number;
   uso_usd: number;
   total_usd: number;
 }
 
 interface PeriodoTotalEnterprise {
+  tokens: number;
   asientos_usd: number;
   uso_usd: number;
   total_usd: number;
-  uso_tope: number;
 }
 
 interface PeriodoEnterprise {
   etiqueta: string;
-  asientos_hoy_usd?: number;
-  tope_usd: {
-    valor: number;
-    es_propuesta: boolean;
-  };
+  subtitulo: string;
+  dias: number;
+  serie: (CorridaDiaEnterprise | SeriePuntoEnterprise)[];
   total: PeriodoTotalEnterprise;
-  corridas?: CorridaEnterprise[];
-  serie?: SeriePuntoEnterprise[];
-}
-
-interface DepartamentoEnterprise {
-  id: string;
-  nombre: string;
-  agentes_total: number;
-  asientos: number;
-  asientos_usd_mes: number;
-  uso_usd_mes: number | null;
-  total_usd_mes: number;
+  solo_api: {
+    total_usd: number;
+  };
   tope_usd: {
     valor: number;
     es_propuesta: boolean;
   };
   uso_tope: number;
-  vacantes_ociosas: number;
-  estado: 'con-agentes' | 'sin-agentes';
-  ruta: {
-    route: string;
-    departamento?: string;
-  };
 }
 
-interface AgenteEnterprise {
-  id: string;
-  nombre: string;
+interface DepartamentoEnterprise {
   departamento: {
     id: string;
     nombre: string;
   };
+  asientos: number;
+  asientos_usd_mes: number;
+  uso_usd_mes: number | null;
+  total_usd_mes: number;
+  tope_usd_mes: {
+    valor: number;
+    es_propuesta: boolean;
+  };
+  uso_tope: number;
+  agentes_activos: number;
+  vacantes_ociosas: number;
+  estado: 'con-agentes' | 'sin-agentes';
+  ruta: {
+    route: string;
+    departamento: string;
+  };
+}
+
+interface AgenteEnterprise {
+  agente: string;
+  nombre: string;
   modelo: string;
-  activo: boolean;
+  departamento: {
+    id: string;
+    nombre: string;
+  };
   asiento_usd_mes: number;
   uso_usd_mes: number | null;
   total_usd_mes: number;
   tokens_mes: number | null;
-  corridas: number;
+  corridas_mes: number;
+  activo: boolean;
+  ruta: {
+    route: string;
+    departamento: string;
+    agente: string;
+  };
 }
 
 interface BloquesEnterprise {
@@ -147,15 +154,16 @@ interface BloquesEnterprise {
 
 type PeriodoKey = 'dia' | 'semana' | 'mes';
 type ModoCosto = 'enterprise' | 'solo-api';
-type SortAgenteCol = 'total_usd_mes' | 'uso_usd_mes' | 'tokens_mes' | 'corridas' | 'nombre';
+type SortAgenteCol = 'total_usd_mes' | 'uso_usd_mes' | 'tokens_mes' | 'corridas_mes' | 'nombre';
 
 export const EnterprisePage: React.FC = () => {
   const { alcance, repo, modo, navigateTo } = useDashboardStore();
+
   const [data, setData] = useState<SectionPayload<BloquesEnterprise> | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // Parámetros de vista (sincronizables con URL)
+  // Parámetros de URL
   const [periodo, setPeriodo] = useState<PeriodoKey>('semana');
   const [modoCosto, setModoCosto] = useState<ModoCosto>('enterprise');
 
@@ -165,34 +173,30 @@ export const EnterprisePage: React.FC = () => {
   const [sortCol, setSortCol] = useState<SortAgenteCol>('total_usd_mes');
   const [sortAsc, setSortAsc] = useState<boolean>(false);
 
-  // Leer estado inicial de URL
+  // Sincronizar estado inicial desde la URL
   useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const p = new URLSearchParams(window.location.search);
-      const urlPeriodo = p.get('periodo') as PeriodoKey;
-      if (urlPeriodo === 'dia' || urlPeriodo === 'semana' || urlPeriodo === 'mes') {
-        setPeriodo(urlPeriodo);
-      }
-      const urlModoCosto = p.get('modo_costo') as ModoCosto;
-      if (urlModoCosto === 'enterprise' || urlModoCosto === 'solo-api') {
-        setModoCosto(urlModoCosto);
-      }
+    const params = new URLSearchParams(window.location.search);
+    const pParam = params.get('periodo');
+    const mParam = params.get('modo_costo');
+
+    if (pParam === 'dia' || pParam === 'semana' || pParam === 'mes') {
+      setPeriodo(pParam);
+    }
+    if (mParam === 'enterprise' || mParam === 'solo-api') {
+      setModoCosto(mParam);
     }
   }, []);
 
-  // Actualizar URL sin recargar
   const actualizarParams = (p: PeriodoKey, m: ModoCosto) => {
     setPeriodo(p);
     setModoCosto(m);
-    if (typeof window !== 'undefined') {
-      const url = new URL(window.location.href);
-      url.searchParams.set('periodo', p);
-      url.searchParams.set('modo_costo', m);
-      window.history.replaceState({}, '', url.toString());
-    }
+
+    const url = new URL(window.location.href);
+    url.searchParams.set('periodo', p);
+    url.searchParams.set('modo_costo', m);
+    window.history.replaceState({}, '', url.toString());
   };
 
-  // Carga de datos
   useEffect(() => {
     let cancel = false;
     setLoading(true);
@@ -231,7 +235,8 @@ export const EnterprisePage: React.FC = () => {
         const matchesQuery =
           a.nombre.toLowerCase().includes(filtroAgente.toLowerCase()) ||
           a.departamento.nombre.toLowerCase().includes(filtroAgente.toLowerCase()) ||
-          a.modelo.toLowerCase().includes(filtroAgente.toLowerCase());
+          a.modelo.toLowerCase().includes(filtroAgente.toLowerCase()) ||
+          a.agente.toLowerCase().includes(filtroAgente.toLowerCase());
 
         const matchesDept = deptFilter === 'todos' || a.departamento.id === deptFilter;
 
@@ -240,6 +245,7 @@ export const EnterprisePage: React.FC = () => {
       .sort((a, b) => {
         let valA: any = a[sortCol];
         let valB: any = b[sortCol];
+
         if (valA === null || valA === undefined) valA = -1;
         if (valB === null || valB === undefined) valB = -1;
 
@@ -294,7 +300,7 @@ export const EnterprisePage: React.FC = () => {
               Simulación
             </span>
             <span className="text-xs text-text-faint font-mono">
-              Corte al {(data as any)?.hoy || '2026-11-14'}
+              Corte al {(data as any)?.hoy || '2026-11-18'}
             </span>
           </div>
           <p className="text-xs text-text-muted mt-1 max-w-2xl">
@@ -436,37 +442,37 @@ export const EnterprisePage: React.FC = () => {
               <div className="flex items-center justify-between gap-3 flex-wrap">
                 <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--accent-enterprise)]/10 text-[var(--accent-enterprise)] font-semibold text-xs border border-[var(--accent-enterprise)]/30">
                   <Calendar className="w-3.5 h-3.5" />
-                  Asientos de hoy: {formatUsd(periodoActual?.asientos_hoy_usd ?? 32.22)}
+                  Asientos de hoy: {formatUsd(periodoActual?.total?.asientos_usd ?? organizacion?.asientos_usd_dia)}
                 </span>
                 <span className="text-xs text-text-faint font-mono">
-                  3 corridas ejecutadas hoy
+                  {periodoActual?.serie?.length || 0} corridas ejecutadas hoy
                 </span>
               </div>
 
               {/* Barras de corridas */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
-                {periodoActual?.corridas?.map((c) => (
+                {periodoActual?.serie?.map((item: any) => (
                   <div
-                    key={c.corrida}
+                    key={item.corrida || item.etiqueta}
                     className="p-3.5 rounded-lg bg-surface-2/60 border border-border space-y-2"
                   >
                     <div className="flex items-center justify-between text-xs">
-                      <span className="font-semibold text-text">{c.etiqueta}</span>
+                      <span className="font-semibold text-text">{item.etiqueta}</span>
                       <span className="font-mono text-text-muted">
-                        {c.tokens.toLocaleString('es-CO')} tok
+                        {(item.tokens || 0).toLocaleString('es-CO')} tok
                       </span>
                     </div>
                     <div className="h-6 w-full rounded bg-surface border border-border overflow-hidden flex">
                       <div
                         className="h-full bg-chart-1 flex items-center justify-end px-2 text-[10px] text-white font-mono font-bold"
-                        style={{ width: `${Math.min(100, Math.max(15, (c.uso_usd / 2.0) * 100))}%` }}
+                        style={{ width: `${Math.min(100, Math.max(15, ((item.uso_usd || 0) / 1.5) * 100))}%` }}
                       >
-                        {formatUsd(c.uso_usd)}
+                        {formatUsd(item.uso_usd)}
                       </div>
                     </div>
                     <div className="text-[10px] text-text-faint flex justify-between">
-                      <span>Uso API</span>
-                      <span className="font-mono font-medium">{formatUsd(c.uso_usd)}</span>
+                      <span className="truncate max-w-[150px]">{item.corrida || 'Uso API'}</span>
+                      <span className="font-mono font-medium">{formatUsd(item.uso_usd)}</span>
                     </div>
                   </div>
                 ))}
@@ -504,18 +510,18 @@ export const EnterprisePage: React.FC = () => {
               </div>
 
               {/* Contenedor de barras */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-2 pt-2 items-end min-h-[160px]">
-                {periodoActual?.serie?.map((punto) => {
-                  const maxVal = periodoActual.tope_usd?.valor || 300;
+              <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 lg:grid-cols-18 gap-1.5 pt-2 items-end min-h-[160px]">
+                {(periodoActual?.serie as SeriePuntoEnterprise[])?.map((punto) => {
+                  const maxVal = periodoActual?.tope_usd?.valor || 300;
                   const asientosH = modoCosto === 'enterprise' ? (punto.asientos_usd / maxVal) * 140 : 0;
                   const usoH = (punto.uso_usd / maxVal) * 140;
 
                   return (
-                    <div key={punto.etiqueta} className="flex flex-col items-center gap-1.5 group">
-                      <div className="text-[10px] font-mono text-text-faint opacity-0 group-hover:opacity-100 transition">
+                    <div key={punto.fecha || punto.etiqueta} className="flex flex-col items-center gap-1 group">
+                      <div className="text-[9px] font-mono text-text-faint opacity-0 group-hover:opacity-100 transition truncate">
                         {formatUsd(modoCosto === 'enterprise' ? punto.total_usd : punto.uso_usd)}
                       </div>
-                      <div className="w-full max-w-[42px] h-36 bg-surface-2/40 rounded-t border border-border flex flex-col justify-end overflow-hidden relative">
+                      <div className="w-full max-w-[36px] h-36 bg-surface-2/40 rounded-t border border-border flex flex-col justify-end overflow-hidden relative">
                         {/* Asientos (abajo en gris) */}
                         {modoCosto === 'enterprise' && (
                           <div
@@ -527,11 +533,11 @@ export const EnterprisePage: React.FC = () => {
                         {/* Uso (arriba en azul) */}
                         <div
                           className="w-full bg-chart-1 transition-all"
-                          style={{ height: `${Math.max(punto.uso_usd > 0 ? 4 : 0, usoH)}px` }}
+                          style={{ height: `${Math.max(punto.uso_usd > 0 ? 3 : 0, usoH)}px` }}
                           title={`Uso API: ${formatUsd(punto.uso_usd)}`}
                         />
                       </div>
-                      <span className="text-[11px] font-semibold text-text-muted">
+                      <span className="text-[10px] font-semibold text-text-muted truncate">
                         {punto.etiqueta}
                       </span>
                     </div>
@@ -547,7 +553,7 @@ export const EnterprisePage: React.FC = () => {
               <div className="flex items-center justify-between text-xs">
                 <span className="font-semibold text-text">Consumido del tope del período</span>
                 <span className="font-mono font-bold text-text">
-                  {(periodoActual.total.uso_tope * 100).toFixed(1)} %
+                  {((periodoActual.uso_tope ?? 0) * 100).toFixed(1)} %
                 </span>
               </div>
 
@@ -556,17 +562,17 @@ export const EnterprisePage: React.FC = () => {
                 <div
                   className={cn(
                     'h-full transition-all duration-300',
-                    periodoActual.total.uso_tope >= 1.0
+                    (periodoActual.uso_tope ?? 0) >= 1.0
                       ? 'bg-state-error'
-                      : periodoActual.total.uso_tope >= 0.8
+                      : (periodoActual.uso_tope ?? 0) >= 0.8
                       ? 'bg-state-alerta'
                       : 'bg-chart-1'
                   )}
-                  style={{ width: `${Math.min(100, periodoActual.total.uso_tope * 100)}%` }}
+                  style={{ width: `${Math.min(100, (periodoActual.uso_tope ?? 0) * 100)}%` }}
                 />
               </div>
 
-              <div className="flex items-center justify-between text-[11px] text-text-faint">
+              <div className="flex items-center justify-between text-[11px] text-text-faint flex-wrap gap-2">
                 <span>
                   Desglose:{' '}
                   <strong className="text-text font-mono">
@@ -603,15 +609,15 @@ export const EnterprisePage: React.FC = () => {
               <h2 className="text-sm font-semibold text-text">Estructura de la Organización</h2>
             </div>
             <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-action/10 text-action border border-action/20">
-              49 agentes · 49 asientos asignados
+              {organizacion.asientos} agentes · {organizacion.asientos_cobrados} asientos cobrados
             </span>
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 pt-1">
             <div className="p-3 rounded-lg bg-surface-2/60 border border-border">
-              <div className="text-[11px] text-text-muted">Asientos agentes</div>
+              <div className="text-[11px] text-text-muted">Asientos (agentes)</div>
               <div className="text-lg font-bold font-mono text-text mt-0.5">
-                {organizacion.asientos_agentes}
+                {organizacion.asientos}
               </div>
               <div className="text-[10px] text-text-faint">1 por cada agente</div>
             </div>
@@ -622,16 +628,16 @@ export const EnterprisePage: React.FC = () => {
                 {organizacion.asientos_cobrados}
               </div>
               <div className="text-[10px] text-text-faint">
-                {organizacion.minimo_aplica
-                  ? 'Aplica mínimo de 20'
-                  : 'Supera mínimo de 20'}
+                {organizacion.asientos_por_minimo > 0
+                  ? `Se cobran ${organizacion.asientos_cobrados} (mínimo)`
+                  : 'Mínimo de 20 cubierto'}
               </div>
             </div>
 
             <div className="p-3 rounded-lg bg-surface-2/60 border border-border">
               <div className="text-[11px] text-text-muted">US$ al mes</div>
               <div className="text-lg font-bold font-mono text-text mt-0.5">
-                {formatUsd(organizacion.usd_mes)}
+                {formatUsd(organizacion.asientos_usd_mes)}
               </div>
               <div className="text-[10px] text-text-faint">Asientos fijos/mes</div>
             </div>
@@ -639,7 +645,7 @@ export const EnterprisePage: React.FC = () => {
             <div className="p-3 rounded-lg bg-surface-2/60 border border-border">
               <div className="text-[11px] text-text-muted">US$ al año</div>
               <div className="text-lg font-bold font-mono text-text mt-0.5">
-                {formatUsd(organizacion.usd_ano)}
+                {formatUsd(organizacion.asientos_usd_ano)}
               </div>
               <div className="text-[10px] text-text-faint">Facturación anual</div>
             </div>
@@ -647,7 +653,7 @@ export const EnterprisePage: React.FC = () => {
             <div className="p-3 rounded-lg bg-surface-2/60 border border-border">
               <div className="text-[11px] text-text-muted">US$ por día</div>
               <div className="text-lg font-bold font-mono text-text mt-0.5">
-                {formatUsd(organizacion.usd_dia)}
+                {formatUsd(organizacion.asientos_usd_dia)}
               </div>
               <div className="text-[10px] text-text-faint">Prorrateo diario</div>
             </div>
@@ -655,27 +661,23 @@ export const EnterprisePage: React.FC = () => {
             <div className="p-3 rounded-lg bg-surface-2/60 border border-border">
               <div className="text-[11px] text-text-muted">Tope del mes</div>
               <div className="text-lg font-bold font-mono text-text mt-0.5">
-                {formatUsd(organizacion.tope_mes_usd)}
+                {formatUsd(organizacion.tope_usd_mes?.valor)}
               </div>
-              <div className="text-[10px] text-action font-semibold">propuesta</div>
+              <div className="text-[10px] text-action font-semibold">
+                {organizacion.tope_usd_mes?.es_propuesta ? 'propuesta' : 'límite'}
+              </div>
             </div>
           </div>
-
-          {organizacion.nota_minimo && (
-            <div className="text-xs text-text-faint pt-1">
-              {organizacion.nota_minimo}
-            </div>
-          )}
         </div>
       )}
 
       {/* 5. Tabla por departamento */}
       <div className="rounded-xl bg-surface border border-border overflow-hidden shadow-xs">
-        <div className="p-4 border-b border-border flex items-center justify-between gap-3">
+        <div className="p-4 border-b border-border flex items-center justify-between gap-3 flex-wrap">
           <div>
             <h2 className="text-sm font-semibold text-text">Costos por Departamento</h2>
             <p className="text-xs text-text-muted mt-0.5">
-              Distribución de asientos y consumo de tokens entre los 8 departamentos de la torre.
+              Distribución de asientos y consumo de tokens entre los 8 departamentos de la oficina.
             </p>
           </div>
           <span className="text-xs text-text-faint font-mono">
@@ -701,14 +703,14 @@ export const EnterprisePage: React.FC = () => {
             <tbody className="divide-y divide-border">
               {por_departamento.map((dept) => {
                 const sinAgentes = dept.estado === 'sin-agentes';
-                const dotColor = getDepartmentDotColor(dept.id, modo);
+                const dotColor = getDepartmentDotColor(dept.departamento.id, modo);
 
                 return (
                   <tr
-                    key={dept.id}
+                    key={dept.departamento.id}
                     onClick={() => {
                       if (!sinAgentes) {
-                        navigateTo({ route: 'agentes', departamento: dept.id });
+                        navigateTo({ route: 'agentes', departamento: dept.departamento.id });
                       }
                     }}
                     className={cn(
@@ -724,7 +726,7 @@ export const EnterprisePage: React.FC = () => {
                           className="w-2.5 h-2.5 rounded-full shrink-0 shadow-xs"
                           style={{ backgroundColor: sinAgentes ? '#94A3B8' : dotColor }}
                         />
-                        <span className="font-semibold text-text">{dept.nombre}</span>
+                        <span className="font-semibold text-text">{dept.departamento.nombre}</span>
                         {sinAgentes && (
                           <span className="px-1.5 py-0.5 rounded text-[10px] bg-surface-2 text-text-faint border border-border">
                             sin agentes, sin asientos
@@ -753,7 +755,7 @@ export const EnterprisePage: React.FC = () => {
                         <div className="space-y-1">
                           <div className="flex items-center justify-between text-[10px]">
                             <span className="font-mono">
-                              {(dept.uso_tope * 100).toFixed(0)} %
+                              {((dept.uso_tope ?? 0) * 100).toFixed(0)} %
                             </span>
                             <span className="text-text-faint">propuesta</span>
                           </div>
@@ -761,13 +763,13 @@ export const EnterprisePage: React.FC = () => {
                             <div
                               className={cn(
                                 'h-full transition-all',
-                                dept.uso_tope >= 1.0
+                                (dept.uso_tope ?? 0) >= 1.0
                                   ? 'bg-state-error'
-                                  : dept.uso_tope >= 0.8
+                                  : (dept.uso_tope ?? 0) >= 0.8
                                   ? 'bg-state-alerta'
                                   : 'bg-chart-1'
                               )}
-                              style={{ width: `${Math.min(100, dept.uso_tope * 100)}%` }}
+                              style={{ width: `${Math.min(100, (dept.uso_tope ?? 0) * 100)}%` }}
                             />
                           </div>
                         </div>
@@ -890,9 +892,9 @@ export const EnterprisePage: React.FC = () => {
                   </div>
                 </th>
                 <th
-                  onClick={() => toggleSort('corridas')}
+                  onClick={() => toggleSort('corridas_mes')}
                   className="px-4 py-3 font-semibold cursor-pointer hover:text-text select-none"
-                  aria-sort={sortCol === 'corridas' ? (sortAsc ? 'ascending' : 'descending') : 'none'}
+                  aria-sort={sortCol === 'corridas_mes' ? (sortAsc ? 'ascending' : 'descending') : 'none'}
                 >
                   <div className="flex items-center gap-1">
                     <span>Corridas</span>
@@ -907,19 +909,19 @@ export const EnterprisePage: React.FC = () => {
 
                 return (
                   <tr
-                    key={agente.id}
+                    key={agente.agente}
                     onClick={() =>
                       navigateTo({
                         route: 'agentes',
                         departamento: agente.departamento.id,
-                        agente: agente.id,
+                        agente: agente.agente,
                       })
                     }
                     className="hover:bg-surface-2/60 transition text-text cursor-pointer"
                   >
                     <td className="px-4 py-3">
                       <div className="font-semibold text-text">{agente.nombre}</div>
-                      <div className="text-[10px] text-text-faint font-mono">{agente.id}</div>
+                      <div className="text-[10px] text-text-faint font-mono">{agente.agente}</div>
                     </td>
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-1.5">
@@ -959,7 +961,7 @@ export const EnterprisePage: React.FC = () => {
                         : '—'}
                     </td>
                     <td className="px-4 py-3 font-mono text-text-muted">
-                      {agente.corridas}
+                      {agente.corridas_mes}
                     </td>
                   </tr>
                 );
@@ -980,7 +982,7 @@ export const EnterprisePage: React.FC = () => {
           <div className="p-3 rounded-lg bg-surface-2/60 border border-border space-y-1">
             <span className="text-[11px] font-medium text-text-muted">Precio del Asiento</span>
             <div className="text-base font-bold font-mono text-text">
-              US${supuestos.precio_asiento_usd_mes} / mes
+              US${supuestos.asiento_usd_mes} / mes
             </div>
             <div className="text-[10px] text-text-faint">{supuestos.facturacion}</div>
           </div>
@@ -998,15 +1000,15 @@ export const EnterprisePage: React.FC = () => {
             <div className="text-xs font-semibold text-text leading-tight mt-1">
               Precio API por tokens
             </div>
-            <div className="text-[10px] text-text-faint">{supuestos.cobro_uso}</div>
+            <div className="text-[10px] text-text-faint">{supuestos.uso}</div>
           </div>
 
           <div className="p-3 rounded-lg bg-surface-2/60 border border-border space-y-1">
             <span className="text-[11px] font-medium text-text-muted">Prorrateo Diario</span>
             <div className="text-xs font-semibold text-text leading-tight mt-1">
-              {supuestos.prorrateo_diario}
+              {supuestos.prorrateo}
             </div>
-            <div className="text-[10px] text-text-faint">30 días de cálculo base</div>
+            <div className="text-[10px] text-text-faint">Fórmula anual ÷ 365</div>
           </div>
         </div>
 
@@ -1023,17 +1025,17 @@ export const EnterprisePage: React.FC = () => {
                   <th className="px-3 py-2 font-semibold">Entrada (US$/M)</th>
                   <th className="px-3 py-2 font-semibold">Salida (US$/M)</th>
                   <th className="px-3 py-2 font-semibold">Caché Lectura (US$/M)</th>
-                  <th className="px-3 py-2 font-semibold">Caché Escritura (US$/M)</th>
+                  <th className="px-3 py-2 font-semibold">Nota</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
-                {supuestos.precios_api.map((p) => (
-                  <tr key={p.modelo} className="text-text font-mono">
+                {Object.entries(supuestos.precios_api_usd_por_millon || {}).map(([key, p]) => (
+                  <tr key={key} className="text-text font-mono">
                     <td className="px-3 py-2 font-sans font-semibold">{p.modelo}</td>
-                    <td className="px-3 py-2">{formatUsd(p.entrada_usd_m)}</td>
-                    <td className="px-3 py-2">{formatUsd(p.salida_usd_m)}</td>
-                    <td className="px-3 py-2">{formatUsd(p.cache_lectura_usd_m)}</td>
-                    <td className="px-3 py-2">{formatUsd(p.cache_escritura_usd_m)}</td>
+                    <td className="px-3 py-2">{formatUsd(p.entrada)}</td>
+                    <td className="px-3 py-2">{formatUsd(p.salida)}</td>
+                    <td className="px-3 py-2">{p.cache_lectura !== null ? formatUsd(p.cache_lectura) : '—'}</td>
+                    <td className="px-3 py-2 font-sans text-[11px] text-text-faint">{p.nota || '—'}</td>
                   </tr>
                 ))}
               </tbody>
@@ -1044,7 +1046,7 @@ export const EnterprisePage: React.FC = () => {
         {/* Fuentes y Fecha de consulta */}
         <div className="flex flex-wrap items-center justify-between gap-3 text-xs pt-1 border-t border-border">
           <div className="flex flex-wrap items-center gap-3">
-            <span className="text-text-muted font-medium">Fuentes de precios:</span>
+            <span className="text-text-muted font-medium">Fuentes:</span>
             {supuestos.fuentes.map((f) => (
               <a
                 key={f.url}
@@ -1053,14 +1055,14 @@ export const EnterprisePage: React.FC = () => {
                 rel="noreferrer"
                 className="inline-flex items-center gap-1 text-action hover:underline"
               >
-                <span>{f.titulo}</span>
+                <span>{f.que}</span>
                 <ExternalLink className="w-3 h-3 shrink-0" />
               </a>
             ))}
           </div>
 
           <div className="text-text-faint">
-            Fecha de consulta de precios: <strong className="text-text font-mono">{supuestos.fecha_consulta}</strong>
+            Fecha de consulta de precios: <strong className="text-text font-mono">{supuestos.consultado}</strong>
           </div>
         </div>
 

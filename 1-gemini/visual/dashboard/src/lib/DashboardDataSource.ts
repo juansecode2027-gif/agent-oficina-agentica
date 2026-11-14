@@ -89,16 +89,6 @@ export async function fetchAlcances(): Promise<AlcancesData | null> {
   if (!data) {
     data = await fetchStrictJson<AlcancesData>('/__dashboard/ejemplo/alcances.json');
   }
-  if (data && Array.isArray(data.rutas)) {
-    if (!data.rutas.some((r) => r.id === 'enterprise')) {
-      data.rutas.push({
-        id: 'enterprise',
-        etiqueta: '7 · Claude Enterprise',
-        numero: 7,
-        pregunta: '¿Cuánto costaría la oficina si cada agente fuera una persona con su asiento de Claude Enterprise?',
-      });
-    }
-  }
   return data;
 }
 
@@ -147,16 +137,6 @@ export async function fetchSectionData<T = any>(
       return { ...fallbackData, fuente: 'ejemplo-fallback' };
     }
   }
-
-  // 4. Intento: Fallback a datos locales en public
-  try {
-    const localFallback = await fetchStrictJson<SectionPayload<T>>(
-      `/data/${folder}/${rutaId}.ejemplo.json`
-    );
-    if (localFallback) {
-      return { ...localFallback, fuente: 'ejemplo' };
-    }
-  } catch {}
 
   return null;
 }
