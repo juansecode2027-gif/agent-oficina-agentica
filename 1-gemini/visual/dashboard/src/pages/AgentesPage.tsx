@@ -93,16 +93,14 @@ export const AgentesPage: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [selectedAgent, setSelectedAgent] = useState<AgenteDetalleItem | null>(null);
 
-  // Barra de herramientas: Búsqueda y Filtros con borde punteado (patrón Users)
+  // Barra de herramientas: Búsqueda y Filtros de una sola fila
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [filterModelos, setFilterModelos] = useState<string[]>([]);
-  const [filterDeptos, setFilterDeptos] = useState<string[]>([]);
-  const [filterEstados, setFilterEstados] = useState<string[]>([]);
+  const [filterConDevoluciones, setFilterConDevoluciones] = useState<boolean>(false);
+  const [filterRouterBaja, setFilterRouterBaja] = useState<boolean>(false);
 
-  // Popovers de filtros y columnas
+  // Popovers
   const [openFilterModelos, setOpenFilterModelos] = useState(false);
-  const [openFilterDeptos, setOpenFilterDeptos] = useState(false);
-  const [openFilterEstados, setOpenFilterEstados] = useState(false);
   const [openViewColumns, setOpenViewColumns] = useState(false);
   const [activeRowMenu, setActiveRowMenu] = useState<string | null>(null);
 
@@ -158,112 +156,159 @@ export const AgentesPage: React.FC = () => {
     }
   }, [agentes, targetAgent]);
 
-  // Sincronización con departamento del store
-  useEffect(() => {
-    if (selectedDept) {
-      setFilterDeptos([selectedDept]);
-    } else {
-      setFilterDeptos([]);
-    }
-  }, [selectedDept]);
+  // Agentes pertenecientes al alcance / departamento seleccionado
+  const agentesVisibles = useMemo(() => {
+    if (!selectedDept) return agentes;
+    return agentes.filter(
+      (a) => a.departamento?.id === selectedDept || a.id.includes(selectedDept)
+    );
+  }, [agentes, selectedDept]);
 
-  // Recálculo dinámico de los 5 KPIs
+  // Recálculo dinámico de los 3 KPIs de decisión
   const kpisCalculados: KPI[] = useMemo(() => {
-    const totalVisible = agentes.length;
-    const opusCount = agentes.filter((a) => a.modelo.toLowerCase().includes('opus')).length;
-    const sonnetCount = agentes.filter((a) => a.modelo.toLowerCase().includes('sonnet')).length;
+    // 1. Corrida típica: suma de tokens_mediana_corrida y usd_mediana_corrida
+    const agentesConMediana = agentesVisibles.filter(
+      (a) =>
+        a.gasto?.tokens_mediana_corrida !== null &&
+        a.gasto?.tokens_mediana_corrida !== undefined
+    );
+    const hayMediana = agentesConMediana.length > 0;
+    const sumaTokensMediana = hayMediana
+      ? agentesConMediana.reduce(
+          (acc, a) => acc + (a.gasto?.tokens_mediana_corrida || 0),
+          0
+        )
+      : null;
+    const sumaUsdMediana = hayMediana
+      ? agentesConMediana.reduce(
+          (acc, a) => acc + (a.gasto?.usd_mediana_corrida || 0),
+          0
+        )
+      : null;
 
-    const tokensTotal = agentes.reduce((acc, a) => acc + (a.gasto?.tokens || 0), 0);
-    const tokensOpus = agentes
-      .filter((a) => a.modelo.toLowerCase().includes('opus'))
-      .reduce((acc, a) => acc + (a.gasto?.tokens || 0), 0);
-    const gastoOpusPct = tokensTotal > 0 ? (tokensOpus / tokensTotal) * 100 : null;
+    const kpiCorridaTipica: KPI = {
+      id: 'corrida-tipica',
+      etiqueta: 'Corrida típica',
+      valor: sumaTokensMediana,
+      unidad: 'tokens',
+      formato: 'entero',
+      estado: 'neutro',
+      detalle: hayMediana
+        ? `≈ ${formatUSD(sumaUsdMediana)} en equivalente de API`
+        : 'Aparece con la primera corrida real',
+      ...({
+        subdetalle: 'Suma de lo que gasta cada agente en una corrida típica',
+        tooltip:
+          'Es una aproximación: suma la mediana de cada agente, no la mediana de las corridas completas.',
+      } as any),
+    };
 
-    const bajaran = agentes.filter(
+    // 2. El que más devuelve
+    const conDevoluciones = agentesVisibles.filter(
+      (a) => (a.calidad?.devoluciones ?? 0) > 0
+    );
+    conDevoluciones.sort(
+      (a, b) => (b.calidad?.devoluciones ?? 0) - (a.calidad?.devoluciones ?? 0)
+    );
+    const masDevuelto = conDevoluciones[0];
+    const masDevueltoVal = masDevuelto ? masDevuelto.calidad.devoluciones : 0;
+    const tokensTotal = agentesVisibles.reduce(
+      (acc, a) => acc + (a.gasto?.tokens || 0),
+      0
+    );
+    const masDevueltoEstado =
+      tokensTotal > 0 && (masDevueltoVal ?? 0) > 0
+        ? ('alerta' as const)
+        : ('ok' as const);
+    const masDevueltoDetalle = masDevuelto
+      ? `${masDevuelto.nombre} (${masDevuelto.departamento?.nombre || ''})`
+      : 'Nadie fue devuelto en las corridas';
+
+    const kpiMasDevuelto: KPI = {
+      id: 'mas-devuelto',
+      etiqueta: 'El que más devuelve',
+      valor: tokensTotal > 0 ? masDevueltoVal : null,
+      unidad: 'n',
+      formato: 'entero',
+      estado: tokensTotal > 0 ? masDevueltoEstado : 'neutro',
+      detalle: tokensTotal > 0 ? masDevueltoDetalle : 'Sin datos todavía',
+    };
+
+    // 3. El router bajaría de modelo
+    const bajaran = agentesVisibles.filter(
       (a) => a.modelo.toLowerCase() !== a.modelo_router.toLowerCase()
     );
     const routerCount = bajaran.length;
     const routerDetalle =
       bajaran.length > 0
-        ? bajaran.slice(0, 3).map((a) => a.nombre).join(', ')
+        ? bajaran
+            .slice(0, 3)
+            .map((a) => a.nombre)
+            .join(', ')
         : 'Sin agentes para optimizar';
 
-    const conDevoluciones = agentes.filter(
-      (a) => (a.calidad?.devoluciones ?? 0) > 0
+    const kpiRouterBajaria: KPI = {
+      id: 'router-bajaria',
+      etiqueta: 'El router bajaría de modelo',
+      valor: routerCount,
+      unidad: 'n',
+      formato: 'entero',
+      estado: routerCount > 0 ? 'alerta' : 'ok',
+      detalle: routerDetalle,
+    };
+
+    return [kpiCorridaTipica, kpiMasDevuelto, kpiRouterBajaria];
+  }, [agentesVisibles]);
+
+  // Distribución de tokens Opus / Sonnet (se recalcula con agentesVisibles)
+  const distribucionModelos = useMemo(() => {
+    const tokensTotal = agentesVisibles.reduce(
+      (acc, a) => acc + (a.gasto?.tokens || 0),
+      0
     );
-    conDevoluciones.sort((a, b) => (b.calidad?.devoluciones ?? 0) - (a.calidad?.devoluciones ?? 0));
-    const masDevuelto = conDevoluciones[0];
-    const masDevueltoVal = masDevuelto ? masDevuelto.calidad.devoluciones : 0;
-    const masDevueltoEstado = (masDevueltoVal ?? 0) > 0 ? ('alerta' as const) : ('ok' as const);
-    const masDevueltoDetalle = masDevuelto
-      ? `${masDevuelto.nombre} (${masDevuelto.departamento?.nombre || ''})`
-      : 'Nadie fue devuelto en las corridas';
+    if (tokensTotal <= 0) return null;
 
-    const aprobadas = agentes.filter((a) => a.ficha?.aprobacion === 'aprobada').length;
-    const fichasEstado = aprobadas === totalVisible && totalVisible > 0 ? ('ok' as const) : ('alerta' as const);
-    const fichasDetalle =
-      aprobadas === totalVisible
-        ? 'Todas las fichas aprobadas'
-        : `${totalVisible - aprobadas} de ${totalVisible} sin aprobar o cambiadas`;
+    const tokensOpus = agentesVisibles
+      .filter((a) => a.modelo.toLowerCase().includes('opus'))
+      .reduce((acc, a) => acc + (a.gasto?.tokens || 0), 0);
+    const tokensSonnet = agentesVisibles
+      .filter((a) => a.modelo.toLowerCase().includes('sonnet'))
+      .reduce((acc, a) => acc + (a.gasto?.tokens || 0), 0);
 
-    if (!selectedDept && data?.kpis && data.kpis.length === 5) {
-      return data.kpis;
-    }
+    const pctOpus = (tokensOpus / tokensTotal) * 100;
+    const pctSonnet = (tokensSonnet / tokensTotal) * 100;
 
-    return [
-      {
-        id: 'agentes',
-        etiqueta: 'Agentes',
-        valor: totalVisible,
-        unidad: 'n',
-        formato: 'entero',
-        estado: 'neutro' as const,
-        detalle: selectedDept
-          ? `${opusCount} Opus / ${sonnetCount} Sonnet`
-          : `En ${departamentos.filter((d) => d.agentes_total > 0).length} departamentos · ${opusCount} Opus / ${sonnetCount} Sonnet`,
-      },
-      {
-        id: 'gasto-opus',
-        etiqueta: 'Gasto en Opus',
-        valor: gastoOpusPct !== null ? Number(gastoOpusPct.toFixed(1)) : null,
-        unidad: '%',
-        formato: 'porcentaje',
-        estado: 'neutro' as const,
-        detalle: tokensTotal > 0 ? 'De los tokens de todas las corridas' : 'Sin corridas todavía',
-      },
-      {
-        id: 'router-bajaria',
-        etiqueta: 'El router bajaría de modelo',
-        valor: routerCount,
-        unidad: 'n',
-        formato: 'entero',
-        estado: 'neutro' as const,
-        detalle: routerDetalle,
-      },
-      {
-        id: 'mas-devuelto',
-        etiqueta: 'El que más devuelve',
-        valor: tokensTotal > 0 ? masDevueltoVal : null,
-        unidad: 'n',
-        formato: 'entero',
-        estado: tokensTotal > 0 ? masDevueltoEstado : ('neutro' as const),
-        detalle: tokensTotal > 0 ? masDevueltoDetalle : 'Sin datos todavía',
-      },
-      {
-        id: 'fichas-aprobadas',
-        etiqueta: 'Fichas aprobadas',
-        valor: aprobadas,
-        unidad: 'n',
-        formato: 'entero',
-        estado: fichasEstado,
-        detalle: fichasDetalle,
-      },
-    ];
-  }, [agentes, selectedDept, data?.kpis, departamentos]);
+    return {
+      tokensTotal,
+      pctOpus,
+      pctSonnet,
+    };
+  }, [agentesVisibles]);
+
+  // Conteos para los botones de filtro basados en agentesVisibles
+  const opusCount = useMemo(
+    () => agentesVisibles.filter((a) => a.modelo.toLowerCase().includes('opus')).length,
+    [agentesVisibles]
+  );
+  const sonnetCount = useMemo(
+    () => agentesVisibles.filter((a) => a.modelo.toLowerCase().includes('sonnet')).length,
+    [agentesVisibles]
+  );
+  const conDevolucionesCount = useMemo(
+    () => agentesVisibles.filter((a) => (a.calidad?.devoluciones ?? 0) > 0).length,
+    [agentesVisibles]
+  );
+  const routerBajaCount = useMemo(
+    () =>
+      agentesVisibles.filter(
+        (a) => a.modelo.toLowerCase() !== a.modelo_router.toLowerCase()
+      ).length,
+    [agentesVisibles]
+  );
 
   // Filtrado de agentes
   const filteredAgentes = useMemo(() => {
-    return agentes.filter((ag) => {
+    return agentesVisibles.filter((ag) => {
       // Filtro modelo
       if (filterModelos.length > 0) {
         const matchesModel = filterModelos.some((m) =>
@@ -272,24 +317,17 @@ export const AgentesPage: React.FC = () => {
         if (!matchesModel) return false;
       }
 
-      // Filtro departamento
-      if (filterDeptos.length > 0) {
-        const agDeptId = ag.departamento?.id;
-        const matchesDept = filterDeptos.some(
-          (d) => agDeptId === d || ag.id.includes(d)
-        );
-        if (!matchesDept) return false;
+      // Filtro con devoluciones
+      if (filterConDevoluciones && (ag.calidad?.devoluciones ?? 0) <= 0) {
+        return false;
       }
 
-      // Filtro estado
-      if (filterEstados.length > 0) {
-        const routerDifiere = ag.modelo.toLowerCase() !== ag.modelo_router.toLowerCase();
-        const hasDevoluciones = (ag.calidad?.devoluciones ?? 0) > 0;
-        const canEdit = ag.puede_editar === true;
-
-        if (filterEstados.includes('router') && !routerDifiere) return false;
-        if (filterEstados.includes('devoluciones') && !hasDevoluciones) return false;
-        if (filterEstados.includes('puede_editar') && !canEdit) return false;
+      // Filtro router bajaría
+      if (
+        filterRouterBaja &&
+        ag.modelo.toLowerCase() === ag.modelo_router.toLowerCase()
+      ) {
+        return false;
       }
 
       // Búsqueda textual
@@ -303,7 +341,7 @@ export const AgentesPage: React.FC = () => {
 
       return true;
     });
-  }, [agentes, filterModelos, filterDeptos, filterEstados, searchQuery]);
+  }, [agentesVisibles, filterModelos, filterConDevoluciones, filterRouterBaja, searchQuery]);
 
   // Comparador de ordenación
   const compareAgentes = (a: AgenteDetalleItem, b: AgenteDetalleItem): number => {
@@ -404,7 +442,7 @@ export const AgentesPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* 1. Encabezado con Botón de Acción Naranja (+ Probar Modelo E01) */}
+      {/* 1. Encabezado con 3 Tarjetas de Decisión y Barra de Modelos */}
       <SectionHeader
         routeId="agentes"
         numero={1}
@@ -416,17 +454,128 @@ export const AgentesPage: React.FC = () => {
         primaryAction={{
           label: 'Probar Modelo (E01)',
           onClick: () => {
-            const agRouter = agentes.find(
+            const agRouter = agentesVisibles.find(
               (a) => a.modelo.toLowerCase() !== a.modelo_router.toLowerCase()
             );
             if (agRouter) setSelectedAgent(agRouter);
           },
         }}
-      />
+      >
+        {/* Línea pequeña y barra fina Opus / Sonnet bajo las tres tarjetas */}
+        {distribucionModelos && (
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-3.5 py-2 rounded-xl bg-surface border border-border text-xs text-text-muted mt-2 shadow-2xs">
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className="font-medium text-text">Distribución de tokens:</span>
+              <span className="font-mono text-xs">
+                Opus {distribucionModelos.pctOpus.toLocaleString('es-CO', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} % · Sonnet {distribucionModelos.pctSonnet.toLocaleString('es-CO', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} % de los tokens
+              </span>
+            </div>
+            <div className="w-full sm:w-64 h-2 rounded-full overflow-hidden flex bg-surface-2 shrink-0">
+              <div
+                className="h-full bg-chart-1 transition-all duration-300"
+                style={{ width: `${distribucionModelos.pctOpus}%` }}
+                title={`Opus: ${distribucionModelos.pctOpus.toFixed(1)}%`}
+              />
+              <div
+                className="h-full bg-chart-3 transition-all duration-300"
+                style={{ width: `${distribucionModelos.pctSonnet}%` }}
+                title={`Sonnet: ${distribucionModelos.pctSonnet.toFixed(1)}%`}
+              />
+            </div>
+          </div>
+        )}
+      </SectionHeader>
 
-      {/* 2. BARRA DE HERRAMIENTAS DE TABLA (Patrón de Users en Shadcn) */}
+      {/* 2. PANEL DE DEPARTAMENTOS MÁS LIMPIO (2 líneas por botón) */}
+      {departamentos.length > 0 && (
+        <div className="space-y-2">
+          <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-7 gap-2.5">
+            {/* Botón "Todos los departamentos" */}
+            <button
+              onClick={() => {
+                setDepartamento(null);
+              }}
+              title="Todos los departamentos — Vista general de la oficina"
+              className={cn(
+                'p-3 rounded-xl border text-left transition-all duration-150 cursor-pointer flex flex-col justify-between shadow-2xs',
+                selectedDept === null
+                  ? 'border-action bg-action/10 text-action font-semibold'
+                  : 'bg-surface hover:bg-surface-2 text-text border-border'
+              )}
+            >
+              <div className="text-xs font-bold leading-tight">
+                Todos los departamentos
+              </div>
+              <div className="text-[11px] text-text-muted mt-1 font-mono leading-tight">
+                {agentes.length} agentes · 100 % del gasto
+              </div>
+            </button>
+
+            {/* Departamentos activos con agentes */}
+            {departamentos
+              .filter((d) => d.estado !== 'sin-agentes' && d.agentes_total > 0)
+              .map((dept) => {
+                const isSelected = selectedDept === dept.id;
+                const dotColor = getDepartmentDotColor(dept.id, modo);
+                const pctGasto =
+                  dept.gasto_porcentaje !== null && dept.gasto_porcentaje !== undefined
+                    ? `${Math.round(dept.gasto_porcentaje)} % del gasto`
+                    : 'sin datos medidos';
+
+                return (
+                  <button
+                    key={dept.id}
+                    onClick={() => {
+                      if (selectedDept === dept.id) {
+                        setDepartamento(null);
+                      } else {
+                        setDepartamento(dept.id);
+                      }
+                    }}
+                    title={`${dept.nombre} — ${dept.opus ?? 0} Opus / ${dept.sonnet ?? 0} Sonnet`}
+                    className={cn(
+                      'p-3 rounded-xl border text-left transition-all duration-150 cursor-pointer flex flex-col justify-between shadow-2xs',
+                      isSelected
+                        ? 'border-action bg-action/10 text-action font-semibold'
+                        : 'bg-surface hover:bg-surface-2 text-text border-border'
+                    )}
+                  >
+                    <div className="flex items-center gap-1.5 min-w-0">
+                      <span
+                        className="w-2 h-2 rounded-full shrink-0"
+                        style={{ backgroundColor: dotColor }}
+                      />
+                      <span className="text-xs font-bold leading-tight">
+                        {dept.nombre}
+                      </span>
+                    </div>
+
+                    <div className="text-[11px] mt-1 font-mono text-text-muted leading-tight">
+                      {dept.agentes_total} agentes · {pctGasto}
+                    </div>
+                  </button>
+                );
+              })}
+          </div>
+
+          {/* Línea pequeña en gris de departamentos sin agentes */}
+          {(() => {
+            const sinAgentes = departamentos.filter(
+              (d) => d.estado === 'sin-agentes' || d.agentes_total === 0
+            );
+            if (sinAgentes.length === 0) return null;
+            return (
+              <p className="text-xs text-text-faint font-normal pt-0.5">
+                {sinAgentes.length} {sinAgentes.length === 1 ? 'departamento' : 'departamentos'} sin agentes todavía: {sinAgentes.map((d) => d.nombre).join(', ')}
+              </p>
+            );
+          })()}
+        </div>
+      )}
+
+      {/* 3. BARRA DE FILTROS EN UNA SOLA FILA */}
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-        {/* Izquierda: Buscador + Filtros con borde punteado */}
+        {/* Izquierda: Buscador + Filtro ⊕ Modelo + Con devoluciones + Router bajaría */}
         <div className="flex flex-wrap items-center gap-2">
           {/* Búsqueda */}
           <div className="relative w-64">
@@ -440,7 +589,7 @@ export const AgentesPage: React.FC = () => {
             />
           </div>
 
-          {/* Filtro ⊕ Modelos (Borde punteado como ⊕ roles en Users) */}
+          {/* Filtro ⊕ Modelo */}
           <div className="relative">
             <button
               onClick={() => setOpenFilterModelos(!openFilterModelos)}
@@ -452,7 +601,7 @@ export const AgentesPage: React.FC = () => {
               )}
             >
               <PlusCircle className="w-3.5 h-3.5" />
-              <span>Modelos</span>
+              <span>Modelo</span>
               {filterModelos.length > 0 && (
                 <span className="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-action text-action-t font-mono">
                   {filterModelos.length}
@@ -462,117 +611,57 @@ export const AgentesPage: React.FC = () => {
 
             {openFilterModelos && (
               <div className="absolute top-full left-0 mt-1.5 w-44 p-2 rounded-xl bg-surface border border-border shadow-2xl z-40 space-y-1 animate-in fade-in zoom-in-95 duration-100">
-                {['Opus', 'Sonnet'].map((mod) => (
-                  <label
-                    key={mod}
-                    className="flex items-center gap-2 px-2 py-1.5 rounded-md text-xs hover:bg-surface-2 transition cursor-pointer text-text"
-                  >
-                    <input
-                      type="checkbox"
-                      checked={filterModelos.includes(mod)}
-                      onChange={() => toggleFilter(filterModelos, setFilterModelos, mod)}
-                      className="rounded border-border accent-action cursor-pointer"
-                    />
-                    <span className="flex-1">{mod}</span>
-                    <span className="text-[10px] text-text-faint font-mono">
-                      {agentes.filter((a) => a.modelo.toLowerCase().includes(mod.toLowerCase())).length}
-                    </span>
-                  </label>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {/* Filtro ⊕ Departamentos */}
-          <div className="relative">
-            <button
-              onClick={() => setOpenFilterDeptos(!openFilterDeptos)}
-              className={cn(
-                'px-2.5 py-1.5 rounded-lg text-xs font-medium border border-dashed flex items-center gap-1.5 transition cursor-pointer select-none',
-                filterDeptos.length > 0
-                  ? 'border-action bg-action/10 text-action font-semibold'
-                  : 'border-border bg-surface text-text-muted hover:text-text hover:border-text-muted'
-              )}
-            >
-              <PlusCircle className="w-3.5 h-3.5" />
-              <span>Departamentos</span>
-              {filterDeptos.length > 0 && (
-                <span className="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-action text-action-t font-mono">
-                  {filterDeptos.length}
-                </span>
-              )}
-            </button>
-
-            {openFilterDeptos && (
-              <div className="absolute top-full left-0 mt-1.5 w-56 p-2 rounded-xl bg-surface border border-border shadow-2xl z-40 space-y-1 max-h-56 overflow-y-auto animate-in fade-in zoom-in-95 duration-100">
-                {departamentos.map((dept) => (
-                  <label
-                    key={dept.id}
-                    className="flex items-center gap-2 px-2 py-1.5 rounded-md text-xs hover:bg-surface-2 transition cursor-pointer text-text"
-                  >
-                    <input
-                      type="checkbox"
-                      checked={filterDeptos.includes(dept.id)}
-                      onChange={() => toggleFilter(filterDeptos, setFilterDeptos, dept.id)}
-                      className="rounded border-border accent-action cursor-pointer"
-                    />
-                    <span
-                      className="w-2 h-2 rounded-full shrink-0"
-                      style={{ backgroundColor: getDepartmentDotColor(dept.id, modo) }}
-                    />
-                    <span className="flex-1 truncate">{dept.nombre}</span>
-                    <span className="text-[10px] text-text-faint font-mono">
-                      {dept.agentes_total}
-                    </span>
-                  </label>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {/* Filtro ⊕ Estado */}
-          <div className="relative">
-            <button
-              onClick={() => setOpenFilterEstados(!openFilterEstados)}
-              className={cn(
-                'px-2.5 py-1.5 rounded-lg text-xs font-medium border border-dashed flex items-center gap-1.5 transition cursor-pointer select-none',
-                filterEstados.length > 0
-                  ? 'border-action bg-action/10 text-action font-semibold'
-                  : 'border-border bg-surface text-text-muted hover:text-text hover:border-text-muted'
-              )}
-            >
-              <PlusCircle className="w-3.5 h-3.5" />
-              <span>Estado</span>
-              {filterEstados.length > 0 && (
-                <span className="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-action text-action-t font-mono">
-                  {filterEstados.length}
-                </span>
-              )}
-            </button>
-
-            {openFilterEstados && (
-              <div className="absolute top-full left-0 mt-1.5 w-52 p-2 rounded-xl bg-surface border border-border shadow-2xl z-40 space-y-1 animate-in fade-in zoom-in-95 duration-100">
                 {[
-                  { id: 'router', label: 'El router bajaría' },
-                  { id: 'devoluciones', label: 'Con devoluciones' },
-                  { id: 'puede_editar', label: 'Puede editar código' },
-                ].map((item) => (
+                  { id: 'Opus', label: 'Opus', count: opusCount },
+                  { id: 'Sonnet', label: 'Sonnet', count: sonnetCount },
+                ].map((mod) => (
                   <label
-                    key={item.id}
+                    key={mod.id}
                     className="flex items-center gap-2 px-2 py-1.5 rounded-md text-xs hover:bg-surface-2 transition cursor-pointer text-text"
                   >
                     <input
                       type="checkbox"
-                      checked={filterEstados.includes(item.id)}
-                      onChange={() => toggleFilter(filterEstados, setFilterEstados, item.id)}
+                      checked={filterModelos.includes(mod.id)}
+                      onChange={() => toggleFilter(filterModelos, setFilterModelos, mod.id)}
                       className="rounded border-border accent-action cursor-pointer"
                     />
-                    <span className="flex-1 truncate">{item.label}</span>
+                    <span className="flex-1">{mod.label}</span>
+                    <span className="text-[10px] text-text-faint font-mono">
+                      {mod.count}
+                    </span>
                   </label>
                 ))}
               </div>
             )}
           </div>
+
+          {/* Filtro: Con devoluciones (N) */}
+          <button
+            onClick={() => setFilterConDevoluciones(!filterConDevoluciones)}
+            className={cn(
+              'px-2.5 py-1.5 rounded-lg text-xs font-medium border transition cursor-pointer select-none flex items-center gap-1',
+              filterConDevoluciones
+                ? 'border-action bg-action/10 text-action font-semibold'
+                : 'border-border bg-surface text-text-muted hover:text-text hover:border-text-muted'
+            )}
+          >
+            <span>Con devoluciones</span>
+            <span className="font-mono text-[10px]">({conDevolucionesCount})</span>
+          </button>
+
+          {/* Filtro: El router bajaría (N) */}
+          <button
+            onClick={() => setFilterRouterBaja(!filterRouterBaja)}
+            className={cn(
+              'px-2.5 py-1.5 rounded-lg text-xs font-medium border transition cursor-pointer select-none flex items-center gap-1',
+              filterRouterBaja
+                ? 'border-action bg-action/10 text-action font-semibold'
+                : 'border-border bg-surface text-text-muted hover:text-text hover:border-text-muted'
+            )}
+          >
+            <span>El router bajaría</span>
+            <span className="font-mono text-[10px]">({routerBajaCount})</span>
+          </button>
         </div>
 
         {/* Derecha: Botón ⊞ View (Selector de Columnas de la plantilla) */}

@@ -26,6 +26,7 @@ interface SectionHeaderProps {
   estadoDatos: 'real' | 'parcial' | 'sin-datos';
   kpis: KPI[];
   primaryAction?: PrimaryAction;
+  children?: React.ReactNode;
 }
 
 export const SectionHeader: React.FC<SectionHeaderProps> = ({
@@ -35,23 +36,56 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({
   estadoDatos,
   kpis,
   primaryAction,
+  children,
 }) => {
   return (
     <div className="space-y-4">
       {/* 1. Encabezado de Página estilo Shadcn Template */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2.5">
             <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-text">
               {titulo}
             </h1>
-            <button
-              title={pregunta}
-              className="p-1 rounded-full text-text-faint hover:text-text hover:bg-surface-2 transition cursor-help"
-              aria-label={pregunta}
-            >
-              <Info className="w-4 h-4" />
-            </button>
+
+            {/* 5. Insignia pequeña Datos de Ejemplo con tooltip honesto */}
+            {ejemplo && (
+              <div
+                tabIndex={0}
+                role="note"
+                aria-label="Datos de ejemplo"
+                className="group relative inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-amber-500/60 bg-amber-500/10 text-amber-600 dark:text-amber-400 text-xs font-medium cursor-help focus:outline-hidden focus:ring-2 focus:ring-amber-500/50 select-none"
+              >
+                <AlertTriangle className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+                <span>Datos de ejemplo</span>
+                <div
+                  role="tooltip"
+                  className="absolute left-0 top-full mt-1.5 hidden group-hover:block group-focus:block group-focus-within:block z-50 w-72 p-2.5 rounded-xl bg-surface border border-border shadow-2xl text-xs text-text font-normal normal-case pointer-events-none transition animate-in fade-in zoom-in-95"
+                >
+                  Estos números son inventados para probar la interfaz; los reales llegan con la primera corrida.
+                </div>
+              </div>
+            )}
+
+            {/* Ícono de información con tooltip que incluye pregunta y contrato */}
+            <div className="relative group inline-block">
+              <button
+                tabIndex={0}
+                className="p-1 rounded-full text-text-faint hover:text-text hover:bg-surface-2 transition cursor-help focus:outline-hidden focus:ring-2 focus:ring-action"
+                aria-label={pregunta}
+              >
+                <Info className="w-4 h-4" />
+              </button>
+              <div
+                role="tooltip"
+                className="absolute left-0 top-full mt-1.5 hidden group-hover:block group-focus-within:block z-50 w-80 p-2.5 rounded-xl bg-surface border border-border shadow-2xl text-xs text-text font-normal normal-case pointer-events-none transition animate-in fade-in zoom-in-95"
+              >
+                <div className="font-semibold text-text mb-1">{pregunta}</div>
+                <div className="text-[10px] text-text-muted font-mono">
+                  Contrato A51 · 2-contrato/dashboard.md
+                </div>
+              </div>
+            </div>
           </div>
           <p className="text-sm text-text-muted mt-0.5">
             {pregunta}
@@ -70,19 +104,6 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({
         )}
       </div>
 
-      {/* 2. Franja Discreta de Datos de Ejemplo */}
-      {ejemplo && (
-        <div className="flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg bg-state-alerta/10 border border-state-alerta/30 text-state-alerta text-xs font-medium">
-          <div className="flex items-center gap-2">
-            <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
-            <span>Datos de ejemplo: estos números son inventados para pruebas.</span>
-          </div>
-          <span className="text-[10px] uppercase font-mono font-bold tracking-wider px-1.5 py-0.2 rounded bg-state-alerta/20">
-            Simulación
-          </span>
-        </div>
-      )}
-
       {/* Franja discreta si faltan datos */}
       {!ejemplo && estadoDatos === 'parcial' && (
         <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-surface-2 border border-border text-text-muted text-xs">
@@ -98,6 +119,8 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({
             'grid gap-4',
             kpis.length === 5
               ? 'grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5'
+              : kpis.length === 3
+              ? 'grid-cols-1 md:grid-cols-3'
               : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4'
           )}
         >
@@ -106,6 +129,8 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({
             const displayVal = formatValue(kpi.valor, kpi.unidad as any, kpi.formato as any);
             const isAlerta = kpi.estado === 'alerta';
             const isOk = kpi.estado === 'ok';
+            const customTooltip = (kpi as any).tooltip;
+            const customSubdetalle = (kpi as any).subdetalle;
 
             return (
               <div
@@ -115,9 +140,28 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({
                 {/* Parte superior: Rótulo + Cifra grande + Pastilla de tendencia */}
                 <div>
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-medium text-text-muted line-clamp-1">
-                      {kpi.etiqueta}
-                    </span>
+                    <div className="flex items-center gap-1.5 line-clamp-1">
+                      <span className="text-xs font-medium text-text-muted">
+                        {kpi.etiqueta}
+                      </span>
+                      {customTooltip && (
+                        <div className="relative group inline-block">
+                          <button
+                            tabIndex={0}
+                            className="text-text-faint hover:text-text cursor-help focus:outline-hidden"
+                            aria-label={customTooltip}
+                          >
+                            <Info className="w-3 h-3" />
+                          </button>
+                          <div
+                            role="tooltip"
+                            className="absolute left-0 bottom-full mb-1.5 hidden group-hover:block group-focus:block group-focus-within:block z-50 w-64 p-2 rounded-lg bg-surface border border-border shadow-xl text-[11px] text-text font-normal normal-case pointer-events-none"
+                          >
+                            {customTooltip}
+                          </div>
+                        </div>
+                      )}
+                    </div>
 
                     {/* Pastilla de tendencia si aplica */}
                     {isAlerta ? (
@@ -142,7 +186,7 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({
                           : 'text-2xl sm:text-3xl font-semibold text-text'
                       )}
                     >
-                      {isNull ? 'sin datos todavía' : displayVal}
+                      {isNull ? '—' : displayVal}
                     </span>
                   </div>
                 </div>
@@ -161,7 +205,7 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({
                     <ArrowUpRight className="w-3 h-3 text-text-faint shrink-0" />
                   </div>
                   <span className="text-[10px] text-text-muted block mt-0.5">
-                    Métrica de gobernanza activa
+                    {customSubdetalle || (isNull ? 'Aparece con la primera corrida real' : 'Métrica de gobernanza activa')}
                   </span>
                 </div>
               </div>
@@ -169,6 +213,9 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({
           })}
         </div>
       )}
+
+      {/* Contenido complementario bajo las tarjetas (e.g. barra de modelos) */}
+      {children}
     </div>
   );
 };
