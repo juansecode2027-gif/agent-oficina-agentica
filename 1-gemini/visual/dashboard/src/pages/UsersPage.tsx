@@ -10,6 +10,7 @@ import {
   Cpu,
   CheckCircle2,
   Filter,
+  Users,
 } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { useDashboardStore } from '../store/useDashboardStore';
@@ -26,6 +27,7 @@ interface MemberItem {
     nombre: string;
   };
   role: string;
+  personasACargo?: number;
   status: string;
   model?: string;
   lastActive: string;
@@ -61,6 +63,7 @@ export const UsersPage: React.FC = () => {
         nombre: 'AI Engineering',
       },
       role: 'Líder técnico y orquestador de agentes de IA',
+      personasACargo: 12,
       status: 'Operativo 24/7',
       model: 'Claude 3.5 Sonnet',
       lastActive: 'Activo hace 1m',
@@ -77,6 +80,7 @@ export const UsersPage: React.FC = () => {
         nombre: 'Frontend y UX',
       },
       role: 'Líder de interfaz, diseño de componentes y experiencia de usuario',
+      personasACargo: 7,
       status: 'Operativo 24/7',
       model: 'Claude 3.5 Sonnet',
       lastActive: 'Activo hace 3m',
@@ -93,6 +97,7 @@ export const UsersPage: React.FC = () => {
         nombre: 'Backend y APIs',
       },
       role: 'Líder de arquitectura de servicios, APIs y microservicios',
+      personasACargo: 8,
       status: 'Operativo 24/7',
       model: 'Claude 3.5 Sonnet',
       lastActive: 'Activo hace 5m',
@@ -109,6 +114,7 @@ export const UsersPage: React.FC = () => {
         nombre: 'Datos y SQL',
       },
       role: 'Líder de pipelines analíticos, modelos semánticos y bases de datos SQL',
+      personasACargo: 5,
       status: 'Operativo 24/7',
       model: 'Claude 3.5 Sonnet',
       lastActive: 'Activo hace 2m',
@@ -125,6 +131,7 @@ export const UsersPage: React.FC = () => {
         nombre: 'Marketing digital',
       },
       role: 'Líder de campañas, analítica de conversión y growth hacking',
+      personasACargo: 13,
       status: 'Operativo 24/7',
       model: 'Claude 3.5 Sonnet',
       lastActive: 'Activo hace 8m',
@@ -141,6 +148,7 @@ export const UsersPage: React.FC = () => {
         nombre: 'Recepción y triaje',
       },
       role: 'Líder de triaje, clasificación de solicitudes y enrutamiento inteligente',
+      personasACargo: 4,
       status: 'Operativo 24/7',
       model: 'Claude 3.5 Sonnet',
       lastActive: 'Activo hace 30s',
@@ -228,6 +236,7 @@ export const UsersPage: React.FC = () => {
                 <th className="px-4 py-3 font-semibold">Miembro / Identidad</th>
                 <th className="px-4 py-3 font-semibold">Departamento</th>
                 <th className="px-4 py-3 font-semibold">Rol Asignado</th>
+                <th className="px-4 py-3 font-semibold">Personas a cargo</th>
                 <th className="px-4 py-3 font-semibold">Tipo y Estado</th>
                 <th className="px-4 py-3 font-semibold">Última Actividad</th>
                 <th className="px-4 py-3 font-semibold text-right">Acciones</th>
@@ -288,6 +297,9 @@ export const UsersPage: React.FC = () => {
                         <div className="text-[10px] text-text-muted mt-0.5">
                           Super Administrador & Propietario de la Oficina
                         </div>
+                      </td>
+                      <td className="px-4 py-3.5 text-center text-text-faint font-medium">
+                        —
                       </td>
                       <td className="px-4 py-3.5">
                         <div className="flex flex-col gap-1 items-start">
@@ -370,6 +382,12 @@ export const UsersPage: React.FC = () => {
                           Motor: {member.model}
                         </div>
                       )}
+                    </td>
+                    <td className="px-4 py-3">
+                      <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-surface-2 border border-border text-text font-semibold text-xs">
+                        <Users className="w-3.5 h-3.5 text-text-muted" />
+                        <span>{member.personasACargo} agentes</span>
+                      </div>
                     </td>
                     <td className="px-4 py-3">
                       <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold bg-blue-500/10 text-blue-700 dark:text-blue-300 border border-blue-500/20">
