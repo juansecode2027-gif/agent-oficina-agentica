@@ -286,5 +286,36 @@ class Lectura(unittest.TestCase):
             self.assertEqual([c["corrida"] for c in RI.leer_historial(h)], ["c1"])
 
 
+
+class OtrosPisos(unittest.TestCase):
+    """El informe del router recibe el piso: Frontend no mezcla sus corridas con las de AI Engineering."""
+
+    def corrida(self, carpeta, piso, nombre):
+        (Path(carpeta) / f"{nombre}.json").write_text(json.dumps({"version": 1, "corrida": nombre, "piso": piso, "estado": "aprobada", "pasos": []}), encoding="utf-8")
+
+    def test_la_lectura_filtra_por_piso(self):
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as t:
+            self.corrida(t, "ai-engineering", "a1")
+            self.corrida(t, "frontend-ux", "f1")
+            self.assertEqual([c["corrida"] for c in RI.leer_historial(t, "frontend-ux")], ["f1"])
+            self.assertEqual([c["corrida"] for c in RI.leer_historial(t)], ["a1"])
+
+    def test_el_informe_de_frontend_sin_corridas_no_se_cae_y_no_inventa_reglas(self):
+        import contextlib
+        import io
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as t:
+            salida = io.StringIO()
+            with contextlib.redirect_stdout(salida):
+                self.assertEqual(RI.main(["--piso", "frontend-ux", "--historial", t, "--json"]), 0)
+            inf = json.loads(salida.getvalue())
+            self.assertEqual(inf["corridas"]["total"], 0)
+            self.assertEqual(inf["agentes"], [])
+
+    def test_la_propuesta_nombra_el_piso_que_se_informa(self):
+        texto = RI._texto({"corridas": {}}, {"modo": "activo"}, True, "frontend-ux")
+        self.assertIn("piso frontend-ux", texto)
+        self.assertNotIn("ai-engineering", texto)
+
+
 if __name__ == "__main__":
     unittest.main()
