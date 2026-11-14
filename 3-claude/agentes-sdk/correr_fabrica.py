@@ -87,7 +87,9 @@ def correr_pruebas_de_la_copia(ruta: Path) -> dict:
 
 
 def tablero_de_exito(estado: str, vueltas: int, tokens: int, tope_trabajo: int, eventos: list[dict], grafo: dict, pruebas: dict | None) -> list[dict]:
-    """La corrida contra los criterios de éxito (`departamentos/ai-engineering/criterios-de-exito.md`). ok=None: no se pudo medir."""
+    """La corrida contra los criterios de éxito COMUNES a todos los pisos (los de `departamentos/ai-engineering/criterios-de-exito.md` que salen del motor:
+    aprobada, revisiones al primer intento, vueltas, tokens, cambios fuera de rutas y pruebas). Salen del grafo y de los eventos, así que sirven a cualquier piso.
+    Los criterios PROPIOS de un piso (por ejemplo, que el código compile) todavía no se miden aquí. ok=None: no se pudo medir."""
     revisiones = [p["id"] for p in grafo["pasos"] if p.get("corrige")]
     bloqueadas = {pid for e in eventos if e["tipo"] == "correccion" for pid in str(e.get("paso", "")).split("+") if pid in revisiones}
     primera = None if not revisiones else 1 - len(bloqueadas) / len(revisiones)
