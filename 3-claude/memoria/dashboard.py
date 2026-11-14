@@ -60,13 +60,13 @@ def kpi(id_: str, etiqueta: str, valor, unidad: str, formato: str, estado: str =
     return {"id": id_, "etiqueta": etiqueta, "valor": valor, "unidad": unidad, "formato": formato, "estado": estado, "detalle": detalle}
 
 
-def _alcance_oficina() -> dict:
-    return {"id": "oficina-ai", "tipo": "oficina", "nombre": "Oficina Artificial Intelligence", "departamento": PISO, "repo": None}
+def _alcance_oficina(piso: str = PISO) -> dict:
+    return {"id": "oficina-ai", "tipo": "oficina", "nombre": "Oficina Artificial Intelligence", "departamento": piso, "repo": None}
 
 
-def _sobre(ruta: str, estado_datos: str, kpis: list[dict], bloques: dict) -> dict:
+def _sobre(ruta: str, estado_datos: str, kpis: list[dict], bloques: dict, piso: str = PISO) -> dict:
     r = next(x for x in RUTAS if x["id"] == ruta)
-    return {"version": VERSION, "ejemplo": False, "generado": _ahora(), "ruta": ruta, "alcance": _alcance_oficina(), "titulo": r["etiqueta"],
+    return {"version": VERSION, "ejemplo": False, "generado": _ahora(), "ruta": ruta, "alcance": _alcance_oficina(piso), "titulo": r["etiqueta"],
             "pregunta": r["pregunta"], "estado_datos": estado_datos, "kpis": kpis, "bloques": bloques}
 
 
@@ -104,12 +104,18 @@ def _fila_corrida(c: dict) -> dict:
 
 
 # ---------- Agentes ----------
-def _grafo(raiz_claude: Path) -> dict:
+def _grafo(raiz_claude: Path, piso: str = PISO) -> dict:
+    """El grafo del piso: el que se llama como el piso o, si el piso tiene varios (Marketing digital), el primero por nombre de archivo."""
+    del_piso = []
     for f in sorted((raiz_claude / "arnes" / "grafo").glob("*.json")):
         g = json.loads(f.read_text(encoding="utf-8"))
-        if g.get("piso") == PISO and g.get("id") == PISO:
-            return g
-    raise FileNotFoundError(f"no hay grafo para {PISO}")
+        if g.get("piso") == piso:
+            if g.get("id") == piso:
+                return g
+            del_piso.append(g)
+    if del_piso:
+        return del_piso[0]
+    raise FileNotFoundError(f"no hay grafo para {piso}")
 
 
 def _pasos_del_piso(rc: Path, piso: str) -> list[dict]:
@@ -270,10 +276,10 @@ def _nodos_y_aristas(grafo: dict) -> tuple[list[dict], list[dict]]:
     return nodos, aristas
 
 
-def _estado_loops(rc: Path) -> list[dict]:
+def _estado_loops(rc: Path, piso: str = PISO) -> list[dict]:
     real = (rc / "agentes-sdk" / "ejecutor_claude_code.py").is_file()
-    rubricas = any(registro._encabezado(f.read_text(encoding="utf-8")).get("id") for f in (rc / "departamentos" / PISO / "rubricas").glob("*.md")) \
-        if (rc / "departamentos" / PISO / "rubricas").is_dir() else False
+    rubricas = any(registro._encabezado(f.read_text(encoding="utf-8")).get("id") for f in (rc / "departamentos" / piso / "rubricas").glob("*.md")) \
+        if (rc / "departamentos" / piso / "rubricas").is_dir() else False
     return [
         {"id": "agente", "nombre": "Loop 1 · Agente", "estado": "construido" if real else "diseñado",
          "motivo": "Motor, ejecutor real y lanzador probados; falta la primera corrida real" if real else "Falta el ejecutor real"},
@@ -284,11 +290,12 @@ def _estado_loops(rc: Path) -> list[dict]:
     ]
 
 
-def loops(raiz_claude: Path | None = None, historial: Path | None = None) -> dict:
+def loops(raiz_claude: Path | None = None, historial: Path | None = None, piso: str = PISO) -> dict:
+    """Los loops de un piso (por defecto AI Engineering). Otro piso lee su propio grafo, su propio historial y sus propias rúbricas."""
     rc = Path(raiz_claude or RAIZ_CLAUDE)
-    grafo = _grafo(rc)
+    grafo = _grafo(rc, piso)
     nodos, aristas = _nodos_y_aristas(grafo)
-    corridas = leer_historial(historial)
+    corridas = leer_historial(historial, piso)
     filas = [_fila_corrida(c) for c in corridas]
     revisiones = [p for c in corridas for p in c.get("pasos", []) if p.get("calificacion") and p.get("intento") == 1]
     primer = round(100 * sum(1 for p in revisiones if p["calificacion"].get("bloquean") == 0) / len(revisiones), 1) if revisiones else None
@@ -299,9 +306,9 @@ def loops(raiz_claude: Path | None = None, historial: Path | None = None) -> dic
             kpi("vueltas-media", "Vueltas de corrección (media)", round(sum(vueltas) / len(vueltas), 1) if vueltas else None, "n", "decimal"),
             kpi("primer-intento", "Revisiones aprobadas al primer intento", primer, "%", "porcentaje", "neutro" if primer is None else ("ok" if primer >= 80 else "alerta"))]
     return _sobre("loops", "real" if corridas else "parcial", kpis,
-                  {"loops": _estado_loops(rc),
+                  {"loops": _estado_loops(rc, piso),
                    "grafo": {"orquestacion": grafo["id"], "vueltas_maximas": grafo.get("vueltas_maximas", 3), "nodos": nodos, "aristas": aristas},
-                   "corridas": filas})
+                   "corridas": filas}, piso)
 
 
 # ---------- alcances ----------
