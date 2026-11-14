@@ -42,6 +42,11 @@ RUTAS = [
 ]
 PISO = "ai-engineering"
 NOMBRES_PISO = {"ai-engineering": "AI Engineering"}
+# Límites del arnés contra los que se compara cada agente (fuentes: correr_fabrica.py y ejecutor_claude_code.py; una prueba los vigila)
+TOPE_PASO = 120_000
+MAX_TURNOS = 30
+MAX_SISTEMA = 24_000
+E01_MIN_CASOS = 10
 # Los departamentos de la torre, en el orden del contrato (A59). Los dos últimos todavía no tienen agentes escritos.
 DEPARTAMENTOS = [("ai-engineering", "AI Engineering"), ("frontend-ux", "Frontend y UX"), ("backend-apis", "Backend y APIs"), ("datos-sql", "Datos y SQL"),
                  ("marketing-digital", "Marketing digital"), ("recepcion-triaje", "Recepción y triaje"), ("costos-eficiencia", "Costos y eficiencia"), ("devops-cloud", "DevOps y nube")]
@@ -55,13 +60,13 @@ def kpi(id_: str, etiqueta: str, valor, unidad: str, formato: str, estado: str =
     return {"id": id_, "etiqueta": etiqueta, "valor": valor, "unidad": unidad, "formato": formato, "estado": estado, "detalle": detalle}
 
 
-def _alcance_oficina() -> dict:
-    return {"id": "oficina-ai", "tipo": "oficina", "nombre": "Oficina Artificial Intelligence", "departamento": PISO, "repo": None}
+def _alcance_oficina(piso: str = PISO) -> dict:
+    return {"id": "oficina-ai", "tipo": "oficina", "nombre": "Oficina Artificial Intelligence", "departamento": piso, "repo": None}
 
 
-def _sobre(ruta: str, estado_datos: str, kpis: list[dict], bloques: dict) -> dict:
+def _sobre(ruta: str, estado_datos: str, kpis: list[dict], bloques: dict, piso: str = PISO) -> dict:
     r = next(x for x in RUTAS if x["id"] == ruta)
-    return {"version": VERSION, "ejemplo": False, "generado": _ahora(), "ruta": ruta, "alcance": _alcance_oficina(), "titulo": r["etiqueta"],
+    return {"version": VERSION, "ejemplo": False, "generado": _ahora(), "ruta": ruta, "alcance": _alcance_oficina(piso), "titulo": r["etiqueta"],
             "pregunta": r["pregunta"], "estado_datos": estado_datos, "kpis": kpis, "bloques": bloques}
 
 
@@ -99,12 +104,18 @@ def _fila_corrida(c: dict) -> dict:
 
 
 # ---------- Agentes ----------
-def _grafo(raiz_claude: Path) -> dict:
+def _grafo(raiz_claude: Path, piso: str = PISO) -> dict:
+    """El grafo del piso: el que se llama como el piso o, si el piso tiene varios (Marketing digital), el primero por nombre de archivo."""
+    del_piso = []
     for f in sorted((raiz_claude / "arnes" / "grafo").glob("*.json")):
         g = json.loads(f.read_text(encoding="utf-8"))
-        if g.get("piso") == PISO and g.get("id") == PISO:
-            return g
-    raise FileNotFoundError(f"no hay grafo para {PISO}")
+        if g.get("piso") == piso:
+            if g.get("id") == piso:
+                return g
+            del_piso.append(g)
+    if del_piso:
+        return del_piso[0]
+    raise FileNotFoundError(f"no hay grafo para {piso}")
 
 
 def _pasos_del_piso(rc: Path, piso: str) -> list[dict]:
@@ -117,23 +128,70 @@ def _pasos_del_piso(rc: Path, piso: str) -> list[dict]:
     return out
 
 
+def _mediana(valores: list) -> float | None:
+    v = sorted(x for x in valores if x is not None)
+    if not v:
+        return None
+    m = len(v) // 2
+    return v[m] if len(v) % 2 else round((v[m - 1] + v[m]) / 2, 4)
+
+
+def _permisos(rc: Path, piso: str) -> dict:
+    f = rc / "arnes" / "permisos-por-rol" / f"{piso}.json"
+    return json.loads(f.read_text(encoding="utf-8")) if f.is_file() else {}
+
+
+def _evidencia(rc: Path) -> dict:
+    f = rc / "arnes" / "topes" / "evidencia-modelos.json"
+    return json.loads(f.read_text(encoding="utf-8")) if f.is_file() else {}
+
+
+def _medidas(pid: str, corridas: list[dict]) -> dict:
+    """Lo que hizo un agente en las corridas del historial: gasto, devoluciones, fuentes y topes. Sin corridas, todo nulo (nunca cero)."""
+    pasos = [(c, p) for c in corridas for p in c.get("pasos", []) if p.get("agente") == pid]
+    por_corrida: dict[str, dict] = {}
+    for c, p in pasos:
+        d = por_corrida.setdefault(c["corrida"], {"t": 0, "u": []})
+        d["t"] += p.get("tokens", 0)
+        d["u"].append(p.get("costo_estimado_usd"))
+    n = len(por_corrida)
+    if not n:
+        return {"gasto": {"corridas": 0, "tokens": None, "tokens_mediana_corrida": None, "usd_mediana_corrida": None, "porcentaje": None},
+                "calidad": {"devoluciones": None, "tasa_devolucion": None, "fuentes_citadas": None, "fuentes_falsas": None},
+                "topes": {"tokens_max_paso": None, "uso_tope_paso": None, "turnos_max": None, "uso_turnos": None}}
+    devol = sum(1 for c in corridas for k in c.get("correcciones", []) if pid in (k.get("responsables") or []))
+    citadas = sum((p.get("fuentes") or {}).get("total", 0) for _, p in pasos)
+    falsas = sum((p.get("fuentes") or {}).get("falsas", 0) for _, p in pasos)
+    tmax = max(p.get("tokens", 0) for _, p in pasos)
+    turnos = [p.get("turnos") for _, p in pasos if p.get("turnos") is not None]
+    return {"gasto": {"corridas": n, "tokens": sum(d["t"] for d in por_corrida.values()), "tokens_mediana_corrida": _mediana([d["t"] for d in por_corrida.values()]),
+                      "usd_mediana_corrida": _mediana([_suma(d["u"]) for d in por_corrida.values()]), "porcentaje": None},
+            "calidad": {"devoluciones": devol, "tasa_devolucion": round(devol / n, 3), "fuentes_citadas": citadas, "fuentes_falsas": falsas},
+            "topes": {"tokens_max_paso": tmax, "uso_tope_paso": round(tmax / TOPE_PASO, 3),
+                      "turnos_max": max(turnos) if turnos else None, "uso_turnos": round(max(turnos) / MAX_TURNOS, 3) if turnos else None}}
+
+
 def agentes(raiz_claude: Path | None = None, historial: Path | None = None, vigente: Path | None = None) -> dict:
-    """Los agentes de todos los departamentos, numerados dentro de cada uno (contrato A59, §11)."""
+    """Los agentes de todos los departamentos, numerados dentro de cada uno, con lo que gastan y cuánto se equivocan (contrato A59 y A60, §11)."""
     rc = Path(raiz_claude or RAIZ_CLAUDE)
     est = registro.estado(registro.inventario(rc), registro.cargar_vigente(vigente))
-    departamentos, lista, hay_datos = [], [], False
+    evidencia = _evidencia(rc)
+    departamentos, lista, hay_datos, tok_modelo = [], [], False, {}
     for did, dnombre in DEPARTAMENTOS:
         carpeta = rc / "departamentos" / did / "agentes"
         perfiles = cargar_perfiles(carpeta) if carpeta.is_dir() else {}
-        pasos_dict = _pasos_del_piso(rc, did)
+        permisos = _permisos(rc, did).get("agentes", {})
         pasos_de: dict[str, list[dict]] = {}
-        for p in pasos_dict:
+        for p in _pasos_del_piso(rc, did):
             if p.get("agente"):
                 pasos_de.setdefault(p["agente"], []).append(p)
         orden = {a: k for k, a in enumerate(pasos_de)}
         corridas = leer_historial(historial, did)
         ultima = corridas[-1] if corridas else None
         hay_datos = hay_datos or bool(corridas)
+        for c in corridas:
+            for p in c.get("pasos", []):
+                tok_modelo[p.get("modelo")] = tok_modelo.get(p.get("modelo"), 0) + p.get("tokens", 0)
         router = cargar_router(did, set(perfiles), rc / "arnes" / "topes" / "reglas-router.json") if perfiles else None
         if router and ultima:
             router.registrar_tamano((ultima.get("router") or {}).get("tamano"))
@@ -142,26 +200,49 @@ def agentes(raiz_claude: Path | None = None, historial: Path | None = None, vige
             pf = perfiles[pid]
             propios = pasos_de.get(pid, [])
             modelo_router = router.decidir_modelo(propios[0], pid, pf.modelo).modelo_router if router and propios else pf.modelo
-            mios = [p for p in (ultima or {}).get("pasos", []) if p.get("agente") == pid]
+            caracteres = len(pf.ruta.read_text(encoding="utf-8")) if pf.ruta and Path(pf.ruta).is_file() else None
+            ev = evidencia.get(pid) or {}
+            probado = ev.get("calidad_delta") is not None and (ev.get("n_casos") or 0) >= E01_MIN_CASOS
+            herr = (permisos.get(pid) or {}).get("herramientas")
             propios_dep.append({"id": pid, "numero": n, "nombre": pf.nombre, "rol": pf.rol, "departamento": {"id": did, "nombre": dnombre}, "modelo": pf.modelo,
                                 "modelo_router": modelo_router,
-                                "ficha": {"version": pf.version, "estado": pf.estado or "sin estado", "aprobacion": est.get(f"ficha:{did}/{pid}", "sin aprobar")},
+                                "modelo_evidencia": {"estado": "probado" if probado else "por-regla", "calidad_delta": ev.get("calidad_delta"), "n_casos": ev.get("n_casos")},
+                                "puede_editar": ("editar-codigo" in herr) if herr is not None else None,
+                                "ficha": {"version": pf.version, "estado": pf.estado or "sin estado", "aprobacion": est.get(f"ficha:{did}/{pid}", "sin aprobar"),
+                                          "caracteres": caracteres, "uso_limite_sistema": round(caracteres / MAX_SISTEMA, 3) if caracteres else None},
                                 "pasos": list(dict.fromkeys(p["id"] for p in propios)),
-                                "tokens_ultima_corrida": sum(p.get("tokens", 0) for p in mios) if mios else None,
-                                "costo_ultima_corrida_usd": _suma([p.get("costo_estimado_usd") for p in mios]) if mios else None,
+                                **_medidas(pid, corridas),
                                 "ruta": {"route": "agentes", "departamento": did, "agente": pid}})
         lista += propios_dep
         cuenta = lambda m: sum(1 for a in propios_dep if a["modelo"] == m)
         departamentos.append({"id": did, "nombre": dnombre, "activo": bool(corridas), "agentes_total": len(propios_dep), "opus": cuenta("opus"), "sonnet": cuenta("sonnet"),
                               "haiku": cuenta("haiku"), "fichas_aprobadas": sum(1 for a in propios_dep if a["ficha"]["aprobacion"] == "vigente"),
-                              "estado": "con-agentes" if propios_dep else "sin-agentes", "ruta": {"route": "agentes", "departamento": did}})
-    n = lambda m: sum(1 for a in lista if a["modelo"] == m)
+                              "gasto_porcentaje": None, "estado": "con-agentes" if propios_dep else "sin-agentes", "ruta": {"route": "agentes", "departamento": did}})
+    # el porcentaje del gasto se calcula sobre todos los agentes de todos los departamentos
+    total = sum(a["gasto"]["tokens"] or 0 for a in lista)
+    if total:
+        for a in lista:
+            if a["gasto"]["tokens"] is not None:
+                a["gasto"]["porcentaje"] = round(100 * a["gasto"]["tokens"] / total, 1)
+        for d in departamentos:
+            t = sum(a["gasto"]["tokens"] or 0 for a in lista if a["departamento"]["id"] == d["id"])
+            d["gasto_porcentaje"] = round(100 * t / total, 1) if d["activo"] else None
     aprobadas = sum(1 for a in lista if a["ficha"]["aprobacion"] == "vigente")
-    con = sum(1 for d in departamentos if d["agentes_total"])
-    kpis = [kpi("agentes", "Agentes", len(lista), "n", "entero", "neutro", f"En {con} departamentos"), kpi("opus", "Con Opus", n("opus"), "n", "entero"),
-            kpi("sonnet", "Con Sonnet", n("sonnet"), "n", "entero"),
+    tok_total = sum(tok_modelo.values())
+    bajaria = [a for a in lista if a["modelo_router"] != a["modelo"]]
+    con_devol = [a for a in lista if a["calidad"]["devoluciones"]]
+    peor = max(con_devol, key=lambda a: a["calidad"]["devoluciones"]) if con_devol else None
+    n_deps = sum(1 for d in departamentos if d["agentes_total"])
+    opus, sonnet = (sum(1 for x in lista if x["modelo"] == m) for m in ("opus", "sonnet"))
+    kpis = [kpi("agentes", "Agentes", len(lista), "n", "entero", "neutro", f"En {n_deps} departamentos · {opus} Opus / {sonnet} Sonnet"),
+            kpi("gasto-opus", "Gasto en Opus", round(100 * tok_modelo.get("opus", 0) / tok_total, 1) if tok_total else None, "%", "porcentaje", "neutro",
+                "De los tokens de todas las corridas" if tok_total else "Aparece con la primera corrida real"),
+            kpi("router-bajaria", "El router bajaría de modelo", len(bajaria), "n", "entero", "neutro",
+                ", ".join(a["nombre"] for a in bajaria[:3]) if bajaria else "Ningún agente, o todavía no se conoce el tamaño del encargo"),
+            kpi("mas-devuelto", "El que más devuelve", peor["calidad"]["devoluciones"] if peor else (0 if hay_datos else None), "n", "entero", "alerta" if peor else "neutro",
+                f"{peor['nombre']} ({peor['departamento']['nombre']})" if peor else ("Ningún agente fue devuelto" if hay_datos else "Aparece con la primera corrida real")),
             kpi("fichas-aprobadas", "Fichas aprobadas", aprobadas, "n", "entero", "ok" if aprobadas == len(lista) else "alerta",
-                "Todas las fichas están aprobadas" if aprobadas == len(lista) else f"{len(lista) - aprobadas} fichas sin aprobar o cambiadas")]
+                "Todas las fichas están aprobadas" if aprobadas == len(lista) else f"{len(lista) - aprobadas} de {len(lista)} sin aprobar o cambiadas")]
     return _sobre("agentes", "real" if hay_datos else "parcial", kpis, {"departamentos": departamentos, "agentes": lista})
 
 
@@ -195,10 +276,10 @@ def _nodos_y_aristas(grafo: dict) -> tuple[list[dict], list[dict]]:
     return nodos, aristas
 
 
-def _estado_loops(rc: Path) -> list[dict]:
+def _estado_loops(rc: Path, piso: str = PISO) -> list[dict]:
     real = (rc / "agentes-sdk" / "ejecutor_claude_code.py").is_file()
-    rubricas = any(registro._encabezado(f.read_text(encoding="utf-8")).get("id") for f in (rc / "departamentos" / PISO / "rubricas").glob("*.md")) \
-        if (rc / "departamentos" / PISO / "rubricas").is_dir() else False
+    rubricas = any(registro._encabezado(f.read_text(encoding="utf-8")).get("id") for f in (rc / "departamentos" / piso / "rubricas").glob("*.md")) \
+        if (rc / "departamentos" / piso / "rubricas").is_dir() else False
     return [
         {"id": "agente", "nombre": "Loop 1 · Agente", "estado": "construido" if real else "diseñado",
          "motivo": "Motor, ejecutor real y lanzador probados; falta la primera corrida real" if real else "Falta el ejecutor real"},
@@ -209,11 +290,12 @@ def _estado_loops(rc: Path) -> list[dict]:
     ]
 
 
-def loops(raiz_claude: Path | None = None, historial: Path | None = None) -> dict:
+def loops(raiz_claude: Path | None = None, historial: Path | None = None, piso: str = PISO) -> dict:
+    """Los loops de un piso (por defecto AI Engineering). Otro piso lee su propio grafo, su propio historial y sus propias rúbricas."""
     rc = Path(raiz_claude or RAIZ_CLAUDE)
-    grafo = _grafo(rc)
+    grafo = _grafo(rc, piso)
     nodos, aristas = _nodos_y_aristas(grafo)
-    corridas = leer_historial(historial)
+    corridas = leer_historial(historial, piso)
     filas = [_fila_corrida(c) for c in corridas]
     revisiones = [p for c in corridas for p in c.get("pasos", []) if p.get("calificacion") and p.get("intento") == 1]
     primer = round(100 * sum(1 for p in revisiones if p["calificacion"].get("bloquean") == 0) / len(revisiones), 1) if revisiones else None
@@ -224,9 +306,9 @@ def loops(raiz_claude: Path | None = None, historial: Path | None = None) -> dic
             kpi("vueltas-media", "Vueltas de corrección (media)", round(sum(vueltas) / len(vueltas), 1) if vueltas else None, "n", "decimal"),
             kpi("primer-intento", "Revisiones aprobadas al primer intento", primer, "%", "porcentaje", "neutro" if primer is None else ("ok" if primer >= 80 else "alerta"))]
     return _sobre("loops", "real" if corridas else "parcial", kpis,
-                  {"loops": _estado_loops(rc),
+                  {"loops": _estado_loops(rc, piso),
                    "grafo": {"orquestacion": grafo["id"], "vueltas_maximas": grafo.get("vueltas_maximas", 3), "nodos": nodos, "aristas": aristas},
-                   "corridas": filas})
+                   "corridas": filas}, piso)
 
 
 # ---------- alcances ----------

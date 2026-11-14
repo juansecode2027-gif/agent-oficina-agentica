@@ -212,12 +212,12 @@ def propuesta(inf: dict, reglas: dict) -> dict:
     return cambios
 
 
-def _texto(inf: dict, cambios: dict, solo_propuesta: bool = False) -> str:
+def _texto(inf: dict, cambios: dict, solo_propuesta: bool = False, piso: str = PISO) -> str:
     L = []
     if solo_propuesta:
         if not cambios:
             return "Nada que activar todavía: ningún agente ni los pasos opcionales cumplen las condiciones.\n"
-        return ("Cambios propuestos para 3-claude/arnes/topes/reglas-router.json (piso ai-engineering):\n" + json.dumps(cambios, ensure_ascii=False, indent=1)
+        return ("Cambios propuestos para 3-claude/arnes/topes/reglas-router.json (piso " + piso + "):\n" + json.dumps(cambios, ensure_ascii=False, indent=1)
                 + "\n\nNo se escribió nada. Aplicarlo es cambiar la memoria procedimental: lo aprueba Juanse (`registro.py aprobar`).\n")
     c, p = inf["corridas"], inf["ahorro_posible"]
     L.append(f"Corridas: {c['total']} · en sombra {c['en_sombra']} · con el router activo {c['activas']}")
@@ -241,21 +241,22 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--propuesta", action="store_true", help="qué cambiaría en reglas-router.json (no lo escribe)")
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--historial")
+    ap.add_argument("--piso", default=PISO, help="el piso que se informa (por defecto ai-engineering)")
     a = ap.parse_args(argv)
     sys.path.insert(0, str(RAIZ_CLAUDE / "arnes" / "topes"))
-    todas = json.loads((RAIZ_CLAUDE / "arnes" / "topes" / "reglas-router.json").read_text(encoding="utf-8")).get("pisos", {}).get(PISO, {})
+    todas = json.loads((RAIZ_CLAUDE / "arnes" / "topes" / "reglas-router.json").read_text(encoding="utf-8")).get("pisos", {}).get(a.piso, {})
     evidencia = json.loads(EVIDENCIA.read_text(encoding="utf-8")) if EVIDENCIA.is_file() else {}
     try:
         import estimador_gasto
         costos = estimador_gasto.costos_por_paso()
     except Exception:  # noqa: BLE001 — sin costos medidos el informe sigue, solo no estima dólares por agente
         costos = None
-    inf = informe(leer_historial(a.historial), todas, evidencia, costos)
+    inf = informe(leer_historial(a.historial, a.piso), todas, evidencia, costos)
     cambios = propuesta(inf, todas)
     if a.json:
         print(json.dumps({**inf, "propuesta": cambios}, ensure_ascii=False, indent=1))
     else:
-        print(_texto(inf, cambios, a.propuesta))
+        print(_texto(inf, cambios, a.propuesta, a.piso))
     return 0
 
 
