@@ -197,6 +197,7 @@
     "numero": 1,
     "nombre": "Analista de IA",
     "rol": "solo-lectura",
+    "tipo_rol": "constructor",
     "departamento": {
      "id": "ai-engineering",
      "nombre": "AI Engineering"
@@ -249,6 +250,7 @@
     "numero": 2,
     "nombre": "Líder AI Engineering",
     "rol": "lider",
+    "tipo_rol": "lider",
     "departamento": {
      "id": "ai-engineering",
      "nombre": "AI Engineering"
@@ -303,6 +305,7 @@
     "numero": 3,
     "nombre": "Arquitecto de agentes y orquestación",
     "rol": "diseno",
+    "tipo_rol": "constructor",
     "departamento": {
      "id": "ai-engineering",
      "nombre": "AI Engineering"
@@ -355,6 +358,7 @@
     "numero": 4,
     "nombre": "Evaluador de IA",
     "rol": "pruebas",
+    "tipo_rol": "constructor",
     "departamento": {
      "id": "ai-engineering",
      "nombre": "AI Engineering"
@@ -408,6 +412,7 @@
     "numero": 5,
     "nombre": "Ingeniero de modelo y costo",
     "rol": "escritura-codigo",
+    "tipo_rol": "constructor",
     "departamento": {
      "id": "ai-engineering",
      "nombre": "AI Engineering"
@@ -460,6 +465,7 @@
     "numero": 6,
     "nombre": "Ingeniero de herramientas y permisos",
     "rol": "escritura-codigo",
+    "tipo_rol": "constructor",
     "departamento": {
      "id": "ai-engineering",
      "nombre": "AI Engineering"
@@ -512,6 +518,7 @@
     "numero": 7,
     "nombre": "Ingeniero de memoria y RAG",
     "rol": "escritura-codigo",
+    "tipo_rol": "constructor",
     "departamento": {
      "id": "ai-engineering",
      "nombre": "AI Engineering"
@@ -564,6 +571,7 @@
     "numero": 8,
     "nombre": "Ingeniero de trazas y mejora",
     "rol": "escritura-codigo",
+    "tipo_rol": "constructor",
     "departamento": {
      "id": "ai-engineering",
      "nombre": "AI Engineering"
@@ -616,6 +624,7 @@
     "numero": 9,
     "nombre": "Ingeniero de prompts",
     "rol": "escritura-codigo",
+    "tipo_rol": "constructor",
     "departamento": {
      "id": "ai-engineering",
      "nombre": "AI Engineering"
@@ -668,6 +677,7 @@
     "numero": 10,
     "nombre": "Ingeniero de arnés",
     "rol": "escritura-codigo",
+    "tipo_rol": "constructor",
     "departamento": {
      "id": "ai-engineering",
      "nombre": "AI Engineering"
@@ -720,6 +730,7 @@
     "numero": 11,
     "nombre": "Ingeniero de orquestación",
     "rol": "escritura-codigo",
+    "tipo_rol": "constructor",
     "departamento": {
      "id": "ai-engineering",
      "nombre": "AI Engineering"
@@ -772,6 +783,7 @@
     "numero": 12,
     "nombre": "Revisor de seguridad y costos de IA",
     "rol": "solo-lectura",
+    "tipo_rol": "revisor",
     "departamento": {
      "id": "ai-engineering",
      "nombre": "AI Engineering"
@@ -824,6 +836,7 @@
     "numero": 1,
     "nombre": "Analista de interfaz",
     "rol": "solo-lectura",
+    "tipo_rol": "constructor",
     "departamento": {
      "id": "frontend-ux",
      "nombre": "Frontend y UX"
@@ -837,11 +850,11 @@
     },
     "puede_editar": false,
     "ficha": {
-     "version": "0.1.0",
+     "version": "0.2.0",
      "estado": "borrador",
      "aprobacion": "sin aprobar",
-     "caracteres": 2312,
-     "uso_limite_sistema": 0.096
+     "caracteres": 2927,
+     "uso_limite_sistema": 0.122
     },
     "pasos": [
      "diagnostico"
@@ -876,6 +889,7 @@
     "numero": 2,
     "nombre": "Líder Frontend",
     "rol": "lider",
+    "tipo_rol": "lider",
     "departamento": {
      "id": "frontend-ux",
      "nombre": "Frontend y UX"
@@ -889,11 +903,11 @@
     },
     "puede_editar": false,
     "ficha": {
-     "version": "0.1.0",
+     "version": "0.2.0",
      "estado": "borrador",
      "aprobacion": "sin aprobar",
-     "caracteres": 3028,
-     "uso_limite_sistema": 0.126
+     "caracteres": 3875,
+     "uso_limite_sistema": 0.161
     },
     "pasos": [
      "preguntas",
@@ -930,6 +944,7 @@
     "numero": 3,
     "nombre": "Diseñador UX/UI",
     "rol": "diseno",
+    "tipo_rol": "constructor",
     "departamento": {
      "id": "frontend-ux",
      "nombre": "Frontend y UX"
@@ -943,11 +958,11 @@
     },
     "puede_editar": false,
     "ficha": {
-     "version": "0.1.0",
+     "version": "0.2.0",
      "estado": "borrador",
      "aprobacion": "sin aprobar",
-     "caracteres": 2504,
-     "uso_limite_sistema": 0.104
+     "caracteres": 2685,
+     "uso_limite_sistema": 0.112
     },
     "pasos": [
      "maqueta",
@@ -983,6 +998,7 @@
     "numero": 4,
     "nombre": "Ingeniero de componentes",
     "rol": "escritura-codigo",
+    "tipo_rol": "constructor",
     "departamento": {
      "id": "frontend-ux",
      "nombre": "Frontend y UX"
@@ -996,11 +1012,11 @@
     },
     "puede_editar": true,
     "ficha": {
-     "version": "0.1.0",
+     "version": "0.2.0",
      "estado": "borrador",
      "aprobacion": "sin aprobar",
-     "caracteres": 2499,
-     "uso_limite_sistema": 0.104
+     "caracteres": 2704,
+     "uso_limite_sistema": 0.113
     },
     "pasos": [
      "componentes"
@@ -1035,6 +1051,7 @@
     "numero": 5,
     "nombre": "Ingeniero de estado y datos",
     "rol": "escritura-codigo",
+    "tipo_rol": "constructor",
     "departamento": {
      "id": "frontend-ux",
      "nombre": "Frontend y UX"
@@ -1048,11 +1065,11 @@
     },
     "puede_editar": true,
     "ficha": {
-     "version": "0.1.0",
+     "version": "0.2.0",
      "estado": "borrador",
      "aprobacion": "sin aprobar",
-     "caracteres": 2644,
-     "uso_limite_sistema": 0.11
+     "caracteres": 2842,
+     "uso_limite_sistema": 0.118
     },
     "pasos": [
      "estado"
@@ -1087,6 +1104,7 @@
     "numero": 6,
     "nombre": "Tester Frontend",
     "rol": "pruebas",
+    "tipo_rol": "revisor",
     "departamento": {
      "id": "frontend-ux",
      "nombre": "Frontend y UX"
@@ -1100,11 +1118,11 @@
     },
     "puede_editar": false,
     "ficha": {
-     "version": "0.1.0",
+     "version": "0.2.0",
      "estado": "borrador",
      "aprobacion": "sin aprobar",
-     "caracteres": 2263,
-     "uso_limite_sistema": 0.094
+     "caracteres": 2390,
+     "uso_limite_sistema": 0.1
     },
     "pasos": [
      "pruebas"
@@ -1139,6 +1157,7 @@
     "numero": 7,
     "nombre": "Revisor de calidad",
     "rol": "solo-lectura",
+    "tipo_rol": "revisor",
     "departamento": {
      "id": "frontend-ux",
      "nombre": "Frontend y UX"
@@ -1191,6 +1210,7 @@
     "numero": 1,
     "nombre": "Analista de backend",
     "rol": "solo-lectura",
+    "tipo_rol": "constructor",
     "departamento": {
      "id": "backend-apis",
      "nombre": "Backend y APIs"
@@ -1243,6 +1263,7 @@
     "numero": 2,
     "nombre": "Líder Backend",
     "rol": "lider",
+    "tipo_rol": "lider",
     "departamento": {
      "id": "backend-apis",
      "nombre": "Backend y APIs"
@@ -1297,6 +1318,7 @@
     "numero": 3,
     "nombre": "Arquitecto de API",
     "rol": "diseno",
+    "tipo_rol": "constructor",
     "departamento": {
      "id": "backend-apis",
      "nombre": "Backend y APIs"
@@ -1349,6 +1371,7 @@
     "numero": 4,
     "nombre": "Ingeniero de servicios",
     "rol": "escritura-codigo",
+    "tipo_rol": "constructor",
     "departamento": {
      "id": "backend-apis",
      "nombre": "Backend y APIs"
@@ -1401,6 +1424,7 @@
     "numero": 5,
     "nombre": "Ingeniero de persistencia",
     "rol": "escritura-codigo",
+    "tipo_rol": "constructor",
     "departamento": {
      "id": "backend-apis",
      "nombre": "Backend y APIs"
@@ -1453,6 +1477,7 @@
     "numero": 6,
     "nombre": "Ingeniero de integraciones",
     "rol": "escritura-codigo",
+    "tipo_rol": "constructor",
     "departamento": {
      "id": "backend-apis",
      "nombre": "Backend y APIs"
@@ -1505,6 +1530,7 @@
     "numero": 7,
     "nombre": "Tester Backend",
     "rol": "pruebas",
+    "tipo_rol": "revisor",
     "departamento": {
      "id": "backend-apis",
      "nombre": "Backend y APIs"
@@ -1557,6 +1583,7 @@
     "numero": 8,
     "nombre": "Revisor de seguridad y rendimiento",
     "rol": "solo-lectura",
+    "tipo_rol": "revisor",
     "departamento": {
      "id": "backend-apis",
      "nombre": "Backend y APIs"
@@ -1609,6 +1636,7 @@
     "numero": 1,
     "nombre": "Analista de datos",
     "rol": "solo-lectura",
+    "tipo_rol": "constructor",
     "departamento": {
      "id": "datos-sql",
      "nombre": "Datos y SQL"
@@ -1661,6 +1689,7 @@
     "numero": 2,
     "nombre": "Líder de datos",
     "rol": "lider",
+    "tipo_rol": "lider",
     "departamento": {
      "id": "datos-sql",
      "nombre": "Datos y SQL"
@@ -1715,6 +1744,7 @@
     "numero": 3,
     "nombre": "Arquitecto de datos",
     "rol": "diseno",
+    "tipo_rol": "constructor",
     "departamento": {
      "id": "datos-sql",
      "nombre": "Datos y SQL"
@@ -1767,6 +1797,7 @@
     "numero": 4,
     "nombre": "Ingeniero de migración de datos",
     "rol": "escritura-codigo",
+    "tipo_rol": "constructor",
     "departamento": {
      "id": "datos-sql",
      "nombre": "Datos y SQL"
@@ -1820,6 +1851,7 @@
     "numero": 5,
     "nombre": "Revisor de rendimiento y seguridad de datos",
     "rol": "solo-lectura",
+    "tipo_rol": "revisor",
     "departamento": {
      "id": "datos-sql",
      "nombre": "Datos y SQL"
@@ -1873,6 +1905,7 @@
     "numero": 1,
     "nombre": "Líder de marketing digital",
     "rol": "lider",
+    "tipo_rol": "lider",
     "departamento": {
      "id": "marketing-digital",
      "nombre": "Marketing digital"
@@ -1926,6 +1959,7 @@
     "numero": 2,
     "nombre": "Curador de contenido",
     "rol": "solo-lectura",
+    "tipo_rol": "constructor",
     "departamento": {
      "id": "marketing-digital",
      "nombre": "Marketing digital"
@@ -1978,6 +2012,7 @@
     "numero": 3,
     "nombre": "Arquitecto de libros",
     "rol": "diseno",
+    "tipo_rol": "constructor",
     "departamento": {
      "id": "marketing-digital",
      "nombre": "Marketing digital"
@@ -2030,6 +2065,7 @@
     "numero": 4,
     "nombre": "Redactor de libros",
     "rol": "escritura-contenido",
+    "tipo_rol": "constructor",
     "departamento": {
      "id": "marketing-digital",
      "nombre": "Marketing digital"
@@ -2082,6 +2118,7 @@
     "numero": 5,
     "nombre": "Editor de libros",
     "rol": "solo-lectura",
+    "tipo_rol": "revisor",
     "departamento": {
      "id": "marketing-digital",
      "nombre": "Marketing digital"
@@ -2134,6 +2171,7 @@
     "numero": 6,
     "nombre": "Revisor de cumplimiento",
     "rol": "solo-lectura",
+    "tipo_rol": "revisor",
     "departamento": {
      "id": "marketing-digital",
      "nombre": "Marketing digital"
@@ -2186,6 +2224,7 @@
     "numero": 7,
     "nombre": "Estratega de contenido",
     "rol": "diseno",
+    "tipo_rol": "constructor",
     "departamento": {
      "id": "marketing-digital",
      "nombre": "Marketing digital"
@@ -2238,6 +2277,7 @@
     "numero": 8,
     "nombre": "Guionista",
     "rol": "escritura-contenido",
+    "tipo_rol": "constructor",
     "departamento": {
      "id": "marketing-digital",
      "nombre": "Marketing digital"
@@ -2290,6 +2330,7 @@
     "numero": 9,
     "nombre": "Revisor de guion",
     "rol": "solo-lectura",
+    "tipo_rol": "revisor",
     "departamento": {
      "id": "marketing-digital",
      "nombre": "Marketing digital"
@@ -2342,6 +2383,7 @@
     "numero": 10,
     "nombre": "Productor de video",
     "rol": "produccion",
+    "tipo_rol": "constructor",
     "departamento": {
      "id": "marketing-digital",
      "nombre": "Marketing digital"
@@ -2394,6 +2436,7 @@
     "numero": 11,
     "nombre": "Revisor de video",
     "rol": "solo-lectura",
+    "tipo_rol": "revisor",
     "departamento": {
      "id": "marketing-digital",
      "nombre": "Marketing digital"
@@ -2446,6 +2489,7 @@
     "numero": 12,
     "nombre": "Publicador y promotor",
     "rol": "publicacion",
+    "tipo_rol": "constructor",
     "departamento": {
      "id": "marketing-digital",
      "nombre": "Marketing digital"
@@ -2498,6 +2542,7 @@
     "numero": 13,
     "nombre": "Analista de rendimiento",
     "rol": "solo-lectura",
+    "tipo_rol": "constructor",
     "departamento": {
      "id": "marketing-digital",
      "nombre": "Marketing digital"
@@ -2550,6 +2595,7 @@
     "numero": 1,
     "nombre": "Líder de recepción",
     "rol": "lider",
+    "tipo_rol": "lider",
     "departamento": {
      "id": "recepcion-triaje",
      "nombre": "Recepción y triaje"
@@ -2605,6 +2651,7 @@
     "numero": 2,
     "nombre": "Analista de repositorio",
     "rol": "solo-lectura",
+    "tipo_rol": "constructor",
     "departamento": {
      "id": "recepcion-triaje",
      "nombre": "Recepción y triaje"
@@ -2657,6 +2704,7 @@
     "numero": 3,
     "nombre": "Redactor de encargo",
     "rol": "diseno",
+    "tipo_rol": "constructor",
     "departamento": {
      "id": "recepcion-triaje",
      "nombre": "Recepción y triaje"
@@ -2709,6 +2757,7 @@
     "numero": 4,
     "nombre": "Revisor de ruta",
     "rol": "solo-lectura",
+    "tipo_rol": "revisor",
     "departamento": {
      "id": "recepcion-triaje",
      "nombre": "Recepción y triaje"
@@ -2755,6 +2804,177 @@
      "departamento": "recepcion-triaje",
      "agente": "revisor-ruta"
     }
+   }
+  ],
+  "lentes": [
+   {
+    "id": "caros",
+    "titulo": "Más caros",
+    "pregunta": "¿Dónde optimizo primero?",
+    "accion": "Revisa la ficha, el contexto o el modelo de estos agentes: es donde más tokens se van.",
+    "necesita_corridas": true,
+    "disponible": true,
+    "conteo": 5,
+    "agentes": [
+     "lider-ai-engineering",
+     "arquitecto-soluciones-ia",
+     "evaluador-ia",
+     "ingeniero-prompts",
+     "ingeniero-arnes"
+    ]
+   },
+   {
+    "id": "errores",
+    "titulo": "Con errores",
+    "pregunta": "¿A quién le devuelven el trabajo o le fallan las fuentes?",
+    "accion": "Mejora su ficha o la rúbrica que lo revisa.",
+    "necesita_corridas": true,
+    "disponible": true,
+    "conteo": 1,
+    "agentes": [
+     "arquitecto-soluciones-ia"
+    ]
+   },
+   {
+    "id": "tope",
+    "titulo": "Cerca del tope",
+    "pregunta": "¿Quién se va a cortar a mitad de trabajo?",
+    "accion": "Divide su tarea o sube su tope por paso.",
+    "necesita_corridas": true,
+    "disponible": true,
+    "conteo": 0,
+    "agentes": []
+   },
+   {
+    "id": "opus-sin-probar",
+    "titulo": "Opus sin probar",
+    "pregunta": "¿Dónde está el ahorro grande?",
+    "accion": "Candidatos al experimento E01: el mismo trabajo con Sonnet, y comparar.",
+    "necesita_corridas": false,
+    "disponible": true,
+    "conteo": 16,
+    "agentes": [
+     "lider-ai-engineering",
+     "arquitecto-soluciones-ia",
+     "revisor-seguridad-costos-ia",
+     "lider-frontend",
+     "lider-backend",
+     "arquitecto-api",
+     "revisor-seguridad-rendimiento",
+     "lider-datos",
+     "arquitecto-datos",
+     "revisor-rendimiento-seguridad-datos",
+     "lider-marketing-digital",
+     "arquitecto-libros",
+     "revisor-cumplimiento",
+     "estratega-contenido",
+     "revisor-guion",
+     "lider-recepcion"
+    ]
+   },
+   {
+    "id": "sin-corridas",
+    "titulo": "Sin corridas",
+    "pregunta": "¿Quién no trabajó en el periodo?",
+    "accion": "¿Sobra, se fusiona o falta darle trabajo? Es una decisión de arquitectura.",
+    "necesita_corridas": false,
+    "disponible": true,
+    "conteo": 41,
+    "agentes": [
+     "ingeniero-modelo-costo",
+     "ingeniero-herramientas-mcp",
+     "ingeniero-trazas-mejora",
+     "ingeniero-orquestacion",
+     "analista-interfaz",
+     "lider-frontend",
+     "disenador-ux-ui",
+     "ingeniero-componentes",
+     "ingeniero-estado-datos",
+     "tester-frontend",
+     "revisor-calidad",
+     "analista-backend",
+     "lider-backend",
+     "arquitecto-api",
+     "ingeniero-servicios",
+     "ingeniero-persistencia",
+     "ingeniero-integraciones",
+     "tester-backend",
+     "revisor-seguridad-rendimiento",
+     "analista-datos",
+     "lider-datos",
+     "arquitecto-datos",
+     "ingeniero-migracion-datos",
+     "revisor-rendimiento-seguridad-datos",
+     "lider-marketing-digital",
+     "curador-contenido",
+     "arquitecto-libros",
+     "redactor-libros",
+     "editor-libros",
+     "revisor-cumplimiento",
+     "estratega-contenido",
+     "guionista",
+     "revisor-guion",
+     "productor-video",
+     "revisor-video",
+     "publicador-promotor",
+     "analista-rendimiento",
+     "lider-recepcion",
+     "analista-repositorio",
+     "redactor-encargo",
+     "revisor-ruta"
+    ]
+   },
+   {
+    "id": "ficha-pesada",
+    "titulo": "Ficha pesada",
+    "pregunta": "¿Quién gasta tokens fijos en cada llamada?",
+    "accion": "Recorta sus instrucciones: se pagan en cada llamada.",
+    "necesita_corridas": false,
+    "disponible": true,
+    "conteo": 0,
+    "agentes": []
+   }
+  ],
+  "vistas": [
+   {
+    "id": "optimizar-gasto",
+    "titulo": "Optimizar el gasto",
+    "descripcion": "Más caros + Ficha pesada",
+    "lentes": [
+     "caros",
+     "ficha-pesada"
+    ],
+    "modelos": []
+   },
+   {
+    "id": "corregir-calidad",
+    "titulo": "Corregir la calidad",
+    "descripcion": "Con errores + Cerca del tope",
+    "lentes": [
+     "errores",
+     "tope"
+    ],
+    "modelos": []
+   },
+   {
+    "id": "costo-modelo",
+    "titulo": "Reducir el costo del modelo",
+    "descripcion": "Opus sin probar",
+    "lentes": [
+     "opus-sin-probar"
+    ],
+    "modelos": [
+     "opus"
+    ]
+   },
+   {
+    "id": "arquitectura",
+    "titulo": "Revisar la arquitectura",
+    "descripcion": "Sin corridas",
+    "lentes": [
+     "sin-corridas"
+    ],
+    "modelos": []
    }
   ]
  }
