@@ -292,3 +292,41 @@ La sección **2 · Loops** deja de mostrar solo AI Engineering: **cada departame
 - **Cada nodo del grafo trae `agente_nombre`**: el nombre real del agente («Analista de interfaz», «Líder Frontend»). Es `null` en las puertas de aprobación, que no tienen agente. La pantalla muestra este nombre y **no lo arma a partir del identificador** (`agente`).
 - Nada de esto trae texto de los agentes: solo nombres de pasos, conteos, tokens y dólares.
 
+## 15. Agentes: filtros de decisión (ampliación del 2026-11-15, decisión A66)
+
+La tabla de la sección Agentes deja los filtros por atributo («Opus», «Sonnet», «Con devoluciones», «El router bajaría») y pasa a **filtros de decisión**: cada uno responde una pregunta y dice qué hacer. Se combinan con facetas de apoyo (departamento, rol y modelo) y con vistas guardadas.
+
+### Campos nuevos
+- Cada agente de `agentes[]` trae **`tipo_rol`**: `lider`, `constructor` o `revisor`. Revisor es el que solo revisa (todos sus pasos devuelven trabajo); el Diseñador UX/UI es constructor porque también hace la maqueta. El campo `rol` (el de la ficha) sigue igual.
+- `bloques.lentes[]`, en este orden, un elemento por filtro:
+
+| Campo | Qué es |
+|---|---|
+| `id` | `caros`, `errores`, `tope`, `opus-sin-probar`, `sin-corridas`, `ficha-pesada` |
+| `titulo`, `pregunta`, `accion` | Lo que se muestra: el nombre, la pregunta que responde y qué hacer con lo que muestra |
+| `necesita_corridas` | Si depende de datos de corridas |
+| `disponible` | Falso cuando necesita corridas y todavía no hay ninguna |
+| `conteo` | Cuántos agentes lo cumplen; `null` si no está disponible |
+| `agentes[]` | Los `id` de los agentes que lo cumplen. **Lo calcula Claude**: la pantalla no recalcula la regla, solo cruza esta lista con las facetas |
+
+- `bloques.vistas[]`: combinaciones con un clic. Cada una trae `id`, `titulo`, `descripcion`, `lentes[]` y `modelos[]` (vacío si no filtra por modelo). Hoy son cuatro: Optimizar el gasto, Corregir la calidad, Reducir el costo del modelo y Revisar la arquitectura.
+
+### Qué cumple cada filtro
+| Filtro | Regla |
+|---|---|
+| Más caros | Los **5 que más gastan en toda la oficina** (por `gasto.porcentaje`) |
+| Con errores | `calidad.devoluciones` > 0 o `calidad.fuentes_falsas` > 0 |
+| Cerca del tope | `topes.uso_tope_paso` ≥ 0,8 o `topes.uso_turnos` ≥ 0,8 |
+| Opus sin probar | Modelo Opus y `modelo_evidencia.estado` = `por-regla` |
+| Sin corridas | `gasto.corridas` = 0 |
+| Ficha pesada | `ficha.uso_limite_sistema` ≥ 0,5 |
+
+### Cómo se combinan
+1. **Dentro de un grupo** (los filtros de decisión, los departamentos, los roles o los modelos), se muestran los agentes que cumplan **cualquiera** de las opciones marcadas.
+2. **Entre grupos**, deben cumplirse **todos**.
+3. El conteo de cada opción es lo que quedaría al marcarla, con los demás grupos ya aplicados.
+4. Un filtro con `disponible: false` se muestra deshabilitado, con «—» y la nota «Necesita corridas». **Nunca con un cero.**
+
+### Corrección de un indicador
+`router-bajaria` (§12) es `null` mientras no haya corridas: el router necesita el tamaño de un encargo para decidir. Antes salía 0, y se leía como «ya está optimizado».
+

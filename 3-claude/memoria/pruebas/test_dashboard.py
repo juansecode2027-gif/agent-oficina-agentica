@@ -325,6 +325,58 @@ class Optimizacion(Base):
         self.assertEqual(D.MAX_SISTEMA, num(fab + eje, "MAX_SISTEMA"))
 
 
+class Filtros(Base):
+    """Contrato §15 (A66): tipo de rol, filtros de decisión y vistas guardadas de la sección Agentes."""
+
+    def corrida_con(self, corrida, pasos, correcciones=()):
+        self.hist.mkdir(exist_ok=True)
+        r = {**resumen(corrida=corrida), "pasos": pasos, "correcciones": list(correcciones)}
+        (self.hist / f"{corrida}.json").write_text(json.dumps(r), encoding="utf-8")
+
+    def lentes(self):
+        return {l["id"]: l for l in self.ag()["bloques"]["lentes"]}
+
+    def test_cada_agente_trae_su_tipo_de_rol(self):
+        a = {x["id"]: x["tipo_rol"] for x in self.ag()["bloques"]["agentes"]}
+        self.assertEqual((a["lider-frontend"], a["revisor-calidad"], a["tester-frontend"]), ("lider", "revisor", "revisor"))
+        self.assertEqual((a["ingeniero-componentes"], a["disenador-ux-ui"]), ("constructor", "constructor"))   # el Diseñador también hace la maqueta
+        self.assertEqual(set(a.values()), {"lider", "constructor", "revisor"})
+
+    def test_son_seis_filtros_en_orden_y_sin_corridas_los_de_datos_no_estan_disponibles(self):
+        l = self.lentes()
+        self.assertEqual(list(l), ["caros", "errores", "tope", "opus-sin-probar", "sin-corridas", "ficha-pesada"])
+        for i in ("caros", "errores", "tope"):
+            self.assertEqual((l[i]["disponible"], l[i]["conteo"], l[i]["agentes"]), (False, None, []))
+        opus = sum(1 for a in self.ag()["bloques"]["agentes"] if a["modelo"] == "opus")
+        self.assertEqual(l["opus-sin-probar"]["conteo"], opus)          # sin E01, todos los Opus están por regla
+        self.assertEqual(l["sin-corridas"]["conteo"], 49)
+
+    def test_con_corridas_los_filtros_de_datos_se_calculan(self):
+        self.corrida_con("c1", [{"paso": "diseno", "agente": "arquitecto-soluciones-ia", "modelo": "opus", "intento": 1, "tokens": 110_000, "turnos": 12,
+                                 "costo_estimado_usd": 1.0, "fuentes": {"total": 3, "verificadas": 2, "falsas": 1, "sin_comprobar": 0}},
+                                {"paso": "evaluacion", "agente": "evaluador-ia", "modelo": "sonnet", "intento": 1, "tokens": 5_000, "costo_estimado_usd": 0.1}],
+                         [{"paso": "evaluacion", "vuelta": 1, "responsables": ["arquitecto-soluciones-ia"], "vuelve_a": "diseno"}])
+        l = self.lentes()
+        self.assertTrue(l["caros"]["disponible"])
+        self.assertIn("arquitecto-soluciones-ia", l["caros"]["agentes"])
+        self.assertLessEqual(l["caros"]["conteo"], 5)
+        self.assertEqual(l["errores"]["agentes"], ["arquitecto-soluciones-ia"])
+        self.assertEqual(l["tope"]["agentes"], ["arquitecto-soluciones-ia"])       # 110.000 de 120.000 tokens = 0,92
+        self.assertNotIn("arquitecto-soluciones-ia", l["sin-corridas"]["agentes"])
+
+    def test_las_vistas_usan_filtros_que_existen(self):
+        b = self.ag()["bloques"]
+        ids = {l["id"] for l in b["lentes"]}
+        self.assertEqual([v["id"] for v in b["vistas"]], ["optimizar-gasto", "corregir-calidad", "costo-modelo", "arquitectura"])
+        for v in b["vistas"]:
+            self.assertTrue(set(v["lentes"]) <= ids, v["id"])
+
+    def test_sin_corridas_el_router_no_dice_cero(self):
+        k = {x["id"]: x for x in self.ag()["kpis"]}
+        self.assertIsNone(k["router-bajaria"]["valor"])
+        self.assertIn("primera corrida real", k["router-bajaria"]["detalle"])
+
+
 class ConCorridas(Base):
     def test_las_corridas_se_resumen_con_costo_calidad_y_tamano(self):
         self.corrida(corrida="c1", inicio="2026-11-16T10:00:00")
