@@ -85,6 +85,7 @@
     {
      "id": "escaneo",
      "agente": "analista-ia",
+     "agente_nombre": "Analista de IA",
      "opcional": false,
      "revisa": false,
      "grupo": null
@@ -92,6 +93,7 @@
     {
      "id": "plan",
      "agente": "lider-ai-engineering",
+     "agente_nombre": "Líder AI Engineering",
      "opcional": false,
      "revisa": false,
      "grupo": null,
@@ -100,6 +102,7 @@
     {
      "id": "diseno",
      "agente": "arquitecto-soluciones-ia",
+     "agente_nombre": "Arquitecto de agentes y orquestación",
      "opcional": false,
      "revisa": false,
      "grupo": null
@@ -107,6 +110,7 @@
     {
      "id": "memoria-rag",
      "agente": "ingeniero-memoria-rag",
+     "agente_nombre": "Ingeniero de memoria y RAG",
      "opcional": true,
      "revisa": false,
      "grupo": "ola-1"
@@ -114,6 +118,7 @@
     {
      "id": "modelo",
      "agente": "ingeniero-modelo-costo",
+     "agente_nombre": "Ingeniero de modelo y costo",
      "opcional": true,
      "revisa": false,
      "grupo": "ola-1"
@@ -121,6 +126,7 @@
     {
      "id": "evaluacion",
      "agente": "evaluador-ia",
+     "agente_nombre": "Evaluador de IA",
      "opcional": false,
      "revisa": true,
      "grupo": "revisar"
@@ -128,6 +134,7 @@
     {
      "id": "seguridad-costos",
      "agente": "revisor-seguridad-costos-ia",
+     "agente_nombre": "Revisor de seguridad y costos de IA",
      "opcional": false,
      "revisa": true,
      "grupo": "revisar"
@@ -135,6 +142,7 @@
     {
      "id": "aprobacion",
      "agente": null,
+     "agente_nombre": null,
      "opcional": false,
      "revisa": false,
      "grupo": null,

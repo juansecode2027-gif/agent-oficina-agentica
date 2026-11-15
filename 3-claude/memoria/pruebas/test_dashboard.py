@@ -380,8 +380,10 @@ class OtrosPisos(Base):
         self.assertEqual(next(k for k in fe["kpis"] if k["id"] == "corridas")["valor"], 0)
         self.assertEqual(fe["estado_datos"], "parcial")
 
-    def test_sin_rubricas_el_loop_2_de_frontend_sale_disenado(self):
-        loops = {x["id"]: x for x in D.loops(historial=self.hist, piso="frontend-ux")["bloques"]["loops"]}
+    def test_sin_rubricas_el_loop_2_sale_disenado_y_con_rubricas_construido(self):
+        fe = {x["id"]: x for x in D.loops(historial=self.hist, piso="frontend-ux")["bloques"]["loops"]}
+        self.assertEqual(fe["verificacion"]["estado"], "construido")            # Frontend ya tiene rúbricas (A64)
+        loops = {x["id"]: x for x in D.loops(historial=self.hist, piso="backend-apis")["bloques"]["loops"]}
         self.assertEqual(loops["verificacion"]["estado"], "diseñado")
         self.assertEqual(loops["verificacion"]["motivo"], "Faltan las rúbricas")
 
@@ -389,6 +391,19 @@ class OtrosPisos(Base):
         self.assertEqual(D.loops(historial=self.hist, piso="marketing-digital")["bloques"]["grafo"]["orquestacion"], "marketing-digital/libros")
         with self.assertRaises(FileNotFoundError):
             D.loops(historial=self.hist, piso="no-existe")
+
+    def test_cada_nodo_trae_el_nombre_real_del_agente_y_las_puertas_no(self):
+        nodos = {n["id"]: n for n in D.loops(historial=self.hist, piso="frontend-ux")["bloques"]["grafo"]["nodos"]}
+        self.assertEqual(nodos["diagnostico"]["agente_nombre"], "Analista de interfaz")
+        self.assertEqual(nodos["plan"]["agente_nombre"], "Líder Frontend")
+        self.assertIsNone(nodos["aprobacion"]["agente_nombre"])                      # una puerta humana no tiene agente
+        ai = {n["id"]: n for n in D.loops(historial=self.hist)["bloques"]["grafo"]["nodos"]}
+        self.assertEqual(ai["escaneo"]["agente_nombre"], "Analista de IA")
+
+    def test_ningun_nodo_con_agente_queda_sin_nombre(self):
+        for piso in ("ai-engineering", "frontend-ux", "backend-apis", "datos-sql", "marketing-digital", "recepcion-triaje"):
+            for n in D.loops(historial=self.hist, piso=piso)["bloques"]["grafo"]["nodos"]:
+                self.assertEqual(n["agente"] is None, n["agente_nombre"] is None, f"{piso}/{n['id']}")
 
     def test_por_defecto_sigue_siendo_ai_engineering(self):
         g = D.loops(historial=self.hist)
@@ -415,9 +430,44 @@ class Grafo(Base):
 class Publicar(Base):
     def test_escribe_los_tres_archivos_y_se_pueden_leer(self):
         rutas = D.publicar(self.t / "feed", historial=self.hist, vigente=self.vig)
-        self.assertEqual(sorted(r.relative_to(self.t / "feed").as_posix() for r in rutas), ["alcances.json", "oficina-ai/agentes.json", "oficina-ai/enterprise.json", "oficina-ai/loops.json"])
+        con_grafo = ["ai-engineering", "backend-apis", "datos-sql", "frontend-ux", "marketing-digital", "recepcion-triaje"]
+        esperado = ["alcances.json", "oficina-ai/agentes.json", "oficina-ai/enterprise.json", "oficina-ai/loops.json"] + [f"oficina-ai/loops--{p}.json" for p in con_grafo]
+        self.assertEqual(sorted(r.relative_to(self.t / "feed").as_posix() for r in rutas), sorted(esperado))
         for r in rutas:
             self.assertEqual(json.loads(r.read_text(encoding="utf-8"))["version"], 1)
+
+
+
+class LoopsPorDepartamento(Base):
+    """Contrato §14 (A62): cada departamento con grafo tiene su propio monitor de Loops."""
+
+    def test_publica_un_archivo_de_loops_por_departamento_con_grafo(self):
+        rutas = {r.relative_to(self.t / "feed").as_posix(): r for r in D.publicar(self.t / "feed", historial=self.hist, vigente=self.vig)}
+        fe = json.loads(rutas["oficina-ai/loops--frontend-ux.json"].read_text(encoding="utf-8"))
+        self.assertEqual((fe["alcance"]["departamento"], fe["bloques"]["grafo"]["orquestacion"], len(fe["bloques"]["grafo"]["nodos"])), ("frontend-ux", "frontend-ux", 12))
+        self.assertNotIn("oficina-ai/loops--devops-cloud.json", rutas)
+        self.assertNotIn("oficina-ai/loops--costos-eficiencia.json", rutas)
+
+    def test_el_de_ai_engineering_es_igual_al_archivo_de_siempre(self):
+        rutas = {r.relative_to(self.t / "feed").as_posix(): r for r in D.publicar(self.t / "feed", historial=self.hist, vigente=self.vig)}
+        viejo = json.loads(rutas["oficina-ai/loops.json"].read_text(encoding="utf-8"))
+        nuevo = json.loads(rutas["oficina-ai/loops--ai-engineering.json"].read_text(encoding="utf-8"))
+        self.assertEqual(viejo["bloques"]["grafo"], nuevo["bloques"]["grafo"])
+
+    def test_los_alcances_dicen_que_departamentos_tienen_loops(self):
+        deps = {d["id"]: d for d in D.alcances(historial=self.hist)["alcances"][0]["departamentos"]}
+        self.assertTrue(deps["frontend-ux"]["con_loops"] and deps["ai-engineering"]["con_loops"])
+        self.assertFalse(deps["devops-cloud"]["con_loops"] or deps["costos-eficiencia"]["con_loops"])
+
+    def test_el_de_frontend_tiene_el_formato_del_ejemplo(self):
+        real = D.loops(historial=self.hist, piso="frontend-ux")
+        ej = ejemplo("oficina-ai", "loops--frontend-ux.ejemplo.json")
+        self.assertEqual(set(real) - {"ejemplo"}, set(ej) - {"ejemplo"})
+        self.assertEqual(set(real["bloques"]), set(ej["bloques"]))
+        self.assertEqual([k["id"] for k in real["kpis"]], [k["id"] for k in ej["kpis"]])
+        self.assertEqual((ej["alcance"]["departamento"], len(ej["bloques"]["grafo"]["nodos"])), ("frontend-ux", 12))
+        self.assertTrue(ej["bloques"]["corridas"])
+        self.assertEqual(set(ej["bloques"]["corridas"][0]), set(ejemplo("oficina-ai", "loops.ejemplo.json")["bloques"]["corridas"][0]))
 
 
 if __name__ == "__main__":

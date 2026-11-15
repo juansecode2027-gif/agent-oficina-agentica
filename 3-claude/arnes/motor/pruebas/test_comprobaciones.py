@@ -227,7 +227,9 @@ class RubricasReales(unittest.TestCase):
 
     def rubricas(self):
         base = RAIZ_CLAUDE / "departamentos" / "ai-engineering" / "rubricas"
-        return [base / "evaluacion.md", base / "seguridad-costos.md"] + sorted((base / "enfoques").glob("*/evaluacion.md"))
+        fe = RAIZ_CLAUDE / "departamentos" / "frontend-ux" / "rubricas"
+        return ([base / "evaluacion.md", base / "seguridad-costos.md"] + sorted((base / "enfoques").glob("*/evaluacion.md"))
+                + [fe / "revision-diseno.md", fe / "pruebas.md", fe / "calidad.md"])
 
     def test_todo_criterio_de_codigo_tiene_comprobacion(self):
         for f in self.rubricas():
@@ -255,6 +257,132 @@ class RubricasReales(unittest.TestCase):
                     celdas = [c.strip() for c in linea.strip("|").split("|")]
                     self.assertEqual(len(celdas), 6, f"{f.name}: {celdas[0]}")
                     self.assertIn(celdas[3], ("código", "juez"), f"{f.name}: {celdas[0]}")
+
+
+PERMISOS_FE = {"agentes": {
+    "ingeniero-componentes": {"herramientas": ["leer-archivo", "editar-codigo"], "rutas": {"incluye": ["src/**"], "excluye": []}},
+    "tester-frontend": {"herramientas": ["leer-archivo", "editar-pruebas"], "rutas": {"incluye": ["src/**/*.test.*"], "excluye": []}},
+    "analista-interfaz": {"herramientas": ["leer-archivo"], "rutas": {"incluye": [], "excluye": []}}}}
+
+
+class Frontend(unittest.TestCase):
+    """A64: comprobaciones de código de las rúbricas de Frontend (mejorar un repositorio que ya tiene su frontend)."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
+        self.addCleanup(self.tmp.cleanup)
+        raiz = Path(self.tmp.name)
+        self.repo = raiz / "repo"
+        archivos = {
+            "package.json": '{"dependencies": {"react": "^18.3.1", "zustand": "^4.5.0"}, "devDependencies": {"typescript": "^5.4.0"}}',
+            "src/theme.css": ":root { --primario: #2563eb; --fondo: #ffffff; font-family: 'Inter', sans-serif; }",
+            "src/Boton.tsx": "export const Boton = () => <button style={{ color: '#2563eb' }}>Ok</button>;",
+            "src/viejo.ts": "export const x = 1;",
+        }
+        for r, texto in archivos.items():
+            f = self.repo / r
+            f.parent.mkdir(parents=True, exist_ok=True)
+            f.write_text(texto, encoding="utf-8")
+        for args in (["init", "-q", "-b", "main"], ["add", "-A"], ["commit", "-q", "-m", "base"]):
+            git(self.repo, *args)
+        self.copia = crear_copia(self.repo, raiz / "copia", "corrida/fe")
+        self.addCleanup(lambda: retirar_copia(self.copia, borrar_rama=True))
+        self.docs = raiz / "docs"
+        self.docs.mkdir()
+
+    def escribir(self, ruta, texto):
+        f = self.copia.ruta / ruta
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text(texto, encoding="utf-8")
+
+    def doc(self, agente, nombre, texto):
+        (self.docs / agente).mkdir(exist_ok=True)
+        (self.docs / agente / nombre).write_text(texto, encoding="utf-8")
+
+    def ctx(self, trabajaron=("ingeniero-componentes",)):
+        return C.Contexto(self.copia, PERMISOS_FE, list(trabajaron), self.docs)
+
+    def test_r1_el_diagnostico_debe_tener_stack_branding_y_estructura(self):
+        self.assertIsNone(C.diagnostico_documentado(self.ctx()).cumple)
+        self.doc("analista-interfaz", "diagnostico.md", "## Stack\nReact\n## Mapa\n...")
+        v = C.diagnostico_documentado(self.ctx(("analista-interfaz",)))
+        self.assertFalse(v.cumple)
+        self.assertIn("branding", v.evidencia)
+        self.assertEqual(v.responsables, ("analista-interfaz",))
+        self.doc("analista-interfaz", "diagnostico.md", "## Stack\n## Branding actual\n## Estructura\n")
+        self.assertTrue(C.diagnostico_documentado(self.ctx(("analista-interfaz",))).cumple)
+
+    def test_r2_una_dependencia_nueva_o_un_cambio_mayor_falla(self):
+        self.assertTrue(C.stack_sin_cambios(self.ctx()).cumple)
+        self.escribir("package.json", '{"dependencies": {"react": "^19.0.0", "zustand": "^4.6.0", "redux": "^5.0.0"}, "devDependencies": {"typescript": "^5.4.0"}}')
+        v = C.stack_sin_cambios(self.ctx())
+        self.assertFalse(v.cumple)
+        self.assertIn("redux", v.evidencia)
+        self.assertIn("react", v.evidencia)                  # 18 a 19
+        self.assertNotIn("zustand", v.evidencia)            # 4.5 a 4.6 no es mayor
+
+    def test_r2_sin_package_json_en_la_base_no_aplica(self):
+        repo2 = Path(self.tmp.name) / "repo2"
+        (repo2 / "src").mkdir(parents=True)
+        (repo2 / "src" / "a.py").write_text("x = 1\n", encoding="utf-8")
+        for args in (["init", "-q", "-b", "main"], ["add", "-A"], ["commit", "-q", "-m", "base"]):
+            git(repo2, *args)
+        copia2 = crear_copia(repo2, Path(self.tmp.name) / "copia2", "corrida/fe2")
+        self.addCleanup(lambda: retirar_copia(copia2, borrar_rama=True))
+        self.assertIsNone(C.stack_sin_cambios(C.Contexto(copia2, PERMISOS_FE, [], self.docs)).cumple)
+
+    def test_r3_usar_un_color_que_ya_existia_cumple_y_uno_nuevo_falla(self):
+        self.escribir("src/Tarjeta.tsx", "export const T = () => <div style={{ background: '#FFFFFF', color: '#2563eb' }} />;")
+        self.assertTrue(C.branding_sin_cambios(self.ctx()).cumple)
+        self.escribir("src/Alerta.tsx", "export const A = () => <div style={{ color: '#ff0055' }} />;")
+        v = C.branding_sin_cambios(self.ctx())
+        self.assertFalse(v.cumple)
+        self.assertIn("#ff0055", v.evidencia)
+        self.assertIn("src/Alerta.tsx", v.evidencia)
+
+    def test_r3_una_tipografia_nueva_falla(self):
+        self.escribir("src/titulo.css", ".t { font-family: 'Comic Sans MS', cursive; }")
+        v = C.branding_sin_cambios(self.ctx())
+        self.assertFalse(v.cumple)
+        self.assertIn("comic sans ms", v.evidencia)
+
+    def test_r4_borrar_o_renombrar_un_archivo_falla(self):
+        self.assertTrue(C.estructura_sin_cambios(self.ctx()).cumple)
+        (self.copia.ruta / "src" / "viejo.ts").rename(self.copia.ruta / "src" / "nuevo.ts")
+        v = C.estructura_sin_cambios(self.ctx())
+        self.assertFalse(v.cumple)
+        self.assertIn("src/viejo.ts", v.evidencia)
+
+    def test_n1_sin_tsconfig_o_sin_dependencias_queda_sin_comprobar(self):
+        self.assertIsNone(C.compila_y_tipa(self.ctx()).cumple)
+        self.escribir("tsconfig.json", "{}")
+        v = C.compila_y_tipa(self.ctx())
+        self.assertIsNone(v.cumple)
+        self.assertIn("autorización", v.evidencia)
+
+    def test_m6_cada_ingeniero_documenta_antes_y_despues(self):
+        self.assertIsNone(C.antes_y_despues(self.ctx(())).cumple)
+        self.doc("ingeniero-componentes", "cambios-ingeniero-componentes.md", "Cambié el botón.")
+        v = C.antes_y_despues(self.ctx())
+        self.assertFalse(v.cumple)
+        self.assertEqual(v.responsables, ("ingeniero-componentes",))
+        self.doc("ingeniero-componentes", "cambios-ingeniero-componentes.md", "## Antes\nAzul plano\n## Después\nCon foco visible")
+        self.assertTrue(C.antes_y_despues(self.ctx()).cumple)
+
+    def test_p1_tocar_interfaz_sin_pruebas_falla(self):
+        self.assertTrue(C.pruebas_de_lo_tocado(self.ctx()).cumple)
+        self.escribir("src/Boton.tsx", "export const Boton = () => <button aria-label='ok'>Ok</button>;")
+        v = C.pruebas_de_lo_tocado(self.ctx())
+        self.assertFalse(v.cumple)
+        self.assertEqual(v.responsables, ("tester-frontend",))
+        self.escribir("src/Boton.test.tsx", "test('ok', () => {});")
+        self.assertTrue(C.pruebas_de_lo_tocado(self.ctx()).cumple)
+
+    def test_las_rubricas_de_frontend_se_corren_completas(self):
+        texto = (RAIZ_CLAUDE / "departamentos" / "frontend-ux" / "rubricas" / "calidad.md").read_text(encoding="utf-8")
+        r = C.comprobar(texto, self.ctx())
+        self.assertEqual(sorted(r), ["M6", "N1", "N3", "N5", "N6", "R1", "R2", "R4"])
+        self.assertTrue(all("no tiene comprobación escrita" not in x["evidencia"] for x in r.values()))
 
 
 if __name__ == "__main__":
