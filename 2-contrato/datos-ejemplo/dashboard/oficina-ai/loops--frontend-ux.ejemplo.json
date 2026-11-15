@@ -1,0 +1,315 @@
+{
+ "version": 1,
+ "ejemplo": true,
+ "generado": "2026-11-18T16:00:00-05:00",
+ "ruta": "loops",
+ "alcance": {
+  "id": "oficina-ai",
+  "tipo": "oficina",
+  "nombre": "Oficina Artificial Intelligence",
+  "departamento": "frontend-ux",
+  "repo": null
+ },
+ "titulo": "Loops",
+ "pregunta": "¿Cómo corre el trabajo y cómo fueron las corridas?",
+ "estado_datos": "real",
+ "kpis": [
+  {
+   "id": "corridas",
+   "etiqueta": "Corridas",
+   "valor": 3,
+   "unidad": "n",
+   "formato": "entero",
+   "estado": "neutro",
+   "detalle": null
+  },
+  {
+   "id": "aprobadas",
+   "etiqueta": "Aprobadas",
+   "valor": 2,
+   "unidad": "n",
+   "formato": "entero",
+   "estado": "ok",
+   "detalle": null
+  },
+  {
+   "id": "vueltas-media",
+   "etiqueta": "Vueltas de corrección (media)",
+   "valor": 1.3,
+   "unidad": "n",
+   "formato": "decimal",
+   "estado": "neutro",
+   "detalle": null
+  },
+  {
+   "id": "primer-intento",
+   "etiqueta": "Revisiones aprobadas al primer intento",
+   "valor": 77.8,
+   "unidad": "%",
+   "formato": "porcentaje",
+   "estado": "alerta",
+   "detalle": null
+  }
+ ],
+ "bloques": {
+  "loops": [
+   {
+    "id": "agente",
+    "nombre": "Loop 1 · Agente",
+    "estado": "construido",
+    "motivo": "Motor, ejecutor real y lanzador probados; falta la primera corrida real"
+   },
+   {
+    "id": "verificacion",
+    "nombre": "Loop 2 · Verificación con rúbrica",
+    "estado": "construido",
+    "motivo": "Calificación criterio por criterio, máximo 3 vueltas"
+   },
+   {
+    "id": "eventos",
+    "nombre": "Loop 3 · Eventos",
+    "estado": "pendiente",
+    "motivo": "Aplazado: la fábrica arranca por encargo"
+   },
+   {
+    "id": "hill-climbing",
+    "nombre": "Loop 4 · Hill climbing",
+    "estado": "pendiente",
+    "motivo": "Necesita evals e historial real"
+   }
+  ],
+  "grafo": {
+   "orquestacion": "frontend-ux",
+   "vueltas_maximas": 3,
+   "nodos": [
+    {
+     "id": "diagnostico",
+     "agente": "analista-interfaz",
+     "agente_nombre": "Analista de interfaz",
+     "opcional": false,
+     "revisa": false,
+     "grupo": null
+    },
+    {
+     "id": "preguntas",
+     "agente": "lider-frontend",
+     "agente_nombre": "Líder Frontend",
+     "opcional": false,
+     "revisa": false,
+     "grupo": null
+    },
+    {
+     "id": "responder-preguntas",
+     "agente": null,
+     "agente_nombre": null,
+     "opcional": false,
+     "revisa": false,
+     "grupo": null,
+     "aprobacion": true
+    },
+    {
+     "id": "plan",
+     "agente": "lider-frontend",
+     "agente_nombre": "Líder Frontend",
+     "opcional": false,
+     "revisa": false,
+     "grupo": null
+    },
+    {
+     "id": "maqueta",
+     "agente": "disenador-ux-ui",
+     "agente_nombre": "Diseñador UX/UI",
+     "opcional": false,
+     "revisa": false,
+     "grupo": null
+    },
+    {
+     "id": "componentes",
+     "agente": "ingeniero-componentes",
+     "agente_nombre": "Ingeniero de componentes",
+     "opcional": false,
+     "revisa": false,
+     "grupo": "construir"
+    },
+    {
+     "id": "estado",
+     "agente": "ingeniero-estado-datos",
+     "agente_nombre": "Ingeniero de estado y datos",
+     "opcional": false,
+     "revisa": false,
+     "grupo": "construir"
+    },
+    {
+     "id": "revision-diseno",
+     "agente": "disenador-ux-ui",
+     "agente_nombre": "Diseñador UX/UI",
+     "opcional": false,
+     "revisa": true,
+     "grupo": null
+    },
+    {
+     "id": "pruebas",
+     "agente": "tester-frontend",
+     "agente_nombre": "Tester Frontend",
+     "opcional": false,
+     "revisa": true,
+     "grupo": "revisar"
+    },
+    {
+     "id": "calidad",
+     "agente": "revisor-calidad",
+     "agente_nombre": "Revisor de calidad",
+     "opcional": false,
+     "revisa": true,
+     "grupo": "revisar"
+    },
+    {
+     "id": "resumen",
+     "agente": "lider-frontend",
+     "agente_nombre": "Líder Frontend",
+     "opcional": false,
+     "revisa": false,
+     "grupo": null
+    },
+    {
+     "id": "aprobacion",
+     "agente": null,
+     "agente_nombre": null,
+     "opcional": false,
+     "revisa": false,
+     "grupo": null,
+     "aprobacion": true
+    }
+   ],
+   "aristas": [
+    {
+     "de": "diagnostico",
+     "a": "preguntas",
+     "tipo": "sigue"
+    },
+    {
+     "de": "preguntas",
+     "a": "responder-preguntas",
+     "tipo": "sigue"
+    },
+    {
+     "de": "responder-preguntas",
+     "a": "plan",
+     "tipo": "sigue"
+    },
+    {
+     "de": "plan",
+     "a": "maqueta",
+     "tipo": "sigue"
+    },
+    {
+     "de": "maqueta",
+     "a": "componentes",
+     "tipo": "sigue"
+    },
+    {
+     "de": "maqueta",
+     "a": "estado",
+     "tipo": "sigue"
+    },
+    {
+     "de": "componentes",
+     "a": "revision-diseno",
+     "tipo": "sigue"
+    },
+    {
+     "de": "estado",
+     "a": "revision-diseno",
+     "tipo": "sigue"
+    },
+    {
+     "de": "revision-diseno",
+     "a": "pruebas",
+     "tipo": "sigue"
+    },
+    {
+     "de": "revision-diseno",
+     "a": "calidad",
+     "tipo": "sigue"
+    },
+    {
+     "de": "pruebas",
+     "a": "resumen",
+     "tipo": "sigue"
+    },
+    {
+     "de": "calidad",
+     "a": "resumen",
+     "tipo": "sigue"
+    },
+    {
+     "de": "resumen",
+     "a": "aprobacion",
+     "tipo": "sigue"
+    },
+    {
+     "de": "revision-diseno",
+     "a": "componentes",
+     "tipo": "corrige"
+    },
+    {
+     "de": "pruebas",
+     "a": "componentes",
+     "tipo": "corrige"
+    },
+    {
+     "de": "pruebas",
+     "a": "estado",
+     "tipo": "corrige"
+    },
+    {
+     "de": "calidad",
+     "a": "componentes",
+     "tipo": "corrige"
+    },
+    {
+     "de": "calidad",
+     "a": "estado",
+     "tipo": "corrige"
+    },
+    {
+     "de": "aprobacion",
+     "a": "plan",
+     "tipo": "corrige"
+    }
+   ]
+  },
+  "corridas": [
+   {
+    "corrida": "fab-frontend-ux-20261116-091500",
+    "fecha": "2026-11-16T09:15:00-05:00",
+    "estado": "aprobada",
+    "vueltas": 1,
+    "tokens": 112200,
+    "costo_usd": 0.81,
+    "calidad": 83.8,
+    "tamano": "pequeno"
+   },
+   {
+    "corrida": "fab-frontend-ux-20261117-140000",
+    "fecha": "2026-11-17T14:00:00-05:00",
+    "estado": "aprobada",
+    "vueltas": 0,
+    "tokens": 96700,
+    "costo_usd": 0.71,
+    "calidad": 87.7,
+    "tamano": "mediano"
+   },
+   {
+    "corrida": "fab-frontend-ux-20261118-103000",
+    "fecha": "2026-11-18T10:30:00-05:00",
+    "estado": "escalada",
+    "vueltas": 3,
+    "tokens": 112200,
+    "costo_usd": 0.81,
+    "calidad": 83.8,
+    "tamano": "grande"
+   }
+  ]
+ }
+}

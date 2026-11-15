@@ -248,10 +248,13 @@ def agentes(raiz_claude: Path | None = None, historial: Path | None = None, vige
 
 
 # ---------- Loops ----------
-def _nodos_y_aristas(grafo: dict) -> tuple[list[dict], list[dict]]:
+def _nodos_y_aristas(grafo: dict, nombres: dict[str, str] | None = None) -> tuple[list[dict], list[dict]]:
+    """`nombres`: el nombre real de cada agente (id → nombre), para que la pantalla no tenga que armarlo a partir del identificador."""
+    nombres = nombres or {}
     nodos = []
     for p in grafo["pasos"]:
-        n = {"id": p["id"], "agente": p.get("agente"), "opcional": bool(p.get("opcional")), "revisa": bool(p.get("corrige")), "grupo": p.get("grupo_paralelo")}
+        n = {"id": p["id"], "agente": p.get("agente"), "agente_nombre": nombres.get(p.get("agente") or ""), "opcional": bool(p.get("opcional")),
+             "revisa": bool(p.get("corrige")), "grupo": p.get("grupo_paralelo")}
         if p.get("mide_tamano"):
             n["mide_tamano"] = True
         if p.get("agente") is None:
@@ -295,7 +298,9 @@ def loops(raiz_claude: Path | None = None, historial: Path | None = None, piso: 
     """Los loops de un piso (por defecto AI Engineering). Otro piso lee su propio grafo, su propio historial y sus propias rúbricas."""
     rc = Path(raiz_claude or RAIZ_CLAUDE)
     grafo = _grafo(rc, piso)
-    nodos, aristas = _nodos_y_aristas(grafo)
+    carpeta = rc / "departamentos" / piso / "agentes"
+    nombres = {a: p.nombre for a, p in cargar_perfiles(carpeta).items()} if carpeta.is_dir() else {}
+    nodos, aristas = _nodos_y_aristas(grafo, nombres)
     corridas = leer_historial(historial, piso)
     filas = [_fila_corrida(c) for c in corridas]
     revisiones = [p for c in corridas for p in c.get("pasos", []) if p.get("calificacion") and p.get("intento") == 1]
@@ -486,8 +491,23 @@ def costo_enterprise(raiz_claude: Path | None = None, historial: Path | None = N
 
 
 # ---------- alcances ----------
+def _con_loops(rc: Path, piso: str) -> bool:
+    """Si el departamento tiene un grafo de trabajo (y por eso su propio monitor de Loops, §14)."""
+    try:
+        _grafo(rc, piso)
+        return True
+    except FileNotFoundError:
+        return False
+
+
+def archivo_loops(piso: str) -> str:
+    """El archivo de Loops de un departamento (contrato §14)."""
+    return f"oficina-ai/loops--{piso}.json"
+
+
 def alcances(raiz_claude: Path | None = None, historial: Path | None = None) -> dict:
-    deps = [{"id": d, "nombre": n, "activo": bool(leer_historial(historial, d))} for d, n in DEPARTAMENTOS]
+    rc = Path(raiz_claude or RAIZ_CLAUDE)
+    deps = [{"id": d, "nombre": n, "activo": bool(leer_historial(historial, d)), "con_loops": _con_loops(rc, d)} for d, n in DEPARTAMENTOS]
     return {"version": VERSION, "ejemplo": False, "generado": _ahora(), "rutas": RUTAS, "alcances": [
         {"id": "oficina-ai", "tipo": "oficina", "nombre": "Oficina Artificial Intelligence", "departamentos": deps},
         {"id": "proyectos", "tipo": "proyectos", "nombre": "Proyectos", "repos": [{"id": "todos", "nombre": "Todos los repositorios"}]}]}
@@ -499,6 +519,10 @@ def publicar(salida: Path | None = None, raiz_claude: Path | None = None, histor
                 "oficina-ai/agentes.json": agentes(raiz_claude, historial, vigente),
                 "oficina-ai/loops.json": loops(raiz_claude, historial),
                 "oficina-ai/enterprise.json": costo_enterprise(raiz_claude, historial)}
+    rc = Path(raiz_claude or RAIZ_CLAUDE)
+    for d, _ in DEPARTAMENTOS:                                   # un monitor de Loops por departamento con grafo (§14)
+        if _con_loops(rc, d):
+            archivos[archivo_loops(d)] = loops(raiz_claude, historial, d)
     rutas = []
     for rel, datos in archivos.items():
         f = salida / rel
