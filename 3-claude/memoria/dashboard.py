@@ -172,6 +172,57 @@ def _medidas(pid: str, corridas: list[dict]) -> dict:
                       "turnos_max": max(turnos) if turnos else None, "uso_turnos": round(max(turnos) / MAX_TURNOS, 3) if turnos else None}}
 
 
+# Filtros de decisión de la sección Agentes (contrato §15, decisión A66): cada uno responde una pregunta y lleva a una acción.
+LENTES = [
+    ("caros", "Más caros", "¿Dónde optimizo primero?", "Revisa la ficha, el contexto o el modelo de estos agentes: es donde más tokens se van.", True),
+    ("errores", "Con errores", "¿A quién le devuelven el trabajo o le fallan las fuentes?", "Mejora su ficha o la rúbrica que lo revisa.", True),
+    ("tope", "Cerca del tope", "¿Quién se va a cortar a mitad de trabajo?", "Divide su tarea o sube su tope por paso.", True),
+    ("opus-sin-probar", "Opus sin probar", "¿Dónde está el ahorro grande?", "Candidatos al experimento E01: el mismo trabajo con Sonnet, y comparar.", False),
+    ("sin-corridas", "Sin corridas", "¿Quién no trabajó en el periodo?", "¿Sobra, se fusiona o falta darle trabajo? Es una decisión de arquitectura.", False),
+    ("ficha-pesada", "Ficha pesada", "¿Quién gasta tokens fijos en cada llamada?", "Recorta sus instrucciones: se pagan en cada llamada.", False),
+]
+MAS_CAROS = 5          # «Más caros» son los 5 que más gastan en toda la oficina
+UMBRAL_TOPE = 0.8      # cerca del tope: 80 % o más del tope por paso o de los turnos
+UMBRAL_FICHA = 0.5     # ficha pesada: la mitad del límite del prompt de sistema o más
+VISTAS = [
+    {"id": "optimizar-gasto", "titulo": "Optimizar el gasto", "descripcion": "Más caros + Ficha pesada", "lentes": ["caros", "ficha-pesada"], "modelos": []},
+    {"id": "corregir-calidad", "titulo": "Corregir la calidad", "descripcion": "Con errores + Cerca del tope", "lentes": ["errores", "tope"], "modelos": []},
+    {"id": "costo-modelo", "titulo": "Reducir el costo del modelo", "descripcion": "Opus sin probar", "lentes": ["opus-sin-probar"], "modelos": ["opus"]},
+    {"id": "arquitectura", "titulo": "Revisar la arquitectura", "descripcion": "Sin corridas", "lentes": ["sin-corridas"], "modelos": []},
+]
+
+
+def _cumple(lente: str, a: dict, caros: set[str]) -> bool:
+    g, c, t, f = a["gasto"], a["calidad"], a["topes"], a["ficha"]
+    if lente == "caros":
+        return a["id"] in caros
+    if lente == "errores":
+        return (c["devoluciones"] or 0) > 0 or (c["fuentes_falsas"] or 0) > 0
+    if lente == "tope":
+        return (t["uso_tope_paso"] or 0) >= UMBRAL_TOPE or (t["uso_turnos"] or 0) >= UMBRAL_TOPE
+    if lente == "opus-sin-probar":
+        return a["modelo"] == "opus" and a["modelo_evidencia"]["estado"] == "por-regla"
+    if lente == "sin-corridas":
+        return not g["corridas"]
+    if lente == "ficha-pesada":
+        return (f["uso_limite_sistema"] or 0) >= UMBRAL_FICHA
+    return False
+
+
+def _lentes(lista: list[dict], hay_datos: bool) -> list[dict]:
+    """Qué agentes cumple cada filtro. Lo calcula Claude: la pantalla solo lo muestra y lo cruza con departamento, rol y modelo.
+    Un filtro que necesita corridas, sin corridas, sale `disponible: false` y `conteo: null` (nunca un cero que engañe)."""
+    con_gasto = sorted((a for a in lista if a["gasto"]["porcentaje"] is not None), key=lambda a: -a["gasto"]["porcentaje"])
+    caros = {a["id"] for a in con_gasto[:MAS_CAROS]}
+    out = []
+    for id_, titulo, pregunta, accion, necesita in LENTES:
+        disponible = hay_datos or not necesita
+        ids = [a["id"] for a in lista if _cumple(id_, a, caros)] if disponible else []
+        out.append({"id": id_, "titulo": titulo, "pregunta": pregunta, "accion": accion, "necesita_corridas": necesita,
+                    "disponible": disponible, "conteo": len(ids) if disponible else None, "agentes": ids})
+    return out
+
+
 def agentes(raiz_claude: Path | None = None, historial: Path | None = None, vigente: Path | None = None) -> dict:
     """Los agentes de todos los departamentos, numerados dentro de cada uno, con lo que gastan y cuánto se equivocan (contrato A59 y A60, §11)."""
     rc = Path(raiz_claude or RAIZ_CLAUDE)
@@ -205,7 +256,8 @@ def agentes(raiz_claude: Path | None = None, historial: Path | None = None, vige
             ev = evidencia.get(pid) or {}
             probado = ev.get("calidad_delta") is not None and (ev.get("n_casos") or 0) >= E01_MIN_CASOS
             herr = (permisos.get(pid) or {}).get("herramientas")
-            propios_dep.append({"id": pid, "numero": n, "nombre": pf.nombre, "rol": pf.rol, "departamento": {"id": did, "nombre": dnombre}, "modelo": pf.modelo,
+            tipo_rol = "lider" if pf.rol == "lider" else ("revisor" if propios and all(p.get("corrige") for p in propios) else "constructor")
+            propios_dep.append({"id": pid, "numero": n, "nombre": pf.nombre, "rol": pf.rol, "tipo_rol": tipo_rol, "departamento": {"id": did, "nombre": dnombre}, "modelo": pf.modelo,
                                 "modelo_router": modelo_router,
                                 "modelo_evidencia": {"estado": "probado" if probado else "por-regla", "calidad_delta": ev.get("calidad_delta"), "n_casos": ev.get("n_casos")},
                                 "puede_editar": ("editar-codigo" in herr) if herr is not None else None,
@@ -238,13 +290,15 @@ def agentes(raiz_claude: Path | None = None, historial: Path | None = None, vige
     kpis = [kpi("agentes", "Agentes", len(lista), "n", "entero", "neutro", f"En {n_deps} departamentos · {opus} Opus / {sonnet} Sonnet"),
             kpi("gasto-opus", "Gasto en Opus", round(100 * tok_modelo.get("opus", 0) / tok_total, 1) if tok_total else None, "%", "porcentaje", "neutro",
                 "De los tokens de todas las corridas" if tok_total else "Aparece con la primera corrida real"),
-            kpi("router-bajaria", "El router bajaría de modelo", len(bajaria), "n", "entero", "neutro",
-                ", ".join(a["nombre"] for a in bajaria[:3]) if bajaria else "Ningún agente, o todavía no se conoce el tamaño del encargo"),
+            kpi("router-bajaria", "El router bajaría de modelo", len(bajaria) if hay_datos else None, "n", "entero", "neutro",
+                (", ".join(a["nombre"] for a in bajaria[:3]) if bajaria else "Ningún agente: con lo medido, todos quedan en su modelo") if hay_datos
+                else "Aparece con la primera corrida real: el router necesita el tamaño de un encargo"),
             kpi("mas-devuelto", "El que más devuelve", peor["calidad"]["devoluciones"] if peor else (0 if hay_datos else None), "n", "entero", "alerta" if peor else "neutro",
                 f"{peor['nombre']} ({peor['departamento']['nombre']})" if peor else ("Ningún agente fue devuelto" if hay_datos else "Aparece con la primera corrida real")),
             kpi("fichas-aprobadas", "Fichas aprobadas", aprobadas, "n", "entero", "ok" if aprobadas == len(lista) else "alerta",
                 "Todas las fichas están aprobadas" if aprobadas == len(lista) else f"{len(lista) - aprobadas} de {len(lista)} sin aprobar o cambiadas")]
-    return _sobre("agentes", "real" if hay_datos else "parcial", kpis, {"departamentos": departamentos, "agentes": lista})
+    return _sobre("agentes", "real" if hay_datos else "parcial", kpis,
+                  {"departamentos": departamentos, "agentes": lista, "lentes": _lentes(lista, hay_datos), "vistas": VISTAS})
 
 
 # ---------- Loops ----------
