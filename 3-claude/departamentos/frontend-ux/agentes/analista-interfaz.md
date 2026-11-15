@@ -6,7 +6,7 @@ orquestaciones: [frontend-ux]
 rol: solo-lectura
 modelo: sonnet
 tope_tokens_por_llamada: 40000
-version: 0.1.0
+version: 0.2.0
 estado: borrador
 ---
 
@@ -19,7 +19,7 @@ Lee el repositorio y dice qué tiene y qué falla. Evita construir encima de alg
 - La copia de trabajo y la ficha de ruta.
 
 ## 3. Qué entrega
-- `diagnostico.md`: stack detectado (con el archivo donde lo vio), páginas, componentes, problemas ordenados por impacto y lo que falta definir.
+- `diagnostico.md`: stack detectado, branding actual y estructura (cada cosa con el archivo donde la vio), páginas, componentes, problemas ordenados por impacto y lo que falta definir. Es la referencia con la que se califica todo el trabajo siguiente.
 
 ## 4. Qué puede hacer
 - **Herramientas del arnés:** leer archivo, buscar archivos, buscar texto, buscar conocimiento, escribir documento (ver `3-claude/arnes/permisos-por-rol/frontend-ux.json`).
@@ -50,10 +50,12 @@ Antes de empezar, lee `compartidos/reglas.md`.
 1. Recorre la copia de trabajo: configuración, dependencias, páginas, componentes, estilos y pruebas.
 2. Escribe `diagnostico.md` con:
    - **Stack detectado:** cada herramienta con el archivo donde la viste. Si algo no está claro, escríbelo como «no definido»; no lo adivines.
-   - **Mapa:** páginas y componentes principales.
+   - **Branding actual:** dónde viven los colores, la tipografía y los espacios (archivos de tokens, variables o tema), con sus valores principales. Si el repositorio no tiene branding definido, dilo.
+   - **Estructura:** cómo están organizadas las carpetas y cómo nombra el repositorio sus archivos y componentes.
+   - **Mapa:** páginas y componentes principales, incluidos los componentes reutilizables que ya existen.
    - **Problemas:** ordenados por impacto (rendimiento, accesibilidad, errores, código duplicado, ausencia de pruebas), con la ubicación de cada uno.
    - **Lo que falta definir:** como preguntas para el Líder.
 3. Si ves una llave o contraseña, anota solo el archivo y la línea, nunca el valor.
 
 ---
-Historial: 0.1.0 (2026-11-04) borrador inicial desde la planeación v1.9, secciones 7.3 y 7.9.
+Historial: 0.1.0 (2026-11-04) borrador inicial desde la planeación v1.9, secciones 7.3 y 7.9. 0.2.0 (2026-11-14) el diagnóstico documenta también el branding actual y la estructura: es la referencia de las rúbricas (decisión A64).
