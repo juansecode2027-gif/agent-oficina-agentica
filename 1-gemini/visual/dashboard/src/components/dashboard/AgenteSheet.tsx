@@ -71,6 +71,7 @@ export interface AgenteDetalleItem {
   numero: number;
   nombre: string;
   rol: string;
+  tipo_rol?: 'lider' | 'constructor' | 'revisor' | string;
   departamento?: {
     id: string;
     nombre: string;
@@ -215,6 +216,14 @@ export const AgenteSheet: React.FC<AgenteSheetProps> = ({ agente, modo, onClose 
                   <span>{agente.id}</span>
                   <span>·</span>
                   <span>{agente.rol}</span>
+                  {agente.tipo_rol && (
+                    <>
+                      <span>·</span>
+                      <span className="text-[10px] px-1.5 py-0.2 rounded-md bg-action/10 text-action border border-action/30 uppercase font-semibold">
+                        {agente.tipo_rol}
+                      </span>
+                    </>
+                  )}
                   {agente.puede_editar !== null && (
                     <>
                       <span>·</span>

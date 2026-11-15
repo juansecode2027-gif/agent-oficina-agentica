@@ -165,12 +165,19 @@ export async function fetchSectionData<T = any>(
     };
   }
 
-  // 1. Intento: Real del alcance
-  const realData = await fetchStrictJson<SectionPayload<T>>(
-    `/__dashboard/real/${folder}/${rutaId}.json`
-  );
-  if (realData) {
-    return { ...realData, fuente: 'real' };
+  const forceEjemplo =
+    typeof window !== 'undefined' &&
+    (new URLSearchParams(window.location.search).get('fuente') === 'ejemplo' ||
+      new URLSearchParams(window.location.search).get('ejemplo') === 'true');
+
+  // 1. Intento: Real del alcance (si no se fuerza ejemplo)
+  if (!forceEjemplo) {
+    const realData = await fetchStrictJson<SectionPayload<T>>(
+      `/__dashboard/real/${folder}/${rutaId}.json`
+    );
+    if (realData) {
+      return { ...realData, fuente: 'real' };
+    }
   }
 
   // 2. Intento: Ejemplo del alcance

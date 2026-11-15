@@ -108,7 +108,7 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({
       {!ejemplo && estadoDatos === 'parcial' && (
         <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-surface-2 border border-border text-text-muted text-xs">
           <Info className="w-3.5 h-3.5 text-chart-1 shrink-0" />
-          <span>Datos parciales: las métricas se están consolidando en las corridas activas.</span>
+          <span>Sin corridas reales todavía: lo que depende de corridas aparece como —.</span>
         </div>
       )}
 
@@ -169,7 +169,7 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({
                         <TrendingDown className="w-2.5 h-2.5" />
                         <span>atención</span>
                       </span>
-                    ) : isOk ? (
+                    ) : isOk && !isNull && kpi.id !== 'router-bajaria' ? (
                       <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[10px] font-mono font-semibold border border-state-ok/30 text-state-ok">
                         <TrendingUp className="w-2.5 h-2.5" />
                         <span>óptimo</span>
@@ -205,7 +205,7 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({
                     <ArrowUpRight className="w-3 h-3 text-text-faint shrink-0" />
                   </div>
                   <span className="text-[10px] text-text-muted block mt-0.5">
-                    {customSubdetalle || (isNull ? 'Aparece con la primera corrida real' : 'Métrica de gobernanza activa')}
+                    {customSubdetalle || (isNull ? 'Aparece con la primera corrida real' : kpi.id === 'router-bajaria' ? 'Revisión por router' : 'Métrica de gobernanza activa')}
                   </span>
                 </div>
               </div>
