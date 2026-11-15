@@ -6,7 +6,7 @@ orquestaciones: [frontend-ux]
 rol: diseno
 modelo: sonnet
 tope_tokens_por_llamada: 40000
-version: 0.1.0
+version: 0.2.0
 estado: borrador
 ---
 
@@ -56,7 +56,7 @@ Antes de empezar, lee `compartidos/reglas.md`.
    - **Pantallas:** cada una con su propósito, contenido y los estados que aplican (vacío, cargando, con datos, error, éxito, sin permiso, sin conexión).
    - **Recorrido:** cómo pasa la persona de una pantalla a otra.
    - **Accesibilidad:** contraste, orden con teclado y textos alternativos.
-3. En el loop de diseño, compara cada pantalla con la maqueta y responde «aprobada» o una lista de ajustes concretos.
+3. En el loop de diseño, compara cada pantalla con la maqueta y responde «aprobada» o una lista de ajustes concretos. Si el Líder no activó la maqueta, compara contra el plan y el branding que ya tiene el proyecto.
 
 ---
-Historial: 0.1.0 (2026-11-04) borrador inicial desde la planeación v1.9, secciones 7.3 y 7.9.
+Historial: 0.1.0 (2026-11-04) borrador inicial desde la planeación v1.9, secciones 7.3 y 7.9. 0.2.0 (2026-11-14) trabaja sin maqueta cuando el Líder no la activa (decisión A63).

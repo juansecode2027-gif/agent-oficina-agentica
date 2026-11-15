@@ -31,8 +31,10 @@ Desde Recepción y triaje, por el arnés del proyecto: la copia de trabajo del r
 1. **Diagnóstico.** El Analista revisa la copia y escribe `diagnostico.md`: stack detectado, páginas, componentes, problemas y lo que falta definir.
 2. **Preguntas.** El Líder junta lo que falta del stack (de todos los agentes) en una sola pregunta para Juanse. El loop se pausa solo en la parte que depende de la respuesta.
 3. **Objetivo y plan.** El Líder escribe `plan.md`: objetivo medible, tareas por agente y criterio de terminado.
-4. **Maqueta.** El Diseñador escribe `maqueta.md` con el branding, las pantallas, sus estados y el recorrido.
-5. **Construcción en paralelo.** El Ingeniero de componentes y el Ingeniero de estado y datos trabajan a la vez, y cada uno escribe su `cambios-<agente>.md`.
+4. **Maqueta (opcional).** El Diseñador escribe `maqueta.md` con el branding, las pantallas, sus estados y el recorrido. Corre solo si el Líder la activa en el plan.
+5. **Construcción en paralelo.** El Ingeniero de componentes y el Ingeniero de estado y datos trabajan a la vez, y cada uno escribe su `cambios-<agente>.md`. El de estado y datos es opcional: corre si el Líder lo activa o si una revisión le devuelve trabajo.
+
+**Router (decisión A63, en modo sombra):** el plan del Líder mide el tamaño del encargo (pequeño, mediano o grande). En un encargo pequeño no caben pasos opcionales; en uno mediano, el más importante que pida el Líder; en uno grande, todos. En modo sombra el router solo anota lo que haría; nadie baja de modelo.
 6. **Revisión en paralelo.** El Tester escribe `reporte-pruebas.md` y el Revisor de calidad, `reporte-revision.md`.
 7. **Corrección.** Si hay fallas, se activa el loop de calidad (sección 5).
 8. **Aprobación.** El Líder escribe `resumen-aprobacion.md` y lo manda al arnés del proyecto.
