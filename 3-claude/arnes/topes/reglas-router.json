@@ -1,5 +1,5 @@
 {
- "version": "0.2.0",
+ "version": "0.3.0",
  "estado": "borrador",
  "nota": "Reglas del router (decisión A50). Modo sombra: decide y anota, no cambia nada. Cambiarlas es cambiar la memoria procedimental: con aprobación de Juanse. Tamaños: pequeno, mediano, grande. null = sin límite (se queda lo de la ficha o todos los opcionales).",
  "pisos": {
@@ -9,6 +9,16 @@
    "nunca_bajan": ["lider-ai-engineering", "revisor-seguridad-costos-ia", "evaluador-ia"],
    "modelo_maximo_por_tamano": {"pequeno": "sonnet", "mediano": null, "grande": null},
    "maximo_opcionales": {"pequeno": 2, "mediano": 4, "grande": null},
+   "activacion": {"corridas_minimas": 5, "ahorro_minimo_usd": 0.02, "ahorro_minimo_pct_tokens": 5.0, "tasa_maxima_pasos_pedidos": 0.2,
+                  "tolerancia_calidad": 1.0, "n_casos_minimos": 10, "exigir_evidencia_e01": true},
+   "freno": {"corridas": 3, "tolerancia_calidad": 1.0, "max_pasos_pedidos": 2}
+  },
+  "frontend-ux": {
+   "modo": "sombra",
+   "activo_por_agente": [],
+   "nunca_bajan": ["lider-frontend", "tester-frontend", "revisor-calidad", "disenador-ux-ui"],
+   "modelo_maximo_por_tamano": {"pequeno": null, "mediano": null, "grande": null},
+   "maximo_opcionales": {"pequeno": 0, "mediano": 1, "grande": null},
    "activacion": {"corridas_minimas": 5, "ahorro_minimo_usd": 0.02, "ahorro_minimo_pct_tokens": 5.0, "tasa_maxima_pasos_pedidos": 0.2,
                   "tolerancia_calidad": 1.0, "n_casos_minimos": 10, "exigir_evidencia_e01": true},
    "freno": {"corridas": 3, "tolerancia_calidad": 1.0, "max_pasos_pedidos": 2}

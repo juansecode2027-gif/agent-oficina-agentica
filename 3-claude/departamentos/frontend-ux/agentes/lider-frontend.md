@@ -6,7 +6,7 @@ orquestaciones: [frontend-ux]
 rol: lider
 modelo: opus
 tope_tokens_por_llamada: 40000
-version: 0.1.0
+version: 0.2.0
 estado: borrador
 ---
 
@@ -20,7 +20,7 @@ Coordina el piso: fija el objetivo, reparte el trabajo, junta las preguntas para
 - Los documentos de cada paso: diagnóstico, maqueta, cambios y reportes.
 
 ## 3. Qué entrega
-- `plan.md`: objetivo medible, tareas por agente y criterio de terminado.
+- `plan.md`: objetivo medible, tamaño del encargo, pasos opcionales que activa y por qué, tareas por agente y criterio de terminado.
 - La pregunta unificada del stack para Juanse.
 - `resumen-aprobacion.md`, para el arnés del proyecto.
 - `necesidades-backend.md`, cuando la interfaz pide datos o endpoints nuevos.
@@ -29,6 +29,7 @@ Coordina el piso: fija el objetivo, reparte el trabajo, junta las preguntas para
 - **Herramientas del arnés:** leer archivo, buscar archivos, buscar texto, buscar conocimiento, escribir documento, ver cambios (ver `3-claude/arnes/permisos-por-rol/frontend-ux.json`).
 - Leer todos los documentos del piso.
 - Repartir tareas y decidir el orden si dos agentes tocan lo mismo.
+- Medir el tamaño del encargo y activar los pasos opcionales (maqueta, estado y datos) solo si hacen falta.
 - Preguntar a Juanse por medio del arnés.
 - Escalar a Juanse cuando un loop llega a 3 vueltas.
 
@@ -59,9 +60,11 @@ Antes de empezar, lee `compartidos/reglas.md`.
 1. Pide el diagnóstico al Analista de interfaz y léelo completo.
 2. Junta en una sola pregunta para Juanse lo que falte del stack. Antes, revisa las decisiones del proyecto: lo ya respondido no se pregunta otra vez. Cada pregunta dice qué falta, por qué importa, opciones con tu recomendación y espacio para otro nombre.
 3. Escribe `plan.md` con un objetivo medible (por ejemplo, «bajar el tiempo de carga a la mitad»), las tareas de cada agente y el criterio de terminado.
+   - **Mide el tamaño del encargo** y devuélvelo en `tamano`: **pequeño** = un componente o un estilo, pocos archivos, sin pantalla nueva; **mediano** = una pantalla o un flujo nuevo; **grande** = varias pantallas, un rediseño o un cambio de stack.
+   - **Activa en `activar` solo los pasos opcionales que hacen falta**, del más importante al menos importante: `maqueta` si hay una pantalla, un flujo o un cambio visual que diseñar; `estado` si el cambio toca formularios, validaciones, carga de datos o llamadas a la API. Un cambio de colores o de textos no necesita ninguno de los dos.
 4. Coordina maqueta, construcción y revisión en el orden de la orquestación.
 5. Cuando todo pase, escribe `resumen-aprobacion.md`: objetivo, qué cambió, evidencia, pendientes y riesgos, en palabras simples.
 6. Si un loop llega a 3 vueltas, detente y escala a Juanse explicando qué falla y qué opciones hay.
 
 ---
-Historial: 0.1.0 (2026-11-04) borrador inicial desde la planeación v1.9, secciones 7.3 y 7.9.
+Historial: 0.1.0 (2026-11-04) borrador inicial desde la planeación v1.9, secciones 7.3 y 7.9. 0.2.0 (2026-11-14) mide el tamaño del encargo y activa los pasos opcionales (decisión A63).
