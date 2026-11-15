@@ -380,8 +380,10 @@ class OtrosPisos(Base):
         self.assertEqual(next(k for k in fe["kpis"] if k["id"] == "corridas")["valor"], 0)
         self.assertEqual(fe["estado_datos"], "parcial")
 
-    def test_sin_rubricas_el_loop_2_de_frontend_sale_disenado(self):
-        loops = {x["id"]: x for x in D.loops(historial=self.hist, piso="frontend-ux")["bloques"]["loops"]}
+    def test_sin_rubricas_el_loop_2_sale_disenado_y_con_rubricas_construido(self):
+        fe = {x["id"]: x for x in D.loops(historial=self.hist, piso="frontend-ux")["bloques"]["loops"]}
+        self.assertEqual(fe["verificacion"]["estado"], "construido")            # Frontend ya tiene rúbricas (A64)
+        loops = {x["id"]: x for x in D.loops(historial=self.hist, piso="backend-apis")["bloques"]["loops"]}
         self.assertEqual(loops["verificacion"]["estado"], "diseñado")
         self.assertEqual(loops["verificacion"]["motivo"], "Faltan las rúbricas")
 
