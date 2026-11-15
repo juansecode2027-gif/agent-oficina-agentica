@@ -105,7 +105,7 @@ class ArchivoDeReglas(unittest.TestCase):
         r = cargar_router("ai-engineering", set(PERFILES))
         self.assertEqual(r.modo, "sombra")
         self.assertEqual(r.reglas["activo_por_agente"], [])
-        self.assertIsNone(cargar_router("frontend-ux", set()))     # un piso sin sección corre sin router
+        self.assertIsNone(cargar_router("backend-apis", set()))    # un piso sin sección corre sin router
         self.assertEqual(json.loads(REGLAS.read_text(encoding="utf-8"))["estado"], "borrador")
 
     def test_reglas_mal_escritas_se_rechazan(self):
@@ -205,6 +205,83 @@ class EnElMotor(unittest.TestCase):
                          ("sombra", "pequeno", sorted(OPCIONALES[2:]), False))
         self.assertEqual([b["paso"] for b in h["modelos_que_bajan"]], ["diseno"])
         self.assertEqual(h["tokens_de_pasos_que_sobraban"], 3 * 1_000)          # 3 opcionales de 1.000 tokens que en sombra sí corrieron
+
+
+
+class Frontend(unittest.TestCase):
+    """Decisión A63: el router de Frontend recorta maqueta y estado y datos según el tamaño; nadie baja de modelo."""
+
+    G = cargar_grafo(RAIZ_CLAUDE / "arnes" / "grafo" / "frontend-ux.json")
+    P = cargar_perfiles(RAIZ_CLAUDE / "departamentos" / "frontend-ux" / "agentes")
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
+        self.addCleanup(self.tmp.cleanup)
+        self.raiz = Path(self.tmp.name)
+
+    def router(self, **cambios):
+        r = cargar_router("frontend-ux", set(self.P))
+        return Router({**r.reglas, **cambios})
+
+    def correr(self, tamano="pequeno", activar=("maqueta", "estado"), modo="sombra", extra=None):
+        guion = {("plan", 1): Resultado(tokens_entrada=500, tokens_salida=500, resumen="plan", tamano=tamano, activar=list(activar))}
+        guion.update(extra or {})
+        self.ej = ConModelo(guion)
+        trazas = Trazas.de_grafo(self.G, "f1", self.raiz)
+        r = Motor(self.G, self.P, self.ej, trazas, AprobadorFijo(True), router=self.router(modo=modo)).correr(repo="repo-x")
+        self.eventos = leer("f1", self.raiz)
+        return r
+
+    def corridos(self):
+        return [p for p, _, _ in self.ej.modelos]
+
+    def test_el_grafo_mide_el_tamano_en_el_plan_y_tiene_dos_opcionales(self):
+        validar_grafo(self.G, self.P)
+        pasos = {p["id"]: p for p in self.G["pasos"]}
+        self.assertTrue(pasos["plan"].get("mide_tamano"))
+        self.assertEqual(sorted(p["id"] for p in self.G["pasos"] if p.get("opcional")), ["estado", "maqueta"])
+
+    def test_las_reglas_de_frontend_son_validas_y_arrancan_en_sombra(self):
+        r = cargar_router("frontend-ux", set(self.P))
+        self.assertEqual((r.modo, r.reglas["activo_por_agente"]), ("sombra", []))
+        self.assertEqual(r.reglas["maximo_opcionales"], {"pequeno": 0, "mediano": 1, "grande": None})
+        self.assertEqual(set(r.reglas["modelo_maximo_por_tamano"].values()), {None})            # sin Haiku: nadie baja de modelo
+
+    def test_en_sombra_un_encargo_pequeno_anota_que_sobran_los_dos_pero_corren(self):
+        self.assertEqual(self.correr().estado, "aprobada")
+        rp = [e for e in self.eventos if e["tipo"] == "ruta_pasos"][0]
+        self.assertEqual((rp["quedan"], sorted(rp["sobran"]), rp["aplicada"]), ([], ["estado", "maqueta"], False))
+        self.assertTrue({"maqueta", "estado"} <= set(self.corridos()))
+        self.assertEqual(resumen_de_corrida(self.eventos)["router"]["pasos_que_sobran"], ["estado", "maqueta"])
+
+    def test_activo_pequeno_no_corre_ninguno_y_nadie_cambia_de_modelo(self):
+        self.correr(modo="activo")
+        self.assertFalse({"maqueta", "estado"} & set(self.corridos()))
+        self.assertIn(("plan", 1, "opus"), self.ej.modelos)
+        self.assertTrue(all(m == self.P[a].modelo for a, m in ((self.agente(p), m) for p, _, m in self.ej.modelos)))
+
+    def agente(self, paso_id):
+        return next(p["agente"] for p in self.G["pasos"] if p["id"] == paso_id)
+
+    def test_activo_mediano_corre_solo_el_mas_importante(self):
+        self.correr(tamano="mediano", activar=("maqueta", "estado"), modo="activo")
+        self.assertIn("maqueta", self.corridos())
+        self.assertNotIn("estado", self.corridos())
+
+    def test_grande_corre_todos_los_que_pide_el_lider(self):
+        self.correr(tamano="grande", modo="activo")
+        self.assertTrue({"maqueta", "estado"} <= set(self.corridos()))
+
+    def test_lo_que_el_lider_no_activa_no_corre_aunque_sea_grande(self):
+        self.correr(tamano="grande", activar=(), modo="activo")
+        self.assertFalse({"maqueta", "estado"} & set(self.corridos()))
+        motivos = {e["paso"]: e["motivo"] for e in self.eventos if e["tipo"] == "paso_omitido"}
+        self.assertIn("líder", motivos["maqueta"])
+
+    def test_si_las_pruebas_devuelven_trabajo_a_estado_ese_paso_corre(self):
+        bloquea = Resultado(tokens_entrada=100, tokens_salida=100, hallazgos=[{"gravedad": "bloquea", "responsable": "ingeniero-estado-datos"}])
+        self.correr(modo="activo", extra={("pruebas", 1): bloquea})
+        self.assertIn("estado", self.corridos())
 
 
 if __name__ == "__main__":

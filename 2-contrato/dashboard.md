@@ -44,6 +44,7 @@ Parámetros: `alcance`, `repo` (solo en proyectos), `route` (el que ya usa el da
 |---|---|---|
 | Alcances y rutas | `3-claude/memoria/feed/dashboard/alcances.json` | `2-contrato/datos-ejemplo/dashboard/alcances.ejemplo.json` |
 | Una sección | `3-claude/memoria/feed/dashboard/<alcance>/<ruta>.json` | `2-contrato/datos-ejemplo/dashboard/<alcance>/<ruta>.ejemplo.json` |
+| Loops de un departamento (§14) | `3-claude/memoria/feed/dashboard/oficina-ai/loops--<departamento>.json` | `2-contrato/datos-ejemplo/dashboard/oficina-ai/loops--<departamento>.ejemplo.json` (hoy, el de `frontend-ux`) |
 | Sección Claude Enterprise (§13) | `3-claude/memoria/feed/dashboard/oficina-ai/enterprise.json` | `2-contrato/datos-ejemplo/dashboard/oficina-ai/enterprise.ejemplo.json` |
 
 `<alcance>` es `oficina-ai`, `proyectos` (todos los repositorios) o `proyectos--<repo>` (un repositorio).
@@ -269,3 +270,25 @@ Es una **sección propia**: ruta `enterprise`, botón **«7 · Claude Enterprise
 
 ### Color
 El acento de la sección es el **rosa intenso destacado** (§8): su botón es el único relleno. Dentro de la sección, los asientos van en un **color neutro** (gris del tema) y el uso en el **azul** de los datos: así se ve cuánto es fijo y cuánto es actividad. La línea del tope y los umbrales siguen el sistema B (§10): ámbar desde el 80 %, rojo desde el 100 %.
+
+## 14. Loops por departamento (ampliación del 2026-11-14, decisión A62)
+
+La sección **2 · Loops** deja de mostrar solo AI Engineering: **cada departamento que tiene un grafo de trabajo tiene su propio monitor de Loops**, con su grafo, sus corridas, sus indicadores y el estado de sus cuatro loops.
+
+### Archivos
+- `oficina-ai/loops--<departamento>.json`, uno por departamento con grafo: hoy `ai-engineering`, `frontend-ux`, `backend-apis`, `datos-sql`, `marketing-digital` y `recepcion-triaje`. Mismo formato que `loops.json` (§7); cambia `alcance.departamento`.
+- `oficina-ai/loops.json` se mantiene igual (es el de AI Engineering) para no romper lo que ya lo lee.
+- Ejemplo: `oficina-ai/loops--frontend-ux.ejemplo.json`, con tres corridas inventadas.
+- `alcances.json` → cada elemento de `departamentos[]` trae **`con_loops`**: verdadero si el departamento tiene grafo. Costos y eficiencia, y DevOps y nube, hoy no tienen.
+
+### Cómo se elige
+1. En la sección Loops, el departamento sale del parámetro `departamento` de la dirección: `?alcance=oficina-ai&route=loops&departamento=frontend-ux`. Sin parámetro, AI Engineering.
+2. Orden de búsqueda: `loops--<departamento>.json` real → su ejemplo → si no hay ejemplo de ese departamento, se muestra su grafo vacío con «sin datos todavía» (nunca los datos de otro departamento).
+3. Un departamento con `con_loops: false` aparece en el selector deshabilitado, con la nota «Este departamento todavía no tiene loops».
+
+### Reglas
+- El estado de cada loop es el del departamento: por ejemplo, Frontend tiene el Loop 2 «diseñado» porque todavía no tiene rúbricas, aunque AI Engineering lo tenga «construido».
+- Marketing digital tiene dos grafos (libros y videos). Por ahora se publica el primero (`marketing-digital/libros`). El de videos queda para cuando se pida.
+- **Cada nodo del grafo trae `agente_nombre`**: el nombre real del agente («Analista de interfaz», «Líder Frontend»). Es `null` en las puertas de aprobación, que no tienen agente. La pantalla muestra este nombre y **no lo arma a partir del identificador** (`agente`).
+- Nada de esto trae texto de los agentes: solo nombres de pasos, conteos, tokens y dólares.
+

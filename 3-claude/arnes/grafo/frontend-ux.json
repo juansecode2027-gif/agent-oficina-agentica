@@ -21,11 +21,13 @@
     },
     {
       "id": "plan",
-      "agente": "lider-frontend"
+      "agente": "lider-frontend",
+      "mide_tamano": true
     },
     {
       "id": "maqueta",
-      "agente": "disenador-ux-ui"
+      "agente": "disenador-ux-ui",
+      "opcional": true
     },
     {
       "id": "componentes",
@@ -35,7 +37,8 @@
     {
       "id": "estado",
       "agente": "ingeniero-estado-datos",
-      "grupo_paralelo": "construir"
+      "grupo_paralelo": "construir",
+      "opcional": true
     },
     {
       "id": "revision-diseno",

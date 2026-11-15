@@ -61,42 +61,50 @@
     {
      "id": "ai-engineering",
      "nombre": "AI Engineering",
-     "activo": true
+     "activo": true,
+     "con_loops": true
     },
     {
      "id": "frontend-ux",
      "nombre": "Frontend y UX",
-     "activo": false
+     "activo": false,
+     "con_loops": true
     },
     {
      "id": "backend-apis",
      "nombre": "Backend y APIs",
-     "activo": false
+     "activo": false,
+     "con_loops": true
     },
     {
      "id": "datos-sql",
      "nombre": "Datos y SQL",
-     "activo": false
+     "activo": false,
+     "con_loops": true
     },
     {
      "id": "marketing-digital",
      "nombre": "Marketing digital",
-     "activo": false
+     "activo": false,
+     "con_loops": true
     },
     {
      "id": "recepcion-triaje",
      "nombre": "Recepción y triaje",
-     "activo": false
+     "activo": false,
+     "con_loops": true
     },
     {
      "id": "costos-eficiencia",
      "nombre": "Costos y eficiencia",
-     "activo": false
+     "activo": false,
+     "con_loops": false
     },
     {
      "id": "devops-cloud",
      "nombre": "DevOps y nube",
-     "activo": false
+     "activo": false,
+     "con_loops": false
     }
    ]
   },

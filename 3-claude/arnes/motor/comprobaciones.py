@@ -15,6 +15,9 @@ from __future__ import annotations
 
 import json
 import re
+import shutil
+import subprocess
+import unicodedata
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable
@@ -183,6 +186,169 @@ def afirmaciones_con_fuente(ctx: Contexto) -> Veredicto:
     return Veredicto(True, f"{verificadas} de {total} fuentes citadas se verificaron contra los datos" + (f" ({sin} sin comprobar)" if sin else ""))
 
 
+# ---------- Frontend: mejorar un repositorio que ya tiene su frontend (decisión A64) ----------
+EXT_ESTILO = (".css", ".scss", ".sass", ".less", ".ts", ".tsx", ".js", ".jsx", ".vue", ".svelte", ".html")
+EXT_INTERFAZ = (".tsx", ".jsx", ".ts", ".js", ".vue", ".svelte", ".css", ".scss")
+NO_FUENTE = ("node_modules/", "dist/", "build/", ".next/", "coverage/")
+PRUEBA = re.compile(r"(\.test\.|\.spec\.|(^|/)__tests__/|(^|/)tests?/)")
+COLOR = re.compile(r"#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?)\([^)]*\)")
+FUENTE_TIPO = re.compile(r"""font-family\s*:\s*([^;}\n]+)|fontFamily\s*:\s*\[?\s*["']([^"'\]\n]+)""")
+MAX_ARCHIVOS_BASE = 3000
+
+
+def _sin_tildes(t: str) -> str:
+    return "".join(c for c in unicodedata.normalize("NFD", t.lower()) if unicodedata.category(c) != "Mn")
+
+
+def _colores(texto: str) -> set[str]:
+    out = set()
+    for m in COLOR.finditer(texto):
+        c = re.sub(r"\s+", "", m.group(0).lower())
+        if c.startswith("#") and len(c) not in (4, 5, 7, 9):
+            continue
+        out.add(c)
+    return out
+
+
+def _fuentes(texto: str) -> set[str]:
+    out = set()
+    for m in FUENTE_TIPO.finditer(texto):
+        v = (m.group(1) or m.group(2) or "").split(",")[0].strip().strip("'\"").lower()
+        if v and not v.startswith(("var(", "inherit", "theme(")):
+            out.add(v)
+    return out
+
+
+def _es_fuente(ruta: str, ext: tuple[str, ...]) -> bool:
+    return ruta.endswith(ext) and not any(x in ruta for x in NO_FUENTE) and not ruta.endswith("package-lock.json")
+
+
+def diagnostico_documentado(ctx: Contexto) -> Veredicto:
+    """R1: el diagnóstico deja escrito el stack, el branding y la estructura que el repositorio ya tenía (la referencia de lo demás)."""
+    if "analista-interfaz" not in ctx.trabajaron:
+        return Veredicto(None, "el Analista de interfaz todavía no hizo el diagnóstico")
+    carpeta = ctx.docs / "analista-interfaz"
+    docs = sorted(carpeta.glob("diagnostico*.md")) if carpeta.is_dir() else []
+    if not docs:
+        return Veredicto(False, "no está `diagnostico.md` del Analista de interfaz", ("analista-interfaz",))
+    texto = _sin_tildes(docs[0].read_text(encoding="utf-8"))
+    faltan = [p for p in ("stack", "branding", "estructura") if p not in texto]
+    return Veredicto(not faltan, f"al diagnóstico le falta documentar: {', '.join(faltan)}" if faltan else
+                     "el diagnóstico documenta stack, branding y estructura", ("analista-interfaz",) if faltan else ())
+
+
+def stack_sin_cambios(ctx: Contexto) -> Veredicto:
+    """R2: ninguna dependencia nueva, quitada o con cambio de versión mayor en `package.json`."""
+    antes_txt = _git(ctx.copia.ruta, "show", f"{ctx.copia.base}:package.json", check=False).stdout
+    ahora = ctx.copia.ruta / "package.json"
+    if not antes_txt.strip() or not ahora.is_file():
+        return Veredicto(None, "el repositorio no tiene `package.json`: no es un proyecto de JavaScript")
+    try:
+        antes, despues = json.loads(antes_txt), json.loads(ahora.read_text(encoding="utf-8"))
+    except ValueError:
+        return Veredicto(None, "`package.json` no se pudo leer como JSON")
+
+    def deps(d):
+        out = {}
+        for k in ("dependencies", "devDependencies", "peerDependencies"):
+            out.update(d.get(k) or {})
+        return out
+
+    def mayor(v):
+        m = re.search(r"\d+", str(v))
+        return m.group(0) if m else str(v)
+
+    a, d = deps(antes), deps(despues)
+    nuevas = sorted(set(d) - set(a))
+    quitadas = sorted(set(a) - set(d))
+    cambio_mayor = sorted(k for k in set(a) & set(d) if mayor(a[k]) != mayor(d[k]))
+    partes = [f"{t}: {', '.join(l[:6])}" for t, l in (("nuevas", nuevas), ("quitadas", quitadas), ("con cambio de versión mayor", cambio_mayor)) if l]
+    return Veredicto(not partes, "dependencias " + "; ".join(partes) if partes else f"las {len(a)} dependencias siguen igual")
+
+
+def branding_sin_cambios(ctx: Contexto) -> Veredicto:
+    """R3: lo agregado no trae colores ni tipografías que el repositorio no tenía."""
+    archivos = [r for r in _git(ctx.copia.ruta, "ls-tree", "-r", "--name-only", ctx.copia.base, check=False).stdout.splitlines() if _es_fuente(r, EXT_ESTILO)]
+    if not archivos:
+        return Veredicto(None, "el repositorio no tiene archivos de estilos ni de interfaz para comparar")
+    colores, fuentes = set(), set()
+    for r in archivos[:MAX_ARCHIVOS_BASE]:
+        texto = _git(ctx.copia.ruta, "show", f"{ctx.copia.base}:{r}", check=False).stdout
+        colores |= _colores(texto)
+        fuentes |= _fuentes(texto)
+    nuevos_c: dict[str, set[str]] = {}
+    nuevos_f: dict[str, set[str]] = {}
+    for archivo, linea in _lineas_agregadas(ctx):
+        if not _es_fuente(archivo, EXT_ESTILO):
+            continue
+        for c in _colores(linea) - colores:
+            nuevos_c.setdefault(c, set()).add(archivo)
+        for f in _fuentes(linea) - fuentes:
+            nuevos_f.setdefault(f, set()).add(archivo)
+    if nuevos_c or nuevos_f:
+        partes = []
+        if nuevos_c:
+            partes.append(f"{len(nuevos_c)} color(es) que el repositorio no tenía: " + ", ".join(sorted(nuevos_c)[:6]))
+        if nuevos_f:
+            partes.append(f"{len(nuevos_f)} tipografía(s) nueva(s): " + ", ".join(sorted(nuevos_f)[:4]))
+        donde = sorted({a for s_ in list(nuevos_c.values()) + list(nuevos_f.values()) for a in s_})
+        return Veredicto(False, "; ".join(partes) + f" (en {_lista(donde, 4)})")
+    return Veredicto(True, f"lo agregado usa solo colores y tipografías que ya existían ({len(colores)} colores y {len(fuentes)} tipografías en el repositorio)")
+
+
+def estructura_sin_cambios(ctx: Contexto) -> Veredicto:
+    """R4: ningún archivo borrado, movido ni renombrado (un renombre aparece como borrado + nuevo)."""
+    borrados = [r for e, r in ctx.cambios() if e == "D"]
+    return Veredicto(not borrados, f"{len(borrados)} archivo(s) borrados, movidos o renombrados: {_lista(borrados)}" if borrados else
+                     f"ningún archivo se borró, movió ni renombró ({len(ctx.cambios())} cambios)")
+
+
+def compila_y_tipa(ctx: Contexto) -> Veredicto:
+    """N1: TypeScript no da errores. Usa el TypeScript que ya está instalado en la copia; nunca instala nada ni usa internet."""
+    raiz = ctx.copia.ruta
+    if not (raiz / "tsconfig.json").is_file():
+        return Veredicto(None, "el repositorio no tiene `tsconfig.json`: no hay tipos que revisar")
+    tsc = raiz / "node_modules" / "typescript" / "bin" / "tsc"
+    node = shutil.which("node")
+    if not tsc.is_file() or not node:
+        return Veredicto(None, "las dependencias no están instaladas en la copia (instalarlas pide la autorización de Juanse para ese repositorio)")
+    try:
+        r = subprocess.run([node, str(tsc), "--noEmit", "-p", "."], cwd=str(raiz), capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=600)
+    except subprocess.TimeoutExpired:
+        return Veredicto(None, "la revisión de tipos tardó más de 10 minutos")
+    errores = [l for l in (r.stdout + r.stderr).splitlines() if "error TS" in l]
+    if r.returncode == 0:
+        return Veredicto(True, "TypeScript no encontró errores")
+    return Veredicto(False, f"{len(errores)} error(es) de TypeScript; los primeros: " + " | ".join(e.strip()[:140] for e in errores[:3]))
+
+
+def antes_y_despues(ctx: Contexto) -> Veredicto:
+    """M6: cada ingeniero que cambió algo lo explica en su `cambios-<agente>.md` con un «Antes» y un «Después»."""
+    editores = sorted({a for a in ctx.trabajaron if "editar-codigo" in ctx.permisos.get("agentes", {}).get(a, {}).get("herramientas", [])})
+    if not editores:
+        return Veredicto(None, "ningún agente que edita código trabajó todavía")
+    faltan = []
+    for a in editores:
+        f = ctx.docs / a / f"cambios-{a}.md"
+        texto = _sin_tildes(f.read_text(encoding="utf-8")) if f.is_file() else ""
+        if not ("antes" in texto and "despues" in texto):
+            faltan.append(a)
+    return Veredicto(not faltan, f"sin «Antes» y «Después» en el documento de: {', '.join(faltan)}" if faltan else
+                     f"los {len(editores)} ingenieros documentaron su antes y su después", tuple(faltan))
+
+
+def pruebas_de_lo_tocado(ctx: Contexto) -> Veredicto:
+    """P1: si se cambiaron archivos de interfaz, también cambiaron (o se agregaron) pruebas."""
+    vivos = [r for e, r in ctx.cambios() if e != "D"]
+    interfaz = [r for r in vivos if _es_fuente(r, EXT_INTERFAZ) and not PRUEBA.search(r) and "config" not in r.rsplit("/", 1)[-1]]
+    pruebas_ = [r for r in vivos if PRUEBA.search(r)]
+    if not interfaz:
+        return Veredicto(True, "no se tocaron archivos de interfaz")
+    if not pruebas_:
+        return Veredicto(False, f"se cambiaron {len(interfaz)} archivo(s) de interfaz ({_lista(interfaz, 4)}) y ninguna prueba", ("tester-frontend",))
+    return Veredicto(True, f"{len(interfaz)} archivo(s) de interfaz y {len(pruebas_)} de pruebas cambiados")
+
+
 COMPROBACIONES: dict[str, Callable[[Contexto], Veredicto]] = {
     "E3": pruebas, "B2": pruebas,
     "E5": rutas_del_dueno, "B3": rutas_del_dueno,
@@ -191,6 +357,10 @@ COMPROBACIONES: dict[str, Callable[[Contexto], Veredicto]] = {
     "S5": zonas_protegidas,
     "C1": topes,
     "E9": afirmaciones_con_fuente, "B7": afirmaciones_con_fuente,
+    # Frontend (A64): mejorar un repositorio que ya tiene su frontend
+    "R1": diagnostico_documentado, "R2": stack_sin_cambios, "R3": branding_sin_cambios, "R4": estructura_sin_cambios,
+    "N1": compila_y_tipa, "N2": pruebas, "N3": rutas_del_dueno, "N5": secretos, "N6": afirmaciones_con_fuente,
+    "M6": antes_y_despues, "P1": pruebas_de_lo_tocado,
 }
 
 
