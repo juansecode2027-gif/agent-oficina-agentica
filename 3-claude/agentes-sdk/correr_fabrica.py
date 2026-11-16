@@ -128,7 +128,8 @@ def correr(piso: str, encargo: str, *, repo: Path = RAIZ_REPO, claude_exe: str |
            max_turnos: int = MAX_TURNOS, timeout: int = 1200, corrida: str | None = None, raiz_corridas: Path | None = None,
            raiz_trazas: Path | None = None, carpeta_solicitudes: Path | None = None, correr_pruebas: bool = True, runner=subprocess.run,
            salida=print, estado: Estado | None = None, sembrar: tuple[str, ...] = ("3-claude/db/rag.sqlite",),
-           carpeta_historial: Path | None = None, usar_router: bool = True, reglas_router: Path | None = None, enfoque: str | None = None) -> dict:
+           carpeta_historial: Path | None = None, usar_router: bool = True, reglas_router: Path | None = None, enfoque: str | None = None,
+           caso: str | None = None) -> dict:
     perfiles = {k: replace(v, tope_tokens_por_llamada=tope_paso) for k, v in cargar_perfiles(RAIZ_CLAUDE / "departamentos" / piso / "agentes").items()}
     grafo = next(g for g in (cargar_grafo(f) for f in sorted((RAIZ_CLAUDE / "arnes" / "grafo").glob("*.json"))) if g["piso"] == piso and g["id"] == piso)
     corrida = corrida or f"fab-{piso}-{datetime.now():%Y%m%d-%H%M%S}"
@@ -150,7 +151,7 @@ def correr(piso: str, encargo: str, *, repo: Path = RAIZ_REPO, claude_exe: str |
                   carpeta_solicitudes=carpeta_solicitudes if carpeta_solicitudes is not None else RAIZ_CLAUDE / "catalogo-herramientas" / "solicitudes",
                   router=router)
     try:
-        r = motor.correr(repo=Path(repo).name)
+        r = motor.correr(repo=Path(repo).name, caso=caso)
     finally:
         if estado:
             estado.indexar(corrida)
@@ -199,6 +200,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--raiz-trazas", help="dónde guardar las trazas crudas (por defecto, junto al código; o OFICINA_RAIZ_TRAZAS)")
     ap.add_argument("--raiz-corridas", help="dónde guardar copias y documentos (por defecto, arnes/estado-local; o OFICINA_RAIZ_CORRIDAS)")
     ap.add_argument("--enfoque", help="enfoque de rúbrica del repositorio (tokens, procesos, tokens-procesos, objetivo, calidad-seguridad); sin él, la rúbrica base del piso")
+    ap.add_argument("--caso", help="id del caso de prueba (por ejemplo f01): marca la corrida para compararla con otra versión (A67)")
     ap.add_argument("--sin-router", action="store_true", help="corre sin el router (ni siquiera en modo sombra)")
     ap.add_argument("--sin-historial", action="store_true", help="no escribir el resumen limpio en 3-claude/evals/historial/")
     ap.add_argument("--permitir-temporal", action="store_true", help="correr aunque las trazas o las corridas queden en la carpeta temporal (se pueden perder)")
@@ -245,7 +247,7 @@ def main(argv: list[str] | None = None) -> int:
         res = correr(args.piso, encargo, repo=Path(args.repo), aprobador=aprobador, tope_paso=args.tope_paso, max_turnos=args.max_turnos,
                      timeout=args.timeout, correr_pruebas=not args.sin_pruebas, estado=estado, corrida=corrida, raiz_trazas=raiz_trazas,
                      raiz_corridas=raiz_corridas, carpeta_historial=None if args.sin_historial else CARPETA_HISTORIAL,
-                     usar_router=not args.sin_router, enfoque=args.enfoque)
+                     usar_router=not args.sin_router, enfoque=args.enfoque, caso=args.caso)
     finally:
         if estado:
             estado.close()

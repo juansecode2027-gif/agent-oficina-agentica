@@ -94,7 +94,7 @@ def resumen_de_corrida(eventos: list[dict]) -> dict:
     return {
         "version": VERSION_HISTORIAL,
         "corrida": eventos[0]["corrida"], "piso": eventos[0].get("piso"), "orquestacion": eventos[0].get("orquestacion"),
-        "repositorio_codigo": codigo_corto(inicio.get("repositorio")),
+        "repositorio_codigo": codigo_corto(inicio.get("repositorio")), "caso": inicio.get("caso"),
         "inicio": inicio.get("ts") or eventos[0].get("ts"), "fin": fin.get("ts") or eventos[-1].get("ts"),
         "segundos": _segundos(inicio.get("ts") or eventos[0].get("ts"), fin.get("ts") or eventos[-1].get("ts")),
         "estado": fin.get("estado", "sin cerrar"), "vueltas": fin.get("vueltas", 0), "tokens": fin.get("tokens", sum(p["tokens"] for p in pasos)),
