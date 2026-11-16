@@ -21,7 +21,7 @@ from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 
-from trazas import RAIZ_CLAUDE, RAIZ_EPISODICA, leer, tapar_secretos
+from trazas import RAIZ_CLAUDE, RAIZ_EPISODICA, es_tramo, leer, tapar_secretos
 
 RUTA_DB = RAIZ_CLAUDE / "db" / "sistema.sqlite"
 VERSION_ESQUEMA = 1
@@ -158,7 +158,8 @@ class Estado:
         base = Path(raiz or RAIZ_EPISODICA) / "crudas"
         with self.tx() as c:
             c.execute("DELETE FROM eventos")
-        return sum(self.indexar(f.stem, raiz) for f in sorted(base.rglob("*.jsonl")))
+        # los tramos de una corrida reanudada (`--r1`) no son corridas: entran con la suya
+        return sum(self.indexar(f.stem, raiz) for f in sorted(base.rglob("*.jsonl")) if not es_tramo(f.stem))
 
     # ---------- consultas útiles ----------
     def tokens_por_piso(self) -> list[dict]:

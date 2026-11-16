@@ -27,4 +27,4 @@ En la aprobación final, Juanse ve todas las solicitudes de la corrida agrupadas
 
 El contador sirve para decidir con datos: un pedido que llega muchas veces merece entrar al catálogo; uno que llegó una vez, quizá no.
 
-Completar solo la parte que quedó sin hacer, sin repetir toda la corrida, está aplazado (P30).
+Para completar solo la parte que quedó sin hacer, sin repetir toda la corrida: aprueba la solicitud aquí y corre `correr_fabrica.py --reanudar <corrida> --completar <paso> --real` (P30, decisión A68). Si alguna solicitud de ese paso no está `aprobada`, no corre.

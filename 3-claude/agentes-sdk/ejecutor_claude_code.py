@@ -387,6 +387,26 @@ class EjecutorClaudeCode:
                 self._pendientes.setdefault(h.get("responsable", ""), []).append(h)
         return res
 
+    def recuperar(self, perfil: Perfil, paso: dict, intento: int, res: Resultado) -> None:
+        """Rehace la memoria del ejecutor con un paso guardado antes del corte, SIN llamar a Claude (reanudar, A68):
+        lo que ya hicieron los pasos anteriores, las correcciones pendientes de cada agente y las fuentes ya verificadas."""
+        archivo = self.docs / perfil.id / f"verificacion-fuentes-{paso['id']}-{intento}.json"
+        veri = json.loads(archivo.read_text(encoding="utf-8")) if archivo.is_file() else []
+        with self._lock:
+            self._pendientes.pop(perfil.id, None)   # al empezar, el paso se llevó sus correcciones (como en armar)
+            self._afirmaciones = [a for a in self._afirmaciones if (a["paso"], a["agente"]) != (paso["id"], perfil.id)]
+            if veri:
+                self._afirmaciones.append({"paso": paso["id"], "agente": perfil.id, **{k: v for k, v in resumen_fuentes(veri).items() if k != "indices_falsos"},
+                                           "falsas": [{"i": v["i"], "tipo": v["tipo"], "motivo": v["motivo"]} for v in veri if v["ok"] is False]})
+            self._historial.append({"paso": paso["id"], "agente": perfil.id, "resumen": res.resumen, "documento": res.documento})
+            for h in res.hallazgos:
+                self._pendientes.setdefault(h.get("responsable", ""), []).append(h)
+
+    def agregar_pendiente(self, agente: str, descripcion: str) -> None:
+        """Una indicación para el próximo paso de ese agente (completar lo que quedó sin hacer, P30)."""
+        with self._lock:
+            self._pendientes.setdefault(agente, []).append({"gravedad": "importante", "responsable": agente, "descripcion": descripcion})
+
     def _tipo_y_pedido(self, x: dict) -> tuple[str, str]:
         herramienta, motivo = x.get("herramienta", ""), str(x.get("motivo", ""))
         objetivo = str(x.get("objetivo", "")).replace("\\", "/")

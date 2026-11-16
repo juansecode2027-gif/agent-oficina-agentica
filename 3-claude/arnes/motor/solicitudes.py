@@ -100,6 +100,12 @@ def registrar(solicitudes: list[dict], carpeta: Path, corrida: str, hoy: str | N
     return tocados
 
 
+def estado_de(tipo: str, pedido: str, carpeta: Path) -> str | None:
+    """El estado que Juanse le puso a un pedido (pendiente, aprobada, rechazada o aplazada); None si no tiene archivo."""
+    ruta = Path(carpeta) / f"{id_de(tipo if tipo in TIPOS else 'otro', _una_linea(pedido))}.md"
+    return _leer(ruta)["meta"].get("estado") if ruta.is_file() else None
+
+
 def texto_aprobacion(solicitudes: list[dict]) -> str:
     """Lo que Juanse lee en la aprobación: cada pedido, quién lo pidió y qué parte del trabajo quedó sin hacer."""
     agrupadas: dict[tuple[str, str], dict] = {}
