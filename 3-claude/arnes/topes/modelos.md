@@ -1,29 +1,40 @@
 # Modelos por agente · AI Engineering
 
-> Generado por `estimador_gasto.py --escribir` a partir de las fichas de `departamentos/ai-engineering/agentes/`. **No se edita a mano**: se cambia la ficha o `evidencia-modelos.json` y se vuelve a generar. Una prueba comprueba que este archivo no se quede distinto de las fichas.
+> Generado por `estimador_gasto.py --escribir` a partir de las fichas de `departamentos/ai-engineering/agentes/` y del historial de corridas (`evals/historial/`). **No se edita a mano**: se cambia la ficha o `evidencia-modelos.json` y se vuelve a generar. Una prueba comprueba que este archivo no se quede distinto de las fichas.
 
 ## La regla
 
 El modelo más barato que cumpla: **Opus** para liderar, diseñar y revisar seguridad (decisiones difíciles de deshacer); **Sonnet** para quienes escriben, analizan o revisan a volumen; **Haiku** para lo mecánico (hoy ningún agente lo usa). La temperatura **no se puede fijar** con Claude Code: el determinismo se logra con reglas en código, salida estructurada y rúbricas.
 
-## La tabla
+## La tabla (punto M1 del checklist)
 
-| Agente | Modelo | Tope por llamada | Por qué | Costo por paso mínimo (US$) | Evidencia |
-|---|---|--:|---|--:|---|
-| Analista de IA | Sonnet | 40.000 | Escribe, analiza o revisa a buen volumen dentro del tope por llamada; el revisor siempre es otro agente. | 0,05 a 0,08 | pendiente: experimento E01 |
-| Líder AI Engineering | Opus | 40.000 | Decide o revisa cosas difíciles de deshacer (diseño, plan, seguridad), así que se paga el modelo más capaz. | ≈ 0,15 | pendiente: experimento E01 |
-| Arquitecto de agentes y orquestación | Opus | 40.000 | Decide o revisa cosas difíciles de deshacer (diseño, plan, seguridad), así que se paga el modelo más capaz. | ≈ 0,15 | pendiente: experimento E01 |
-| Evaluador de IA | Sonnet | 40.000 | Escribe, analiza o revisa a buen volumen dentro del tope por llamada; el revisor siempre es otro agente. | 0,05 a 0,08 | pendiente: experimento E01 |
-| Ingeniero de modelo y costo | Sonnet | 40.000 | Escribe, analiza o revisa a buen volumen dentro del tope por llamada; el revisor siempre es otro agente. | 0,05 a 0,08 | pendiente: experimento E01 |
-| Ingeniero de herramientas y permisos | Sonnet | 40.000 | Escribe, analiza o revisa a buen volumen dentro del tope por llamada; el revisor siempre es otro agente. | 0,05 a 0,08 | pendiente: experimento E01 |
-| Ingeniero de memoria y RAG | Sonnet | 40.000 | Escribe, analiza o revisa a buen volumen dentro del tope por llamada; el revisor siempre es otro agente. | 0,05 a 0,08 | pendiente: experimento E01 |
-| Ingeniero de trazas y mejora | Sonnet | 40.000 | Escribe, analiza o revisa a buen volumen dentro del tope por llamada; el revisor siempre es otro agente. | 0,05 a 0,08 | pendiente: experimento E01 |
-| Ingeniero de prompts | Sonnet | 40.000 | Escribe, analiza o revisa a buen volumen dentro del tope por llamada; el revisor siempre es otro agente. | 0,05 a 0,08 | pendiente: experimento E01 |
-| Ingeniero de arnés | Sonnet | 40.000 | Escribe, analiza o revisa a buen volumen dentro del tope por llamada; el revisor siempre es otro agente. | 0,05 a 0,08 | pendiente: experimento E01 |
-| Ingeniero de orquestación | Sonnet | 40.000 | Escribe, analiza o revisa a buen volumen dentro del tope por llamada; el revisor siempre es otro agente. | 0,05 a 0,08 | pendiente: experimento E01 |
-| Revisor de seguridad y costos de IA | Opus | 40.000 | Decide o revisa cosas difíciles de deshacer (diseño, plan, seguridad), así que se paga el modelo más capaz. | ≈ 0,15 | pendiente: experimento E01 |
+| Agente | Modelo | Tope por llamada | Por qué | Costo por paso (US$) | Latencia por paso | Acierto al primer intento | Evidencia |
+|---|---|--:|---|--:|--:|--:|---|
+| Analista de IA | Sonnet | 40.000 | Escribe, analiza o revisa a buen volumen dentro del tope por llamada; el revisor siempre es otro agente. | 0,05 a 0,08 (prueba de humo) | 9 a 18 s (prueba de humo) | sin datos todavía | pendiente: experimento E01 |
+| Líder AI Engineering | Opus | 40.000 | Decide o revisa cosas difíciles de deshacer (diseño, plan, seguridad), así que se paga el modelo más capaz. | ≈ 0,15 (prueba de humo) | 9 a 18 s (prueba de humo) | sin datos todavía | pendiente: experimento E01 |
+| Arquitecto de agentes y orquestación | Opus | 40.000 | Decide o revisa cosas difíciles de deshacer (diseño, plan, seguridad), así que se paga el modelo más capaz. | ≈ 0,15 (prueba de humo) | 9 a 18 s (prueba de humo) | sin datos todavía | pendiente: experimento E01 |
+| Evaluador de IA | Sonnet | 40.000 | Escribe, analiza o revisa a buen volumen dentro del tope por llamada; el revisor siempre es otro agente. | 0,05 a 0,08 (prueba de humo) | 9 a 18 s (prueba de humo) | sin datos todavía | pendiente: experimento E01 |
+| Ingeniero de modelo y costo | Sonnet | 40.000 | Escribe, analiza o revisa a buen volumen dentro del tope por llamada; el revisor siempre es otro agente. | 0,05 a 0,08 (prueba de humo) | 9 a 18 s (prueba de humo) | sin datos todavía | pendiente: experimento E01 |
+| Ingeniero de herramientas y permisos | Sonnet | 40.000 | Escribe, analiza o revisa a buen volumen dentro del tope por llamada; el revisor siempre es otro agente. | 0,05 a 0,08 (prueba de humo) | 9 a 18 s (prueba de humo) | sin datos todavía | pendiente: experimento E01 |
+| Ingeniero de memoria y RAG | Sonnet | 40.000 | Escribe, analiza o revisa a buen volumen dentro del tope por llamada; el revisor siempre es otro agente. | 0,05 a 0,08 (prueba de humo) | 9 a 18 s (prueba de humo) | sin datos todavía | pendiente: experimento E01 |
+| Ingeniero de trazas y mejora | Sonnet | 40.000 | Escribe, analiza o revisa a buen volumen dentro del tope por llamada; el revisor siempre es otro agente. | 0,05 a 0,08 (prueba de humo) | 9 a 18 s (prueba de humo) | sin datos todavía | pendiente: experimento E01 |
+| Ingeniero de prompts | Sonnet | 40.000 | Escribe, analiza o revisa a buen volumen dentro del tope por llamada; el revisor siempre es otro agente. | 0,05 a 0,08 (prueba de humo) | 9 a 18 s (prueba de humo) | sin datos todavía | pendiente: experimento E01 |
+| Ingeniero de arnés | Sonnet | 40.000 | Escribe, analiza o revisa a buen volumen dentro del tope por llamada; el revisor siempre es otro agente. | 0,05 a 0,08 (prueba de humo) | 9 a 18 s (prueba de humo) | sin datos todavía | pendiente: experimento E01 |
+| Ingeniero de orquestación | Sonnet | 40.000 | Escribe, analiza o revisa a buen volumen dentro del tope por llamada; el revisor siempre es otro agente. | 0,05 a 0,08 (prueba de humo) | 9 a 18 s (prueba de humo) | sin datos todavía | pendiente: experimento E01 |
+| Revisor de seguridad y costos de IA | Opus | 40.000 | Decide o revisa cosas difíciles de deshacer (diseño, plan, seguridad), así que se paga el modelo más capaz. | ≈ 0,15 (prueba de humo) | 9 a 18 s (prueba de humo) | — (revisa: su acierto se mide al calibrar al juez) | pendiente: experimento E01 |
 
-12 agentes: 3 en Opus y 9 en Sonnet. Los costos son estimados por Claude Code con el plan de Juanse, medidos el 2026-11-11 (pruebas reales con Claude Code 2.1.322 (prueba_de_humo.py --real y la prueba del Analista)); sirven para comparar, no para facturar.
+12 agentes: 3 en Opus y 9 en Sonnet. Con datos de corridas reales: 0 de 12.
+
+## De dónde sale cada columna
+
+| Columna | Con corridas reales | Mientras no las hay |
+|---|---|---|
+| Costo por paso | La mediana del costo de sus pasos en el historial (equivalente en API) | El costo de un paso mínimo medido en la prueba de humo, **por modelo, no por agente** |
+| Latencia por paso | La mediana y el máximo de la duración de sus pasos | El rango de la prueba de humo, para cualquier modelo |
+| Acierto al primer intento | Qué parte de sus corridas terminó sin que una revisión le devolviera el trabajo | Sin datos. Los que solo revisan se miden al calibrar al juez |
+| Evidencia | Lo que diga el experimento E01 para ese agente | Pendiente: la asignación es por regla, no por medición |
+
+La prueba de humo es del 2026-11-11 (pruebas reales con Claude Code 2.1.322 (prueba_de_humo.py --real y la prueba del Analista)); sirve para comparar, no para facturar.
 
 ## Cuánto se podría ahorrar cambiando de modelo
 
@@ -42,6 +53,6 @@ Suma un paso mínimo por agente (lo que se midió). Los tres casos usan el costo
 
 ## Cómo se llena la evidencia
 
-1. Se corre el experimento **E01 · Modelo por rol** (ver `Documentación/Evals/indicadores-evals-v1.0-2026-11-11.md`): los mismos casos con cada modelo, tres veces cada uno, calificados con la rúbrica del paso.
+1. Se corre el experimento **E01 · Modelo por rol** (ver `Documentación/Evals/indicadores-evals-v1.0-2026-11-11.md`): los mismos casos con cada modelo, tres veces cada uno, calificados con la rúbrica del piso.
 2. Una variante gana si su calidad no baja más de 1 punto frente a la línea base, ahorra algo y su consistencia es de al menos 80 %.
 3. El resultado se anota en `evidencia-modelos.json` (por agente: fecha y resumen) y se regenera este archivo. Hoy no hay ninguno: **todas las asignaciones son por regla, no por medición**.
