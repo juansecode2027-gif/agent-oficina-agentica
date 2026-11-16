@@ -188,9 +188,11 @@ class Motor:
         return grupos
 
     # ---------- corrida ----------
-    def correr(self, repo: str = "") -> Corrida:
+    def correr(self, repo: str = "", caso: str | None = None) -> Corrida:
+        """`caso`: el id del caso de prueba que se corre (por ejemplo f01), para comparar versiones sobre lo mismo (pruebas de regresión, A67)."""
+        extra = {"caso": caso} if caso else {}
         self._ev("corrida_iniciada", repositorio=repo, vueltas_maximas=self.grafo.get("vueltas_maximas", 3),
-                 tope_trabajo=self.presupuesto.tope_trabajo)
+                 tope_trabajo=self.presupuesto.tope_trabajo, **extra)
         if self.router and self.router.freno_motivo:   # el freno apagó el router: queda dicho en la traza, con su porqué
             self._ev("router_freno", resumen=self.router.freno_motivo)
         pasos = self.grafo["pasos"]
