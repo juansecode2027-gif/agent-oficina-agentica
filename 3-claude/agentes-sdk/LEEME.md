@@ -53,6 +53,18 @@ python -I 3-claude/agentes-sdk/correr_fabrica.py ai-engineering --encargo "Mejor
 - Al terminar muestra el tablero de éxito (`departamentos/ai-engineering/criterios-de-exito.md`), las solicitudes y preguntas pendientes, y la rama donde quedó el trabajo (`corrida/<id>`). Integrar esa rama todavía es manual.
 - El agente que se pasa de turnos no entrega: la corrida termina como `fallida` y lo dice.
 
+### Retomar una corrida cortada (decisión A68)
+
+```
+python -I 3-claude/agentes-sdk/correr_fabrica.py --reanudar fab-ai-engineering-20261116-100000          # muestra qué se recupera, no toca nada
+python -I 3-claude/agentes-sdk/correr_fabrica.py --reanudar fab-ai-engineering-20261116-100000 --real   # sigue desde el corte
+python -I 3-claude/agentes-sdk/correr_fabrica.py --reanudar <corrida> --completar diseno --real          # P30: completa un paso tras aprobar sus solicitudes
+```
+
+- Si el proceso se corta, el lanzador deja el historial parcial («sin cerrar») y escribe el comando para retomarla. Si termina pausada o fallida, el tablero también lo dice.
+- `--reanudar` vuelve a armar la corrida igual que se lanzó (piso, encargo, topes, router y enfoque quedan en `puntos-de-control/meta.json`, junto a la copia, nunca en Git). Los pasos ya hechos aparecen con ↺ y 0 tokens nuevos; solo se paga lo que falta.
+- **`--completar <paso>` (P30)**: cuando un agente dejó solicitudes y tú las aprobaste (estado `aprobada` en `catalogo-herramientas/solicitudes/` y el permiso ya añadido), se recupera todo lo anterior a ese paso, el agente rehace su paso con la indicación de completar lo que quedó pendiente, y lo que venía después se vuelve a correr (la corrección pudo cambiar lo que los revisores ya habían aprobado). Los puntos de después quedan guardados aparte en `reemplazados-<fecha>/`, no se borran. No corre si alguna solicitud de ese paso no está aprobada.
+
 ## Prueba de humo real de cada agente
 
 `prueba_de_humo.py` llama a Claude Code de verdad, una vez por agente, en una copia desechable. Comprueba que arranca con el modelo de su ficha, que lee, que escribe su documento en su carpeta, que lo que está fuera de sus rutas se niega y que entrega el resultado en el formato pedido. Gasta del plan, por eso exige `--real`.
