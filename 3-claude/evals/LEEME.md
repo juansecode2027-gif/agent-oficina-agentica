@@ -6,4 +6,5 @@ Aquí vive lo que permite **medir si la oficina mejora**: el historial de corrid
 | Carpeta | Qué tiene | Estado |
 |---|---|---|
 | `historial/` | Un resumen limpio por corrida, versionado en Git | ✅ se escribe solo al terminar cada corrida |
-| `casos/`, `experimentos/` | Casos de regresión y resultados de experimentos | ❌ aún no existen (candidatos en `DECISIONES.md`) |
+| [`casos/`](casos/LEEME.md) | Casos de prueba por piso: el examen fijo de cada departamento (decisión A69) | ◐ 7 escritos sin correr (Frontend, AI Engineering) y 2 pendientes (Backend) |
+| `experimentos/` | Resultados de experimentos | ❌ aún no existe (candidato en `DECISIONES.md`) |
