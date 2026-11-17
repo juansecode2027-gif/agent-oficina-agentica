@@ -1,6 +1,6 @@
 # Estructura del proyecto — Oficina agéntica DevMinus Dubái
 
-**Avance:** 55 de 86 carpetas con contenido.
+**Avance:** 56 de 86 carpetas con contenido.
 
 Generado por `scripts/estructura.py`. No editar a mano: se sobrescribe.
 
@@ -26,7 +26,7 @@ Generado por `scripts/estructura.py`. No editar a mano: se sobrescribe.
 | ⬜ | `3-claude/backend/aprobacion/` | Recibe aprobar o rechazar (cambio, producción, migraciones) y aplica la regla de quién aprueba |
 | ⬜ | `3-claude/backend/repos/` | Registro de repos y conexión con GitHub (una sola aplicación instalada en la organización) |
 | ⬜ | `3-claude/backend/preguntas-stack/` | Preguntas al dueño cuando falta el stack y memoria de las respuestas como decisiones del proyecto |
-| ⬜ | `3-claude/evals/` | Datos para medir si la oficina mejora: historial de corridas, casos de regresión y experimentos |
+| ✅ | `3-claude/evals/` | Datos para medir si la oficina mejora: historial de corridas, casos de regresión y experimentos |
 | ⬜ | `3-claude/evals/historial/` | Resumen limpio de cada corrida (sin texto ni nombres), versionado en Git para no perder la medición |
 | ⬜ | `3-claude/backend/costos/` | Registro de consumo por agente, loop, piso y repositorio, y aplicación de topes |
 | ✅ | `3-claude/arnes/` | Arnés compartido: lo que hace funcionar a todos los agentes (no debe depender del modelo) |

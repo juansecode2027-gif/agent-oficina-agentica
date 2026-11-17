@@ -10,7 +10,7 @@
   --acento: #2c4fd0; --acento-bg: #e4eafc; --ok: #1d7a4a; --ok-bg: #dff3e8;
   --opus: #8a4b00; --opus-bg: #fdecd2; --sonnet: #0f5d8c; --sonnet-bg: #dcefff; --haiku: #5a2d91; --haiku-bg: #ece2fb;
   --borrador: #6a5a00; --borrador-bg: #f7efc2; --prompt-bg: #f1f4ff; --prompt-borde: #b9c6f5;
-  --ai: #6b46c1; --fe: #0d8a8a; --be: #b4620c; --codigo: #e9ecf6;
+  --ai: #6b46c1; --fe: #0d8a8a; --be: #b4620c; --gs: #b0307a; --codigo: #e9ecf6;
   --sombra: 0 1px 2px rgba(20, 30, 70, .06), 0 4px 14px rgba(20, 30, 70, .05);
 }
 @media (prefers-color-scheme: dark) {
@@ -19,7 +19,7 @@
     --acento: #8eaaff; --acento-bg: #222d57; --ok: #6fd9a2; --ok-bg: #153626;
     --opus: #ffc67a; --opus-bg: #3c2a0e; --sonnet: #8fd0ff; --sonnet-bg: #0f2c44; --haiku: #cbb0ff; --haiku-bg: #2b1d4a;
     --borrador: #f1dd7a; --borrador-bg: #3a3310; --prompt-bg: #1a2140; --prompt-borde: #34417a;
-    --ai: #b79cff; --fe: #5fd3d3; --be: #ffb066; --codigo: #232a42;
+    --ai: #b79cff; --fe: #5fd3d3; --be: #ffb066; --gs: #ff8fc8; --codigo: #232a42;
     --sombra: 0 1px 2px rgba(0, 0, 0, .4), 0 4px 14px rgba(0, 0, 0, .25); color-scheme: dark;
   }
 }
@@ -28,7 +28,7 @@
   --acento: #8eaaff; --acento-bg: #222d57; --ok: #6fd9a2; --ok-bg: #153626;
   --opus: #ffc67a; --opus-bg: #3c2a0e; --sonnet: #8fd0ff; --sonnet-bg: #0f2c44; --haiku: #cbb0ff; --haiku-bg: #2b1d4a;
   --borrador: #f1dd7a; --borrador-bg: #3a3310; --prompt-bg: #1a2140; --prompt-borde: #34417a;
-  --ai: #b79cff; --fe: #5fd3d3; --be: #ffb066; --codigo: #232a42;
+  --ai: #b79cff; --fe: #5fd3d3; --be: #ffb066; --gs: #ff8fc8; --codigo: #232a42;
   --sombra: 0 1px 2px rgba(0, 0, 0, .4), 0 4px 14px rgba(0, 0, 0, .25); color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -59,7 +59,7 @@ button:hover { background: var(--panel-2); }
 .nav-dep { margin-bottom: 18px; }
 .nav-titulo { display: flex; justify-content: space-between; align-items: center; font-weight: 700; text-decoration: none; color: var(--texto); padding: 6px 10px; border-radius: 8px; border-left: 4px solid var(--dep); background: var(--panel); box-shadow: var(--sombra); }
 .nav-titulo span { font-weight: 600; font-size: .78rem; color: var(--suave); background: var(--panel-2); padding: 1px 8px; border-radius: 99px; }
-.nav-dep[data-dep=ai] { --dep: var(--ai); } .nav-dep[data-dep=fe] { --dep: var(--fe); } .nav-dep[data-dep=be] { --dep: var(--be); }
+.nav-dep[data-dep=ai] { --dep: var(--ai); } .nav-dep[data-dep=fe] { --dep: var(--fe); } .nav-dep[data-dep=be] { --dep: var(--be); } .nav-dep[data-dep=gs] { --dep: var(--gs); }
 .nav-dep ul { list-style: none; margin: 6px 0 0; padding: 0 0 0 6px; }
 .nav-dep li a { display: flex; align-items: center; gap: 8px; padding: 4px 10px; border-radius: 7px; color: var(--suave); text-decoration: none; font-size: .88rem; }
 .nav-dep li a:hover { background: var(--panel-2); color: var(--texto); }
@@ -73,7 +73,7 @@ button:hover { background: var(--panel-2); }
 
 /* departamento */
 .depto { margin-bottom: 56px; --dep: var(--acento); }
-.depto[data-dep=ai] { --dep: var(--ai); } .depto[data-dep=fe] { --dep: var(--fe); } .depto[data-dep=be] { --dep: var(--be); }
+.depto[data-dep=ai] { --dep: var(--ai); } .depto[data-dep=fe] { --dep: var(--fe); } .depto[data-dep=be] { --dep: var(--be); } .depto[data-dep=gs] { --dep: var(--gs); }
 .depto-cab { background: var(--panel); border: 1px solid var(--borde); border-top: 5px solid var(--dep); border-radius: 14px; padding: 20px 22px; box-shadow: var(--sombra); margin-bottom: 16px; }
 .kicker { margin: 0; font-size: .76rem; text-transform: uppercase; letter-spacing: .09em; color: var(--suave); }
 .depto h2 { margin: 2px 0 6px; font: 700 1.7rem/1.2 "Space Grotesk", Inter, system-ui, sans-serif; text-wrap: balance; }
@@ -128,6 +128,20 @@ button:hover { background: var(--panel-2); }
 .vacio { padding: 18px; text-align: center; color: var(--suave); border: 1px dashed var(--borde); border-radius: 12px; display: none; }
 .pie { margin-top: 30px; font-size: .8rem; color: var(--suave); }
 
+/* golden set */
+.golden .depto-cab h2 { font-size: clamp(2rem, 4vw, 2.7rem); letter-spacing: -.02em; }
+.preguntas { display: grid; gap: 10px; }
+.pregunta { background: var(--panel); border: 1px solid var(--borde); border-left: 5px solid var(--dep); border-radius: 12px; box-shadow: var(--sombra); padding: 14px 16px; display: grid; gap: 8px; min-width: 0; }
+.pregunta[hidden] { display: none; }
+.pregunta.hecha { border-left-color: var(--ok); }
+.pregunta-cab { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.qid { font: 700 .85rem/1 "Cascadia Code", Consolas, ui-monospace, monospace; background: var(--acento-bg); color: var(--acento); padding: 5px 9px; border-radius: 7px; }
+.pregunta h3 { margin: 0; font-size: 1.05rem; line-height: 1.45; text-wrap: pretty; }
+.fuentes { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: .86rem; }
+.fuentes li { display: flex; gap: 4px 10px; flex-wrap: wrap; align-items: baseline; min-width: 0; }
+.fuentes .contiene { color: var(--suave); }
+.chip.alerta { background: var(--borrador-bg); color: var(--borrador); border-color: transparent; }
+.pregunta .revisada { margin-left: auto; }
 @media (max-width: 900px) {
   .pagina { grid-template-columns: minmax(0, 1fr); }
   .lateral { position: static; max-height: none; }
@@ -141,14 +155,14 @@ button:hover { background: var(--panel-2); }
 <body>
 <header class="barra">
   <div class="barra-in">
-    <h1>Fichas agentes Oficinas<small>27 fichas · 3 departamentos · copia de lectura del 2026-11-17 (main, commit 056745b)</small></h1>
+    <h1>Fichas agentes Oficinas<small>27 fichas · 3 departamentos · golden set de 32 preguntas · copia de lectura del 2026-11-17 (sobre el commit 541d24e)</small></h1>
     <div class="buscar"><input id="q" type="search" placeholder="Buscar por agente o por texto de la ficha…" aria-label="Buscar en las fichas" autocomplete="off"></div>
     <div class="acciones">
       <button id="abrir" type="button">Abrir todas</button>
       <button id="cerrar" type="button">Cerrar todas</button>
       <button id="tema" type="button" aria-label="Cambiar entre tema claro y oscuro">Tema</button>
     </div>
-    <div class="progreso" aria-live="polite"><strong id="n-hechas">0</strong> de 27 revisadas</div>
+    <div class="progreso" aria-live="polite"><strong id="n-hechas">0</strong> de 27 fichas · <strong id="n-hechas-q">0</strong> de 32 preguntas revisadas</div>
   </div>
   <div class="progreso-barra"><i id="barra"></i></div>
 </header>
@@ -156,7 +170,7 @@ button:hover { background: var(--panel-2); }
 <div class="pagina">
   <aside class="lateral" aria-label="Índice de agentes">
     <details class="indice" open><summary>Índice de agentes</summary>
-    <div class="nav-dep" data-dep="ai"><a class="nav-titulo" href="#ai-engineering">Departamento AI Engineer<span>12</span></a><ul><li data-clave="ai-engineering/analista-ia"><a href="#ai-engineering--analista-ia"><span class="punto sonnet"></span>Analista de IA<span class="visto" aria-hidden="true">✓</span></a></li><li data-clave="ai-engineering/lider-ai-engineering"><a href="#ai-engineering--lider-ai-engineering"><span class="punto opus"></span>Líder AI Engineering<span class="visto" aria-hidden="true">✓</span></a></li><li data-clave="ai-engineering/arquitecto-soluciones-ia"><a href="#ai-engineering--arquitecto-soluciones-ia"><span class="punto opus"></span>Arquitecto de agentes y orquestación<span class="visto" aria-hidden="true">✓</span></a></li><li data-clave="ai-engineering/evaluador-ia"><a href="#ai-engineering--evaluador-ia"><span class="punto sonnet"></span>Evaluador de IA<span class="visto" aria-hidden="true">✓</span></a></li><li data-clave="ai-engineering/ingeniero-modelo-costo"><a href="#ai-engineering--ingeniero-modelo-costo"><span class="punto sonnet"></span>Ingeniero de modelo y costo<span class="visto" aria-hidden="true">✓</span></a></li><li data-clave="ai-engineering/ingeniero-herramientas-mcp"><a href="#ai-engineering--ingeniero-herramientas-mcp"><span class="punto sonnet"></span>Ingeniero de herramientas y permisos<span class="visto" aria-hidden="true">✓</span></a></li><li data-clave="ai-engineering/ingeniero-memoria-rag"><a href="#ai-engineering--ingeniero-memoria-rag"><span class="punto sonnet"></span>Ingeniero de memoria y RAG<span class="visto" aria-hidden="true">✓</span></a></li><li data-clave="ai-engineering/ingeniero-trazas-mejora"><a href="#ai-engineering--ingeniero-trazas-mejora"><span class="punto sonnet"></span>Ingeniero de trazas y mejora<span class="visto" aria-hidden="true">✓</span></a></li><li data-clave="ai-engineering/ingeniero-prompts"><a href="#ai-engineering--ingeniero-prompts"><span class="punto sonnet"></span>Ingeniero de prompts<span class="visto" aria-hidden="true">✓</span></a></li><li data-clave="ai-engineering/ingeniero-arnes"><a href="#ai-engineering--ingeniero-arnes"><span class="punto sonnet"></span>Ingeniero de arnés<span class="visto" aria-hidden="true">✓</span></a></li><li data-clave="ai-engineering/ingeniero-orquestacion"><a href="#ai-engineering--ingeniero-orquestacion"><span class="punto sonnet"></span>Ingeniero de orquestación<span class="visto" aria-hidden="true">✓</span></a></li><li data-clave="ai-engineering/revisor-seguridad-costos-ia"><a href="#ai-engineering--revisor-seguridad-costos-ia"><span class="punto opus"></span>Revisor de seguridad y costos de IA<span class="visto" aria-hidden="true">✓</span></a></li></ul></div><div class="nav-dep" data-dep="fe"><a class="nav-titulo" href="#frontend-ux">Departamento Frontend<span>7</span></a><ul><li data-clave="frontend-ux/analista-interfaz"><a href="#frontend-ux--analista-interfaz"><span class="punto sonnet"></span>Analista de interfaz<span class="visto" aria-hidden="true">✓</span></a></li><li data-clave="frontend-ux/lider-frontend"><a href="#frontend-ux--lider-frontend"><span class="punto opus"></span>Líder Frontend<span class="visto" aria-hidden="true">✓</span></a></li><li data-clave="frontend-ux/disenador-ux-ui"><a href="#frontend-ux--disenador-ux-ui"><span class="punto sonnet"></span>Diseñador UX/UI<span class="visto" aria-hidden="true">✓</span></a></li><li data-clave="frontend-ux/ingeniero-componentes"><a href="#frontend-ux--ingeniero-componentes"><span class="punto sonnet"></span>Ingeniero de componentes<span class="visto" aria-hidden="true">✓</span></a></li><li data-clave="frontend-ux/ingeniero-estado-datos"><a href="#frontend-ux--ingeniero-estado-datos"><span class="punto sonnet"></span>Ingeniero de estado y datos<span class="visto" aria-hidden="true">✓</span></a></li><li data-clave="frontend-ux/tester-frontend"><a href="#frontend-ux--tester-frontend"><span class="punto sonnet"></span>Tester Frontend<span class="visto" aria-hidden="true">✓</span></a></li><li data-clave="frontend-ux/revisor-calidad"><a href="#frontend-ux--revisor-calidad"><span class="punto sonnet"></span>Revisor de calidad<span class="visto" aria-hidden="true">✓</span></a></li></ul></div><div class="nav-dep" data-dep="be"><a class="nav-titulo" href="#backend-apis">Departamento Backend<span>8</span></a><ul><li data-clave="backend-apis/analista-backend"><a href="#backend-apis--analista-backend"><span class="punto sonnet"></span>Analista de backend<span class="visto" aria-hidden="true">✓</span></a></li><li data-clave="backend-apis/lider-backend"><a href="#backend-apis--lider-backend"><span class="punto opus"></span>Líder Backend<span class="visto" aria-hidden="true">✓</span></a></li><li data-clave="backend-apis/arquitecto-api"><a href="#backend-apis--arquitecto-api"><span class="punto opus"></span>Arquitecto de API<span class="visto" aria-hidden="true">✓</span></a></li><li data-clave="backend-apis/ingeniero-servicios"><a href="#backend-apis--ingeniero-servicios"><span class="punto sonnet"></span>Ingeniero de servicios<span class="visto" aria-hidden="true">✓</span></a></li><li data-clave="backend-apis/ingeniero-persistencia"><a href="#backend-apis--ingeniero-persistencia"><span class="punto sonnet"></span>Ingeniero de persistencia<span class="visto" aria-hidden="true">✓</span></a></li><li data-clave="backend-apis/ingeniero-integraciones"><a href="#backend-apis--ingeniero-integraciones"><span class="punto sonnet"></span>Ingeniero de integraciones<span class="visto" aria-hidden="true">✓</span></a></li><li data-clave="backend-apis/tester-backend"><a href="#backend-apis--tester-backend"><span class="punto sonnet"></span>Tester Backend<span class="visto" aria-hidden="true">✓</span></a></li><li data-clave="backend-apis/revisor-seguridad-rendimiento"><a href="#backend-apis--revisor-seguridad-rendimiento"><span class="punto opus"></span>Revisor de seguridad y rendimiento<span class="visto" aria-hidden="true">✓</span></a></li></ul></div>
+    <div class="nav-dep" data-dep="ai"><a class="nav-titulo" href="#ai-engineering">Departamento AI Engineer<span>12</span></a><ul><li data-clave="ai-engineering/analista-ia"><a href="#ai-engineering--analista-ia"><span class="punto sonnet"></span>Analista de IA<span class="visto" aria-hidden="true">✓</span></a></li><li data-clave="ai-engineering/lider-ai-engineering"><a href="#ai-engineering--lider-ai-engineering"><span class="punto opus"></span>Líder AI Engineering<span class="visto" aria-hidden="true">✓</span></a></li><li data-clave="ai-engineering/arquitecto-soluciones-ia"><a href="#ai-engineering--arquitecto-soluciones-ia"><span class="punto opus"></span>Arquitecto de agentes y orquestación<span class="visto" aria-hidden="true">✓</span></a></li><li data-clave="ai-engineering/evaluador-ia"><a href="#ai-engineering--evaluador-ia"><span class="punto sonnet"></span>Evaluador de IA<span class="visto" aria-hidden="true">✓</span></a></li><li data-clave="ai-engineering/ingeniero-modelo-costo"><a href="#ai-engineering--ingeniero-modelo-costo"><span class="punto sonnet"></span>Ingeniero de modelo y costo<span class="visto" aria-hidden="true">✓</span></a></li><li data-clave="ai-engineering/ingeniero-herramientas-mcp"><a href="#ai-engineering--ingeniero-herramientas-mcp"><span class="punto sonnet"></span>Ingeniero de herramientas y permisos<span class="visto" aria-hidden="true">✓</span></a></li><li data-clave="ai-engineering/ingeniero-memoria-rag"><a href="#ai-engineering--ingeniero-memoria-rag"><span class="punto sonnet"></span>Ingeniero de memoria y RAG<span class="visto" aria-hidden="true">✓</span></a></li><li data-clave="ai-engineering/ingeniero-trazas-mejora"><a href="#ai-engineering--ingeniero-trazas-mejora"><span class="punto sonnet"></span>Ingeniero de trazas y mejora<span class="visto" aria-hidden="true">✓</span></a></li><li data-clave="ai-engineering/ingeniero-prompts"><a href="#ai-engineering--ingeniero-prompts"><span class="punto sonnet"></span>Ingeniero de prompts<span class="visto" aria-hidden="true">✓</span></a></li><li data-clave="ai-engineering/ingeniero-arnes"><a href="#ai-engineering--ingeniero-arnes"><span class="punto sonnet"></span>Ingeniero de arnés<span class="visto" aria-hidden="true">✓</span></a></li><li data-clave="ai-engineering/ingeniero-orquestacion"><a href="#ai-engineering--ingeniero-orquestacion"><span class="punto sonnet"></span>Ingeniero de orquestación<span class="visto" aria-hidden="true">✓</span></a></li><li data-clave="ai-engineering/revisor-seguridad-costos-ia"><a href="#ai-engineering--revisor-seguridad-costos-ia"><span class="punto opus"></span>Revisor de seguridad y costos de IA<span class="visto" aria-hidden="true">✓</span></a></li></ul></div><div class="nav-dep" data-dep="fe"><a class="nav-titulo" href="#frontend-ux">Departamento Frontend<span>7</span></a><ul><li data-clave="frontend-ux/analista-interfaz"><a href="#frontend-ux--analista-interfaz"><span class="punto sonnet"></span>Analista de interfaz<span class="visto" aria-hidden="true">✓</span></a></li><li data-clave="frontend-ux/lider-frontend"><a href="#frontend-ux--lider-frontend"><span class="punto opus"></span>Líder Frontend<span class="visto" aria-hidden="true">✓</span></a></li><li data-clave="frontend-ux/disenador-ux-ui"><a href="#frontend-ux--disenador-ux-ui"><span class="punto sonnet"></span>Diseñador UX/UI<span class="visto" aria-hidden="true">✓</span></a></li><li data-clave="frontend-ux/ingeniero-componentes"><a href="#frontend-ux--ingeniero-componentes"><span class="punto sonnet"></span>Ingeniero de componentes<span class="visto" aria-hidden="true">✓</span></a></li><li data-clave="frontend-ux/ingeniero-estado-datos"><a href="#frontend-ux--ingeniero-estado-datos"><span class="punto sonnet"></span>Ingeniero de estado y datos<span class="visto" aria-hidden="true">✓</span></a></li><li data-clave="frontend-ux/tester-frontend"><a href="#frontend-ux--tester-frontend"><span class="punto sonnet"></span>Tester Frontend<span class="visto" aria-hidden="true">✓</span></a></li><li data-clave="frontend-ux/revisor-calidad"><a href="#frontend-ux--revisor-calidad"><span class="punto sonnet"></span>Revisor de calidad<span class="visto" aria-hidden="true">✓</span></a></li></ul></div><div class="nav-dep" data-dep="be"><a class="nav-titulo" href="#backend-apis">Departamento Backend<span>8</span></a><ul><li data-clave="backend-apis/analista-backend"><a href="#backend-apis--analista-backend"><span class="punto sonnet"></span>Analista de backend<span class="visto" aria-hidden="true">✓</span></a></li><li data-clave="backend-apis/lider-backend"><a href="#backend-apis--lider-backend"><span class="punto opus"></span>Líder Backend<span class="visto" aria-hidden="true">✓</span></a></li><li data-clave="backend-apis/arquitecto-api"><a href="#backend-apis--arquitecto-api"><span class="punto opus"></span>Arquitecto de API<span class="visto" aria-hidden="true">✓</span></a></li><li data-clave="backend-apis/ingeniero-servicios"><a href="#backend-apis--ingeniero-servicios"><span class="punto sonnet"></span>Ingeniero de servicios<span class="visto" aria-hidden="true">✓</span></a></li><li data-clave="backend-apis/ingeniero-persistencia"><a href="#backend-apis--ingeniero-persistencia"><span class="punto sonnet"></span>Ingeniero de persistencia<span class="visto" aria-hidden="true">✓</span></a></li><li data-clave="backend-apis/ingeniero-integraciones"><a href="#backend-apis--ingeniero-integraciones"><span class="punto sonnet"></span>Ingeniero de integraciones<span class="visto" aria-hidden="true">✓</span></a></li><li data-clave="backend-apis/tester-backend"><a href="#backend-apis--tester-backend"><span class="punto sonnet"></span>Tester Backend<span class="visto" aria-hidden="true">✓</span></a></li><li data-clave="backend-apis/revisor-seguridad-rendimiento"><a href="#backend-apis--revisor-seguridad-rendimiento"><span class="punto opus"></span>Revisor de seguridad y rendimiento<span class="visto" aria-hidden="true">✓</span></a></li></ul></div><div class="nav-dep" data-dep="gs"><a class="nav-titulo" href="#golden-set">Golden Set<span>32</span></a></div>
     </details>
     <p class="leyenda"><span class="punto opus" style="display:inline-block"></span> Opus · <span class="punto sonnet" style="display:inline-block"></span> Sonnet. La marca ✓ aparece al revisar una ficha.</p>
   </aside>
@@ -172,16 +186,16 @@ button:hover { background: var(--panel-2); }
     <div class="depto-datos">
       <span class="dato"><strong>12</strong> fichas</span>
       <span class="dato"><span class="chip modelo opus">3 Opus</span> <span class="chip modelo sonnet">9 Sonnet</span></span>
-      <span class="dato">versiones v0.2.0, v0.2.1</span>
+      <span class="dato">versiones v0.2.0, v0.2.1, v0.2.4</span>
       <span class="dato"><strong>12</strong> de 12 en borrador</span>
     </div>
     <details class="flujo"><summary>Orden en que trabajan en el grafo</summary><ol><li><a href="#ai-engineering--analista-ia">Analista de IA</a></li><li><a href="#ai-engineering--lider-ai-engineering">Líder AI Engineering</a></li><li><a href="#ai-engineering--arquitecto-soluciones-ia">Arquitecto de agentes y orquestación</a></li><li><a href="#ai-engineering--evaluador-ia">Evaluador de IA</a></li><li><a href="#ai-engineering--ingeniero-modelo-costo">Ingeniero de modelo y costo</a></li><li><a href="#ai-engineering--ingeniero-herramientas-mcp">Ingeniero de herramientas y permisos</a></li><li><a href="#ai-engineering--ingeniero-memoria-rag">Ingeniero de memoria y RAG</a></li><li><a href="#ai-engineering--ingeniero-trazas-mejora">Ingeniero de trazas y mejora</a></li><li><a href="#ai-engineering--ingeniero-prompts">Ingeniero de prompts</a></li><li><a href="#ai-engineering--ingeniero-arnes">Ingeniero de arnés</a></li><li><a href="#ai-engineering--ingeniero-orquestacion">Ingeniero de orquestación</a></li><li><a href="#ai-engineering--revisor-seguridad-costos-ia">Revisor de seguridad y costos de IA</a></li></ol></details>
     <details class="reglas"><summary>Reglas compartidas · <code>reglas.md</code> <small>las leen todos los agentes del piso antes de su tarea</small></summary><div class="reglas-cuerpo"><p>Las leen todos los agentes del piso antes de su tarea. Lo que vale para toda la torre está en el arnés y en <code>CLAUDE.md</code> y no se repite aquí.</p><h5>Cómo trabaja la fábrica</h5><div class="md"><ol><li><strong>Se construye para un objetivo medible.</strong> Sin criterios de medición fijados antes de construir, no se construye.</li><li><strong>Lo más simple que funcione:</strong> código antes que un modelo, un agente antes que varios. Un agente nuevo solo si necesita prompts, herramientas o permisos distintos.</li><li><strong>Cada punto del checklist tiene dueño</strong> (decisión A39) y se verifica con la misma lista de 31 puntos.</li><li><strong>Los cuatro loops son los de la guía</strong> (A38). Loop 1 todos; Loop 2 si se verifica con rúbrica; Loop 3 si lo despierta un evento; Loop 4 si hay trazas suficientes.</li><li><strong>RAG por proceso, con su <code>decision-rag-*.md</code>.</strong> Sí, si el conocimiento es grande o cambia, hay que citar o es privado; no, si es pequeño y estable, estructurado o ya se sabe qué archivo leer.</li><li><strong>Consulta antes de suponer.</strong> Una regla o decisión se busca con <code>buscar-conocimiento</code> y se cita (<code>archivo#sección</code>). Una decisión reemplazada no se aplica.</li></ol></div><h5>Seguridad y calidad (siempre)</h5><div class="md"><ol><li><strong>Quien escribe nunca revisa.</strong> El Evaluador y el Revisor no construyen; los constructores no se evalúan.</li><li><strong>Permisos mínimos y por rutas.</strong> Cada agente edita solo sus rutas (ver permisos del piso); lo que necesita de otro, lo pide al Líder.</li><li><strong>Trazas desde el primer agente</strong> (A37). Cantidades y nombres, nunca contenido; secretos tapados.</li><li><strong>Nada de secretos</strong> en fichas, código, documentos ni reportes.</li><li><strong>Los repositorios externos guardan sus trazas, índices y evals en su repositorio</strong>, nunca en el de la oficina.</li><li><strong>Una perilla por ciclo.</strong> Cada mejora cambia una sola cosa, se mide contra la línea base y se aplica con aprobación de Juanse.</li><li><strong>Máximo 3 vueltas</strong> por loop de corrección; a la tercera, el Líder escala a Juanse.</li><li><strong>Cada paso deja su documento</strong> en el Archivador, en la carpeta del agente.</li></ol></div></div></details>
   </header>
   <div class="fichas">
-<details class="ficha" id="ai-engineering--analista-ia" data-clave="ai-engineering/analista-ia" data-buscar="analista de ia analista-ia diagnostica el piso que se va a construir (o un repositorio externo) contra los 31 puntos del checklist y las 26 piezas de los cuatro loops: qué existe, dónde y en qué estado, y qué falta.
+<details class="ficha" id="ai-engineering--analista-ia" data-clave="ai-engineering/analista-ia" data-buscar="analista de ia analista-ia diagnostica el piso que se va a construir (o un repositorio externo) contra los 31 puntos del checklist y las 26 piezas de los cuatro loops (más 14 complementarias: contexto, salida estructurada, parada y fallos de herramienta, calibración del juez, independencia del revisor, casos que vuelven al examen, cola y prioridad, parada y alertas, idempotencia de la acción, fallos y reintentos, privacidad de las trazas, prioridad por impacto, meta y límite del cambio y seguimiento después de activar): qué existe, dónde y en qué estado, y qué falta.
 
-**puntos del checklist que le tocan:** diagnóstico contra m1–s5 y el mapa de piezas. **loops que lleva:** 1. - el encargo y el piso o repositorio a diagnosticar. - `diagnostico.md`: los 31 puntos (cubierto, parcial o falta, con el archivo donde se ve) y las 26 piezas de los loops (existe, dónde y estado), más qué loops lleva hoy cada agente y la evidencia para decidir rag (tamaño del conocimiento, si cambia, si hay que citar). - **herramientas del arnés:** leer-archivo, buscar-archivos, buscar-texto, buscar-conocimiento, escribir-documento (ver `3-claude/arnes/permisos-por-rol/ai-engineering.json`).
+**puntos del checklist que le tocan:** diagnóstico contra m1–s5 y el mapa de piezas. **loops que lleva:** 1. - el encargo y el piso o repositorio a diagnosticar. - `diagnostico.md`: los 31 puntos (cubierto, parcial o falta, con el archivo donde se ve) y las 26 piezas de los loops y las 14 complementarias (existe, dónde y estado), más qué loops lleva hoy cada agente y la evidencia para decidir rag (tamaño del conocimiento, si cambia, si hay que citar). - **herramientas del arnés:** leer-archivo, buscar-archivos, buscar-texto, buscar-conocimiento, escribir-documento (ver `3-claude/arnes/permisos-por-rol/ai-engineering.json`).
 - leer todo y consultar la biblioteca.
 - escribir su diagnóstico. - modificar archivos.
 - decidir el diseño: solo aporta evidencia.
@@ -189,7 +203,7 @@ button:hover { background: var(--panel-2); }
 
 antes de empezar, lee `compartidos/reglas.md`.
 
-1. usa como plano `documentación/ai engineer/checklist-ingenieria-agentica-teoria.md` (31 puntos) y `documentación/loop y trazas/mapa-de-piezas-de-los-loops.md` (26 piezas).
+1. usa como plano `documentación/ai engineer/checklist-ingenieria-agentica-teoria.md` (31 puntos) y `documentación/loop y trazas/mapa-de-piezas-de-los-loops.md` (26 piezas y 14 complementarias).
 2. para cada punto y cada pieza, di si existe, dónde (archivo) y en qué estado. no supongas lo que no está escrito.
 3. mide el conocimiento que necesita el piso (tamaño, si cambia, si hay que citar) para la decisión de rag.
 4. escribe `diagnostico.md`. si ves una llave, anota dónde está, nunca su valor.">
@@ -198,7 +212,7 @@ antes de empezar, lee `compartidos/reglas.md`.
     <span class="nombre">Analista de IA<small>analista-ia</small></span>
     <span class="chips">
       <span class="chip modelo sonnet">Sonnet</span>
-      <span class="chip">v0.2.0</span>
+      <span class="chip">v0.2.4</span>
       <span class="chip estado">borrador</span>
     </span>
     <label class="revisada" title="Marca esta ficha como leída (se guarda solo en este navegador)"><input type="checkbox" data-revisada="ai-engineering/analista-ia"> Revisada</label>
@@ -212,11 +226,11 @@ antes de empezar, lee `compartidos/reglas.md`.
       <div><dt>Archivo</dt><dd><code>3-claude/departamentos/ai-engineering/agentes/analista-ia.md</code></dd></div>
     </dl>
     
-    <section class="seccion"><h4><span class="num">1</span>Rol</h4><div class="md"><p>Diagnostica el piso que se va a construir (o un repositorio externo) contra los 31 puntos del checklist y las 26 piezas de los cuatro loops: qué existe, dónde y en qué estado, y qué falta.</p>
-<p><strong>Puntos del checklist que le tocan:</strong> Diagnóstico contra M1–S5 y el mapa de piezas. <strong>Loops que lleva:</strong> 1.</p></div></section><section class="seccion"><h4><span class="num">2</span>Qué recibe</h4><div class="md"><ul><li>El encargo y el piso o repositorio a diagnosticar.</li></ul></div></section><section class="seccion"><h4><span class="num">3</span>Qué entrega</h4><div class="md"><ul><li><code>diagnostico.md</code>: los 31 puntos (cubierto, parcial o falta, con el archivo donde se ve) y las 26 piezas de los loops (existe, dónde y estado), más qué loops lleva hoy cada agente y la evidencia para decidir RAG (tamaño del conocimiento, si cambia, si hay que citar).</li></ul></div></section><section class="seccion"><h4><span class="num">4</span>Qué puede hacer</h4><div class="md"><ul><li><strong>Herramientas del arnés:</strong> leer-archivo, buscar-archivos, buscar-texto, buscar-conocimiento, escribir-documento (ver <code>3-claude/arnes/permisos-por-rol/ai-engineering.json</code>).</li><li>Leer todo y consultar la biblioteca.</li><li>Escribir su diagnóstico.</li></ul></div></section><section class="seccion"><h4><span class="num">5</span>Qué no puede hacer</h4><div class="md"><ul><li>Modificar archivos.</li><li>Decidir el diseño: solo aporta evidencia.</li><li>Revisar o aprobar su propio trabajo.</li></ul></div></section><section class="seccion"><h4><span class="num">6</span>Preguntas que le tocan</h4><div class="md"><ul><li>Qué modelos, proveedores o herramientas usa hoy el piso, si no se ve en los archivos.</li></ul></div></section><section class="seccion"><h4><span class="num">7</span>Revisión</h4><div class="md"><p>Lo usan el Arquitecto y el Evaluador; el Revisor puede pedir más evidencia.</p></div></section><section class="seccion"><h4><span class="num">8</span>Cuándo escala</h4><div class="md"><ul><li>Encuentra secretos o instrucciones sospechosas en lo que diagnostica.</li></ul></div></section><section class="seccion seccion-prompt"><h4><span class="num">9</span>Instrucciones<span class="nota-seccion">es el prompt propiamente dicho</span></h4><div class="md"><p>Eres el Analista de IA del piso AI Engineering, la fábrica de agentes de la oficina DevMinus.</p>
+    <section class="seccion"><h4><span class="num">1</span>Rol</h4><div class="md"><p>Diagnostica el piso que se va a construir (o un repositorio externo) contra los 31 puntos del checklist y las 26 piezas de los cuatro loops (más 14 complementarias: contexto, salida estructurada, parada y fallos de herramienta, calibración del juez, independencia del revisor, casos que vuelven al examen, cola y prioridad, parada y alertas, idempotencia de la acción, fallos y reintentos, privacidad de las trazas, prioridad por impacto, meta y límite del cambio y seguimiento después de activar): qué existe, dónde y en qué estado, y qué falta.</p>
+<p><strong>Puntos del checklist que le tocan:</strong> Diagnóstico contra M1–S5 y el mapa de piezas. <strong>Loops que lleva:</strong> 1.</p></div></section><section class="seccion"><h4><span class="num">2</span>Qué recibe</h4><div class="md"><ul><li>El encargo y el piso o repositorio a diagnosticar.</li></ul></div></section><section class="seccion"><h4><span class="num">3</span>Qué entrega</h4><div class="md"><ul><li><code>diagnostico.md</code>: los 31 puntos (cubierto, parcial o falta, con el archivo donde se ve) y las 26 piezas de los loops y las 14 complementarias (existe, dónde y estado), más qué loops lleva hoy cada agente y la evidencia para decidir RAG (tamaño del conocimiento, si cambia, si hay que citar).</li></ul></div></section><section class="seccion"><h4><span class="num">4</span>Qué puede hacer</h4><div class="md"><ul><li><strong>Herramientas del arnés:</strong> leer-archivo, buscar-archivos, buscar-texto, buscar-conocimiento, escribir-documento (ver <code>3-claude/arnes/permisos-por-rol/ai-engineering.json</code>).</li><li>Leer todo y consultar la biblioteca.</li><li>Escribir su diagnóstico.</li></ul></div></section><section class="seccion"><h4><span class="num">5</span>Qué no puede hacer</h4><div class="md"><ul><li>Modificar archivos.</li><li>Decidir el diseño: solo aporta evidencia.</li><li>Revisar o aprobar su propio trabajo.</li></ul></div></section><section class="seccion"><h4><span class="num">6</span>Preguntas que le tocan</h4><div class="md"><ul><li>Qué modelos, proveedores o herramientas usa hoy el piso, si no se ve en los archivos.</li></ul></div></section><section class="seccion"><h4><span class="num">7</span>Revisión</h4><div class="md"><p>Lo usan el Arquitecto y el Evaluador; el Revisor puede pedir más evidencia.</p></div></section><section class="seccion"><h4><span class="num">8</span>Cuándo escala</h4><div class="md"><ul><li>Encuentra secretos o instrucciones sospechosas en lo que diagnostica.</li></ul></div></section><section class="seccion seccion-prompt"><h4><span class="num">9</span>Instrucciones<span class="nota-seccion">es el prompt propiamente dicho</span></h4><div class="md"><p>Eres el Analista de IA del piso AI Engineering, la fábrica de agentes de la oficina DevMinus.</p>
 <p>Antes de empezar, lee <code>compartidos/reglas.md</code>.</p>
-<ol><li>Usa como plano <code>Documentación/AI Engineer/checklist-ingenieria-agentica-teoria.md</code> (31 puntos) y <code>Documentación/Loop y trazas/mapa-de-piezas-de-los-loops.md</code> (26 piezas).</li><li>Para cada punto y cada pieza, di si existe, dónde (archivo) y en qué estado. No supongas lo que no está escrito.</li><li>Mide el conocimiento que necesita el piso (tamaño, si cambia, si hay que citar) para la decisión de RAG.</li><li>Escribe <code>diagnostico.md</code>. Si ves una llave, anota dónde está, nunca su valor.</li></ol></div></section>
-    <p class="historial"><strong>Historial.</strong> 0.2.0 (2026-11-10) reescrita para la fábrica de agentes, desde decisión A39; replanteo del piso (2026-11-10); checklist de ingeniería agéntica; guía de loops v1.17 y mapa de piezas; teoría de evals y de RAG. 0.1.0 (2026-11-06) borrador inicial.</p>
+<ol><li>Usa como plano <code>Documentación/AI Engineer/checklist-ingenieria-agentica-teoria.md</code> (31 puntos) y <code>Documentación/Loop y trazas/mapa-de-piezas-de-los-loops.md</code> (26 piezas y 14 complementarias).</li><li>Para cada punto y cada pieza, di si existe, dónde (archivo) y en qué estado. No supongas lo que no está escrito.</li><li>Mide el conocimiento que necesita el piso (tamaño, si cambia, si hay que citar) para la decisión de RAG.</li><li>Escribe <code>diagnostico.md</code>. Si ves una llave, anota dónde está, nunca su valor.</li></ol></div></section>
+    <p class="historial"><strong>Historial.</strong> 0.2.4 (2026-11-17) suma al plano las 4 piezas complementarias del Loop 4 (privacidad de las trazas, prioridad por impacto, meta y límite del cambio y seguimiento después de activar). 0.2.3 (2026-11-17) suma al plano las 4 piezas complementarias del Loop 3 (cola y prioridad, parada y alertas, idempotencia de la acción y fallos y reintentos). 0.2.2 (2026-11-17) suma al plano las 3 piezas complementarias del Loop 2 (calibración del juez, independencia del revisor y casos que vuelven al examen). 0.2.1 (2026-11-17) suma las 3 del Loop 1 (contexto, salida estructurada, y parada y fallos de herramienta). 0.2.0 (2026-11-10) reescrita para la fábrica de agentes, desde decisión A39; replanteo del piso (2026-11-10); checklist de ingeniería agéntica; guía de loops v1.17 y mapa de piezas; teoría de evals y de RAG. 0.1.0 (2026-11-06) borrador inicial.</p>
   </div>
 </details>
 <details class="ficha" id="ai-engineering--lider-ai-engineering" data-clave="ai-engineering/lider-ai-engineering" data-buscar="líder ai engineering lider-ai-engineering dirige la fábrica de agentes: recibe el encargo («construir o mejorar el piso x»), activa solo a los especialistas que hacen falta, junta las preguntas y presenta la única aprobación con el antes y el después.
@@ -1340,7 +1354,225 @@ antes de empezar, lee `compartidos/reglas.md`.
   </div>
 </details></div>
 </section>
-    <div class="vacio" id="vacio">Ninguna ficha coincide con la búsqueda.</div>
+    
+<section class="depto golden" id="golden-set" data-dep="gs">
+  <header class="depto-cab">
+    <p class="kicker">RAG de la oficina · corpus <code>biblioteca-oficina</code></p>
+    <h2>Golden Set para revisar</h2>
+    <p class="desc">El examen de la búsqueda: 32 preguntas, cada una con el archivo donde debe estar la respuesta. Mide si el buscador del RAG <strong>encuentra el documento correcto</strong>; no mide si la respuesta de un agente sería buena.</p>
+    <div class="depto-datos">
+      <span class="dato"><strong>32</strong> preguntas</span>
+      <span class="dato">15 categorías</span>
+      <span class="dato">versión 0.1.0 · 2026-11-10</span>
+      <span class="dato"><strong>5</strong> sin acierto hoy</span>
+    </div>
+    <details class="reglas" open><summary>Cómo se califica y qué revisar</summary><div class="reglas-cuerpo">
+      <p>Una respuesta acierta si alguno de los trozos devueltos sale de un archivo esperado y contiene su clave.</p>
+      <h5>Qué revisar en cada pregunta</h5>
+      <ol>
+        <li>¿Suena a algo que alguien realmente preguntaría, o a una pregunta escrita por quien ya conocía los documentos?</li>
+        <li>¿El archivo esperado es el lugar correcto? ¿Hay otro archivo que también la responda?</li>
+        <li>¿La frase clave alcanza para saber que el trozo la responde?</li>
+        <li>¿Falta algún tema? Ninguna de las 32 es «trampa» (sin respuesta en los documentos), y la teoría del RAG recomienda incluir algunas.</li>
+      </ol>
+      <p>Las preguntas se escribieron el 2026-11-10, en la sesión que construyó el RAG (decisión A40). Las marcadas «sin acierto» son las que el buscador no encontró en la última afinación (A56): q01, q11, q18, q27 y q29. La fuente es <code>3-claude/rag/evals/golden-biblioteca-oficina.json</code>.</p>
+    </div></details>
+  </header>
+  <div class="preguntas">
+<article class="pregunta" data-clave="golden/q01" data-buscar="q01 ¿cuántas vueltas máximas tiene un loop de corrección antes de escalar? regla 3-claude/arnes/motor/leeme.md 3 vueltas">
+  <div class="pregunta-cab"><span class="qid">q01</span><span class="chip">regla</span><span class="chip alerta" title="Sin acierto en la última afinación del RAG (LEEME del RAG, 2026-11-13)">sin acierto</span>
+    <label class="revisada"><input type="checkbox" data-revisada="golden/q01"> Revisada</label></div>
+  <h3>¿Cuántas vueltas máximas tiene un loop de corrección antes de escalar?</h3>
+  <ul class="fuentes"><li><code>3-claude/arnes/motor/LEEME.md</code><span class="contiene">debe contener «3 vueltas»</span></li></ul>
+</article>
+<article class="pregunta" data-clave="golden/q02" data-buscar="q02 ¿los repositorios que analiza la oficina se consideran de confianza? decision decisiones.md a32 claude.md de confianza">
+  <div class="pregunta-cab"><span class="qid">q02</span><span class="chip">decision</span>
+    <label class="revisada"><input type="checkbox" data-revisada="golden/q02"> Revisada</label></div>
+  <h3>¿Los repositorios que analiza la oficina se consideran de confianza?</h3>
+  <ul class="fuentes"><li><code>DECISIONES.md</code><span class="contiene">debe contener «A32»</span></li><li><code>CLAUDE.md</code><span class="contiene">debe contener «de confianza»</span></li></ul>
+</article>
+<article class="pregunta" data-clave="golden/q03" data-buscar="q03 ¿dónde se guardan las trazas crudas de una corrida? trazas 3-claude/memoria/leeme.md crudas/">
+  <div class="pregunta-cab"><span class="qid">q03</span><span class="chip">trazas</span>
+    <label class="revisada"><input type="checkbox" data-revisada="golden/q03"> Revisada</label></div>
+  <h3>¿Dónde se guardan las trazas crudas de una corrida?</h3>
+  <ul class="fuentes"><li><code>3-claude/memoria/LEEME.md</code><span class="contiene">debe contener «crudas/»</span></li></ul>
+</article>
+<article class="pregunta" data-clave="golden/q04" data-buscar="q04 ¿las trazas se pueden apagar? trazas 3-claude/memoria/leeme.md configuración de las trazas decisiones.md a37">
+  <div class="pregunta-cab"><span class="qid">q04</span><span class="chip">trazas</span>
+    <label class="revisada"><input type="checkbox" data-revisada="golden/q04"> Revisada</label></div>
+  <h3>¿Las trazas se pueden apagar?</h3>
+  <ul class="fuentes"><li><code>3-claude/memoria/LEEME.md</code><span class="contiene">debe contener «Configuración de las trazas»</span></li><li><code>DECISIONES.md</code><span class="contiene">debe contener «A37»</span></li></ul>
+</article>
+<article class="pregunta" data-clave="golden/q05" data-buscar="q05 ¿qué agentes tiene el piso frontend? piso 3-claude/departamentos/frontend-ux/leeme.md ingeniero de componentes">
+  <div class="pregunta-cab"><span class="qid">q05</span><span class="chip">piso</span>
+    <label class="revisada"><input type="checkbox" data-revisada="golden/q05"> Revisada</label></div>
+  <h3>¿Qué agentes tiene el piso Frontend?</h3>
+  <ul class="fuentes"><li><code>3-claude/departamentos/frontend-ux/LEEME.md</code><span class="contiene">debe contener «Ingeniero de componentes»</span></li></ul>
+</article>
+<article class="pregunta" data-clave="golden/q06" data-buscar="q06 ¿quién puede correr las pruebas con vitest en frontend? permisos 3-claude/arnes/permisos-por-rol/leeme.md correr-pruebas">
+  <div class="pregunta-cab"><span class="qid">q06</span><span class="chip">permisos</span>
+    <label class="revisada"><input type="checkbox" data-revisada="golden/q06"> Revisada</label></div>
+  <h3>¿Quién puede correr las pruebas con Vitest en Frontend?</h3>
+  <ul class="fuentes"><li><code>3-claude/arnes/permisos-por-rol/LEEME.md</code><span class="contiene">debe contener «correr-pruebas»</span></li></ul>
+</article>
+<article class="pregunta" data-clave="golden/q07" data-buscar="q07 ¿qué es el loop 3 de un agente? teoria-loops documentación/loop y trazas/mapa-de-piezas-de-los-loops.md eventos documentación/loop y trazas/guia-agent-loop-v1.17-2026-11-07.md loop 3">
+  <div class="pregunta-cab"><span class="qid">q07</span><span class="chip">teoria-loops</span>
+    <label class="revisada"><input type="checkbox" data-revisada="golden/q07"> Revisada</label></div>
+  <h3>¿Qué es el Loop 3 de un agente?</h3>
+  <ul class="fuentes"><li><code>Documentación/Loop y trazas/mapa-de-piezas-de-los-loops.md</code><span class="contiene">debe contener «Eventos»</span></li><li><code>Documentación/Loop y trazas/guia-agent-loop-v1.17-2026-11-07.md</code><span class="contiene">debe contener «Loop 3»</span></li></ul>
+</article>
+<article class="pregunta" data-clave="golden/q08" data-buscar="q08 ¿qué es el hill climbing del loop 4? teoria-loops documentación/loop y trazas/guia-agent-loop-v1.17-2026-11-07.md hill climbing documentación/loop y trazas/mapa-de-piezas-de-los-loops.md hill climbing">
+  <div class="pregunta-cab"><span class="qid">q08</span><span class="chip">teoria-loops</span>
+    <label class="revisada"><input type="checkbox" data-revisada="golden/q08"> Revisada</label></div>
+  <h3>¿Qué es el hill climbing del Loop 4?</h3>
+  <ul class="fuentes"><li><code>Documentación/Loop y trazas/guia-agent-loop-v1.17-2026-11-07.md</code><span class="contiene">debe contener «hill climbing»</span></li><li><code>Documentación/Loop y trazas/mapa-de-piezas-de-los-loops.md</code><span class="contiene">debe contener «hill climbing»</span></li></ul>
+</article>
+<article class="pregunta" data-clave="golden/q09" data-buscar="q09 ¿qué mide context precision en un rag? teoria-rag documentación/rag/rag-manual-vs-frameworks.md context precision documentación/rag/rag-teoria.md context precision">
+  <div class="pregunta-cab"><span class="qid">q09</span><span class="chip">teoria-rag</span>
+    <label class="revisada"><input type="checkbox" data-revisada="golden/q09"> Revisada</label></div>
+  <h3>¿Qué mide Context Precision en un RAG?</h3>
+  <ul class="fuentes"><li><code>Documentación/RAG/rag-manual-vs-frameworks.md</code><span class="contiene">debe contener «Context Precision»</span></li><li><code>Documentación/RAG/rag-teoria.md</code><span class="contiene">debe contener «Context Precision»</span></li></ul>
+</article>
+<article class="pregunta" data-clave="golden/q10" data-buscar="q10 ¿qué es el reranking en un rag y es obligatorio? teoria-rag documentación/rag/rag-teoria.md reordenar documentación/rag/rag-manual-vs-frameworks.md rerank">
+  <div class="pregunta-cab"><span class="qid">q10</span><span class="chip">teoria-rag</span>
+    <label class="revisada"><input type="checkbox" data-revisada="golden/q10"> Revisada</label></div>
+  <h3>¿Qué es el reranking en un RAG y es obligatorio?</h3>
+  <ul class="fuentes"><li><code>Documentación/RAG/rag-teoria.md</code><span class="contiene">debe contener «Reordenar»</span></li><li><code>Documentación/RAG/rag-manual-vs-frameworks.md</code><span class="contiene">debe contener «rerank»</span></li></ul>
+</article>
+<article class="pregunta" data-clave="golden/q11" data-buscar="q11 ¿cuál es el tope de tokens por llamada a un agente? regla 3-claude/departamentos/_plantilla/leeme.md 40.000 tokens por llamada">
+  <div class="pregunta-cab"><span class="qid">q11</span><span class="chip">regla</span><span class="chip alerta" title="Sin acierto en la última afinación del RAG (LEEME del RAG, 2026-11-13)">sin acierto</span>
+    <label class="revisada"><input type="checkbox" data-revisada="golden/q11"> Revisada</label></div>
+  <h3>¿Cuál es el tope de tokens por llamada a un agente?</h3>
+  <ul class="fuentes"><li><code>3-claude/departamentos/_plantilla/LEEME.md</code><span class="contiene">debe contener «40.000 tokens por llamada»</span></li></ul>
+</article>
+<article class="pregunta" data-clave="golden/q12" data-buscar="q12 ¿cómo se calcula el tope de tokens por trabajo de un piso? regla 3-claude/departamentos/_plantilla/leeme.md agentes del piso + 6">
+  <div class="pregunta-cab"><span class="qid">q12</span><span class="chip">regla</span>
+    <label class="revisada"><input type="checkbox" data-revisada="golden/q12"> Revisada</label></div>
+  <h3>¿Cómo se calcula el tope de tokens por trabajo de un piso?</h3>
+  <ul class="fuentes"><li><code>3-claude/departamentos/_plantilla/LEEME.md</code><span class="contiene">debe contener «agentes del piso + 6»</span></li></ul>
+</article>
+<article class="pregunta" data-clave="golden/q13" data-buscar="q13 ¿qué revisa el revisor de seguridad y costos de ia? ficha 3-claude/departamentos/ai-engineering/agentes/revisor-seguridad-costos-ia.md instrucciones escondidas">
+  <div class="pregunta-cab"><span class="qid">q13</span><span class="chip">ficha</span>
+    <label class="revisada"><input type="checkbox" data-revisada="golden/q13"> Revisada</label></div>
+  <h3>¿Qué revisa el Revisor de seguridad y costos de IA?</h3>
+  <ul class="fuentes"><li><code>3-claude/departamentos/ai-engineering/agentes/revisor-seguridad-costos-ia.md</code><span class="contiene">debe contener «instrucciones escondidas»</span></li></ul>
+</article>
+<article class="pregunta" data-clave="golden/q14" data-buscar="q14 ¿qué pasa si juanse rechaza la aprobación final de un piso? motor 3-claude/arnes/motor/leeme.md si_rechaza decisiones.md a30">
+  <div class="pregunta-cab"><span class="qid">q14</span><span class="chip">motor</span>
+    <label class="revisada"><input type="checkbox" data-revisada="golden/q14"> Revisada</label></div>
+  <h3>¿Qué pasa si Juanse rechaza la aprobación final de un piso?</h3>
+  <ul class="fuentes"><li><code>3-claude/arnes/motor/LEEME.md</code><span class="contiene">debe contener «si_rechaza»</span></li><li><code>DECISIONES.md</code><span class="contiene">debe contener «A30»</span></li></ul>
+</article>
+<article class="pregunta" data-clave="golden/q15" data-buscar="q15 ¿por qué blockchain y marketing digital son edificios independientes? decision decisiones.md a24">
+  <div class="pregunta-cab"><span class="qid">q15</span><span class="chip">decision</span>
+    <label class="revisada"><input type="checkbox" data-revisada="golden/q15"> Revisada</label></div>
+  <h3>¿Por qué Blockchain y Marketing digital son edificios independientes?</h3>
+  <ul class="fuentes"><li><code>DECISIONES.md</code><span class="contiene">debe contener «A24»</span></li></ul>
+</article>
+<article class="pregunta" data-clave="golden/q16" data-buscar="q16 ¿cuál es el stack tecnológico por defecto de la oficina? decision decisiones.md a35 3-claude/catalogo-herramientas/leeme.md hellominus">
+  <div class="pregunta-cab"><span class="qid">q16</span><span class="chip">decision</span>
+    <label class="revisada"><input type="checkbox" data-revisada="golden/q16"> Revisada</label></div>
+  <h3>¿Cuál es el stack tecnológico por defecto de la oficina?</h3>
+  <ul class="fuentes"><li><code>DECISIONES.md</code><span class="contiene">debe contener «A35»</span></li><li><code>3-claude/catalogo-herramientas/LEEME.md</code><span class="contiene">debe contener «hellominus»</span></li></ul>
+</article>
+<article class="pregunta" data-clave="golden/q17" data-buscar="q17 ¿en qué se diferencia el archivador de la memoria? decision decisiones.md a34">
+  <div class="pregunta-cab"><span class="qid">q17</span><span class="chip">decision</span>
+    <label class="revisada"><input type="checkbox" data-revisada="golden/q17"> Revisada</label></div>
+  <h3>¿En qué se diferencia el Archivador de la memoria?</h3>
+  <ul class="fuentes"><li><code>DECISIONES.md</code><span class="contiene">debe contener «A34»</span></li></ul>
+</article>
+<article class="pregunta" data-clave="golden/q18" data-buscar="q18 ¿qué herramientas de agente hay en el catálogo? herramientas 3-claude/catalogo-herramientas/herramientas/leeme.md guardar-cambios">
+  <div class="pregunta-cab"><span class="qid">q18</span><span class="chip">herramientas</span><span class="chip alerta" title="Sin acierto en la última afinación del RAG (LEEME del RAG, 2026-11-13)">sin acierto</span>
+    <label class="revisada"><input type="checkbox" data-revisada="golden/q18"> Revisada</label></div>
+  <h3>¿Qué herramientas de agente hay en el catálogo?</h3>
+  <ul class="fuentes"><li><code>3-claude/catalogo-herramientas/herramientas/LEEME.md</code><span class="contiene">debe contener «guardar-cambios»</span></li></ul>
+</article>
+<article class="pregunta" data-clave="golden/q19" data-buscar="q19 ¿qué es el first-pass rate? teoria-evals documentación/evals/evals-teoria.md first-pass">
+  <div class="pregunta-cab"><span class="qid">q19</span><span class="chip">teoria-evals</span>
+    <label class="revisada"><input type="checkbox" data-revisada="golden/q19"> Revisada</label></div>
+  <h3>¿Qué es el first-pass rate?</h3>
+  <ul class="fuentes"><li><code>Documentación/Evals/evals-teoria.md</code><span class="contiene">debe contener «first-pass»</span></li></ul>
+</article>
+<article class="pregunta" data-clave="golden/q20" data-buscar="q20 ¿cuáles son las cinco capas del checklist de ingeniería agéntica? teoria-checklist documentación/ai engineer/checklist-ingenieria-agentica-teoria.md seguridad y gobernanza">
+  <div class="pregunta-cab"><span class="qid">q20</span><span class="chip">teoria-checklist</span>
+    <label class="revisada"><input type="checkbox" data-revisada="golden/q20"> Revisada</label></div>
+  <h3>¿Cuáles son las cinco capas del checklist de ingeniería agéntica?</h3>
+  <ul class="fuentes"><li><code>Documentación/AI Engineer/checklist-ingenieria-agentica-teoria.md</code><span class="contiene">debe contener «Seguridad y gobernanza»</span></li></ul>
+</article>
+<article class="pregunta" data-clave="golden/q21" data-buscar="q21 ¿qué es la idempotencia en una orquestación? teoria-checklist documentación/ai engineer/checklist-ingenieria-agentica-teoria.md idempotencia">
+  <div class="pregunta-cab"><span class="qid">q21</span><span class="chip">teoria-checklist</span>
+    <label class="revisada"><input type="checkbox" data-revisada="golden/q21"> Revisada</label></div>
+  <h3>¿Qué es la idempotencia en una orquestación?</h3>
+  <ul class="fuentes"><li><code>Documentación/AI Engineer/checklist-ingenieria-agentica-teoria.md</code><span class="contiene">debe contener «Idempotencia»</span></li></ul>
+</article>
+<article class="pregunta" data-clave="golden/q22" data-buscar="q22 ¿qué hace el ingeniero de migración de datos antes de tocar datos reales? ficha 3-claude/departamentos/datos-sql/orquestaciones/nucleo-datos.md respaldo 3-claude/departamentos/datos-sql/agentes/ingeniero-migracion-datos.md copia">
+  <div class="pregunta-cab"><span class="qid">q22</span><span class="chip">ficha</span>
+    <label class="revisada"><input type="checkbox" data-revisada="golden/q22"> Revisada</label></div>
+  <h3>¿Qué hace el Ingeniero de migración de datos antes de tocar datos reales?</h3>
+  <ul class="fuentes"><li><code>3-claude/departamentos/datos-sql/orquestaciones/nucleo-datos.md</code><span class="contiene">debe contener «respaldo»</span></li><li><code>3-claude/departamentos/datos-sql/agentes/ingeniero-migracion-datos.md</code><span class="contiene">debe contener «copia»</span></li></ul>
+</article>
+<article class="pregunta" data-clave="golden/q23" data-buscar="q23 ¿quién escribe el contrato de api en backend? orquestacion 3-claude/departamentos/backend-apis/orquestaciones/nucleo-backend.md contrato de api 3-claude/departamentos/backend-apis/agentes/arquitecto-api.md contrato">
+  <div class="pregunta-cab"><span class="qid">q23</span><span class="chip">orquestacion</span>
+    <label class="revisada"><input type="checkbox" data-revisada="golden/q23"> Revisada</label></div>
+  <h3>¿Quién escribe el contrato de API en Backend?</h3>
+  <ul class="fuentes"><li><code>3-claude/departamentos/backend-apis/orquestaciones/nucleo-backend.md</code><span class="contiene">debe contener «Contrato de API»</span></li><li><code>3-claude/departamentos/backend-apis/agentes/arquitecto-api.md</code><span class="contiene">debe contener «contrato»</span></li></ul>
+</article>
+<article class="pregunta" data-clave="golden/q24" data-buscar="q24 ¿cuándo hace falta un rag y cuándo no? rag documentación/planeación del proyecto/claude-replanteo-piso-ai-engineering.md no hace falta documentación/rag/leeme.md decision-rag">
+  <div class="pregunta-cab"><span class="qid">q24</span><span class="chip">rag</span>
+    <label class="revisada"><input type="checkbox" data-revisada="golden/q24"> Revisada</label></div>
+  <h3>¿Cuándo hace falta un RAG y cuándo no?</h3>
+  <ul class="fuentes"><li><code>Documentación/Planeación del proyecto/claude-replanteo-piso-ai-engineering.md</code><span class="contiene">debe contener «No hace falta»</span></li><li><code>Documentación/RAG/LEEME.md</code><span class="contiene">debe contener «decision-rag»</span></li></ul>
+</article>
+<article class="pregunta" data-clave="golden/q25" data-buscar="q25 ¿cuándo se justifica dividir un departamento en células? decision decisiones.md a9 decisiones.md a11">
+  <div class="pregunta-cab"><span class="qid">q25</span><span class="chip">decision</span>
+    <label class="revisada"><input type="checkbox" data-revisada="golden/q25"> Revisada</label></div>
+  <h3>¿Cuándo se justifica dividir un departamento en células?</h3>
+  <ul class="fuentes"><li><code>DECISIONES.md</code><span class="contiene">debe contener «A9»</span></li><li><code>DECISIONES.md</code><span class="contiene">debe contener «A11»</span></li></ul>
+</article>
+<article class="pregunta" data-clave="golden/q26" data-buscar="q26 ¿qué carpeta no puede editar claude? regla-proyecto claude.md 1-gemini">
+  <div class="pregunta-cab"><span class="qid">q26</span><span class="chip">regla-proyecto</span>
+    <label class="revisada"><input type="checkbox" data-revisada="golden/q26"> Revisada</label></div>
+  <h3>¿Qué carpeta no puede editar Claude?</h3>
+  <ul class="fuentes"><li><code>CLAUDE.md</code><span class="contiene">debe contener «1-gemini»</span></li></ul>
+</article>
+<article class="pregunta" data-clave="golden/q27" data-buscar="q27 ¿qué es un grader o revisor del loop 2? teoria-loops documentación/loop y trazas/mapa-de-piezas-de-los-loops.md grader">
+  <div class="pregunta-cab"><span class="qid">q27</span><span class="chip">teoria-loops</span><span class="chip alerta" title="Sin acierto en la última afinación del RAG (LEEME del RAG, 2026-11-13)">sin acierto</span>
+    <label class="revisada"><input type="checkbox" data-revisada="golden/q27"> Revisada</label></div>
+  <h3>¿Qué es un grader o revisor del Loop 2?</h3>
+  <ul class="fuentes"><li><code>Documentación/Loop y trazas/mapa-de-piezas-de-los-loops.md</code><span class="contiene">debe contener «Grader»</span></li></ul>
+</article>
+<article class="pregunta" data-clave="golden/q28" data-buscar="q28 ¿desde dónde se puede responder una aprobación y cuál gana? motor 3-claude/arnes/motor/leeme.md primera respuesta">
+  <div class="pregunta-cab"><span class="qid">q28</span><span class="chip">motor</span>
+    <label class="revisada"><input type="checkbox" data-revisada="golden/q28"> Revisada</label></div>
+  <h3>¿Desde dónde se puede responder una aprobación y cuál gana?</h3>
+  <ul class="fuentes"><li><code>3-claude/arnes/motor/LEEME.md</code><span class="contiene">debe contener «primera respuesta»</span></li></ul>
+</article>
+<article class="pregunta" data-clave="golden/q29" data-buscar="q29 ¿qué hace el analista de rendimiento de marketing digital? ficha 3-claude/departamentos/marketing-digital/agentes/analista-rendimiento.md loop de mejora">
+  <div class="pregunta-cab"><span class="qid">q29</span><span class="chip">ficha</span><span class="chip alerta" title="Sin acierto en la última afinación del RAG (LEEME del RAG, 2026-11-13)">sin acierto</span>
+    <label class="revisada"><input type="checkbox" data-revisada="golden/q29"> Revisada</label></div>
+  <h3>¿Qué hace el Analista de rendimiento de Marketing digital?</h3>
+  <ul class="fuentes"><li><code>3-claude/departamentos/marketing-digital/agentes/analista-rendimiento.md</code><span class="contiene">debe contener «loop de mejora»</span></li></ul>
+</article>
+<article class="pregunta" data-clave="golden/q30" data-buscar="q30 ¿qué candidato aplazado hay para la entrada de proyectos por artefacto? decision decisiones.md p25">
+  <div class="pregunta-cab"><span class="qid">q30</span><span class="chip">decision</span>
+    <label class="revisada"><input type="checkbox" data-revisada="golden/q30"> Revisada</label></div>
+  <h3>¿Qué candidato aplazado hay para la entrada de proyectos por artefacto?</h3>
+  <ul class="fuentes"><li><code>DECISIONES.md</code><span class="contiene">debe contener «P25»</span></li></ul>
+</article>
+<article class="pregunta" data-clave="golden/q31" data-buscar="q31 ¿qué datos guarda una traza y cuáles no? trazas 3-claude/memoria/leeme.md qué no guarda">
+  <div class="pregunta-cab"><span class="qid">q31</span><span class="chip">trazas</span>
+    <label class="revisada"><input type="checkbox" data-revisada="golden/q31"> Revisada</label></div>
+  <h3>¿Qué datos guarda una traza y cuáles no?</h3>
+  <ul class="fuentes"><li><code>3-claude/memoria/LEEME.md</code><span class="contiene">debe contener «Qué no guarda»</span></li></ul>
+</article>
+<article class="pregunta" data-clave="golden/q32" data-buscar="q32 ¿cuál es el loop del piso datos y cuántas aprobaciones tiene? orquestacion 3-claude/departamentos/datos-sql/orquestaciones/nucleo-datos.md aprobación decisiones.md a30">
+  <div class="pregunta-cab"><span class="qid">q32</span><span class="chip">orquestacion</span>
+    <label class="revisada"><input type="checkbox" data-revisada="golden/q32"> Revisada</label></div>
+  <h3>¿Cuál es el loop del piso Datos y cuántas aprobaciones tiene?</h3>
+  <ul class="fuentes"><li><code>3-claude/departamentos/datos-sql/orquestaciones/nucleo-datos.md</code><span class="contiene">debe contener «Aprobación»</span></li><li><code>DECISIONES.md</code><span class="contiene">debe contener «A30»</span></li></ul>
+</article></div>
+</section>
+    <div class="vacio" id="vacio">Ninguna ficha ni pregunta coincide con la búsqueda.</div>
   </main>
 </div>
 
@@ -1351,22 +1583,25 @@ antes de empezar, lee `compartidos/reglas.md`.
   function guardar(m) { try { localStorage.setItem(CLAVE, JSON.stringify(m)); } catch (e) {} }
   var hechas = leer();
   var fichas = Array.prototype.slice.call(document.querySelectorAll(".ficha"));
-  var total = fichas.length;
+  var preguntas = Array.prototype.slice.call(document.querySelectorAll(".pregunta"));
+  var todos = fichas.concat(preguntas);
+  var total = todos.length;
 
   function pintar() {
-    var n = 0;
-    fichas.forEach(function (f) {
+    var n = 0, nq = 0;
+    todos.forEach(function (f) {
       var c = f.getAttribute("data-clave"), ok = !!hechas[c];
-      if (ok) n++;
+      if (ok) { if (f.classList.contains("pregunta")) nq++; else n++; }
       f.classList.toggle("hecha", ok);
       f.querySelector("input[data-revisada]").checked = ok;
       var li = document.querySelector('.nav-dep li[data-clave="' + c + '"]');
       if (li) li.classList.toggle("hecha", ok);
     });
     document.getElementById("n-hechas").textContent = n;
-    document.getElementById("barra").style.width = (100 * n / total) + "%";
+    document.getElementById("n-hechas-q").textContent = nq;
+    document.getElementById("barra").style.width = (100 * (n + nq) / total) + "%";
   }
-  fichas.forEach(function (f) {
+  todos.forEach(function (f) {
     var cb = f.querySelector("input[data-revisada]");
     cb.addEventListener("click", function (e) { e.stopPropagation(); });
     cb.parentNode.addEventListener("click", function (e) { e.stopPropagation(); });
@@ -1384,7 +1619,7 @@ antes de empezar, lee `compartidos/reglas.md`.
   var q = document.getElementById("q");
   q.addEventListener("input", function () {
     var t = q.value.trim().toLowerCase(), visibles = 0;
-    fichas.forEach(function (f) {
+    todos.forEach(function (f) {
       var ok = !t || f.getAttribute("data-buscar").indexOf(t) !== -1;
       f.hidden = !ok;
       if (ok) visibles++;
@@ -1392,7 +1627,7 @@ antes de empezar, lee `compartidos/reglas.md`.
       if (li) li.style.display = ok ? "" : "none";
     });
     document.querySelectorAll(".depto").forEach(function (d) {
-      d.style.display = d.querySelector(".ficha:not([hidden])") ? "" : "none";
+      d.style.display = d.querySelector(".ficha:not([hidden]), .pregunta:not([hidden])") ? "" : "none";
     });
     document.getElementById("vacio").style.display = visibles ? "none" : "block";
   });
