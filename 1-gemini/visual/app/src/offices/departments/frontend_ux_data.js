@@ -15,6 +15,11 @@ export const FRONTEND_UX_DATA = {
   departmentTitle: 'Frontend & UX',
   subtitle: 'Torre DevMinus · 7 Agentes Oficiales (3-claude) · Datos simulados',
 
+  letrero: {
+    titulo: 'FRONTEND & UX',
+    subtitulo: 'DevMinus · Departamento de Frontend'
+  },
+
   harnessConfig: {
     version: '1.1',
     vueltasMaximas: 3,

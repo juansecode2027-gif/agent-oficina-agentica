@@ -15,6 +15,11 @@ export const BACKEND_APIS_DATA = {
   departmentTitle: 'Backend & APIs',
   subtitle: 'Torre DevMinus · 8 Agentes Oficiales (3-claude) · Datos simulados',
 
+  letrero: {
+    titulo: 'BACKEND & APIs',
+    subtitulo: 'DevMinus · Departamento de Backend'
+  },
+
   harnessConfig: {
     version: '1.1',
     vueltasMaximas: 3,

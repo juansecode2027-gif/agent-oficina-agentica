@@ -15,6 +15,11 @@ export const AI_ENGINEERING_DATA = {
   name: 'Oficina AI Engineering',
   subtitle: 'Torre DevMinus (P61–P72) · 12 Agentes Oficiales (3-claude) · Datos simulados',
 
+  letrero: {
+    titulo: 'AI ENGINEERING',
+    subtitulo: 'DevMinus · Departamento de Inteligencia Artificial'
+  },
+
   harnessConfig: {
     version: '1.1',
     vueltasMaximas: 3,
