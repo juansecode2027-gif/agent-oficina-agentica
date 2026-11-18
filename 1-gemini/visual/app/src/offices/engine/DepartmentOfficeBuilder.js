@@ -43,6 +43,7 @@ import {
   computePersonStatesSnapshot
 } from './WorkflowFlowController.js';
 import { applyFrontendDesignVariant } from '../departments/frontend_ux_variants.js';
+import { applyBackendDesignVariant } from '../departments/backend_apis_variants.js';
 
 const SCREEN_REDRAW_INTERVAL = 0.14; // ~7 FPS para texturas dinámicas
 
@@ -287,6 +288,16 @@ export class DepartmentOfficeBuilder {
       const variantToApply = urlVariant !== null ? urlVariant : 'lujo';
       if (variantToApply && variantToApply !== 'base') {
         applyFrontendDesignVariant(this, variantToApply);
+      }
+    }
+
+    // Propuestas de diseño de superlujo para Backend & APIs (?concept=oficina-backend&diseno=devminus|noche)
+    if (this.data.pisoId === 'backend-apis') {
+      const urlVariant = typeof window !== 'undefined'
+        ? new URLSearchParams(window.location.search).get('diseno')
+        : null;
+      if (urlVariant && urlVariant !== 'base') {
+        applyBackendDesignVariant(this, urlVariant);
       }
     }
 
@@ -1634,6 +1645,10 @@ export class DepartmentOfficeBuilder {
     if (this._aquariumController) {
       this._aquariumController.update(elapsed);
     }
+
+    if (this._backendDualMonitorsController) {
+      this._backendDualMonitorsController.update(elapsed);
+    }
   }
 
   /**
@@ -1863,6 +1878,10 @@ export class DepartmentOfficeBuilder {
 
     if (this._skylineController) {
       this._skylineController.redraw(preset);
+    }
+
+    if (this._backendVariantController) {
+      this._backendVariantController.setTimeOfDay(preset);
     }
   }
 

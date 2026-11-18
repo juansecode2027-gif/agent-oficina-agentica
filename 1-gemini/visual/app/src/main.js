@@ -684,6 +684,25 @@ class DubaiMegafactoryApp {
         });
       }
     }
+
+    const backendDesignSelector = document.getElementById('backend-design-selector');
+    if (backendDesignSelector) {
+      const isBackend = conceptId === 'oficina-backend';
+      backendDesignSelector.classList.toggle('hidden', !isBackend);
+      backendDesignSelector.classList.toggle('inline-flex', isBackend);
+      if (isBackend) {
+        const currentDiseno = new URLSearchParams(window.location.search).get('diseno') || 'base';
+        backendDesignSelector.querySelectorAll('.backend-design-btn').forEach((btn) => {
+          const d = btn.getAttribute('data-backend-design');
+          const active = d === currentDiseno;
+          btn.classList.toggle('bg-amber-500/25', active);
+          btn.classList.toggle('text-amber-100', active);
+          btn.classList.toggle('border-amber-400/50', active);
+          btn.classList.toggle('text-slate-300', !active);
+          btn.classList.toggle('border-transparent', !active);
+        });
+      }
+    }
     document.querySelectorAll('.view-option-btn').forEach((btn) => {
       const isC4Only = btn.classList.contains('c4-view-option-btn');
       btn.classList.toggle('hidden', isOffice || (isC4Only && conceptId !== 'concept4'));
@@ -1733,6 +1752,20 @@ class DubaiMegafactoryApp {
         const d = btn.getAttribute('data-frontend-design');
         const url = new URL(window.location.href);
         if (d === 'lujo') {
+          url.searchParams.delete('diseno');
+        } else {
+          url.searchParams.set('diseno', d);
+        }
+        window.location.href = url.toString();
+      });
+    });
+
+    document.querySelectorAll('.backend-design-btn').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const d = btn.getAttribute('data-backend-design');
+        const url = new URL(window.location.href);
+        if (d === 'base' || !d) {
           url.searchParams.delete('diseno');
         } else {
           url.searchParams.set('diseno', d);
