@@ -166,6 +166,28 @@ def calificacion(rubrica: tuple[str, str, str], criterios: list | None, hallazgo
             "completa": not sin_calificar}
 
 
+_PARA = re.compile(r"\s*\{para:\s*([^}]*)\}\s*$")
+
+
+def reglas_para(texto: str, agente: str) -> str:
+    """Las reglas del piso que le tocan a un agente (decisión A75). Una sección `## Título {para: id-1, id-2}` solo la reciben
+    esos agentes; sin etiqueta, o con `todos`, la reciben todos. Lo que va antes de la primera sección siempre llega.
+    La etiqueta se quita antes de pasarle el texto al modelo. Así hay un solo archivo de reglas por piso y cada agente lee lo suyo."""
+    salida, incluir = [], True
+    for linea in texto.split("\n"):
+        if linea.startswith("## "):
+            m = _PARA.search(linea)
+            if m:
+                destinatarios = {x.strip() for x in m.group(1).split(",") if x.strip()}
+                incluir = "todos" in destinatarios or agente in destinatarios
+                linea = linea[:m.start()].rstrip()
+            else:
+                incluir = True
+        if incluir:
+            salida.append(linea)
+    return "\n".join(salida)
+
+
 class EjecutorClaudeCode:
     def __init__(self, *, claude_exe: str, piso: str, perfiles: dict[str, Perfil], permisos: dict, catalogo: dict[str, dict],
                  copia: Copia, docs: Path, encargo: str, grafo: dict, raiz_claude: Path = RAIZ_CLAUDE,
@@ -206,7 +228,7 @@ class EjecutorClaudeCode:
             f"# Eres {perfil.nombre} (`{perfil.id}`), del piso {self.piso}",
             "Esta es tu ficha. Es tu rol y tus límites; no hagas nada fuera de ella.\n",
             perfil.ruta.read_text(encoding="utf-8"),
-            "\n# Reglas del piso\n" + (reglas.read_text(encoding="utf-8") if reglas.is_file() else "(el piso no tiene reglas compartidas)"),
+            "\n# Reglas del piso\n" + (reglas_para(reglas.read_text(encoding="utf-8"), perfil.id) if reglas.is_file() else "(el piso no tiene reglas compartidas)"),
             "\n# Dónde trabajas",
             "- Tu directorio de trabajo es la copia de la corrida. No salgas de ella. Los repositorios originales no se tocan.",
             f"- Tus documentos de entrega (y solo ellos) van en `{docs_agente.as_posix()}/`.",
