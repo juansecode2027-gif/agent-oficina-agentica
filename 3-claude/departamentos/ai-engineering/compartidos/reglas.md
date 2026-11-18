@@ -21,3 +21,9 @@ Las leen todos los agentes del piso antes de su tarea. Lo que vale para toda la 
 12. **Una perilla por ciclo.** Cada mejora cambia una sola cosa, se mide contra la línea base y se aplica con aprobación de Juanse.
 13. **Máximo 3 vueltas** por loop de corrección; a la tercera, el Líder escala a Juanse.
 14. **Cada paso deja su documento** en el Archivador, en la carpeta del agente.
+
+## Repositorios que ya existen
+
+15. Cuando el trabajo es sobre algo que ya existe (mejorar este mismo proyecto, objetivo 1, o mejorar los agentes de un repositorio externo, objetivo 2) y ya tiene sus agentes, el trabajo es mejorarlos sin reemplazarlos. Se respeta lo existente (el framework de agentes, el proveedor y los modelos, los prompts, las herramientas, el formato de trazas, los evals y los topes que ya tiene), no se agregan dependencias sin preguntar, no se cambia de proveedor, de modelo ni de framework sin preguntar, cada mejora de tokens o de procesos se mide antes y después con la misma prueba, y se trabaja con cambios pequeños dentro del alcance del encargo. Si algo existente es un problema, se reporta y se pregunta antes de cambiarlo. Lo que el repositorio no define (presupuesto, metas de tokens o de calidad, qué datos pueden salir) se pregunta al Líder; no se inventa.
+
+Cuando el encargo es crear los agentes de un repositorio desde cero (objetivo 2), no hay nada existente que respetar: el diseño sale del encargo y de los criterios del piso, y lo que no diga se pregunta al Líder.
