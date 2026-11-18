@@ -1,0 +1,18 @@
+.pagina {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: var(--espacio-6) var(--espacio-4);
+  display: grid;
+  gap: var(--espacio-4);
+}
+
+.titulo {
+  margin: 0;
+  font-size: var(--texto-lg);
+}
+
+.estado {
+  margin: 0;
+  color: var(--color-texto-suave);
+  font-size: var(--texto-sm);
+}
