@@ -1,0 +1,146 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "archivador.schema.json",
+  "title": "Panel del Archivador General: documentos que producen los agentes (contrato v1, borrador)",
+  "type": "object",
+  "required": ["version", "generado", "ejemplo", "raiz", "truncado", "resumen", "filtros", "arbol", "corridas", "archivos"],
+  "additionalProperties": false,
+  "properties": {
+    "version": {"const": 1},
+    "generado": {"type": "string", "format": "date-time"},
+    "ejemplo": {"description": "true = datos inventados; el panel debe rotularlo.", "type": "boolean"},
+    "raiz": {"description": "Raíz absoluta de las corridas, para «Copiar ruta». null en los datos de ejemplo.", "type": ["string", "null"]},
+    "truncado": {"description": "true si hay más de 2.000 archivos y el feed trae solo los más recientes.", "type": "boolean"},
+    "resumen": {
+      "type": "object",
+      "required": ["archivos", "entregables", "internos", "hoy", "esperan_aprobacion", "con_problema", "devueltos", "corridas", "bytes"],
+      "additionalProperties": false,
+      "properties": {
+        "archivos": {"type": "integer", "minimum": 0},
+        "entregables": {"type": "integer", "minimum": 0},
+        "internos": {"type": "integer", "minimum": 0},
+        "hoy": {"description": "Entregables modificados hoy (hora local de la máquina).", "type": "integer", "minimum": 0},
+        "esperan_aprobacion": {"description": "Corridas en estado espera_aprobacion.", "type": "integer", "minimum": 0},
+        "con_problema": {"description": "Corridas en rechazada, escalada, tope o fallida.", "type": "integer", "minimum": 0},
+        "devueltos": {"description": "Entregables con devuelto = true.", "type": "integer", "minimum": 0},
+        "corridas": {"type": "integer", "minimum": 0},
+        "bytes": {"description": "Peso total de todos los archivos (entregables e internos).", "type": "integer", "minimum": 0}
+      }
+    },
+    "filtros": {
+      "type": "object",
+      "required": ["edificios", "oficinas", "agentes", "tipos", "estados"],
+      "additionalProperties": false,
+      "properties": {
+        "edificios": {"type": "array", "items": {"$ref": "#/$defs/opcion"}},
+        "oficinas": {"type": "array", "items": {"$ref": "#/$defs/opcion"}},
+        "agentes": {"type": "array", "items": {"$ref": "#/$defs/opcion"}},
+        "tipos": {"description": "Extensiones presentes, sin punto (md, html, json…).", "type": "array", "items": {"type": "string"}},
+        "estados": {"type": "array", "items": {"$ref": "#/$defs/estado_def"}}
+      }
+    },
+    "arbol": {"description": "Edificios → oficinas → corridas.", "type": "array", "items": {"$ref": "#/$defs/nodo"}},
+    "corridas": {"type": "array", "items": {"$ref": "#/$defs/corrida"}},
+    "archivos": {"description": "Los más recientes primero.", "type": "array", "items": {"$ref": "#/$defs/archivo"}}
+  },
+  "$defs": {
+    "estado": {"enum": ["espera_aprobacion", "en_curso", "pausada", "aprobada", "rechazada", "escalada", "tope", "fallida", "sin_traza"]},
+    "grupo_estado": {"enum": ["problema", "atencion", "bien", "desconocido"]},
+    "opcion": {
+      "type": "object",
+      "required": ["id", "nombre"],
+      "additionalProperties": false,
+      "properties": {"id": {"type": "string"}, "nombre": {"type": "string"}}
+    },
+    "estado_def": {
+      "type": "object",
+      "required": ["id", "nombre", "grupo", "color"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/estado"},
+        "nombre": {"type": "string"},
+        "grupo": {"$ref": "#/$defs/grupo_estado"},
+        "color": {"enum": ["verde", "ambar", "rojo", "gris"]}
+      }
+    },
+    "nodo": {
+      "type": "object",
+      "required": ["id", "nombre", "nivel", "archivos", "grupo_estado", "hijos"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"type": "string"},
+        "nombre": {"type": "string"},
+        "nivel": {"enum": ["edificio", "oficina", "corrida"]},
+        "archivos": {"description": "Entregables que cuelgan de este nodo.", "type": "integer", "minimum": 0},
+        "grupo_estado": {"description": "El más urgente de lo que contiene: problema > atencion > bien > desconocido.", "$ref": "#/$defs/grupo_estado"},
+        "hijos": {"type": "array", "items": {"$ref": "#/$defs/nodo"}}
+      }
+    },
+    "corrida": {
+      "type": "object",
+      "required": ["id", "edificio", "oficina", "orquestacion", "estado", "inicio", "fin", "archivos", "accion"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"type": "string"},
+        "edificio": {"type": "string"},
+        "oficina": {"type": "string"},
+        "orquestacion": {"type": ["string", "null"]},
+        "estado": {"$ref": "#/$defs/estado"},
+        "inicio": {"type": ["string", "null"], "format": "date-time"},
+        "fin": {"type": ["string", "null"], "format": "date-time"},
+        "archivos": {"type": "integer", "minimum": 0},
+        "accion": {"$ref": "#/$defs/accion"}
+      }
+    },
+    "accion": {
+      "description": "Lo que el panel ofrece hacer. null = nada. Nunca escribe: solo lleva a otra parte.",
+      "oneOf": [
+        {"type": "null"},
+        {
+          "type": "object",
+          "required": ["tipo", "corrida", "etiqueta"],
+          "additionalProperties": false,
+          "properties": {
+            "tipo": {"const": "ir_al_tablero"},
+            "corrida": {"type": "string"},
+            "etiqueta": {"description": "La puerta que espera, tal como la pidió el motor.", "type": ["string", "null"]}
+          }
+        }
+      ]
+    },
+    "archivo": {
+      "type": "object",
+      "required": ["id", "nombre", "tipo", "clase", "bytes", "modificado", "ruta", "corrida", "edificio", "oficina", "orquestacion", "agente", "paso", "estado", "devuelto", "traza"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"description": "Estable entre publicaciones: hash corto de la ruta relativa.", "type": "string"},
+        "nombre": {"type": "string"},
+        "tipo": {"description": "Extensión sin punto; vacío si no tiene.", "type": "string"},
+        "clase": {"enum": ["entregable", "interno"]},
+        "bytes": {"type": "integer", "minimum": 0},
+        "modificado": {"type": "string", "format": "date-time"},
+        "ruta": {"description": "Relativa a `raiz`, con barras normales.", "type": "string"},
+        "corrida": {"type": "string"},
+        "edificio": {"type": "string"},
+        "oficina": {"type": "string"},
+        "orquestacion": {"type": ["string", "null"]},
+        "agente": {"type": "string"},
+        "paso": {"description": "null si es interno o la traza no lo nombra.", "type": ["string", "null"]},
+        "estado": {"$ref": "#/$defs/estado"},
+        "devuelto": {"type": "boolean"},
+        "traza": {
+          "description": "El evento que lo produjo. null si no se encontró.",
+          "oneOf": [
+            {"type": "null"},
+            {
+              "type": "object",
+              "required": ["corrida", "seq"],
+              "additionalProperties": false,
+              "properties": {"corrida": {"type": "string"}, "seq": {"type": "integer", "minimum": 1}}
+            }
+          ]
+        }
+      }
+    }
+  }
+}
