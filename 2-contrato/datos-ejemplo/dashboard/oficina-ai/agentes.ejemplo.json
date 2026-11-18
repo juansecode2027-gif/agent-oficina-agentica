@@ -64,7 +64,7 @@
   "departamentos": [
    {
     "id": "ai-engineering",
-    "nombre": "AI Engineering",
+    "nombre": "AI Engineering y LLMOps",
     "activo": true,
     "agentes_total": 12,
     "opus": 3,
@@ -176,7 +176,7 @@
    },
    {
     "id": "devops-cloud",
-    "nombre": "DevOps y nube",
+    "nombre": "DevOps y LLMOps de producción",
     "activo": false,
     "agentes_total": 0,
     "opus": 0,
@@ -200,7 +200,7 @@
     "tipo_rol": "constructor",
     "departamento": {
      "id": "ai-engineering",
-     "nombre": "AI Engineering"
+     "nombre": "AI Engineering y LLMOps"
     },
     "modelo": "sonnet",
     "modelo_router": "sonnet",
@@ -248,12 +248,12 @@
    {
     "id": "lider-ai-engineering",
     "numero": 2,
-    "nombre": "Líder AI Engineering",
+    "nombre": "Líder AI Engineering y LLMOps",
     "rol": "lider",
     "tipo_rol": "lider",
     "departamento": {
      "id": "ai-engineering",
-     "nombre": "AI Engineering"
+     "nombre": "AI Engineering y LLMOps"
     },
     "modelo": "opus",
     "modelo_router": "opus",
@@ -308,7 +308,7 @@
     "tipo_rol": "constructor",
     "departamento": {
      "id": "ai-engineering",
-     "nombre": "AI Engineering"
+     "nombre": "AI Engineering y LLMOps"
     },
     "modelo": "opus",
     "modelo_router": "sonnet",
@@ -361,7 +361,7 @@
     "tipo_rol": "constructor",
     "departamento": {
      "id": "ai-engineering",
-     "nombre": "AI Engineering"
+     "nombre": "AI Engineering y LLMOps"
     },
     "modelo": "sonnet",
     "modelo_router": "sonnet",
@@ -415,7 +415,7 @@
     "tipo_rol": "constructor",
     "departamento": {
      "id": "ai-engineering",
-     "nombre": "AI Engineering"
+     "nombre": "AI Engineering y LLMOps"
     },
     "modelo": "sonnet",
     "modelo_router": "sonnet",
@@ -468,7 +468,7 @@
     "tipo_rol": "constructor",
     "departamento": {
      "id": "ai-engineering",
-     "nombre": "AI Engineering"
+     "nombre": "AI Engineering y LLMOps"
     },
     "modelo": "sonnet",
     "modelo_router": "sonnet",
@@ -521,7 +521,7 @@
     "tipo_rol": "constructor",
     "departamento": {
      "id": "ai-engineering",
-     "nombre": "AI Engineering"
+     "nombre": "AI Engineering y LLMOps"
     },
     "modelo": "sonnet",
     "modelo_router": "sonnet",
@@ -574,7 +574,7 @@
     "tipo_rol": "constructor",
     "departamento": {
      "id": "ai-engineering",
-     "nombre": "AI Engineering"
+     "nombre": "AI Engineering y LLMOps"
     },
     "modelo": "sonnet",
     "modelo_router": "sonnet",
@@ -627,7 +627,7 @@
     "tipo_rol": "constructor",
     "departamento": {
      "id": "ai-engineering",
-     "nombre": "AI Engineering"
+     "nombre": "AI Engineering y LLMOps"
     },
     "modelo": "sonnet",
     "modelo_router": "sonnet",
@@ -680,7 +680,7 @@
     "tipo_rol": "constructor",
     "departamento": {
      "id": "ai-engineering",
-     "nombre": "AI Engineering"
+     "nombre": "AI Engineering y LLMOps"
     },
     "modelo": "sonnet",
     "modelo_router": "sonnet",
@@ -733,7 +733,7 @@
     "tipo_rol": "constructor",
     "departamento": {
      "id": "ai-engineering",
-     "nombre": "AI Engineering"
+     "nombre": "AI Engineering y LLMOps"
     },
     "modelo": "sonnet",
     "modelo_router": "sonnet",
@@ -786,7 +786,7 @@
     "tipo_rol": "revisor",
     "departamento": {
      "id": "ai-engineering",
-     "nombre": "AI Engineering"
+     "nombre": "AI Engineering y LLMOps"
     },
     "modelo": "opus",
     "modelo_router": "opus",
