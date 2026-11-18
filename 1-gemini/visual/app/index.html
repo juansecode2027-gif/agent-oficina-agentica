@@ -418,6 +418,25 @@
           <span>Torre · Pisos y agentes</span>
           <span class="font-mono text-[10px] text-sky-400">&lt;400m</span>
         </button>
+
+        <!-- Selector interactivo de los 13 departamentos de la Torre DevMinus -->
+        <button
+          id="btn-tower-dept-toggle"
+          type="button"
+          class="w-full text-left px-3 py-2 rounded-xl hover:bg-white/10 text-xs font-medium text-white flex items-center justify-between transition group border border-white/10 bg-white/[0.03]"
+        >
+          <span class="flex items-center gap-1.5">
+            <span>🏢</span>
+            <span>Torre · Ir a un departamento</span>
+          </span>
+          <span id="tower-dept-toggle-arrow" class="font-mono text-[10px] text-amber-300 transition-transform">13 pisos ▾</span>
+        </button>
+        <div
+          id="tower-dept-submenu"
+          class="hidden flex flex-col gap-1 p-1.5 my-1 bg-black/60 backdrop-blur-md rounded-xl border border-white/15 max-h-64 overflow-y-auto"
+        >
+          <!-- Poblado dinámicamente con los 13 departamentos ordenados de arriba hacia abajo (P140 -> P1) -->
+        </div>
         <button data-view-preset="helipad" class="view-option-btn w-full text-left px-3 py-2 rounded-xl hover:bg-white/10 text-xs font-medium text-white flex items-center justify-between transition">
           <span>Helipuerto</span>
           <span class="font-mono text-[10px] text-slate-400">547 m</span>
@@ -1008,6 +1027,61 @@
       </div>
     </div>
   </div>
+
+  <!-- Control vertical discreto: elevador de cámara de la Torre DevMinus (P1 a P140) -->
+  <aside
+    id="tower-elevator-scrubber"
+    class="hidden fixed right-4 top-1/2 -translate-y-1/2 z-40 select-none flex-col items-center hud-glass-strong rounded-2xl p-2.5 shadow-2xl border border-white/15"
+    style="width: 58px; height: 420px;"
+    aria-label="Control vertical de pisos de la Torre DevMinus"
+  >
+    <div class="text-[9px] font-mono text-amber-300 font-semibold mb-1 tracking-wider text-center">
+      590m
+      <span class="block text-[8px] text-slate-400 font-normal">P140</span>
+    </div>
+
+    <!-- Pista vertical interactiva -->
+    <div
+      id="tower-scrubber-track"
+      class="relative flex-1 w-full flex items-center justify-center cursor-pointer my-1"
+    >
+      <!-- Línea guía vertical -->
+      <div class="absolute w-1.5 h-full bg-white/10 rounded-full"></div>
+
+      <!-- Marcas de los 13 departamentos posicionadas proporcionalmente a su yMid -->
+      <div id="tower-scrubber-ticks" class="absolute inset-0 pointer-events-auto">
+        <!-- Generados dinámicamente -->
+      </div>
+
+      <!-- Puntero / Handle deslizante -->
+      <div
+        id="tower-scrubber-thumb"
+        class="absolute left-1/2 -translate-x-1/2 -translate-y-1/2 w-9 h-5 rounded-lg bg-gradient-to-r from-amber-400 to-amber-500 shadow-lg cursor-grab active:cursor-grabbing border border-white/60 flex items-center justify-center pointer-events-auto transition-transform hover:scale-110 z-10"
+        title="Arrastra para subir o bajar la cámara verticalmente"
+      >
+        <div class="w-3 h-0.5 bg-black/80 rounded-full"></div>
+      </div>
+
+      <!-- Badge flotante al pasar el mouse o arrastrar -->
+      <div
+        id="tower-scrubber-badge"
+        class="hidden absolute right-full mr-3 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-xl bg-slate-950/90 border border-amber-400/50 shadow-2xl text-[11px] font-medium text-white whitespace-nowrap pointer-events-none z-20 flex items-center gap-1.5"
+      >
+        <span id="tower-scrubber-badge-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+        <span id="tower-scrubber-badge-text">P105–P125 · AI Engineering (481 m)</span>
+      </div>
+    </div>
+
+    <div class="text-[9px] font-mono text-slate-400 mt-1 tracking-wider text-center">
+      0m
+      <span class="block text-[8px] text-slate-500 font-normal">P1</span>
+    </div>
+
+    <div class="mt-1.5 pt-1 border-t border-white/10 text-center">
+      <span class="text-[8px] font-mono text-slate-400 block leading-tight">RePág/Q ↑</span>
+      <span class="text-[8px] font-mono text-slate-400 block leading-tight">AvPág/E ↓</span>
+    </div>
+  </aside>
 
   <script type="module" src="/src/main.js"></script>
 </body>

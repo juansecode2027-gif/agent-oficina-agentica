@@ -28,7 +28,8 @@ import {
   PORTAL_X,
   PARKING_Z,
   FRAMEWORKS_CAMPUS_BOUNDS,
-  TORRE_DEPARTMENTS_4
+  TORRE_DEPARTMENTS_4,
+  TORRE_DEPARTMENTS_META_4
 } from './concept4_data.js';
 import { getConcept4MemoryEvalsDataSource } from './concept4_memory_evals_datasource.js';
 
@@ -1267,8 +1268,14 @@ export class Concept4Builder extends Concept3Builder {
     });
     this.emissiveSignMaterials.push(atlasSignMat);
 
-    const standardSignEntries = [];
-    let aiSignEntry = null;
+    // ------------------------------------------------------------------------
+    // NOMBRES DISCRETOS DE LOS 13 DEPARTAMENTOS (LETRAS >= 8 M EN ATLAS ÚNICO)
+    // CADA DEPARTAMENTO CUENTA CON SU MALLA INTERACTIVA CLICABLE EN this.pickableMeshes
+    // ------------------------------------------------------------------------
+    this.towerDepartmentsMeta = TORRE_DEPARTMENTS_META_4;
+    this.floorsMeta = floorsMeta;
+
+    const deptSignMeshes = [];
     TORRE_DEPARTMENTS_4.forEach((dept, idx) => {
       const startFloor = floorsMeta[dept.pStart - 1];
       if (!startFloor) return;
@@ -1280,43 +1287,34 @@ export class Concept4Builder extends Concept3Builder {
           ? transFloorH + 5.2
           : 9.2;
       const signY = startFloor.yBottom + yOffset;
-      if (dept.id === 'ai-engineering') {
-        aiSignEntry = { deptIndex: idx, y: signY };
-      } else {
-        standardSignEntries.push({ deptIndex: idx, y: signY });
-      }
+
+      const signGeo = this.buildDeptSignsGeometry(
+        [{ deptIndex: idx, y: signY }],
+        TORRE_DEPARTMENTS_4.length,
+        towerW,
+        towerD,
+        78,
+        11.4
+      );
+      const signMesh = new THREE.Mesh(signGeo, atlasSignMat);
+      signMesh.renderOrder = 3;
+      signMesh.userData = {
+        stageId: hqStage.id,
+        towerDeptId: dept.id,
+        isTowerDeptSign: true,
+        deptName: dept.nombre,
+        deptFloors: dept.pisos,
+        openConceptId: dept.id === 'ai-engineering' ? 'oficina-ai' :
+                       dept.id === 'frontend-ux' ? 'oficina-frontend' :
+                       dept.id === 'backend-apis' ? 'oficina-backend' :
+                       dept.id === 'qa-pruebas' ? 'oficina-qa' : null
+      };
+      markStatic(signMesh);
+      hqGroup.add(signMesh);
+      this.pickableMeshes.push(signMesh);
+      deptSignMeshes.push(signMesh);
     });
-
-    const stdSignsGeo = this.buildDeptSignsGeometry(
-      standardSignEntries,
-      TORRE_DEPARTMENTS_4.length,
-      towerW,
-      towerD,
-      78,
-      11.4
-    );
-    const deptSignsMesh = new THREE.Mesh(stdSignsGeo, atlasSignMat);
-    deptSignsMesh.renderOrder = 3;
-    markStatic(deptSignsMesh);
-    hqGroup.add(deptSignsMesh);
-
-    const aiSignsGeo = this.buildDeptSignsGeometry(
-      aiSignEntry ? [aiSignEntry] : [],
-      TORRE_DEPARTMENTS_4.length,
-      towerW,
-      towerD,
-      78,
-      11.4
-    );
-    const aiEngSignMesh = new THREE.Mesh(aiSignsGeo, atlasSignMat);
-    aiEngSignMesh.renderOrder = 3;
-    aiEngSignMesh.userData = {
-      stageId: hqStage.id,
-      openConceptId: 'oficina-ai'
-    };
-    markStatic(aiEngSignMesh);
-    hqGroup.add(aiEngSignMesh);
-    this.pickableMeshes.push(aiEngSignMesh);
+    this.towerDeptSignMeshes = deptSignMeshes;
 
     // ------------------------------------------------------------------------
     // PARTELUCES Y CANTOS CLAROS DE LOSA EN FACHADA (HORIZONTALES 0,60 m + 48 VERTICALES)
@@ -1521,8 +1519,7 @@ export class Concept4Builder extends Concept3Builder {
       transitionLouverInst,
       desksInst,
       partitionsInst,
-      deptSignsMesh,
-      aiEngSignMesh
+      ...deptSignMeshes
     ];
     let interiorTriangles = 0;
     interiorMeshes.forEach((m) => {

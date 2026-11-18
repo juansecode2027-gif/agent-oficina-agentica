@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 
 import { CONCEPTS } from './concepts/registry.js';
+import { TORRE_DEPARTMENTS_META_4 } from './concepts/concept4_data.js';
 import { getCommandIconSvg } from './offices/themes/ai_engineering_theme.js';
 import { PanelAgentesModal } from './offices/panel/PanelAgentesModal.js';
 import { TableroAgentesOverlay } from './offices/tablero/TableroAgentesOverlay.js';
@@ -308,6 +309,7 @@ class DubaiMegafactoryApp {
     this.controls.maxPolarAngle = Math.PI * 0.495;
     this.controls.autoRotate = false;
     this.controls.autoRotateSpeed = 0.6;
+    this.controls.zoomToCursor = true;
 
     this.controls.mouseButtons = {
       LEFT: THREE.MOUSE.ROTATE,
@@ -340,6 +342,10 @@ class DubaiMegafactoryApp {
         }
       });
     }
+
+    window.__DEVMINUS_APP__ = this;
+    window.__DEVMINUS_CONTROLS__ = this.controls;
+    window.__DEVMINUS_CAMERA__ = this.camera;
   }
 
   createSkyDomeShaderMaterial() {
@@ -575,6 +581,11 @@ class DubaiMegafactoryApp {
     this.stages = this.conceptConfig.stages;
     this.selectedStage = null;
     this.interiorMode = false;
+
+    if (this.controls) {
+      this.controls.zoomToCursor = !this.conceptConfig?.isDepartmentOffice;
+    }
+    this.updateTowerElevatorScrubberUI();
 
     // Sincronizar URL en la barra de direcciones para todas las escenas (concept3, concept4, oficina-ai)
     try {
@@ -1045,6 +1056,184 @@ class DubaiMegafactoryApp {
   }
 
   /**
+   * Navegación precisa a cualquiera de los 13 departamentos de la Torre DevMinus (P1 a P140)
+   * La altura media (yMid) se calcula dinámicamente desde los 140 pisos reales de la Torre (floorsMeta).
+   */
+  flyToTowerDepartment(deptId) {
+    if (!deptId) return;
+    if (this.currentConceptId !== 'concept4') {
+      this.loadConcept('concept4', false);
+    }
+    const dept = TORRE_DEPARTMENTS_META_4.find((d) => d.id === deptId || d.deptIndex === deptId);
+    if (!dept) return;
+
+    this.closeContextCard();
+    this.activeTowerDeptId = dept.id;
+
+    // Altura media del departamento para el punto de giro (controls.target)
+    const targetY = Math.max(10, dept.yMid);
+    const targetLookAt = new THREE.Vector3(0, targetY, 0);
+
+    // Cámara frente al departamento en la cara Sur (+Z) con ángulo arquitectónico a 45 m en X
+    // Distancia adaptada para encuadrar la altura completa del departamento
+    const camDist = Math.max(175, Math.min(275, dept.height * 1.5 + 145));
+    const camY = Math.max(18, targetY + 6);
+    const cameraPos = new THREE.Vector3(45, camY, camDist);
+
+    this.flyToView(cameraPos, targetLookAt, false);
+
+    const lbl = document.getElementById('current-view-label');
+    if (lbl) {
+      lbl.textContent = `Torre · ${dept.pisos}`;
+    }
+
+    this.updateTowerElevatorScrubberUI(dept);
+  }
+
+  stepTowerDepartment(direction) {
+    const currentY = this.controls?.target ? this.controls.target.y : 260;
+    let closestIdx = 0;
+    let minDist = Infinity;
+    TORRE_DEPARTMENTS_META_4.forEach((d, idx) => {
+      const dist = Math.abs(d.yMid - currentY);
+      if (dist < minDist) {
+        minDist = dist;
+        closestIdx = idx;
+      }
+    });
+
+    const nextIdx = Math.max(0, Math.min(TORRE_DEPARTMENTS_META_4.length - 1, closestIdx + direction));
+    this.flyToTowerDepartment(TORRE_DEPARTMENTS_META_4[nextIdx].id);
+  }
+
+  getTowerDeptAtHeight(heightY) {
+    for (let i = TORRE_DEPARTMENTS_META_4.length - 1; i >= 0; i--) {
+      const d = TORRE_DEPARTMENTS_META_4[i];
+      if (heightY >= d.yBottom) return d;
+    }
+    return TORRE_DEPARTMENTS_META_4[0];
+  }
+
+  initTowerElevatorScrubber() {
+    const scrubberEl = document.getElementById('tower-elevator-scrubber');
+    const trackEl = document.getElementById('tower-scrubber-track');
+    const ticksContainer = document.getElementById('tower-scrubber-ticks');
+    const thumbEl = document.getElementById('tower-scrubber-thumb');
+    const badgeEl = document.getElementById('tower-scrubber-badge');
+    const badgeText = document.getElementById('tower-scrubber-badge-text');
+    const badgeDot = document.getElementById('tower-scrubber-badge-dot');
+
+    if (!scrubberEl || !trackEl || !ticksContainer) return;
+
+    // Generar marcas clicables para los 13 departamentos sobre la pista de 590 m
+    ticksContainer.innerHTML = TORRE_DEPARTMENTS_META_4.map((d) => {
+      const pct = Math.max(2, Math.min(98, (d.yMid / 590) * 100));
+      return `
+        <button
+          type="button"
+          data-tower-scrubber-dept="${d.id}"
+          class="tower-scrubber-tick absolute left-1/2 -translate-x-1/2 -translate-y-1/2 w-4 h-4 rounded-full flex items-center justify-center hover:scale-125 transition-transform group"
+          style="bottom: ${pct}%;"
+          title="${d.pisos} · ${d.nombre} (${Math.round(d.yMid)} m)"
+        >
+          <span class="w-2 h-2 rounded-full ring-1 ring-white/40 group-hover:ring-white transition-all" style="background-color: ${d.color}; box-shadow: 0 0 6px ${d.color};"></span>
+        </button>
+      `;
+    }).join('');
+
+    ticksContainer.querySelectorAll('.tower-scrubber-tick').forEach((tick) => {
+      tick.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const deptId = tick.getAttribute('data-tower-scrubber-dept');
+        if (deptId) {
+          this.flyToTowerDepartment(deptId);
+        }
+      });
+    });
+
+    // Arrastre vertical: sube y baja cámara y target juntos sin rotación
+    let isDragging = false;
+
+    const updateHeightFromPointer = (clientY) => {
+      const rect = trackEl.getBoundingClientRect();
+      const clampedY = Math.max(rect.top, Math.min(rect.bottom, clientY));
+      const ratio = 1 - (clampedY - rect.top) / rect.height;
+      const targetY = ratio * 590;
+
+      const deltaY = targetY - this.controls.target.y;
+      this.controls.target.y = Math.max(0, targetY);
+      this.camera.position.y = Math.max(1.5, this.camera.position.y + deltaY);
+      this.controls.update();
+
+      const currentDept = this.getTowerDeptAtHeight(targetY);
+      if (badgeEl && badgeText && currentDept) {
+        badgeEl.classList.remove('hidden');
+        badgeText.textContent = `${currentDept.pisos} · ${currentDept.nombre} (${Math.round(targetY)} m)`;
+        if (badgeDot) badgeDot.style.backgroundColor = currentDept.color;
+      }
+      if (thumbEl) {
+        thumbEl.style.bottom = `${ratio * 100}%`;
+      }
+    };
+
+    trackEl.addEventListener('pointerdown', (e) => {
+      e.stopPropagation();
+      isDragging = true;
+      trackEl.setPointerCapture?.(e.pointerId);
+      updateHeightFromPointer(e.clientY);
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      if (!isDragging) return;
+      updateHeightFromPointer(e.clientY);
+    });
+
+    const stopDragging = (e) => {
+      if (!isDragging) return;
+      isDragging = false;
+      if (e?.pointerId && trackEl.hasPointerCapture?.(e.pointerId)) {
+        trackEl.releasePointerCapture(e.pointerId);
+      }
+      if (badgeEl) {
+        setTimeout(() => badgeEl.classList.add('hidden'), 1400);
+      }
+    };
+
+    window.addEventListener('pointerup', stopDragging);
+    window.addEventListener('pointercancel', stopDragging);
+  }
+
+  updateTowerElevatorScrubberUI(activeDept = null) {
+    const scrubberEl = document.getElementById('tower-elevator-scrubber');
+    if (!scrubberEl) return;
+
+    const isVisible =
+      this.currentConceptId === 'concept4' &&
+      !this.conceptConfig?.isDepartmentOffice &&
+      !this.cinematicMode;
+
+    scrubberEl.classList.toggle('hidden', !isVisible);
+    scrubberEl.classList.toggle('flex', isVisible);
+    if (!isVisible) return;
+
+    const currentTargetY = this.controls?.target ? this.controls.target.y : 260;
+    const pct = Math.max(0, Math.min(100, (currentTargetY / 590) * 100));
+
+    const thumbEl = document.getElementById('tower-scrubber-thumb');
+    if (thumbEl) {
+      thumbEl.style.bottom = `${pct}%`;
+    }
+
+    const dept = activeDept || this.getTowerDeptAtHeight(currentTargetY);
+    const badgeText = document.getElementById('tower-scrubber-badge-text');
+    const badgeDot = document.getElementById('tower-scrubber-badge-dot');
+    if (badgeText && dept) {
+      badgeText.textContent = `${dept.pisos} · ${dept.nombre} (${Math.round(currentTargetY)} m)`;
+      if (badgeDot) badgeDot.style.backgroundColor = dept.color;
+    }
+  }
+
+  /**
    * 2. Construye el riel delgado de 56 px, la lista desplegable completa (sin truncar nombres)
    *    y las etiquetas 3D flotantes (01..10 + Torre DevMinus sin número de hangar)
    */
@@ -1448,9 +1637,13 @@ class DubaiMegafactoryApp {
 
     const viewsMenu = document.getElementById('views-dropdown-menu');
     const moreMenu = document.getElementById('more-dropdown-menu');
+    const towerDeptSubmenu = document.getElementById('tower-dept-submenu');
+    const towerDeptArrow = document.getElementById('tower-dept-toggle-arrow');
     const closeDropdowns = () => {
       viewsMenu?.classList.add('hidden');
       moreMenu?.classList.add('hidden');
+      towerDeptSubmenu?.classList.add('hidden');
+      if (towerDeptArrow) towerDeptArrow.textContent = '13 pisos ▾';
     };
 
     this.canvas.addEventListener('pointerdown', (e) => {
@@ -1501,6 +1694,10 @@ class DubaiMegafactoryApp {
         }
         if (hitObj.userData?.isGiantScreenWall) {
           window.location.href = 'http://localhost:5174/?alcance=oficina-ai&route=inicio';
+          return;
+        }
+        if (hitObj.userData?.towerDeptId) {
+          this.flyToTowerDepartment(hitObj.userData.towerDeptId);
           return;
         }
         if (hitObj.userData?.openConceptId && CONCEPTS[hitObj.userData.openConceptId]) {
@@ -1641,6 +1838,51 @@ class DubaiMegafactoryApp {
       moreMenu?.classList.toggle('hidden');
     });
 
+    // Submenú interactivo: los 13 departamentos de la Torre DevMinus
+    const towerDeptToggleBtn = document.getElementById('btn-tower-dept-toggle');
+    if (towerDeptToggleBtn && towerDeptSubmenu) {
+      const reversedDepts = [...TORRE_DEPARTMENTS_META_4].reverse();
+      towerDeptSubmenu.innerHTML = reversedDepts
+        .map(
+          (d) => `
+        <button
+          type="button"
+          data-tower-dept="${d.id}"
+          class="tower-dept-option-btn w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-white/10 text-xs font-medium text-white flex items-center justify-between transition group"
+        >
+          <span class="flex items-center gap-1.5 truncate">
+            <span class="w-2 h-2 rounded-full shrink-0" style="background-color: ${d.color}; box-shadow: 0 0 6px ${d.color}aa;"></span>
+            <span class="truncate group-hover:text-amber-200 transition-colors">${d.nombre}</span>
+          </span>
+          <span class="font-mono text-[10px] text-slate-400 shrink-0 ml-1.5">${d.pisos}</span>
+        </button>
+      `
+        )
+        .join('');
+
+      towerDeptToggleBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isClosed = towerDeptSubmenu.classList.contains('hidden');
+        towerDeptSubmenu.classList.toggle('hidden', !isClosed);
+        if (towerDeptArrow) {
+          towerDeptArrow.textContent = isClosed ? '13 pisos ▴' : '13 pisos ▾';
+        }
+      });
+
+      towerDeptSubmenu.querySelectorAll('.tower-dept-option-btn').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const deptId = btn.getAttribute('data-tower-dept');
+          closeDropdowns();
+          if (deptId) {
+            this.flyToTowerDepartment(deptId);
+          }
+        });
+      });
+    }
+
+    this.initTowerElevatorScrubber();
+
     document.addEventListener('click', () => {
       closeDropdowns();
     });
@@ -1721,6 +1963,16 @@ class DubaiMegafactoryApp {
           if (this.isSectorDrawerOpen) {
             this.setSectorDrawerOpen(false);
           }
+        }
+      } else if (e.key === 'PageUp' || e.code === 'PageUp' || e.key === 'q' || e.key === 'Q') {
+        if (this.currentConceptId === 'concept4' && !this.conceptConfig?.isDepartmentOffice) {
+          e.preventDefault();
+          this.stepTowerDepartment(1);
+        }
+      } else if (e.key === 'PageDown' || e.code === 'PageDown' || e.key === 'e' || e.key === 'E') {
+        if (this.currentConceptId === 'concept4' && !this.conceptConfig?.isDepartmentOffice) {
+          e.preventDefault();
+          this.stepTowerDepartment(-1);
         }
       }
     });
@@ -2126,6 +2378,45 @@ class DubaiMegafactoryApp {
         `
         )
         .join('');
+    }
+
+    const existingTowerContainer = document.getElementById('card-tower-depts-container');
+    if (existingTowerContainer) existingTowerContainer.remove();
+
+    if (isTower && card) {
+      const deptsContainer = document.createElement('div');
+      deptsContainer.id = 'card-tower-depts-container';
+      deptsContainer.className = 'mt-3 pt-2.5 border-t border-white/10 flex flex-col gap-1';
+      deptsContainer.innerHTML = `
+        <div class="text-[11px] font-semibold text-amber-300 mb-1 flex items-center justify-between">
+          <span>Departamentos de la Torre (13)</span>
+          <span class="text-[9px] text-slate-400 font-mono">P1 a P140 · Clic para volar</span>
+        </div>
+        <div class="flex flex-col gap-1 max-h-48 overflow-y-auto pr-1">
+          ${[...TORRE_DEPARTMENTS_META_4].reverse().map((d) => `
+            <button
+              type="button"
+              data-card-tower-dept="${d.id}"
+              class="card-tower-dept-btn text-left px-2 py-1 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 text-[11px] font-medium text-slate-200 flex items-center justify-between transition group"
+            >
+              <span class="flex items-center gap-1.5 truncate">
+                <span class="w-2 h-2 rounded-full shrink-0" style="background-color: ${d.color};"></span>
+                <span class="truncate group-hover:text-amber-200">${d.nombre}</span>
+              </span>
+              <span class="font-mono text-[9px] text-slate-400 shrink-0 ml-1">${d.pisos}</span>
+            </button>
+          `).join('')}
+        </div>
+      `;
+      listEl?.insertAdjacentElement('afterend', deptsContainer);
+
+      deptsContainer.querySelectorAll('.card-tower-dept-btn').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const dId = btn.getAttribute('data-card-tower-dept');
+          if (dId) this.flyToTowerDepartment(dId);
+        });
+      });
     }
 
     const frontBtnLabel = document.getElementById('front-btn-label');
@@ -2642,6 +2933,7 @@ class DubaiMegafactoryApp {
     this.updateHelicopterStatusBar();
     this.updateOfficeLiveSidebarDots();
     this.updateHardwareTelemetry();
+    this.updateTowerElevatorScrubberUI();
   }
 
   updateOfficeFlowAndPersonTags() {

@@ -84,10 +84,77 @@ export const TORRE_DEPARTMENTS_4 = [
   { id: 'reserva', pisos: 'P57–P83', pStart: 57, pEnd: 83, nombre: 'Pisos de reserva', color: '#94a3b8' },
   { id: 'costos-eficiencia', pisos: 'P84–P91', pStart: 84, pEnd: 91, nombre: 'Costos y eficiencia', color: '#eab308' },
   { id: 'devops-cloud', pisos: 'P92–P104', pStart: 92, pEnd: 104, nombre: 'Producción (DevOps y LLMOps)', color: '#f97316' },
-  { id: 'ai-engineering', pisos: 'P105–P125', pStart: 105, pEnd: 125, nombre: 'AI Engineering', color: '#a855f7' },
+  { id: 'ai-engineering', pisos: 'P105–P125', pStart: 105, pEnd: 125, nombre: 'AI Engineering y LLMOps', color: '#a855f7' },
   { id: 'sala-resultados', pisos: 'P126–P131', pStart: 126, pEnd: 131, nombre: 'Sala de resultados', color: '#38bdf8' },
   { id: 'direccion-ceo', pisos: 'P132–P140', pStart: 132, pEnd: 140, nombre: 'Dirección y suite presidencial', color: '#f59e0b' }
 ];
+
+/**
+ * Calcula las alturas exactas de los 140 pisos de la Torre DevMinus (cuerpo de 590 m)
+ * agrupadas por sus 13 departamentos oficiales:
+ * - 140 pisos totales en bodyH = 590 m
+ * - 12 pisos de transición de 7.10 m (en el arranque de cada departamento P6..P132)
+ * - 128 pisos normales de oficina de 3.94375 m (~3.94 m)
+ * Total: 12 × 7.10 + 128 × 3.94375 = 590.00 m
+ */
+export function getTowerDepartmentsMeta() {
+  const numFloors = 140;
+  const numTransitionFloors = 12;
+  const transFloorH = 7.10;
+  const bodyH = 590;
+  const normFloorH = (bodyH - numTransitionFloors * transFloorH) / (numFloors - numTransitionFloors);
+
+  const getDeptInfo = (floorNum) => {
+    for (let i = 0; i < TORRE_DEPARTMENTS_4.length; i++) {
+      const d = TORRE_DEPARTMENTS_4[i];
+      if (floorNum >= d.pStart && floorNum <= d.pEnd) {
+        return { dept: d, deptIndex: i };
+      }
+    }
+    return { dept: TORRE_DEPARTMENTS_4[0], deptIndex: 0 };
+  };
+
+  const floorsMeta = [];
+  let cursorY = 0;
+  for (let f = 0; f < numFloors; f++) {
+    const floorNum = f + 1;
+    const { dept, deptIndex } = getDeptInfo(floorNum);
+    const isTransition = floorNum > 1 && floorNum === dept.pStart;
+    const h = isTransition ? transFloorH : normFloorH;
+    const yBottom = cursorY;
+    cursorY += h;
+    floorsMeta.push({
+      f,
+      floorNum,
+      dept,
+      deptIndex,
+      isTransition,
+      h,
+      yBottom,
+      yTop: cursorY
+    });
+  }
+
+  return TORRE_DEPARTMENTS_4.map((dept, idx) => {
+    const startF = floorsMeta[dept.pStart - 1];
+    const endF = floorsMeta[dept.pEnd - 1];
+    const yBottom = startF.yBottom;
+    const yTop = endF.yTop;
+    const yMid = (yBottom + yTop) * 0.5;
+    const height = yTop - yBottom;
+    return {
+      ...dept,
+      deptIndex: idx,
+      yBottom,
+      yTop,
+      yMid,
+      height,
+      formattedHeight: `${Math.round(yBottom)}–${Math.round(yTop)} m`
+    };
+  });
+}
+
+export const TORRE_DEPARTMENTS_META_4 = getTowerDepartmentsMeta();
 
 export const DISTRICTS_4 = [
   {
