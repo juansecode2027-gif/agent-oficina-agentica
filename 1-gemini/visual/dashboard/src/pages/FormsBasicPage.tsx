@@ -41,7 +41,7 @@ export const FormsBasicPage: React.FC = () => {
           <div className="space-y-1.5">
             <label className="text-xs font-medium text-text-muted">Department</label>
             <select className="w-full px-3 py-2 rounded-lg bg-surface-2 border border-border text-xs text-text focus:outline-none focus:border-blue-500">
-              <option>AI Engineering</option>
+              <option>AI Engineering y LLMOps</option>
               <option>Operations & Delivery</option>
               <option>Core Architecture</option>
               <option>Frontend & UX</option>

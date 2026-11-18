@@ -53,14 +53,14 @@ export const AppHeader: React.FC = () => {
   };
 
   const deptNames: Record<string, string> = {
-    'ai-engineering': 'AI Engineering',
+    'ai-engineering': 'AI Engineering y LLMOps',
     'frontend-ux': 'Frontend y UX',
     'backend-apis': 'Backend y APIs',
     'datos-sql': 'Datos y SQL',
     'marketing-digital': 'Marketing digital',
     'recepcion-triaje': 'Recepción y triaje',
     'costos-eficiencia': 'Costos y eficiencia',
-    'devops-cloud': 'DevOps y nube',
+    'devops-cloud': 'DevOps y LLMOps de producción',
   };
 
   return (

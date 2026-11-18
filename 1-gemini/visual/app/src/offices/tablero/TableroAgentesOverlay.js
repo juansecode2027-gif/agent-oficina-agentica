@@ -1129,7 +1129,7 @@ export class TableroAgentesOverlay {
         row.className = 'tb-ctx-title-row';
         const ttl = document.createElement('span');
         ttl.className = 'tb-ctx-title';
-        ttl.textContent = 'AI Engineering';
+        ttl.textContent = dept?.name || 'AI Engineering y LLMOps';
         row.appendChild(ttl);
         ctxEl.appendChild(row);
         const sub = document.createElement('div');

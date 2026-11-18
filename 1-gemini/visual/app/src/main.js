@@ -1260,8 +1260,9 @@ class DubaiMegafactoryApp {
       drawerTitle.textContent = isOffice ? 'Agentes del Departamento' : 'Sectores del Distrito';
     }
     if (drawerSub) {
+      const officeName = this.currentConcept?.officeData?.name || 'AI Engineering y LLMOps';
       drawerSub.textContent = isOffice
-        ? 'AI Engineering · Clic en un agente para ver su puesto y tarea'
+        ? `${officeName} · Clic en un agente para ver su puesto y tarea`
         : '01 a 10 + Sede Central · Clic para viajar';
     }
     legendCity?.classList.toggle('hidden', isOffice);

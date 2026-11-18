@@ -833,7 +833,7 @@ export const EnterprisePage: React.FC = () => {
                 className="bg-surface border border-border rounded-lg px-2.5 py-1 text-xs text-text focus:outline-none"
               >
                 <option value="todos">⊕ Todos los departamentos</option>
-                <option value="ai-engineering">AI Engineering</option>
+                <option value="ai-engineering">AI Engineering y LLMOps</option>
                 <option value="frontend-ux">Frontend y UX</option>
                 <option value="backend-apis">Backend y APIs</option>
                 <option value="datos-sql">Datos y SQL</option>

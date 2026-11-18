@@ -195,7 +195,7 @@ export const CommandPalette: React.FC = () => {
               className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-xs text-text hover:bg-surface-2 transition text-left cursor-pointer"
             >
               <Building2 className="w-4 h-4 text-orange-500 shrink-0" />
-              <span>Oficina Artificial Intelligence (AI Engineering)</span>
+              <span>Oficina Artificial Intelligence (AI Engineering y LLMOps)</span>
             </button>
             <button
               onClick={() => {

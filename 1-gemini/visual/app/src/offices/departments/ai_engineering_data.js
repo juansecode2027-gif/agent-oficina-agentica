@@ -12,12 +12,12 @@
 export const AI_ENGINEERING_DATA = {
   id: 'oficina-ai',
   pisoId: 'ai-engineering',
-  name: 'Oficina AI Engineering',
-  subtitle: 'Torre DevMinus (P61–P72) · 12 Agentes Oficiales (3-claude) · Datos simulados',
+  name: 'Oficina AI Engineering y LLMOps',
+  subtitle: 'Torre DevMinus (P105–P125) · 12 Agentes Oficiales (3-claude) · Datos simulados',
 
   letrero: {
-    titulo: 'AI ENGINEERING',
-    subtitulo: 'DevMinus · Departamento de Inteligencia Artificial'
+    titulo: 'AI ENGINEERING Y LLMOPS',
+    subtitulo: 'DevMinus · Departamento de AI Engineering y LLMOps'
   },
 
   harnessConfig: {
@@ -43,7 +43,7 @@ export const AI_ENGINEERING_DATA = {
    */
   deliverable: {
     type: 'harness', // 'web' | 'service' | 'pipeline' | 'suite' | 'audit' | 'roadmap' | 'harness'
-    title: 'Arnés Multi-Agente DevMinus v1.1 · Piso AI Engineering',
+    title: 'Arnés Multi-Agente DevMinus v1.1 · Piso AI Engineering y LLMOps',
     status: 'building', // En la fuente simulada alterna entre 'building' y 'completed'
     repositoryUrl: '', // Vacío por defecto: clic en Repositorio abre #repositorio del informe local
 
@@ -268,7 +268,7 @@ export const AI_ENGINEERING_DATA = {
     chipLabel: '★ Líder · Coordina',
     initials: 'LI',
     alias: 'Líder',
-    name: 'Líder · AI Engineering',
+    name: 'Líder AI Engineering y LLMOps',
     badgeText: 'Líder',
     role: 'Coordinación y Orquestación del Piso',
     shortRole: 'Coordina',
@@ -823,7 +823,7 @@ export const AI_ENGINEERING_DATA = {
       agente: 'lider-ai-engineering',
       modelo: 'opus',
       vuelta: 2,
-      resumen: '[simulado] Líder AI Engineering generó resumen-aprobacion.md'
+      resumen: '[simulado] Líder AI Engineering y LLMOps generó resumen-aprobacion.md'
     },
     {
       corrida: 'sim-aie-2',
@@ -922,7 +922,7 @@ export function buildOfficeStagesList(data) {
     signTitle: 'LÍDER',
     name: data.leader.name,
     subtitle: `${data.leader.role} · Modelo ${data.leader.model.toUpperCase()}`,
-    category: 'Liderazgo · AI Engineering',
+    category: 'Liderazgo · AI Engineering y LLMOps',
     color: data.leader.color,
     accentHex: parseInt(data.leader.color.replace('#', ''), 16),
     position: { x: lx, y: 0.2, z: lz },
@@ -957,7 +957,7 @@ export function buildOfficeStagesList(data) {
       signTitle: (ag.chipLabel || ag.shortName).toUpperCase(),
       name: ag.name,
       subtitle: `${ag.roleTitle} · Entregable: ${ag.deliverable}`,
-      category: `AI Engineering · ${ag.permissionRole}`,
+      category: `AI Engineering y LLMOps · ${ag.permissionRole}`,
       color: ag.color,
       accentHex: parseInt(ag.color.replace('#', ''), 16),
       position: { x, y: 0, z },

@@ -78,7 +78,7 @@ export class Concept4MemoryEvalsDataSource {
     const independentScopes = [
       {
         scopeType: 'Piso de la torre',
-        targetName: 'P105–P125 · AI Engineering',
+        targetName: 'P105–P125 · AI Engineering y LLMOps',
         scoreSummary: '89 % (ejemplo)',
         metrics: [
           {

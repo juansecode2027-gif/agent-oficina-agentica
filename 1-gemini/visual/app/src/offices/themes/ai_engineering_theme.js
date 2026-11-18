@@ -12,9 +12,9 @@
 
 export const AI_ENGINEERING_THEME = {
   id: 'ai-engineering',
-  departmentTitle: 'AI ENGINEERING',
-  neonSignText: 'AI ENGINEERING',
-  floorSubtitle: 'ESTUDIO ARENA AL ATARDECER · AI ENGINEERING',
+  departmentTitle: 'AI ENGINEERING Y LLMOPS',
+  neonSignText: 'AI ENGINEERING Y LLMOPS',
+  floorSubtitle: 'ESTUDIO ARENA AL ATARDECER · AI ENGINEERING Y LLMOPS',
 
   palette: {
     sceneBackground: 0xd8d3ca,

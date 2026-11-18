@@ -281,7 +281,7 @@ export const AgenteSheet: React.FC<AgenteSheetProps> = ({ agente, modo, onClose 
               <div className="flex items-center gap-2 mt-2">
                 <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: dotColor }} />
                 <span className="text-xs font-bold text-text truncate">
-                  {agente.departamento?.nombre || 'AI Engineering'}
+                  {agente.departamento?.nombre || 'AI Engineering y LLMOps'}
                 </span>
               </div>
             </div>

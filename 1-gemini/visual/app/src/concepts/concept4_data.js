@@ -83,7 +83,7 @@ export const TORRE_DEPARTMENTS_4 = [
   { id: 'seguridad', pisos: 'P51–P56', pStart: 51, pEnd: 56, nombre: 'Ciberseguridad', color: '#ef4444' },
   { id: 'reserva', pisos: 'P57–P83', pStart: 57, pEnd: 83, nombre: 'Pisos de reserva', color: '#94a3b8' },
   { id: 'costos-eficiencia', pisos: 'P84–P91', pStart: 84, pEnd: 91, nombre: 'Costos y eficiencia', color: '#eab308' },
-  { id: 'devops-cloud', pisos: 'P92–P104', pStart: 92, pEnd: 104, nombre: 'Producción (DevOps y LLMOps)', color: '#f97316' },
+  { id: 'devops-cloud', pisos: 'P92–P104', pStart: 92, pEnd: 104, nombre: 'DevOps y LLMOps de producción', color: '#f97316' },
   { id: 'ai-engineering', pisos: 'P105–P125', pStart: 105, pEnd: 125, nombre: 'AI Engineering y LLMOps', color: '#a855f7' },
   { id: 'sala-resultados', pisos: 'P126–P131', pStart: 126, pEnd: 131, nombre: 'Sala de resultados', color: '#38bdf8' },
   { id: 'direccion-ceo', pisos: 'P132–P140', pStart: 132, pEnd: 140, nombre: 'Dirección y suite presidencial', color: '#f59e0b' }
@@ -853,7 +853,7 @@ export const PIPELINE_STAGES_4 = [
     machinery: [
       'Huella prismática constante 120 × 120 m hasta los 590 m (sin angostarse), corona discreta y aguja hasta 770 m',
       '140 pisos reales estáticos con InstancedMesh: 128 pisos de oficinas (3,94 m) + 12 pisos de transición retranqueados con persianas (7,10 m)',
-      'Núcleo central opaco (36 × 36 m), cielo raso iluminado por departamento y letrero interactivo en AI Engineering (P105–P125)'
+      'Núcleo central opaco (36 × 36 m), cielo raso iluminado por departamento y letrero interactivo en AI Engineering y LLMOps (P105–P125)'
     ],
     pipelineRole: 'la sede central (120×120×770 m) con 140 pisos y 13 departamentos estáticos'
   },

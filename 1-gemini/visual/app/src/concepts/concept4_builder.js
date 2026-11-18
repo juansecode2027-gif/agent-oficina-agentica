@@ -727,8 +727,8 @@ export class Concept4Builder extends Concept3Builder {
       const label = `${dept.pisos} · ${dept.nombre.toUpperCase()}`;
       let fontSize = 86;
       ctx.font = `800 ${fontSize}px "Space Grotesk", "Segoe UI", sans-serif`;
-      while (ctx.measureText(label).width > W - 110 && fontSize > 46) {
-        fontSize -= 4;
+      while (ctx.measureText(label).width > W - 110 && fontSize > 36) {
+        fontSize -= 3;
         ctx.font = `800 ${fontSize}px "Space Grotesk", "Segoe UI", sans-serif`;
       }
 
@@ -969,13 +969,15 @@ export class Concept4Builder extends Concept3Builder {
     const partEntries = [];
 
     const layoutStyleForDept = (deptId) => {
+      if (deptId === 'devops-cloud') {
+        return 'empty'; // Sigue vacío a propósito: no dibujar agentes ni escritorios (LLMOps de producción aplazado)
+      }
       if (deptId === 'frontend-ux' || deptId === 'backend-apis' || deptId === 'ai-engineering') {
         return 'islands';
       }
       if (
         deptId === 'datos-sql' ||
         deptId === 'seguridad' ||
-        deptId === 'devops-cloud' ||
         deptId === 'costos-eficiencia'
       ) {
         return 'rows';

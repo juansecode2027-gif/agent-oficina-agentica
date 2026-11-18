@@ -90,7 +90,7 @@ export const FormsMultiStepPage: React.FC = () => {
                 <label className="text-text-muted font-medium block mb-1">Primary Unit</label>
                 <input
                   type="text"
-                  defaultValue="AI Engineering (Floor 4)"
+                  defaultValue="AI Engineering y LLMOps (Floor 4)"
                   className="w-full px-3 py-2 rounded-lg bg-surface-2 border border-border text-text focus:outline-none focus:border-blue-500"
                 />
               </div>

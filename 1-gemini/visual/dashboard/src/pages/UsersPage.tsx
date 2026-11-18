@@ -56,12 +56,12 @@ export const UsersPage: React.FC = () => {
     },
     {
       id: 'lider-ai-engineering',
-      name: 'Líder AI Engineering',
+      name: 'Líder AI Engineering y LLMOps',
       email: 'lider.ai@oficina.ai',
       isAIAgent: true,
       department: {
         id: 'ai-engineering',
-        nombre: 'AI Engineering',
+        nombre: 'AI Engineering y LLMOps',
       },
       role: 'Líder técnico y orquestador de agentes de IA',
       personasACargo: 12,
@@ -262,7 +262,7 @@ export const UsersPage: React.FC = () => {
             className="bg-surface border border-border rounded-lg px-2.5 py-1 text-xs text-text focus:outline-none focus:border-action/60"
           >
             <option value="todos">Todos los departamentos</option>
-            <option value="ai-engineering">AI Engineering</option>
+            <option value="ai-engineering">AI Engineering y LLMOps</option>
             <option value="frontend-ux">Frontend y UX</option>
             <option value="backend-apis">Backend y APIs</option>
             <option value="datos-sql">Datos y SQL</option>

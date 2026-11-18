@@ -79,14 +79,14 @@ interface DeptInfo {
 }
 
 const DEPARTAMENTOS_OFICINA: DeptInfo[] = [
-  { id: 'ai-engineering', nombre: 'AI Engineering', con_loops: true },
+  { id: 'ai-engineering', nombre: 'AI Engineering y LLMOps', con_loops: true },
   { id: 'frontend-ux', nombre: 'Frontend y UX', con_loops: true },
   { id: 'backend-apis', nombre: 'Backend y APIs', con_loops: true },
   { id: 'datos-sql', nombre: 'Datos y SQL', con_loops: true },
   { id: 'marketing-digital', nombre: 'Marketing digital', con_loops: true },
   { id: 'recepcion-triaje', nombre: 'Recepción y triaje', con_loops: true },
   { id: 'costos-eficiencia', nombre: 'Costos y eficiencia', con_loops: false },
-  { id: 'devops-cloud', nombre: 'DevOps y nube', con_loops: false },
+  { id: 'devops-cloud', nombre: 'DevOps y LLMOps de producción', con_loops: false },
 ];
 
 export const LoopsPage: React.FC = () => {

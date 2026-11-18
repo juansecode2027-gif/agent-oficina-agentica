@@ -182,7 +182,7 @@ export class DepartmentOfficeBuilder {
       shortRole: rawLeader.shortRole || 'Líder',
       colorHex: rawLeader.colorHex || rawLeader.color || '#4b8dff',
       deskPos: rawLeader.deskPos || [-2.0, 2.2],
-      currentTask: rawLeader.summary || 'Orquestando olas de AI Engineering',
+      currentTask: rawLeader.summary || 'Orquestando olas de AI Engineering y LLMOps',
       recentHistory: rawLeader.recentHistory || []
     };
 
@@ -201,7 +201,7 @@ export class DepartmentOfficeBuilder {
             waveLabel: 'Ola 1 → Ola 2'
           }
         : {
-            text: p.text || p.prompt || 'Líder, coordina la siguiente ola del grafo de AI Engineering.',
+            text: p.text || p.prompt || 'Líder, coordina la siguiente ola del grafo de AI Engineering y LLMOps.',
             targets: p.targets || p.assignedAgents || specialists.slice(0, 3).map((s) => s.id),
             screenMode: p.screenMode || 'orchestration',
             waveLabel: p.waveLabel || 'Ola 1 → Ola 2 · Ejecución activa'
@@ -1149,22 +1149,27 @@ export class DepartmentOfficeBuilder {
     const group = this.categoryGroups.infra;
     const dummy = new THREE.Object3D();
 
-    // 1. Único letrero de neón: «AI ENGINEERING» en el muro norte
+    // 1. Único letrero de neón: «AI ENGINEERING Y LLMOPS» en el muro norte
     const neonCanvas = document.createElement('canvas');
-    neonCanvas.width = 768;
+    neonCanvas.width = 896;
     neonCanvas.height = 128;
     const nctx = neonCanvas.getContext('2d');
     nctx.fillStyle = '#0B1526';
-    nctx.fillRect(0, 0, 768, 128);
+    nctx.fillRect(0, 0, 896, 128);
     nctx.strokeStyle = '#42A9F2';
     nctx.lineWidth = 4;
-    nctx.strokeRect(8, 8, 752, 112);
+    nctx.strokeRect(8, 8, 880, 112);
     nctx.fillStyle = '#EEF2F7';
-    nctx.font = 'bold 46px "Poppins", "Segoe UI", sans-serif';
     nctx.textAlign = 'center';
     nctx.textBaseline = 'middle';
-    const neonText = (this.theme.neonSignText || this.theme.departmentTitle || this.data.name || 'AI Engineering').toUpperCase();
-    nctx.fillText(neonText, 384, 66);
+    const neonText = (this.theme.neonSignText || this.theme.departmentTitle || this.data.name || 'AI Engineering y LLMOps').toUpperCase();
+    let neonFontSize = 42;
+    nctx.font = `bold ${neonFontSize}px "Poppins", "Segoe UI", sans-serif`;
+    while (nctx.measureText(neonText).width > 830 && neonFontSize > 22) {
+      neonFontSize -= 2;
+      nctx.font = `bold ${neonFontSize}px "Poppins", "Segoe UI", sans-serif`;
+    }
+    nctx.fillText(neonText, 448, 66);
 
     const neonTex = new THREE.CanvasTexture(neonCanvas);
     neonTex.colorSpace = THREE.SRGBColorSpace;
@@ -1172,7 +1177,7 @@ export class DepartmentOfficeBuilder {
       this.geos.plane1,
       new THREE.MeshBasicMaterial({ map: neonTex })
     );
-    neonSign.scale.set(4.6, 0.78, 1);
+    neonSign.scale.set(5.2, 0.75, 1);
     neonSign.position.set(8.2, 5.25, -10.22);
     neonSign.name = 'officeNeonSign';
     group.add(neonSign);
@@ -1742,7 +1747,7 @@ export class DepartmentOfficeBuilder {
 
     const leaderId = this.data.leader?.id || 'lider-ai-engineering';
     const pisoId = this.data.pisoId || 'ai-engineering';
-    const deptName = this.data.name || this.data.departmentName || 'AI Engineering';
+    const deptName = this.data.name || this.data.departmentName || 'AI Engineering y LLMOps';
     const departmentTitle = this.theme.departmentTitle || this.theme.neonSignText || deptName;
 
     return {

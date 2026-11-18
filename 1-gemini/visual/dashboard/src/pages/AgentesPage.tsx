@@ -1726,7 +1726,7 @@ export const AgentesPage: React.FC = () => {
                             style={{ backgroundColor: deptColor }}
                           />
                           <span className="text-xs text-text truncate max-w-[130px]">
-                            {ag.departamento?.nombre || 'AI Engineering'}
+                            {ag.departamento?.nombre || 'AI Engineering y LLMOps'}
                           </span>
                         </div>
                       </td>

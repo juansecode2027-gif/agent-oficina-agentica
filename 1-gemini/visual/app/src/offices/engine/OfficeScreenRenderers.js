@@ -78,20 +78,9 @@ export function drawGiantWallScreen(ctx, w, h, mode, snapshot, theme, elapsed) {
   ctx.arc(26, 30, 7, 0, Math.PI * 2);
   ctx.fill();
 
-  ctx.fillStyle = '#f8fafc';
-  ctx.font = 'bold 20px "Space Grotesk", "Segoe UI", sans-serif';
-  const deptTitle = (snapshot.departmentTitle || snapshot.departmentName || snapshot.deptName || 'AI Engineering').toUpperCase();
-  ctx.fillText(`DEVMINUS · ${deptTitle} · PANTALLA DE ENTREGABLE Y PROCESO`, 44, 26);
-
-  // Ajuste 4: Rotulado explícito de "DATOS SIMULADOS" y nombre de la fuente activa
-  const sourceName = snapshot.sourceName || 'SimulatedHarnessDataSource (3-claude/arnes v1.1)';
-  const simPrefix = snapshot.isSimulated !== false ? 'DATOS SIMULADOS' : 'TRAZA REAL EN VIVO';
-  ctx.fillStyle = '#93c5fd';
-  ctx.font = 'bold 12px "JetBrains Mono", Consolas, monospace';
-  ctx.fillText(`${simPrefix} · FUENTE ACTIVA: ${sourceName}`, 44, 47);
-
   // Sello superior derecho con estado de fuente
   const badgeLabel = snapshot.isSimulated !== false ? 'MODO: DATOS SIMULADOS' : 'MODO: TRAZA REAL';
+  ctx.font = 'bold 12px "JetBrains Mono", Consolas, monospace';
   const badgeW = ctx.measureText(badgeLabel).width + 28;
   drawBadge(
     ctx,
@@ -104,6 +93,25 @@ export function drawGiantWallScreen(ctx, w, h, mode, snapshot, theme, elapsed) {
     12,
     28
   );
+
+  ctx.fillStyle = '#f8fafc';
+  const deptTitle = (snapshot.departmentTitle || snapshot.departmentName || snapshot.deptName || 'AI Engineering y LLMOps').toUpperCase();
+  const fullTitle = `DEVMINUS · ${deptTitle} · PANTALLA DE ENTREGABLE Y PROCESO`;
+  let titleFontSize = 20;
+  ctx.font = `bold ${titleFontSize}px "Space Grotesk", "Segoe UI", sans-serif`;
+  const maxTitleW = w - badgeW - 70;
+  while (ctx.measureText(fullTitle).width > maxTitleW && titleFontSize > 13) {
+    titleFontSize -= 1;
+    ctx.font = `bold ${titleFontSize}px "Space Grotesk", "Segoe UI", sans-serif`;
+  }
+  ctx.fillText(fullTitle, 44, 26);
+
+  // Ajuste 4: Rotulado explícito de "DATOS SIMULADOS" y nombre de la fuente activa
+  const sourceName = snapshot.sourceName || 'SimulatedHarnessDataSource (3-claude/arnes v1.1)';
+  const simPrefix = snapshot.isSimulated !== false ? 'DATOS SIMULADOS' : 'TRAZA REAL EN VIVO';
+  ctx.fillStyle = '#93c5fd';
+  ctx.font = 'bold 12px "JetBrains Mono", Consolas, monospace';
+  ctx.fillText(`${simPrefix} · FUENTE ACTIVA: ${sourceName}`, 44, 47);
 
   const normMode =
     mode === 'entregable'

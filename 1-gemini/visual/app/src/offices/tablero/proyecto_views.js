@@ -282,7 +282,7 @@ function renderPortada(data, isExample, callbacks) {
 
   const head = el('div', 'tb-title-row');
   const titleWrap = el('div');
-  titleWrap.appendChild(el('h1', 'tb-h1', 'Oficina DevMinus · AI Engineering'));
+  titleWrap.appendChild(el('h1', 'tb-h1', 'Oficina DevMinus · AI Engineering y LLMOps'));
   titleWrap.appendChild(
     el('p', 'tb-subtitle', 'El proyecto tiene dos objetivos. Cada uno tiene su propio panel.')
   );
