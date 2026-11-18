@@ -2,9 +2,9 @@
 
 Qué herramientas del catálogo (`3-claude/catalogo-herramientas/herramientas/`) lleva cada agente. Es la parte del arnés que convierte lo que dice el perfil («no puedo editar», «solo pruebo») en un candado: el ejecutor le pasa a cada agente **solo** sus herramientas, y el motor valida que las reglas se cumplan (`3-claude/arnes/motor/permisos.py`).
 
-Un archivo por piso. Hoy: [`ai-engineering.json`](ai-engineering.json) y [`frontend-ux.json`](frontend-ux.json).
+Un archivo por piso. Hoy: [`ai-engineering.json`](ai-engineering.json), [`frontend-ux.json`](frontend-ux.json) y [`backend-apis.json`](backend-apis.json).
 
-**Pisos sin permisos todavía:** `backend-apis`, `datos-sql`, `marketing-digital` y `recepcion-triaje`. Sin su archivo el ejecutor no corre: `EjecutorClaudeCode` lanza «faltan permisos por rol» y `correr_fabrica.py` dice que el piso no está listo. Escribirlos es parte de construir el arnés de ese piso, antes de la primera corrida real.
+**Pisos sin permisos todavía:** `datos-sql`, `marketing-digital` y `recepcion-triaje`. Sin su archivo el ejecutor no corre: `EjecutorClaudeCode` lanza «faltan permisos por rol» y `correr_fabrica.py` dice que el piso no está listo. Escribirlos es parte de construir el arnés de ese piso, antes de la primera corrida real.
 
 ## Frontend
 
@@ -28,6 +28,34 @@ Un archivo por piso. Hoy: [`ai-engineering.json`](ai-engineering.json) y [`front
 
 Si un agente necesita un archivo fuera de sus rutas, no lo toca: lo pide al Líder.
 
+## Backend
+
+Stack estándar (decisión A76): **Node + Express sobre Supabase con PostgreSQL**, el backend en `backend/` (o `server/`) y las migraciones en `supabase/migrations/`, como en hellominus.com. **Los agentes escriben migraciones y nunca las aplican:** ninguna herramienta del catálogo se conecta a una base.
+
+| Agente | Herramientas | Por qué |
+|---|---|---|
+| `lider-backend` | lectura, `buscar-conocimiento`, `escribir-documento`, `ver-cambios` | Coordina, escribe preguntas, plan y resumen y mira qué cambió. No escribe código ni ejecuta nada. |
+| `analista-backend` | lectura, `buscar-conocimiento`, `escribir-documento` | Solo lee y escribe su diagnóstico. |
+| `arquitecto-api` | lectura, `buscar-conocimiento`, `escribir-documento`, `ver-cambios` | Escribe el contrato y, en el loop de contrato, lo compara con lo construido. No escribe código. |
+| `ingeniero-servicios` | lectura, `escribir-documento`, `editar-codigo`, `comprobar-sintaxis`, `comprobar-tipos`, `instalar-dependencias`, `ver-cambios`, `guardar-cambios` | Endpoints, lógica de negocio y validación. No corre pruebas. |
+| `ingeniero-persistencia` | las mismas que servicios | Modelos, consultas y migraciones reversibles. No tiene con qué aplicarlas. |
+| `ingeniero-integraciones` | las mismas que servicios | Servicios externos en modo de prueba. |
+| `tester-backend` | lectura, `escribir-documento`, `editar-pruebas`, `correr-pruebas-backend`, `instalar-dependencias`, `ver-cambios`, `guardar-cambios` | Escribe y corre las pruebas, incluidas las de acceso indebido. No toca el código de la aplicación. |
+| `revisor-seguridad-rendimiento` | lectura, `escribir-documento`, `comprobar-sintaxis`, `comprobar-tipos`, `ver-cambios` | Revisa con evidencia sin editar ni correr pruebas. |
+
+«Lectura» es `leer-archivo`, `buscar-archivos` y `buscar-texto`.
+
+**Rutas de los que escriben** (con `backend/` o `server/` delante):
+
+| Agente | Puede editar | Paquetes |
+|---|---|---|
+| `ingeniero-servicios` | `index.js`, `app.js`, `server.js`, `routes/`, `controllers/`, `middleware/`, `services/`, `validators/`, `utils/`, `config/` | express, cors, jsonwebtoken, bcryptjs, multer, dotenv |
+| `ingeniero-persistencia` | `supabase/migrations/`, `supabase/seed*.sql`, `db/`, `models/`, `repositories/`, `queries/`, `migrations/` | pg, @supabase/supabase-js |
+| `ingeniero-integraciones` | `integrations/`, `webhooks/`, `mailers/` | nodemailer |
+| `tester-backend` | `*.test.js`, `*.spec.js` (y `.ts`), `test/`, `tests/`, `__tests__/`, `vitest.config.*`, `supabase/tests/` | vitest, supertest |
+
+Nadie edita `package.json` a mano (lo cambia `instalar-dependencias`), `.env`, `uploads/` ni `supabase/config.toml`. Otra estructura de carpetas se pide al Líder y Juanse decide.
+
 ## Reglas que el motor hace cumplir
 
 1. Cada herramienta asignada existe en el catálogo.
@@ -37,4 +65,4 @@ Si un agente necesita un archivo fuera de sus rutas, no lo toca: lo pide al Líd
 5. Solo quien tiene `editar-codigo` o `editar-pruebas` tiene `guardar-cambios`.
 
 ---
-Historial: 0.1.0 (2026-11-06) borrador inicial del piso Frontend (decisión A36).
+Historial: 0.2.0 (2026-11-18) permisos del piso Backend (decisión A76). 0.1.0 (2026-11-06) borrador inicial del piso Frontend (decisión A36).

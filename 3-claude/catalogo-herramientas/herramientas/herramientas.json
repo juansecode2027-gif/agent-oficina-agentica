@@ -1,6 +1,6 @@
 {
-  "version": "0.1.0",
-  "fecha": "2026-11-06",
+  "version": "0.3.0",
+  "fecha": "2026-11-18",
   "estado": "borrador",
   "alcances": {
     "copia": "La copia de trabajo de la corrida, nunca el repositorio original.",
@@ -16,7 +16,9 @@
     "Todo comando corre dentro de la copia de trabajo y con su tiempo máximo.",
     "Nunca se leen ni se escriben archivos `.env` ni carpetas `.git` a mano.",
     "Ninguna herramienta sube a un remoto (`git push`) ni abre internet, salvo el registro de paquetes de npm para instalar los permitidos.",
-    "Lo que no está en este catálogo no se usa: se registra una solicitud en `solicitudes/` y Juanse decide."
+    "Lo que no está en este catálogo no se usa: se registra una solicitud en `solicitudes/` y Juanse decide.",
+    "Ninguna herramienta aplica migraciones ni se conecta a una base de datos: `supabase db push`, `supabase db reset`, `supabase link`, `psql` y similares no están en ninguna lista. Aplicar una migración es siempre de Juanse, en la puerta «Aprobar migraciones que borran o cambian datos».",
+    "Nadie arranca el servidor de la aplicación ni llama servicios externos reales: las pruebas simulan la base y los servicios."
   ],
   "herramientas": [
     {
@@ -148,18 +150,49 @@
       "tiempo_max_s": 300
     },
     {
+      "id": "comprobar-sintaxis",
+      "nombre": "Comprobar sintaxis",
+      "tipo": "comando",
+      "sdk": "Bash",
+      "hace": "Comprueba que un archivo JavaScript se puede leer como código válido, sin ejecutarlo (`node --check`).",
+      "alcance": [
+        "copia"
+      ],
+      "comandos": [
+        "node --check <archivo>"
+      ],
+      "tiempo_max_s": 30
+    },
+    {
+      "id": "correr-pruebas-backend",
+      "nombre": "Correr pruebas de backend",
+      "tipo": "comando",
+      "sdk": "Bash",
+      "hace": "Ejecuta las pruebas del backend: Vitest con Supertest por defecto, o el script de pruebas que el proyecto ya tenga. Sin base de datos ni servicios reales.",
+      "alcance": [
+        "copia"
+      ],
+      "comandos": [
+        "npx --no-install vitest run --root <carpeta_backend>",
+        "npm --prefix <carpeta_backend> test"
+      ],
+      "tiempo_max_s": 300
+    },
+    {
       "id": "instalar-dependencias",
       "nombre": "Instalar dependencias",
       "tipo": "comando",
       "sdk": "Bash",
-      "hace": "Instala las dependencias del proyecto o un paquete de la lista permitida. Un paquete fuera de la lista pide aprobación de Juanse.",
+      "hace": "Instala las dependencias del proyecto (o las de su carpeta de backend) o un paquete de la lista permitida. Un paquete fuera de la lista pide aprobación de Juanse.",
       "alcance": [
         "copia",
         "paquetes"
       ],
       "comandos": [
         "npm install",
-        "npm install <paquete>"
+        "npm install <paquete>",
+        "npm --prefix <carpeta_backend> install",
+        "npm --prefix <carpeta_backend> install <paquete>"
       ],
       "tiempo_max_s": 600
     },
@@ -282,6 +315,21 @@
       "id": "buscar-documentacion",
       "nombre": "Buscar documentación en la web",
       "por_que": "Abre internet; necesita la decisión de Juanse."
+    },
+    {
+      "id": "probar-migraciones",
+      "nombre": "Probar migraciones en una base de datos inventada",
+      "por_que": "Necesita Docker con Supabase local o PGlite; Juanse decide cuál. Mientras tanto, las migraciones se revisan sin ejecutarse (rúbrica de revisión de Backend, D1 a D4)."
+    },
+    {
+      "id": "auditar-dependencias",
+      "nombre": "Auditar dependencias (npm audit)",
+      "por_que": "Consulta el registro de npm por internet."
+    },
+    {
+      "id": "arrancar-api",
+      "nombre": "Arrancar la API para pruebas de humo",
+      "por_que": "Necesita variables de entorno y una base; va junto con probar migraciones."
     }
   ]
 }

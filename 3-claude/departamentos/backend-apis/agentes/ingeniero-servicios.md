@@ -6,7 +6,7 @@ orquestaciones: [backend-apis]
 rol: escritura-codigo
 modelo: sonnet
 tope_tokens_por_llamada: 40000
-version: 0.1.1
+version: 0.1.2
 estado: borrador
 ---
 
@@ -24,6 +24,7 @@ Escribe la lógica de negocio y los endpoints según el contrato. Es el cerebro 
 - `cambios-ingeniero-servicios.md`: archivos tocados, motivo y cómo se comprueba.
 
 ## 4. Qué puede hacer
+- **Herramientas del arnés:** leer archivo, buscar archivos, buscar texto, buscar conocimiento, escribir documento, editar código, comprobar sintaxis, comprobar tipos, instalar dependencias, ver cambios, guardar cambios (ver `3-claude/arnes/permisos-por-rol/backend-apis.json`).
 - Escribir lógica de negocio, endpoints y validación de entradas en la copia de trabajo.
 
 ## 5. Qué no puede hacer
@@ -55,4 +56,4 @@ Las reglas del piso ya están en tu contexto; no las abras.
 5. Si el contrato no alcanza, no improvises: avisa al Arquitecto por medio del Líder. Si te llega un reporte de fallas, corrige solo lo reportado.
 
 ---
-Historial: 0.1.1 (2026-11-17) las reglas del piso ya llegan en el contexto: deja de pedir que se abra el archivo (A75). 0.1.0 (2026-11-04) borrador inicial desde planeación v1.9, secciones 7.5 y 7.9.
+Historial: 0.1.2 (2026-11-18) la ficha dice qué herramientas del arnés lleva (A76). 0.1.1 (2026-11-17) las reglas del piso ya llegan en el contexto: deja de pedir que se abra el archivo (A75). 0.1.0 (2026-11-04) borrador inicial desde planeación v1.9, secciones 7.5 y 7.9.

@@ -97,6 +97,24 @@ class Guardia(unittest.TestCase):
         self.assertEqual(m.group("paquete"), "zustand")
         self.assertFalse(comando_permitido("npm install a b", ["npm install <paquete>"])[0])
 
+    # ----- Backend (A76)
+    def test_backend_comandos_con_marcadores_cerrados(self):
+        be = cargar_permisos("backend-apis")
+        self.assertTrue(self.d("tester-backend", "Bash", {"command": "npx --no-install vitest run --root backend"}, be))
+        self.assertTrue(self.d("tester-backend", "Bash", {"command": "npm --prefix server test"}, be))
+        self.assertTrue(self.d("ingeniero-servicios", "Bash", {"command": "node --check backend/routes/leads.js"}, be))
+        self.assertTrue(self.d("ingeniero-servicios", "Bash", {"command": "npm --prefix backend install cors"}, be))
+        for malo in ("npx --no-install vitest run --root ../otro",       # la carpeta es backend o server, nada más
+                     "npx vitest run --root backend",                    # sin --no-install podría descargar de internet
+                     "node --check -r./malo.js",                         # un «archivo» que empieza con - cargaría y ejecutaría código
+                     "node --check --require=x.js",
+                     "node --check backend/a.js backend/b.js",
+                     "node backend/index.js",                            # ejecutar, no
+                     "npx supabase db push", "psql -h db.x.supabase.co"):
+            self.assertFalse(self.d("tester-backend", "Bash", {"command": malo}, be) or self.d("ingeniero-servicios", "Bash", {"command": malo}, be), malo)
+        self.assertFalse(self.d("ingeniero-servicios", "Bash", {"command": "npm --prefix backend install lodash"}, be))   # fuera de su lista
+        self.assertFalse(self.d("ingeniero-servicios", "Bash", {"command": "npm --prefix backend test"}, be))            # quien escribe no corre pruebas
+
     # ----- lo demás
     def test_entregar_el_resultado_siempre_se_permite_a_quien_tiene_permisos(self):
         # con --json-schema Claude Code entrega por la herramienta StructuredOutput; negarla impide terminar el paso

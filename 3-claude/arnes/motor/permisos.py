@@ -25,7 +25,7 @@ CATALOGO = RAIZ_CLAUDE / "catalogo-herramientas" / "herramientas" / "herramienta
 CARPETA_PERMISOS = RAIZ_CLAUDE / "arnes" / "permisos-por-rol"
 EDITAN = {"editar-codigo", "editar-pruebas", "editar-documentos"}
 CODIGO = {"editar-codigo", "editar-pruebas"}  # lo que un rol de solo lectura, líder o diseño nunca puede tener
-CORREN = {"correr-pruebas", "correr-pruebas-python"}
+CORREN = {"correr-pruebas", "correr-pruebas-python", "correr-pruebas-backend"}
 SIN_EDICION = {"solo-lectura", "lider", "diseno"}
 
 # rutas de muestra para comprobar que dos agentes no pueden editar el mismo archivo
@@ -45,7 +45,16 @@ MUESTRAS = ["src/App.tsx", "src/main.tsx", "src/index.css", "src/pages/Inicio.ts
             "3-claude/catalogo-herramientas/herramientas/herramientas.json", "3-claude/arnes/permisos-por-rol/frontend-ux.json",
             "3-claude/agentes-sdk/ejecutor.py", "3-claude/arnes/topes/frontend-ux.json", "3-claude/memoria/publicar.py",
             "3-claude/memoria/semantica/indice.md", "3-claude/arnes/versiones/v1.json", "Documentación/RAG/decisiones-rag/x.md",
-            "3-claude/departamentos/ai-engineering/rubricas/evaluacion.md", "3-claude/departamentos/ai-engineering/rubricas/seguridad-costos.md"]
+            "3-claude/departamentos/ai-engineering/rubricas/evaluacion.md", "3-claude/departamentos/ai-engineering/rubricas/seguridad-costos.md",
+            # rutas de un backend Node + Express sobre Supabase (estándar de hellominus.com)
+            "backend/index.js", "backend/app.js", "backend/routes/properties.js", "backend/controllers/leads.js", "backend/middleware/auth.js",
+            "backend/services/bookings.js", "backend/validators/lead.js", "backend/utils/fechas.js", "backend/config/cors.js",
+            "backend/db/pool.js", "backend/models/lead.js", "backend/repositories/leads.js", "backend/queries/bookings.sql",
+            "backend/integrations/email.js", "backend/webhooks/pagos.js", "backend/mailers/bienvenida.js",
+            "backend/routes/properties.test.js", "backend/services/bookings.spec.js", "backend/test/setup.js", "backend/tests/api.test.js",
+            "backend/vitest.config.js", "backend/package.json", "backend/uploads/foto.png", "backend/.env",
+            "server/index.js", "server/routes/x.js", "server/tests/x.test.js", "server/db/pool.js",
+            "supabase/migrations/20260901120001_foundation.sql", "supabase/seed-demo.sql", "supabase/tests/rls.sql", "supabase/config.toml"]
 
 
 class PermisoInvalido(ValueError):
