@@ -93,7 +93,7 @@
     {
      "id": "plan",
      "agente": "lider-ai-engineering",
-     "agente_nombre": "Líder AI Engineering",
+     "agente_nombre": "Líder AI Engineering y LLMOps",
      "opcional": false,
      "revisa": false,
      "grupo": null,

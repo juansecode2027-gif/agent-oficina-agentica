@@ -23,7 +23,7 @@
       },
       {
         "id": "ai-engineer",
-        "nombre": "AI Engineer"
+        "nombre": "AI Engineer y LLMOps"
       }
     ],
     "oficinas": [
@@ -37,7 +37,7 @@
       },
       {
         "id": "ai-engineering",
-        "nombre": "AI Engineering"
+        "nombre": "AI Engineering y LLMOps"
       }
     ],
     "agentes": [
@@ -174,14 +174,14 @@
     },
     {
       "id": "ai-engineer",
-      "nombre": "AI Engineer",
+      "nombre": "AI Engineer y LLMOps",
       "nivel": "edificio",
       "archivos": 2,
       "grupo_estado": "bien",
       "hijos": [
         {
           "id": "ai-engineering",
-          "nombre": "AI Engineering",
+          "nombre": "AI Engineering y LLMOps",
           "nivel": "oficina",
           "archivos": 2,
           "grupo_estado": "bien",

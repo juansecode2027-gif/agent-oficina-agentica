@@ -764,7 +764,7 @@
      "nombre": "Arquitecto de soluciones de IA",
      "departamento": {
       "id": "ai-engineering",
-      "nombre": "AI Engineering"
+      "nombre": "AI Engineering y LLMOps"
      },
      "modelo": "opus",
      "porcentaje": 24,
@@ -808,10 +808,10 @@
     },
     {
      "agente": "lider-ai-engineering",
-     "nombre": "Líder de AI Engineering",
+     "nombre": "Líder AI Engineering y LLMOps",
      "departamento": {
       "id": "ai-engineering",
-      "nombre": "AI Engineering"
+      "nombre": "AI Engineering y LLMOps"
      },
      "modelo": "opus",
      "porcentaje": 15,
@@ -858,7 +858,7 @@
      "nombre": "Evaluador de IA",
      "departamento": {
       "id": "ai-engineering",
-      "nombre": "AI Engineering"
+      "nombre": "AI Engineering y LLMOps"
      },
      "modelo": "sonnet",
      "porcentaje": 14,
@@ -905,7 +905,7 @@
      "nombre": "Revisor de seguridad y costos de IA",
      "departamento": {
       "id": "ai-engineering",
-      "nombre": "AI Engineering"
+      "nombre": "AI Engineering y LLMOps"
      },
      "modelo": "opus",
      "porcentaje": 10,
@@ -952,7 +952,7 @@
      "nombre": "Ingeniero de memoria y RAG",
      "departamento": {
       "id": "ai-engineering",
-      "nombre": "AI Engineering"
+      "nombre": "AI Engineering y LLMOps"
      },
      "modelo": "sonnet",
      "porcentaje": 8,
@@ -1138,7 +1138,7 @@
     {
      "departamento": {
       "id": "ai-engineering",
-      "nombre": "AI Engineering"
+      "nombre": "AI Engineering y LLMOps"
      },
      "agentes": 5,
      "porcentaje": 71,
@@ -1320,7 +1320,7 @@
      "nombre": "Evaluador de IA",
      "departamento": {
       "id": "ai-engineering",
-      "nombre": "AI Engineering"
+      "nombre": "AI Engineering y LLMOps"
      }
     },
     "tipo": "termino",
@@ -1343,7 +1343,7 @@
      "nombre": "Revisor de seguridad y costos de IA",
      "departamento": {
       "id": "ai-engineering",
-      "nombre": "AI Engineering"
+      "nombre": "AI Engineering y LLMOps"
      }
     },
     "tipo": "termino",
@@ -1366,7 +1366,7 @@
      "nombre": "Ingeniero de memoria y RAG",
      "departamento": {
       "id": "ai-engineering",
-      "nombre": "AI Engineering"
+      "nombre": "AI Engineering y LLMOps"
      }
     },
     "tipo": "termino",
@@ -1389,7 +1389,7 @@
      "nombre": "Arquitecto de soluciones de IA",
      "departamento": {
       "id": "ai-engineering",
-      "nombre": "AI Engineering"
+      "nombre": "AI Engineering y LLMOps"
      }
     },
     "tipo": "devuelto",
@@ -1432,10 +1432,10 @@
     "cuando": "2026-11-17T09:40:00-05:00",
     "agente": {
      "id": "lider-ai-engineering",
-     "nombre": "Líder de AI Engineering",
+     "nombre": "Líder AI Engineering y LLMOps",
      "departamento": {
       "id": "ai-engineering",
-      "nombre": "AI Engineering"
+      "nombre": "AI Engineering y LLMOps"
      }
     },
     "tipo": "pregunto",
