@@ -1,4 +1,4 @@
-# Modelos por agente · AI Engineering
+# Modelos por agente · AI Engineering y LLMOps
 
 > Generado por `estimador_gasto.py --escribir` a partir de las fichas de `departamentos/ai-engineering/agentes/` y del historial de corridas (`evals/historial/`). **No se edita a mano**: se cambia la ficha o `evidencia-modelos.json` y se vuelve a generar. Una prueba comprueba que este archivo no se quede distinto de las fichas.
 
@@ -11,7 +11,7 @@ El modelo más barato que cumpla: **Opus** para liderar, diseñar y revisar segu
 | Agente | Modelo | Tope por llamada | Por qué | Costo por paso (US$) | Latencia por paso | Acierto al primer intento | Evidencia |
 |---|---|--:|---|--:|--:|--:|---|
 | Analista de IA | Sonnet | 40.000 | Escribe, analiza o revisa a buen volumen dentro del tope por llamada; el revisor siempre es otro agente. | 0,05 a 0,08 (prueba de humo) | 9 a 18 s (prueba de humo) | sin datos todavía | pendiente: experimento E01 |
-| Líder AI Engineering | Opus | 40.000 | Decide o revisa cosas difíciles de deshacer (diseño, plan, seguridad), así que se paga el modelo más capaz. | ≈ 0,15 (prueba de humo) | 9 a 18 s (prueba de humo) | sin datos todavía | pendiente: experimento E01 |
+| Líder AI Engineering y LLMOps | Opus | 40.000 | Decide o revisa cosas difíciles de deshacer (diseño, plan, seguridad), así que se paga el modelo más capaz. | ≈ 0,15 (prueba de humo) | 9 a 18 s (prueba de humo) | sin datos todavía | pendiente: experimento E01 |
 | Arquitecto de agentes y orquestación | Opus | 40.000 | Decide o revisa cosas difíciles de deshacer (diseño, plan, seguridad), así que se paga el modelo más capaz. | ≈ 0,15 (prueba de humo) | 9 a 18 s (prueba de humo) | sin datos todavía | pendiente: experimento E01 |
 | Evaluador de IA | Sonnet | 40.000 | Escribe, analiza o revisa a buen volumen dentro del tope por llamada; el revisor siempre es otro agente. | 0,05 a 0,08 (prueba de humo) | 9 a 18 s (prueba de humo) | sin datos todavía | pendiente: experimento E01 |
 | Ingeniero de modelo y costo | Sonnet | 40.000 | Escribe, analiza o revisa a buen volumen dentro del tope por llamada; el revisor siempre es otro agente. | 0,05 a 0,08 (prueba de humo) | 9 a 18 s (prueba de humo) | sin datos todavía | pendiente: experimento E01 |
@@ -45,10 +45,10 @@ Suma un paso mínimo por agente (lo que se midió). Los tres casos usan el costo
 | Hoy | 1,035 | 0 % | 0 % | 0 % |
 | Pasar los 3 Opus a Sonnet | 0,780 | −33,3 % | −24,6 % | −17,9 % |
 | Pasar a Sonnet: Arquitecto de agentes y orquestación, Revisor de seguridad y costos de IA | 0,865 | −22,2 % | −16,4 % | −12,0 % |
-| Pasar a Sonnet: Líder AI Engineering, Arquitecto de agentes y orquestación | 0,865 | −22,2 % | −16,4 % | −12,0 % |
-| Pasar a Sonnet: Líder AI Engineering, Revisor de seguridad y costos de IA | 0,865 | −22,2 % | −16,4 % | −12,0 % |
+| Pasar a Sonnet: Líder AI Engineering y LLMOps, Arquitecto de agentes y orquestación | 0,865 | −22,2 % | −16,4 % | −12,0 % |
+| Pasar a Sonnet: Líder AI Engineering y LLMOps, Revisor de seguridad y costos de IA | 0,865 | −22,2 % | −16,4 % | −12,0 % |
 | Pasar a Sonnet: Arquitecto de agentes y orquestación | 0,950 | −11,1 % | −8,2 % | −6,0 % |
-| Pasar a Sonnet: Líder AI Engineering | 0,950 | −11,1 % | −8,2 % | −6,0 % |
+| Pasar a Sonnet: Líder AI Engineering y LLMOps | 0,950 | −11,1 % | −8,2 % | −6,0 % |
 | Pasar a Sonnet: Revisor de seguridad y costos de IA | 0,950 | −11,1 % | −8,2 % | −6,0 % |
 
 ## Cómo se llena la evidencia

@@ -1,6 +1,6 @@
-# Piso AI Engineering · la fábrica de agentes
+# Piso AI Engineering y LLMOps · la fábrica de agentes
 
-**Identificador:** `ai-engineering` (no cambia) · **Estado:** borrador, por aprobar con Juanse · **Decisión:** A39 (reemplaza a A31).
+**Identificador:** `ai-engineering` (no cambia; solo el nombre visible suma «y LLMOps», decisión A77) · **Estado:** borrador, por aprobar con Juanse · **Decisión:** A39 (reemplaza a A31).
 
 AI Engineering **construye los agentes, los loops y las orquestaciones de los demás pisos** de la oficina, y primero se construye a sí mismo. Cada agente sale completo: modelo, prompt, herramientas y permisos, loop, verificación, eventos si los necesita, mejora, trazas, evals, límites y supervisión humana. También construye el RAG de la oficina (A40) y, cuando llegue un repositorio externo, lo diagnostica y decide qué agentes, loops y RAG necesita.
 
@@ -8,7 +8,7 @@ AI Engineering **construye los agentes, los loops y las orquestaciones de los de
 
 | Agente | Modelo | Puntos del checklist | Loops |
 |---|---|---|---|
-| [Líder AI Engineering](agentes/lider-ai-engineering.md) | Opus | Objetivo del trabajo, activación de especialistas, aprobación | 1 y 2 (su plan lo revisa Juanse) |
+| [Líder AI Engineering y LLMOps](agentes/lider-ai-engineering.md) | Opus | Objetivo del trabajo, activación de especialistas, aprobación | 1 y 2 (su plan lo revisa Juanse) |
 | [Analista de IA](agentes/analista-ia.md) | Sonnet | Diagnóstico contra M1–S5 y el mapa de piezas | 1 |
 | [Arquitecto de agentes y orquestación](agentes/arquitecto-soluciones-ia.md) | Opus | O1 descomposición, O2 contratos, O5 humano en el medio, decisión de RAG, loops por agente | 1 y 2 (lo revisan el Evaluador y el Revisor); diseña los cuatro |
 | [Ingeniero de modelo y costo](agentes/ingeniero-modelo-costo.md) | Sonnet | M1 elección de modelo, M3 determinismo, L4 costo y latencia | 1 y 2 |
