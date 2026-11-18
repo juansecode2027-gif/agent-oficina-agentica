@@ -562,6 +562,138 @@ export function drawBackendScreenContent(ctx, roleKind, workState, timeVal, isDe
       break;
     }
 
+    // ========================================================================
+    // ROLES ESPECÍFICOS DE QA & TESTING (OFICINA NOCHE Y PLATA)
+    // ========================================================================
+    case 'qa-lider': {
+      ctx.fillStyle = '#6FA8DC';
+      ctx.fillText('QA DASHBOARD > QUALITY GATES v1.0', 34, 18);
+      ctx.fillStyle = '#22C55E';
+      ctx.fillText('STATUS: ALL SUITES PASSED ✓', 14, 34);
+      ctx.fillStyle = '#CBD5E1';
+      ctx.fillText('• Cobertura Global: 98.4% (Threshold: 85%)', 14, 48);
+      ctx.fillText('• Bloqueadores: 0 críticos / 0 altos', 14, 62);
+      ctx.fillText('• Pruebas E2E + API + Carga: 248 ejecutadas', 14, 76);
+      ctx.fillStyle = '#6FA8DC';
+      ctx.fillText('RELEASE VERDICT: APROBADO PARA JUANSE', 14, 146);
+      break;
+    }
+
+    case 'qa-playwright': {
+      ctx.fillStyle = '#38BDF8';
+      ctx.fillText('PLAYWRIGHT RUNNER > E2E GRID', 34, 18);
+      ctx.fillStyle = '#22C55E';
+      ctx.fillText('✓ Chromium: 48/48 passed (1.2s)', 14, 34);
+      ctx.fillText('✓ Firefox: 48/48 passed (1.4s)', 14, 48);
+      ctx.fillText('✓ WebKit: 46/46 passed (1.3s)', 14, 62);
+      ctx.fillStyle = '#CBD5E1';
+      ctx.fillText('Regresión Visual: 0 pixel diffs', 14, 78);
+      ctx.fillStyle = '#38BDF8';
+      ctx.fillRect(14, 94, 228, 20);
+      ctx.fillStyle = '#0F172A';
+      ctx.fillText('TOTAL: 142 TESTS PASSED (100%)', 24, 108);
+      break;
+    }
+
+    case 'qa-api': {
+      ctx.fillStyle = '#818CF8';
+      ctx.fillText('PACT & OPENAPI > CONTRACT TESTS', 34, 18);
+      ctx.fillStyle = '#CBD5E1';
+      ctx.fillText('Schema Validation: OpenAPI 3.1 YAML', 14, 34);
+      ctx.fillText('HTTP 200/201 Status Codes: 48/48 OK', 14, 48);
+      ctx.fillText('JSON Schema Payloads: 100% conformes', 14, 62);
+      ctx.fillStyle = '#22C55E';
+      ctx.fillText('Mocks WireMock: 12 servicios aislados', 14, 78);
+      ctx.fillStyle = '#818CF8';
+      ctx.fillText('CONTRACT INTEGRITY: CERTIFIED', 14, 146);
+      break;
+    }
+
+    case 'qa-k6': {
+      ctx.fillStyle = '#F59E0B';
+      ctx.fillText('k6 CLUSTER > STRESS & LOAD TEST', 34, 18);
+      ctx.fillStyle = '#CBD5E1';
+      ctx.fillText('Target: 1.500 VUs / Ramp-up 10m', 14, 34);
+      ctx.fillStyle = '#22C55E';
+      ctx.fillText('Requests/sec: 4.820 req/s | 0% errors', 14, 48);
+
+      // Gráfica de curva de latencia p95 / p99
+      ctx.fillStyle = '#080D14';
+      ctx.fillRect(14, 58, 228, 54);
+      ctx.strokeStyle = '#F59E0B';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(18, 104);
+      for (let px = 18; px < 236; px += 8) {
+        const py = 104 - Math.sin((px - 18) * 0.04 + timeVal * 3) * 12 - (px > 170 ? 14 : 4);
+        ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      ctx.fillStyle = '#F59E0B';
+      ctx.fillText('p95: 18ms | p99: 28ms (SLA: <50ms)', 14, 128);
+      ctx.fillStyle = '#22C55E';
+      ctx.fillText('THROUGHPUT STABLE: PASS', 14, 146);
+      break;
+    }
+
+    case 'qa-seguridad': {
+      ctx.fillStyle = '#EF4444';
+      ctx.fillText('SEMGREP SAST > AUDITORIA SEGURIDAD', 34, 18);
+      ctx.fillStyle = '#CBD5E1';
+      ctx.fillText('Ruleset: OWASP Top 10 + CWE-2026', 14, 34);
+      ctx.fillStyle = '#22C55E';
+      ctx.fillText('Critical Vulnerabilities: 0', 14, 48);
+      ctx.fillText('High Vulnerabilities: 0', 14, 62);
+      ctx.fillText('Medium (Audit Warnings): 0', 14, 76);
+      ctx.fillText('Dependency CVEs (Trivy): 0 clean', 14, 90);
+      ctx.fillStyle = '#10B981';
+      ctx.fillText('SECURITY STATUS: ZERO CRITICAL RISK', 14, 146);
+      break;
+    }
+
+    case 'qa-a11y': {
+      ctx.fillStyle = '#10B981';
+      ctx.fillText('LIGHTHOUSE & AXE > ACCESIBILIDAD', 34, 18);
+      ctx.fillStyle = '#22C55E';
+      ctx.fillText('WCAG 2.1 AA Compliance: 100%', 14, 34);
+      ctx.fillStyle = '#CBD5E1';
+      ctx.fillText('• Color Contrast Ratio: ≥ 4.5:1 (Passed)', 14, 48);
+      ctx.fillText('• Keyboard Traversal (Tab/Enter): OK', 14, 62);
+      ctx.fillText('• Screen Reader Aria Labels: 100% OK', 14, 76);
+      ctx.fillStyle = '#10B981';
+      ctx.fillText('SCORE LIGHTHOUSE A11Y: 100 / 100', 14, 146);
+      break;
+    }
+
+    case 'qa-regresion': {
+      ctx.fillStyle = '#A855F7';
+      ctx.fillText('STRYKER & JEST > REGRESION & MUTACION', 34, 18);
+      ctx.fillStyle = '#CBD5E1';
+      ctx.fillText('Coverage: Lines 98.4% | Branch 96.2%', 14, 34);
+      ctx.fillStyle = '#A855F7';
+      ctx.fillText('Mutation Score: 92% (85 mutantes)', 14, 48);
+      ctx.fillStyle = '#CBD5E1';
+      ctx.fillText('DB Migrations Rollback Test: OK', 14, 62);
+      ctx.fillStyle = '#22C55E';
+      ctx.fillText('REGRESSION SUITE: 100% ROBUSTA', 14, 146);
+      break;
+    }
+
+    case 'qa-gate': {
+      ctx.fillStyle = '#EC4899';
+      ctx.fillText('SONARQUBE > RELEASE GATE CERT', 34, 18);
+      ctx.fillStyle = '#22C55E';
+      ctx.fillText('QUALITY GATE STATUS: PASSED ✓', 14, 34);
+      ctx.fillStyle = '#CBD5E1';
+      ctx.fillText('• Bugs: 0 | Vulnerabilities: 0', 14, 48);
+      ctx.fillText('• Security Hotspots: 100% revisados', 14, 62);
+      ctx.fillText('• Technical Debt: 12 min (< 0.1%)', 14, 76);
+      ctx.fillStyle = '#EC4899';
+      ctx.fillText('CERTIFICADO EMITIDO PARA RELEASE', 14, 146);
+      break;
+    }
+
     default: {
       ctx.fillStyle = '#94A3B8';
       ctx.fillText('BACKEND SERVICE CONSOLE', 14, 34);

@@ -306,6 +306,19 @@ export class DepartmentOfficeBuilder {
       }
     }
 
+    // Diseño arquitectónico oficial para QA & Testing: «Noche y Plata» por defecto
+    if (this.data.pisoId === 'qa-testing') {
+      const urlParams = typeof window !== 'undefined'
+        ? new URLSearchParams(window.location.search)
+        : null;
+      const urlVariant = urlParams ? urlParams.get('diseno') : null;
+      const variantToApply = urlVariant !== null ? urlVariant : 'noche';
+      const letreroVariant = urlParams ? urlParams.get('letrero') : 'b';
+      if (variantToApply && variantToApply !== 'base') {
+        applyBackendDesignVariant(this, variantToApply, letreroVariant);
+      }
+    }
+
     this.redrawAllScreens(0.01, true);
   }
 

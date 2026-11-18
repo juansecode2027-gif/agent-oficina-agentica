@@ -15,6 +15,8 @@ import { FRONTEND_UX_DATA } from '../offices/departments/frontend_ux_data.js';
 import { FRONTEND_UX_THEME } from '../offices/themes/frontend_ux_theme.js';
 import { BACKEND_APIS_DATA } from '../offices/departments/backend_apis_data.js';
 import { BACKEND_APIS_THEME } from '../offices/themes/backend_apis_theme.js';
+import { QA_TESTING_DATA } from '../offices/departments/qa_testing_data.js';
+import { QA_TESTING_THEME } from '../offices/themes/qa_testing_theme.js';
 import { createDepartmentOfficeBuilderClass } from '../offices/engine/DepartmentOfficeBuilder.js';
 
 const AIEngineeringOfficeBuilder = createDepartmentOfficeBuilderClass(
@@ -30,6 +32,11 @@ const FrontendOfficeBuilder = createDepartmentOfficeBuilderClass(
 const BackendOfficeBuilder = createDepartmentOfficeBuilderClass(
   BACKEND_APIS_DATA,
   BACKEND_APIS_THEME
+);
+
+const QAOfficeBuilder = createDepartmentOfficeBuilderClass(
+  QA_TESTING_DATA,
+  QA_TESTING_THEME
 );
 
 export const CONCEPTS = {
@@ -123,6 +130,21 @@ export const CONCEPTS = {
     presetAtmosphere: 'noon',
     stages: buildOfficeStagesList(BACKEND_APIS_DATA),
     BuilderClass: BackendOfficeBuilder,
+    initialCamera: { x: 0.0, y: 14.2, z: 24.4 },
+    initialTarget: { x: 0.0, y: 1.5, z: -0.6 }
+  },
+  'oficina-qa': {
+    id: 'oficina-qa',
+    number: 8,
+    isDepartmentOffice: true,
+    officeData: QA_TESTING_DATA,
+    officeTheme: QA_TESTING_THEME,
+    title: 'Oficina 3D · QA & Testing',
+    badge: 'OFICINA DEPARTAMENTAL // QA & TESTING',
+    subtitle: 'Centro de Calidad, Suites E2E Playwright, Pruebas de Carga k6, Cobertura 98.4% y Quality Gates (Noche y Plata)',
+    presetAtmosphere: 'night',
+    stages: buildOfficeStagesList(QA_TESTING_DATA),
+    BuilderClass: QAOfficeBuilder,
     initialCamera: { x: 0.0, y: 14.2, z: 24.4 },
     initialTarget: { x: 0.0, y: 1.5, z: -0.6 }
   }
