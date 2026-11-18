@@ -12,6 +12,7 @@ export const BACKEND_APIS_DATA = {
   id: 'oficina-backend',
   pisoId: 'backend-apis',
   name: 'Oficina Backend & APIs',
+  departmentTitle: 'Backend & APIs',
   subtitle: 'Torre DevMinus · 8 Agentes Oficiales (3-claude) · Datos simulados',
 
   harnessConfig: {

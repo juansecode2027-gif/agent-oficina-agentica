@@ -637,6 +637,20 @@ class DubaiMegafactoryApp {
       officeFlowPanel.classList.toggle('hidden', !isOffice);
       officeFlowPanel.classList.toggle('flex', isOffice);
     }
+    if (isOffice && typeof this.builder?.getWorkflowSnapshot === 'function') {
+      const { steps17, snapshot } = this.builder.getWorkflowSnapshot();
+      const stepTextEl = document.getElementById('office-flow-step-text');
+      const curSteps = snapshot?.curSteps || [];
+      const totalSteps = steps17?.length || (this.conceptConfig?.officeData?.orchestrationSteps || []).length || 12;
+      if (stepTextEl) {
+        if (curSteps.length > 1) {
+          stepTextEl.textContent = `Pasos ${curSteps[0].num}–${curSteps[curSteps.length - 1].num} de ${totalSteps} · ${curSteps[0].wave}`;
+        } else if (curSteps[0]) {
+          const st = curSteps[0];
+          stepTextEl.textContent = `Paso ${st.num} de ${totalSteps} · ${st.label} · ${st.actorLabel}`;
+        }
+      }
+    }
     const ctxCard = document.getElementById('context-card');
     if (ctxCard) ctxCard.style.top = '';
     const bottomHeliBar = document.getElementById('bottom-action-bar');
@@ -651,6 +665,25 @@ class DubaiMegafactoryApp {
       const el = document.getElementById(id);
       if (el) el.classList.toggle('hidden', isOffice);
     });
+
+    const frontendDesignSelector = document.getElementById('frontend-design-selector');
+    if (frontendDesignSelector) {
+      const isFrontend = conceptId === 'oficina-frontend';
+      frontendDesignSelector.classList.toggle('hidden', !isFrontend);
+      frontendDesignSelector.classList.toggle('inline-flex', isFrontend);
+      if (isFrontend) {
+        const currentDiseno = new URLSearchParams(window.location.search).get('diseno') || 'base';
+        frontendDesignSelector.querySelectorAll('.frontend-design-btn').forEach((btn) => {
+          const d = btn.getAttribute('data-frontend-design');
+          const active = d === currentDiseno;
+          btn.classList.toggle('bg-amber-500/25', active);
+          btn.classList.toggle('text-amber-100', active);
+          btn.classList.toggle('border-amber-400/50', active);
+          btn.classList.toggle('text-slate-300', !active);
+          btn.classList.toggle('border-transparent', !active);
+        });
+      }
+    }
     document.querySelectorAll('.view-option-btn').forEach((btn) => {
       const isC4Only = btn.classList.contains('c4-view-option-btn');
       btn.classList.toggle('hidden', isOffice || (isC4Only && conceptId !== 'concept4'));
@@ -1691,6 +1724,20 @@ class DubaiMegafactoryApp {
         if (preset) {
           this.applyAtmospherePreset(preset);
         }
+      });
+    });
+
+    document.querySelectorAll('.frontend-design-btn').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const d = btn.getAttribute('data-frontend-design');
+        const url = new URL(window.location.href);
+        if (d === 'base' || !d) {
+          url.searchParams.delete('diseno');
+        } else {
+          url.searchParams.set('diseno', d);
+        }
+        window.location.href = url.toString();
       });
     });
   }

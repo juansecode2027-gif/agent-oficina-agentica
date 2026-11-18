@@ -12,6 +12,7 @@ export const FRONTEND_UX_DATA = {
   id: 'oficina-frontend',
   pisoId: 'frontend-ux',
   name: 'Oficina Frontend & UX',
+  departmentTitle: 'Frontend & UX',
   subtitle: 'Torre DevMinus · 7 Agentes Oficiales (3-claude) · Datos simulados',
 
   harnessConfig: {

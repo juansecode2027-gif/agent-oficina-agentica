@@ -80,7 +80,8 @@ export function drawGiantWallScreen(ctx, w, h, mode, snapshot, theme, elapsed) {
 
   ctx.fillStyle = '#f8fafc';
   ctx.font = 'bold 20px "Space Grotesk", "Segoe UI", sans-serif';
-  ctx.fillText('DEVMINUS · AI ENGINEERING · PANTALLA DE ENTREGABLE Y PROCESO', 44, 26);
+  const deptTitle = (snapshot.departmentTitle || snapshot.departmentName || snapshot.deptName || 'AI Engineering').toUpperCase();
+  ctx.fillText(`DEVMINUS · ${deptTitle} · PANTALLA DE ENTREGABLE Y PROCESO`, 44, 26);
 
   // Ajuste 4: Rotulado explícito de "DATOS SIMULADOS" y nombre de la fuente activa
   const sourceName = snapshot.sourceName || 'SimulatedHarnessDataSource (3-claude/arnes v1.1)';

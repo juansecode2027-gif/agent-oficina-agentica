@@ -42,6 +42,7 @@ import {
   rebuildFloorFlowRoute,
   computePersonStatesSnapshot
 } from './WorkflowFlowController.js';
+import { applyFrontendDesignVariant } from '../departments/frontend_ux_variants.js';
 
 const SCREEN_REDRAW_INTERVAL = 0.14; // ~7 FPS para texturas dinámicas
 
@@ -277,6 +278,16 @@ export class DepartmentOfficeBuilder {
     this.positionAmberForStage(0, 0.42);
     this.startCreatorOrder(this.creatorState.promptObj, 0);
     this.loadLoopLiveRunState();
+
+    // Variantes de diseño arquitectónico para Frontend & UX (?concept=oficina-frontend&diseno=lujo|minimal)
+    if (this.data.pisoId === 'frontend-ux') {
+      const urlVariant = typeof window !== 'undefined'
+        ? new URLSearchParams(window.location.search).get('diseno')
+        : null;
+      if (urlVariant) {
+        applyFrontendDesignVariant(this, urlVariant);
+      }
+    }
 
     this.redrawAllScreens(0.01, true);
   }
@@ -816,8 +827,8 @@ export class DepartmentOfficeBuilder {
       if (!resp.ok) return;
       const loopJson = await resp.json();
       const pisoId = this.data.pisoId || 'ai-engineering';
-      const piso =
-        (loopJson.pisos || []).find((p) => p.id === pisoId) || loopJson.pisos?.[0];
+      const piso = (loopJson.pisos || []).find((p) => p.id === pisoId);
+      if (!piso) return;
       const corrida = piso?.orquestaciones?.[0]?.corrida || null;
       if (corrida && typeof corrida === 'object' && corrida.paso_actual) {
         this.flowState.isLiveRun = true;
@@ -1022,9 +1033,7 @@ export class DepartmentOfficeBuilder {
     if (!res || !res.data || !this.projectAgentsWallScreen) return;
 
     const pisoId = this.data.pisoId || 'ai-engineering';
-    const dept =
-      (res.data.departamentos || []).find((d) => d.id === pisoId) ||
-      res.data.departamentos?.[0];
+    const dept = (res.data.departamentos || []).find((d) => d.id === pisoId);
     const pasos = dept?.orquestaciones?.[0]?.pasos;
     if (Array.isArray(pasos) && pasos.length > 0 && this.personById.size > 0) {
       this.applyWorkflowSteps(pasos);
@@ -1124,7 +1133,8 @@ export class DepartmentOfficeBuilder {
     nctx.font = 'bold 46px "Poppins", "Segoe UI", sans-serif';
     nctx.textAlign = 'center';
     nctx.textBaseline = 'middle';
-    nctx.fillText('AI ENGINEERING', 384, 66);
+    const neonText = (this.theme.neonSignText || this.theme.departmentTitle || this.data.name || 'AI Engineering').toUpperCase();
+    nctx.fillText(neonText, 384, 66);
 
     const neonTex = new THREE.CanvasTexture(neonCanvas);
     neonTex.colorSpace = THREE.SRGBColorSpace;
@@ -1619,6 +1629,10 @@ export class DepartmentOfficeBuilder {
         }
       }
     });
+
+    if (this._aquariumController) {
+      this._aquariumController.update(elapsed);
+    }
   }
 
   /**
@@ -1689,10 +1703,12 @@ export class DepartmentOfficeBuilder {
     const leaderId = this.data.leader?.id || 'lider-ai-engineering';
     const pisoId = this.data.pisoId || 'ai-engineering';
     const deptName = this.data.name || this.data.departmentName || 'AI Engineering';
+    const departmentTitle = this.theme.departmentTitle || this.theme.neonSignText || deptName;
 
     return {
       pisoId,
       departmentName: deptName,
+      departmentTitle,
       isSimulated: !this.flowState.isLiveRun,
       sourceName: this.flowState.isLiveRun ? 'Corrida en vivo (loop.json)' : 'Simulación · Studio Arena',
       sourceBadge: this.flowState.isLiveRun ? 'CORRIDA EN VIVO' : 'SIMULACIÓN · SIN CORRIDAS REALES',
@@ -1842,6 +1858,10 @@ export class DepartmentOfficeBuilder {
         this.windowPaneMat.emissive.set(0xdbeafe);
         this.windowPaneMat.emissiveIntensity = 0.16;
       }
+    }
+
+    if (this._skylineController) {
+      this._skylineController.redraw(preset);
     }
   }
 
