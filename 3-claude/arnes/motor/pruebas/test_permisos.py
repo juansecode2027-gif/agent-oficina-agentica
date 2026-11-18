@@ -1,5 +1,6 @@
 """Pruebas de los permisos por rol (catálogo de herramientas y rutas de Frontend)."""
 import copy
+import re
 import sys
 import unittest
 from pathlib import Path
@@ -129,6 +130,65 @@ class PermisosAIEngineering(unittest.TestCase):
 
     def test_todos_consultan_la_biblioteca(self):
         self.assertTrue(all("buscar-conocimiento" in herramientas_de(self.permisos, a) for a in self.permisos["agentes"]))
+
+
+class PermisosBackend(unittest.TestCase):
+    """A76: Node + Express sobre Supabase, con la forma de hellominus.com (`backend/` o `server/`, migraciones en `supabase/migrations/`)."""
+
+    def setUp(self):
+        self.permisos = cargar_permisos("backend-apis")
+        self.perfiles = cargar_perfiles(RAIZ_CLAUDE / "departamentos" / "backend-apis" / "agentes")
+
+    def test_los_permisos_reales_cumplen_las_reglas(self):
+        validar_permisos(self.permisos, self.perfiles)
+
+    def test_los_ocho_agentes_tienen_permisos(self):
+        self.assertEqual(set(self.permisos["agentes"]), set(self.perfiles))
+        self.assertEqual(len(self.perfiles), 8)
+
+    def test_cada_ingeniero_edita_solo_lo_suyo(self):
+        p = self.permisos
+        dueno = {"backend/routes/leads.js": "ingeniero-servicios", "server/middleware/auth.js": "ingeniero-servicios",
+                 "supabase/migrations/20261118000001_notas.sql": "ingeniero-persistencia", "backend/repositories/leads.js": "ingeniero-persistencia",
+                 "backend/integrations/email.js": "ingeniero-integraciones", "backend/webhooks/pagos.js": "ingeniero-integraciones",
+                 "backend/routes/leads.test.js": "tester-backend", "supabase/tests/rls.sql": "tester-backend"}
+        for ruta, quien in dueno.items():
+            self.assertEqual([a for a in p["agentes"] if puede_editar(p, a, ruta)], [quien], ruta)
+
+    def test_nadie_edita_lo_que_no_es_codigo_de_un_dueno(self):
+        for ruta in ("backend/.env", "backend/package.json", "backend/uploads/foto.png", "supabase/config.toml", ".env"):
+            self.assertEqual([a for a in self.permisos["agentes"] if puede_editar(self.permisos, a, ruta)], [], ruta)
+
+    def test_los_que_revisan_coordinan_o_disenan_no_editan(self):
+        for a in ("lider-backend", "analista-backend", "arquitecto-api", "revisor-seguridad-rendimiento"):
+            self.assertFalse(set(herramientas_de(self.permisos, a)) & {"editar-codigo", "editar-pruebas", "guardar-cambios"}, a)
+
+    def test_solo_el_tester_corre_pruebas(self):
+        corren = [a for a in self.permisos["agentes"] if "correr-pruebas-backend" in herramientas_de(self.permisos, a)]
+        self.assertEqual(corren, ["tester-backend"])
+
+    def test_nadie_tiene_con_que_aplicar_una_migracion(self):
+        catalogo = cargar_catalogo()
+        comandos = [c for a in self.permisos["agentes"] for h in herramientas_de(self.permisos, a) for c in catalogo[h].get("comandos", [])]
+        for prohibido in ("supabase", "psql", "db push", "db reset", "migrate"):
+            self.assertFalse([c for c in comandos if prohibido in c], prohibido)
+
+    def test_paquetes_del_stack(self):
+        self.assertTrue(puede_instalar(self.permisos, "ingeniero-servicios", "express"))
+        self.assertTrue(puede_instalar(self.permisos, "ingeniero-persistencia", "pg"))
+        self.assertTrue(puede_instalar(self.permisos, "tester-backend", "supertest"))
+        self.assertFalse(puede_instalar(self.permisos, "ingeniero-servicios", "pg"))      # cada uno lo de su especialidad
+        self.assertFalse(puede_instalar(self.permisos, "ingeniero-servicios", "lodash"))  # fuera de la lista: pide aprobación
+
+    def test_cada_ficha_lista_exactamente_las_herramientas_de_su_permiso(self):
+        """La línea «Herramientas del arnés» de la ficha no se puede desfasar del permiso: el agente lee la ficha, el arnés aplica el permiso."""
+        catalogo = cargar_catalogo()
+        for agente, perfil in self.perfiles.items():
+            texto = perfil.ruta.read_text(encoding="utf-8")
+            m = re.search(r"^- \*\*Herramientas del arnés:\*\* (.+?) \(ver `3-claude/arnes/permisos-por-rol/backend-apis\.json`\)\.$", texto, re.M)
+            self.assertIsNotNone(m, f"{agente}: falta la línea «Herramientas del arnés»")
+            esperadas = [catalogo[h]["nombre"].lower() for h in herramientas_de(self.permisos, agente)]
+            self.assertEqual(m.group(1).split(", "), esperadas, agente)
 
 
 if __name__ == "__main__":

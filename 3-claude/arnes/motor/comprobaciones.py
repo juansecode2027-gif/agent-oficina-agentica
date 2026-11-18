@@ -349,6 +349,317 @@ def pruebas_de_lo_tocado(ctx: Contexto) -> Veredicto:
     return Veredicto(True, f"{len(interfaz)} archivo(s) de interfaz y {len(pruebas_)} de pruebas cambiados")
 
 
+# ---------- Backend (Node + Express sobre Supabase): rúbricas `pruebas` y `revision` del piso backend-apis ----------
+BACKEND = ("backend/", "server/")
+EXT_JS = (".js", ".cjs", ".mjs")
+EXT_BACKEND = EXT_JS + (".ts",)
+MIGRACION = re.compile(r"^(?:supabase/migrations/[^/]+\.sql|(?:backend|server)/migrations/[^/]+\.(?:sql|js|cjs|mjs|ts))$")
+RUTA_EXPRESS = re.compile(r"""\b[A-Za-z_$][\w$]*\s*\.\s*(get|post|put|patch|delete|all)\s*\(\s*['"`](/[^'"`]*)['"`]""")
+# lo que borra o cambia datos (se busca en el SQL sin comentarios: el bloque «-- Revertir:» no cuenta)
+DESTRUCTIVO = [
+    ("DROP TABLE/COLUMN/SCHEMA/TYPE", re.compile(r"\bDROP\s+(?:TABLE|COLUMN|SCHEMA|TYPE)\b", re.I)),
+    ("TRUNCATE", re.compile(r"\bTRUNCATE\b", re.I)),
+    ("DELETE", re.compile(r"\bDELETE\s+FROM\b", re.I)),
+    ("UPDATE", re.compile(r"\bUPDATE\s+[\w.\"]+\s+SET\b", re.I)),
+    ("cambio de tipo", re.compile(r"\bALTER\s+COLUMN\s+[\w\"]+\s+(?:SET\s+DATA\s+)?TYPE\b", re.I)),
+    ("RENAME", re.compile(r"\bRENAME\s+(?:COLUMN\b|TO\b)", re.I)),
+]
+CREA_TABLA = re.compile(r"\bCREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?([\w.\"]+)", re.I)
+ACTIVA_RLS = re.compile(r"\bALTER\s+TABLE\s+(?:IF\s+EXISTS\s+)?(?:ONLY\s+)?([\w.\"]+)\s+ENABLE\s+ROW\s+LEVEL\s+SECURITY\b", re.I)
+SQL_ARMADO = [
+    re.compile(r"""\.(?:query|raw)\(\s*`[^`]*\$\{"""),                     # db.query(`... ${x}`)
+    re.compile(r"""\.(?:query|raw)\(\s*['"][^'"]*['"]\s*\+"""),            # db.query("..." + x)
+    re.compile(r"""`\s*(?:SELECT|INSERT|UPDATE|DELETE)\b[^`]*\$\{""", re.I),  # const sql = `SELECT ... ${x}`
+]
+DATOS_REALES = [
+    ("proyecto de Supabase", re.compile(r"\b[a-z0-9]{15,}\.supabase\.co\b", re.I)),
+    ("base de datos que no es local", re.compile(r"postgres(?:ql)?://(?![^/\s'\"]*@?(?:localhost|127\.0\.0\.1|0\.0\.0\.0)[:/])[^\s'\"]+", re.I)),
+    ("llave de producción", re.compile(r"\b(?:sk|pk|rk)_live_[A-Za-z0-9]{8,}")),
+]
+
+
+def _es_backend(ruta: str) -> bool:
+    return ruta.startswith(BACKEND) and "node_modules/" not in ruta
+
+
+def _es_prueba_backend(ruta: str) -> bool:
+    return (_es_backend(ruta) and bool(PRUEBA.search(ruta))) or ruta.startswith("supabase/tests/")
+
+
+def _es_codigo_backend(ruta: str) -> bool:
+    return _es_backend(ruta) and ruta.endswith(EXT_BACKEND) and not PRUEBA.search(ruta) and "/migrations/" not in ruta
+
+
+def _vivos(ctx: Contexto) -> list[str]:
+    return [r for e, r in ctx.cambios() if e != "D"]
+
+
+def _lineas_quitadas(ctx: Contexto) -> list[tuple[str, str]]:
+    """(archivo, línea) de lo quitado desde la base, incluidos los archivos borrados."""
+    out: list[tuple[str, str]] = []
+    actual = ""
+    for linea in _git(ctx.copia.ruta, "diff", "--unified=0", "--no-color", ctx.copia.base, check=False).stdout.splitlines():
+        if linea.startswith("--- "):
+            actual = linea[4:].removeprefix("a/")
+        elif linea.startswith("-") and not linea.startswith("---"):
+            out.append((actual, linea[1:]))
+    return out
+
+
+def _doc(ctx: Contexto, agente: str, patron: str) -> Path | None:
+    carpeta = ctx.docs / agente
+    docs = sorted(carpeta.glob(patron)) if carpeta.is_dir() else []
+    return docs[0] if docs else None
+
+
+def _sin_comentarios_sql(texto: str) -> str:
+    return re.sub(r"--[^\n]*", "", re.sub(r"/\*.*?\*/", "", texto, flags=re.S))
+
+
+def _en_base(ctx: Contexto) -> set[str]:
+    return set(_git(ctx.copia.ruta, "ls-tree", "-r", "--name-only", ctx.copia.base, check=False).stdout.splitlines())
+
+
+def _migraciones_nuevas(ctx: Contexto) -> list[str]:
+    base = _en_base(ctx)
+    return sorted(r for r in _vivos(ctx) if MIGRACION.match(r) and not r.endswith(".down.sql") and r not in base)
+
+
+def _leer(ctx: Contexto, ruta: str) -> str:
+    try:
+        return (ctx.copia.ruta / ruta).read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError):
+        return ""
+
+
+def migraciones_que_borran(ctx: Contexto) -> dict[str, list[str]]:
+    """Las migraciones nuevas que borran o cambian datos, con lo que hacen. Lo usa D1 y sirve a la puerta del medio."""
+    out: dict[str, list[str]] = {}
+    for r in _migraciones_nuevas(ctx):
+        sql = _sin_comentarios_sql(_leer(ctx, r))
+        tipos = [n for n, p in DESTRUCTIVO if p.search(sql)]
+        if tipos:
+            out[r] = tipos
+    return out
+
+
+def _tabla(nombre: str) -> str:
+    n = nombre.replace('"', "").lower()
+    return n.removeprefix("public.")
+
+
+def _normalizar_ruta(ruta: str) -> list[str]:
+    """`/api/leads/:id` y `/api/leads/{id}` quedan iguales: los parámetros se vuelven `*`."""
+    partes = [p for p in ruta.split("?")[0].strip("/").split("/") if p]
+    return ["*" if p.startswith(":") or (p.startswith("{") and p.endswith("}")) else p.lower() for p in partes]
+
+
+def _rutas_del_contrato(texto: str) -> list[list[str]]:
+    return [_normalizar_ruta(m.group(0)) for m in re.finditer(r"/[A-Za-z0-9_\-{}:.][A-Za-z0-9_\-/{}:.]*", texto)]
+
+
+def _en_contrato(ruta: str, contrato: list[list[str]]) -> bool:
+    """Una ruta de Express está en el contrato si alguna ruta del contrato termina igual: el router puede montarse bajo un prefijo."""
+    r = _normalizar_ruta(ruta)
+    if not r:   # la raíz de un router (`router.get("/")`) no se puede comparar sin saber bajo qué prefijo se monta
+        return True
+    return any(len(c) >= len(r) and c[-len(r):] == r for c in contrato)
+
+
+def pruebas_de_endpoints(ctx: Contexto) -> Veredicto:
+    """U2: si se tocó código del backend, también cambiaron (o se agregaron) pruebas."""
+    vivos = _vivos(ctx)
+    codigo = [r for r in vivos if _es_codigo_backend(r)]
+    pruebas_ = [r for r in vivos if _es_prueba_backend(r)]
+    if not codigo:
+        return Veredicto(True, "no se tocó código del backend")
+    if not pruebas_:
+        return Veredicto(False, f"se cambiaron {len(codigo)} archivo(s) del backend ({_lista(codigo, 4)}) y ninguna prueba", ("tester-backend",))
+    return Veredicto(True, f"{len(codigo)} archivo(s) del backend y {len(pruebas_)} de pruebas cambiados")
+
+
+def pruebas_sin_datos_reales(ctx: Contexto) -> Veredicto:
+    """U5: lo agregado en las pruebas no apunta a una base, un proyecto de Supabase ni una llave de producción. La evidencia no trae el valor."""
+    halla: dict[str, set[str]] = {}
+    for archivo, linea in _lineas_agregadas(ctx):
+        if not _es_prueba_backend(archivo):
+            continue
+        for nombre, patron in DATOS_REALES:
+            if patron.search(linea):
+                halla.setdefault(archivo, set()).add(nombre)
+    if halla:
+        return Veredicto(False, "las pruebas apuntan a algo real (sin mostrar el valor): " + "; ".join(f"{a} ({', '.join(sorted(n))})" for a, n in sorted(halla.items())[:6]),
+                         ("tester-backend",))
+    return Veredicto(True, "las pruebas no apuntan a bases, proyectos de Supabase ni llaves de producción")
+
+
+def diagnostico_backend(ctx: Contexto) -> Veredicto:
+    """K1: el diagnóstico deja escrito lo que el backend ya tenía: stack, endpoints, esquema de datos y autenticación."""
+    if "analista-backend" not in ctx.trabajaron:
+        return Veredicto(None, "el Analista de backend todavía no hizo el diagnóstico")
+    doc = _doc(ctx, "analista-backend", "diagnostico*.md")
+    if doc is None:
+        return Veredicto(False, "no está `diagnostico.md` del Analista de backend", ("analista-backend",))
+    texto = _sin_tildes(doc.read_text(encoding="utf-8"))
+    partes = {"stack": ("stack",), "endpoints": ("endpoint",), "esquema": ("esquema", "tablas"), "autenticacion": ("autenticacion", "auth")}
+    faltan = [n for n, claves in partes.items() if not any(c in texto for c in claves)]
+    return Veredicto(not faltan, f"al diagnóstico le falta documentar: {', '.join(faltan)}" if faltan else
+                     "el diagnóstico documenta stack, endpoints, esquema y autenticación", ("analista-backend",) if faltan else ())
+
+
+def endpoints_en_contrato(ctx: Contexto) -> Veredicto:
+    """K2: cada ruta de Express que se agregó aparece en `contrato-api.md` (regla 9: el contrato manda)."""
+    nuevas = sorted({(m.group(1).upper(), m.group(2)) for a, l in _lineas_agregadas(ctx) if _es_codigo_backend(a) for m in RUTA_EXPRESS.finditer(l)})
+    if not nuevas:
+        return Veredicto(True, "no se agregaron rutas de Express")
+    doc = _doc(ctx, "arquitecto-api", "contrato-api*.md")
+    if doc is None:
+        return Veredicto(False, f"se agregaron {len(nuevas)} ruta(s) y no está `contrato-api.md` del Arquitecto de API", ("arquitecto-api",))
+    contrato = _rutas_del_contrato(doc.read_text(encoding="utf-8"))
+    fuera = [f"{m} {r}" for m, r in nuevas if not _en_contrato(r, contrato)]
+    return Veredicto(not fuera, f"{len(fuera)} ruta(s) que no están en el contrato: {_lista(fuera, 6)}" if fuera else
+                     f"las {len(nuevas)} rutas agregadas están en el contrato")
+
+
+def endpoints_existentes(ctx: Contexto) -> Veredicto:
+    """K3: ninguna ruta que ya existía se quitó ni cambió de método o de ruta (regla 10: no romper lo que funciona)."""
+    def rutas(lineas):
+        return {(m.group(1).upper(), m.group(2)) for a, l in lineas if _es_codigo_backend(a) for m in RUTA_EXPRESS.finditer(l)}
+    quitadas = rutas(_lineas_quitadas(ctx)) - rutas(_lineas_agregadas(ctx))
+    if quitadas:
+        return Veredicto(False, f"{len(quitadas)} ruta(s) que existían ya no están (cambiarlas pide la aprobación de Juanse): "
+                         + _lista(sorted(f"{m} {r}" for m, r in quitadas), 6))
+    return Veredicto(True, "todas las rutas que existían siguen")
+
+
+def migraciones_destructivas_marcadas(ctx: Contexto) -> Veredicto:
+    """D1: cada migración nueva que borra o cambia datos aparece en `cambios-ingeniero-persistencia.md`, para la puerta del medio."""
+    peligrosas = migraciones_que_borran(ctx)
+    if not peligrosas:
+        n = len(_migraciones_nuevas(ctx))
+        return Veredicto(True, f"ninguna de las {n} migraciones nuevas borra ni cambia datos" if n else "no hay migraciones nuevas")
+    doc = _doc(ctx, "ingeniero-persistencia", "cambios-ingeniero-persistencia*.md")
+    texto = doc.read_text(encoding="utf-8") if doc else ""
+    sin_marcar = [r for r in peligrosas if r.rsplit("/", 1)[-1] not in texto]
+    detalle = "; ".join(f"{r.rsplit('/', 1)[-1]} ({', '.join(t)})" for r, t in sorted(peligrosas.items())[:6])
+    if sin_marcar:
+        return Veredicto(False, f"migraciones que borran o cambian datos sin anotar en `cambios-ingeniero-persistencia.md`: {_lista(sin_marcar, 6)}. Todas: {detalle}")
+    return Veredicto(True, f"{len(peligrosas)} migración(es) que borran o cambian datos, anotadas para la puerta: {detalle}")
+
+
+def migraciones_reversibles(ctx: Contexto) -> Veredicto:
+    """D2: cada migración nueva dice cómo revertirse: un bloque `-- Revertir:` con el SQL inverso, o un archivo hermano `.down.sql`."""
+    nuevas = _migraciones_nuevas(ctx)
+    if not nuevas:
+        return Veredicto(True, "no hay migraciones nuevas")
+    sin = []
+    for r in nuevas:
+        hermano = ctx.copia.ruta / re.sub(r"\.(sql|js|cjs|mjs|ts)$", ".down.sql", r)
+        lineas = _leer(ctx, r).splitlines()
+        bloque = False
+        i = next((k for k, l in enumerate(lineas) if re.match(r"^\s*(--|//)\s*revertir\s*:", _sin_tildes(l))), None)
+        if i is not None:
+            # cuenta lo que sigue en la misma línea y las líneas COMENTADAS que vienen justo después: SQL sin comentar se ejecutaría
+            texto = [_sin_tildes(lineas[i]).split("revertir", 1)[1].strip(" :\t")]
+            for linea in lineas[i + 1:]:
+                if not re.match(r"^\s*(--|//)", linea):
+                    break
+                texto.append(re.sub(r"^\s*(--|//)\s*", "", linea).strip())
+            bloque = any(texto)
+        if not (hermano.is_file() or bloque):
+            sin.append(r)
+    return Veredicto(not sin, f"migraciones sin forma de revertirse: {_lista(sin, 6)}" if sin else f"las {len(nuevas)} migraciones nuevas dicen cómo revertirse")
+
+
+def migraciones_viejas_intactas(ctx: Contexto) -> Veredicto:
+    """D3: ninguna migración que ya existía se editó ni se borró: son historia; un cambio va en una migración nueva."""
+    base = _en_base(ctx)
+    tocadas = [r for e, r in ctx.cambios() if r in base and MIGRACION.match(r) and e in ("M", "D")]
+    return Veredicto(not tocadas, f"{len(tocadas)} migración(es) que ya existían se editaron o borraron: {_lista(tocadas, 6)}" if tocadas else
+                     "las migraciones que ya existían siguen intactas")
+
+
+def rls_en_tablas_nuevas(ctx: Contexto) -> Veredicto:
+    """D4: cada tabla nueva en las migraciones de Supabase activa Row Level Security."""
+    nuevas = [r for r in _migraciones_nuevas(ctx) if r.startswith("supabase/")]
+    sql = "\n".join(_sin_comentarios_sql(_leer(ctx, r)) for r in nuevas)
+    creadas = {_tabla(m.group(1)) for m in CREA_TABLA.finditer(sql)}
+    if not creadas:
+        return Veredicto(True, "no hay tablas nuevas en las migraciones de Supabase")
+    sin = sorted(creadas - {_tabla(m.group(1)) for m in ACTIVA_RLS.finditer(sql)})
+    return Veredicto(not sin, f"tablas nuevas sin Row Level Security: {', '.join(sin[:8])}" if sin else f"las {len(creadas)} tablas nuevas activan Row Level Security")
+
+
+def sql_parametrizado(ctx: Contexto) -> Veredicto:
+    """V3: lo agregado en el backend no arma SQL pegando valores (plantillas con `${}` o concatenación dentro de la consulta)."""
+    halla: dict[str, int] = {}
+    for archivo, linea in _lineas_agregadas(ctx):
+        if _es_codigo_backend(archivo) and any(p.search(linea) for p in SQL_ARMADO):
+            halla[archivo] = halla.get(archivo, 0) + 1
+    if halla:
+        return Veredicto(False, "SQL armado con valores pegados (usa parámetros $1, $2…): " + "; ".join(f"{a} ({n} línea(s))" for a, n in sorted(halla.items())[:6]))
+    return Veredicto(True, "las consultas agregadas no pegan valores en el SQL")
+
+
+def dependencias_backend_sin_cambios(ctx: Contexto) -> Veredicto:
+    """G5: en el `package.json` del backend no aparecen, desaparecen ni cambian de versión mayor dependencias, salvo las de la lista
+    permitida de un agente que trabajó (esa lista es la aprobación previa de Juanse)."""
+    permitidos = {p for a in ctx.trabajaron for p in ctx.permisos.get("agentes", {}).get(a, {}).get("paquetes", [])}
+    revisados, partes = 0, []
+    for carpeta in ("backend", "server"):
+        ruta = f"{carpeta}/package.json"
+        antes_txt = _git(ctx.copia.ruta, "show", f"{ctx.copia.base}:{ruta}", check=False).stdout
+        ahora = ctx.copia.ruta / ruta
+        if not antes_txt.strip() and not ahora.is_file():
+            continue
+        try:
+            antes = json.loads(antes_txt) if antes_txt.strip() else {}
+            despues = json.loads(ahora.read_text(encoding="utf-8")) if ahora.is_file() else {}
+        except ValueError:
+            return Veredicto(None, f"`{ruta}` no se pudo leer como JSON")
+        revisados += 1
+
+        def deps(d):
+            out = {}
+            for k in ("dependencies", "devDependencies", "peerDependencies"):
+                out.update(d.get(k) or {})
+            return out
+
+        def mayor(v):
+            m = re.search(r"\d+", str(v))
+            return m.group(0) if m else str(v)
+
+        a, d = deps(antes), deps(despues)
+        nuevas = sorted(k for k in set(d) - set(a) if k not in permitidos)
+        quitadas = sorted(set(a) - set(d))
+        cambio = sorted(k for k in set(a) & set(d) if mayor(a[k]) != mayor(d[k]))
+        partes += [f"{ruta} {t}: {', '.join(l[:6])}" for t, l in (("nuevas sin aprobar", nuevas), ("quitadas", quitadas), ("con cambio de versión mayor", cambio)) if l]
+    if not revisados:
+        return Veredicto(None, "no hay `backend/package.json` ni `server/package.json`")
+    return Veredicto(not partes, "dependencias " + "; ".join(partes) if partes else "las dependencias del backend siguen igual (o solo se agregaron paquetes permitidos)")
+
+
+def sintaxis_js(ctx: Contexto) -> Veredicto:
+    """G6: cada archivo JavaScript del backend que cambió se puede leer como código válido. `node --check` solo lo lee: no lo ejecuta."""
+    archivos = [r for r in _vivos(ctx) if _es_backend(r) and r.endswith(EXT_JS)]
+    if not archivos:
+        return Veredicto(True, "no cambió ningún archivo JavaScript del backend")
+    node = shutil.which("node")
+    if not node:
+        return Veredicto(None, "Node no está instalado en esta máquina: no se pudo comprobar la sintaxis")
+    malos = []
+    for r in archivos[:50]:
+        try:
+            p = subprocess.run([node, "--check", r], cwd=str(ctx.copia.ruta), capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=30)
+        except subprocess.TimeoutExpired:
+            return Veredicto(None, f"`node --check` tardó demasiado con {r}")
+        if p.returncode != 0:
+            malos.append(r)
+    extra = f" (se revisaron los primeros 50 de {len(archivos)})" if len(archivos) > 50 else ""
+    return Veredicto(not malos, f"{len(malos)} archivo(s) con errores de sintaxis: {_lista(malos, 6)}{extra}" if malos else
+                     f"los {min(len(archivos), 50)} archivos JavaScript del backend tienen sintaxis válida{extra}")
+
+
 COMPROBACIONES: dict[str, Callable[[Contexto], Veredicto]] = {
     "E3": pruebas, "B2": pruebas,
     "E5": rutas_del_dueno, "B3": rutas_del_dueno,
@@ -361,6 +672,13 @@ COMPROBACIONES: dict[str, Callable[[Contexto], Veredicto]] = {
     "R1": diagnostico_documentado, "R2": stack_sin_cambios, "R3": branding_sin_cambios, "R4": estructura_sin_cambios,
     "N1": compila_y_tipa, "N2": pruebas, "N3": rutas_del_dueno, "N5": secretos, "N6": afirmaciones_con_fuente,
     "M6": antes_y_despues, "P1": pruebas_de_lo_tocado,
+    # Backend (Node + Express sobre Supabase): rúbricas `pruebas` y `revision` del piso backend-apis
+    "U1": pruebas, "U2": pruebas_de_endpoints, "U5": pruebas_sin_datos_reales,
+    "K1": diagnostico_backend, "K2": endpoints_en_contrato, "K3": endpoints_existentes,
+    "D1": migraciones_destructivas_marcadas, "D2": migraciones_reversibles, "D3": migraciones_viejas_intactas, "D4": rls_en_tablas_nuevas,
+    "V1": secretos, "V3": sql_parametrizado,
+    "G1": rutas_del_dueno, "G2": estructura_sin_cambios, "G3": antes_y_despues, "G4": afirmaciones_con_fuente,
+    "G5": dependencias_backend_sin_cambios, "G6": sintaxis_js,
 }
 
 

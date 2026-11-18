@@ -32,7 +32,7 @@ Decisión A47.
 ## Reglas del router (`reglas-router.json`)
 
 Por piso: el modo (`sombra` o `activo`), quién nunca baja de modelo, el modelo máximo por tamaño del encargo y cuántos pasos opcionales se quedan.
-Hoy AI Engineering está en **sombra**: en un encargo pequeño el router bajaría al Arquitecto de Opus a Sonnet y dejaría 2 opcionales, pero solo lo anota.
+Hoy AI Engineering, Frontend y Backend están en **sombra**: en AI Engineering, en un encargo pequeño el router bajaría al Arquitecto de Opus a Sonnet y dejaría 2 opcionales, pero solo lo anota. En Frontend y Backend nadie baja de modelo; solo se recortan los pasos opcionales (maqueta y estado en Frontend; integraciones en Backend, que se queda con un opcional en un encargo mediano o grande).
 Lo usa `3-claude/arnes/motor/router.py` (decisión A50).
 
 Dos secciones más (decisión A57): `activacion` (las condiciones para recomendar activar el router: corridas mínimas, ahorro mínimo, tolerancia de calidad, casos mínimos de E01 y si se exige E01) y `freno` (cuándo el router activo vuelve solo a sombra). Las lee `router_informe.py`.

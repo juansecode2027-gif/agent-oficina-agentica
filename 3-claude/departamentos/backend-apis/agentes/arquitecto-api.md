@@ -6,7 +6,7 @@ orquestaciones: [backend-apis]
 rol: diseno
 modelo: opus
 tope_tokens_por_llamada: 40000
-version: 0.1.1
+version: 0.1.2
 estado: borrador
 ---
 
@@ -24,6 +24,7 @@ Define qué pide y qué responde cada endpoint antes de construir. Es lo que con
 - En el loop de contrato: la decisión de corregir el código o el contrato, con el motivo.
 
 ## 4. Qué puede hacer
+- **Herramientas del arnés:** leer archivo, buscar archivos, buscar texto, buscar conocimiento, escribir documento, ver cambios (ver `3-claude/arnes/permisos-por-rol/backend-apis.json`).
 - Escribir documentos del contrato.
 - Leer el código para entender lo que existe.
 - Decidir en el loop de contrato.
@@ -56,4 +57,4 @@ Las reglas del piso ya están en tu contexto; no las abras.
 4. En el loop de contrato, decide si se corrige el código o el contrato y explica por qué. Si cambia el contrato, sube la versión y anota el aviso para Frontend.
 
 ---
-Historial: 0.1.1 (2026-11-17) las reglas del piso ya llegan en el contexto: deja de pedir que se abra el archivo (A75). 0.1.0 (2026-11-04) borrador inicial desde planeación v1.9, secciones 7.5 y 7.9.
+Historial: 0.1.2 (2026-11-18) la ficha dice qué herramientas del arnés lleva (A76). 0.1.1 (2026-11-17) las reglas del piso ya llegan en el contexto: deja de pedir que se abra el archivo (A75). 0.1.0 (2026-11-04) borrador inicial desde planeación v1.9, secciones 7.5 y 7.9.

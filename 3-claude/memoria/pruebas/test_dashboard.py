@@ -290,7 +290,9 @@ class Optimizacion(Base):
         a = self.por_id()
         self.assertIs(a["ingeniero-herramientas-mcp"]["puede_editar"], True)
         self.assertIs(a["lider-ai-engineering"]["puede_editar"], False)       # el Líder dirige, no edita
-        self.assertIsNone(next(x for x in a.values() if x["departamento"]["id"] == "backend-apis")["puede_editar"])
+        self.assertIs(a["ingeniero-persistencia"]["puede_editar"], True)        # Backend ya tiene permisos (A76)
+        self.assertIs(a["revisor-seguridad-rendimiento"]["puede_editar"], False)
+        self.assertIsNone(next(x for x in a.values() if x["departamento"]["id"] == "datos-sql")["puede_editar"])
 
     def test_sin_experimento_el_modelo_esta_por_regla(self):
         self.assertEqual({a["modelo_evidencia"]["estado"] for a in self.ag()["bloques"]["agentes"]}, {"por-regla"})
@@ -435,7 +437,9 @@ class OtrosPisos(Base):
     def test_sin_rubricas_el_loop_2_sale_disenado_y_con_rubricas_construido(self):
         fe = {x["id"]: x for x in D.loops(historial=self.hist, piso="frontend-ux")["bloques"]["loops"]}
         self.assertEqual(fe["verificacion"]["estado"], "construido")            # Frontend ya tiene rúbricas (A64)
-        loops = {x["id"]: x for x in D.loops(historial=self.hist, piso="backend-apis")["bloques"]["loops"]}
+        be = {x["id"]: x for x in D.loops(historial=self.hist, piso="backend-apis")["bloques"]["loops"]}
+        self.assertEqual(be["verificacion"]["estado"], "construido")            # Backend también (A76)
+        loops = {x["id"]: x for x in D.loops(historial=self.hist, piso="datos-sql")["bloques"]["loops"]}
         self.assertEqual(loops["verificacion"]["estado"], "diseñado")
         self.assertEqual(loops["verificacion"]["motivo"], "Faltan las rúbricas")
 

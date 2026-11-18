@@ -21,7 +21,8 @@
     },
     {
       "id": "plan",
-      "agente": "lider-backend"
+      "agente": "lider-backend",
+      "mide_tamano": true
     },
     {
       "id": "contrato",

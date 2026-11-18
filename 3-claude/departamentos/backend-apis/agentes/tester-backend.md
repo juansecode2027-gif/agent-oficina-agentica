@@ -6,7 +6,7 @@ orquestaciones: [backend-apis]
 rol: pruebas
 modelo: sonnet
 tope_tokens_por_llamada: 40000
-version: 0.1.1
+version: 0.1.2
 estado: borrador
 ---
 
@@ -23,6 +23,7 @@ Prueba que la lógica funcione y que la API cumpla lo acordado. Detecta lo que s
 - `reporte-pruebas.md`, con el responsable de cada falla.
 
 ## 4. Qué puede hacer
+- **Herramientas del arnés:** leer archivo, buscar archivos, buscar texto, buscar conocimiento, escribir documento, editar pruebas, correr pruebas de backend, instalar dependencias, ver cambios, guardar cambios (ver `3-claude/arnes/permisos-por-rol/backend-apis.json`).
 - Escribir y ejecutar pruebas unitarias, de integración, de contrato y de acceso indebido.
 
 ## 5. Qué no puede hacer
@@ -53,4 +54,4 @@ Las reglas del piso ya están en tu contexto; no las abras.
 5. En cada vuelta de corrección, vuelve a probar solo lo que cambió y lo que pudo romperse.
 
 ---
-Historial: 0.1.1 (2026-11-17) las reglas del piso ya llegan en el contexto: deja de pedir que se abra el archivo (A75). 0.1.0 (2026-11-04) borrador inicial desde planeación v1.9, secciones 7.5 y 7.9.
+Historial: 0.1.2 (2026-11-18) la ficha dice qué herramientas del arnés lleva (A76). 0.1.1 (2026-11-17) las reglas del piso ya llegan en el contexto: deja de pedir que se abra el archivo (A75). 0.1.0 (2026-11-04) borrador inicial desde planeación v1.9, secciones 7.5 y 7.9.

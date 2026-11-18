@@ -35,6 +35,8 @@ MARCADORES = {
     "pregunta": r'[^"`$\\]*', "agente": r'[^"`$\\]*', "paso": r'[^"`$\\]*', "n": r"\d+",
     "paquete": r"@?[A-Za-z0-9_.\-]+(?:/[A-Za-z0-9_.\-]+)?", "corpus": r"[A-Za-z0-9_\-]+", "piso": r"[A-Za-z0-9_\-]+",
     "carpeta": r"[A-Za-z0-9_./\-]+",
+    # Backend: la carpeta es una de dos, y el archivo es un .js que no empieza con «-» (un `-r` cargaría y ejecutaría código)
+    "carpeta_backend": r"(?:backend|server)", "archivo": r"(?!-)[A-Za-z0-9_./\-]+\.(?:js|cjs|mjs)",
 }
 OTRO_MARCADOR = r'[^"`$\\;&|<>]*'
 
