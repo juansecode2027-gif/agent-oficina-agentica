@@ -409,7 +409,7 @@
    {
     "departamento": {
      "id": "ai-engineering",
-     "nombre": "AI Engineering"
+     "nombre": "AI Engineering y LLMOps"
     },
     "asientos": 12,
     "asientos_usd_mes": 240,
@@ -563,7 +563,7 @@
    {
     "departamento": {
      "id": "devops-cloud",
-     "nombre": "DevOps y nube"
+     "nombre": "DevOps y LLMOps de producción"
     },
     "asientos": 0,
     "asientos_usd_mes": 0,
@@ -590,7 +590,7 @@
     "modelo": "sonnet",
     "departamento": {
      "id": "ai-engineering",
-     "nombre": "AI Engineering"
+     "nombre": "AI Engineering y LLMOps"
     },
     "asiento_usd_mes": 20,
     "uso_usd_mes": 1.422,
@@ -610,7 +610,7 @@
     "modelo": "opus",
     "departamento": {
      "id": "ai-engineering",
-     "nombre": "AI Engineering"
+     "nombre": "AI Engineering y LLMOps"
     },
     "asiento_usd_mes": 20,
     "uso_usd_mes": 2.9575,
@@ -630,7 +630,7 @@
     "modelo": "sonnet",
     "departamento": {
      "id": "ai-engineering",
-     "nombre": "AI Engineering"
+     "nombre": "AI Engineering y LLMOps"
     },
     "asiento_usd_mes": 20,
     "uso_usd_mes": 1.2901,
@@ -650,7 +650,7 @@
     "modelo": "sonnet",
     "departamento": {
      "id": "ai-engineering",
-     "nombre": "AI Engineering"
+     "nombre": "AI Engineering y LLMOps"
     },
     "asiento_usd_mes": 20,
     "uso_usd_mes": 1.5126,
@@ -670,7 +670,7 @@
     "modelo": "sonnet",
     "departamento": {
      "id": "ai-engineering",
-     "nombre": "AI Engineering"
+     "nombre": "AI Engineering y LLMOps"
     },
     "asiento_usd_mes": 20,
     "uso_usd_mes": 0.0,
@@ -690,7 +690,7 @@
     "modelo": "sonnet",
     "departamento": {
      "id": "ai-engineering",
-     "nombre": "AI Engineering"
+     "nombre": "AI Engineering y LLMOps"
     },
     "asiento_usd_mes": 20,
     "uso_usd_mes": 0.0,
@@ -710,7 +710,7 @@
     "modelo": "sonnet",
     "departamento": {
      "id": "ai-engineering",
-     "nombre": "AI Engineering"
+     "nombre": "AI Engineering y LLMOps"
     },
     "asiento_usd_mes": 20,
     "uso_usd_mes": 0.0,
@@ -730,7 +730,7 @@
     "modelo": "sonnet",
     "departamento": {
      "id": "ai-engineering",
-     "nombre": "AI Engineering"
+     "nombre": "AI Engineering y LLMOps"
     },
     "asiento_usd_mes": 20,
     "uso_usd_mes": 0.0,
@@ -750,7 +750,7 @@
     "modelo": "sonnet",
     "departamento": {
      "id": "ai-engineering",
-     "nombre": "AI Engineering"
+     "nombre": "AI Engineering y LLMOps"
     },
     "asiento_usd_mes": 20,
     "uso_usd_mes": 1.4222,
@@ -770,7 +770,7 @@
     "modelo": "sonnet",
     "departamento": {
      "id": "ai-engineering",
-     "nombre": "AI Engineering"
+     "nombre": "AI Engineering y LLMOps"
     },
     "asiento_usd_mes": 20,
     "uso_usd_mes": 0.0,
@@ -786,11 +786,11 @@
    },
    {
     "agente": "lider-ai-engineering",
-    "nombre": "Líder AI Engineering",
+    "nombre": "Líder AI Engineering y LLMOps",
     "modelo": "opus",
     "departamento": {
      "id": "ai-engineering",
-     "nombre": "AI Engineering"
+     "nombre": "AI Engineering y LLMOps"
     },
     "asiento_usd_mes": 20,
     "uso_usd_mes": 2.7851,
@@ -810,7 +810,7 @@
     "modelo": "opus",
     "departamento": {
      "id": "ai-engineering",
-     "nombre": "AI Engineering"
+     "nombre": "AI Engineering y LLMOps"
     },
     "asiento_usd_mes": 20,
     "uso_usd_mes": 2.6191,

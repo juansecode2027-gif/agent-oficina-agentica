@@ -228,8 +228,20 @@ class RubricasReales(unittest.TestCase):
     def rubricas(self):
         base = RAIZ_CLAUDE / "departamentos" / "ai-engineering" / "rubricas"
         fe = RAIZ_CLAUDE / "departamentos" / "frontend-ux" / "rubricas"
+        be = RAIZ_CLAUDE / "departamentos" / "backend-apis" / "rubricas"
         return ([base / "evaluacion.md", base / "seguridad-costos.md"] + sorted((base / "enfoques").glob("*/evaluacion.md"))
-                + [fe / "revision-diseno.md", fe / "pruebas.md", fe / "calidad.md"])
+                + [fe / "revision-diseno.md", fe / "pruebas.md", fe / "calidad.md"] + [be / "pruebas.md", be / "revision.md"])
+
+    def test_los_ids_de_backend_no_se_repiten_en_otros_pisos(self):
+        """COMPROBACIONES es un mapa global por id: una misma letra y número en dos pisos con significados distintos los mezclaría.
+        (AI Engineering y Frontend comparten P1–P3 y M1–M3 desde antes; renombrarlos pide la aprobación de Juanse.)"""
+        por_piso: dict[str, set[str]] = {}
+        for f in self.rubricas():
+            piso = f.relative_to(RAIZ_CLAUDE / "departamentos").parts[0]
+            por_piso.setdefault(piso, set()).update(C.criterios_de_rubrica(f.read_text(encoding="utf-8")))
+        backend = por_piso.pop("backend-apis")
+        for piso, ids in por_piso.items():
+            self.assertFalse(backend & ids, f"backend-apis y {piso} comparten ids: {sorted(backend & ids)}")
 
     def test_todo_criterio_de_codigo_tiene_comprobacion(self):
         for f in self.rubricas():
@@ -383,6 +395,207 @@ class Frontend(unittest.TestCase):
         r = C.comprobar(texto, self.ctx())
         self.assertEqual(sorted(r), ["M6", "N1", "N3", "N5", "N6", "R1", "R2", "R4"])
         self.assertTrue(all("no tiene comprobación escrita" not in x["evidencia"] for x in r.values()))
+
+
+PERMISOS_BE = {"agentes": {
+    "ingeniero-servicios": {"herramientas": ["leer-archivo", "editar-codigo"], "rutas": {"incluye": ["backend/**"], "excluye": ["backend/**/*.test.js", "backend/db/**"]},
+                            "paquetes": ["express", "cors"]},
+    "ingeniero-persistencia": {"herramientas": ["leer-archivo", "editar-codigo"], "rutas": {"incluye": ["supabase/migrations/**", "backend/db/**"], "excluye": []},
+                               "paquetes": ["pg"]},
+    "tester-backend": {"herramientas": ["leer-archivo", "editar-pruebas"], "rutas": {"incluye": ["backend/**/*.test.js"], "excluye": []},
+                       "paquetes": ["vitest", "supertest"]},
+    "analista-backend": {"herramientas": ["leer-archivo"], "rutas": {"incluye": [], "excluye": []}},
+    "arquitecto-api": {"herramientas": ["leer-archivo"], "rutas": {"incluye": [], "excluye": []}}}}
+
+MIGRACION_VIEJA = "supabase/migrations/20260901120001_foundation.sql"
+
+
+class Backend(unittest.TestCase):
+    """A76: comprobaciones de código de las rúbricas de Backend (Node + Express sobre Supabase, con la forma de hellominus.com)."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
+        self.addCleanup(self.tmp.cleanup)
+        raiz = Path(self.tmp.name)
+        self.repo = raiz / "repo"
+        archivos = {
+            "backend/package.json": '{"dependencies": {"express": "^4.19.0", "pg": "^8.11.0", "multer": "^1.4.5"}}',
+            "backend/index.js": "const express = require('express');\nconst app = express();\napp.use('/api/properties', require('./routes/properties'));\n",
+            "backend/routes/properties.js": ("const router = require('express').Router();\n"
+                                             "router.get('/', (req, res) => res.json([]));\n"
+                                             "router.get('/:id', (req, res) => res.json({}));\n"
+                                             "module.exports = router;\n"),
+            MIGRACION_VIEJA: "create table propiedades (id uuid primary key);\nalter table propiedades enable row level security;\n",
+        }
+        for r, texto in archivos.items():
+            f = self.repo / r
+            f.parent.mkdir(parents=True, exist_ok=True)
+            f.write_text(texto, encoding="utf-8")
+        for args in (["init", "-q", "-b", "main"], ["add", "-A"], ["commit", "-q", "-m", "base"]):
+            git(self.repo, *args)
+        self.copia = crear_copia(self.repo, raiz / "copia", "corrida/be")
+        self.addCleanup(lambda: retirar_copia(self.copia, borrar_rama=True))
+        self.docs = raiz / "docs"
+        self.docs.mkdir()
+
+    def escribir(self, ruta, texto):
+        f = self.copia.ruta / ruta
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text(texto, encoding="utf-8")
+
+    def doc(self, agente, nombre, texto):
+        (self.docs / agente).mkdir(exist_ok=True)
+        (self.docs / agente / nombre).write_text(texto, encoding="utf-8")
+
+    def ctx(self, trabajaron=("ingeniero-servicios",)):
+        return C.Contexto(self.copia, PERMISOS_BE, list(trabajaron), self.docs)
+
+    def migracion(self, nombre, sql):
+        self.escribir(f"supabase/migrations/{nombre}", sql)
+
+    # ----- pruebas (U)
+    def test_u2_tocar_el_backend_sin_pruebas_falla(self):
+        self.assertTrue(C.pruebas_de_endpoints(self.ctx()).cumple)
+        self.escribir("backend/routes/leads.js", "const router = require('express').Router();\nmodule.exports = router;\n")
+        v = C.pruebas_de_endpoints(self.ctx())
+        self.assertFalse(v.cumple)
+        self.assertEqual(v.responsables, ("tester-backend",))
+        self.escribir("backend/routes/leads.test.js", "test('ok', () => {});\n")
+        self.assertTrue(C.pruebas_de_endpoints(self.ctx()).cumple)
+
+    def test_u5_una_prueba_que_apunta_a_algo_real_falla_sin_mostrar_el_valor(self):
+        self.escribir("backend/tests/api.test.js", "const url = 'postgres://postgres:clave@localhost:5432/pruebas';\n")
+        self.assertTrue(C.pruebas_sin_datos_reales(self.ctx()).cumple)        # una base local está bien
+        self.escribir("backend/tests/remoto.test.js", "const url = 'postgresql://u:secreta@db.abcdefghijklmnop.supabase.co:5432/postgres';\n")
+        v = C.pruebas_sin_datos_reales(self.ctx())
+        self.assertFalse(v.cumple)
+        self.assertIn("backend/tests/remoto.test.js", v.evidencia)
+        self.assertNotIn("secreta", v.evidencia)
+        self.assertNotIn("abcdefghijklmnop", v.evidencia)
+
+    # ----- contrato (K)
+    def test_k1_el_diagnostico_debe_tener_stack_endpoints_esquema_y_autenticacion(self):
+        self.assertIsNone(C.diagnostico_backend(self.ctx()).cumple)
+        self.doc("analista-backend", "diagnostico.md", "## Stack\nExpress\n## Endpoints\n...")
+        v = C.diagnostico_backend(self.ctx(("analista-backend",)))
+        self.assertFalse(v.cumple)
+        self.assertIn("esquema", v.evidencia)
+        self.assertIn("autenticacion", v.evidencia)
+        self.doc("analista-backend", "diagnostico.md", "## Stack\n## Endpoints existentes\n## Esquema y migraciones\n## Autenticación\nJWT\n")
+        self.assertTrue(C.diagnostico_backend(self.ctx(("analista-backend",))).cumple)
+
+    def test_k2_una_ruta_nueva_debe_estar_en_el_contrato(self):
+        self.escribir("backend/routes/leads.js", "const router = require('express').Router();\nrouter.post('/leads/:id/notas', h);\n")
+        v = C.endpoints_en_contrato(self.ctx())
+        self.assertFalse(v.cumple)
+        self.assertEqual(v.responsables, ("arquitecto-api",))                 # sin contrato, el responsable es el Arquitecto
+        self.doc("arquitecto-api", "contrato-api.md", "# Contrato v1.1\n| POST | /api/leads/{id}/notas | 201 |\n")
+        self.assertTrue(C.endpoints_en_contrato(self.ctx()).cumple)            # `:id` y `{id}` son lo mismo; el prefijo /api lo pone el montaje
+        self.escribir("backend/routes/extra.js", "router.delete('/leads/:id', h);\n")
+        v = C.endpoints_en_contrato(self.ctx())
+        self.assertFalse(v.cumple)
+        self.assertIn("DELETE /leads/:id", v.evidencia)
+
+    def test_k3_quitar_una_ruta_que_existia_falla(self):
+        self.assertTrue(C.endpoints_existentes(self.ctx()).cumple)
+        self.escribir("backend/routes/properties.js", "const router = require('express').Router();\nrouter.get('/', (req, res) => res.json([]));\nmodule.exports = router;\n")
+        v = C.endpoints_existentes(self.ctx())
+        self.assertFalse(v.cumple)
+        self.assertIn("GET /:id", v.evidencia)
+
+    def test_k3_mover_una_ruta_de_lugar_sin_cambiarla_cumple(self):
+        self.escribir("backend/routes/properties.js", "const router = require('express').Router();\n// reordenado\nrouter.get('/:id', (req, res) => res.json({}));\n"
+                      "router.get('/', (req, res) => res.json([]));\nmodule.exports = router;\n")
+        self.assertTrue(C.endpoints_existentes(self.ctx()).cumple)
+
+    # ----- migraciones (D)
+    def test_d1_una_migracion_que_borra_datos_debe_estar_anotada(self):
+        self.migracion("20261118000001_tabla.sql", "create table notas (id uuid);\n-- Revertir:\n-- drop table notas;\n")
+        self.assertTrue(C.migraciones_destructivas_marcadas(self.ctx()).cumple)   # el DROP comentado del bloque Revertir no cuenta
+        self.migracion("20261118000002_limpieza.sql", "delete from notas where vieja;\nalter table notas drop column texto;\n-- Revertir: no se puede\n")
+        v = C.migraciones_destructivas_marcadas(self.ctx())
+        self.assertFalse(v.cumple)
+        self.assertIn("20261118000002_limpieza.sql", v.evidencia)
+        self.assertIn("DELETE", v.evidencia)
+        self.doc("ingeniero-persistencia", "cambios-ingeniero-persistencia.md", "- 20261118000002_limpieza.sql: BORRA datos (notas viejas).\n")
+        self.assertTrue(C.migraciones_destructivas_marcadas(self.ctx()).cumple)
+        self.assertEqual(sorted(C.migraciones_que_borran(self.ctx())), ["supabase/migrations/20261118000002_limpieza.sql"])
+
+    def test_d2_cada_migracion_dice_como_revertirse(self):
+        self.assertTrue(C.migraciones_reversibles(self.ctx()).cumple)
+        self.migracion("20261118000001_a.sql", "create table a (id int);\n")
+        self.assertFalse(C.migraciones_reversibles(self.ctx()).cumple)
+        self.migracion("20261118000001_a.sql", "create table a (id int);\n-- Revertir:\n-- drop table a;\n")
+        self.assertTrue(C.migraciones_reversibles(self.ctx()).cumple)
+        self.migracion("20261118000002_b.sql", "create table b (id int);\n")
+        self.migracion("20261118000002_b.down.sql", "drop table b;\n")             # el archivo hermano también vale
+        self.assertTrue(C.migraciones_reversibles(self.ctx()).cumple)
+
+    def test_d2_un_marcador_vacio_o_seguido_de_sql_sin_comentar_no_cuenta(self):
+        self.migracion("20261118000001_a.sql", "-- Revertir:\ncreate table a (id int);\n")
+        self.assertFalse(C.migraciones_reversibles(self.ctx()).cumple)
+
+    def test_d3_editar_una_migracion_vieja_falla(self):
+        self.assertTrue(C.migraciones_viejas_intactas(self.ctx()).cumple)
+        self.escribir(MIGRACION_VIEJA, "create table propiedades (id uuid primary key, precio int);\n")
+        v = C.migraciones_viejas_intactas(self.ctx())
+        self.assertFalse(v.cumple)
+        self.assertIn(MIGRACION_VIEJA, v.evidencia)
+
+    def test_d4_toda_tabla_nueva_activa_rls(self):
+        self.migracion("20261118000001_a.sql", 'create table if not exists public."notas" (id uuid);\ncreate table etiquetas (id uuid);\n'
+                                                "alter table public.notas enable row level security;\n")
+        v = C.rls_en_tablas_nuevas(self.ctx())
+        self.assertFalse(v.cumple)
+        self.assertIn("etiquetas", v.evidencia)
+        self.assertNotIn("notas", v.evidencia)
+        self.migracion("20261118000002_b.sql", "alter table only etiquetas enable row level security;\n")
+        self.assertTrue(C.rls_en_tablas_nuevas(self.ctx()).cumple)
+
+    # ----- seguridad (V)
+    def test_v3_sql_armado_con_valores_falla(self):
+        self.escribir("backend/db/leads.js", "const r = await pool.query('select * from leads where id = $1', [id]);\n")
+        self.assertTrue(C.sql_parametrizado(self.ctx()).cumple)
+        self.escribir("backend/db/malo.js", "await pool.query(`select * from leads where email = '${email}'`);\n"
+                                            "await pool.query('select * from leads where id = ' + id);\n")
+        v = C.sql_parametrizado(self.ctx())
+        self.assertFalse(v.cumple)
+        self.assertIn("backend/db/malo.js (2 línea(s))", v.evidencia)
+        self.assertNotIn("email", v.evidencia)
+
+    # ----- general (G)
+    def test_g5_solo_se_aceptan_paquetes_de_la_lista_permitida(self):
+        self.assertTrue(C.dependencias_backend_sin_cambios(self.ctx()).cumple)
+        self.escribir("backend/package.json", '{"dependencies": {"express": "^4.19.0", "pg": "^8.11.0", "multer": "^1.4.5", "cors": "^2.8.5"}}')
+        self.assertTrue(C.dependencias_backend_sin_cambios(self.ctx()).cumple)    # cors está en la lista del ingeniero que trabajó
+        self.escribir("backend/package.json", '{"dependencies": {"express": "^5.0.0", "pg": "^8.11.0", "lodash": "^4.17.21"}}')
+        v = C.dependencias_backend_sin_cambios(self.ctx())
+        self.assertFalse(v.cumple)
+        for x in ("lodash", "multer", "express"):                               # nueva sin aprobar, quitada y cambio de versión mayor
+            self.assertIn(x, v.evidencia)
+
+    def test_g5_un_paquete_permitido_a_quien_no_trabajo_no_cuenta(self):
+        self.escribir("backend/package.json", '{"dependencies": {"express": "^4.19.0", "pg": "^8.11.0", "multer": "^1.4.5"}, "devDependencies": {"vitest": "^2.0.0"}}')
+        self.assertFalse(C.dependencias_backend_sin_cambios(self.ctx()).cumple)
+        self.assertTrue(C.dependencias_backend_sin_cambios(self.ctx(("ingeniero-servicios", "tester-backend"))).cumple)
+
+    @unittest.skipUnless(__import__("shutil").which("node"), "Node no está instalado")
+    def test_g6_la_sintaxis_se_lee_sin_ejecutar_el_codigo(self):
+        self.escribir("backend/routes/bien.js", "require('fs').writeFileSync('EJECUTADO', 'x');\nmodule.exports = {};\n")
+        self.assertTrue(C.sintaxis_js(self.ctx()).cumple)
+        self.assertFalse((self.copia.ruta / "EJECUTADO").exists())              # `node --check` no corre el archivo
+        self.escribir("backend/routes/mal.js", "function ( {\n")
+        v = C.sintaxis_js(self.ctx())
+        self.assertFalse(v.cumple)
+        self.assertIn("backend/routes/mal.js", v.evidencia)
+
+    def test_las_rubricas_de_backend_se_corren_completas(self):
+        base = RAIZ_CLAUDE / "departamentos" / "backend-apis" / "rubricas"
+        r = C.comprobar((base / "revision.md").read_text(encoding="utf-8"), self.ctx())
+        self.assertEqual(sorted(r), ["D1", "D2", "D3", "D4", "G1", "G2", "G3", "G4", "G5", "G6", "K1", "K2", "K3", "V1", "V3"])
+        p = C.comprobar((base / "pruebas.md").read_text(encoding="utf-8"), self.ctx())
+        self.assertEqual(sorted(p), ["U1", "U2", "U5"])
+        self.assertTrue(all("no tiene comprobación escrita" not in x["evidencia"] for x in {**r, **p}.values()))
 
 
 if __name__ == "__main__":

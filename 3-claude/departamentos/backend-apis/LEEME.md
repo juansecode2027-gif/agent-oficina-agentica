@@ -32,12 +32,15 @@ Una sola: **[Núcleo de Backend](orquestaciones/nucleo-backend.md)** (`backend-a
 
 ## Herramientas
 
-Solo las del catálogo del **hangar 03 · Backend** y del **hangar 04 · Bases de datos** (`3-claude/catalogo-herramientas/`, todavía por llenar). Propuesta de catálogo inicial en `Documentación/Pendiente para sincronizar con Gemini/`.
+Solo las del catálogo (`3-claude/catalogo-herramientas/`): lectura y búsqueda, escribir documentos y editar código por rutas, comprobar sintaxis y tipos, correr las pruebas del backend (solo el Tester) e instalar los paquetes del stack. **Los agentes escriben migraciones y nunca las aplican:** ninguna herramienta se conecta a una base de datos (decisión A76). Qué lleva cada agente y qué rutas edita: `3-claude/arnes/permisos-por-rol/backend-apis.json`.
+
+El stack estándar es **Node + Express sobre Supabase con PostgreSQL** (`backend/` o `server/`, migraciones en `supabase/migrations/`), como en hellominus.com; si el repositorio ya usa otra cosa, se respeta la suya.
 
 ## Archivos
 
 - [proceso.md](proceso.md): los 18 pasos de un backend frente a lo que cubre el equipo.
 - [compartidos/reglas.md](compartidos/reglas.md): lo que leen todos los agentes del piso.
+- [rubricas/](rubricas/LEEME.md): los criterios con los que el Tester y el Revisor califican (26, de los cuales 16 los decide el código).
 - [compartidos/frontera-con-datos.md](compartidos/frontera-con-datos.md): qué hace Backend y qué hace Datos.
 
 Fuente: planeación v1.9, secciones 7.5 y 7.9; arnés v1.1, secciones 3, 4 y 8; decisiones A11 (reemplazada), A13 y A16.

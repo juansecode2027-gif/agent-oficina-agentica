@@ -1,0 +1,293 @@
+{
+  "piso": "backend-apis",
+  "version": "0.1.0",
+  "fecha": "2026-11-18",
+  "estado": "borrador",
+  "carpeta_backend": "El backend vive en `backend/` (estándar de hellominus.com) o en `server/`. Otra estructura se pide al Líder y Juanse decide.",
+  "nuevo_paquete": "Un paquete que no está en la lista del agente pide la aprobación de Juanse antes de instalarse.",
+  "migraciones": "Los agentes escriben migraciones, nunca las aplican: ninguna herramienta del catálogo se conecta a una base. Aplicarlas es de Juanse.",
+  "agentes": {
+    "lider-backend": {
+      "herramientas": [
+        "leer-archivo",
+        "buscar-archivos",
+        "buscar-texto",
+        "buscar-conocimiento",
+        "escribir-documento",
+        "ver-cambios"
+      ],
+      "por_que": "Coordina, escribe preguntas, plan y resumen y mira qué cambió. No escribe código ni ejecuta nada."
+    },
+    "analista-backend": {
+      "herramientas": [
+        "leer-archivo",
+        "buscar-archivos",
+        "buscar-texto",
+        "buscar-conocimiento",
+        "escribir-documento"
+      ],
+      "por_que": "Solo lee y escribe su diagnóstico. No ejecuta código."
+    },
+    "arquitecto-api": {
+      "herramientas": [
+        "leer-archivo",
+        "buscar-archivos",
+        "buscar-texto",
+        "buscar-conocimiento",
+        "escribir-documento",
+        "ver-cambios"
+      ],
+      "por_que": "Escribe el contrato de API y, en el loop de contrato, compara lo construido con él. No escribe código."
+    },
+    "ingeniero-servicios": {
+      "herramientas": [
+        "leer-archivo",
+        "buscar-archivos",
+        "buscar-texto",
+        "buscar-conocimiento",
+        "escribir-documento",
+        "editar-codigo",
+        "comprobar-sintaxis",
+        "comprobar-tipos",
+        "instalar-dependencias",
+        "ver-cambios",
+        "guardar-cambios"
+      ],
+      "rutas": {
+        "incluye": [
+          "backend/index.js",
+          "backend/app.js",
+          "backend/server.js",
+          "backend/index.ts",
+          "backend/app.ts",
+          "backend/server.ts",
+          "backend/routes/**",
+          "backend/controllers/**",
+          "backend/middleware/**",
+          "backend/middlewares/**",
+          "backend/services/**",
+          "backend/validators/**",
+          "backend/utils/**",
+          "backend/config/**",
+          "server/index.js",
+          "server/app.js",
+          "server/server.js",
+          "server/index.ts",
+          "server/app.ts",
+          "server/server.ts",
+          "server/routes/**",
+          "server/controllers/**",
+          "server/middleware/**",
+          "server/middlewares/**",
+          "server/services/**",
+          "server/validators/**",
+          "server/utils/**",
+          "server/config/**"
+        ],
+        "excluye": [
+          "backend/**/*.test.js",
+          "backend/**/*.test.ts",
+          "backend/**/*.spec.js",
+          "backend/**/*.spec.ts",
+          "backend/test/**",
+          "backend/tests/**",
+          "backend/__tests__/**",
+          "backend/vitest.config.*",
+          "server/**/*.test.js",
+          "server/**/*.test.ts",
+          "server/**/*.spec.js",
+          "server/**/*.spec.ts",
+          "server/test/**",
+          "server/tests/**",
+          "server/__tests__/**",
+          "server/vitest.config.*",
+          "supabase/tests/**",
+          "backend/integrations/**",
+          "backend/webhooks/**",
+          "backend/mailers/**",
+          "server/integrations/**",
+          "server/webhooks/**",
+          "server/mailers/**",
+          "supabase/migrations/**",
+          "supabase/seed*.sql",
+          "backend/db/**",
+          "backend/models/**",
+          "backend/repositories/**",
+          "backend/queries/**",
+          "backend/migrations/**",
+          "server/db/**",
+          "server/models/**",
+          "server/repositories/**",
+          "server/queries/**",
+          "server/migrations/**"
+        ]
+      },
+      "paquetes": [
+        "express",
+        "cors",
+        "jsonwebtoken",
+        "bcryptjs",
+        "multer",
+        "dotenv"
+      ],
+      "por_que": "Escribe endpoints, lógica de negocio y validación de entradas, y comprueba la sintaxis. No corre pruebas."
+    },
+    "ingeniero-persistencia": {
+      "herramientas": [
+        "leer-archivo",
+        "buscar-archivos",
+        "buscar-texto",
+        "buscar-conocimiento",
+        "escribir-documento",
+        "editar-codigo",
+        "comprobar-sintaxis",
+        "comprobar-tipos",
+        "instalar-dependencias",
+        "ver-cambios",
+        "guardar-cambios"
+      ],
+      "rutas": {
+        "incluye": [
+          "supabase/migrations/**",
+          "supabase/seed*.sql",
+          "backend/db/**",
+          "backend/models/**",
+          "backend/repositories/**",
+          "backend/queries/**",
+          "backend/migrations/**",
+          "server/db/**",
+          "server/models/**",
+          "server/repositories/**",
+          "server/queries/**",
+          "server/migrations/**"
+        ],
+        "excluye": [
+          "backend/**/*.test.js",
+          "backend/**/*.test.ts",
+          "backend/**/*.spec.js",
+          "backend/**/*.spec.ts",
+          "backend/test/**",
+          "backend/tests/**",
+          "backend/__tests__/**",
+          "backend/vitest.config.*",
+          "server/**/*.test.js",
+          "server/**/*.test.ts",
+          "server/**/*.spec.js",
+          "server/**/*.spec.ts",
+          "server/test/**",
+          "server/tests/**",
+          "server/__tests__/**",
+          "server/vitest.config.*",
+          "supabase/tests/**"
+        ]
+      },
+      "paquetes": [
+        "pg",
+        "@supabase/supabase-js"
+      ],
+      "por_que": "Escribe modelos, consultas y migraciones reversibles. Nunca aplica una migración: no tiene con qué."
+    },
+    "ingeniero-integraciones": {
+      "herramientas": [
+        "leer-archivo",
+        "buscar-archivos",
+        "buscar-texto",
+        "buscar-conocimiento",
+        "escribir-documento",
+        "editar-codigo",
+        "comprobar-sintaxis",
+        "comprobar-tipos",
+        "instalar-dependencias",
+        "ver-cambios",
+        "guardar-cambios"
+      ],
+      "rutas": {
+        "incluye": [
+          "backend/integrations/**",
+          "backend/webhooks/**",
+          "backend/mailers/**",
+          "server/integrations/**",
+          "server/webhooks/**",
+          "server/mailers/**"
+        ],
+        "excluye": [
+          "backend/**/*.test.js",
+          "backend/**/*.test.ts",
+          "backend/**/*.spec.js",
+          "backend/**/*.spec.ts",
+          "backend/test/**",
+          "backend/tests/**",
+          "backend/__tests__/**",
+          "backend/vitest.config.*",
+          "server/**/*.test.js",
+          "server/**/*.test.ts",
+          "server/**/*.spec.js",
+          "server/**/*.spec.ts",
+          "server/test/**",
+          "server/tests/**",
+          "server/__tests__/**",
+          "server/vitest.config.*",
+          "supabase/tests/**"
+        ]
+      },
+      "paquetes": [
+        "nodemailer"
+      ],
+      "por_que": "Escribe el código de los servicios externos con modos de prueba. Un servicio fuera del catálogo se pide."
+    },
+    "tester-backend": {
+      "herramientas": [
+        "leer-archivo",
+        "buscar-archivos",
+        "buscar-texto",
+        "buscar-conocimiento",
+        "escribir-documento",
+        "editar-pruebas",
+        "correr-pruebas-backend",
+        "instalar-dependencias",
+        "ver-cambios",
+        "guardar-cambios"
+      ],
+      "rutas": {
+        "incluye": [
+          "backend/**/*.test.js",
+          "backend/**/*.test.ts",
+          "backend/**/*.spec.js",
+          "backend/**/*.spec.ts",
+          "backend/test/**",
+          "backend/tests/**",
+          "backend/__tests__/**",
+          "backend/vitest.config.*",
+          "server/**/*.test.js",
+          "server/**/*.test.ts",
+          "server/**/*.spec.js",
+          "server/**/*.spec.ts",
+          "server/test/**",
+          "server/tests/**",
+          "server/__tests__/**",
+          "server/vitest.config.*",
+          "supabase/tests/**"
+        ],
+        "excluye": []
+      },
+      "paquetes": [
+        "vitest",
+        "supertest"
+      ],
+      "por_que": "Escribe y corre las pruebas, incluidas las de acceso indebido. No toca el código de la aplicación para que una prueba pase."
+    },
+    "revisor-seguridad-rendimiento": {
+      "herramientas": [
+        "leer-archivo",
+        "buscar-archivos",
+        "buscar-texto",
+        "buscar-conocimiento",
+        "escribir-documento",
+        "comprobar-sintaxis",
+        "comprobar-tipos",
+        "ver-cambios"
+      ],
+      "por_que": "Revisa con evidencia: comprueba sintaxis y tipos, pero no edita ni corre pruebas, así no arregla lo que critica."
+    }
+  }
+}

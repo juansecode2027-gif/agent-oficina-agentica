@@ -19,7 +19,7 @@ VERSION_PANEL = 1
 RAIZ_CLAUDE = Path(__file__).resolve().parents[1]
 COLORES = {"agente": "#7F77DD", "verificacion": "#1D9E75", "eventos": "#D4537E", "mejora": "#7A8B00",
            "persona": "#D85A30", "registro": "#378ADD", "limites": "#BA7517", "entrada": "#8a8f99"}
-BOTONES = {"ai-engineering": "AI ENGINEER", "frontend-ux": "AGENTES FRONTEND"}
+BOTONES = {"ai-engineering": "AI ENGINEER Y LLMOPS", "frontend-ux": "AGENTES FRONTEND"}
 LOOPS = {1: ("Loop 1 · agente", "agente"), 2: ("Loop 2 · verificación", "verificacion"),
          3: ("Loop 3 · eventos", "eventos"), 4: ("Loop 4 · mejora", "mejora")}
 ORDEN_SECCIONES = ["Rol", "Qué recibe", "Qué entrega", "Qué puede hacer", "Qué no puede hacer", "Cuándo escala", "Revisión", "Instrucciones"]

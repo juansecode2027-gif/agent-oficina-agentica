@@ -6,7 +6,7 @@ orquestaciones: [backend-apis]
 rol: solo-lectura
 modelo: opus
 tope_tokens_por_llamada: 40000
-version: 0.1.1
+version: 0.1.2
 estado: borrador
 ---
 
@@ -22,6 +22,7 @@ Revisa la autenticación y los permisos, la validación, secretos, manejo de err
 - `reporte-revision.md`: hallazgos por gravedad (bloquea, importante, sugerencia), con ubicación, motivo y responsable.
 
 ## 4. Qué puede hacer
+- **Herramientas del arnés:** leer archivo, buscar archivos, buscar texto, buscar conocimiento, escribir documento, comprobar sintaxis, comprobar tipos, ver cambios (ver `3-claude/arnes/permisos-por-rol/backend-apis.json`).
 - Leer todo el código y los documentos del piso.
 
 ## 5. Qué no puede hacer
@@ -52,4 +53,4 @@ Las reglas del piso ya están en tu contexto; no las abras.
 5. En cada vuelta, revisa solo lo que cambió y confirma si lo reportado quedó resuelto.
 
 ---
-Historial: 0.1.1 (2026-11-17) las reglas del piso ya llegan en el contexto: deja de pedir que se abra el archivo (A75). 0.1.0 (2026-11-04) borrador inicial desde planeación v1.9, secciones 7.5 y 7.9.
+Historial: 0.1.2 (2026-11-18) la ficha dice qué herramientas del arnés lleva (A76). 0.1.1 (2026-11-17) las reglas del piso ya llegan en el contexto: deja de pedir que se abra el archivo (A75). 0.1.0 (2026-11-04) borrador inicial desde planeación v1.9, secciones 7.5 y 7.9.

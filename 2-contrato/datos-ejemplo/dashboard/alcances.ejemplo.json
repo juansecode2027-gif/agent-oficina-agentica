@@ -60,7 +60,7 @@
    "departamentos": [
     {
      "id": "ai-engineering",
-     "nombre": "AI Engineering",
+     "nombre": "AI Engineering y LLMOps",
      "activo": true,
      "con_loops": true
     },
@@ -102,7 +102,7 @@
     },
     {
      "id": "devops-cloud",
-     "nombre": "DevOps y nube",
+     "nombre": "DevOps y LLMOps de producción",
      "activo": false,
      "con_loops": false
     }

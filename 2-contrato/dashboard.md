@@ -12,7 +12,7 @@ Contrato entre Claude (genera los datos) y Gemini (dibuja el dashboard en `1-gem
 
 | id | Nombre visible | Qué muestra |
 |---|---|---|
-| `oficina-ai` | Oficina Artificial Intelligence | El proyecto propio (objetivo 1). Hoy, el departamento AI Engineering; después se suman los demás departamentos |
+| `oficina-ai` | Oficina Artificial Intelligence | El proyecto propio (objetivo 1). Hoy, el departamento AI Engineering y LLMOps; después se suman los demás departamentos |
 | `proyectos` | Proyectos | Los repositorios externos (objetivo 2). Segundo selector: **Todos los repositorios** (vista conjugada) o un repositorio |
 
 Las secciones son **las mismas** para todos los alcances; cambia solo el dato. La lista de alcances, departamentos y repositorios viene de `alcances.json`: el dashboard no escribe ninguno a mano.
@@ -173,7 +173,7 @@ La sección **Agentes** del alcance `oficina-ai` deja de mostrar solo AI Enginee
 Reglas:
 1. **`numero` es la posición del agente dentro de su departamento** (1, 2, 3…), en el orden en que aparece en el flujo de trabajo del departamento. El dashboard lo muestra como «#». No es un identificador: el identificador estable es `id` (por función, nunca por número).
 2. **`activo`** quiere decir «este departamento ya tiene datos medidos de corridas». Un departamento con `activo: false` sí muestra sus agentes (las fichas existen), pero sin tokens ni costos: «sin datos todavía».
-3. **`estado: sin-agentes`** son departamentos que existen en la torre pero todavía no tienen agentes escritos (hoy: Costos y eficiencia, y DevOps y nube). Se muestran con su botón, deshabilitado, y la nota «Sin agentes todavía».
+3. **`estado: sin-agentes`** son departamentos que existen en la torre pero todavía no tienen agentes escritos (hoy: Costos y eficiencia, y DevOps y LLMOps de producción). Se muestran con su botón, deshabilitado, y la nota «Sin agentes todavía».
 4. Los indicadores de la sección (`kpis`) cuentan **todos los agentes**; desde A60 son los cinco del §12.
 5. `modelo_router` solo difiere de `modelo` donde existe un router (hoy AI Engineering); en los demás es igual.
 
@@ -279,7 +279,7 @@ La sección **2 · Loops** deja de mostrar solo AI Engineering: **cada departame
 - `oficina-ai/loops--<departamento>.json`, uno por departamento con grafo: hoy `ai-engineering`, `frontend-ux`, `backend-apis`, `datos-sql`, `marketing-digital` y `recepcion-triaje`. Mismo formato que `loops.json` (§7); cambia `alcance.departamento`.
 - `oficina-ai/loops.json` se mantiene igual (es el de AI Engineering) para no romper lo que ya lo lee.
 - Ejemplo: `oficina-ai/loops--frontend-ux.ejemplo.json`, con tres corridas inventadas.
-- `alcances.json` → cada elemento de `departamentos[]` trae **`con_loops`**: verdadero si el departamento tiene grafo. Costos y eficiencia, y DevOps y nube, hoy no tienen.
+- `alcances.json` → cada elemento de `departamentos[]` trae **`con_loops`**: verdadero si el departamento tiene grafo. Costos y eficiencia, y DevOps y LLMOps de producción, hoy no tienen.
 
 ### Cómo se elige
 1. En la sección Loops, el departamento sale del parámetro `departamento` de la dirección: `?alcance=oficina-ai&route=loops&departamento=frontend-ux`. Sin parámetro, AI Engineering.

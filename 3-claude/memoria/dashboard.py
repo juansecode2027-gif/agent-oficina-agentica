@@ -42,15 +42,15 @@ RUTAS = [
     {"id": "enterprise", "etiqueta": "Claude Enterprise", "numero": 7, "pregunta": "¿Cuánto costaría la oficina si cada agente fuera una persona con su asiento de Claude Enterprise?"},
 ]
 PISO = "ai-engineering"
-NOMBRES_PISO = {"ai-engineering": "AI Engineering"}
+NOMBRES_PISO = {"ai-engineering": "AI Engineering y LLMOps"}
 # Límites del arnés contra los que se compara cada agente (fuentes: correr_fabrica.py y ejecutor_claude_code.py; una prueba los vigila)
 TOPE_PASO = 120_000
 MAX_TURNOS = 30
 MAX_SISTEMA = 24_000
 E01_MIN_CASOS = 10
 # Los departamentos de la torre, en el orden del contrato (A59). Los dos últimos todavía no tienen agentes escritos.
-DEPARTAMENTOS = [("ai-engineering", "AI Engineering"), ("frontend-ux", "Frontend y UX"), ("backend-apis", "Backend y APIs"), ("datos-sql", "Datos y SQL"),
-                 ("marketing-digital", "Marketing digital"), ("recepcion-triaje", "Recepción y triaje"), ("costos-eficiencia", "Costos y eficiencia"), ("devops-cloud", "DevOps y nube")]
+DEPARTAMENTOS = [("ai-engineering", "AI Engineering y LLMOps"), ("frontend-ux", "Frontend y UX"), ("backend-apis", "Backend y APIs"), ("datos-sql", "Datos y SQL"),
+                 ("marketing-digital", "Marketing digital"), ("recepcion-triaje", "Recepción y triaje"), ("costos-eficiencia", "Costos y eficiencia"), ("devops-cloud", "DevOps y LLMOps de producción")]
 
 
 def _ahora() -> str:

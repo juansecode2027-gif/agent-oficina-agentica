@@ -30,7 +30,7 @@ class PanelReal(unittest.TestCase):
     def test_los_agentes_del_panel_son_las_fichas(self):
         fichas = cargar_perfiles(RAIZ_CLAUDE / "departamentos" / "ai-engineering" / "agentes")
         self.assertEqual({a["id"] for a in self.ai["agentes"]}, set(fichas))
-        self.assertEqual(self.ai["boton"], "AI ENGINEER")
+        self.assertEqual(self.ai["boton"], "AI ENGINEER Y LLMOPS")
 
     def test_cada_agente_trae_cuatro_loops_con_estado_valido(self):
         for a in self.ai["agentes"]:

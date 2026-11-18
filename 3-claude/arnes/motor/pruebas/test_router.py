@@ -105,7 +105,7 @@ class ArchivoDeReglas(unittest.TestCase):
         r = cargar_router("ai-engineering", set(PERFILES))
         self.assertEqual(r.modo, "sombra")
         self.assertEqual(r.reglas["activo_por_agente"], [])
-        self.assertIsNone(cargar_router("backend-apis", set()))    # un piso sin sección corre sin router
+        self.assertIsNone(cargar_router("datos-sql", set()))       # un piso sin sección corre sin router
         self.assertEqual(json.loads(REGLAS.read_text(encoding="utf-8"))["estado"], "borrador")
 
     def test_reglas_mal_escritas_se_rechazan(self):
@@ -282,6 +282,65 @@ class Frontend(unittest.TestCase):
         bloquea = Resultado(tokens_entrada=100, tokens_salida=100, hallazgos=[{"gravedad": "bloquea", "responsable": "ingeniero-estado-datos"}])
         self.correr(modo="activo", extra={("pruebas", 1): bloquea})
         self.assertIn("estado", self.corridos())
+
+
+class Backend(unittest.TestCase):
+    """Decisión A76: el router de Backend recorta el único paso opcional (integraciones) según el tamaño; nadie baja de modelo y arranca en sombra."""
+
+    G = cargar_grafo(RAIZ_CLAUDE / "arnes" / "grafo" / "backend-apis.json")
+    P = cargar_perfiles(RAIZ_CLAUDE / "departamentos" / "backend-apis" / "agentes")
+
+    def correr(self, tamano="pequeno", activar=("integraciones",), modo="sombra", extra=None):
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+            guion = {("plan", 1): Resultado(tokens_entrada=500, tokens_salida=500, resumen="plan", tamano=tamano, activar=list(activar))}
+            guion.update(extra or {})
+            self.ej = ConModelo(guion)
+            r = cargar_router("backend-apis", set(self.P))
+            trazas = Trazas.de_grafo(self.G, "b1", Path(tmp))
+            res = Motor(self.G, self.P, self.ej, trazas, AprobadorFijo(True), router=Router({**r.reglas, "modo": modo})).correr(repo="repo-x")
+            self.eventos = leer("b1", Path(tmp))
+        return res
+
+    def corridos(self):
+        return [p for p, _, _ in self.ej.modelos]
+
+    def test_el_grafo_mide_el_tamano_en_el_plan_y_tiene_un_opcional(self):
+        validar_grafo(self.G, self.P)
+        pasos = {p["id"]: p for p in self.G["pasos"]}
+        self.assertTrue(pasos["plan"].get("mide_tamano"))
+        self.assertEqual([p["id"] for p in self.G["pasos"] if p.get("opcional")], ["integraciones"])
+
+    def test_las_reglas_son_validas_arrancan_en_sombra_y_nadie_baja_de_modelo(self):
+        r = cargar_router("backend-apis", set(self.P))
+        self.assertEqual((r.modo, r.reglas["activo_por_agente"]), ("sombra", []))
+        self.assertEqual(set(r.reglas["modelo_maximo_por_tamano"].values()), {None})
+        self.assertEqual(r.reglas["maximo_opcionales"], {"pequeno": 0, "mediano": 1, "grande": None})
+        self.assertEqual(set(r.reglas["nunca_bajan"]), {"lider-backend", "arquitecto-api", "tester-backend", "revisor-seguridad-rendimiento"})
+
+    def test_en_sombra_un_encargo_pequeno_anota_que_sobra_integraciones_pero_corre(self):
+        self.assertEqual(self.correr().estado, "aprobada")
+        rp = [e for e in self.eventos if e["tipo"] == "ruta_pasos"][0]
+        self.assertEqual((rp["quedan"], rp["sobran"], rp["aplicada"]), ([], ["integraciones"], False))
+        self.assertIn("integraciones", self.corridos())
+
+    def test_activo_pequeno_no_corre_integraciones_y_el_resto_del_piso_si(self):
+        self.correr(modo="activo")
+        self.assertNotIn("integraciones", self.corridos())
+        self.assertTrue({"pruebas", "revision", "contrato", "servicios", "persistencia"} <= set(self.corridos()))
+
+    def test_activo_mediano_y_grande_corren_integraciones_si_el_lider_la_activa(self):
+        for tamano in ("mediano", "grande"):
+            self.correr(tamano=tamano, modo="activo")
+            self.assertIn("integraciones", self.corridos(), tamano)
+
+    def test_lo_que_el_lider_no_activa_no_corre_aunque_sea_grande(self):
+        self.correr(tamano="grande", activar=(), modo="activo")
+        self.assertNotIn("integraciones", self.corridos())
+
+    def test_si_las_pruebas_devuelven_trabajo_a_integraciones_ese_paso_corre(self):
+        bloquea = Resultado(tokens_entrada=100, tokens_salida=100, hallazgos=[{"gravedad": "bloquea", "responsable": "ingeniero-integraciones"}])
+        self.correr(modo="activo", extra={("pruebas", 1): bloquea})
+        self.assertIn("integraciones", self.corridos())
 
 
 if __name__ == "__main__":
