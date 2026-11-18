@@ -662,7 +662,7 @@ class DubaiMegafactoryApp {
     const viewLbl = document.getElementById('current-view-label');
     if (viewLbl) {
       viewLbl.textContent = isOffice
-        ? 'Oficina · General'
+        ? (this.conceptConfig.title || 'Oficina 3D')
         : conceptId === 'concept4'
         ? 'Concepto 4'
         : conceptId === 'concept3'
@@ -672,6 +672,16 @@ class DubaiMegafactoryApp {
         : conceptId === 'concept1'
         ? 'Concepto 1'
         : 'General';
+    }
+
+    const alcance = this.conceptConfig?.officeData?.id || 'oficina-ai';
+    const topTableroBtn = document.getElementById('btn-open-tablero-top');
+    if (topTableroBtn) {
+      topTableroBtn.href = `http://localhost:5174/?alcance=${alcance}&route=inicio`;
+    }
+    const dockTableroBtn = document.getElementById('btn-open-tablero');
+    if (dockTableroBtn) {
+      dockTableroBtn.href = `http://localhost:5174/?alcance=${alcance}&route=inicio`;
     }
 
     this.initLabelsAndHUD();

@@ -1481,7 +1481,7 @@ export class DecisionesBandejaWidget {
             opciones: ['tokens-y-procesos'],
             texto: null,
             desde: 'oficina',
-            piso: 'ai-engineering',
+            piso: this.state.scopeDeptId || 'ai-engineering',
             respondida: new Date().toISOString()
           };
       const pre = el('pre', 'db-dev-pre', JSON.stringify(payload, null, 2));

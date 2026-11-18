@@ -3,7 +3,7 @@
  * DATOS OFICIALES DEL DEPARTAMENTO: AI ENGINEERING (`3-claude/departamentos/ai-engineering`)
  * ============================================================================
  * Fuente canónica:
- * - `3-claude/departamentos/ai-engineering/LEEME.md` (13 agentes: 1 Líder + 12 Especialistas)
+ * - `3-claude/departamentos/ai-engineering/LEEME.md` (12 agentes: 1 Líder + 11 Especialistas)
  * - `3-claude/departamentos/ai-engineering/orquestaciones/ai-engineering.md`
  * - `3-claude/arnes/grafo/ai-engineering.json`
  * - `3-claude/memoria/episodica/crudas/ai-engineering/principal/sim-aie-2.jsonl`
@@ -13,13 +13,13 @@ export const AI_ENGINEERING_DATA = {
   id: 'oficina-ai',
   pisoId: 'ai-engineering',
   name: 'Oficina AI Engineering',
-  subtitle: 'Torre DevMinus (P61–P72) · 13 Agentes Oficiales (3-claude) · Datos simulados',
+  subtitle: 'Torre DevMinus (P61–P72) · 12 Agentes Oficiales (3-claude) · Datos simulados',
 
   harnessConfig: {
     version: '1.1',
     vueltasMaximas: 3,
     topePorLlamada: 40000,
-    topeTrabajo: 760000, // (13 agentes + 6) * 40.000
+    topeTrabajo: 720000, // (12 agentes + 6) * 40.000
     fuenteGrafo: '3-claude/arnes/grafo/ai-engineering.json',
     fuenteOrquestacion: '3-claude/departamentos/ai-engineering/orquestaciones/ai-engineering.md'
   },

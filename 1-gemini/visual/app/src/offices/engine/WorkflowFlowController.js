@@ -396,7 +396,7 @@ export function computePersonStatesSnapshot({
         stepNum: apStep?.num || null,
         label: `decidiendo · paso ${apStep?.num || ''}`
       });
-    } else if (isApprovalGate && p.id === 'lider-ai-engineering') {
+    } else if (isApprovalGate && (p.isLeader || p.id === 'lider-ai-engineering' || p.id.startsWith('lider-'))) {
       const apStep = curSteps.find((s) => s.tipo === 'aprobacion') || curSteps[0];
       byId.set(p.id, {
         status: 'waiting_juanse',

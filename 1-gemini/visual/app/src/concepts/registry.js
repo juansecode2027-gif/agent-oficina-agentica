@@ -11,11 +11,25 @@ import { PIPELINE_STAGES_4 as stages4 } from './concept4_data.js';
 import { Concept4Builder as Builder4 } from './concept4_builder.js';
 import { AI_ENGINEERING_DATA, buildOfficeStagesList } from '../offices/departments/ai_engineering_data.js';
 import { AI_ENGINEERING_THEME } from '../offices/themes/ai_engineering_theme.js';
+import { FRONTEND_UX_DATA } from '../offices/departments/frontend_ux_data.js';
+import { FRONTEND_UX_THEME } from '../offices/themes/frontend_ux_theme.js';
+import { BACKEND_APIS_DATA } from '../offices/departments/backend_apis_data.js';
+import { BACKEND_APIS_THEME } from '../offices/themes/backend_apis_theme.js';
 import { createDepartmentOfficeBuilderClass } from '../offices/engine/DepartmentOfficeBuilder.js';
 
 const AIEngineeringOfficeBuilder = createDepartmentOfficeBuilderClass(
   AI_ENGINEERING_DATA,
   AI_ENGINEERING_THEME
+);
+
+const FrontendOfficeBuilder = createDepartmentOfficeBuilderClass(
+  FRONTEND_UX_DATA,
+  FRONTEND_UX_THEME
+);
+
+const BackendOfficeBuilder = createDepartmentOfficeBuilderClass(
+  BACKEND_APIS_DATA,
+  BACKEND_APIS_THEME
 );
 
 export const CONCEPTS = {
@@ -79,6 +93,36 @@ export const CONCEPTS = {
     presetAtmosphere: 'noon',
     stages: buildOfficeStagesList(AI_ENGINEERING_DATA),
     BuilderClass: AIEngineeringOfficeBuilder,
+    initialCamera: { x: 0.0, y: 14.2, z: 24.4 },
+    initialTarget: { x: 0.0, y: 1.5, z: -0.6 }
+  },
+  'oficina-frontend': {
+    id: 'oficina-frontend',
+    number: 6,
+    isDepartmentOffice: true,
+    officeData: FRONTEND_UX_DATA,
+    officeTheme: FRONTEND_UX_THEME,
+    title: 'Oficina 3D · Frontend & UX',
+    badge: 'OFICINA DEPARTAMENTAL // FRONTEND & UX',
+    subtitle: '7 agentes oficiales de Frontend & UX, maquetas, componentes accesibles, estado reactivo y puertas de aprobación',
+    presetAtmosphere: 'noon',
+    stages: buildOfficeStagesList(FRONTEND_UX_DATA),
+    BuilderClass: FrontendOfficeBuilder,
+    initialCamera: { x: 0.0, y: 14.2, z: 24.4 },
+    initialTarget: { x: 0.0, y: 1.5, z: -0.6 }
+  },
+  'oficina-backend': {
+    id: 'oficina-backend',
+    number: 7,
+    isDepartmentOffice: true,
+    officeData: BACKEND_APIS_DATA,
+    officeTheme: BACKEND_APIS_THEME,
+    title: 'Oficina 3D · Backend & APIs',
+    badge: 'OFICINA DEPARTAMENTAL // BACKEND & APIS',
+    subtitle: '8 agentes oficiales de Backend & APIs, contrato OpenAPI 3.1, persistencia relacional, migraciones y seguridad',
+    presetAtmosphere: 'noon',
+    stages: buildOfficeStagesList(BACKEND_APIS_DATA),
+    BuilderClass: BackendOfficeBuilder,
     initialCamera: { x: 0.0, y: 14.2, z: 24.4 },
     initialTarget: { x: 0.0, y: 1.5, z: -0.6 }
   }

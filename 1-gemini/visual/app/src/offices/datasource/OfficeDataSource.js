@@ -57,7 +57,10 @@ export class SimulatedHarnessDataSource extends OfficeDataSource {
     this.jobTokenCap = departmentData.harnessConfig?.topeTrabajo || 760000;
     this.activeStepIndex = 0;
     this.lastStepAdvance = 0;
-    this.lastInstruction = departmentData.creator.samplePrompts[0];
+    this.lastInstruction = departmentData.creator?.samplePrompts?.[0] || {
+      text: 'Iniciando flujo departamental del arnés v1.1',
+      targets: [departmentData.leader?.id || 'lider']
+    };
 
     // Secuencia oficial de eventos inspirada directamente en `sim-aie-2.jsonl`
     this.traceEvents = [...(departmentData.initialTraceEvents || [])];

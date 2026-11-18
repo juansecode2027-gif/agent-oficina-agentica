@@ -115,7 +115,7 @@ export class DepartmentOfficeBuilder {
         typeof window !== 'undefined' &&
         window.matchMedia('(prefers-reduced-motion: reduce)').matches
     };
-    this.selectedStageId = 'lider-ai-engineering';
+    this.selectedStageId = this.data.leader?.id || 'lider-ai-engineering';
 
     // Mantener compatibilidad con estructuras previas
     this.leaderRobot = null;
@@ -174,9 +174,9 @@ export class DepartmentOfficeBuilder {
     const rawLeader = raw.leader || {};
     const leader = {
       ...rawLeader,
-      id: rawLeader.id || 'lider-ai-engineering',
-      displayName: rawLeader.alias || rawLeader.displayName || 'Orion',
-      chipLabel: rawLeader.chipLabel || '★ Líder · Orion',
+      id: rawLeader.id || (raw.pisoId ? `lider-${raw.pisoId}` : 'lider-ai-engineering'),
+      displayName: rawLeader.alias || rawLeader.displayName || rawLeader.name || 'Líder',
+      chipLabel: rawLeader.chipLabel || `★ Líder · ${rawLeader.shortName || rawLeader.displayName || 'Coordina'}`,
       shortRole: rawLeader.shortRole || 'Líder',
       colorHex: rawLeader.colorHex || rawLeader.color || '#4b8dff',
       deskPos: rawLeader.deskPos || [-2.0, 2.2],
@@ -815,8 +815,9 @@ export class DepartmentOfficeBuilder {
       const resp = await fetch('/__panel-agentes/loop.json', { cache: 'no-store' });
       if (!resp.ok) return;
       const loopJson = await resp.json();
+      const pisoId = this.data.pisoId || 'ai-engineering';
       const piso =
-        (loopJson.pisos || []).find((p) => p.id === 'ai-engineering') || loopJson.pisos?.[0];
+        (loopJson.pisos || []).find((p) => p.id === pisoId) || loopJson.pisos?.[0];
       const corrida = piso?.orquestaciones?.[0]?.corrida || null;
       if (corrida && typeof corrida === 'object' && corrida.paso_actual) {
         this.flowState.isLiveRun = true;
@@ -1020,8 +1021,9 @@ export class DepartmentOfficeBuilder {
     const res = await this.panelAgentesRepo.load();
     if (!res || !res.data || !this.projectAgentsWallScreen) return;
 
+    const pisoId = this.data.pisoId || 'ai-engineering';
     const dept =
-      (res.data.departamentos || []).find((d) => d.id === 'ai-engineering') ||
+      (res.data.departamentos || []).find((d) => d.id === pisoId) ||
       res.data.departamentos?.[0];
     const pasos = dept?.orquestaciones?.[0]?.pasos;
     if (Array.isArray(pasos) && pasos.length > 0 && this.personById.size > 0) {
@@ -1061,12 +1063,13 @@ export class DepartmentOfficeBuilder {
     if (normMode === 'repo' && deliv.repositoryUrl && String(deliv.repositoryUrl).trim() !== '') {
       return String(deliv.repositoryUrl).trim();
     }
+    const pisoId = this.data.pisoId || 'ai-engineering';
     if (normMode === 'metrics') {
-      return urls.metrics || '/informes/metricas-ai-engineering.html';
+      return urls.metrics || `/informes/metricas-${pisoId}.html`;
     }
     return (
       urls[normMode] ||
-      `/informes/entregable-ai-engineering.html#${normMode === 'deliverable' ? 'entregable' : normMode}`
+      `/informes/entregable-${pisoId}.html#${normMode === 'deliverable' ? 'entregable' : normMode}`
     );
   }
 
@@ -1276,7 +1279,7 @@ export class DepartmentOfficeBuilder {
         shortRole: p.shortRole || (p.isJuanse ? 'Aprueba' : ''),
         model: p.model || 'sonnet',
         isJuanse: Boolean(p.isJuanse),
-        isLeader: p.id === 'lider-ai-engineering',
+        isLeader: p.id === (this.data.leader?.id || 'lider-ai-engineering'),
         deskZ: p.deskPos[1],
         zoneColor: p.isJuanse ? '#D9A441' : zones[p.zone]?.color || p.color || '#42A9F2',
         stepNumsText: nums.join(' · '),
@@ -1675,14 +1678,21 @@ export class DepartmentOfficeBuilder {
       output: st.actorLabel || st.output || 'flujo'
     }));
 
+    const totalSteps = steps17.length || (this.data.graphSteps || []).length || (this.data.pisoId === 'frontend-ux' ? 12 : this.data.pisoId === 'backend-apis' ? 13 : 17);
     const waveSummary =
       curSteps.length > 1
-        ? `Pasos ${curSteps[0].num}–${curSteps[curSteps.length - 1].num}/17 · ${curSteps[0].wave} (${curSteps.length} agentes)`
+        ? `Pasos ${curSteps[0].num}–${curSteps[curSteps.length - 1].num}/${totalSteps} · ${curSteps[0].wave} (${curSteps.length} agentes)`
         : curSteps[0]
-          ? `Paso ${curSteps[0].num}/17 · ${curSteps[0].label} (${curSteps[0].actorLabel})`
-          : 'Grafo 17 pasos';
+          ? `Paso ${curSteps[0].num}/${totalSteps} · ${curSteps[0].label} (${curSteps[0].actorLabel})`
+          : `Grafo ${totalSteps} pasos`;
+
+    const leaderId = this.data.leader?.id || 'lider-ai-engineering';
+    const pisoId = this.data.pisoId || 'ai-engineering';
+    const deptName = this.data.name || this.data.departmentName || 'AI Engineering';
 
     return {
+      pisoId,
+      departmentName: deptName,
       isSimulated: !this.flowState.isLiveRun,
       sourceName: this.flowState.isLiveRun ? 'Corrida en vivo (loop.json)' : 'Simulación · Studio Arena',
       sourceBadge: this.flowState.isLiveRun ? 'CORRIDA EN VIVO' : 'SIMULACIÓN · SIN CORRIDAS REALES',
@@ -1693,7 +1703,7 @@ export class DepartmentOfficeBuilder {
       orchestration: {
         waveLabel: waveSummary,
         activeInstruction:
-          this.creatorState.promptObj?.text || 'Coordinando especialistas de AI Engineering...'
+          this.creatorState.promptObj?.text || `Coordinando especialistas de ${deptName}...`
       },
       loop: {
         iteration: 1,
@@ -1704,20 +1714,20 @@ export class DepartmentOfficeBuilder {
         correctionLoops: this.data.correctionLoops || [],
         traceEvents: (this.data.initialTraceEvents || []).slice(0, 6).map((ev, idx) => ({
           tipo: ev.tipo || 'paso_terminado',
-          agente: ev.agente || 'lider-ai-engineering',
+          agente: ev.agente || leaderId,
           detalle: ev.resumen || ev.detalle || `Paso ${ev.paso || 'eval'} completado`,
           duracion_ms: ev.duracion_ms || 420 + idx * 115,
           ok: ev.tipo !== 'correccion'
         }))
       },
       repo: {
-        workingCopy: this.data.simulatedRepo?.name || 'devminus-suite / copia-trabajo-aie',
-        branch: this.data.simulatedRepo?.branch || 'feat/ai-engineering-rag-mcp-v1',
+        workingCopy: this.data.simulatedRepo?.name || `devminus-suite / copia-trabajo-${pisoId}`,
+        branch: this.data.simulatedRepo?.branch || `feat/${pisoId}-v1`,
         pullRequest: {
           id: this.data.simulatedRepo?.prNumber || 'PR #142',
-          title: this.data.simulatedRepo?.prTitle || 'feat(ai-engineering): RAG + MCP + Evals',
+          title: this.data.simulatedRepo?.prTitle || `feat(${pisoId}): entrega v1`,
           status: this.data.simulatedRepo?.prStatus || 'CHECKS PASSING',
-          approvals: 'Evaluador · Seguridad y costos'
+          approvals: this.data.simulatedRepo?.approvals || 'Revisión técnica'
         },
         recentCommits: this.data.simulatedRepo?.recentCommits || [],
         touchedFiles: this.data.simulatedRepo?.touchedFiles || []

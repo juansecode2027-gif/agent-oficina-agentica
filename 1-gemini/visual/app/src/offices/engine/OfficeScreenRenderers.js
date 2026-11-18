@@ -186,7 +186,7 @@ function drawFooterReportBar(ctx, w, h, normMode, snapshot) {
     normMode === 'repo' && snapshot.deliverable?.repositoryUrl
       ? snapshot.deliverable.repositoryUrl
       : snapshot.deliverable?.urlsByMode?.[normMode] ||
-        '/informes/entregable-ai-engineering.html';
+        (snapshot.pisoId ? `/informes/entregable-${snapshot.pisoId}.html` : '/informes/entregable-ai-engineering.html');
 
   ctx.fillStyle = '#94a3b8';
   ctx.font = '12px "JetBrains Mono", Consolas, monospace';
