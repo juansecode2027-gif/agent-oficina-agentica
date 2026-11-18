@@ -766,10 +766,528 @@ export class BackendDualMonitorsController {
 }
 
 // ============================================================================
+// 3.B. LETRERO DEPARTAMENTAL SOBRE LAS PANTALLAS (PROPUESTA A Y PROPUESTA B)
+// ============================================================================
+
+/**
+ * Obtiene el estado dinámico del flujo y los 8 agentes de backend para la telemetría del letrero.
+ */
+function getBackendSignTelemetry(builder) {
+  const steps = builder.data?.orchestrationSteps || [];
+  const activeIdx = builder.flowState?.activeStepIdx ?? 3;
+  const curStep = steps[activeIdx % Math.max(1, steps.length)];
+  const stepNum = curStep?.num ?? (activeIdx + 1);
+  const totalSteps = steps.length || 13;
+  const stepTitle = curStep?.title || curStep?.label || 'Arquitectura & Contratos';
+
+  const specialists = builder.data?.specialists || [];
+  const agentsState = specialists.map((sp) => {
+    const ctrl = builder.personControllers?.get(sp.id);
+    const status = ctrl?.currentStatus || (sp.id === curStep?.actor ? 'working' : 'waiting');
+    return {
+      id: sp.id,
+      name: sp.displayName,
+      chip: sp.chipLabel || sp.id.substring(0, 3).toUpperCase(),
+      status
+    };
+  });
+
+  return {
+    stepNum,
+    totalSteps,
+    stepTitle,
+    agentsState
+  };
+}
+
+/**
+ * Dibuja la textura en alta resolución para la Propuesta A: «Bronce y Ónix»
+ * Letras corpóreas biseladas en bronce dorado con retroiluminación en halo cálido (2.800K)
+ * sobre una franja de ónix ámbar translúcido.
+ */
+export function drawSignBronceOnyxCanvas(canvas, letreroData, isDevminus = true) {
+  const W = canvas.width;
+  const H = canvas.height;
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, W, H);
+
+  // 1. Fondo de la franja: textura de ónix ámbar con iluminación difusa suave
+  const bgGrad = ctx.createLinearGradient(0, 0, W, 0);
+  bgGrad.addColorStop(0, '#56351B');
+  bgGrad.addColorStop(0.2, '#B2763D');
+  bgGrad.addColorStop(0.5, '#E5A45E');
+  bgGrad.addColorStop(0.8, '#A86A34');
+  bgGrad.addColorStop(1, '#4A2C14');
+  ctx.fillStyle = bgGrad;
+  ctx.fillRect(0, 0, W, H);
+
+  // 2. Vetas orgánicas sutiles de la piedra ónix
+  ctx.fillStyle = 'rgba(255, 238, 205, 0.14)';
+  ctx.beginPath();
+  ctx.ellipse(W * 0.48, H * 0.5, W * 0.45, H * 0.42, 0.05, 0, Math.PI * 2);
+  ctx.fill();
+
+  // 3. Bisel perimetral y marco en bronce satinado
+  ctx.strokeStyle = '#B08A52';
+  ctx.lineWidth = 10;
+  ctx.strokeRect(12, 12, W - 24, H - 24);
+
+  ctx.strokeStyle = 'rgba(255, 228, 160, 0.55)';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(20, 20, W - 40, H - 40);
+
+  // 4. Retroiluminación en Halo cálido (2.700K - 3.000K) detrás del título
+  const haloGrad = ctx.createRadialGradient(W * 0.5, H * 0.42, 80, W * 0.5, H * 0.42, 580);
+  haloGrad.addColorStop(0, 'rgba(255, 200, 115, 0.95)');
+  haloGrad.addColorStop(0.45, 'rgba(224, 154, 70, 0.65)');
+  haloGrad.addColorStop(0.8, 'rgba(180, 105, 38, 0.25)');
+  haloGrad.addColorStop(1, 'rgba(120, 60, 15, 0)');
+  ctx.fillStyle = haloGrad;
+  ctx.fillRect(40, 30, W - 80, H * 0.7);
+
+  // 5. Título Principal en Letras Corpóreas de Bronce Dorado («BACKEND & APIs»)
+  const mainTitle = (letreroData?.titulo || 'BACKEND & APIs').toUpperCase();
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = '900 106px "Unbounded", "Poppins", sans-serif';
+
+  // Sombra proyectada profunda para separar las letras de la pared
+  ctx.shadowColor = 'rgba(15, 10, 6, 0.92)';
+  ctx.shadowBlur = 24;
+  ctx.shadowOffsetX = 4;
+  ctx.shadowOffsetY = 10;
+
+  // Relleno degradado metálico de bronce dorado con brillos
+  const bronzeGrad = ctx.createLinearGradient(0, H * 0.18, 0, H * 0.65);
+  bronzeGrad.addColorStop(0, '#FFF2D1'); // Brillo superior
+  bronzeGrad.addColorStop(0.22, '#E8BE78');
+  bronzeGrad.addColorStop(0.5, '#B08A52'); // Bronce corporativo
+  bronzeGrad.addColorStop(0.78, '#825927');
+  bronzeGrad.addColorStop(1, '#533411'); // Sombra de base
+  ctx.fillStyle = bronzeGrad;
+  ctx.fillText(mainTitle, W * 0.5, H * 0.42);
+
+  // Quitar sombra para el perfilado nítido
+  ctx.shadowColor = 'transparent';
+  ctx.shadowBlur = 0;
+  ctx.shadowOffsetX = 0;
+  ctx.shadowOffsetY = 0;
+
+  // Filete de bisel superior dorado
+  ctx.strokeStyle = 'rgba(255, 245, 215, 0.75)';
+  ctx.lineWidth = 3;
+  ctx.strokeText(mainTitle, W * 0.5, H * 0.42);
+
+  // 6. Subtítulo Secundario en Bronce Oscuro / Negro Carbón
+  const subTitle = (letreroData?.subtitulo || 'DevMinus · Departamento de Backend').toUpperCase();
+  ctx.font = '700 28px "Poppins", "IBM Plex Sans", sans-serif';
+  ctx.fillStyle = '#221812';
+  ctx.fillText(subTitle, W * 0.5, H * 0.78);
+
+  // Filetes laterales elegantes
+  ctx.strokeStyle = '#B08A52';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  const subWidth = ctx.measureText(subTitle).width;
+  const lineStartLeft = Math.max(70, W * 0.5 - subWidth * 0.5 - 120);
+  const lineEndLeft = W * 0.5 - subWidth * 0.5 - 28;
+  const lineStartRight = W * 0.5 + subWidth * 0.5 + 28;
+  const lineEndRight = Math.min(W - 70, W * 0.5 + subWidth * 0.5 + 120);
+  ctx.moveTo(lineStartLeft, H * 0.78);
+  ctx.lineTo(lineEndLeft, H * 0.78);
+  ctx.moveTo(lineStartRight, H * 0.78);
+  ctx.lineTo(lineEndRight, H * 0.78);
+  ctx.stroke();
+
+  // Puntos decorativos en bronce en los extremos de la línea
+  ctx.fillStyle = '#E8BE78';
+  ctx.beginPath();
+  ctx.arc(lineEndLeft, H * 0.78, 4, 0, Math.PI * 2);
+  ctx.arc(lineStartRight, H * 0.78, 4, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+/**
+ * Dibuja la textura interactiva para la Propuesta B: «Luz Lineal»
+ * Trazo continuo tipo neón ámbar/naranja, con barrido de luz procedural y tira inferior
+ * conectada a la telemetría de pasos y agentes en tiempo real.
+ */
+export function drawSignLinearLightCanvas(canvas, letreroData, telemetry, elapsed = 0, isDevminus = true) {
+  const W = canvas.width;
+  const H = canvas.height;
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, W, H);
+
+  // 1. Chasis negro mate / carbón con remates arquitectónicos
+  ctx.fillStyle = '#0F1218';
+  ctx.fillRect(0, 0, W, H);
+
+  // Micro-malla técnica horizontal de fondo
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.02)';
+  for (let y = 8; y < H; y += 8) {
+    ctx.fillRect(10, y, W - 20, 1.5);
+  }
+
+  // 2. Barrido sutil de luz procedural que viaja horizontalmente cada ~4 segundos
+  const sweepProgress = (elapsed * 0.25) % 1.25;
+  const sweepX = (sweepProgress - 0.15) * W;
+  const sweepGrad = ctx.createLinearGradient(sweepX - 220, 0, sweepX + 220, 0);
+  sweepGrad.addColorStop(0, 'rgba(216, 154, 85, 0)');
+  sweepGrad.addColorStop(0.5, 'rgba(255, 215, 140, 0.18)');
+  sweepGrad.addColorStop(1, 'rgba(216, 154, 85, 0)');
+  ctx.fillStyle = sweepGrad;
+  ctx.fillRect(10, 10, W - 20, H - 20);
+
+  // 3. Marco perimetral con remates de bronce en esquinas
+  ctx.strokeStyle = '#282F3D';
+  ctx.lineWidth = 6;
+  ctx.strokeRect(10, 10, W - 20, H - 20);
+
+  // Cantoneras de bronce satinado
+  ctx.fillStyle = '#B08A52';
+  const cSize = 24;
+  ctx.fillRect(10, 10, cSize, 6);
+  ctx.fillRect(10, 10, 6, cSize);
+  ctx.fillRect(W - 10 - cSize, 10, cSize, 6);
+  ctx.fillRect(W - 16, 10, 6, cSize);
+  ctx.fillRect(10, H - 16, cSize, 6);
+  ctx.fillRect(10, H - 10 - cSize, 6, cSize);
+  ctx.fillRect(W - 10 - cSize, H - 16, cSize, 6);
+  ctx.fillRect(W - 16, H - 10 - cSize, 6, cSize);
+
+  // 4. Nombre escrito con luz continua tipo Neón («BACKEND & APIs»)
+  const mainTitle = (letreroData?.titulo || 'BACKEND & APIs').toUpperCase();
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = '900 96px "Unbounded", "Poppins", sans-serif';
+
+  // Capa 1: Resplandor difuso ambiental (bloom exterior)
+  ctx.shadowColor = '#FF8E24';
+  ctx.shadowBlur = 48;
+  ctx.fillStyle = '#FF9D3B';
+  ctx.fillText(mainTitle, W * 0.5, H * 0.38);
+
+  // Capa 2: Halo medio concentrado
+  ctx.shadowColor = '#FFAE52';
+  ctx.shadowBlur = 20;
+  ctx.fillStyle = '#FFE1A6';
+  ctx.fillText(mainTitle, W * 0.5, H * 0.38);
+
+  // Capa 3: Tubo central blanco cálido de máxima luminosidad
+  ctx.shadowColor = 'transparent';
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = '#FFF8EE';
+  ctx.fillText(mainTitle, W * 0.5, H * 0.38);
+
+  // Trazo de tubo neón
+  ctx.strokeStyle = '#FFBF75';
+  ctx.lineWidth = 3;
+  ctx.strokeText(mainTitle, W * 0.5, H * 0.38);
+
+  // 5. Tira de Estado Inferior Interactiva (Conectada a los datos en vivo)
+  const stripY = H * 0.68;
+  const stripH = H * 0.28;
+
+  // Base de la tira de estado en cristal ahumado
+  ctx.fillStyle = 'rgba(16, 21, 30, 0.9)';
+  ctx.fillRect(20, stripY, W - 40, stripH);
+  ctx.strokeStyle = 'rgba(216, 154, 85, 0.4)';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(20, stripY, W - 40, stripH);
+
+  // Lado Izquierdo: Paso actual del orquestador en vivo
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  const midY = stripY + stripH * 0.5;
+
+  // Pastilla del paso
+  ctx.fillStyle = '#222B3A';
+  ctx.beginPath();
+  ctx.roundRect(38, midY - 22, 540, 44, 8);
+  ctx.fill();
+  ctx.strokeStyle = '#D89A55';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  // LED indicador del paso
+  ctx.fillStyle = '#F59E0B';
+  ctx.beginPath();
+  ctx.arc(62, midY, 7, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.font = '700 20px "IBM Plex Mono", monospace';
+  ctx.fillStyle = '#F8FAFC';
+  const stepText = `PASO ${telemetry.stepNum} DE ${telemetry.totalSteps} · ${telemetry.stepTitle.toUpperCase()}`;
+  ctx.fillText(stepText.substring(0, 36), 84, midY);
+
+  // Lado Derecho: 8 Nodos de Estado de los Agentes Backend
+  const agentXStart = 620;
+  const agentWidth = (W - agentXStart - 50) / 8;
+
+  telemetry.agentsState.forEach((ag, idx) => {
+    const ax = agentXStart + idx * agentWidth + agentWidth * 0.5;
+    const isWorking = ag.status === 'working';
+    const isDone = ag.status === 'done';
+
+    // Punto LED del agente
+    let dotColor = '#64748B'; // en espera
+    if (isWorking) dotColor = '#10B981'; // trabajando
+    else if (isDone) dotColor = '#A855F7'; // terminado
+
+    // Pulso dinámico en el agente activo
+    const pulseR = isWorking ? 6.5 + Math.sin(elapsed * 6.0 + idx) * 2.5 : 5.5;
+
+    ctx.fillStyle = dotColor;
+    ctx.beginPath();
+    ctx.arc(ax, midY - 10, pulseR, 0, Math.PI * 2);
+    ctx.fill();
+
+    if (isWorking) {
+      ctx.strokeStyle = 'rgba(16, 185, 129, 0.5)';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+    }
+
+    // Sigla del rol del agente
+    ctx.textAlign = 'center';
+    ctx.font = '600 13px "IBM Plex Mono", sans-serif';
+    ctx.fillStyle = isWorking ? '#34D399' : '#94A3B8';
+    ctx.fillText(ag.chip, ax, midY + 14);
+  });
+}
+
+/**
+ * Controlador para la animación, iluminación y ciclo de vida de los letreros departamentales.
+ */
+export class BackendDepartmentSignController {
+  constructor(builder, signVariant, signMesh, signTex, signCanvas, letreroData, isDevminus = true) {
+    this.builder = builder;
+    this.signVariant = signVariant; // 'a' o 'b'
+    this.signMesh = signMesh;
+    this.signTex = signTex;
+    this.signCanvas = signCanvas;
+    this.letreroData = letreroData;
+    this.isDevminus = isDevminus;
+    this.lastDrawTime = -10;
+    this.pointLights = [];
+  }
+
+  update(elapsed) {
+    if (this.signVariant === 'b') {
+      // Throttle de redibujo a ~20 FPS para mantener 55-60 FPS constantes
+      if (elapsed - this.lastDrawTime >= 0.048) {
+        this.lastDrawTime = elapsed;
+        const telemetry = getBackendSignTelemetry(this.builder);
+        drawSignLinearLightCanvas(this.signCanvas, this.letreroData, telemetry, elapsed, this.isDevminus);
+        this.signTex.needsUpdate = true;
+      }
+    }
+  }
+
+  setTimeOfDay(preset) {
+    if (!this.signMesh || !this.signMesh.material) return;
+    const mat = this.signMesh.material;
+    if (preset === 'night') {
+      if (mat.emissiveIntensity !== undefined) mat.emissiveIntensity = 1.25;
+      this.pointLights.forEach((pl) => (pl.intensity = 1.15));
+    } else if (preset === 'sunset') {
+      if (mat.emissiveIntensity !== undefined) mat.emissiveIntensity = 0.95;
+      this.pointLights.forEach((pl) => (pl.intensity = 0.9));
+    } else {
+      // Mediodía
+      if (mat.emissiveIntensity !== undefined) mat.emissiveIntensity = 0.72;
+      this.pointLights.forEach((pl) => (pl.intensity = 0.7));
+    }
+  }
+
+  dispose() {
+    if (this.signTex) this.signTex.dispose();
+    if (this.signMesh?.geometry) this.signMesh.geometry.dispose();
+    if (this.signMesh?.material) {
+      if (Array.isArray(this.signMesh.material)) {
+        this.signMesh.material.forEach((m) => m.dispose());
+      } else {
+        this.signMesh.material.dispose();
+      }
+    }
+  }
+}
+
+/**
+ * Fabrica la arquitectura 3D del letrero departamental (Propuesta A o Propuesta B).
+ */
+export function createBackendDepartmentSign(builder, signVariant, isDevminus = true) {
+  const signGroup = new THREE.Group();
+  signGroup.name = `backend-department-sign-${signVariant}`;
+
+  const letreroData = builder.data?.letrero || {
+    titulo: 'BACKEND & APIs',
+    subtitulo: 'DevMinus · Departamento de Backend'
+  };
+
+  const canvas = document.createElement('canvas');
+  canvas.width = 2048;
+  canvas.height = 512;
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+
+  const bronzeMat = new THREE.MeshStandardMaterial({
+    color: 0xb08a52,
+    roughness: 0.24,
+    metalness: 0.88
+  });
+
+  const carbonMat = new THREE.MeshStandardMaterial({
+    color: 0x141416,
+    roughness: 0.42,
+    metalness: 0.7
+  });
+
+  const walnutMat = new THREE.MeshStandardMaterial({
+    color: 0x6e4a30,
+    roughness: 0.48,
+    metalness: 0.12
+  });
+
+  let signMesh = null;
+  let controller = null;
+
+  if (signVariant === 'a') {
+    // ========================================================================
+    // PROPUESTA A · «BRONCE Y ÓNIX»
+    // Franja de ónix ámbar translúcido, letras corpóreas con relieve y halo cálido (2.800K)
+    // ========================================================================
+    drawSignBronceOnyxCanvas(canvas, letreroData, isDevminus);
+    tex.needsUpdate = true;
+
+    // 1. Placa posterior estructural de nogal americano
+    const backplate = new THREE.Mesh(new THREE.BoxGeometry(18.6, 1.38, 0.1), walnutMat);
+    backplate.position.set(0.5, 6.45, -10.28);
+    backplate.castShadow = true;
+    backplate.receiveShadow = true;
+    signGroup.add(backplate);
+
+    // 2. Marco exterior biselado en bronce satinado
+    const frameRim = new THREE.Mesh(new THREE.BoxGeometry(18.72, 1.46, 0.06), bronzeMat);
+    frameRim.position.set(0.5, 6.45, -10.25);
+    signGroup.add(frameRim);
+
+    // 3. Panel frontal con la textura de ónix, halo y tipografía corpórea
+    const faceMat = new THREE.MeshStandardMaterial({
+      map: tex,
+      emissive: new THREE.Color(0xd89a55),
+      emissiveMap: tex,
+      emissiveIntensity: 0.72,
+      roughness: 0.28,
+      metalness: 0.35
+    });
+
+    signMesh = new THREE.Mesh(new THREE.PlaneGeometry(18.5, 1.35), faceMat);
+    signMesh.position.set(0.5, 6.45, -10.21);
+    signGroup.add(signMesh);
+
+    // 4. Elementos corpóreos 3D adicionales: filete en relieve de bronce
+    const bottomBevel = new THREE.Mesh(new THREE.BoxGeometry(18.54, 0.05, 0.08), bronzeMat);
+    bottomBevel.position.set(0.5, 5.76, -10.2);
+    signGroup.add(bottomBevel);
+
+    const topBevel = new THREE.Mesh(new THREE.BoxGeometry(18.54, 0.05, 0.08), bronzeMat);
+    topBevel.position.set(0.5, 7.14, -10.2);
+    signGroup.add(topBevel);
+
+    // 5. Barra lineal de luz cálida superior (baño de luz 2.800K)
+    const grazerLight = new THREE.PointLight(0xffdfba, 0.7, 6.5);
+    grazerLight.position.set(0.5, 7.22, -10.05);
+    signGroup.add(grazerLight);
+
+    controller = new BackendDepartmentSignController(
+      builder,
+      'a',
+      signMesh,
+      tex,
+      canvas,
+      letreroData,
+      isDevminus
+    );
+    controller.pointLights.push(grazerLight);
+  } else if (signVariant === 'b') {
+    // ========================================================================
+    // PROPUESTA B · «LUZ LINEAL»
+    // Luminaria suspendida del techo, trazo neón continuo y barra de estado con 8 agentes
+    // ========================================================================
+    const telemetry = getBackendSignTelemetry(builder);
+    drawSignLinearLightCanvas(canvas, letreroData, telemetry, 0, isDevminus);
+    tex.needsUpdate = true;
+
+    // 1. Cables de suspensión vertical en acero negro desde riel de techo
+    const cableMat = new THREE.MeshStandardMaterial({ color: 0x1a1a1a, metalness: 0.9, roughness: 0.2 });
+    const cableGeo = new THREE.CylinderGeometry(0.016, 0.016, 0.85, 8);
+    const collarGeo = new THREE.CylinderGeometry(0.045, 0.045, 0.08, 12);
+
+    [-6.8, -2.0, 2.8, 7.6].forEach((cx) => {
+      const cable = new THREE.Mesh(cableGeo, cableMat);
+      cable.position.set(cx, 7.05, -10.12);
+      signGroup.add(cable);
+
+      const collar = new THREE.Mesh(collarGeo, bronzeMat);
+      collar.position.set(cx, 6.64, -10.12);
+      signGroup.add(collar);
+    });
+
+    // 2. Chasis estructural suspendido en carbón anonizado
+    const chassis = new THREE.Mesh(new THREE.BoxGeometry(17.4, 1.28, 0.12), carbonMat);
+    chassis.position.set(0.5, 6.4, -10.12);
+    chassis.castShadow = true;
+    chassis.receiveShadow = true;
+    signGroup.add(chassis);
+
+    // Remates laterales de bronce satinado
+    [-8.7, 9.7].forEach((bx) => {
+      const cap = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.32, 0.14), bronzeMat);
+      cap.position.set(bx, 6.4, -10.12);
+      signGroup.add(cap);
+    });
+
+    // 3. Panel frontal con emisión de luz continua tipo neón y telemetría
+    const neonFaceMat = new THREE.MeshStandardMaterial({
+      map: tex,
+      emissive: new THREE.Color(0xff9e2c),
+      emissiveMap: tex,
+      emissiveIntensity: 0.88,
+      roughness: 0.32,
+      metalness: 0.45
+    });
+
+    signMesh = new THREE.Mesh(new THREE.PlaneGeometry(17.3, 1.25), neonFaceMat);
+    signMesh.position.set(0.5, 6.4, -10.05);
+    signGroup.add(signMesh);
+
+    // 4. Luz ambiental trasera proyectada en la pared
+    const ambientNeonGlow = new THREE.PointLight(0xff9426, 0.82, 5.5);
+    ambientNeonGlow.position.set(0.5, 6.4, -10.2);
+    signGroup.add(ambientNeonGlow);
+
+    controller = new BackendDepartmentSignController(
+      builder,
+      'b',
+      signMesh,
+      tex,
+      canvas,
+      letreroData,
+      isDevminus
+    );
+    controller.pointLights.push(ambientNeonGlow);
+  }
+
+  return { signGroup, controller };
+}
+
+// ============================================================================
 // 4. INSTALADOR MAESTRO DE VARIANTES DE BACKEND
 // ============================================================================
 
-export function applyBackendDesignVariant(builder, variantName) {
+export function applyBackendDesignVariant(builder, variantName, letreroVariant = null) {
   if (!builder || !builder.scene) return;
 
   const infra = builder.categoryGroups.infra;
@@ -780,13 +1298,23 @@ export function applyBackendDesignVariant(builder, variantName) {
     builder.scene.remove(builder._backendVariantGroup);
     builder._backendVariantGroup = null;
   }
+  if (builder._backendSignGroup) {
+    builder.scene.remove(builder._backendSignGroup);
+    builder._backendSignGroup = null;
+  }
+  if (builder._backendSignController) {
+    builder._backendSignController.dispose();
+    builder._backendSignController = null;
+  }
 
   // Si no hay variante válida (o es base), se mantiene la maqueta original
   if (variantName !== 'devminus' && variantName !== 'noche') {
+    if (builder.neonSignMesh) builder.neonSignMesh.visible = true;
     return;
   }
 
   const isDevminus = variantName === 'devminus';
+  const hasLetrero = letreroVariant === 'a' || letreroVariant === 'b';
   const variantGroup = new THREE.Group();
   variantGroup.name = `backend-variant-${variantName}`;
   builder._backendVariantGroup = variantGroup;
@@ -841,8 +1369,16 @@ export function applyBackendDesignVariant(builder, variantName) {
     roughness: 0.45,
     metalness: 0.15
   });
+  const northCorniceY = hasLetrero ? 7.35 : 6.25;
+
+  if (hasLetrero) {
+    const upperWallSlat = new THREE.Mesh(new THREE.BoxGeometry(34.2, 1.15, 0.35), wallMat);
+    upperWallSlat.position.set(0, 6.78, -10.45);
+    variantGroup.add(upperWallSlat);
+  }
+
   const corniceNorth = new THREE.Mesh(new THREE.BoxGeometry(34.2, 0.28, 0.45), corniceMat);
-  corniceNorth.position.set(0, 6.25, -10.35);
+  corniceNorth.position.set(0, northCorniceY, -10.35);
   variantGroup.add(corniceNorth);
 
   const corniceEast = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.28, 21.0), corniceMat);
@@ -893,11 +1429,12 @@ export function applyBackendDesignVariant(builder, variantName) {
   };
 
   // Paneles de piso a techo protagonistas en muros perimetrales
+  const northPanelH = hasLetrero ? 6.9 : 5.8;
   // Panel Norte-Oeste (flanqueando la pantalla gigante a la izquierda)
-  variantGroup.add(createBacklitPanel(-11.8, 0.0, -10.15, 3.8, 5.8, 0));
+  variantGroup.add(createBacklitPanel(-11.8, 0.0, -10.15, 3.8, northPanelH, 0));
 
   // Panel Norte-Este (flanqueando la pantalla de agentes a la derecha)
-  variantGroup.add(createBacklitPanel(12.2, 0.0, -10.15, 3.8, 5.8, 0));
+  variantGroup.add(createBacklitPanel(12.2, 0.0, -10.15, 3.8, northPanelH, 0));
 
   // Panel Muro Este (presidiendo el lounge de reunión)
   variantGroup.add(createBacklitPanel(16.72, 0.0, -2.4, 4.6, 5.8, -Math.PI / 2));
@@ -1403,8 +1940,37 @@ export function applyBackendDesignVariant(builder, variantName) {
   const dualMonitorsController = new BackendDualMonitorsController(builder, isDevminus);
   builder._backendDualMonitorsController = dualMonitorsController;
 
+  // --------------------------------------------------------------------------
+  // L. LETRERO DEPARTAMENTAL («BRONCE Y ÓNIX» O «LUZ LINEAL»)
+  // --------------------------------------------------------------------------
+  if (hasLetrero) {
+    const { signGroup, controller: signCtrl } = createBackendDepartmentSign(
+      builder,
+      letreroVariant,
+      isDevminus
+    );
+    variantGroup.add(signGroup);
+    builder._backendSignGroup = signGroup;
+    builder._backendSignController = signCtrl;
+
+    // Ocultar el letrerito antiguo redundante sobre la pantalla de agentes
+    if (builder.neonSignMesh) {
+      builder.neonSignMesh.visible = false;
+    }
+  } else {
+    if (builder.neonSignMesh) {
+      builder.neonSignMesh.visible = true;
+    }
+  }
+
   builder._backendVariantController = {
     isDevminus,
+    update: (elapsed) => {
+      dualMonitorsController.update(elapsed);
+      if (builder._backendSignController) {
+        builder._backendSignController.update(elapsed);
+      }
+    },
     setTimeOfDay: (preset) => {
       if (preset === 'night') {
         onyxMat.emissiveIntensity = isDevminus ? 1.05 : 0.95;
@@ -1412,6 +1978,9 @@ export function applyBackendDesignVariant(builder, variantName) {
         onyxMat.emissiveIntensity = isDevminus ? 0.82 : 0.75;
       } else {
         onyxMat.emissiveIntensity = isDevminus ? 0.58 : 0.52;
+      }
+      if (builder._backendSignController) {
+        builder._backendSignController.setTimeOfDay(preset);
       }
     }
   };

@@ -293,13 +293,16 @@ export class DepartmentOfficeBuilder {
 
     // Propuestas de diseño de superlujo para Backend & APIs (?concept=oficina-backend&diseno=devminus|noche)
     // Oficialmente establecido 'devminus' (Ámbar) como diseño predeterminado
+    // Con propuestas de letrero sobre pantallas (?letrero=a|b)
     if (this.data.pisoId === 'backend-apis') {
-      const urlVariant = typeof window !== 'undefined'
-        ? new URLSearchParams(window.location.search).get('diseno')
+      const urlParams = typeof window !== 'undefined'
+        ? new URLSearchParams(window.location.search)
         : null;
+      const urlVariant = urlParams ? urlParams.get('diseno') : null;
       const variantToApply = urlVariant !== null ? urlVariant : 'devminus';
+      const letreroVariant = urlParams ? urlParams.get('letrero') : null;
       if (variantToApply && variantToApply !== 'base') {
-        applyBackendDesignVariant(this, variantToApply);
+        applyBackendDesignVariant(this, variantToApply, letreroVariant);
       }
     }
 
@@ -1158,7 +1161,9 @@ export class DepartmentOfficeBuilder {
     );
     neonSign.scale.set(4.6, 0.78, 1);
     neonSign.position.set(8.2, 5.25, -10.22);
+    neonSign.name = 'officeNeonSign';
     group.add(neonSign);
+    this.neonSignMesh = neonSign;
 
     // 2. Racks de servidores alineados en la esquina noroeste (cómputo del piso)
     const rackCount = 4;
@@ -1650,6 +1655,10 @@ export class DepartmentOfficeBuilder {
 
     if (this._backendDualMonitorsController) {
       this._backendDualMonitorsController.update(elapsed);
+    }
+
+    if (this._backendVariantController?.update) {
+      this._backendVariantController.update(elapsed);
     }
   }
 

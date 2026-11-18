@@ -703,6 +703,25 @@ class DubaiMegafactoryApp {
         });
       }
     }
+
+    const backendLetreroSelector = document.getElementById('backend-letrero-selector');
+    if (backendLetreroSelector) {
+      const isBackend = conceptId === 'oficina-backend';
+      backendLetreroSelector.classList.toggle('hidden', !isBackend);
+      backendLetreroSelector.classList.toggle('inline-flex', isBackend);
+      if (isBackend) {
+        const currentLetrero = new URLSearchParams(window.location.search).get('letrero') || 'none';
+        backendLetreroSelector.querySelectorAll('.backend-letrero-btn').forEach((btn) => {
+          const l = btn.getAttribute('data-backend-letrero');
+          const active = l === currentLetrero;
+          btn.classList.toggle('bg-amber-500/25', active);
+          btn.classList.toggle('text-amber-100', active);
+          btn.classList.toggle('border-amber-400/50', active);
+          btn.classList.toggle('text-slate-300', !active);
+          btn.classList.toggle('border-transparent', !active);
+        });
+      }
+    }
     document.querySelectorAll('.view-option-btn').forEach((btn) => {
       const isC4Only = btn.classList.contains('c4-view-option-btn');
       btn.classList.toggle('hidden', isOffice || (isC4Only && conceptId !== 'concept4'));
@@ -1773,6 +1792,20 @@ class DubaiMegafactoryApp {
         window.location.href = url.toString();
       });
     });
+
+    document.querySelectorAll('.backend-letrero-btn').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const l = btn.getAttribute('data-backend-letrero');
+        const url = new URL(window.location.href);
+        if (l === 'none' || !l) {
+          url.searchParams.delete('letrero');
+        } else {
+          url.searchParams.set('letrero', l);
+        }
+        window.location.href = url.toString();
+      });
+    });
   }
 
   selectStage(stageId, enterInterior = false) {
@@ -1984,6 +2017,10 @@ class DubaiMegafactoryApp {
       pos = new THREE.Vector3(-2.2, 3.35, 1.4);
       target = new THREE.Vector3(-2.2, 3.35, -10.2);
       label = 'Pantalla Gigante';
+    } else if (preset === 'letrero') {
+      pos = new THREE.Vector3(0.5, 6.45, 1.5);
+      target = new THREE.Vector3(0.5, 6.45, -10.2);
+      label = 'Letrero Departamento';
     } else if (preset === 'agents-panel') {
       pos = new THREE.Vector3(8.2, 3.35, -2.5);
       target = new THREE.Vector3(8.2, 3.35, -10.2);
