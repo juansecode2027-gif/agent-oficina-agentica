@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tablero de tareas</title>
+<style>
+  :root { --fondo: #f4f6fb; --tarjeta: #ffffff; --texto: #1d2433; --suave: #667089; --borde: #d8dded; --acento: #3b5bdb; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, sans-serif; background: var(--fondo); color: var(--texto); }
+  header { padding: 20px 24px 8px; }
+  h1 { margin: 0; font-size: 1.4rem; }
+  .sub { margin: 4px 0 0; color: var(--suave); font-size: .9rem; }
+  form { display: flex; gap: 8px; padding: 12px 24px; flex-wrap: wrap; }
+  input { flex: 1 1 220px; padding: 8px 12px; border: 1px solid var(--borde); border-radius: 8px; font: inherit; }
+  button { padding: 8px 14px; border: 0; border-radius: 8px; background: var(--acento); color: #fff; font: inherit; cursor: pointer; }
+  button.chico { padding: 3px 8px; background: transparent; color: var(--acento); border: 1px solid var(--borde); font-size: .8rem; }
+  .tablero { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; padding: 8px 24px 32px; }
+  .columna { background: #e9edf8; border-radius: 12px; padding: 12px; min-height: 160px; }
+  .columna h2 { margin: 0 0 10px; font-size: 1rem; display: flex; justify-content: space-between; }
+  .conteo { color: var(--suave); font-weight: 400; }
+  .tarjeta { background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
+  .tarjeta p { margin: 0 0 8px; }
+  .acciones { display: flex; gap: 6px; }
+  .vacio { color: var(--suave); font-size: .9rem; text-align: center; padding: 20px 0; }
+  @media (max-width: 720px) { .tablero { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Tablero de tareas</h1>
+  <p class="sub">Equipo Brújula · semana 12</p>
+</header>
+<form id="nueva">
+  <input id="texto" placeholder="Nueva tarea" aria-label="Nueva tarea" required>
+  <button type="submit">Agregar</button>
+</form>
+<main class="tablero" id="tablero"></main>
+<script>
+  var columnas = [
+    { id: 'pendiente', titulo: 'Pendiente' },
+    { id: 'curso', titulo: 'En curso' },
+    { id: 'hecho', titulo: 'Hecho' }
+  ];
+  var tareas = [
+    { texto: 'Revisar el calendario de entregas', estado: 'pendiente' },
+    { texto: 'Preparar la reunión del lunes', estado: 'curso' },
+    { texto: 'Enviar el informe de la semana 11', estado: 'hecho' }
+  ];
+  function pintar() {
+    var tablero = document.getElementById('tablero');
+    tablero.innerHTML = '';
+    columnas.forEach(function (col, i) {
+      var propias = tareas.filter(function (t) { return t.estado === col.id; });
+      var el = document.createElement('section');
+      el.className = 'columna';
+      el.innerHTML = '<h2>' + col.titulo + ' <span class="conteo">' + propias.length + '</span></h2>';
+      if (!propias.length) el.innerHTML += '<p class="vacio">No hay tareas aquí</p>';
+      propias.forEach(function (t) {
+        var c = document.createElement('div');
+        c.className = 'tarjeta';
+        c.innerHTML = '<p></p><div class="acciones"></div>';
+        c.querySelector('p').textContent = t.texto;
+        var acc = c.querySelector('.acciones');
+        if (i > 0) acc.appendChild(boton('← Atrás', function () { t.estado = columnas[i - 1].id; pintar(); }));
+        if (i < columnas.length - 1) acc.appendChild(boton('Avanzar →', function () { t.estado = columnas[i + 1].id; pintar(); }));
+        el.appendChild(c);
+      });
+      tablero.appendChild(el);
+    });
+  }
+  function boton(texto, alPulsar) {
+    var b = document.createElement('button');
+    b.className = 'chico'; b.type = 'button'; b.textContent = texto; b.onclick = alPulsar;
+    return b;
+  }
+  document.getElementById('nueva').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var campo = document.getElementById('texto');
+    tareas.push({ texto: campo.value.trim(), estado: 'pendiente' });
+    campo.value = '';
+    pintar();
+  });
+  pintar();
+</script>
+</body>
+</html>

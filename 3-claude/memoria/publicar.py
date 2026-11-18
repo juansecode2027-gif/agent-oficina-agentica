@@ -6,6 +6,7 @@
   loop           el monitor del loop de cada oficina: el flujo paso a paso, sus partes, indicadores y sugerencias
   panel-agentes  el panel de agentes de la oficina de AI Engineering: agentes, loops, arnés, modelo, prompt y repositorios
   paneles-proyecto  el Tablero del proyecto («Dos puertas»): la fábrica (objetivo 1) y los repositorios (objetivo 2)
+  archivador     el Archivador General: los documentos que producen los agentes, con su estado (solo lo ve el Centro, no una oficina)
 
 Gemini dibuja los monitores; esto es lo que los alimenta. Cada monitor es un archivo JSON, más un
 `indice.json` que los lista. Solo usa la biblioteca estándar.
@@ -36,6 +37,7 @@ RAIZ_REPO = RAIZ_CLAUDE.parent
 sys.path.insert(0, str(RAIZ_CLAUDE / "arnes" / "motor"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # con `python -I` el script no ve a sus vecinos
 
+from archivador import panel as panel_archivador  # noqa: E402
 from estado import Estado  # noqa: E402
 from panel_agentes import panel as panel_agentes  # noqa: E402
 from paneles_proyecto import panel as paneles_proyecto  # noqa: E402
@@ -452,7 +454,7 @@ def trazas_de_agente(estado: Estado, piso: str, agente: str, alcance: str | None
 
 # ------------------------------------------------------------------ publicar
 def publicar(salida: Path, estado: Estado, alcance: str | None = None, raiz_claude: Path = RAIZ_CLAUDE,
-             raiz_episodica: Path | None = None) -> dict:
+             raiz_episodica: Path | None = None, raiz_corridas: Path | None = None) -> dict:
     raiz_repo = raiz_claude.parent
     salida = Path(salida)
     salida.mkdir(parents=True, exist_ok=True)
@@ -463,9 +465,10 @@ def publicar(salida: Path, estado: Estado, alcance: str | None = None, raiz_clau
         "loop": loop(estado, raiz_claude, alcance),
         "panel-agentes": panel_agentes(raiz_claude, alcance),
         "paneles-proyecto": paneles_proyecto(raiz_claude, estado),
+        "archivador": panel_archivador(raiz_claude, raiz_corridas, raiz_episodica),
     }
     titulos = {"semantica": "Semantic Memory", "episodica": "Episodic Memory", "procedimental": "Procedural Memory", "loop": "Loop en vivo",
-               "panel-agentes": "Panel de agentes del proyecto", "paneles-proyecto": "Tablero del proyecto"}
+               "panel-agentes": "Panel de agentes del proyecto", "paneles-proyecto": "Tablero del proyecto", "archivador": "Archivador General"}
     if alcance:  # una oficina solo recibe sus trazas, su monitor del loop y su panel de agentes
         datos = {"episodica": datos["episodica"], "loop": datos["loop"], "panel-agentes": datos["panel-agentes"],
                  "paneles-proyecto": datos["paneles-proyecto"]}
@@ -507,7 +510,7 @@ def _ejemplo(destino: Path) -> dict:
             estado.indexar(corrida, raiz_ep)
         anotar("ejemplo-002", 18, "bien", "corrigió a la primera vuelta", raiz_ep)
         anotar("ejemplo-003", 18, "mal", "escaló: el líder repitió el mismo error", raiz_ep)
-        indice = publicar(destino, estado, raiz_episodica=raiz_ep)
+        indice = publicar(destino, estado, raiz_episodica=raiz_ep, raiz_corridas=Path(tmp) / "corridas-vacias")  # el ejemplo nunca lee corridas reales
         estado.close()
     return indice
 

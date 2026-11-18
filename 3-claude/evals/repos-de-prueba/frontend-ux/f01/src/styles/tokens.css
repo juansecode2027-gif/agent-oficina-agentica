@@ -1,0 +1,28 @@
+:root {
+  --fuente-base: 'Inter', system-ui, sans-serif;
+
+  --color-primario: #0f766e;
+  --color-primario-oscuro: #115e59;
+  --color-sobre-primario: #ffffff;
+  --color-acento: #f59e0b;
+  --color-fondo: #f8fafc;
+  --color-superficie: #ffffff;
+  --color-texto: #0f172a;
+  --color-texto-suave: #64748b;
+  --color-borde: #cbd5e1;
+  --color-deshabilitado-fondo: #e2e8f0;
+  --color-deshabilitado-texto: #94a3b8;
+  --color-foco: #f59e0b;
+
+  --espacio-1: 4px;
+  --espacio-2: 8px;
+  --espacio-3: 12px;
+  --espacio-4: 16px;
+  --espacio-6: 24px;
+
+  --radio-md: 10px;
+
+  --texto-sm: 0.875rem;
+  --texto-md: 1rem;
+  --texto-lg: 1.25rem;
+}

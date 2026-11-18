@@ -1,0 +1,29 @@
+.boton {
+  font-family: var(--fuente-base);
+  font-size: var(--texto-md);
+  padding: var(--espacio-2) var(--espacio-4);
+  border-radius: var(--radio-md);
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.boton:focus-visible {
+  outline: 2px solid var(--color-foco);
+  outline-offset: 2px;
+}
+
+.primario {
+  background: var(--color-primario);
+  color: var(--color-sobre-primario);
+}
+
+.primario:hover {
+  background: var(--color-primario-oscuro);
+}
+
+.secundario {
+  background: var(--color-superficie);
+  color: var(--color-texto);
+  border-color: var(--color-borde);
+}

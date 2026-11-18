@@ -21,7 +21,7 @@ No es lo mismo que el golden set del RAG (`3-claude/rag/evals/`), que mide si el
 ## Reglas de los casos
 
 1. **Solo datos inventados.** Ningún dato real, ningún secreto, ninguna llave.
-2. **Código solo en un repositorio de prueba hecho a propósito.** Instalar dependencias y compilar está autorizado únicamente ahí.
+2. **Código solo en un repositorio de prueba hecho a propósito, y ficticio.** Viven en `3-claude/evals/repos-de-prueba/` y `materializar.py` los vuelve repositorios de Git fuera de este. Instalar dependencias y compilar está autorizado únicamente ahí. Más adelante los casos se repiten con repositorios reales (P50).
 3. **La meta con número se escribe antes de la primera corrida y no se cambia** (así no se ajusta la vara a los resultados). Donde dice «por fijar», se completa con la línea base y se anota la fecha.
 4. **Un caso no se edita después de medir.** Un cambio es una versión nueva del caso (`version` en el encabezado), y las comparaciones se hacen entre corridas de la misma versión.
 5. **Cada corrida se lanza con `--caso <id>`** (`correr_fabrica.py <piso> --caso f01 --real`). Para comparar dos versiones de algo hacen falta al menos 3 corridas por lado.

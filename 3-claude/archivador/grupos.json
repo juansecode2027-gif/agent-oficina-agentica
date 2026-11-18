@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "nota": "Qué oficina pertenece a qué edificio. Vive aquí y no en las carpetas porque los grupos cambian (A34). El panel del Archivador lee esta tabla; no se escribe nada de esto a mano en la parte visual.",
+  "edificios": [
+    {"id": "full-stack", "nombre": "Full Stack", "oficinas": [
+      {"id": "frontend-ux", "nombre": "Frontend & UX"},
+      {"id": "backend-apis", "nombre": "Backend & APIs"},
+      {"id": "datos-sql", "nombre": "Datos & SQL"},
+      {"id": "devops-cloud", "nombre": "DevOps & Cloud"}
+    ]},
+    {"id": "ai-engineer", "nombre": "AI Engineer", "oficinas": [
+      {"id": "ai-engineering", "nombre": "AI Engineering"},
+      {"id": "costos-eficiencia", "nombre": "Costos & Eficiencia"}
+    ]},
+    {"id": "sede", "nombre": "Sede", "oficinas": [
+      {"id": "recepcion-triaje", "nombre": "Recepción & Triaje"}
+    ]},
+    {"id": "marketing-digital", "nombre": "Marketing digital", "oficinas": [
+      {"id": "marketing-digital", "nombre": "Marketing digital"}
+    ]}
+  ]
+}
