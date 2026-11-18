@@ -1,0 +1,405 @@
+{
+  "version": 1,
+  "generado": "2026-11-18T11:45:00-05:00",
+  "ejemplo": true,
+  "raiz": null,
+  "truncado": false,
+  "resumen": {
+    "archivos": 8,
+    "entregables": 6,
+    "internos": 2,
+    "hoy": 4,
+    "esperan_aprobacion": 1,
+    "con_problema": 1,
+    "devueltos": 2,
+    "corridas": 3,
+    "bytes": 182617
+  },
+  "filtros": {
+    "edificios": [
+      {
+        "id": "full-stack",
+        "nombre": "Full Stack"
+      },
+      {
+        "id": "ai-engineer",
+        "nombre": "AI Engineer"
+      }
+    ],
+    "oficinas": [
+      {
+        "id": "backend-apis",
+        "nombre": "Backend & APIs"
+      },
+      {
+        "id": "frontend-ux",
+        "nombre": "Frontend & UX"
+      },
+      {
+        "id": "ai-engineering",
+        "nombre": "AI Engineering"
+      }
+    ],
+    "agentes": [
+      {
+        "id": "analista-backend",
+        "nombre": "Analista de backend"
+      },
+      {
+        "id": "analista-ia",
+        "nombre": "Analista de IA"
+      },
+      {
+        "id": "arquitecto-api",
+        "nombre": "Arquitecto de API"
+      },
+      {
+        "id": "disenador-ux-ui",
+        "nombre": "Diseñador UX/UI"
+      },
+      {
+        "id": "evaluador-ia",
+        "nombre": "Evaluador de IA"
+      },
+      {
+        "id": "tester-frontend",
+        "nombre": "Tester Frontend"
+      }
+    ],
+    "tipos": [
+      "html",
+      "json",
+      "md"
+    ],
+    "estados": [
+      {
+        "id": "espera_aprobacion",
+        "nombre": "Espera tu visto bueno",
+        "grupo": "atencion",
+        "color": "ambar"
+      },
+      {
+        "id": "en_curso",
+        "nombre": "En curso",
+        "grupo": "atencion",
+        "color": "ambar"
+      },
+      {
+        "id": "pausada",
+        "nombre": "Pausada",
+        "grupo": "atencion",
+        "color": "ambar"
+      },
+      {
+        "id": "aprobada",
+        "nombre": "Aprobada",
+        "grupo": "bien",
+        "color": "verde"
+      },
+      {
+        "id": "rechazada",
+        "nombre": "Rechazada",
+        "grupo": "problema",
+        "color": "rojo"
+      },
+      {
+        "id": "escalada",
+        "nombre": "Escalada a Juanse",
+        "grupo": "problema",
+        "color": "rojo"
+      },
+      {
+        "id": "tope",
+        "nombre": "Sin presupuesto de tokens",
+        "grupo": "problema",
+        "color": "rojo"
+      },
+      {
+        "id": "fallida",
+        "nombre": "Fallida",
+        "grupo": "problema",
+        "color": "rojo"
+      },
+      {
+        "id": "sin_traza",
+        "nombre": "Sin traza",
+        "grupo": "desconocido",
+        "color": "gris"
+      }
+    ]
+  },
+  "arbol": [
+    {
+      "id": "full-stack",
+      "nombre": "Full Stack",
+      "nivel": "edificio",
+      "archivos": 4,
+      "grupo_estado": "problema",
+      "hijos": [
+        {
+          "id": "backend-apis",
+          "nombre": "Backend & APIs",
+          "nivel": "oficina",
+          "archivos": 2,
+          "grupo_estado": "atencion",
+          "hijos": [
+            {
+              "id": "fab-backend-apis-20261118-1130",
+              "nombre": "fab-backend-apis-20261118-1130",
+              "nivel": "corrida",
+              "archivos": 2,
+              "grupo_estado": "atencion",
+              "hijos": []
+            }
+          ]
+        },
+        {
+          "id": "frontend-ux",
+          "nombre": "Frontend & UX",
+          "nivel": "oficina",
+          "archivos": 2,
+          "grupo_estado": "problema",
+          "hijos": [
+            {
+              "id": "fab-frontend-ux-20261118-1000",
+              "nombre": "fab-frontend-ux-20261118-1000",
+              "nivel": "corrida",
+              "archivos": 2,
+              "grupo_estado": "problema",
+              "hijos": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ai-engineer",
+      "nombre": "AI Engineer",
+      "nivel": "edificio",
+      "archivos": 2,
+      "grupo_estado": "bien",
+      "hijos": [
+        {
+          "id": "ai-engineering",
+          "nombre": "AI Engineering",
+          "nivel": "oficina",
+          "archivos": 2,
+          "grupo_estado": "bien",
+          "hijos": [
+            {
+              "id": "fab-ai-engineering-20261117-1610",
+              "nombre": "fab-ai-engineering-20261117-1610",
+              "nivel": "corrida",
+              "archivos": 2,
+              "grupo_estado": "bien",
+              "hijos": []
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "corridas": [
+    {
+      "id": "fab-backend-apis-20261118-1130",
+      "edificio": "full-stack",
+      "oficina": "backend-apis",
+      "orquestacion": "backend-apis",
+      "estado": "espera_aprobacion",
+      "inicio": "2026-11-18T11:30:05-05:00",
+      "fin": null,
+      "archivos": 2,
+      "accion": {
+        "tipo": "ir_al_tablero",
+        "corrida": "fab-backend-apis-20261118-1130",
+        "etiqueta": "Aprobar migraciones que borran o cambian datos"
+      }
+    },
+    {
+      "id": "fab-frontend-ux-20261118-1000",
+      "edificio": "full-stack",
+      "oficina": "frontend-ux",
+      "orquestacion": "frontend-ux",
+      "estado": "escalada",
+      "inicio": "2026-11-18T10:00:12-05:00",
+      "fin": "2026-11-18T10:41:30-05:00",
+      "archivos": 2,
+      "accion": null
+    },
+    {
+      "id": "fab-ai-engineering-20261117-1610",
+      "edificio": "ai-engineer",
+      "oficina": "ai-engineering",
+      "orquestacion": "ai-engineering",
+      "estado": "aprobada",
+      "inicio": "2026-11-17T16:10:00-05:00",
+      "fin": "2026-11-17T16:52:44-05:00",
+      "archivos": 2,
+      "accion": null
+    }
+  ],
+  "archivos": [
+    {
+      "id": "b1cbb2a5f7bf",
+      "nombre": "contrato-api.md",
+      "tipo": "md",
+      "clase": "entregable",
+      "bytes": 18432,
+      "modificado": "2026-11-18T11:42:10-05:00",
+      "ruta": "fab-backend-apis-20261118-1130/documentos/arquitecto-api/contrato-api.md",
+      "corrida": "fab-backend-apis-20261118-1130",
+      "edificio": "full-stack",
+      "oficina": "backend-apis",
+      "orquestacion": "backend-apis",
+      "agente": "arquitecto-api",
+      "paso": "contrato",
+      "estado": "espera_aprobacion",
+      "devuelto": false,
+      "traza": {
+        "corrida": "fab-backend-apis-20261118-1130",
+        "seq": 9
+      }
+    },
+    {
+      "id": "3fe22c34a14f",
+      "nombre": "diagnostico.md",
+      "tipo": "md",
+      "clase": "entregable",
+      "bytes": 12850,
+      "modificado": "2026-11-18T11:40:01-05:00",
+      "ruta": "fab-backend-apis-20261118-1130/documentos/analista-backend/diagnostico.md",
+      "corrida": "fab-backend-apis-20261118-1130",
+      "edificio": "full-stack",
+      "oficina": "backend-apis",
+      "orquestacion": "backend-apis",
+      "agente": "analista-backend",
+      "paso": "diagnostico",
+      "estado": "espera_aprobacion",
+      "devuelto": false,
+      "traza": {
+        "corrida": "fab-backend-apis-20261118-1130",
+        "seq": 3
+      }
+    },
+    {
+      "id": "15269244f589",
+      "nombre": "instrucciones-contrato-1.md",
+      "tipo": "md",
+      "clase": "interno",
+      "bytes": 6120,
+      "modificado": "2026-11-18T11:36:02-05:00",
+      "ruta": "fab-backend-apis-20261118-1130/documentos/arquitecto-api/instrucciones-contrato-1.md",
+      "corrida": "fab-backend-apis-20261118-1130",
+      "edificio": "full-stack",
+      "oficina": "backend-apis",
+      "orquestacion": "backend-apis",
+      "agente": "arquitecto-api",
+      "paso": null,
+      "estado": "espera_aprobacion",
+      "devuelto": false,
+      "traza": null
+    },
+    {
+      "id": "cf0c542d42ff",
+      "nombre": "informe-pruebas.md",
+      "tipo": "md",
+      "clase": "entregable",
+      "bytes": 7310,
+      "modificado": "2026-11-18T10:20:44-05:00",
+      "ruta": "fab-frontend-ux-20261118-1000/documentos/tester-frontend/informe-pruebas.md",
+      "corrida": "fab-frontend-ux-20261118-1000",
+      "edificio": "full-stack",
+      "oficina": "frontend-ux",
+      "orquestacion": "frontend-ux",
+      "agente": "tester-frontend",
+      "paso": "pruebas",
+      "estado": "escalada",
+      "devuelto": true,
+      "traza": {
+        "corrida": "fab-frontend-ux-20261118-1000",
+        "seq": 21
+      }
+    },
+    {
+      "id": "bc50a4542b26",
+      "nombre": "maqueta.html",
+      "tipo": "html",
+      "clase": "entregable",
+      "bytes": 96200,
+      "modificado": "2026-11-18T10:15:09-05:00",
+      "ruta": "fab-frontend-ux-20261118-1000/documentos/disenador-ux-ui/maqueta.html",
+      "corrida": "fab-frontend-ux-20261118-1000",
+      "edificio": "full-stack",
+      "oficina": "frontend-ux",
+      "orquestacion": "frontend-ux",
+      "agente": "disenador-ux-ui",
+      "paso": "maqueta",
+      "estado": "escalada",
+      "devuelto": false,
+      "traza": {
+        "corrida": "fab-frontend-ux-20261118-1000",
+        "seq": 11
+      }
+    },
+    {
+      "id": "930d615c8e9a",
+      "nombre": "salida-maqueta-1.json",
+      "tipo": "json",
+      "clase": "interno",
+      "bytes": 3305,
+      "modificado": "2026-11-18T10:15:09-05:00",
+      "ruta": "fab-frontend-ux-20261118-1000/documentos/disenador-ux-ui/salida-maqueta-1.json",
+      "corrida": "fab-frontend-ux-20261118-1000",
+      "edificio": "full-stack",
+      "oficina": "frontend-ux",
+      "orquestacion": "frontend-ux",
+      "agente": "disenador-ux-ui",
+      "paso": null,
+      "estado": "escalada",
+      "devuelto": false,
+      "traza": null
+    },
+    {
+      "id": "d15b1c8fdfa0",
+      "nombre": "resultados.json",
+      "tipo": "json",
+      "clase": "entregable",
+      "bytes": 22410,
+      "modificado": "2026-11-17T16:48:30-05:00",
+      "ruta": "fab-ai-engineering-20261117-1610/documentos/evaluador-ia/resultados.json",
+      "corrida": "fab-ai-engineering-20261117-1610",
+      "edificio": "ai-engineer",
+      "oficina": "ai-engineering",
+      "orquestacion": "ai-engineering",
+      "agente": "evaluador-ia",
+      "paso": "evaluacion",
+      "estado": "aprobada",
+      "devuelto": true,
+      "traza": {
+        "corrida": "fab-ai-engineering-20261117-1610",
+        "seq": 27
+      }
+    },
+    {
+      "id": "7e0c74f5d3d6",
+      "nombre": "escaneo.md",
+      "tipo": "md",
+      "clase": "entregable",
+      "bytes": 15990,
+      "modificado": "2026-11-17T16:14:12-05:00",
+      "ruta": "fab-ai-engineering-20261117-1610/documentos/analista-ia/escaneo.md",
+      "corrida": "fab-ai-engineering-20261117-1610",
+      "edificio": "ai-engineer",
+      "oficina": "ai-engineering",
+      "orquestacion": "ai-engineering",
+      "agente": "analista-ia",
+      "paso": "escaneo",
+      "estado": "aprobada",
+      "devuelto": false,
+      "traza": {
+        "corrida": "fab-ai-engineering-20261117-1610",
+        "seq": 3
+      }
+    }
+  ]
+}

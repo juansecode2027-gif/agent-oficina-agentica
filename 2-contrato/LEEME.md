@@ -14,6 +14,7 @@ Esta carpeta es lo único que Gemini y Claude comparten. Ninguna de las dos herr
 | `datos-ejemplo/decisiones.ejemplo.json` | Bandeja de ejemplo para construir el widget sin motor | Borrador v1 |
 | `datos-ejemplo/paneles-proyecto.ejemplo.json` | Datos del Tablero del proyecto: la fábrica (objetivo 1) y los repositorios (objetivo 2), cada uno con Agentes, Arnés, LLM, LLMOps y Evals | Borrador v1 (2026-11-11) |
 | `dashboard.md` y `datos-ejemplo/dashboard/` | Contrato del dashboard: alcances (Oficina Artificial Intelligence y Proyectos), las 7 rutas (Inicio, Agentes, Loops, Arnés, LLM/LLMOps, Evals, Costos), el formato de cada sección y un ejemplo de cada una | Borrador v1 (2026-11-12), decisión A51 |
+| `archivador.md`, `archivador.schema.json` y `datos-ejemplo/archivador.ejemplo.json` | Contrato del panel del Archivador General: los documentos que producen los agentes, con su estado, su árbol edificio → oficina → corrida y el atajo al Tablero. Solo lectura y sin contenido de los documentos | Borrador v1 (2026-11-18), decisión A34 |
 | `cliente/` | Librería con versión simulada y versión real | Por escribir (la redacta Claude) |
 | `datos-ejemplo/` | Eventos simulados para que lo visual funcione solo | Por escribir |
 | `prompts-gemini/` | Prompts para Gemini, redactados por Claude y aprobados por el dueño | Por escribir |
