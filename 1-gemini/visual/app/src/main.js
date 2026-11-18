@@ -691,7 +691,7 @@ class DubaiMegafactoryApp {
       backendDesignSelector.classList.toggle('hidden', !isBackend);
       backendDesignSelector.classList.toggle('inline-flex', isBackend);
       if (isBackend) {
-        const currentDiseno = new URLSearchParams(window.location.search).get('diseno') || 'base';
+        const currentDiseno = new URLSearchParams(window.location.search).get('diseno') || 'devminus';
         backendDesignSelector.querySelectorAll('.backend-design-btn').forEach((btn) => {
           const d = btn.getAttribute('data-backend-design');
           const active = d === currentDiseno;
@@ -1765,7 +1765,7 @@ class DubaiMegafactoryApp {
         e.stopPropagation();
         const d = btn.getAttribute('data-backend-design');
         const url = new URL(window.location.href);
-        if (d === 'base' || !d) {
+        if (d === 'devminus') {
           url.searchParams.delete('diseno');
         } else {
           url.searchParams.set('diseno', d);

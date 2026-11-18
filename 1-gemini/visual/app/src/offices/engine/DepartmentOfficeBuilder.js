@@ -292,12 +292,14 @@ export class DepartmentOfficeBuilder {
     }
 
     // Propuestas de diseño de superlujo para Backend & APIs (?concept=oficina-backend&diseno=devminus|noche)
+    // Oficialmente establecido 'devminus' (Ámbar) como diseño predeterminado
     if (this.data.pisoId === 'backend-apis') {
       const urlVariant = typeof window !== 'undefined'
         ? new URLSearchParams(window.location.search).get('diseno')
         : null;
-      if (urlVariant && urlVariant !== 'base') {
-        applyBackendDesignVariant(this, urlVariant);
+      const variantToApply = urlVariant !== null ? urlVariant : 'devminus';
+      if (variantToApply && variantToApply !== 'base') {
+        applyBackendDesignVariant(this, variantToApply);
       }
     }
 
