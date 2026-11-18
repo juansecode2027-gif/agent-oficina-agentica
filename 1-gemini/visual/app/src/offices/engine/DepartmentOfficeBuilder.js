@@ -279,13 +279,14 @@ export class DepartmentOfficeBuilder {
     this.startCreatorOrder(this.creatorState.promptObj, 0);
     this.loadLoopLiveRunState();
 
-    // Variantes de diseño arquitectónico para Frontend & UX (?concept=oficina-frontend&diseno=lujo|minimal)
+    // Diseño arquitectónico oficial para Frontend & UX: «Lujo de Dubái» por defecto
     if (this.data.pisoId === 'frontend-ux') {
       const urlVariant = typeof window !== 'undefined'
         ? new URLSearchParams(window.location.search).get('diseno')
         : null;
-      if (urlVariant) {
-        applyFrontendDesignVariant(this, urlVariant);
+      const variantToApply = urlVariant !== null ? urlVariant : 'lujo';
+      if (variantToApply && variantToApply !== 'base') {
+        applyFrontendDesignVariant(this, variantToApply);
       }
     }
 
