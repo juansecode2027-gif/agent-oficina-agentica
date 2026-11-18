@@ -21,3 +21,9 @@ Las leen todos los agentes del piso antes de su tarea. Lo que vale para toda la 
 12. **Cada paso deja su documento** en el estado del piso, y cada vuelta del loop deja rastro con su número.
 13. **Máximo 3 vueltas** en cada loop de corrección. A la tercera sin resolver, el Líder escala a Juanse con la explicación.
 14. **Errores y registros claros:** respuestas de error con mensaje y código coherentes, y registros útiles para Monitoreo, sin datos personales ni secretos.
+
+## Repositorios que ya existen
+
+15. Cuando el trabajo es sobre algo que ya existe (mejorar este mismo proyecto, objetivo 1, o mejorar un repositorio externo, objetivo 2) y ya tiene su API, el trabajo es mejorarla sin reemplazarla. Se respeta lo existente (el contrato de la API y sus rutas públicas, el esquema y las migraciones, la autenticación y los permisos, el manejo de errores, los registros, las variables de entorno, las pruebas y el despliegue), no se rompe el contrato, no se agregan dependencias sin preguntar, y se trabaja con cambios pequeños dentro del alcance del encargo. Si algo existente es un problema, se reporta y se pregunta antes de cambiarlo. Lo que el repositorio no define (metas de rendimiento, límites de uso, versión de la API) se pregunta al Líder; no se inventa.
+
+Cuando el encargo empieza una API desde cero (objetivo 2), no hay nada existente que respetar: el contrato y el stack salen del encargo, y lo que no diga se pregunta al Líder.

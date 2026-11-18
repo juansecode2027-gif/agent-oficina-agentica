@@ -20,3 +20,9 @@ Las leen todos los agentes del piso antes de su tarea. Lo que vale para toda la 
 11. **Se verifica que no se perdió información:** conteos y comprobaciones antes y después, con los resultados escritos en el reporte.
 12. **Cada paso deja su documento** en el estado del piso, y cada vuelta del loop deja rastro con su número.
 13. **Máximo 3 vueltas** en el loop de corrección. A la tercera sin resolver, el Líder escala a Juanse con la explicación.
+
+## Repositorios que ya existen
+
+14. Cuando el trabajo es sobre algo que ya existe (mejorar este mismo proyecto, objetivo 1, o mejorar un repositorio externo, objetivo 2) y ya tiene su base de datos, el trabajo es mejorarla sin reemplazarla. Se respeta lo existente (el esquema, las convenciones de nombres, los índices, las migraciones y su orden, las políticas de acceso), ningún cambio toca datos reales sin probarse antes en una copia y sin aprobación, no se agregan dependencias sin preguntar, y se trabaja con cambios pequeños dentro del alcance del encargo. Si algo existente es un problema, se reporta y se pregunta antes de cambiarlo. Lo que el repositorio no define (retención, volumen esperado, ventanas de mantenimiento) se pregunta al Líder; no se inventa.
+
+Cuando el encargo empieza una base de datos desde cero (objetivo 2), no hay nada existente que respetar: el esquema y el motor salen del encargo, y lo que no diga se pregunta al Líder.
