@@ -34,7 +34,7 @@ sys.path.insert(0, str(RAIZ_CLAUDE / "arnes" / "motor"))
 from perfil import cargar_perfiles  # noqa: E402
 
 PISO = "ai-engineering"
-PISOS = {"ai-engineering": "AI Engineering", "frontend-ux": "Frontend y UX", "backend-apis": "Backend y APIs"}
+PISOS = {"ai-engineering": "AI Engineering y LLMOps", "frontend-ux": "Frontend y UX", "backend-apis": "Backend y APIs"}
 NIVELES = ("bajo", "medio", "alto")
 POR_QUE = {
     "opus": "Decide o revisa cosas difíciles de deshacer (diseño, plan, seguridad), así que se paga el modelo más capaz.",

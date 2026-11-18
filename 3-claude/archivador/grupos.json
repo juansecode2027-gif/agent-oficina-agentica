@@ -6,10 +6,10 @@
       {"id": "frontend-ux", "nombre": "Frontend & UX"},
       {"id": "backend-apis", "nombre": "Backend & APIs"},
       {"id": "datos-sql", "nombre": "Datos & SQL"},
-      {"id": "devops-cloud", "nombre": "DevOps & Cloud"}
+      {"id": "devops-cloud", "nombre": "DevOps y LLMOps de producción"}
     ]},
-    {"id": "ai-engineer", "nombre": "AI Engineer", "oficinas": [
-      {"id": "ai-engineering", "nombre": "AI Engineering"},
+    {"id": "ai-engineer", "nombre": "AI Engineer y LLMOps", "oficinas": [
+      {"id": "ai-engineering", "nombre": "AI Engineering y LLMOps"},
       {"id": "costos-eficiencia", "nombre": "Costos & Eficiencia"}
     ]},
     {"id": "sede", "nombre": "Sede", "oficinas": [

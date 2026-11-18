@@ -1,4 +1,4 @@
-# Piso AI Engineering · cómo se construye un piso
+# Piso AI Engineering y LLMOps · cómo se construye un piso
 
 **Estado:** propuesta, 2026-11-10. Decisión A39.
 
