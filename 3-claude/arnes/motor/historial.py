@@ -9,7 +9,9 @@ Qué lleva un resumen (todo derivado de la traza):
   - de la corrida: piso, orquestación, estado final, vueltas, tokens, duración, un código corto del repositorio (nunca su nombre);
   - de cada paso: agente, modelo, intento, tokens, turnos, tiempo, costo estimado y caché, y la versión de su ficha;
   - de cada revisión: la rúbrica con su versión y su hash, y la calificación criterio por criterio (ids, cumple o no, sin calificar);
-  - las vueltas de corrección y las aprobaciones.
+  - las vueltas de corrección y las aprobaciones;
+  - si quedó cerrada, cuántas veces se reanudó y qué pasos se cortaron a medias (A68). Una corrida sin cierre se puede exportar
+    igual: sale con estado «sin cerrar» y sus pasos sin terminar en `pasos_cortados`.
 Qué NO lleva, a propósito: el resumen de cada paso, el nombre de los documentos, el nombre del repositorio, rutas, ni evidencia de hallazgos.
 
 Uso (desde la raíz del repositorio):
@@ -36,7 +38,7 @@ CARPETA_HISTORIAL = RAIZ_CLAUDE / "evals" / "historial"
 # eventos que se unen al paso que los produjo (el motor los marca con su paso y su agente)
 DEL_PASO = ("uso_claude_code", "ficha_aplicada", "rubrica_aplicada", "calificacion_rubrica", "fuentes_verificadas")
 YA_TRATADOS = {"corrida_iniciada", "corrida_terminada", "paso_iniciado", "paso_terminado", "correccion", "aprobacion_respondida",
-               "ruta_modelo", "ruta_pasos", "tamano_medido", *DEL_PASO}
+               "ruta_modelo", "ruta_pasos", "tamano_medido", "corrida_reanudada", *DEL_PASO}
 
 
 def codigo_corto(nombre: str | None) -> str | None:
@@ -56,7 +58,10 @@ def resumen_de_corrida(eventos: list[dict]) -> dict:
     if not eventos:
         raise ValueError("la traza no tiene eventos")
     inicio = next((e for e in eventos if e["tipo"] == "corrida_iniciada"), {})
-    fin = next((e for e in reversed(eventos) if e["tipo"] == "corrida_terminada"), {})
+    # el cierre vale solo si después no se reanudó (una corrida pausada y retomada tiene dos cierres: manda el último)
+    i_fin = max((i for i, e in enumerate(eventos) if e["tipo"] == "corrida_terminada"), default=-1)
+    i_rea = max((i for i, e in enumerate(eventos) if e["tipo"] == "corrida_reanudada"), default=-1)
+    fin = eventos[i_fin] if i_fin > i_rea else {}
     pasos: list[dict] = []
     ultimo: dict[tuple, dict] = {}
     for e in eventos:
@@ -89,15 +94,24 @@ def resumen_de_corrida(eventos: list[dict]) -> dict:
                     for e in eventos if e["tipo"] == "correccion"]
     aprobaciones = [{"etiqueta": e.get("etiqueta"), "aprobada": bool(e.get("aprobada")), "desde": e.get("desde")}
                     for e in eventos if e["tipo"] == "aprobacion_respondida"]
+    reanudaciones = [{"ts": e.get("ts"), "desde_estado": e.get("desde_estado"), "pasos_recuperados": e.get("pasos_recuperados", 0),
+                      "aprobaciones_recuperadas": e.get("aprobaciones_recuperadas", 0), "tokens_recuperados": e.get("tokens_recuperados", 0),
+                      "pasos_cortados": e.get("pasos_cortados", [])} for e in eventos if e["tipo"] == "corrida_reanudada"]
+    # lo que se cortó a medias: se pagó y no dejó resultado (sus tokens no se conocen, el proceso murió antes de contarlos)
+    cortados = [c for r in reanudaciones for c in r["pasos_cortados"]]
+    if not fin:
+        from puntos_control import pasos_sin_terminar   # import local: el historial no depende de los puntos para lo demás
+        cortados += pasos_sin_terminar(eventos)
     otros = Counter(e["tipo"] for e in eventos if e["tipo"] not in YA_TRATADOS)
     router = _router(eventos, pasos)
     return {
         "version": VERSION_HISTORIAL,
         "corrida": eventos[0]["corrida"], "piso": eventos[0].get("piso"), "orquestacion": eventos[0].get("orquestacion"),
-        "repositorio_codigo": codigo_corto(inicio.get("repositorio")),
+        "repositorio_codigo": codigo_corto(inicio.get("repositorio")), "caso": inicio.get("caso"),
         "inicio": inicio.get("ts") or eventos[0].get("ts"), "fin": fin.get("ts") or eventos[-1].get("ts"),
         "segundos": _segundos(inicio.get("ts") or eventos[0].get("ts"), fin.get("ts") or eventos[-1].get("ts")),
         "estado": fin.get("estado", "sin cerrar"), "vueltas": fin.get("vueltas", 0), "tokens": fin.get("tokens", sum(p["tokens"] for p in pasos)),
+        "cerrada": bool(fin), "reanudaciones": reanudaciones, "pasos_cortados": cortados,
         "pasos": pasos, "correcciones": correcciones, "aprobaciones": aprobaciones, "router": router, "otros_eventos": dict(sorted(otros.items())),
     }
 

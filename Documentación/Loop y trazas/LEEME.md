@@ -6,7 +6,7 @@ Documentación de teoría sobre los **cuatro loops** de un agente y sobre las **
 |---|---|
 | [guia-agent-loop-v1.17-2026-11-07.md](guia-agent-loop-v1.17-2026-11-07.md) | La guía en Markdown, para que los agentes la lean con menos tokens |
 | [guia-agent-loop-v1.17-2026-11-07.html](guia-agent-loop-v1.17-2026-11-07.html) | La misma guía con su formato original, para leerla en el navegador |
-| [mapa-de-piezas-de-los-loops.md](mapa-de-piezas-de-los-loops.md) | Mapa de las 26 piezas de los cuatro loops y sus conexiones, para escanear repositorios externos |
+| [mapa-de-piezas-de-los-loops.md](mapa-de-piezas-de-los-loops.md) | Mapa de las 26 piezas de los cuatro loops (más 14 complementarias), sus conexiones y qué loop manda sobre cuál, para escanear repositorios externos |
 
 ## Qué trae la guía
 

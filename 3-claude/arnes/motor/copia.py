@@ -8,8 +8,11 @@ dentro de la copia (un `git status` solo lo daría por limpio).
 """
 from __future__ import annotations
 
+import os
+import re
 import shutil
 import subprocess
+import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -26,8 +29,9 @@ class Copia:
     base: str         # sha del commit del que parte la copia
 
 
-def _git(carpeta: Path, *args: str, check: bool = True) -> subprocess.CompletedProcess:
-    r = subprocess.run(["git", "-C", str(carpeta), *args], capture_output=True, text=True, encoding="utf-8")
+def _git(carpeta: Path, *args: str, check: bool = True, env: dict | None = None) -> subprocess.CompletedProcess:
+    r = subprocess.run(["git", "-C", str(carpeta), *args], capture_output=True, text=True, encoding="utf-8",
+                       env={**os.environ, **env} if env else None)
     if check and r.returncode != 0:
         raise CopiaError(f"git {' '.join(args)} falló: {(r.stderr or r.stdout).strip()}")
     return r
@@ -92,6 +96,41 @@ def revertir(copia: Copia, rutas: list[str]) -> list[str]:
             (copia.ruta / ruta).unlink(missing_ok=True)
         hechas.append(ruta)
     return hechas
+
+
+def instantanea(copia: Copia, nombre: str) -> dict:
+    """Foto de la copia tal como está ahora (lo guardado con commit, lo cambiado y lo nuevo sin seguimiento; no lo que Git ignora).
+    Es un commit aparte que no mueve la rama ni toca el índice de la copia. Queda guardado en `refs/puntos-de-control/<nombre>`
+    para que Git no lo borre. Sirve para reanudar una corrida desde el estado exacto en que la dejó el último paso (A68)."""
+    if not re.fullmatch(r"[A-Za-z0-9_\-]+(/[A-Za-z0-9_\-]+)*", nombre):
+        raise CopiaError(f"nombre de punto de control no válido: {nombre!r}")
+    head = _git(copia.ruta, "rev-parse", "HEAD").stdout.strip()
+    fd, indice = tempfile.mkstemp(prefix="indice-punto-")
+    os.close(fd)
+    os.unlink(indice)   # git crea el índice temporal desde cero
+    try:
+        env = {"GIT_INDEX_FILE": indice}
+        _git(copia.ruta, "read-tree", "HEAD", env=env)
+        _git(copia.ruta, "add", "-A", env=env)
+        arbol = _git(copia.ruta, "write-tree", env=env).stdout.strip()
+    finally:
+        Path(indice).unlink(missing_ok=True)
+    foto = _git(copia.ruta, "-c", "user.name=motor", "-c", "user.email=motor@oficina.local", "commit-tree", arbol, "-p", head,
+                "-m", f"punto de control {nombre}").stdout.strip()
+    _git(copia.ruta, "update-ref", f"refs/puntos-de-control/{nombre}", foto)
+    return {"head": head, "foto": foto}
+
+
+def restaurar(copia: Copia, punto: dict) -> None:
+    """Deja la copia exactamente como en la foto: deshace lo que hizo un paso que quedó a medias.
+    No toca lo que Git ignora (por ejemplo el índice del RAG sembrado)."""
+    head, foto = punto["head"], punto["foto"]
+    _git(copia.ruta, "reset", "-q", "--hard", head)
+    _git(copia.ruta, "clean", "-fdq")
+    _git(copia.ruta, "checkout", foto, "--", ".")
+    for ruta in _partir_z(_git(copia.ruta, "diff", "--name-only", "-z", "--diff-filter=D", head, foto).stdout):
+        (copia.ruta / ruta).unlink(missing_ok=True)
+    _git(copia.ruta, "reset", "-q")   # lo restaurado queda como cambio sin guardar, igual que estaba
 
 
 def retirar_copia(copia: Copia, borrar_rama: bool = False) -> None:

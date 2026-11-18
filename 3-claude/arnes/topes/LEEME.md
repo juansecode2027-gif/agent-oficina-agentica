@@ -4,6 +4,7 @@ Aquí vive lo que dice **cuánto puede gastar cada agente y con qué modelo**. L
 
 | Archivo | Qué es |
 |---|---|
+| [modelos--frontend-ux.md](modelos--frontend-ux.md) y [modelos--backend-apis.md](modelos--backend-apis.md) | La misma tabla para Frontend y para Backend (decisión A65). **Se generan, no se editan a mano** |
 | [modelos.md](modelos.md) | La tabla de modelos por agente de AI Engineering: modelo, tope, por qué, costo estimado por paso y **evidencia**. **Se genera, no se edita a mano.** |
 | [estimador_gasto.py](estimador_gasto.py) | Calcula cuánto costaría un recorrido y cuánto bajaría si algún agente cambiara de modelo, sin gastar tokens, y regenera `modelos.md` |
 | `evidencia-modelos.json` | (Aún no existe.) Aquí se anota el resultado del experimento de modelos, por agente. Cuando exista, `modelos.md` lo muestra |
@@ -14,7 +15,8 @@ Aquí vive lo que dice **cuánto puede gastar cada agente y con qué modelo**. L
 ```
 python -I 3-claude/arnes/topes/estimador_gasto.py             # escenarios de ahorro
 python -I 3-claude/arnes/topes/estimador_gasto.py --meta 20   # qué cambios bajan el costo al menos 20 %
-python -I 3-claude/arnes/topes/estimador_gasto.py --escribir  # regenera modelos.md
+python -I 3-claude/arnes/topes/estimador_gasto.py --escribir  # regenera las tablas de los tres departamentos
+python -I 3-claude/arnes/topes/estimador_gasto.py --piso backend-apis --meta 20
 python -I -m unittest discover -s 3-claude/arnes/topes/pruebas
 ```
 

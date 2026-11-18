@@ -7,7 +7,8 @@ Qué hace:
   - topes de tokens por llamada y por trabajo;
   - interruptor de pausa (un archivo);
   - puertas de aprobación humana, antes de un paso o como paso propio;
-  - una traza por cada evento.
+  - una traza por cada evento;
+  - puntos de control después de cada grupo y cada aprobación, para retomar una corrida cortada (A68).
 
 Qué NO hace: llamar a Claude (lo hace el ejecutor), decidir la ruta ni escribir los documentos
 de los agentes. Cada ejecución del motor es de un solo piso, con su propio estado.
@@ -25,6 +26,7 @@ from ejecutor import Ejecutor, EjecutorFallo, Resultado
 from solicitudes import registrar as registrar_solicitudes
 from solicitudes import texto_aprobacion
 from perfil import Perfil
+from puntos_control import PuntosDeControl, Reanudacion, ReanudacionDesviada, resultado_de_dict
 from router import Router
 from topes import Presupuesto, TopeExcedido, tope_por_trabajo
 from trazas import Trazas
@@ -89,7 +91,8 @@ def validar_grafo(grafo: dict, perfiles: dict[str, Perfil]) -> None:
 class Motor:
     def __init__(self, grafo: dict, perfiles: dict[str, Perfil], ejecutor: Ejecutor, trazas: Trazas,
                  aprobador: Aprobador, archivo_pausa: Path | None = None, presupuesto: Presupuesto | None = None,
-                 carpeta_solicitudes: Path | None = None, router: Router | None = None):
+                 carpeta_solicitudes: Path | None = None, router: Router | None = None,
+                 puntos: PuntosDeControl | None = None, reanudacion: Reanudacion | None = None):
         validar_grafo(grafo, perfiles)
         if trazas is None:
             raise ValueError("las trazas siempre están encendidas: el motor no corre sin una traza (decisión A37)")
@@ -109,13 +112,59 @@ class Motor:
         self.router = router                # decide modelo y opcionales por tamaño; en modo sombra solo anota (A50)
         self._omitidos_por_router: set[str] = set()
         self._lock = threading.Lock()
+        # Reanudar (A68): mientras quedan puntos guardados, el motor recorre el grafo con ellos, sin llamar a nadie y sin
+        # escribir en la traza (esos eventos ya están en el tramo anterior). Al primer pedido sin punto, sigue en vivo.
+        self.puntos = puntos
+        self._reanudacion = reanudacion
+        self._por_recuperar: list[dict] = list(reanudacion.puntos) if reanudacion else []
+        self._reproduciendo = reanudacion is not None
+        self._recuperados = {"pasos": 0, "aprobaciones": 0}
 
     # ---------- utilidades ----------
     def _ev(self, tipo: str, **campos) -> None:
+        if self._reproduciendo:   # recorriendo lo ya guardado: esos eventos ya están en la traza
+            return
         self.trazas.emitir(tipo, piso=self.grafo["piso"], orquestacion=self.grafo["id"], **campos)
 
     def _pausada(self) -> bool:
+        if self._reproduciendo:   # la pausa se mira de nuevo cuando la corrida sigue en vivo
+            return False
         return bool(self.archivo_pausa and self.archivo_pausa.exists())
+
+    # ---------- reanudar (A68) ----------
+    def _desviada(self, pedido: str) -> ReanudacionDesviada:
+        guardado = self._por_recuperar[0] if self._por_recuperar else None
+        que = ("nada" if guardado is None else f"la aprobación «{guardado['etiqueta']}»" if guardado["tipo"] == "aprobacion"
+               else "el grupo " + "+".join(f"{x['paso']}#{x['intento']}" for x in guardado["pasos"]))
+        return ReanudacionDesviada(f"al reanudar, el motor pidió {pedido} y lo guardado sigue con {que}. Algo cambió entre el corte y la "
+                                   "reanudación (el grafo, una ficha o las reglas del router): no se mezclan dos corridas distintas")
+
+    def _en_vivo(self) -> None:
+        """Se acabó lo guardado: desde aquí la corrida sigue de verdad, y queda dicho en la traza desde dónde se retomó."""
+        if not self._reproduciendo:
+            return
+        if self._por_recuperar:
+            raise self._desviada("seguir en vivo")
+        self._reproduciendo = False
+        r = self._reanudacion
+        self._ev("corrida_reanudada", desde_estado=r.desde_estado, resumen=r.motivo or None, pasos_recuperados=self._recuperados["pasos"],
+                 aprobaciones_recuperadas=self._recuperados["aprobaciones"], tokens_recuperados=self.presupuesto.usado, vueltas=self.vueltas,
+                 pasos_cortados=r.pasos_cortados)
+        if r.al_pasar_a_vivo:
+            r.al_pasar_a_vivo()
+
+    def _recuperar_grupo(self, pasos: list[dict]) -> list[Resultado] | None:
+        """Los resultados guardados de este grupo, o None si ya no queda nada guardado."""
+        if not self._por_recuperar:
+            return None
+        esperado = sorted((p["id"], self._intentos.get(p["id"], 0) + 1) for p in pasos)
+        punto = self._por_recuperar[0]
+        if punto["tipo"] != "grupo" or sorted((x["paso"], x["intento"]) for x in punto["pasos"]) != esperado:
+            raise self._desviada("el grupo " + "+".join(f"{p}#{i}" for p, i in esperado))
+        self._por_recuperar.pop(0)
+        por_id = {x["paso"]: resultado_de_dict(x["resultado"]) for x in punto["pasos"]}
+        self._recuperados["pasos"] += len(pasos)
+        return [self._ejecutar_paso(p, recuperado=por_id[p["id"]]) for p in pasos]
 
     def _terminar(self, estado: str, detalle: str = "") -> Corrida:
         if self._preguntas:  # preguntas que nadie llegó a mostrarle a Juanse: no se pierden en silencio
@@ -123,14 +172,26 @@ class Motor:
         if self._solicitudes and self.carpeta_solicitudes:
             archivos = registrar_solicitudes(self._solicitudes, self.carpeta_solicitudes, self.trazas.corrida)
             self._ev("solicitudes_registradas", cantidad=len(self._solicitudes), archivos=[a.name for a in archivos])
+        self._en_vivo()   # si todo lo guardado se recorrió y la corrida termina ya, igual queda dicho que se reanudó
         self._ev("corrida_terminada", estado=estado, tokens=self.presupuesto.usado, vueltas=self.vueltas, resumen=detalle)
         self.trazas.cerrar()
         return Corrida(estado, self.trazas.corrida, self.vueltas, self.presupuesto.usado, detalle)
 
     def _aprobar(self, etiqueta: str, detalle: str = "") -> bool:
+        if self._reproduciendo:
+            if self._por_recuperar:   # Juanse ya respondió esta antes del corte: no se le vuelve a preguntar
+                punto = self._por_recuperar[0]
+                if punto["tipo"] != "aprobacion" or punto["etiqueta"] != etiqueta:
+                    raise self._desviada(f"la aprobación «{etiqueta}»")
+                self._por_recuperar.pop(0)
+                self._recuperados["aprobaciones"] += 1
+                return bool(punto["aprobada"])
+            self._en_vivo()
         self._ev("aprobacion_pedida", etiqueta=etiqueta)
         ok = self.aprobador.pedir(etiqueta, detalle)
         self._ev("aprobacion_respondida", etiqueta=etiqueta, aprobada=ok, desde=getattr(self.aprobador, "desde", None))
+        if self.puntos:
+            self.puntos.guardar_aprobacion(etiqueta, ok, getattr(self.aprobador, "motivo", None), getattr(self.aprobador, "desde", None))
         return ok
 
     def _pendientes_para_decidir(self, es_final: bool) -> str:
@@ -146,7 +207,7 @@ class Motor:
             self._ev("solicitudes_en_aprobacion", cantidad=len(self._solicitudes))
         return "\n\n".join(partes)
 
-    def _ejecutar_paso(self, paso: dict) -> Resultado:
+    def _ejecutar_paso(self, paso: dict, recuperado: Resultado | None = None) -> Resultado:
         perfil = self.perfiles[paso["agente"]]
         with self._lock:
             intento = self._intentos.get(paso["id"], 0) + 1
@@ -158,7 +219,12 @@ class Motor:
             if dec.aplicada:
                 perfil = replace(perfil, modelo=dec.modelo_router)
         self._ev("paso_iniciado", paso=paso["id"], agente=perfil.id, modelo=perfil.modelo, intento=intento, vuelta=self.vueltas)
-        res = self.ejecutor.ejecutar(perfil, paso, intento)
+        if recuperado is None:
+            res = self.ejecutor.ejecutar(perfil, paso, intento)
+        else:   # resultado guardado antes del corte: el ejecutor solo rehace su memoria (lo que ya hicieron los pasos anteriores)
+            res = recuperado
+            if hasattr(self.ejecutor, "recuperar"):
+                self.ejecutor.recuperar(perfil, paso, intento, res)
         with self._lock:
             try:
                 self.presupuesto.registrar(perfil.id, res.tokens, perfil.tope_tokens_por_llamada)
@@ -172,10 +238,19 @@ class Motor:
         return res
 
     def _ejecutar_grupo(self, pasos: list[dict]) -> list[Resultado]:
+        if self._reproduciendo:
+            recuperados = self._recuperar_grupo(pasos)
+            if recuperados is not None:
+                return recuperados
+            self._en_vivo()
         if len(pasos) == 1:
-            return [self._ejecutar_paso(pasos[0])]
-        with ThreadPoolExecutor(max_workers=len(pasos)) as pool:
-            return [f.result() for f in [pool.submit(self._ejecutar_paso, p) for p in pasos]]
+            resultados = [self._ejecutar_paso(pasos[0])]
+        else:
+            with ThreadPoolExecutor(max_workers=len(pasos)) as pool:
+                resultados = [f.result() for f in [pool.submit(self._ejecutar_paso, p) for p in pasos]]
+        if self.puntos:   # el grupo entero terminó: su resultado ya no se vuelve a pagar si la corrida se corta después
+            self.puntos.guardar_grupo([(p["id"], p["agente"], self._intentos[p["id"]], r) for p, r in zip(pasos, resultados)], self.presupuesto.usado)
+        return resultados
 
     def _agrupar(self, pasos: list[dict]) -> list[list[dict]]:
         grupos: list[list[dict]] = []
@@ -188,9 +263,12 @@ class Motor:
         return grupos
 
     # ---------- corrida ----------
-    def correr(self, repo: str = "") -> Corrida:
+    def correr(self, repo: str = "", caso: str | None = None) -> Corrida:
+        """Corre el grafo. Con `reanudacion`, recorre primero lo guardado (sin gastar) y sigue en vivo desde el corte.
+        `caso`: el id del caso de prueba que se corre (por ejemplo f01), para comparar versiones sobre lo mismo (pruebas de regresión, A67)."""
+        extra = {"caso": caso} if caso else {}
         self._ev("corrida_iniciada", repositorio=repo, vueltas_maximas=self.grafo.get("vueltas_maximas", 3),
-                 tope_trabajo=self.presupuesto.tope_trabajo)
+                 tope_trabajo=self.presupuesto.tope_trabajo, **extra)
         if self.router and self.router.freno_motivo:   # el freno apagó el router: queda dicho en la traza, con su porqué
             self._ev("router_freno", resumen=self.router.freno_motivo)
         pasos = self.grafo["pasos"]

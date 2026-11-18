@@ -16,6 +16,10 @@ Una traza no se puede crear sin decir de qué oficina y orquestación es.
 
 Las trazas están SIEMPRE encendidas (decisión A37): el motor exige una y no hay forma de apagarla.
 
+TRAMOS (corridas reanudadas, decisión A68): una corrida cortada se retoma en un archivo nuevo junto al primero,
+`<corrida>--r1.jsonl`, `--r2`… El primero nunca se reabre (al cerrar queda de solo lectura). Los eventos de un tramo
+siguen la numeración (`seq`) del anterior y llevan el mismo id de corrida: `leer()` los devuelve juntos, en orden.
+
 Formato: JSON Lines (un objeto por línea). Los campos usan nombres neutros (corrida, paso, agente,
 modelo, tokens, estado, inicio/fin) para poder exportarlos después a LangSmith o Langfuse sin rehacer
 nada; el motor no depende de ninguno.
@@ -39,6 +43,7 @@ RAIZ_CLAUDE = Path(__file__).resolve().parents[2]
 RAIZ_EPISODICA = Path(os.environ.get("OFICINA_RAIZ_TRAZAS") or RAIZ_CLAUDE / "memoria" / "episodica")
 MAX_RESUMEN = 280
 _SEGMENTO = re.compile(r"[A-Za-z0-9_\-]+")
+_TRAMO = re.compile(r"--r(\d+)$")
 
 _SECRETOS = [
     re.compile(r"sk-[A-Za-z0-9_\-]{16,}"),
@@ -84,6 +89,24 @@ def buscar(corrida: str, raiz: Path | None = None, capa: str = "crudas") -> Path
     return next(base.rglob(f"{corrida}.jsonl"), None) if base.exists() else None
 
 
+def es_tramo(nombre: str) -> bool:
+    """True si el nombre (sin .jsonl) es un tramo de reanudación (`<corrida>--r1`) y no una corrida propia."""
+    return bool(_TRAMO.search(nombre))
+
+
+def tramos(corrida: str, raiz: Path | None = None) -> list[Path]:
+    """Los archivos de una corrida en orden: el primero y sus tramos de reanudación (--r1, --r2…)."""
+    primero = buscar(corrida, raiz)
+    if primero is None:
+        return []
+    extra = []
+    for f in primero.parent.glob(f"{corrida}--r*.jsonl"):
+        m = _TRAMO.search(f.stem)
+        if m and f.stem == f"{corrida}--r{m.group(1)}":
+            extra.append((int(m.group(1)), f))
+    return [primero] + [f for _, f in sorted(extra)]
+
+
 class TrazaCerrada(RuntimeError):
     pass
 
@@ -99,11 +122,39 @@ class Trazas:
             raise FileExistsError(f"ya existe una traza para la corrida {corrida}: las crudas no se sobrescriben")
         self.carpeta = self.raiz / "crudas" / carpeta_orquestacion(piso, orquestacion)
         self.carpeta.mkdir(parents=True, exist_ok=True)
-        self.ruta = self.carpeta / f"{corrida}.jsonl"
-        self._seq = 0
+        self._abrir(self.carpeta / f"{corrida}.jsonl", 0)
+
+    def _abrir(self, ruta: Path, seq: int) -> None:
+        self.ruta = ruta
+        self._seq = seq
         self._cerrada = False
         self._lock = threading.Lock()
         self._archivo = open(self.ruta, "a", encoding="utf-8", newline="\n")
+
+    @classmethod
+    def reanudar(cls, corrida: str, piso: str, orquestacion: str, raiz: Path | None = None) -> "Trazas":
+        """Abre el tramo siguiente de una corrida que ya tiene traza (decisión A68). No toca los archivos anteriores:
+        escribe en `<corrida>--rN.jsonl`, con la numeración siguiente a la del último evento."""
+        _seguro(corrida, "el id de corrida")
+        raiz = Path(raiz or RAIZ_EPISODICA)
+        previos = tramos(corrida, raiz)
+        if not previos:
+            raise FileNotFoundError(f"no hay traza de la corrida {corrida}: no hay nada que reanudar")
+        carpeta = raiz / "crudas" / carpeta_orquestacion(piso, orquestacion)
+        if previos[0].parent.resolve() != carpeta.resolve():
+            raise ValueError(f"la traza de {corrida} es de otra oficina u orquestación: las trazas no se mezclan")
+        ultimo = 0
+        for f in previos:
+            with open(f, encoding="utf-8") as h:
+                for linea in h:
+                    if linea.strip():
+                        ultimo = max(ultimo, int(json.loads(linea).get("seq", 0)))
+        for f in previos:   # un tramo que quedó abierto (proceso cortado) se cierra ahora: ya nadie escribe en él
+            os.chmod(f, stat.S_IREAD)
+        t = cls.__new__(cls)
+        t.corrida, t.piso, t.orquestacion, t.raiz, t.carpeta = corrida, piso, orquestacion, raiz, carpeta
+        t._abrir(carpeta / f"{corrida}--r{len(previos)}.jsonl", ultimo)
+        return t
 
     @classmethod
     def de_grafo(cls, grafo: dict, corrida: str, raiz: Path | None = None) -> "Trazas":
@@ -126,6 +177,12 @@ class Trazas:
             self._archivo.flush()
             return evento
 
+    def soltar(self) -> None:
+        """Suelta el archivo sin cerrar la traza (el proceso se corta): queda abierta para reanudarla después (A68)."""
+        with self._lock:
+            if not self._archivo.closed:
+                self._archivo.close()
+
     def cerrar(self) -> None:
         with self._lock:
             if self._cerrada:
@@ -136,11 +193,15 @@ class Trazas:
 
 
 def leer(corrida: str, raiz: Path | None = None) -> list[dict]:
-    ruta = buscar(corrida, raiz)
-    if ruta is None:
+    """Todos los eventos de la corrida, con sus tramos de reanudación, en orden."""
+    rutas = tramos(corrida, raiz)
+    if not rutas:
         raise FileNotFoundError(f"no hay traza cruda de la corrida {corrida}")
-    with open(ruta, encoding="utf-8") as f:
-        return [json.loads(linea) for linea in f if linea.strip()]
+    eventos = []
+    for ruta in rutas:
+        with open(ruta, encoding="utf-8") as f:
+            eventos += [json.loads(linea) for linea in f if linea.strip()]
+    return eventos
 
 
 def copiar_a_trabajo(corrida: str, raiz: Path | None = None) -> Path:
@@ -151,8 +212,8 @@ def copiar_a_trabajo(corrida: str, raiz: Path | None = None) -> Path:
         raise FileNotFoundError(f"no hay traza cruda de la corrida {corrida}")
     destino = base / "trabajo" / origen.relative_to(base / "crudas")
     destino.parent.mkdir(parents=True, exist_ok=True)
-    if not destino.exists():
-        destino.write_text(origen.read_text(encoding="utf-8"), encoding="utf-8", newline="\n")
+    if not destino.exists():   # con sus tramos de reanudación, si los tiene
+        destino.write_text("".join(f.read_text(encoding="utf-8") for f in tramos(corrida, base)), encoding="utf-8", newline="\n")
     return destino
 
 

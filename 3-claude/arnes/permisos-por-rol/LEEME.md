@@ -2,7 +2,9 @@
 
 Qué herramientas del catálogo (`3-claude/catalogo-herramientas/herramientas/`) lleva cada agente. Es la parte del arnés que convierte lo que dice el perfil («no puedo editar», «solo pruebo») en un candado: el ejecutor le pasa a cada agente **solo** sus herramientas, y el motor valida que las reglas se cumplan (`3-claude/arnes/motor/permisos.py`).
 
-Un archivo por piso. Hoy: [`frontend-ux.json`](frontend-ux.json).
+Un archivo por piso. Hoy: [`ai-engineering.json`](ai-engineering.json) y [`frontend-ux.json`](frontend-ux.json).
+
+**Pisos sin permisos todavía:** `backend-apis`, `datos-sql`, `marketing-digital` y `recepcion-triaje`. Sin su archivo el ejecutor no corre: `EjecutorClaudeCode` lanza «faltan permisos por rol» y `correr_fabrica.py` dice que el piso no está listo. Escribirlos es parte de construir el arnés de ese piso, antes de la primera corrida real.
 
 ## Frontend
 

@@ -24,3 +24,11 @@ Las leen todos los agentes del piso antes de su tarea. Lo que vale para toda la 
 12. Accesible con teclado, con contraste suficiente y textos alternativos.
 13. Responsive en los tamaños que pida el proyecto.
 14. Los colores, tipografías y espacios salen del branding del proyecto; no se inventan en cada pantalla.
+
+## Repositorios que ya existen
+
+15. Cuando el trabajo es sobre algo que ya existe (mejorar este mismo proyecto, objetivo 1, o mejorar un repositorio externo, objetivo 2) y ya tiene su stack, su branding, su estructura y sus convenciones, el trabajo es mejorarlo sin reemplazarlo. Se respeta lo existente (stack, branding, estructura, convenciones, componentes reutilizables, rutas y navegación, manejo de estado y datos, textos e idiomas, pruebas y despliegue), no se agregan dependencias sin preguntar, las mejoras visuales se hacen con sus valores y no con otros, y se trabaja con cambios pequeños dentro del alcance del encargo. Si algo existente es un problema, se reporta y se pregunta antes de cambiarlo. Lo que el repositorio no define (navegadores, metas de rendimiento, nivel de accesibilidad) se pregunta al Líder; no se inventa.
+
+Cuando el encargo empieza un repositorio desde cero o convierte un artefacto en un proyecto (objetivo 2), no hay nada existente que respetar: el stack, el branding y la estructura salen del encargo, y lo que no diga se pregunta al Líder (regla 6).
+
+Las rúbricas del piso comprueban por código el stack, el branding y la estructura (R2, R3 y R4); lo demás lo revisa el juez con evidencia. El diagnóstico del Analista de interfaz es la referencia de lo que el repositorio ya tenía.

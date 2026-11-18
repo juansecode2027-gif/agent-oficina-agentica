@@ -37,7 +37,7 @@ Quién revisa su trabajo, o de quién revisa él.
 A quién y en qué caso.
 
 ## 9. Instrucciones
-El texto que recibe el modelo al correr. Corto, en segunda persona, sin repetir lo que ya está en `compartidos/reglas.md`.
+El texto que recibe el modelo al correr. Corto, en segunda persona, sin repetir lo que ya está en `compartidos/reglas.md`. Las reglas ya llegan en el contexto del agente: no le pidas que abra ese archivo.
 
 ---
 Historial: 0.1.0 (<fecha>) borrador inicial.

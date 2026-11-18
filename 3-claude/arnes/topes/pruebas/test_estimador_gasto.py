@@ -62,11 +62,12 @@ class Costos(unittest.TestCase):
 
 
 class TablaDeModelos(unittest.TestCase):
-    def test_modelos_md_no_se_queda_distinto_de_las_fichas(self):
-        """Si cambia una ficha, el costo medido o el grafo, hay que regenerar el archivo: `estimador_gasto.py --escribir`."""
-        esperado = E.modelos_md()
-        actual = (RAIZ_CLAUDE / "arnes" / "topes" / "modelos.md").read_text(encoding="utf-8")
-        self.assertEqual(actual.strip(), esperado.strip(), "modelos.md está desactualizado: corre estimador_gasto.py --escribir")
+    def test_las_tablas_no_se_quedan_distintas_de_las_fichas(self):
+        """Si cambia una ficha, el costo medido, el grafo o el historial, hay que regenerar: `estimador_gasto.py --escribir`."""
+        for piso in E.PISOS:
+            esperado = E.modelos_md(piso=piso)
+            actual = (RAIZ_CLAUDE / "arnes" / "topes" / E.archivo_md(piso)).read_text(encoding="utf-8")
+            self.assertEqual(actual.strip(), esperado.strip(), f"{E.archivo_md(piso)} está desactualizado: corre estimador_gasto.py --escribir")
 
     def test_cada_agente_aparece_con_su_modelo_su_tope_y_su_evidencia_pendiente(self):
         md = E.modelos_md()
@@ -100,6 +101,77 @@ class TablaDeModelos(unittest.TestCase):
                 (RAIZ_CLAUDE / "memoria/panel/mediciones-fabrica.json").read_text(encoding="utf-8"), encoding="utf-8")
             (raiz / "arnes/topes/evidencia-modelos.json").write_text(json.dumps({"lider-ai-engineering": {"fecha": "2026-11-21", "resumen": "Sigue en Opus"}}), encoding="utf-8")
             self.assertIn("Sigue en Opus (2026-11-21)", E.modelos_md(raiz))
+
+
+
+def paso(agente, usd, ms, nombre="x"):
+    return {"paso": nombre, "agente": agente, "intento": 1, "tokens": 1000, "costo_estimado_usd": usd, "duracion_ms": ms}
+
+
+class TablaPorDepartamento(unittest.TestCase):
+    """A65: el punto M1 (modelo, precisión, costo y latencia) para AI Engineering, Frontend y Backend."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
+        self.addCleanup(self.tmp.cleanup)
+        self.hist = Path(self.tmp.name)
+
+    def corrida(self, cid, pasos, correcciones=(), piso="frontend-ux"):
+        (self.hist / f"{cid}.json").write_text(json.dumps({"version": 1, "corrida": cid, "piso": piso, "inicio": "2026-11-16T10:00:00",
+                                                           "pasos": pasos, "correcciones": list(correcciones)}), encoding="utf-8")
+
+    def fila(self, filas, id_):
+        return next(f for f in filas if f["id"] == id_)
+
+    def test_los_tres_departamentos_tienen_sus_agentes_y_modelos(self):
+        cuenta = {p: (len(E.agentes(piso=p)), sum(1 for a in E.agentes(piso=p) if a["modelo"] == "opus")) for p in E.PISOS}
+        self.assertEqual(cuenta, {"ai-engineering": (12, 3), "frontend-ux": (7, 1), "backend-apis": (8, 3)})
+
+    def test_sin_corridas_costo_y_latencia_salen_de_la_prueba_de_humo_y_el_acierto_sin_datos(self):
+        f = self.fila(E.tabla_modelos(piso="frontend-ux", historial=self.hist), "ingeniero-componentes")
+        self.assertEqual(f["costo"]["fuente"], "prueba de humo")
+        self.assertEqual((f["latencia"]["fuente"], f["latencia"]["min_s"], f["latencia"]["max_s"]), ("prueba de humo", 9, 18))
+        self.assertIsNone(f["acierto"]["valor"])
+        self.assertEqual(f["acierto"]["motivo"], "sin datos todavía")
+
+    def test_los_que_solo_revisan_no_se_miden_con_devoluciones(self):
+        filas = E.tabla_modelos(piso="frontend-ux", historial=self.hist)
+        self.assertIn("calibrar al juez", self.fila(filas, "revisor-calidad")["acierto"]["motivo"])
+        self.assertIn("calibrar al juez", self.fila(filas, "tester-frontend")["acierto"]["motivo"])
+        self.assertEqual(self.fila(filas, "disenador-ux-ui")["acierto"]["motivo"], "sin datos todavía")   # también hace la maqueta
+
+    def test_con_corridas_salen_la_mediana_de_costo_y_latencia_y_el_acierto(self):
+        self.corrida("c1", [paso("ingeniero-componentes", 0.10, 20_000)], [{"paso": "pruebas", "vuelta": 1, "responsables": ["ingeniero-componentes"]}])
+        self.corrida("c2", [paso("ingeniero-componentes", 0.12, 30_000)])
+        self.corrida("c3", [paso("ingeniero-componentes", 0.20, 70_000)])
+        f = self.fila(E.tabla_modelos(piso="frontend-ux", historial=self.hist), "ingeniero-componentes")
+        self.assertEqual(f["costo"], {"fuente": "corridas", "mediana_usd": 0.12, "pasos": 3})
+        self.assertEqual(f["latencia"], {"fuente": "corridas", "mediana_s": 30.0, "max_s": 70.0, "pasos": 3})
+        self.assertEqual(f["acierto"], {"valor": 0.667, "aceptadas": 2, "corridas": 3})
+
+    def test_un_costo_que_falta_no_se_cuenta_como_cero(self):
+        self.corrida("c1", [paso("ingeniero-componentes", None, None), paso("ingeniero-componentes", 0.3, 10_000, "y")])
+        f = self.fila(E.tabla_modelos(piso="frontend-ux", historial=self.hist), "ingeniero-componentes")
+        self.assertEqual((f["costo"]["mediana_usd"], f["costo"]["pasos"]), (0.3, 1))
+
+    def test_las_corridas_de_otro_departamento_no_cuentan(self):
+        self.corrida("a1", [paso("ingeniero-componentes", 9.0, 99_000)], piso="ai-engineering")
+        f = self.fila(E.tabla_modelos(piso="frontend-ux", historial=self.hist), "ingeniero-componentes")
+        self.assertEqual(f["costo"]["fuente"], "prueba de humo")
+
+    def test_la_tabla_md_muestra_las_cuatro_columnas_del_checklist(self):
+        self.corrida("c1", [paso("lider-frontend", 0.14, 12_500)])
+        md = E.modelos_md(piso="frontend-ux", historial=self.hist)
+        self.assertIn("| Costo por paso (US$) | Latencia por paso | Acierto al primer intento |", md)
+        fila = next(l for l in md.splitlines() if l.startswith("| Líder Frontend |"))
+        self.assertIn("0,140 (mediana de 1 pasos)", fila)
+        self.assertIn("12,5 s (mediana; máx. 12,5 s)", fila)
+        self.assertIn("100 % (1 de 1 corridas)", fila)
+        self.assertIn("Con datos de corridas reales: 1 de 7", md)
+
+    def test_un_solo_opus_se_llama_por_su_nombre(self):
+        esc = E.escenarios(piso="frontend-ux")
+        self.assertEqual([e["nombre"] for e in esc], ["Hoy", "Pasar a Sonnet: Líder Frontend"])
 
 
 if __name__ == "__main__":

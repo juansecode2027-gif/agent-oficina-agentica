@@ -7,6 +7,7 @@ Corre el loop de **un piso** (nivel 2 del arnés, decisión A18). Es código det
 | `motor.py` | Recorre el grafo: pasos en orden, grupos en paralelo, loops de corrección, puertas de aprobación y pausa |
 | `perfil.py` | Lee el encabezado de un perfil de agente (id, rol, modelo, tope) |
 | `topes.py` | Tope por llamada (40.000) y por trabajo `(agentes + 6) × 40.000` |
+| `comparador.py` | Pruebas de regresión (A67): compara las corridas de un mismo caso con dos versiones de una ficha, una rúbrica o un modelo y escribe el reporte «mejoró / empeoró / igual». Lee el historial, no gasta tokens y no aplica nada |
 | `trazas.py` | Escribe la memoria episódica en tres capas y tapa secretos |
 | `permisos.py` | Permisos por rol: qué herramientas del catálogo lleva cada agente, qué rutas puede editar y la validación de las reglas (quien escribe nunca verifica, rutas sin pisarse) |
 | `aprobacion.py` | Aprobación humana: terminal, fija (pruebas) o por el estado (la responde otro canal) |
@@ -36,6 +37,20 @@ python -I 3-claude/arnes/motor/estado_cli.py pendientes --piso recepcion-triaje 
 python -I 3-claude/arnes/motor/estado_cli.py responder 1 si --desde centro
 python -I 3-claude/arnes/motor/estado_cli.py consultas                   # tokens por piso y agente, correcciones
 ```
+
+## Corridas recuperables (decisión A68, punto O6)
+
+Una corrida que se corta (Ctrl+C, un apagón, un paso que falla o la pausa) se retoma **sin volver a pagar lo que ya se hizo**.
+
+- **Puntos de control** (`puntos_control.py`): después de cada grupo de pasos que termina (un paso solo, o un grupo en paralelo completo) se guarda el resultado completo de cada paso y una foto de la copia en Git (`copia.instantanea`, en `refs/puntos-de-control/…`, sin mover la rama). Cada respuesta tuya a una aprobación también se guarda. Viven en `arnes/estado-local/corridas/<id>/puntos-de-control/`, que Git ignora y el respaldo mensual sí copia.
+- **Reanudar**: el motor recorre el grafo desde el principio con lo guardado, sin llamar a ningún agente ni escribir en la traza, y así rehace su estado exacto: vueltas, opcionales activados, router, presupuesto y correcciones pendientes. Al primer pedido que no está guardado sigue en vivo y anota `corrida_reanudada` (de qué estado venía, cuántos pasos y aprobaciones se recuperaron, tokens ya gastados y qué paso se cortó).
+- **Repetir un paso no duplica nada** (O8): antes de seguir, la copia vuelve a la foto del último punto (`copia.restaurar`), así que lo que el paso cortado dejó a medias se deshace.
+- **La traza no se edita**: la reanudación escribe un tramo nuevo, `<corrida>--r1.jsonl`, con la numeración siguiente. `leer()` devuelve todos los tramos juntos; el índice SQLite y el historial los tratan como una sola corrida.
+- **Si algo cambió** entre el corte y la reanudación (el grafo, una ficha que cambia el flujo o las reglas del router), el motor lo detecta (`ReanudacionDesviada`) y no sigue: mezclar dos corridas daría datos falsos.
+- **Historial**: una corrida sin cierre se exporta con estado «sin cerrar»; una reanudada lleva `reanudaciones` y `pasos_cortados` (los que se pagaron y no dejaron resultado; sus tokens no se conocen porque el proceso murió antes de contarlos).
+- Se reanuda una corrida **interrumpida, pausada o fallida**. Aprobada, rechazada y escalada ya son una decisión; con tope, hay que lanzarla de nuevo con un tope mayor.
+
+Límite honesto: lo que estaba a medias al cortarse se repite entero. Un grupo en paralelo se guarda solo cuando terminan todos sus pasos; si se corta con uno hecho y otro no, se repiten los dos.
 
 ## Reglas que hace cumplir
 
@@ -125,4 +140,36 @@ python -I 3-claude/arnes/motor/router_informe.py --propuesta   # qué cambiaría
 3. Aprobación por el panel visual (Gemini).
 4. Script que lee las trazas y propone mejoras (memoria procedimental).
 
-Límites de esta versión: las corridas no se reanudan tras un corte; la pausa se revisa entre pasos, no durante uno; el motor todavía no pide la cola (la usa quien lance las corridas).
+Límites de esta versión: una corrida cortada se reanuda desde el último grupo terminado (A68), no desde la mitad de un paso; la pausa se revisa entre pasos, no durante uno; el motor todavía no pide la cola (la usa quien lance las corridas).
+
+## Pruebas de regresión (decisión A67, punto L3)
+
+Responde: **¿este cambio mejoró o empeoró el trabajo del departamento?** Sirve para cualquier piso (AI Engineering, Frontend, Backend…).
+
+**Cómo se hace una prueba, paso a paso**
+1. Elige un caso pequeño y repetible (los casos de prueba de cada departamento, por ejemplo `f01`).
+2. Corre ese caso **varias veces con la versión de antes**, marcándolo: `correr_fabrica.py frontend-ux --caso f01 --real`. Con 3 corridas por lado alcanza para una primera lectura.
+3. Cambia lo que quieres probar (la ficha de un agente, una rúbrica o su modelo). La versión nueva queda anotada sola en la traza.
+4. Corre el mismo caso **otras 3 veces**.
+5. Compara: `python -I 3-claude/arnes/motor/comparador.py --piso frontend-ux --caso f01 --agente lider-frontend --a 0.1.0 --b 0.2.0 --escribir`. Con `--que modelo` compara modelos, y con `--corridas-a` y `--corridas-b` compara corridas que eliges por su id.
+
+**Qué compara:** la calidad de la rúbrica, los tokens, el costo (equivalente en API), las devoluciones, las fuentes falsas, las vueltas y qué parte de las corridas se aprobó, más los tokens por agente.
+
+**Qué dice**
+
+| Veredicto | Cuándo |
+|---|---|
+| ❌ Empeoró | La calidad baja más de 1 punto, suben las devoluciones o las fuentes falsas, o baja la parte de corridas aprobadas. **Aunque ahorre tokens** |
+| ✅ Mejoró | No empeoró en nada y la calidad sube al menos 1 punto o los tokens bajan al menos 5 % |
+| ◐ Igual | Ninguna diferencia supera esas tolerancias |
+| — Sin datos | A un lado le faltan corridas |
+
+Con menos de 3 corridas por lado el veredicto lleva «poca evidencia». Un total de costo incompleto queda vacío, no en cero.
+
+**Límites honestos**
+- **Cada corrida real gasta de tu plan.** Una comparación son al menos 6 corridas por caso: se lanzan solo con el visto bueno de Juanse.
+- **Es tan confiable como la rúbrica y el juez.** Mientras el juez no esté calibrado, la calidad es una señal, no una medida firme.
+- **No aplica nada.** La versión ganadora la aprueba Juanse (`registro.py aprobar`).
+- Las corridas de antes del 2026-11-15 no traen el caso: no se pueden agrupar por caso, solo por ids.
+- Reportes en `3-claude/evals/comparaciones/<piso>/` (`.md` y `.json`).
+

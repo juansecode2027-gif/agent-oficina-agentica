@@ -15,6 +15,8 @@ Gasta del plan, por eso `--real` es obligatorio: sin él solo muestra lo que har
 from __future__ import annotations
 
 import argparse
+import hashlib
+import json
 import os
 import subprocess
 import sys
@@ -30,7 +32,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(RAIZ_CLAUDE / "arnes" / "motor"))
 
 from aprobacion import AprobadorEstado, AprobadorFijo, AprobadorTerminal  # noqa: E402
-from copia import crear_copia  # noqa: E402
+from copia import Copia, crear_copia, instantanea, restaurar  # noqa: E402
+from puntos_control import REANUDABLES, PuntosDeControl, Reanudacion, cortar_antes_de, estado_previo, pasos_sin_terminar  # noqa: E402
+from solicitudes import estado_de  # noqa: E402
 from ejecutor_claude_code import EjecutorClaudeCode, descubrir_claude, enfoques_disponibles  # noqa: E402
 from estado import Estado  # noqa: E402
 from historial import CARPETA_HISTORIAL, exportar as exportar_historial  # noqa: E402
@@ -71,6 +75,12 @@ class ConProgreso:
             raise
         self.salida(f"  ✓ {paso['id']} · {round(time.time() - t0)} s · {miles(r.tokens)} tokens nuevos")
         return r
+
+    def recuperar(self, perfil, paso, intento, res):
+        """Un paso que ya estaba hecho antes del corte: no se llama a Claude (reanudar, A68)."""
+        self.salida(f"  ↺ {paso['id']} · {perfil.nombre} · intento {intento} · recuperado (0 tokens nuevos)")
+        if hasattr(self.ejecutor, "recuperar"):
+            self.ejecutor.recuperar(perfil, paso, intento, res)
 
 
 def correr_pruebas_de_la_copia(ruta: Path) -> dict:
@@ -124,22 +134,156 @@ def en_temporal(ruta: Path) -> bool:
         return False
 
 
+def _piso(piso: str, tope_paso: int) -> tuple[dict, dict]:
+    perfiles = {k: replace(v, tope_tokens_por_llamada=tope_paso) for k, v in cargar_perfiles(RAIZ_CLAUDE / "departamentos" / piso / "agentes").items()}
+    grafo = next(g for g in (cargar_grafo(f) for f in sorted((RAIZ_CLAUDE / "arnes" / "grafo").glob("*.json"))) if g["piso"] == piso and g["id"] == piso)
+    return perfiles, grafo
+
+
+def huella_grafo(grafo: dict) -> str:
+    return hashlib.sha256(json.dumps(grafo, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()[:16]
+
+
+def carpeta_solicitudes_por_defecto() -> Path:
+    return RAIZ_CLAUDE / "catalogo-herramientas" / "solicitudes"
+
+
 def correr(piso: str, encargo: str, *, repo: Path = RAIZ_REPO, claude_exe: str | None = None, aprobador=None, tope_paso: int = TOPE_PASO,
            max_turnos: int = MAX_TURNOS, timeout: int = 1200, corrida: str | None = None, raiz_corridas: Path | None = None,
            raiz_trazas: Path | None = None, carpeta_solicitudes: Path | None = None, correr_pruebas: bool = True, runner=subprocess.run,
            salida=print, estado: Estado | None = None, sembrar: tuple[str, ...] = ("3-claude/db/rag.sqlite",),
-           carpeta_historial: Path | None = None, usar_router: bool = True, reglas_router: Path | None = None, enfoque: str | None = None) -> dict:
-    perfiles = {k: replace(v, tope_tokens_por_llamada=tope_paso) for k, v in cargar_perfiles(RAIZ_CLAUDE / "departamentos" / piso / "agentes").items()}
-    grafo = next(g for g in (cargar_grafo(f) for f in sorted((RAIZ_CLAUDE / "arnes" / "grafo").glob("*.json"))) if g["piso"] == piso and g["id"] == piso)
+           carpeta_historial: Path | None = None, usar_router: bool = True, reglas_router: Path | None = None, enfoque: str | None = None,
+           caso: str | None = None) -> dict:
+    perfiles, grafo = _piso(piso, tope_paso)
     corrida = corrida or f"fab-{piso}-{datetime.now():%Y%m%d-%H%M%S}"
     base = (raiz_corridas or raiz_corridas_por_defecto()) / corrida
     copia = crear_copia(repo, base / "copia", f"corrida/{corrida}", sembrar=sembrar)
     docs = base / "documentos"
     salida(f"Copia de trabajo: {copia.ruta}\nRama: {copia.rama}\nDocumentos de los agentes: {docs}\n")
+    puntos = PuntosDeControl(base / "puntos-de-control", foto=lambda nombre: instantanea(copia, nombre))
+    # cómo se lanzó: con esto `--reanudar` la vuelve a armar igual (el encargo queda local, junto a la copia, nunca en Git)
+    puntos.guardar_meta({"piso": piso, "encargo": encargo, "repo": str(Path(repo).resolve()), "copia": str(copia.ruta), "rama": copia.rama,
+                         "base": copia.base, "tope_paso": tope_paso, "max_turnos": max_turnos, "timeout": timeout, "correr_pruebas": correr_pruebas,
+                         "usar_router": usar_router, "reglas_router": str(reglas_router) if reglas_router else None, "enfoque": enfoque,
+                         "caso": caso, "grafo": huella_grafo(grafo), "inicio": datetime.now().isoformat(timespec="seconds")})
+    trazas = Trazas.de_grafo(grafo, corrida, raiz_trazas)
+    return _correr_motor(piso=piso, encargo=encargo, perfiles=perfiles, grafo=grafo, corrida=corrida, copia=copia, docs=docs, trazas=trazas,
+                         puntos=puntos, reanudacion=None, pendiente=None, repo=repo, claude_exe=claude_exe, aprobador=aprobador, max_turnos=max_turnos,
+                         timeout=timeout, raiz_trazas=raiz_trazas, carpeta_solicitudes=carpeta_solicitudes, correr_pruebas=correr_pruebas, runner=runner,
+                         salida=salida, estado=estado, carpeta_historial=carpeta_historial, usar_router=usar_router, reglas_router=reglas_router,
+                         enfoque=enfoque, caso=caso)
+
+
+class NoSePuedeReanudar(RuntimeError):
+    pass
+
+
+def plan_de_reanudacion(corrida: str, *, raiz_corridas: Path | None = None, raiz_trazas: Path | None = None, completar: str | None = None,
+                        carpeta_solicitudes: Path | None = None) -> dict:
+    """Qué se haría al reanudar, SIN tocar nada: de dónde viene la corrida, qué se recupera gratis y qué se vuelve a correr.
+    Lanza NoSePuedeReanudar con el motivo si no se puede."""
+    base = (raiz_corridas or raiz_corridas_por_defecto()) / corrida
+    puntos = PuntosDeControl(base / "puntos-de-control") if (base / "puntos-de-control").is_dir() else None
+    meta = puntos.meta() if puntos else {}
+    if not meta:
+        raise NoSePuedeReanudar(f"la corrida {corrida} no tiene puntos de control en {base}: es de antes de A68, de otra carpeta (--raiz-corridas) o no es de la fábrica")
+    try:
+        eventos = leer(corrida, raiz_trazas)
+    except FileNotFoundError:
+        raise NoSePuedeReanudar(f"no encuentro la traza de {corrida} (¿estaba en otra carpeta? usa --raiz-trazas)") from None
+    previo = estado_previo(eventos)
+    try:
+        _, grafo = _piso(meta["piso"], meta["tope_paso"])
+    except (FileNotFoundError, StopIteration):
+        raise NoSePuedeReanudar(f"el piso {meta['piso']} ya no tiene agentes o grafo") from None
+    if huella_grafo(grafo) != meta.get("grafo"):
+        raise NoSePuedeReanudar("el grafo del piso cambió desde que empezó la corrida: reanudarla mezclaría dos procesos distintos. Lánzala de nuevo")
+    if not Path(meta["copia"]).is_dir():
+        raise NoSePuedeReanudar(f"la copia de trabajo ya no existe ({meta['copia']}): sin ella no hay dónde seguir")
+    todos = puntos.todos()
+    plan = {"corrida": corrida, "piso": meta["piso"], "meta": meta, "desde_estado": previo, "base": base, "puntos": puntos, "eventos": eventos}
+    if completar:
+        if previo == "interrumpida":
+            raise NoSePuedeReanudar("la corrida quedó cortada: primero retómala con --reanudar (sin --completar)")
+        try:
+            antes, punto = cortar_antes_de(todos, completar)
+        except ValueError as e:
+            raise NoSePuedeReanudar(str(e)) from None
+        paso = next(x for x in punto["pasos"] if x["paso"] == completar)
+        solicitudes = paso["resultado"].get("solicitudes") or []
+        if not solicitudes:
+            raise NoSePuedeReanudar(f"el paso {completar} no dejó solicitudes: no hay una parte pendiente que completar")
+        carpeta = carpeta_solicitudes if carpeta_solicitudes is not None else carpeta_solicitudes_por_defecto()
+        sin_aprobar = [f"[{s.get('tipo')}] {s.get('pedido')} ({estado_de(s.get('tipo', 'otro'), s.get('pedido', ''), carpeta) or 'sin archivo'})"
+                       for s in solicitudes if estado_de(s.get("tipo", "otro"), s.get("pedido", ""), carpeta) != "aprobada"]
+        if sin_aprobar:
+            raise NoSePuedeReanudar("estas solicitudes del paso no están aprobadas todavía (estado en catalogo-herramientas/solicitudes/): " + "; ".join(sin_aprobar))
+        partes = "; ".join(f"[{s.get('tipo')}] {s.get('pedido')}" + (f": quedó sin hacer {s['parte_pendiente']}" if s.get("parte_pendiente") else "") for s in solicitudes)
+        plan.update({"recuperar": antes, "reemplazar": todos[len(antes):], "agente": paso["agente"],
+                     "pendiente": (paso["agente"], "Completa la parte de tu trabajo que quedó sin hacer porque te faltaba algo que Juanse ya aprobó "
+                                   f"(ya está en tus permisos): {partes}"),
+                     "cortados": [], "motivo": f"completar {completar}: solicitudes aprobadas"})
+    else:
+        if previo not in REANUDABLES:
+            raise NoSePuedeReanudar(f"la corrida quedó «{previo}»: eso ya es una decisión, no un corte. Se reanuda una corrida interrumpida, pausada o fallida"
+                                    + (" (con tope: lánzala de nuevo con un tope mayor)" if previo == "tope" else ""))
+        plan.update({"recuperar": todos, "reemplazar": [], "pendiente": None, "cortados": pasos_sin_terminar(eventos), "motivo": f"reanudada desde «{previo}»"})
+    grupos = [p for p in plan["recuperar"] if p["tipo"] == "grupo"]
+    plan["pasos_recuperados"] = [f"{x['paso']}#{x['intento']}" for g in grupos for x in g["pasos"]]
+    plan["aprobaciones_recuperadas"] = sum(1 for p in plan["recuperar"] if p["tipo"] == "aprobacion")
+    plan["tokens_recuperados"] = grupos[-1]["tokens_usados"] if grupos else 0
+    plan["foto"] = next((g["foto"] for g in reversed(grupos) if g.get("foto")), None) or {"head": meta["base"], "foto": meta["base"]}
+    return plan
+
+
+def describir_plan(plan: dict, salida=print) -> None:
+    salida(f"Corrida {plan['corrida']} ({plan['piso']}): quedó «{plan['desde_estado']}».")
+    salida(f"  Se recuperan sin gastar: {len(plan['pasos_recuperados'])} paso(s) ({', '.join(plan['pasos_recuperados']) or 'ninguno'}), "
+           f"{plan['aprobaciones_recuperadas']} aprobación(es) tuya(s) y {miles(plan['tokens_recuperados'])} tokens ya gastados.")
+    for c in plan["cortados"]:
+        salida(f"  ↺ {c['paso']} (intento {c['intento']}) se cortó a medias: se repite entero, desde la copia como la dejó el paso anterior.")
+    if plan.get("pendiente"):
+        salida(f"  ✚ {plan['agente']} completa lo que quedó pendiente; lo que venía después de su paso se vuelve a correr "
+               f"({len(plan['reemplazar'])} punto(s) anteriores quedan guardados aparte, no se borran).")
+    salida("  Lo demás sigue en vivo, con tus aprobaciones como siempre.")
+
+
+def reanudar(corrida: str, *, completar: str | None = None, claude_exe: str | None = None, aprobador=None, raiz_corridas: Path | None = None,
+             raiz_trazas: Path | None = None, carpeta_solicitudes: Path | None = None, runner=subprocess.run, salida=print,
+             estado: Estado | None = None, carpeta_historial: Path | None = None) -> dict:
+    """Retoma una corrida cortada (o completa un paso tras aprobar sus solicitudes, P30) sin volver a pagar lo que ya se hizo (A68)."""
+    plan = plan_de_reanudacion(corrida, raiz_corridas=raiz_corridas, raiz_trazas=raiz_trazas, completar=completar, carpeta_solicitudes=carpeta_solicitudes)
+    describir_plan(plan, salida)
+    meta, puntos = plan["meta"], plan["puntos"]
+    perfiles, grafo = _piso(meta["piso"], meta["tope_paso"])
+    copia = Copia(Path(meta["copia"]), Path(meta["repo"]), meta["rama"], meta["base"])
+    if plan["reemplazar"]:   # P30: los puntos de después del paso quedan guardados aparte (no se borran) y ya no se recorren
+        aparte = puntos.carpeta / f"reemplazados-{datetime.now():%Y%m%d-%H%M%S}"
+        aparte.mkdir()
+        for p in plan["reemplazar"]:
+            f = next(puntos.carpeta.glob(f"{p['n']:04d}-*.json"))
+            f.rename(aparte / f.name)
+    restaurar(copia, plan["foto"])   # lo que el paso cortado dejó a medias en la copia se deshace: repetirlo no duplica nada
+    puntos = PuntosDeControl(puntos.carpeta, foto=lambda nombre: instantanea(copia, nombre))
+    trazas = Trazas.reanudar(corrida, grafo["piso"], grafo["id"], raiz_trazas)
+    reanudacion = Reanudacion(plan["recuperar"], "completar" if completar else plan["desde_estado"], plan["cortados"], plan["motivo"])
+    return _correr_motor(piso=meta["piso"], encargo=meta["encargo"], perfiles=perfiles, grafo=grafo, corrida=corrida, copia=copia,
+                         docs=plan["base"] / "documentos", trazas=trazas, puntos=puntos, reanudacion=reanudacion, pendiente=plan["pendiente"],
+                         repo=Path(meta["repo"]), claude_exe=claude_exe, aprobador=aprobador, max_turnos=meta["max_turnos"], timeout=meta["timeout"],
+                         raiz_trazas=raiz_trazas, carpeta_solicitudes=carpeta_solicitudes, correr_pruebas=meta["correr_pruebas"], runner=runner,
+                         salida=salida, estado=estado, carpeta_historial=carpeta_historial, usar_router=meta["usar_router"],
+                         reglas_router=Path(meta["reglas_router"]) if meta.get("reglas_router") else None, enfoque=meta.get("enfoque"),
+                         caso=meta.get("caso"))
+
+
+def _correr_motor(*, piso, encargo, perfiles, grafo, corrida, copia, docs, trazas, puntos, reanudacion, pendiente, repo, claude_exe, aprobador,
+                  max_turnos, timeout, raiz_trazas, carpeta_solicitudes, correr_pruebas, runner, salida, estado, carpeta_historial, usar_router,
+                  reglas_router, enfoque, caso=None) -> dict:
     real = EjecutorClaudeCode(claude_exe=claude_exe or descubrir_claude(), piso=piso, perfiles=perfiles, permisos=cargar_permisos(piso),
                               catalogo=cargar_catalogo(), copia=copia, docs=docs, encargo=encargo, grafo=grafo, timeout=timeout, runner=runner,
                               max_turnos=max_turnos, enfoque=enfoque, pruebas=correr_pruebas_de_la_copia if correr_pruebas else None)
-    trazas = Trazas.de_grafo(grafo, corrida, raiz_trazas)
+    if reanudacion and pendiente:
+        reanudacion.al_pasar_a_vivo = lambda: real.agregar_pendiente(*pendiente)
     router = cargar_router(piso, set(perfiles), reglas_router, carpeta_historial) if usar_router else None
     if router and router.freno_motivo:
         salida(f"⚠ Router frenado: vuelve a sombra por esto: {router.freno_motivo}. Para activarlo de nuevo hay que cambiar reglas-router.json con tu aprobación.\n")
@@ -147,10 +291,21 @@ def correr(piso: str, encargo: str, *, repo: Path = RAIZ_REPO, claude_exe: str |
         salida(f"Router: modo {router.modo}" + (" (decide y anota; los agentes siguen con el modelo de su ficha)" if router.modo == "sombra" else "") + "\n")
     motor = Motor(grafo, perfiles, ConProgreso(real, salida), trazas, aprobador or AprobadorTerminal(),
                   archivo_pausa=RAIZ_CLAUDE / "arnes" / "estado-local" / "PAUSA",
-                  carpeta_solicitudes=carpeta_solicitudes if carpeta_solicitudes is not None else RAIZ_CLAUDE / "catalogo-herramientas" / "solicitudes",
-                  router=router)
+                  carpeta_solicitudes=carpeta_solicitudes if carpeta_solicitudes is not None else carpeta_solicitudes_por_defecto(),
+                  router=router, puntos=puntos, reanudacion=reanudacion)
     try:
-        r = motor.correr(repo=Path(repo).name)
+        r = motor.correr(repo=Path(repo).name, caso=caso)
+    except BaseException:
+        trazas.soltar()
+        # el proceso se corta (Ctrl+C, un error): lo hecho no se pierde. Queda el historial parcial y cómo retomarla
+        if carpeta_historial is not None:
+            try:
+                salida(f"Historial parcial (sin cerrar): {exportar_historial(corrida, raiz_trazas, carpeta_historial)}")
+            except Exception:  # noqa: BLE001
+                pass
+        salida(f"\n⚠ La corrida {corrida} se cortó. Lo terminado quedó en sus puntos de control. Para seguir sin repetirlo:\n"
+               f"  python -I 3-claude/agentes-sdk/correr_fabrica.py --reanudar {corrida} --real")
+        raise
     finally:
         if estado:
             estado.indexar(corrida)
@@ -177,14 +332,18 @@ def imprimir_tablero(res: dict, salida=print) -> None:
     pendientes = [e for e in res["eventos"] if e["tipo"] in ("solicitudes_registradas", "preguntas_sin_mostrar", "preguntas_en_aprobacion")]
     for e in pendientes:
         salida(f"  ⚠ {e['tipo'].replace('_', ' ')}: {e.get('cantidad', '')}")
+    if res["estado"] in REANUDABLES:
+        salida(f"\n↺ Se puede retomar sin repetir lo hecho: python -I 3-claude/agentes-sdk/correr_fabrica.py --reanudar {res['corrida']} --real")
     salida(f"\nEl trabajo quedó en la rama `{res['rama']}`, copia en {res['copia']}.\n"
            "Para integrarlo hay que revisarla y unirla a mano (integración automática: concepto 21 del checklist, pendiente).")
 
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("piso", help="identificador del piso, por ejemplo ai-engineering")
-    g = ap.add_mutually_exclusive_group(required=True)
+    ap.add_argument("piso", nargs="?", help="identificador del piso, por ejemplo ai-engineering (no hace falta con --reanudar)")
+    ap.add_argument("--reanudar", metavar="CORRIDA", help="retoma una corrida interrumpida, pausada o fallida sin repetir lo ya hecho (A68)")
+    ap.add_argument("--completar", metavar="PASO", help="con --reanudar: rehace solo ese paso y lo que viene después, tras aprobar sus solicitudes (P30)")
+    g = ap.add_mutually_exclusive_group()
     g.add_argument("--encargo", help="qué construir o mejorar, en palabras simples")
     g.add_argument("--encargo-archivo", help="un archivo .md con el encargo")
     g.add_argument("--encargo-de-prueba", action="store_true", help="el encargo de la primera prueba: las 6 preguntas que falla el RAG")
@@ -199,12 +358,19 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--raiz-trazas", help="dónde guardar las trazas crudas (por defecto, junto al código; o OFICINA_RAIZ_TRAZAS)")
     ap.add_argument("--raiz-corridas", help="dónde guardar copias y documentos (por defecto, arnes/estado-local; o OFICINA_RAIZ_CORRIDAS)")
     ap.add_argument("--enfoque", help="enfoque de rúbrica del repositorio (tokens, procesos, tokens-procesos, objetivo, calidad-seguridad); sin él, la rúbrica base del piso")
+    ap.add_argument("--caso", help="id del caso de prueba (por ejemplo f01): marca la corrida para compararla con otra versión (A67)")
     ap.add_argument("--sin-router", action="store_true", help="corre sin el router (ni siquiera en modo sombra)")
     ap.add_argument("--sin-historial", action="store_true", help="no escribir el resumen limpio en 3-claude/evals/historial/")
     ap.add_argument("--permitir-temporal", action="store_true", help="correr aunque las trazas o las corridas queden en la carpeta temporal (se pueden perder)")
     args = ap.parse_args(argv)
 
-    encargo = ENCARGO_DE_PRUEBA if args.encargo_de_prueba else (Path(args.encargo_archivo).read_text(encoding="utf-8") if args.encargo_archivo else args.encargo)
+    if args.completar and not args.reanudar:
+        ap.error("--completar va con --reanudar <corrida>")
+    if args.reanudar:
+        return _main_reanudar(args)
+    if not args.piso or not (args.encargo or args.encargo_archivo or args.encargo_de_prueba):
+        ap.error("falta el piso y el encargo (--encargo, --encargo-archivo o --encargo-de-prueba), o usa --reanudar <corrida>")
+    encargo =ENCARGO_DE_PRUEBA if args.encargo_de_prueba else (Path(args.encargo_archivo).read_text(encoding="utf-8") if args.encargo_archivo else args.encargo)
     try:
         perfiles = cargar_perfiles(RAIZ_CLAUDE / "departamentos" / args.piso / "agentes")
         grafo = next(g for g in (cargar_grafo(f) for f in sorted((RAIZ_CLAUDE / "arnes" / "grafo").glob("*.json"))) if g["piso"] == args.piso and g["id"] == args.piso)
@@ -245,7 +411,34 @@ def main(argv: list[str] | None = None) -> int:
         res = correr(args.piso, encargo, repo=Path(args.repo), aprobador=aprobador, tope_paso=args.tope_paso, max_turnos=args.max_turnos,
                      timeout=args.timeout, correr_pruebas=not args.sin_pruebas, estado=estado, corrida=corrida, raiz_trazas=raiz_trazas,
                      raiz_corridas=raiz_corridas, carpeta_historial=None if args.sin_historial else CARPETA_HISTORIAL,
-                     usar_router=not args.sin_router, enfoque=args.enfoque)
+                     usar_router=not args.sin_router, enfoque=args.enfoque, caso=args.caso)
+    finally:
+        if estado:
+            estado.close()
+    imprimir_tablero(res)
+    return 0 if res["estado"] == "aprobada" else 1
+
+
+def _main_reanudar(args) -> int:
+    raiz_trazas = Path(args.raiz_trazas) if args.raiz_trazas else None
+    raiz_corridas = Path(args.raiz_corridas) if args.raiz_corridas else None
+    try:
+        plan = plan_de_reanudacion(args.reanudar, raiz_corridas=raiz_corridas, raiz_trazas=raiz_trazas, completar=args.completar)
+    except NoSePuedeReanudar as e:
+        print(f"No se puede reanudar: {e}")
+        return 2
+    if not args.real:
+        describir_plan(plan)
+        print("\nSin --real no se toca nada (ni la copia ni la traza). Con --real sigue de verdad y gasta del plan solo en lo que falta.")
+        return 0
+    estado = Estado() if args.por_estado else None
+    aprobador = AprobadorFijo(True) if args.auto else (AprobadorEstado(estado, args.reanudar, plan["piso"], espera_max=3600) if estado else AprobadorTerminal())
+    try:
+        res = reanudar(args.reanudar, completar=args.completar, aprobador=aprobador, raiz_corridas=raiz_corridas, raiz_trazas=raiz_trazas,
+                       estado=estado, carpeta_historial=None if args.sin_historial else CARPETA_HISTORIAL)
+    except NoSePuedeReanudar as e:
+        print(f"No se puede reanudar: {e}")
+        return 2
     finally:
         if estado:
             estado.close()

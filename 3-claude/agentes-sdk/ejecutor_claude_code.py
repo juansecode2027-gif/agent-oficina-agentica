@@ -166,6 +166,28 @@ def calificacion(rubrica: tuple[str, str, str], criterios: list | None, hallazgo
             "completa": not sin_calificar}
 
 
+_PARA = re.compile(r"\s*\{para:\s*([^}]*)\}\s*$")
+
+
+def reglas_para(texto: str, agente: str) -> str:
+    """Las reglas del piso que le tocan a un agente (decisión A75). Una sección `## Título {para: id-1, id-2}` solo la reciben
+    esos agentes; sin etiqueta, o con `todos`, la reciben todos. Lo que va antes de la primera sección siempre llega.
+    La etiqueta se quita antes de pasarle el texto al modelo. Así hay un solo archivo de reglas por piso y cada agente lee lo suyo."""
+    salida, incluir = [], True
+    for linea in texto.split("\n"):
+        if linea.startswith("## "):
+            m = _PARA.search(linea)
+            if m:
+                destinatarios = {x.strip() for x in m.group(1).split(",") if x.strip()}
+                incluir = "todos" in destinatarios or agente in destinatarios
+                linea = linea[:m.start()].rstrip()
+            else:
+                incluir = True
+        if incluir:
+            salida.append(linea)
+    return "\n".join(salida)
+
+
 class EjecutorClaudeCode:
     def __init__(self, *, claude_exe: str, piso: str, perfiles: dict[str, Perfil], permisos: dict, catalogo: dict[str, dict],
                  copia: Copia, docs: Path, encargo: str, grafo: dict, raiz_claude: Path = RAIZ_CLAUDE,
@@ -206,7 +228,7 @@ class EjecutorClaudeCode:
             f"# Eres {perfil.nombre} (`{perfil.id}`), del piso {self.piso}",
             "Esta es tu ficha. Es tu rol y tus límites; no hagas nada fuera de ella.\n",
             perfil.ruta.read_text(encoding="utf-8"),
-            "\n# Reglas del piso\n" + (reglas.read_text(encoding="utf-8") if reglas.is_file() else "(el piso no tiene reglas compartidas)"),
+            "\n# Reglas del piso\n" + (reglas_para(reglas.read_text(encoding="utf-8"), perfil.id) if reglas.is_file() else "(el piso no tiene reglas compartidas)"),
             "\n# Dónde trabajas",
             "- Tu directorio de trabajo es la copia de la corrida. No salgas de ella. Los repositorios originales no se tocan.",
             f"- Tus documentos de entrega (y solo ellos) van en `{docs_agente.as_posix()}/`.",
@@ -386,6 +408,26 @@ class EjecutorClaudeCode:
             for h in hallazgos:
                 self._pendientes.setdefault(h.get("responsable", ""), []).append(h)
         return res
+
+    def recuperar(self, perfil: Perfil, paso: dict, intento: int, res: Resultado) -> None:
+        """Rehace la memoria del ejecutor con un paso guardado antes del corte, SIN llamar a Claude (reanudar, A68):
+        lo que ya hicieron los pasos anteriores, las correcciones pendientes de cada agente y las fuentes ya verificadas."""
+        archivo = self.docs / perfil.id / f"verificacion-fuentes-{paso['id']}-{intento}.json"
+        veri = json.loads(archivo.read_text(encoding="utf-8")) if archivo.is_file() else []
+        with self._lock:
+            self._pendientes.pop(perfil.id, None)   # al empezar, el paso se llevó sus correcciones (como en armar)
+            self._afirmaciones = [a for a in self._afirmaciones if (a["paso"], a["agente"]) != (paso["id"], perfil.id)]
+            if veri:
+                self._afirmaciones.append({"paso": paso["id"], "agente": perfil.id, **{k: v for k, v in resumen_fuentes(veri).items() if k != "indices_falsos"},
+                                           "falsas": [{"i": v["i"], "tipo": v["tipo"], "motivo": v["motivo"]} for v in veri if v["ok"] is False]})
+            self._historial.append({"paso": paso["id"], "agente": perfil.id, "resumen": res.resumen, "documento": res.documento})
+            for h in res.hallazgos:
+                self._pendientes.setdefault(h.get("responsable", ""), []).append(h)
+
+    def agregar_pendiente(self, agente: str, descripcion: str) -> None:
+        """Una indicación para el próximo paso de ese agente (completar lo que quedó sin hacer, P30)."""
+        with self._lock:
+            self._pendientes.setdefault(agente, []).append({"gravedad": "importante", "responsable": agente, "descripcion": descripcion})
 
     def _tipo_y_pedido(self, x: dict) -> tuple[str, str]:
         herramienta, motivo = x.get("herramienta", ""), str(x.get("motivo", ""))
