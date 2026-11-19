@@ -38,7 +38,8 @@
         "max": 3,
         "vuelve": {
           "ingeniero-migracion-datos": "migracion-copia",
-          "arquitecto-datos": "diseno"
+          "arquitecto-datos": "diseno",
+          "analista-datos": "diagnostico"
         },
         "por_defecto": "migracion-copia",
         "repite_desde_destino": true
@@ -47,7 +48,7 @@
     {
       "id": "aprobar-migracion-real",
       "aprobacion": "Aprobar tocar los datos reales",
-      "detalle": "Juanse ve la lista exacta de qué se toca, cuántos registros, el respaldo verificado y cómo se revierte.",
+      "detalle": "Juanse aplica el guion en la copia y compara los conteos con los que el guion anuncia. Ve la lista exacta de qué se toca, cuántos registros, el respaldo verificado y cómo se revierte. Si los conteos no coinciden, rechaza y dice por qué: vuelve al diseño. Los agentes no aplican nada.",
       "si_rechaza": {
         "vuelve": "diseno",
         "max": 3

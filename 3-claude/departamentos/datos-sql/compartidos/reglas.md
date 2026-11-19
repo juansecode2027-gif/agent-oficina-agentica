@@ -15,9 +15,9 @@ Las leen todos los agentes del piso antes de su tarea. Lo que vale para toda la 
 6. **Quien escribe nunca revisa.** Nadie aprueba su propio trabajo.
 7. **El stack se pregunta, no se asume.** Motor de base de datos, dónde está alojada, cuánto pesa, de dónde vienen los datos, qué herramienta migra y dónde están los respaldos. Cada agente pregunta lo suyo al Líder de datos, que junta las preguntas y se las hace a Juanse una sola vez.
 8. **Solo herramientas del catálogo** del hangar 04.
-9. **Respaldo primero.** No se toca ningún dato sin un respaldo verificado, y todo cambio debe poder deshacerse.
-10. **Doble aprobación para borrar o cambiar datos.** Además de la aprobación del cambio general, cada migración que borra o transforma datos existentes pide la suya, con la lista de qué se toca y cómo se revierte.
-11. **Se verifica que no se perdió información:** conteos y comprobaciones antes y después, con los resultados escritos en el reporte.
+9. **Respaldo primero.** Ningún guion toca datos sin un respaldo que se pueda verificar, y todo cambio debe poder deshacerse: cada migración trae su reversión (un archivo `.down.sql` o un bloque `-- Revertir:`).
+10. **Los agentes escriben, nunca aplican** (decisión A80, igual que Backend): ningún agente se conecta a una base de datos. Los scripts de migración, de reversión y de verificación y los guiones los aplica Juanse, primero en una copia y luego, con la aprobación aparte, en lo real. Las migraciones viven en `supabase/migrations/` y una que ya existía no se edita. **Doble aprobación para borrar o cambiar datos.** Además de la aprobación del cambio general, cada migración que borra o transforma datos existentes pide la suya, con la lista de qué se toca y cómo se revierte.
+11. **Se verifica que no se perdió información:** hay consultas de conteo antes y después para cada tabla tocada (en `supabase/verificacion/`) y el guion dice qué resultado se espera.
 12. **Cada paso deja su documento** en el estado del piso, y cada vuelta del loop deja rastro con su número.
 13. **Máximo 3 vueltas** en el loop de corrección. A la tercera sin resolver, el Líder escala a Juanse con la explicación.
 

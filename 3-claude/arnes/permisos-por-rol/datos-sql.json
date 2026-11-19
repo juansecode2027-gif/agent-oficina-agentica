@@ -1,0 +1,76 @@
+{
+  "piso": "datos-sql",
+  "version": "0.1.0",
+  "fecha": "2026-11-19",
+  "estado": "borrador",
+  "migraciones": "Los agentes escriben las migraciones, sus reversiones y las consultas de verificación; nunca las aplican: ninguna herramienta del catálogo se conecta a una base. Aplicarlas, primero en una copia y luego en lo real, es de Juanse, con el guion que deja el Ingeniero (decisión A80, igual que Backend).",
+  "diagnostico": "Sin conexión a la base, el Analista diagnostica con lo que hay en el repositorio (migraciones, esquema, semillas) y con lo que Juanse entregue de la base (un volcado del esquema o de los conteos). Lo que no pueda ver lo pregunta al Líder.",
+  "agentes": {
+    "lider-datos": {
+      "herramientas": [
+        "leer-archivo",
+        "buscar-archivos",
+        "buscar-texto",
+        "buscar-conocimiento",
+        "escribir-documento",
+        "ver-cambios"
+      ],
+      "por_que": "Coordina, junta las preguntas, escribe el plan y el resumen y mira qué cambió. No escribe scripts ni ejecuta nada."
+    },
+    "analista-datos": {
+      "herramientas": [
+        "leer-archivo",
+        "buscar-archivos",
+        "buscar-texto",
+        "buscar-conocimiento",
+        "escribir-documento"
+      ],
+      "por_que": "Solo lee y escribe su diagnóstico. No toca el esquema ni los datos."
+    },
+    "arquitecto-datos": {
+      "herramientas": [
+        "leer-archivo",
+        "buscar-archivos",
+        "buscar-texto",
+        "buscar-conocimiento",
+        "escribir-documento",
+        "ver-cambios"
+      ],
+      "por_que": "Diseña el modelo nuevo y el camino de migración en un documento. No escribe scripts."
+    },
+    "ingeniero-migracion-datos": {
+      "herramientas": [
+        "leer-archivo",
+        "buscar-archivos",
+        "buscar-texto",
+        "buscar-conocimiento",
+        "escribir-documento",
+        "editar-codigo",
+        "ver-cambios",
+        "guardar-cambios"
+      ],
+      "rutas": {
+        "incluye": [
+          "supabase/migrations/**",
+          "supabase/verificacion/**",
+          "supabase/seed*.sql"
+        ],
+        "excluye": [
+          "supabase/tests/**"
+        ]
+      },
+      "por_que": "Escribe los scripts de migración, de reversión y de verificación y el guion para aplicarlos. No tiene con qué ejecutarlos ni instalar nada."
+    },
+    "revisor-rendimiento-seguridad-datos": {
+      "herramientas": [
+        "leer-archivo",
+        "buscar-archivos",
+        "buscar-texto",
+        "buscar-conocimiento",
+        "escribir-documento",
+        "ver-cambios"
+      ],
+      "por_que": "Revisa con evidencia, solo leyendo: no edita, así no arregla lo que critica."
+    }
+  }
+}

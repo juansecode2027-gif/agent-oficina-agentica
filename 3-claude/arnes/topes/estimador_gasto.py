@@ -13,10 +13,10 @@ Uso (desde la raíz del repositorio):
     python -I 3-claude/arnes/topes/estimador_gasto.py                 # escenarios de ahorro
     python -I 3-claude/arnes/topes/estimador_gasto.py --meta 20       # qué cambios alcanzan −20 %
     python -I 3-claude/arnes/topes/estimador_gasto.py --md            # imprime modelos.md
-    python -I 3-claude/arnes/topes/estimador_gasto.py --escribir      # regenera las tablas de los tres departamentos
+    python -I 3-claude/arnes/topes/estimador_gasto.py --escribir      # regenera las tablas de los cuatro departamentos
     python -I 3-claude/arnes/topes/estimador_gasto.py --md --piso frontend-ux
 
-Las tablas (`modelos.md` de AI Engineering, `modelos--frontend-ux.md` y `modelos--backend-apis.md`) se generan aquí a partir de las fichas y
+Las tablas (`modelos.md` de AI Engineering, `modelos--frontend-ux.md`, `modelos--backend-apis.md` y `modelos--datos-sql.md`) se generan aquí a partir de las fichas y
 del historial de corridas: no se editan a mano, así nunca quedan distintas de lo que corre. Es el punto M1 del checklist de ingeniería agéntica:
 modelo, precisión, costo y latencia por agente (decisión A65).
 """
@@ -35,7 +35,7 @@ from perfil import cargar_perfiles  # noqa: E402
 import nombres  # noqa: E402
 
 PISO = "ai-engineering"
-PISOS = {p: nombres.nombre_de(p) for p in ("ai-engineering", "frontend-ux", "backend-apis")}   # los nombres salen de `departamentos/nombres.json` (A78)
+PISOS = {p: nombres.nombre_de(p) for p in ("ai-engineering", "frontend-ux", "backend-apis", "datos-sql")}   # los nombres salen de `departamentos/nombres.json` (A78)
 NIVELES = ("bajo", "medio", "alto")
 POR_QUE = {
     "opus": "Decide o revisa cosas difíciles de deshacer (diseño, plan, seguridad), así que se paga el modelo más capaz.",
@@ -283,7 +283,7 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--meta", type=float, help="porcentaje de reducción que se busca (por ejemplo 20)")
     ap.add_argument("--md", action="store_true", help="imprime modelos.md")
-    ap.add_argument("--escribir", action="store_true", help="regenera las tablas de los tres departamentos")
+    ap.add_argument("--escribir", action="store_true", help="regenera las tablas de los cuatro departamentos")
     ap.add_argument("--piso", default=PISO, choices=sorted(PISOS), help="el departamento (por defecto ai-engineering)")
     a = ap.parse_args(argv)
     sys.stdout.reconfigure(encoding="utf-8")

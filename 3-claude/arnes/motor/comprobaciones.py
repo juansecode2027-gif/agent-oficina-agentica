@@ -660,6 +660,137 @@ def sintaxis_js(ctx: Contexto) -> Veredicto:
                      f"los {min(len(archivos), 50)} archivos JavaScript del backend tienen sintaxis válida{extra}")
 
 
+# ---------- Datos (A80): rúbricas `revision-copia` y `revision-final` del piso datos-sql ----------
+# Los agentes de Datos escriben migraciones (`supabase/migrations/`), reversiones y consultas de verificación (`supabase/verificacion/`); nunca las aplican.
+VERIFICACION = "supabase/verificacion/"
+ESCRIBE = re.compile(r"\b(?:DELETE\s+FROM|UPDATE\s+[\w.\"]+\s+SET)\b", re.I)
+# tablas que ya existían y que una migración toca (las que la misma migración crea no tienen «antes» que contar)
+TOCA_TABLA = [re.compile(p, re.I) for p in (
+    r"\bUPDATE\s+(?:ONLY\s+)?([\w.\"]+)\s+SET\b", r"\bDELETE\s+FROM\s+(?:ONLY\s+)?([\w.\"]+)", r"\bINSERT\s+INTO\s+([\w.\"]+)",
+    r"\bALTER\s+TABLE\s+(?:IF\s+EXISTS\s+)?(?:ONLY\s+)?([\w.\"]+)", r"\bDROP\s+TABLE\s+(?:IF\s+EXISTS\s+)?([\w.\"]+)",
+    r"\bTRUNCATE\s+(?:TABLE\s+)?(?:ONLY\s+)?([\w.\"]+)")]
+# una reversión que dice «no se puede» solo vale si dice cómo volver con el respaldo
+IRREVERSIBLE = re.compile(r"no se puede|irreversible|sin reversion|\bn/a\b")
+
+
+def diagnostico_datos(ctx: Contexto) -> Veredicto:
+    """Y1: el diagnóstico deja escrito lo que había: el motor, las tablas y su tamaño, las relaciones y los problemas."""
+    if "analista-datos" not in ctx.trabajaron:
+        return Veredicto(None, "el Analista de datos todavía no hizo el diagnóstico")
+    doc = _doc(ctx, "analista-datos", "diagnostico*.md")
+    if doc is None:
+        return Veredicto(False, "no está `diagnostico-datos.md` del Analista de datos", ("analista-datos",))
+    texto = _sin_tildes(doc.read_text(encoding="utf-8"))
+    partes = {"motor": ("motor", "postgres"), "tablas": ("tabla",), "relaciones": ("relacion", "clave foranea", "foreign key"), "problemas": ("problema", "hallazgo")}
+    faltan = [n for n, claves in partes.items() if not any(c in texto for c in claves)]
+    return Veredicto(not faltan, f"al diagnóstico le falta documentar: {', '.join(faltan)}" if faltan else
+                     "el diagnóstico documenta motor, tablas, relaciones y problemas", ("analista-datos",) if faltan else ())
+
+
+def conteos_antes_y_despues(ctx: Contexto) -> Veredicto:
+    """I3: si hay migraciones nuevas, cada tabla que ya existía y que tocan aparece en una consulta de verificación que cuenta filas
+    (en `supabase/verificacion/`), para comparar antes y después. Las tablas que la misma migración crea no tienen «antes»."""
+    nuevas = _migraciones_nuevas(ctx)
+    if not nuevas:
+        return Veredicto(True, "no hay migraciones nuevas")
+    archivos = [r for r in _vivos(ctx) if r.startswith(VERIFICACION) and r.endswith(".sql")]
+    if not archivos:
+        return Veredicto(False, f"hay {len(nuevas)} migración(es) nueva(s) y ninguna consulta de verificación en `{VERIFICACION}`", ("ingeniero-migracion-datos",))
+    cuentan = [r for r in archivos if re.search(r"\bcount\s*\(", _leer(ctx, r), re.I)]
+    if not cuentan:
+        return Veredicto(False, f"las {len(archivos)} consulta(s) de `{VERIFICACION}` no cuentan filas (falta `count(...)`)", ("ingeniero-migracion-datos",))
+    verificacion = _sin_comentarios_sql("\n".join(_leer(ctx, r) for r in cuentan)).lower()
+    sin_conteo = [t for t in _tablas_tocadas(ctx) if not re.search(rf"(?<![\w.]){re.escape(t)}\b|\.{re.escape(t)}\b", verificacion)]
+    if sin_conteo:
+        return Veredicto(False, f"tablas que las migraciones tocan y ninguna consulta de verificación cuenta: {', '.join(sin_conteo[:8])}", ("ingeniero-migracion-datos",))
+    return Veredicto(True, f"{len(cuentan)} consulta(s) de verificación cuentan las {len(_tablas_tocadas(ctx))} tabla(s) que ya existían y se tocan")
+
+
+def _tablas_tocadas(ctx: Contexto) -> list[str]:
+    sql = "\n".join(_sin_comentarios_sql(_leer(ctx, r)) for r in _migraciones_nuevas(ctx))
+    creadas = {_tabla(m.group(1)) for m in CREA_TABLA.finditer(sql)}
+    return sorted({_tabla(m.group(1)) for p in TOCA_TABLA for m in p.finditer(sql)} - creadas)
+
+
+def _bloque_revertir(texto: str) -> str | None:
+    """El texto del bloque `-- Revertir:` (la misma línea y las comentadas que siguen), o None si no hay bloque."""
+    lineas = texto.splitlines()
+    i = next((k for k, l in enumerate(lineas) if re.match(r"^\s*(--|//)\s*revertir\s*:", _sin_tildes(l))), None)
+    if i is None:
+        return None
+    partes = [_sin_tildes(lineas[i]).split("revertir", 1)[1].strip(" :\t")]
+    for linea in lineas[i + 1:]:
+        if not re.match(r"^\s*(--|//)", linea):
+            break
+        partes.append(_sin_tildes(re.sub(r"^\s*(--|//)\s*", "", linea)).strip())
+    return " ".join(p for p in partes if p)
+
+
+def reversion_datos(ctx: Contexto) -> Veredicto:
+    """I1: cada migración nueva dice cómo revertirse (como D2 de Backend) y, si su bloque `-- Revertir:` dice que no se puede deshacer,
+    dice cómo volver con el respaldo: en Datos, «no se puede» a secas deja la puerta abierta a perder información."""
+    v = migraciones_reversibles(ctx)
+    if not v.cumple:
+        return Veredicto(v.cumple, v.evidencia, ("ingeniero-migracion-datos",) if v.cumple is False else ())
+    sin_respaldo = []
+    for r in _migraciones_nuevas(ctx):
+        if (ctx.copia.ruta / re.sub(r"\.(sql|js|cjs|mjs|ts)$", ".down.sql", r)).is_file():
+            continue
+        bloque = _bloque_revertir(_leer(ctx, r)) or ""
+        if IRREVERSIBLE.search(bloque) and not re.search(r"respaldo|restaur|backup", bloque):
+            sin_respaldo.append(r)
+    if sin_respaldo:
+        return Veredicto(False, f"migraciones que dicen que no se pueden revertir y no dicen cómo volver con el respaldo: {_lista(sin_respaldo, 6)}",
+                         ("ingeniero-migracion-datos",))
+    return Veredicto(True, v.evidencia + "; las que no se pueden deshacer dicen cómo volver con el respaldo")
+
+
+def datos_destructivos_marcados(ctx: Contexto) -> Veredicto:
+    """I5: cada migración nueva que borra o cambia datos aparece en `cambios-ingeniero-migracion-datos.md`, para la puerta del medio."""
+    peligrosas = migraciones_que_borran(ctx)
+    if not peligrosas:
+        n = len(_migraciones_nuevas(ctx))
+        return Veredicto(True, f"ninguna de las {n} migraciones nuevas borra ni cambia datos" if n else "no hay migraciones nuevas")
+    doc = _doc(ctx, "ingeniero-migracion-datos", "cambios-ingeniero-migracion-datos*.md")
+    texto = doc.read_text(encoding="utf-8") if doc else ""
+    sin_marcar = [r for r in peligrosas if r.rsplit("/", 1)[-1] not in texto]
+    detalle = "; ".join(f"{r.rsplit('/', 1)[-1]} ({', '.join(t)})" for r, t in sorted(peligrosas.items())[:6])
+    if sin_marcar:
+        return Veredicto(False, f"migraciones que borran o cambian datos sin anotar en `cambios-ingeniero-migracion-datos.md`: {_lista(sin_marcar, 6)}. Todas: {detalle}",
+                         ("ingeniero-migracion-datos",))
+    return Veredicto(True, f"{len(peligrosas)} migración(es) que borran o cambian datos, anotadas para la puerta: {detalle}")
+
+
+def cambios_con_filtro(ctx: Contexto) -> Veredicto:
+    """I6: ningún `DELETE` ni `UPDATE` de las migraciones nuevas va sin `WHERE` (sin filtro tocaría todas las filas)."""
+    nuevas = _migraciones_nuevas(ctx)
+    if not nuevas:
+        return Veredicto(True, "no hay migraciones nuevas")
+    sin: dict[str, int] = {}
+    for r in nuevas:
+        for sentencia in _sin_comentarios_sql(_leer(ctx, r)).split(";"):
+            if ESCRIBE.search(sentencia) and not re.search(r"\bWHERE\b", sentencia, re.I):
+                sin[r] = sin.get(r, 0) + 1
+    if sin:
+        return Veredicto(False, "`DELETE` o `UPDATE` sin `WHERE` en: " + "; ".join(f"{r.rsplit('/', 1)[-1]} ({n})" for r, n in sorted(sin.items())[:6]), ("ingeniero-migracion-datos",))
+    return Veredicto(True, f"los `DELETE` y `UPDATE` de las {len(nuevas)} migraciones nuevas llevan `WHERE`")
+
+
+def sin_conexiones_reales(ctx: Contexto) -> Veredicto:
+    """J2: lo agregado en `supabase/` no apunta a un proyecto de Supabase, a una base que no es local ni trae una llave de producción."""
+    halla: dict[str, set[str]] = {}
+    for archivo, linea in _lineas_agregadas(ctx):
+        if not archivo.startswith("supabase/"):
+            continue
+        for nombre, patron in DATOS_REALES:
+            if patron.search(linea):
+                halla.setdefault(archivo, set()).add(nombre)
+    if halla:
+        return Veredicto(False, "conexiones o llaves reales (sin mostrar su valor) en: " + "; ".join(f"{a} ({', '.join(sorted(n))})" for a, n in sorted(halla.items())[:6]),
+                         ("ingeniero-migracion-datos",))
+    return Veredicto(True, "ningún archivo de `supabase/` apunta a una base real")
+
+
 COMPROBACIONES: dict[str, Callable[[Contexto], Veredicto]] = {
     "E3": pruebas, "B2": pruebas,
     "E5": rutas_del_dueno, "B3": rutas_del_dueno,
@@ -679,6 +810,11 @@ COMPROBACIONES: dict[str, Callable[[Contexto], Veredicto]] = {
     "V1": secretos, "V3": sql_parametrizado,
     "G1": rutas_del_dueno, "G2": estructura_sin_cambios, "G3": antes_y_despues, "G4": afirmaciones_con_fuente,
     "G5": dependencias_backend_sin_cambios, "G6": sintaxis_js,
+    # Datos (A80): rúbricas `revision-copia` y `revision-final` del piso datos-sql
+    "Y1": diagnostico_datos,
+    "I1": reversion_datos, "I2": migraciones_viejas_intactas, "I3": conteos_antes_y_despues, "I5": datos_destructivos_marcados, "I6": cambios_con_filtro,
+    "J1": secretos, "J2": sin_conexiones_reales, "J3": rls_en_tablas_nuevas,
+    "Z1": rutas_del_dueno, "Z2": estructura_sin_cambios, "Z3": antes_y_despues, "Z4": afirmaciones_con_fuente,
 }
 
 
