@@ -32,9 +32,10 @@ RAIZ_CLAUDE = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(RAIZ_CLAUDE / "arnes" / "motor"))
 
 from perfil import cargar_perfiles  # noqa: E402
+import nombres  # noqa: E402
 
 PISO = "ai-engineering"
-PISOS = {"ai-engineering": "AI Engineering y LLMOps", "frontend-ux": "Frontend y UX", "backend-apis": "Backend y APIs"}
+PISOS = {p: nombres.nombre_de(p) for p in ("ai-engineering", "frontend-ux", "backend-apis")}   # los nombres salen de `departamentos/nombres.json` (A78)
 NIVELES = ("bajo", "medio", "alto")
 POR_QUE = {
     "opus": "Decide o revisa cosas difíciles de deshacer (diseño, plan, seguridad), así que se paga el modelo más capaz.",
