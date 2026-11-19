@@ -1397,10 +1397,10 @@ export class TableroAgentesOverlay {
             </thead>
             <tbody>
               ${this.departments
-                .map((d) => {
-                  const done = [d.progress.fichas, d.progress.proceso, d.progress.permisos, d.progress.loops].filter(Boolean).length;
-                  const pct = Math.round((d.agents.length / 13) * 100);
-                  return `
+        .map((d) => {
+          const done = [d.progress.fichas, d.progress.proceso, d.progress.permisos, d.progress.loops].filter(Boolean).length;
+          const pct = Math.round((d.agents.length / 13) * 100);
+          return `
                     <tr>
                       <td>
                         <div class="tb-row-agent-cell">
@@ -1427,8 +1427,8 @@ export class TableroAgentesOverlay {
                       </td>
                     </tr>
                   `;
-                })
-                .join('')}
+        })
+        .join('')}
             </tbody>
           </table>
         </div>
@@ -1606,10 +1606,10 @@ export class TableroAgentesOverlay {
               </thead>
               <tbody>
                 ${d.agents
-                  .map((ag, idx) => {
-                    const chip = this.agentStatusChip(d, ag);
-                    const isSel = detailIdx === idx;
-                    return `
+        .map((ag, idx) => {
+          const chip = this.agentStatusChip(d, ag);
+          const isSel = detailIdx === idx;
+          return `
                       <tr>
                         <td>
                           <div class="tb-row-agent-cell">
@@ -1627,8 +1627,8 @@ export class TableroAgentesOverlay {
                         </td>
                       </tr>
                     `;
-                  })
-                  .join('')}
+        })
+        .join('')}
               </tbody>
             </table>
           </div>
@@ -1658,9 +1658,8 @@ export class TableroAgentesOverlay {
         </div>
       </div>
 
-      ${
-        sel
-          ? `
+      ${sel
+        ? `
           <div class="tb-detail-sheet" role="region" aria-label="Detalle de ${esc(sel.name)}">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
               <div style="display:flex;align-items:center;gap:10px;">
@@ -1679,7 +1678,7 @@ export class TableroAgentesOverlay {
               ${sel.tools !== undefined ? `<div><div class="tb-meta-lbl">Herramientas</div><div>${sel.tools} herramientas</div></div>` : ''}
             </div>
           </div>`
-          : ''
+        : ''
       }
     `;
   }
@@ -1727,19 +1726,18 @@ export class TableroAgentesOverlay {
 
       <div class="tb-org-cols">
         ${sortedGroups
-          .map(
-            (g) => `
+        .map(
+          (g) => `
             <div class="tb-org-col">
               <div class="tb-org-head"><span>${esc(g)}</span><span>${grouped.get(g).length}</span></div>
               ${grouped.get(g).map(cardHtml).join('')}
             </div>`
-          )
-          .join('')}
+        )
+        .join('')}
       </div>
 
-      ${
-        sel
-          ? `
+      ${sel
+        ? `
           <div class="tb-detail-sheet" role="region" aria-label="Detalle del agente">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
               <div style="display:flex;align-items:center;gap:12px;">
@@ -1758,7 +1756,7 @@ export class TableroAgentesOverlay {
               ${sel.tools !== undefined ? `<div><div class="tb-meta-lbl">Herramientas</div><div>${sel.tools} herramientas</div></div>` : ''}
             </div>
           </div>`
-          : ''
+        : ''
       }
     `;
   }
@@ -1779,11 +1777,10 @@ export class TableroAgentesOverlay {
         <div style="font-size:10px;color:var(--tb-text-dim);font-weight:600;">PASO ${st.num}</div>
         <div style="font-size:13px;font-weight:500;color:var(--tb-text-main);margin:2px 0;">${esc(st.name)}</div>
         <div style="font-size:11.5px;color:var(--tb-text-muted);">${esc(st.actor)}</div>
-        ${
-          tags.length
-            ? `<div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;">${tags.map((t) => `<span class="tb-chip ${t.cls}" style="font-size:9.5px;padding:1px 6px;">${t.txt}</span>`).join('')}</div>`
-            : ''
-        }
+        ${tags.length
+        ? `<div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;">${tags.map((t) => `<span class="tb-chip ${t.cls}" style="font-size:9.5px;padding:1px 6px;">${t.txt}</span>`).join('')}</div>`
+        : ''
+      }
       </div>
     `;
   }
@@ -1861,11 +1858,10 @@ export class TableroAgentesOverlay {
       <div class="tb-title-row">
         <div>
           <h1 class="tb-h1">Loops de ${esc(d.name)}</h1>
-          <p class="tb-subtitle">${
-            declared
-              ? 'Loops declarados en las fichas del piso. Ninguno está construido todavía por falta de ejecutor real.'
-              : 'Este piso todavía no declara sus loops en las fichas: los 4 aparecen pendientes.'
-          }</p>
+          <p class="tb-subtitle">${declared
+        ? 'Loops declarados en las fichas del piso. Ninguno está construido todavía por falta de ejecutor real.'
+        : 'Este piso todavía no declara sus loops en las fichas: los 4 aparecen pendientes.'
+      }</p>
         </div>
         <span class="tb-chip ${declared ? 'disenado' : 'pendiente'}">${esc(d.loopsStatus)}</span>
       </div>
@@ -1875,14 +1871,14 @@ export class TableroAgentesOverlay {
           <div>${buildLoopsRingsSvg(rings)}</div>
           <div style="display:grid;gap:10px;">
             ${rings
-              .map(
-                (rk) => `
+        .map(
+          (rk) => `
               <div style="background:var(--tb-bg-panel-alt);border:1px solid var(--tb-border);border-left:3px solid var(--tb-sky);border-radius:var(--tb-radius);padding:10px 13px;">
                 <div style="font-size:12px;color:var(--tb-sky);font-weight:600;">${rk.title}</div>
                 <div style="font-size:12.5px;color:var(--tb-text-main);margin-top:2px;">${rk.desc}</div>
               </div>`
-              )
-              .join('')}
+        )
+        .join('')}
           </div>
         </div>
       </div>
@@ -1898,11 +1894,11 @@ export class TableroAgentesOverlay {
             </thead>
             <tbody>
               ${d.agents
-                .map((ag) => {
-                  const l = ag.loops || ['pendiente', 'pendiente', 'pendiente', 'pendiente'];
-                  return `<tr><td style="color:var(--tb-sky);font-weight:500;">${esc(ag.name)}</td>${l.map((st) => `<td><span class="tb-chip ${cls(st)}">${st}</span></td>`).join('')}</tr>`;
-                })
-                .join('')}
+        .map((ag) => {
+          const l = ag.loops || ['pendiente', 'pendiente', 'pendiente', 'pendiente'];
+          return `<tr><td style="color:var(--tb-sky);font-weight:500;">${esc(ag.name)}</td>${l.map((st) => `<td><span class="tb-chip ${cls(st)}">${st}</span></td>`).join('')}</tr>`;
+        })
+        .join('')}
             </tbody>
           </table>
         </div>
@@ -1937,9 +1933,9 @@ export class TableroAgentesOverlay {
       <div class="tb-panel">
         <div class="tb-panel-body tb-harness-grid">
           ${layers
-            .slice(0, 3)
-            .map(
-              (ly) => `
+        .slice(0, 3)
+        .map(
+          (ly) => `
             <div class="tb-layer-box">
               <div class="tb-layer-head">
                 <strong style="font-size:13px;font-weight:500;">${ly.name}</strong>
@@ -1947,8 +1943,8 @@ export class TableroAgentesOverlay {
               </div>
               <p style="margin:0;font-size:12px;color:var(--tb-text-muted);">${ly.detail}</p>
             </div>`
-            )
-            .join('')}
+        )
+        .join('')}
 
           <div class="tb-harness-core">
             <span style="font-size:10.5px;color:var(--tb-violet-text);text-transform:uppercase;font-weight:600;">Núcleo controlado</span>
@@ -1957,9 +1953,9 @@ export class TableroAgentesOverlay {
           </div>
 
           ${layers
-            .slice(3)
-            .map(
-              (ly) => `
+        .slice(3)
+        .map(
+          (ly) => `
             <div class="tb-layer-box">
               <div class="tb-layer-head">
                 <strong style="font-size:13px;font-weight:500;">${ly.name}</strong>
@@ -1967,8 +1963,8 @@ export class TableroAgentesOverlay {
               </div>
               <p style="margin:0;font-size:12px;color:var(--tb-text-muted);">${ly.detail}</p>
             </div>`
-            )
-            .join('')}
+        )
+        .join('')}
         </div>
       </div>
     `;
@@ -2017,10 +2013,10 @@ export class TableroAgentesOverlay {
           </div>
           <div class="tb-panel-body" style="display:grid;gap:8px;">
             ${opusAgents
-              .map(
-                (a) => `<div style="padding:9px 11px;border-radius:var(--tb-radius);background:var(--tb-bg-panel-alt);border:1px solid var(--tb-border);"><strong style="color:var(--tb-sky);font-weight:500;">${esc(a.name)}</strong><span style="display:block;font-size:11.5px;color:var(--tb-text-muted);">${esc(a.group)} · ${esc(a.steps)}</span></div>`
-              )
-              .join('')}
+        .map(
+          (a) => `<div style="padding:9px 11px;border-radius:var(--tb-radius);background:var(--tb-bg-panel-alt);border:1px solid var(--tb-border);"><strong style="color:var(--tb-sky);font-weight:500;">${esc(a.name)}</strong><span style="display:block;font-size:11.5px;color:var(--tb-text-muted);">${esc(a.group)} · ${esc(a.steps)}</span></div>`
+        )
+        .join('')}
           </div>
         </div>
         <div class="tb-panel">
@@ -2030,10 +2026,10 @@ export class TableroAgentesOverlay {
           </div>
           <div class="tb-panel-body" style="display:grid;gap:8px;">
             ${sonnetAgents
-              .map(
-                (a) => `<div style="padding:9px 11px;border-radius:var(--tb-radius);background:var(--tb-bg-panel-alt);border:1px solid var(--tb-border);"><strong style="color:var(--tb-sky);font-weight:500;">${esc(a.name)}</strong><span style="display:block;font-size:11.5px;color:var(--tb-text-muted);">${esc(a.group)} · ${esc(a.steps)}</span></div>`
-              )
-              .join('')}
+        .map(
+          (a) => `<div style="padding:9px 11px;border-radius:var(--tb-radius);background:var(--tb-bg-panel-alt);border:1px solid var(--tb-border);"><strong style="color:var(--tb-sky);font-weight:500;">${esc(a.name)}</strong><span style="display:block;font-size:11.5px;color:var(--tb-text-muted);">${esc(a.group)} · ${esc(a.steps)}</span></div>`
+        )
+        .join('')}
           </div>
         </div>
       </div>

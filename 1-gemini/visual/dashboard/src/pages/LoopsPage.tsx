@@ -485,10 +485,10 @@ export const LoopsPage: React.FC = () => {
                       isSelected
                         ? 'border-cyan-500 ring-2 ring-cyan-500/30 bg-cyan-500/10'
                         : isAprobacion
-                        ? 'border-amber-500/40 bg-amber-500/5 dark:bg-amber-950/20 hover:border-amber-500'
-                        : nodo.revisa
-                        ? 'border-cyan-400/40 bg-cyan-500/5 dark:bg-cyan-950/20 hover:border-cyan-400'
-                        : 'border-border bg-surface-2/60 hover:bg-surface-2 hover:border-text-muted'
+                          ? 'border-amber-500/40 bg-amber-500/5 dark:bg-amber-950/20 hover:border-amber-500'
+                          : nodo.revisa
+                            ? 'border-cyan-400/40 bg-cyan-500/5 dark:bg-cyan-950/20 hover:border-cyan-400'
+                            : 'border-border bg-surface-2/60 hover:bg-surface-2 hover:border-text-muted'
                     )}
                   >
                     <div>
@@ -559,8 +559,8 @@ export const LoopsPage: React.FC = () => {
                     {grafo.nodos.find((n) => n.id === selectedNodoId)?.revisa
                       ? 'Es un nodo de revisión que evalúa rúbricas.'
                       : grafo.nodos.find((n) => n.id === selectedNodoId)?.aprobacion
-                      ? 'Es una puerta de aprobación humana obligatoria.'
-                      : 'Paso de ejecución agéntica del flujo.'}
+                        ? 'Es una puerta de aprobación humana obligatoria.'
+                        : 'Paso de ejecución agéntica del flujo.'}
                   </span>
                 </div>
                 <button

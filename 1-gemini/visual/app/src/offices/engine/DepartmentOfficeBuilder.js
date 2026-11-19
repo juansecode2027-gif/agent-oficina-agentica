@@ -196,17 +196,17 @@ export class DepartmentOfficeBuilder {
     const sampleInstructions = rawPrompts.map((p) =>
       typeof p === 'string'
         ? {
-            text: p,
-            targets: specialists.slice(0, 3).map((s) => s.id),
-            screenMode: 'orchestration',
-            waveLabel: 'Ola 1 → Ola 2'
-          }
+          text: p,
+          targets: specialists.slice(0, 3).map((s) => s.id),
+          screenMode: 'orchestration',
+          waveLabel: 'Ola 1 → Ola 2'
+        }
         : {
-            text: p.text || p.prompt || 'Líder, coordina la siguiente ola del grafo de AI Engineering y LLMOps.',
-            targets: p.targets || p.assignedAgents || specialists.slice(0, 3).map((s) => s.id),
-            screenMode: p.screenMode || 'orchestration',
-            waveLabel: p.waveLabel || 'Ola 1 → Ola 2 · Ejecución activa'
-          }
+          text: p.text || p.prompt || 'Líder, coordina la siguiente ola del grafo de AI Engineering y LLMOps.',
+          targets: p.targets || p.assignedAgents || specialists.slice(0, 3).map((s) => s.id),
+          screenMode: p.screenMode || 'orchestration',
+          waveLabel: p.waveLabel || 'Ola 1 → Ola 2 · Ejecución activa'
+        }
     );
 
     const commandButtons = raw.commandButtons || [
@@ -469,7 +469,7 @@ export class DepartmentOfficeBuilder {
       stateWorking: new THREE.MeshBasicMaterial({ color: 0xf2a541 }),
       stateDispatched: new THREE.MeshBasicMaterial({ color: 0xe8c26a }),
       stateWalking: new THREE.MeshBasicMaterial({ color: 0x38bdf8 }),
-    stateBreak: new THREE.MeshBasicMaterial({ color: 0x6ee7b7 })
+      stateBreak: new THREE.MeshBasicMaterial({ color: 0x6ee7b7 })
     };
   }
 
@@ -698,19 +698,19 @@ export class DepartmentOfficeBuilder {
 
       const ctrl = p.isBrain
         ? buildJuanseBrainUnit({
-            rootGroup: this.categoryGroups.core,
-            personData: p,
-            mats: this.mats,
-            registerPickable: registerPick
-          })
+          rootGroup: this.categoryGroups.core,
+          personData: p,
+          mats: this.mats,
+          registerPickable: registerPick
+        })
         : buildProceduralExecutivePerson({
-            rootGroup: this.categoryGroups.core,
-            personData: p,
-            index: idx,
-            zoneColor: zColor,
-            mats: this.mats,
-            registerPickable: registerPick
-          });
+          rootGroup: this.categoryGroups.core,
+          personData: p,
+          index: idx,
+          zoneColor: zColor,
+          mats: this.mats,
+          registerPickable: registerPick
+        });
 
       this.personControllers.set(p.id, ctrl);
       this.stageMeshes.set(p.id, ctrl.root);
@@ -1465,8 +1465,8 @@ export class DepartmentOfficeBuilder {
       customTargets && customTargets.length
         ? customTargets
         : matchedTargets.length
-        ? matchedTargets
-        : [
+          ? matchedTargets
+          : [
             'evaluador-ia',
             'ingeniero-herramientas-mcp',
             'ingeniero-prompts',
@@ -1935,7 +1935,7 @@ export class DepartmentOfficeBuilder {
     if (grp) grp.visible = visible;
   }
 
-  setRoofCutaway() {}
+  setRoofCutaway() { }
 
   isHelicopterFlying() {
     return false;
@@ -1945,7 +1945,7 @@ export class DepartmentOfficeBuilder {
     return null;
   }
 
-  launchHelicopterTour() {}
+  launchHelicopterTour() { }
 }
 
 /**
