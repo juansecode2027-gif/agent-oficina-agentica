@@ -11,7 +11,7 @@ Se ocupa de los **cambios grandes sobre los datos**: reorganizar el modelo, move
 | [Líder de datos](agentes/lider-datos.md) | Opus | Líder orquestador |
 | [Analista de datos](agentes/analista-datos.md) | Sonnet | Solo lectura |
 | [Arquitecto de datos](agentes/arquitecto-datos.md) | Opus | Diseño |
-| [Ingeniero de migración de datos](agentes/ingeniero-migracion-datos.md) | Sonnet | Scripts de migración; ejecuta solo con aprobación |
+| [Ingeniero de migración de datos](agentes/ingeniero-migracion-datos.md) | Sonnet | Escribe scripts y guiones de migración; no ejecuta (los aplica Juanse) |
 | [Revisor de rendimiento y seguridad de datos](agentes/revisor-rendimiento-seguridad-datos.md) | Opus | Solo lectura |
 
 Una sola orquestación: [orquestaciones/nucleo-datos.md](orquestaciones/nucleo-datos.md). Todo el trabajo de datos comparte el mismo modelo y la misma copia de seguridad, así que va en un solo loop.
@@ -26,12 +26,17 @@ Una sola orquestación: [orquestaciones/nucleo-datos.md](orquestaciones/nucleo-d
 ## Reglas propias del piso
 
 - Antes de tocar datos hay un respaldo, y todo cambio debe poder deshacerse.
+- **Los agentes escriben, nunca aplican** (decisión A80, igual que Backend): ninguno se conecta a una base. Juanse aplica los guiones, primero en una copia y luego en lo real.
 - **Borrar o cambiar datos pide una aprobación aparte de Juanse,** además de la del cambio general.
 - Las pruebas se hacen sobre copias, nunca sobre los datos originales.
 
 ## Herramientas
 
-Solo las del catálogo del **hangar 04 · Bases de datos** (`3-claude/catalogo-herramientas/`, todavía por llenar). Propuesta inicial: Supabase (PostgreSQL), Supabase CLI y pgvector como principales; Redis y MongoDB como alternativas; dbt y Metabase por evaluar.
+Las del catálogo (`3-claude/catalogo-herramientas/`), repartidas por rol en [`permisos-por-rol/datos-sql.json`](../../arnes/permisos-por-rol/datos-sql.json). Ninguna se conecta a una base: el Ingeniero solo edita `supabase/migrations/`, `supabase/verificacion/` y las semillas. Probar migraciones en una base inventada necesitaría Docker con Supabase local o PGlite, que siguen en evaluación (ver Backend). Candidatos del hangar 04 · Bases de datos, aún sin construir: Supabase CLI y pgvector como principales; Redis y MongoDB como alternativas; dbt y Metabase por evaluar.
+
+## Rúbricas (Loop 2)
+
+En [rubricas/](rubricas/LEEME.md): una por paso de revisión, `revision-copia.md` y `revision-final.md`.
 
 ## Archivos
 

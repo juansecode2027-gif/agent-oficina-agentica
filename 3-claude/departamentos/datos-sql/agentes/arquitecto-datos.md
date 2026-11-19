@@ -6,7 +6,7 @@ orquestaciones: [datos-sql]
 rol: diseno
 modelo: opus
 tope_tokens_por_llamada: 40000
-version: 0.1.1
+version: 0.1.2
 estado: borrador
 ---
 
@@ -21,9 +21,10 @@ Diseña cómo deben organizarse los datos y cómo se pasa del modelo actual al n
 - Los problemas de fondo del modelo, en el loop de diseño.
 
 ## 3. Qué entrega
-- `modelo-y-plan-de-cambio.md`: modelo nuevo, diferencias con el actual, migración de estructura y de datos por separado, orden de pasos y cómo se revierte cada uno.
+- `modelo-y-plan-de-cambio.md`: modelo nuevo, diferencias con el actual, migración de estructura y de datos por separado, orden de pasos, cómo se revierte cada uno y qué conteos se esperan antes y después.
 
 ## 4. Qué puede hacer
+- **Herramientas del arnés:** leer archivo, buscar archivos, buscar texto, buscar conocimiento, escribir documento, ver cambios (ver `3-claude/arnes/permisos-por-rol/datos-sql.json`).
 - Escribir documentos de diseño.
 - Leer el esquema y el diagnóstico.
 
@@ -58,4 +59,4 @@ Las reglas del piso ya están en tu contexto; no las abras.
 3. Prefiere cambios graduales y reversibles. Si algo no se puede revertir, dilo de forma explícita.
 
 ---
-Historial: 0.1.1 (2026-11-17) las reglas del piso ya llegan en el contexto: deja de pedir que se abra el archivo (A75). 0.1.0 (2026-11-04) borrador inicial desde la planeación v1.9, secciones 7.6 y 7.9.
+Historial: 0.1.2 (2026-11-19) la ficha dice qué herramientas del arnés lleva; ningún agente aplica migraciones, las aplica Juanse (A80). 0.1.1 (2026-11-17) las reglas del piso ya llegan en el contexto: deja de pedir que se abra el archivo (A75). 0.1.0 (2026-11-04) borrador inicial desde la planeación v1.9, secciones 7.6 y 7.9.
