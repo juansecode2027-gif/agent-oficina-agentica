@@ -64,7 +64,9 @@
           "ingeniero-servicios": "servicios",
           "ingeniero-persistencia": "persistencia",
           "ingeniero-integraciones": "integraciones",
-          "arquitecto-api": "contrato"
+          "arquitecto-api": "contrato",
+          "tester-backend": "pruebas",
+          "analista-backend": "diagnostico"
         },
         "por_defecto": "servicios"
       }
@@ -79,7 +81,9 @@
           "ingeniero-servicios": "servicios",
           "ingeniero-persistencia": "persistencia",
           "ingeniero-integraciones": "integraciones",
-          "arquitecto-api": "contrato"
+          "arquitecto-api": "contrato",
+          "tester-backend": "pruebas",
+          "analista-backend": "diagnostico"
         },
         "por_defecto": "servicios"
       }
