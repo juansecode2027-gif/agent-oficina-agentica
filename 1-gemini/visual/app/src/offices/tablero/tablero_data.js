@@ -711,9 +711,9 @@ function mergeLiveDepartment(baseDept, liveDept) {
     const prev = existingByName.get(String(liveAg.nombre || '').toLowerCase());
     const loopArr = Array.isArray(liveAg.loops)
       ? [1, 2, 3, 4].map((n) => {
-          const found = liveAg.loops.find((l) => Number(l.n) === n);
-          return normalizeLoopState(found?.estado);
-        })
+        const found = liveAg.loops.find((l) => Number(l.n) === n);
+        return normalizeLoopState(found?.estado);
+      })
       : prev?.loops;
 
     const toolCount = Array.isArray(liveAg.arnes?.herramientas)
@@ -745,22 +745,22 @@ function mergeLiveDepartment(baseDept, liveDept) {
 
   const lanes = Array.isArray(liveDept.orquestaciones) && liveDept.orquestaciones.length
     ? liveDept.orquestaciones.map((orq) => ({
-        title: `Proceso de ${liveDept.nombre || baseDept.name} (${(orq.pasos || []).length} pasos)`,
-        steps: (orq.pasos || []).map((st, idx) => {
-          const actorIds = Array.isArray(st.agentes) ? st.agentes : [];
-          const actorName = st.tipo === 'aprobacion'
-            ? 'Juanse'
-            : actorIds.map((aid) => agentNameById.get(aid) || aid).join(', ') || 'Equipo';
-          return {
-            num: idx + 1,
-            name: String(st.nombre || st.id).replace(/-/g, ' '),
-            actor: actorName,
-            kind: st.tipo === 'aprobacion' ? 'juanse' : st.tipo === 'revision' ? 'revision' : undefined,
-            group: st.grupo_paralelo || undefined,
-            optional: Boolean(st.opcional)
-          };
-        })
-      }))
+      title: `Proceso de ${liveDept.nombre || baseDept.name} (${(orq.pasos || []).length} pasos)`,
+      steps: (orq.pasos || []).map((st, idx) => {
+        const actorIds = Array.isArray(st.agentes) ? st.agentes : [];
+        const actorName = st.tipo === 'aprobacion'
+          ? 'Juanse'
+          : actorIds.map((aid) => agentNameById.get(aid) || aid).join(', ') || 'Equipo';
+        return {
+          num: idx + 1,
+          name: String(st.nombre || st.id).replace(/-/g, ' '),
+          actor: actorName,
+          kind: st.tipo === 'aprobacion' ? 'juanse' : st.tipo === 'revision' ? 'revision' : undefined,
+          group: st.grupo_paralelo || undefined,
+          optional: Boolean(st.opcional)
+        };
+      })
+    }))
     : baseDept.lanes;
 
   const opusCount = mergedAgents.filter((a) => a.model === 'opus').length;

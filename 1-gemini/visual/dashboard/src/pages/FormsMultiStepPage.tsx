@@ -31,8 +31,8 @@ export const FormsMultiStepPage: React.FC = () => {
                 step === s.num
                   ? 'bg-blue-600 text-white'
                   : step > s.num
-                  ? 'bg-emerald-600 text-white'
-                  : 'bg-surface-2 text-text-faint border border-border'
+                    ? 'bg-emerald-600 text-white'
+                    : 'bg-surface-2 text-text-faint border border-border'
               )}
             >
               {step > s.num ? <Check className="w-3.5 h-3.5" /> : s.num}

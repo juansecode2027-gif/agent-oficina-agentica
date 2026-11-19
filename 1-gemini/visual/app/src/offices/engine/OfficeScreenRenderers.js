@@ -117,16 +117,16 @@ export function drawGiantWallScreen(ctx, w, h, mode, snapshot, theme, elapsed) {
     mode === 'entregable'
       ? 'deliverable'
       : mode === 'arnes'
-      ? 'harness'
-      : mode === 'orquestacion'
-      ? 'orchestration'
-      : mode === 'bucle'
-      ? 'loop'
-      : mode === 'repositorio'
-      ? 'repo'
-      : mode === 'metricas'
-      ? 'metrics'
-      : mode || 'deliverable';
+        ? 'harness'
+        : mode === 'orquestacion'
+          ? 'orchestration'
+          : mode === 'bucle'
+            ? 'loop'
+            : mode === 'repositorio'
+              ? 'repo'
+              : mode === 'metricas'
+                ? 'metrics'
+                : mode || 'deliverable';
 
   // Barra de pestañas de los 6 modos
   const modes = [
@@ -195,7 +195,7 @@ function drawFooterReportBar(ctx, w, h, normMode, snapshot) {
     normMode === 'repo' && snapshot.deliverable?.repositoryUrl
       ? snapshot.deliverable.repositoryUrl
       : snapshot.deliverable?.urlsByMode?.[normMode] ||
-        (snapshot.pisoId ? `/informes/entregable-${snapshot.pisoId}.html` : '/informes/entregable-ai-engineering.html');
+      (snapshot.pisoId ? `/informes/entregable-${snapshot.pisoId}.html` : '/informes/entregable-ai-engineering.html');
 
   ctx.fillStyle = '#94a3b8';
   ctx.font = '12px "JetBrains Mono", Consolas, monospace';
@@ -528,8 +528,8 @@ function drawHarnessMode(ctx, x, y, w, h, snapshot) {
     ctx.strokeStyle = ag.isDispatched
       ? '#4b8dff'
       : ag.inBreak
-      ? 'rgba(148,163,184,0.22)'
-      : 'rgba(75,141,255,0.32)';
+        ? 'rgba(148,163,184,0.22)'
+        : 'rgba(75,141,255,0.32)';
     ctx.lineWidth = ag.isDispatched ? 2 : 1.2;
     ctx.stroke();
 
@@ -542,8 +542,8 @@ function drawHarnessMode(ctx, x, y, w, h, snapshot) {
     const stateText = ag.inBreak
       ? 'EN PAUSA (JUEGOS)'
       : ag.isDispatched
-      ? 'EJECUTANDO OLA'
-      : 'TRABAJANDO';
+        ? 'EJECUTANDO OLA'
+        : 'TRABAJANDO';
 
     ctx.fillStyle = stateColor;
     ctx.beginPath();
@@ -593,8 +593,8 @@ function drawOrchestrationMode(ctx, x, y, w, h, snapshot, elapsed) {
     ctx.strokeStyle = ag.isDispatched
       ? '#4b8dff'
       : active
-      ? 'rgba(148,163,184,0.35)'
-      : 'rgba(100,116,139,0.15)';
+        ? 'rgba(148,163,184,0.35)'
+        : 'rgba(100,116,139,0.15)';
     ctx.lineWidth = ag.isDispatched ? 2.6 : 1.2;
     ctx.beginPath();
     ctx.moveTo(cx, cy);
