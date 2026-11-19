@@ -232,16 +232,19 @@ class RubricasReales(unittest.TestCase):
         return ([base / "evaluacion.md", base / "seguridad-costos.md"] + sorted((base / "enfoques").glob("*/evaluacion.md"))
                 + [fe / "revision-diseno.md", fe / "pruebas.md", fe / "calidad.md"] + [be / "pruebas.md", be / "revision.md"])
 
-    def test_los_ids_de_backend_no_se_repiten_en_otros_pisos(self):
-        """COMPROBACIONES es un mapa global por id: una misma letra y número en dos pisos con significados distintos los mezclaría.
-        (AI Engineering y Frontend comparten P1–P3 y M1–M3 desde antes; renombrarlos pide la aprobación de Juanse.)"""
+    def test_ningun_id_de_criterio_se_repite_entre_pisos(self):
+        """COMPROBACIONES es un mapa global por id: el sistema busca la comprobación automática por el id. Un mismo id con dos significados en dos pisos
+        correría la comprobación de uno sobre el criterio del otro, sin ningún error (decisión A79). Dentro de un mismo piso, los enfoques de AI Engineering
+        sí comparten ids a propósito (cada uno es su propia rúbrica)."""
         por_piso: dict[str, set[str]] = {}
         for f in self.rubricas():
             piso = f.relative_to(RAIZ_CLAUDE / "departamentos").parts[0]
             por_piso.setdefault(piso, set()).update(C.criterios_de_rubrica(f.read_text(encoding="utf-8")))
-        backend = por_piso.pop("backend-apis")
-        for piso, ids in por_piso.items():
-            self.assertFalse(backend & ids, f"backend-apis y {piso} comparten ids: {sorted(backend & ids)}")
+        pisos = sorted(por_piso)
+        self.assertGreaterEqual(len(pisos), 3)
+        for i, a in enumerate(pisos):
+            for b in pisos[i + 1:]:
+                self.assertFalse(por_piso[a] & por_piso[b], f"{a} y {b} comparten ids: {sorted(por_piso[a] & por_piso[b])}")
 
     def test_todo_criterio_de_codigo_tiene_comprobacion(self):
         for f in self.rubricas():

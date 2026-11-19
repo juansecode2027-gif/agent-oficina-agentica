@@ -4,8 +4,8 @@ nombre: Procesos · calidad frente a la línea base
 paso: evaluacion
 revisor: evaluador-ia
 enfoque: procesos
-version: 2.1.0
-fecha: 2026-11-13
+version: 2.1.1
+fecha: 2026-11-18
 estado: borrador
 ---
 
@@ -39,12 +39,12 @@ La usa el **Evaluador de IA** en el paso `evaluacion` cuando el repositorio se m
 
 | Id | Qué se mira | Cómo se comprueba | Comprueba | Si falla | Responsable habitual |
 |---|---|---|---|---|---|
-| P1 | **El proceso está medido antes y después**: pasos, vueltas o reintentos y tiempo por tarea, con el comando y la fuente | Leer las dos mediciones y rehacer una | juez | `bloquea` | `arquitecto-soluciones-ia` |
-| P2 | **Al menos una de esas medidas mejora y ninguna empeora** | Comparar las cifras de P1 | juez | `bloquea` si alguna empeora; `importante` si ninguna mejora | `ingeniero-orquestacion` |
-| P3 | **La calidad no cae más de 1 punto** en la misma prueba de la línea base | Repetir la prueba de calidad del encargo y comparar | juez | `bloquea` | El constructor del cambio |
-| P4 | **Cada paso quitado, unido o reordenado tiene su justificación escrita**, y los pasos de aprobación humana y de seguridad siguen | Comparar el flujo antes y después | juez | `bloquea` | `ingeniero-orquestacion` |
-| P5 | **Los fallos tienen tope.** Todo bucle o reintento nuevo tiene un máximo y una salida | Leer el diff buscando bucles o reintentos sin límite | juez | `bloquea` | `ingeniero-arnes` |
-| P6 | **El flujo nuevo quedó documentado** donde el repositorio documenta su proceso | Leer la documentación cambiada | juez | `sugerencia` | `ingeniero-orquestacion` |
+| W1 | **El proceso está medido antes y después**: pasos, vueltas o reintentos y tiempo por tarea, con el comando y la fuente | Leer las dos mediciones y rehacer una | juez | `bloquea` | `arquitecto-soluciones-ia` |
+| W2 | **Al menos una de esas medidas mejora y ninguna empeora** | Comparar las cifras de P1 | juez | `bloquea` si alguna empeora; `importante` si ninguna mejora | `ingeniero-orquestacion` |
+| W3 | **La calidad no cae más de 1 punto** en la misma prueba de la línea base | Repetir la prueba de calidad del encargo y comparar | juez | `bloquea` | El constructor del cambio |
+| W4 | **Cada paso quitado, unido o reordenado tiene su justificación escrita**, y los pasos de aprobación humana y de seguridad siguen | Comparar el flujo antes y después | juez | `bloquea` | `ingeniero-orquestacion` |
+| W5 | **Los fallos tienen tope.** Todo bucle o reintento nuevo tiene un máximo y una salida | Leer el diff buscando bucles o reintentos sin límite | juez | `bloquea` | `ingeniero-arnes` |
+| W6 | **El flujo nuevo quedó documentado** donde el repositorio documenta su proceso | Leer la documentación cambiada | juez | `sugerencia` | `ingeniero-orquestacion` |
 
 ## Qué entrega el revisor
 
@@ -55,3 +55,4 @@ La usa el **Evaluador de IA** en el paso `evaluacion` cuando el repositorio se m
 - **2.0.0** (2026-11-13): primera versión de la rúbrica por enfoque (decisión A53). Los criterios básicos B1–B6 salen de la rúbrica `evaluacion` v1 (E1–E8), ajustados para repositorios externos. En borrador: falta medirla en una corrida real.
 - **2.0.1** (2026-11-13): se agrega la columna **Comprueba** (`código` o `juez`). Los criterios objetivos los decide un script y no el juez (decisión A54); no cambia qué se considera aprobado. Los de código: B2, B3, B5.
 - **2.1.0** (2026-11-13): criterio nuevo **B7** (de código): ninguna fuente que un agente citó contradice los datos reales. Sube el menor porque agrega un criterio (decisión A55).
+- **2.1.1** (2026-11-18): los ids de los criterios de proceso pasan de P1–P6 a **W1–W6**, para que no se repitan con los P1–P3 de la rúbrica de pruebas de Frontend: el sistema busca la comprobación automática por el id, y un mismo id con dos significados en dos pisos llevaría a correr la comprobación equivocada. No cambia qué se considera aprobado ni quién califica cada criterio (decisión A79).
