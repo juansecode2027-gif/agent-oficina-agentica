@@ -635,19 +635,6 @@ class DubaiMegafactoryApp {
       this.controls.maxDistance = isOffice ? 55 : 5200;
     }
 
-    if (conceptId === 'oficina-ciberseguridad') {
-      const currentDiseno = new URLSearchParams(window.location.search).get('diseno') || 'galeria';
-      if (currentDiseno === 'boveda') {
-        this.conceptConfig.initialCamera = { x: 0.0, y: 1.85, z: 13.8 };
-        this.conceptConfig.initialTarget = { x: 0.0, y: 1.65, z: 0.0 };
-        this.conceptConfig.presetAtmosphere = 'night';
-      } else {
-        this.conceptConfig.initialCamera = { x: 0.12, y: 1.62, z: 10.5 };
-        this.conceptConfig.initialTarget = { x: 0.12, y: 1.60, z: -10.0 };
-        this.conceptConfig.presetAtmosphere = 'noon';
-      }
-    }
-
     if (isOffice) {
       this.applyAtmospherePreset(this.conceptConfig.presetAtmosphere || 'sunset');
     }
@@ -764,10 +751,11 @@ class DubaiMegafactoryApp {
       ciberseguridadDesignSelector.classList.toggle('hidden', !isSeguridad);
       ciberseguridadDesignSelector.classList.toggle('inline-flex', isSeguridad);
       if (isSeguridad) {
-        const currentDiseno = new URLSearchParams(window.location.search).get('diseno') || 'manana';
+        const rawDiseno = new URLSearchParams(window.location.search).get('diseno');
+        const activeDiseno = rawDiseno === 'travertino' ? 'travertino' : 'manana';
         ciberseguridadDesignSelector.querySelectorAll('.ciberseguridad-design-btn').forEach((btn) => {
           const d = btn.getAttribute('data-ciberseguridad-design');
-          const active = d === currentDiseno;
+          const active = d === activeDiseno;
           btn.classList.toggle('bg-red-500/25', active);
           btn.classList.toggle('text-red-100', active);
           btn.classList.toggle('border-red-400/50', active);
@@ -2351,38 +2339,6 @@ class DubaiMegafactoryApp {
       label = 'Panel de Agentes';
     }
 
-    if (this.currentConceptId === 'oficina-ciberseguridad') {
-      const currentDiseno = new URLSearchParams(window.location.search).get('diseno') || 'galeria';
-      if (currentDiseno === 'boveda') {
-        if (preset === 'general') {
-          pos = new THREE.Vector3(0.0, 1.85, 13.8);
-          target = new THREE.Vector3(0.0, 1.65, 0.0);
-          label = 'Portal · Bóveda';
-        } else if (preset === 'screen') {
-          pos = new THREE.Vector3(0.0, 1.8, 2.8);
-          target = new THREE.Vector3(0.0, 1.8, -2.8);
-          label = 'Incident Room Cilíndrica';
-        } else if (preset === 'creator' || preset === 'letrero') {
-          pos = new THREE.Vector3(0.0, 2.4, -4.0);
-          target = new THREE.Vector3(0.0, 1.2, -5.6);
-          label = 'Estrado del Líder';
-        }
-      } else {
-        if (preset === 'general') {
-          pos = new THREE.Vector3(0.12, 1.62, 10.5);
-          target = new THREE.Vector3(0.12, 1.60, -10.0);
-          label = 'Pasillo · Perspectiva';
-        } else if (preset === 'screen') {
-          pos = new THREE.Vector3(-4.8, 1.8, -0.2);
-          target = new THREE.Vector3(-8.2, 2.1, -1.8);
-          label = 'Incident Response Room';
-        } else if (preset === 'creator' || preset === 'letrero') {
-          pos = new THREE.Vector3(0.0, 2.4, -14.0);
-          target = new THREE.Vector3(0.0, 1.2, -18.0);
-          label = 'Zona de Puestos y Líder';
-        }
-      }
-    }
     if (pos && target) {
       this.isFlying = false;
       this.camera.position.copy(pos);
