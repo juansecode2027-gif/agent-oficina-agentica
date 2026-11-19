@@ -189,8 +189,12 @@ class FlujoNormal(Base):
         ruta = self.raiz / "crudas" / "recepcion-triaje" / "principal" / "c1.jsonl"
         self.assertFalse(os.stat(ruta).st_mode & stat.S_IWRITE)
 
-    def test_rechazar_la_aprobacion_detiene_la_corrida(self):
-        self.assertEqual(self.motor(aprueba=False).correr().estado, "rechazada")
+    def test_rechazar_la_ficha_vuelve_a_armar_la_ruta_y_al_cuarto_rechazo_escala(self):
+        # A82: rechazar la ficha no mata la corrida; vuelve a `ruta` (hasta 3 veces) y al cuarto rechazo escala a Juanse
+        r = self.motor(aprueba=False).correr()
+        self.assertEqual(r.estado, "escalada")
+        pasos = [p for (p, _, _) in self.ejecutor.llamadas]
+        self.assertEqual((pasos.count("ruta"), pasos.count("entrada")), (4, 1))
 
 
 class Correcciones(Base):
@@ -204,10 +208,11 @@ class Correcciones(Base):
         self.assertEqual(pasos.count("analisis"), 1)  # lo que no falló no se repite
         self.assertEqual(pasos.count("encargo"), 1)
 
-    def test_si_el_responsable_es_el_redactor_vuelve_al_encargo(self):
+    def test_si_el_responsable_es_el_redactor_vuelve_al_encargo_por_piso(self):
         self.motor({("revision", 1): BLOQUEA("redactor-encargo")}).correr()
         pasos = [p for (p, _, _) in self.ejecutor.llamadas]
-        self.assertEqual(pasos.count("encargo"), 2)
+        self.assertEqual(pasos.count("encargo-por-piso"), 2)   # A82: corrige «Por piso», no el borrador
+        self.assertEqual(pasos.count("encargo"), 1)
         self.assertEqual(pasos.count("programacion"), 1)
 
     def test_tres_vueltas_se_aceptan_y_a_la_cuarta_escala(self):

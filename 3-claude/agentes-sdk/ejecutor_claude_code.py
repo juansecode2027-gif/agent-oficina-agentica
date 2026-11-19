@@ -38,7 +38,7 @@ from ejecutor import EjecutorFallo, Resultado  # noqa: E402
 from guardia import tools_sdk  # noqa: E402
 from perfil import Perfil  # noqa: E402
 from verificador_fuentes import resumen as resumen_fuentes, verificar as verificar_fuentes  # noqa: E402
-from permisos import coincide, puede_editar  # noqa: E402
+from permisos import coincide, puede_editar, ve, ve_documentos_de  # noqa: E402
 
 MAX_SISTEMA = 24_000
 IGNORADOS = ["**/__pycache__/**", "**/*.pyc", "**/node_modules/**"]
@@ -220,19 +220,30 @@ class EjecutorClaudeCode:
                 for c in self.catalogo[h].get("comandos", [])]
         return [f"Bash({re.sub(r'<[a-z_]+>', '*', c)})" for c in cmds]
 
+    def _compartidos_de(self, ficha: str) -> list[str]:
+        """Los documentos de `compartidos/` que la ficha nombra (menos `reglas.md`, que va aparte), con su texto (A82).
+        Viven fuera de la copia y de la carpeta de documentos, así que la guardia no deja leerlos: llegan en el contexto, como las reglas (A75)."""
+        carpeta = self.raiz_claude / "departamentos" / self.piso / "compartidos"
+        salida = []
+        for nombre in dict.fromkeys(re.findall(r"compartidos/([\w\-]+\.md)", ficha)):
+            f = carpeta / nombre
+            if nombre != "reglas.md" and f.is_file():
+                salida.append(f"\n# Documento compartido: `compartidos/{nombre}`\n" + f.read_text(encoding="utf-8"))
+        return salida
+
     def _sistema(self, perfil: Perfil) -> str:
-        """Lo que no cambia de un paso a otro: la ficha, las reglas del piso y dónde trabaja."""
+        """Lo que no cambia de un paso a otro: la ficha, las reglas del piso, los documentos compartidos que nombra la ficha y dónde trabaja."""
         reglas = self.raiz_claude / "departamentos" / self.piso / "compartidos" / "reglas.md"
         docs_agente = self.docs / perfil.id
+        ficha = perfil.ruta.read_text(encoding="utf-8")
         return "\n".join([
             f"# Eres {perfil.nombre} (`{perfil.id}`), del piso {self.piso}",
             "Esta es tu ficha. Es tu rol y tus límites; no hagas nada fuera de ella.\n",
-            perfil.ruta.read_text(encoding="utf-8"),
+            ficha,
             "\n# Reglas del piso\n" + (reglas_para(reglas.read_text(encoding="utf-8"), perfil.id) if reglas.is_file() else "(el piso no tiene reglas compartidas)"),
+            *self._compartidos_de(ficha),
             "\n# Dónde trabajas",
-            "- Tu directorio de trabajo es la copia de la corrida. No salgas de ella. Los repositorios originales no se tocan.",
-            f"- Tus documentos de entrega (y solo ellos) van en `{docs_agente.as_posix()}/`.",
-            f"- Lo que dejaron los pasos anteriores está en `{self.docs.as_posix()}/<agente>/` (solo lectura).",
+            *self._donde_trabajas(perfil.id, docs_agente),
             "- Cada herramienta que uses pasa por una guardia que niega lo que no está en tu permiso. Si algo se niega, no insistas: "
             "sigue con lo que sí puedes y cuéntalo en tu resumen.",
             "- Nunca leas ni escribas archivos `.env`. Nunca pegues secretos en documentos o resultados.",
@@ -247,10 +258,35 @@ class EjecutorClaudeCode:
             "(qué parte de tu trabajo quedó sin hacer por eso). Si una duda te impide decidir, déjala en `preguntas`, sigue con tu mejor suposición y dila en el resumen.",
         ])
 
+    def _donde_trabajas(self, agente: str, docs_agente: Path) -> list[str]:
+        """Dónde trabaja y qué ve, según la clave `ve` de su permiso (A82). Sin `ve`, lo de siempre: la copia y los documentos de todos."""
+        mira = ve(self.permisos, agente)
+        lineas = []
+        if mira["copia"]:
+            lineas.append("- Tu directorio de trabajo es la copia de la corrida. No salgas de ella. Los repositorios originales no se tocan.")
+        else:
+            lineas.append("- No trabajas con el repositorio: a propósito, la guardia te niega leer la copia. Tu directorio de trabajo es tu carpeta de documentos.")
+        lineas.append(f"- Tus documentos de entrega (y solo ellos) van en `{docs_agente.as_posix()}/`.")
+        otros = mira["documentos_de"]
+        if otros is None:
+            lineas.append(f"- Lo que dejaron los pasos anteriores está en `{self.docs.as_posix()}/<agente>/` (solo lectura).")
+        elif otros:
+            lineas.append("- De los pasos anteriores solo puedes leer los documentos de: " + ", ".join(f"`{self.docs.as_posix()}/{o}/`" for o in otros)
+                          + " (solo lectura). Los demás te los niega la guardia, a propósito.")
+        else:
+            lineas.append("- No lees documentos de otros agentes: trabajas solo con lo tuyo, a propósito.")
+        if not mira["encargo"]:
+            lineas.append("- No recibes el encargo de Juanse, a propósito: tu trabajo no depende de lo que él pidió. No lo busques.")
+        return lineas
+
     def _tarea(self, paso: dict, intento: int, historial: list[dict], correcciones: list[dict], rubrica: tuple | None = None,
                automaticos: dict | None = None) -> str:
-        """Lo que cambia en cada paso: el encargo, el paso, las correcciones pedidas y lo que ya se hizo."""
-        partes = [f"Encargo de Juanse:\n{self.encargo}",
+        """Lo que cambia en cada paso: el encargo, el paso, las correcciones pedidas y lo que ya se hizo.
+        Con la clave `ve` del permiso (A82), quien no ve el encargo no lo recibe, y del historial solo ve a los agentes cuyos documentos puede leer."""
+        agente = paso.get("agente", "")
+        mira = ve(self.permisos, agente)
+        historial = [h for h in historial if ve_documentos_de(self.permisos, agente, h.get("agente", ""))]
+        partes = ([f"Encargo de Juanse:\n{self.encargo}"] if mira["encargo"] else []) + [
                   f"\n# Este paso\nPaso `{paso['id']}`, intento {intento}. Hazlo según tu ficha y entrega el resultado."]
         if paso.get("corrige"):
             partes.append("Es un paso de REVISIÓN: no corrijas nada tú. Devuelve `hallazgos` con gravedad `bloquea`, `importante` o "
@@ -335,7 +371,8 @@ class EjecutorClaudeCode:
                 "--json-schema", json.dumps(ESQUEMA_RESULTADO), "--no-session-persistence",
                 "--disable-slash-commands", "--strict-mcp-config"]
         env = {k: v for k, v in os.environ.items() if k not in QUITAR_DEL_ENTORNO}
-        return Orden(argv, entrada, env, self.copia.ruta, registro, docs_agente, rubrica, automaticos)
+        cwd = self.copia.ruta if ve(self.permisos, perfil.id)["copia"] else docs_agente   # A82: quien no ve la copia no arranca dentro de ella
+        return Orden(argv, entrada, env, cwd, registro, docs_agente, rubrica, automaticos)
 
     # ---------- ejecución ----------
     def ejecutar(self, perfil: Perfil, paso: dict, intento: int) -> Resultado:

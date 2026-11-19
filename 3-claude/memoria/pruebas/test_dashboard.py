@@ -294,7 +294,8 @@ class Optimizacion(Base):
         self.assertIs(a["revisor-seguridad-rendimiento"]["puede_editar"], False)
         self.assertIs(a["ingeniero-migracion-datos"]["puede_editar"], True)     # Datos también (A80)
         self.assertIs(a["revisor-rendimiento-seguridad-datos"]["puede_editar"], False)
-        self.assertIsNone(next(x for x in a.values() if x["departamento"]["id"] == "recepcion-triaje")["puede_editar"])
+        self.assertIs(a["analista-repositorio"]["puede_editar"], False)          # Recepción tiene permisos y nadie edita (A82)
+        self.assertIsNone(next(x for x in a.values() if x["departamento"]["id"] == "marketing-digital")["puede_editar"])
 
     def test_sin_experimento_el_modelo_esta_por_regla(self):
         self.assertEqual({a["modelo_evidencia"]["estado"] for a in self.ag()["bloques"]["agentes"]}, {"por-regla"})
@@ -443,7 +444,9 @@ class OtrosPisos(Base):
         self.assertEqual(be["verificacion"]["estado"], "construido")            # Backend también (A76)
         da = {x["id"]: x for x in D.loops(historial=self.hist, piso="datos-sql")["bloques"]["loops"]}
         self.assertEqual(da["verificacion"]["estado"], "construido")            # Datos también (A80)
-        loops = {x["id"]: x for x in D.loops(historial=self.hist, piso="recepcion-triaje")["bloques"]["loops"]}
+        rec = {x["id"]: x for x in D.loops(historial=self.hist, piso="recepcion-triaje")["bloques"]["loops"]}
+        self.assertEqual(rec["verificacion"]["estado"], "construido")           # Recepción también (A82)
+        loops = {x["id"]: x for x in D.loops(historial=self.hist, piso="marketing-digital")["bloques"]["loops"]}
         self.assertEqual(loops["verificacion"]["estado"], "diseñado")
         self.assertEqual(loops["verificacion"]["motivo"], "Faltan las rúbricas")
 

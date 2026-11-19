@@ -233,7 +233,8 @@ class RubricasReales(unittest.TestCase):
         da = RAIZ_CLAUDE / "departamentos" / "datos-sql" / "rubricas"
         return ([base / "evaluacion.md", base / "seguridad-costos.md"] + sorted((base / "enfoques").glob("*/evaluacion.md"))
                 + [fe / "revision-diseno.md", fe / "pruebas.md", fe / "calidad.md"] + [be / "pruebas.md", be / "revision.md"]
-                + [da / "revision-copia.md", da / "revision-final.md"])
+                + [da / "revision-copia.md", da / "revision-final.md"]
+                + [RAIZ_CLAUDE / "departamentos" / "recepcion-triaje" / "rubricas" / "revision.md"])
 
     def test_ningun_id_de_criterio_se_repite_entre_pisos(self):
         """COMPROBACIONES es un mapa global por id: el sistema busca la comprobación automática por el id. Un mismo id con dos significados en dos pisos

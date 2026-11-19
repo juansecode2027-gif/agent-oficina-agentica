@@ -9,17 +9,33 @@
     { "id": "analisis", "agente": "analista-repositorio", "grupo_paralelo": "entender" },
     { "id": "encargo", "agente": "redactor-encargo", "grupo_paralelo": "entender" },
     { "id": "preguntas", "agente": "lider-recepcion" },
+    {
+      "id": "responder-preguntas",
+      "aprobacion": "Responder las preguntas de Recepción",
+      "si_preguntas": true,
+      "detalle": "Juanse responde solo lo que cambia la ruta o el encargo: máximo 2 preguntas por ronda, cada una con opciones y la recomendación del Líder."
+    },
     { "id": "ruta", "agente": "lider-recepcion" },
     { "id": "programacion", "agente": "lider-recepcion" },
+    { "id": "encargo-por-piso", "agente": "redactor-encargo" },
     {
       "id": "revision",
       "agente": "revisor-ruta",
       "corrige": {
         "max": 3,
-        "vuelve": { "lider-recepcion": "programacion", "redactor-encargo": "encargo" },
+        "vuelve": {
+          "lider-recepcion": "programacion",
+          "redactor-encargo": "encargo-por-piso",
+          "analista-repositorio": "analisis"
+        },
         "por_defecto": "programacion"
       }
     },
-    { "id": "aprobacion", "aprobacion": "Aprobar la ficha de ruta", "detalle": "Juanse ve la ficha, el encargo por piso y el reporte del Revisor de ruta." }
+    {
+      "id": "aprobacion",
+      "aprobacion": "Aprobar la ficha de ruta",
+      "detalle": "Juanse ve la ficha (pisos, orden, modo, entregas, topes y pisos que no participan), el encargo por piso y el reporte del Revisor de ruta. Si pide cambios, la ruta se vuelve a armar y la ficha sube de versión.",
+      "si_rechaza": { "vuelve": "ruta", "max": 3 }
+    }
   ]
 }

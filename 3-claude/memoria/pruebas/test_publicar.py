@@ -81,7 +81,7 @@ class Episodica(unittest.TestCase):
         for corrida, repo, guion in [("c1", "tienda", {}), ("c2", "blog password=hunter2", mala)]:
             Motor(grafo, perfiles, EjecutorSimulado(guion), Trazas.de_grafo(grafo, corrida, self.raiz), AprobadorFijo(True)).correr(repo)
             self.estado.indexar(corrida, self.raiz)
-        anotar("c2", 18, "mal", "motivo", self.raiz)  # 18 = la segunda vez que el líder hizo la programación
+        anotar("c2", 21, "mal", "motivo", self.raiz)  # 21 = la segunda vez que el líder hizo la programación
 
     def loop(self, alcance=None):
         return publicar.loop(self.estado, alcance=alcance)
@@ -149,7 +149,7 @@ class Episodica(unittest.TestCase):
         self.assertEqual(tipos[("encargo", "preguntas")], "paralelo")     # y ellos → el siguiente paso
         self.assertEqual(tipos[("ruta", "programacion")], "secuencia")
         corr = [a for a in g["aristas"] if a["tipo"] == "correccion"]
-        self.assertEqual({a["a"] for a in corr}, {"programacion", "encargo"})
+        self.assertEqual({a["a"] for a in corr}, {"programacion", "encargo-por-piso", "analisis"})
         self.assertTrue(all(a["de"] == "revision" and a["vueltas_maximas"] == 3 for a in corr))
 
     def test_el_loop_lista_las_partes_y_dice_cuales_estan_disponibles(self):

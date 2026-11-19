@@ -4,7 +4,7 @@ Aquí vive lo que dice **cuánto puede gastar cada agente y con qué modelo**. L
 
 | Archivo | Qué es |
 |---|---|
-| [modelos--frontend-ux.md](modelos--frontend-ux.md), [modelos--backend-apis.md](modelos--backend-apis.md) y [modelos--datos-sql.md](modelos--datos-sql.md) | La misma tabla para Frontend, Backend y Datos (decisiones A65 y A80). **Se generan, no se editan a mano** |
+| [modelos--frontend-ux.md](modelos--frontend-ux.md), [modelos--backend-apis.md](modelos--backend-apis.md), [modelos--datos-sql.md](modelos--datos-sql.md) y [modelos--recepcion-triaje.md](modelos--recepcion-triaje.md) | La misma tabla para Frontend, Backend, Datos y Recepción (decisiones A65, A80 y A82). **Se generan, no se editan a mano** |
 | [modelos.md](modelos.md) | La tabla de modelos por agente de AI Engineering: modelo, tope, por qué, costo estimado por paso y **evidencia**. **Se genera, no se edita a mano.** |
 | [estimador_gasto.py](estimador_gasto.py) | Calcula cuánto costaría un recorrido y cuánto bajaría si algún agente cambiara de modelo, sin gastar tokens, y regenera `modelos.md` |
 | `evidencia-modelos.json` | (Aún no existe.) Aquí se anota el resultado del experimento de modelos, por agente. Cuando exista, `modelos.md` lo muestra |
@@ -15,7 +15,7 @@ Aquí vive lo que dice **cuánto puede gastar cada agente y con qué modelo**. L
 ```
 python -I 3-claude/arnes/topes/estimador_gasto.py             # escenarios de ahorro
 python -I 3-claude/arnes/topes/estimador_gasto.py --meta 20   # qué cambios bajan el costo al menos 20 %
-python -I 3-claude/arnes/topes/estimador_gasto.py --escribir  # regenera las tablas de los cuatro departamentos
+python -I 3-claude/arnes/topes/estimador_gasto.py --escribir  # regenera las tablas de los cinco departamentos
 python -I 3-claude/arnes/topes/estimador_gasto.py --piso backend-apis --meta 20
 python -I -m unittest discover -s 3-claude/arnes/topes/pruebas
 ```
@@ -32,7 +32,7 @@ Decisión A47.
 ## Reglas del router (`reglas-router.json`)
 
 Por piso: el modo (`sombra` o `activo`), quién nunca baja de modelo, el modelo máximo por tamaño del encargo y cuántos pasos opcionales se quedan.
-Hoy AI Engineering, Frontend, Backend y Datos están en **sombra**: en AI Engineering, en un encargo pequeño el router bajaría al Arquitecto de Opus a Sonnet y dejaría 2 opcionales, pero solo lo anota. En Frontend y Backend nadie baja de modelo; solo se recortan los pasos opcionales (maqueta y estado en Frontend; integraciones en Backend, que se queda con un opcional en un encargo mediano o grande). En Datos nadie baja de modelo y no hay nada que recortar: el piso no tiene pasos opcionales, así que el router solo anota (decisión A80).
+Hoy AI Engineering, Frontend, Backend, Datos y Recepción están en **sombra**: en AI Engineering, en un encargo pequeño el router bajaría al Arquitecto de Opus a Sonnet y dejaría 2 opcionales, pero solo lo anota. En Frontend y Backend nadie baja de modelo; solo se recortan los pasos opcionales (maqueta y estado en Frontend; integraciones en Backend, que se queda con un opcional en un encargo mediano o grande). En Datos y en Recepción nadie baja de modelo y no hay nada que recortar: no tienen pasos opcionales, así que el router solo anota (decisiones A80 y A82).
 Lo usa `3-claude/arnes/motor/router.py` (decisión A50).
 
 Dos secciones más (decisión A57): `activacion` (las condiciones para recomendar activar el router: corridas mínimas, ahorro mínimo, tolerancia de calidad, casos mínimos de E01 y si se exige E01) y `freno` (cuándo el router activo vuelve solo a sombra). Las lee `router_informe.py`.
