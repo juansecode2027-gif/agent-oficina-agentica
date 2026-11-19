@@ -12,8 +12,8 @@ export const CIBERSEGURIDAD_THEME = {
   departmentTitle: 'CIBERSEGURIDAD',
   neonSignText: 'CIBERSEGURIDAD',
   floorSubtitle: 'TORRE DEVMINUS · P51–P56 · CIBERDEFENSA & SOC',
-  designVariant: 'manana',
-  designTitle: 'Mañana (Roble Claro, Lino y Bouclé)',
+  designVariant: 'travertino',
+  designTitle: 'Travertino (Definitivo · Piedra, Roble Dorado y Latón)',
 
   palette: {
     sceneBackground: 0xf7f3ec,
@@ -23,15 +23,15 @@ export const CIBERSEGURIDAD_THEME = {
     accentSoftCss: 'rgba(239, 68, 68, 0.22)',
     background: 0xf7f3ec,
     fog: 0xf7f3ec,
-    floorMain: 0xc9a47a, // Roble claro
+    floorMain: 0xb98f5e, // Roble dorado
     floorWorkZone: 0xeae2d6, // Lana crema
     floorCommandZone: 0x1f242d,
-    wallMain: 0xf3eee6, // Marfil cálido
-    wallAccent: 0xf7f3ec, // Molduras y zócalos
-    deskSurface: 0xf5f1ea, // Cubierta crema
-    deskLegs: 0xc9a47a, // Roble
+    wallMain: 0xe2d6c3, // Travertino romano
+    wallAccent: 0xb89664, // Latón cepillado
+    deskSurface: 0xe2d6c3, // Cubierta maciza de travertino
+    deskLegs: 0xb89664, // Latón cepillado
     chairBody: 0xf5f1ea, // Bouclé blanco
-    serverRack: 0xc9a47a, // Gabinetes de roble con travertino
+    serverRack: 0xb98f5e, // Gabinetes de roble con travertino y latón
     glassTint: 0xffffff,
     robotChassisMain: 0x2d3748,
     robotChassisLeader: 0xf8fafc,

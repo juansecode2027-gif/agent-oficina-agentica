@@ -752,7 +752,7 @@ class DubaiMegafactoryApp {
       ciberseguridadDesignSelector.classList.toggle('inline-flex', isSeguridad);
       if (isSeguridad) {
         const rawDiseno = new URLSearchParams(window.location.search).get('diseno');
-        const activeDiseno = rawDiseno === 'travertino' ? 'travertino' : 'manana';
+        const activeDiseno = rawDiseno === 'manana' ? 'manana' : 'travertino';
         ciberseguridadDesignSelector.querySelectorAll('.ciberseguridad-design-btn').forEach((btn) => {
           const d = btn.getAttribute('data-ciberseguridad-design');
           const active = d === activeDiseno;
@@ -2106,7 +2106,7 @@ class DubaiMegafactoryApp {
         e.stopPropagation();
         const d = btn.getAttribute('data-ciberseguridad-design');
         const url = new URL(window.location.href);
-        if (d === 'manana') {
+        if (d === 'travertino') {
           url.searchParams.delete('diseno');
         } else {
           url.searchParams.set('diseno', d);

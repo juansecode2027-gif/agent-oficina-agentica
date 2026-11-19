@@ -320,14 +320,14 @@ export class DepartmentOfficeBuilder {
       }
     }
 
-    // Propuestas de diseño arquitectónico para Ciberseguridad (?concept=oficina-ciberseguridad&diseno=manana|travertino)
-    // «Mañana» establecida como diseño predeterminado (arquitectura Frontend + calidez de la sala)
+    // Diseño arquitectónico de Ciberseguridad: «Travertino» definitivo (?concept=oficina-ciberseguridad)
+    // Con soporte para comparar con «Mañana» mediante ?diseno=manana
     if (this.data.pisoId === 'seguridad' || this.data.pisoId === 'ciberseguridad') {
       const urlParams = typeof window !== 'undefined'
         ? new URLSearchParams(window.location.search)
         : null;
       const urlVariant = urlParams ? urlParams.get('diseno') : null;
-      const variantToApply = urlVariant === 'travertino' ? 'travertino' : 'manana';
+      const variantToApply = urlVariant === 'manana' ? 'manana' : 'travertino';
       applyCiberseguridadDesignVariant(this, variantToApply);
     }
 

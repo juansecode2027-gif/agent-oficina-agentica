@@ -714,7 +714,7 @@ export function buildFloatingConsoleAndArtwork(isTravertino = false) {
 // 5. APLICACIÓN DE VARIANTES: «MAÑANA» VS. «TRAVERTINO»
 // ============================================================================
 
-export function applyCiberseguridadDesignVariant(builder, variantName = 'manana') {
+export function applyCiberseguridadDesignVariant(builder, variantName = 'travertino') {
   if (!builder || !builder.scene) return;
 
   const infra = builder.categoryGroups.infra;
