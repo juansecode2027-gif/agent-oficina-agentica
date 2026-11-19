@@ -33,7 +33,7 @@ Responde cinco preguntas de Juanse, en este orden de importancia:
 | Archivos | `<raíz de corridas>/<corrida>/documentos/<agente>/…` (lo que deja el ejecutor). No se leen `copia/` ni `puntos-de-control/` |
 | `clase` | `entregable` si un evento `paso_terminado` de la traza lo nombra en `documento`; `interno` si no (instrucciones, salidas crudas y registros de la guardia) |
 | Oficina, orquestación, paso | La traza de la corrida |
-| Edificio | La tabla de grupos del Archivador (`3-claude/archivador/grupos.json`). El grupo vive en el índice, no en las carpetas (A34), porque los grupos cambian |
+| Edificio | La tabla única de nombres (`3-claude/departamentos/nombres.json`, decisión A78), que dice a qué edificio pertenece cada oficina. El grupo vive en el índice, no en las carpetas (A34), porque los grupos cambian |
 | Estado | El de la corrida (sección 4) |
 | `devuelto` | Un evento `correccion` cuyo `vuelve_a` incluye el paso del archivo |
 | `traza` | La corrida y el `seq` del `paso_terminado` que lo produjo |
