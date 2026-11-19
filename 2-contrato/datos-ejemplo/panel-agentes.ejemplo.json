@@ -15,8 +15,8 @@
   "departamentos": [
     {
       "id": "ai-engineering",
-      "nombre": "Ai Engineering",
-      "boton": "AI ENGINEER",
+      "nombre": "AI Engineering y LLMOps",
+      "boton": "AI ENGINEER Y LLMOPS",
       "orquestaciones": [
         {
           "id": "ai-engineering",
@@ -5559,7 +5559,7 @@
     },
     {
       "id": "frontend-ux",
-      "nombre": "Frontend Ux",
+      "nombre": "Frontend y UX",
       "boton": "AGENTES FRONTEND",
       "orquestaciones": [
         {
@@ -7114,8 +7114,8 @@
     },
     {
       "id": "costos-eficiencia",
-      "nombre": "Costos Eficiencia",
-      "boton": "AGENTES COSTOS EFICIENCIA",
+      "nombre": "Costos y eficiencia",
+      "boton": "AGENTES COSTOS Y EFICIENCIA",
       "orquestaciones": [],
       "agentes": []
     }
@@ -7134,7 +7134,7 @@
       "departamentos": [
         {
           "id": "frontend-ux",
-          "nombre": "Frontend Ux",
+          "nombre": "Frontend y UX",
           "boton": "AGENTES FRONTEND",
           "orquestaciones": [
             {
