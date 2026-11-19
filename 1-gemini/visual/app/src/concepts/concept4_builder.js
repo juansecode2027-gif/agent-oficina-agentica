@@ -1315,7 +1315,8 @@ export class Concept4Builder extends Concept3Builder {
         openConceptId: dept.id === 'ai-engineering' ? 'oficina-ai' :
                        dept.id === 'frontend-ux' ? 'oficina-frontend' :
                        dept.id === 'backend-apis' ? 'oficina-backend' :
-                       dept.id === 'qa-pruebas' ? 'oficina-qa' : null
+                       dept.id === 'qa-pruebas' ? 'oficina-qa' :
+                       dept.id === 'seguridad' ? 'oficina-ciberseguridad' : null
       };
       markStatic(signMesh);
       hqGroup.add(signMesh);

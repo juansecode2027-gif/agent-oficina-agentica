@@ -17,6 +17,8 @@ import { BACKEND_APIS_DATA } from '../offices/departments/backend_apis_data.js';
 import { BACKEND_APIS_THEME } from '../offices/themes/backend_apis_theme.js';
 import { QA_TESTING_DATA } from '../offices/departments/qa_testing_data.js';
 import { QA_TESTING_THEME } from '../offices/themes/qa_testing_theme.js';
+import { CIBERSEGURIDAD_DATA } from '../offices/departments/ciberseguridad_data.js';
+import { CIBERSEGURIDAD_THEME } from '../offices/themes/ciberseguridad_theme.js';
 import { createDepartmentOfficeBuilderClass } from '../offices/engine/DepartmentOfficeBuilder.js';
 
 const AIEngineeringOfficeBuilder = createDepartmentOfficeBuilderClass(
@@ -37,6 +39,11 @@ const BackendOfficeBuilder = createDepartmentOfficeBuilderClass(
 const QAOfficeBuilder = createDepartmentOfficeBuilderClass(
   QA_TESTING_DATA,
   QA_TESTING_THEME
+);
+
+const CiberseguridadOfficeBuilder = createDepartmentOfficeBuilderClass(
+  CIBERSEGURIDAD_DATA,
+  CIBERSEGURIDAD_THEME
 );
 
 export const CONCEPTS = {
@@ -147,5 +154,20 @@ export const CONCEPTS = {
     BuilderClass: QAOfficeBuilder,
     initialCamera: { x: 0.0, y: 14.2, z: 24.4 },
     initialTarget: { x: 0.0, y: 1.5, z: -0.6 }
+  },
+  'oficina-ciberseguridad': {
+    id: 'oficina-ciberseguridad',
+    number: 9,
+    isDepartmentOffice: true,
+    officeData: CIBERSEGURIDAD_DATA,
+    officeTheme: CIBERSEGURIDAD_THEME,
+    title: 'Oficina 3D · Ciberseguridad',
+    badge: 'OFICINA DEPARTAMENTAL // CIBERSEGURIDAD',
+    subtitle: 'Pisos P51–P56 · Ciberdefensa, Respuesta a Incidentes y SOC en Dos Variantes Arquitectónicas (Galería / Bóveda)',
+    presetAtmosphere: 'noon',
+    stages: buildOfficeStagesList(CIBERSEGURIDAD_DATA),
+    BuilderClass: CiberseguridadOfficeBuilder,
+    initialCamera: { x: 0.12, y: 1.62, z: 10.5 },
+    initialTarget: { x: 0.12, y: 1.60, z: -10.0 }
   }
 };

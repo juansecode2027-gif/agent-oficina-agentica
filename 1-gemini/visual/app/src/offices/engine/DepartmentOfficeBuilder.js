@@ -44,6 +44,7 @@ import {
 } from './WorkflowFlowController.js';
 import { applyFrontendDesignVariant } from '../departments/frontend_ux_variants.js';
 import { applyBackendDesignVariant } from '../departments/backend_apis_variants.js';
+import { applyCiberseguridadDesignVariant } from '../departments/ciberseguridad_variants.js';
 
 const SCREEN_REDRAW_INTERVAL = 0.14; // ~7 FPS para texturas dinámicas
 
@@ -317,6 +318,17 @@ export class DepartmentOfficeBuilder {
       if (variantToApply && variantToApply !== 'base') {
         applyBackendDesignVariant(this, variantToApply, letreroVariant);
       }
+    }
+
+    // Propuestas de diseño arquitectónico para Ciberseguridad (?concept=oficina-ciberseguridad&diseno=galeria|boveda)
+    // «Galería» establecida como diseño predeterminado
+    if (this.data.pisoId === 'seguridad' || this.data.pisoId === 'ciberseguridad') {
+      const urlParams = typeof window !== 'undefined'
+        ? new URLSearchParams(window.location.search)
+        : null;
+      const urlVariant = urlParams ? urlParams.get('diseno') : null;
+      const variantToApply = urlVariant === 'boveda' ? 'boveda' : 'galeria';
+      applyCiberseguridadDesignVariant(this, variantToApply);
     }
 
     this.redrawAllScreens(0.01, true);
