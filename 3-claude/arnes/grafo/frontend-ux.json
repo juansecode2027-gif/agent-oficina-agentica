@@ -46,7 +46,8 @@
       "corrige": {
         "max": 3,
         "vuelve": {
-          "ingeniero-componentes": "componentes"
+          "ingeniero-componentes": "componentes",
+          "ingeniero-estado-datos": "estado"
         },
         "por_defecto": "componentes"
       }
@@ -59,7 +60,8 @@
         "max": 3,
         "vuelve": {
           "ingeniero-componentes": "componentes",
-          "ingeniero-estado-datos": "estado"
+          "ingeniero-estado-datos": "estado",
+          "tester-frontend": "pruebas"
         },
         "por_defecto": "componentes"
       }
@@ -72,7 +74,8 @@
         "max": 3,
         "vuelve": {
           "ingeniero-componentes": "componentes",
-          "ingeniero-estado-datos": "estado"
+          "ingeniero-estado-datos": "estado",
+          "analista-interfaz": "diagnostico"
         },
         "por_defecto": "componentes"
       }
