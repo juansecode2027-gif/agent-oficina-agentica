@@ -6,6 +6,7 @@ import { TORRE_DEPARTMENTS_META_4 } from './concepts/concept4_data.js';
 import { getCommandIconSvg } from './offices/themes/ai_engineering_theme.js';
 import { PanelAgentesModal } from './offices/panel/PanelAgentesModal.js';
 import { TableroAgentesOverlay } from './offices/tablero/TableroAgentesOverlay.js';
+import { ArchivadorModal } from './concepts/ArchivadorModal.js';
 
 /**
  * ============================================================================
@@ -200,7 +201,11 @@ class DubaiMegafactoryApp {
     this.pauseTimeout = null;
 
     const syncModalPauseState = () => {
-      const anyOpen = Boolean(this.panelAgentesModal?.isOpen || this.tableroOverlay?.isOpen);
+      const anyOpen = Boolean(
+        this.panelAgentesModal?.isOpen ||
+        this.tableroOverlay?.isOpen ||
+        this.archivadorModal?.isOpen
+      );
       this.isPanelModalOpen = anyOpen;
       if (this.pauseTimeout) clearTimeout(this.pauseTimeout);
       this.isRenderPaused = anyOpen;
@@ -225,6 +230,13 @@ class DubaiMegafactoryApp {
       }
     });
     window.__tableroOverlay = this.tableroOverlay;
+
+    this.archivadorModal = new ArchivadorModal({
+      onNavigateTablero: (accion) => {
+        this.openTableroAgentes(accion?.etiqueta ? `#puerta/${accion.etiqueta}` : '#proyecto/repos');
+      }
+    });
+    window.__archivadorModal = this.archivadorModal;
 
     const pauseRender = () => {
       if (this.isPanelModalOpen) {
@@ -1685,6 +1697,10 @@ class DubaiMegafactoryApp {
 
       if (intersects.length > 0) {
         const hitObj = intersects[0].object;
+        if (hitObj.userData?.isArchivadorMonitor) {
+          this.openArchivadorModal();
+          return;
+        }
         if (hitObj.userData?.commandScreenMode) {
           this.setOfficeScreenMode(hitObj.userData.commandScreenMode);
           return;
@@ -1996,6 +2012,11 @@ class DubaiMegafactoryApp {
       this.loadConcept('oficina-ai', false);
     });
 
+    document.getElementById('btn-open-archivador')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      this.openArchivadorModal();
+    });
+
     document.getElementById('offscreen-building-indicator')?.addEventListener('click', () => {
       if (this.selectedStage) {
         this.selectStage(this.selectedStage.id, this.interiorMode);
@@ -2240,6 +2261,10 @@ class DubaiMegafactoryApp {
     this.panelAgentesModal?.open();
   }
 
+  openArchivadorModal() {
+    this.archivadorModal?.open();
+  }
+
   openTableroAgentes(initialHash = '') {
     this.tableroOverlay?.open(initialHash);
   }
@@ -2315,6 +2340,11 @@ class DubaiMegafactoryApp {
     const enterOfficeBtn = document.getElementById('btn-enter-ai-office');
     if (enterOfficeBtn) {
       enterOfficeBtn.classList.toggle('hidden', isOffice || !isTower);
+    }
+    const openArchivadorBtn = document.getElementById('btn-open-archivador');
+    if (openArchivadorBtn) {
+      const isArchivador = Boolean(stage.id === 'hangar-archivador');
+      openArchivadorBtn.classList.toggle('hidden', isOffice || !isArchivador);
     }
     const numEl = document.getElementById('card-stage-number');
     if (numEl) {

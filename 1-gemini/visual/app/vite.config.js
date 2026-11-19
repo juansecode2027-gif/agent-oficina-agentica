@@ -34,6 +34,14 @@ const FIXED_DECISIONES_EXAMPLE_JSON_PATH = path.resolve(
   __dirname,
   '../../../2-contrato/datos-ejemplo/decisiones.ejemplo.json'
 );
+const FIXED_ARCHIVADOR_REAL_JSON_PATH = path.resolve(
+  __dirname,
+  '../../../3-claude/memoria/feed/archivador.json'
+);
+const FIXED_ARCHIVADOR_EXAMPLE_JSON_PATH = path.resolve(
+  __dirname,
+  '../../../2-contrato/datos-ejemplo/archivador.ejemplo.json'
+);
 
 const ROUTE_REAL = '/__panel-agentes/real.json';
 const ROUTE_EXAMPLE = '/__panel-agentes/ejemplo.json';
@@ -42,6 +50,8 @@ const ROUTE_PROYECTO_REAL = '/__paneles-proyecto/real.json';
 const ROUTE_PROYECTO_EXAMPLE = '/__paneles-proyecto/ejemplo.json';
 const ROUTE_DECISIONES_REAL = '/__decisiones/real.json';
 const ROUTE_DECISIONES_EXAMPLE = '/__decisiones/ejemplo.json';
+const ROUTE_ARCHIVADOR_REAL = '/__archivador/real.json';
+const ROUTE_ARCHIVADOR_EXAMPLE = '/__archivador/ejemplo.json';
 
 function panelAgentesContractPlugin() {
   let outDirAbs = path.resolve(__dirname, 'dist');
@@ -75,6 +85,10 @@ function panelAgentesContractPlugin() {
           targetFile = FIXED_DECISIONES_REAL_JSON_PATH;
         } else if (cleanPath === ROUTE_DECISIONES_EXAMPLE) {
           targetFile = FIXED_DECISIONES_EXAMPLE_JSON_PATH;
+        } else if (cleanPath === ROUTE_ARCHIVADOR_REAL) {
+          targetFile = FIXED_ARCHIVADOR_REAL_JSON_PATH;
+        } else if (cleanPath === ROUTE_ARCHIVADOR_EXAMPLE) {
+          targetFile = FIXED_ARCHIVADOR_EXAMPLE_JSON_PATH;
         } else {
           return next();
         }
@@ -121,6 +135,14 @@ function panelAgentesContractPlugin() {
         fs.copyFileSync(
           FIXED_DECISIONES_EXAMPLE_JSON_PATH,
           path.join(destDecisionesDir, 'ejemplo.json')
+        );
+      }
+      if (fs.existsSync(FIXED_ARCHIVADOR_EXAMPLE_JSON_PATH)) {
+        const destArchivadorDir = path.join(outDirAbs, '__archivador');
+        fs.mkdirSync(destArchivadorDir, { recursive: true });
+        fs.copyFileSync(
+          FIXED_ARCHIVADOR_EXAMPLE_JSON_PATH,
+          path.join(destArchivadorDir, 'ejemplo.json')
         );
       }
     }

@@ -32,6 +32,12 @@ import {
   TORRE_DEPARTMENTS_META_4
 } from './concept4_data.js';
 import { getConcept4MemoryEvalsDataSource } from './concept4_memory_evals_datasource.js';
+import {
+  getArchivadorRepository,
+  formatArchivadorBytes,
+  ARCHIVADOR_ESTADOS_MAP,
+  GRUPO_ESTADO_COLOR
+} from './ArchivadorDataSource.js';
 
 /**
  * ============================================================================
@@ -2181,19 +2187,7 @@ export class Concept4Builder extends Concept3Builder {
     }
 
     if (stage.id === 'hangar-archivador') {
-      for (let ax = -36; ax <= 36; ax += 24) {
-        for (let az = -20; az <= 20; az += 20) {
-          const cabinet = new THREE.Mesh(
-            new THREE.BoxGeometry(12, 22, 8),
-            this.materials.darkTitanium
-          );
-          cabinet.position.set(ax, 12.5, az);
-          group.add(cabinet);
-          const cap = new THREE.Mesh(new THREE.BoxGeometry(12.5, 2, 8.5), accentMat);
-          cap.position.set(ax, 23.5, az);
-          group.add(cap);
-        }
-      }
+      this.buildArchivadorInterior4(group, stage, accentMat);
       return;
     }
 
@@ -2327,6 +2321,375 @@ export class Concept4Builder extends Concept3Builder {
       tex,
       drawFn
     });
+  }
+
+  /**
+   * Interior del hangar Archivador General:
+   * - Dos monitores grandes en canvas (Métricas & Jerarquía / Últimos Entregables y Estados)
+   * - Consola de comando central interactiva y racks de almacenamiento instanciados
+   * - Al seleccionar cualquier monitor se abre el panel 2D completo de consulta
+   */
+  buildArchivadorInterior4(group, stage, accentMat) {
+    const unitBox = new THREE.BoxGeometry(1, 1, 1);
+    const specs = [
+      {
+        idx: 0,
+        kind: 'metrics',
+        x: -14.5,
+        y: 14.5,
+        z: -18.0,
+        w: 24,
+        h: 14.5,
+        rotY: 0.10,
+        cw: 768,
+        ch: 480,
+        userData: { isArchivadorMonitor: true }
+      },
+      {
+        idx: 1,
+        kind: 'files',
+        x: 14.5,
+        y: 14.5,
+        z: -18.0,
+        w: 24,
+        h: 14.5,
+        rotY: -0.10,
+        cw: 768,
+        ch: 480,
+        userData: { isArchivadorMonitor: true }
+      }
+    ];
+
+    // 1. Espaldar y marcos instanciados de las dos pantallas (cero draw calls sueltos)
+    const backingInst = new THREE.InstancedMesh(unitBox, this.materials.darkCarbon, specs.length);
+    const frameInst = new THREE.InstancedMesh(unitBox, accentMat, specs.length);
+    const dummy = new THREE.Object3D();
+
+    specs.forEach((s, i) => {
+      dummy.position.set(s.x, s.y, s.z);
+      dummy.rotation.set(0, s.rotY, 0);
+      dummy.scale.set(s.w + 1.6, s.h + 1.6, 1.0);
+      dummy.updateMatrix();
+      backingInst.setMatrixAt(i, dummy.matrix);
+
+      dummy.scale.set(s.w + 2.4, s.h + 2.4, 0.45);
+      dummy.updateMatrix();
+      frameInst.setMatrixAt(i, dummy.matrix);
+    });
+    backingInst.instanceMatrix.needsUpdate = true;
+    frameInst.instanceMatrix.needsUpdate = true;
+    group.add(backingInst);
+    group.add(frameInst);
+
+    // 2. Consola de comando central interactiva en planta baja
+    const consoleTable = new THREE.Mesh(
+      new THREE.BoxGeometry(32, 2.2, 7.5),
+      this.materials.darkCarbon
+    );
+    consoleTable.position.set(0, 1.8, -4);
+    consoleTable.userData = { isArchivadorMonitor: true, stageId: stage.id };
+    group.add(consoleTable);
+    this.pickableMeshes.push(consoleTable);
+
+    const consoleTop = new THREE.Mesh(
+      new THREE.BoxGeometry(31, 0.35, 7.0),
+      this.materials.obsidianGlass
+    );
+    consoleTop.position.set(0, 2.95, -4);
+    group.add(consoleTop);
+
+    // Disco holográfico sutil de acento en el suelo de la consola
+    const holoRing = new THREE.Mesh(
+      new THREE.RingGeometry(8, 9.4, 32),
+      new THREE.MeshBasicMaterial({ color: 0xd4a359, side: THREE.DoubleSide, transparent: true, opacity: 0.35 })
+    );
+    holoRing.rotation.x = -Math.PI / 2;
+    holoRing.position.set(0, 0.08, -4);
+    group.add(holoRing);
+
+    // 3. Racks laterales de archivo documental instanciados (10 gabinetes a los lados)
+    const rackSpots = [
+      [-30, -22], [-30, -10], [-30, 2], [-30, 14], [-30, 26],
+      [30, -22], [30, -10], [30, 2], [30, 14], [30, 26]
+    ];
+    const rackInst = new THREE.InstancedMesh(unitBox, this.materials.darkTitanium, rackSpots.length);
+    const rackCapInst = new THREE.InstancedMesh(unitBox, accentMat, rackSpots.length);
+
+    rackSpots.forEach(([rx, rz], i) => {
+      dummy.position.set(rx, 11, rz);
+      dummy.rotation.set(0, 0, 0);
+      dummy.scale.set(7.5, 20, 6.5);
+      dummy.updateMatrix();
+      rackInst.setMatrixAt(i, dummy.matrix);
+
+      dummy.position.set(rx, 21.5, rz);
+      dummy.scale.set(8.0, 1.2, 7.0);
+      dummy.updateMatrix();
+      rackCapInst.setMatrixAt(i, dummy.matrix);
+    });
+    rackInst.instanceMatrix.needsUpdate = true;
+    rackCapInst.instanceMatrix.needsUpdate = true;
+    group.add(rackInst);
+    group.add(rackCapInst);
+
+    // 4. Monitores dinámicos en canvas (redibujo 8-10 fps dentro del frustum)
+    const repo = getArchivadorRepository();
+    repo.load(); // asegura disparo de carga
+
+    specs.forEach((s) => {
+      this.addDynamicMonitorScreen(group, stage, s, (ctx, wPx, hPx, elapsedSec) => {
+        const payload = repo.lastResult?.data;
+        const isExample = repo.lastResult?.isExample ?? true;
+        if (s.kind === 'metrics') {
+          this.drawArchivadorMetricsCanvas(ctx, wPx, hPx, payload, isExample, elapsedSec);
+        } else {
+          this.drawArchivadorLatestFilesCanvas(ctx, wPx, hPx, payload, isExample, elapsedSec);
+        }
+      });
+    });
+  }
+
+  drawArchivadorMetricsCanvas(ctx, w, h, data, isExample, elapsedSec) {
+    ctx.fillStyle = '#070b14';
+    ctx.fillRect(0, 0, w, h);
+
+    // Barra superior dorada institucional
+    ctx.fillStyle = '#d4a359';
+    ctx.fillRect(0, 0, w, 6);
+
+    // Cabecera oscura
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(0, 6, w, 66);
+
+    ctx.fillStyle = '#f8fafc';
+    ctx.font = '800 24px "Space Grotesk", "Segoe UI", sans-serif';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('ARCHIVADOR GENERAL · MÉTRICAS', 22, 32);
+
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '600 13px "IBM Plex Sans", sans-serif';
+    ctx.fillText('Resumen de entregables, corridas y peso acumulado', 22, 56);
+
+    // Badge derecha (ejemplo / real)
+    const badgeText = isExample ? 'DATOS DE EJEMPLO' : 'TRAZA REAL EN VIVO';
+    ctx.font = '700 11px "IBM Plex Mono", monospace';
+    const badgeW = ctx.measureText(badgeText).width + 24;
+    ctx.fillStyle = isExample ? 'rgba(245, 158, 11, 0.2)' : 'rgba(34, 197, 94, 0.2)';
+    ctx.strokeStyle = isExample ? '#f59e0b' : '#22c55e';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.roundRect(w - badgeW - 20, 22, badgeW, 28, 6);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = isExample ? '#fbbf24' : '#4ade80';
+    ctx.textAlign = 'center';
+    ctx.fillText(badgeText, w - badgeW / 2 - 20, 36);
+
+    const r = data?.resumen || {};
+
+    // 4 tarjetas de KPIs
+    const kpis = [
+      { label: 'HOY (ENTREGABLES)', val: r.hoy ?? 0, color: '#f8fafc', sub: 'Modificados hoy' },
+      { label: 'ESPERAN VISTO BUENO', val: r.esperan_aprobacion ?? 0, color: '#fbbf24', sub: 'Requiere atención' },
+      { label: 'CON PROBLEMA', val: r.con_problema ?? 0, color: '#f87171', sub: 'Rechazo o error' },
+      { label: 'PESO TOTAL', val: formatArchivadorBytes(r.bytes ?? 0), color: '#34d399', sub: `${r.archivos ?? 0} archivos` }
+    ];
+
+    const kw = (w - 44 - 36) / 4;
+    kpis.forEach((kpi, idx) => {
+      const kx = 22 + idx * (kw + 12);
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.2)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.roundRect(kx, 84, kw, 88, 8);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '700 10px "IBM Plex Mono", monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText(kpi.label, kx + 12, 104);
+
+      ctx.fillStyle = kpi.color;
+      ctx.font = '800 24px "Space Grotesk", sans-serif';
+      ctx.fillText(String(kpi.val), kx + 12, 134);
+
+      ctx.fillStyle = '#64748b';
+      ctx.font = '500 11px "IBM Plex Sans", sans-serif';
+      ctx.fillText(kpi.sub, kx + 12, 156);
+    });
+
+    // Sección de desglose por Jerarquía / Árbol
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.65)';
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.18)';
+    ctx.beginPath();
+    ctx.roundRect(22, 184, w - 44, 236, 10);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#d4a359';
+    ctx.font = '700 13px "Space Grotesk", sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('JERARQUÍA DOCUMENTAL (EDIFICIO → OFICINA)', 38, 208);
+
+    const arbol = data?.arbol || [];
+    let curY = 236;
+    if (arbol.length === 0) {
+      ctx.fillStyle = '#64748b';
+      ctx.font = '500 13px "IBM Plex Sans", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Todavía no hay corridas guardadas', w * 0.5, 300);
+    } else {
+      arbol.slice(0, 4).forEach((edif) => {
+        ctx.fillStyle = '#e2e8f0';
+        ctx.font = '700 13px "IBM Plex Sans", sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(`🏢 ${edif.nombre}`, 40, curY);
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '500 12px "IBM Plex Mono", monospace';
+        ctx.fillText(`${edif.archivos} docs`, 230, curY);
+
+        // Oficinas hijas
+        const hijos = edif.hijos || [];
+        hijos.slice(0, 2).forEach((ofic, oIdx) => {
+          const ox = 330 + oIdx * 190;
+          ctx.fillStyle = '#cbd5e1';
+          ctx.font = '500 12px "IBM Plex Sans", sans-serif';
+          ctx.fillText(`› ${ofic.nombre}`, ox, curY);
+
+          const stColor = GRUPO_ESTADO_COLOR[ofic.grupo_estado] || '#94a3b8';
+          ctx.fillStyle = stColor;
+          ctx.beginPath();
+          ctx.arc(ox + 160, curY - 3, 4, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        curY += 36;
+      });
+    }
+
+    // Franja inferior interactiva
+    const pulse = 0.65 + Math.sin(elapsedSec * 4.0) * 0.35;
+    ctx.fillStyle = `rgba(212, 163, 89, ${0.12 * pulse})`;
+    ctx.fillRect(0, h - 44, w, 44);
+    ctx.fillStyle = '#d4a359';
+    ctx.font = '700 13px "Space Grotesk", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('⚡ SELECCIONA EL MONITOR PARA ABRIR EL PANEL 2D COMPLETO', w * 0.5, h - 22);
+  }
+
+  drawArchivadorLatestFilesCanvas(ctx, w, h, data, isExample, elapsedSec) {
+    ctx.fillStyle = '#070b14';
+    ctx.fillRect(0, 0, w, h);
+
+    // Barra superior cyan
+    ctx.fillStyle = '#38bdf8';
+    ctx.fillRect(0, 0, w, 6);
+
+    // Cabecera oscura
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(0, 6, w, 66);
+
+    ctx.fillStyle = '#f8fafc';
+    ctx.font = '800 24px "Space Grotesk", "Segoe UI", sans-serif';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('ÚLTIMOS ENTREGABLES REGISTRADOS', 22, 32);
+
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '600 13px "IBM Plex Sans", sans-serif';
+    ctx.fillText('Ordenados cronológicamente · Solo lectura', 22, 56);
+
+    ctx.fillStyle = '#38bdf8';
+    ctx.font = '700 12px "IBM Plex Mono", monospace';
+    ctx.textAlign = 'right';
+    const totalFiles = data?.archivos?.length ?? 0;
+    ctx.fillText(`${totalFiles} archivos cargados`, w - 24, 40);
+
+    // Tabla de últimos 5 entregables
+    const files = (data?.archivos || []).filter((f) => f.clase === 'entregable').slice(0, 5);
+
+    // Encabezado de columnas
+    ctx.fillStyle = '#1e293b';
+    ctx.fillRect(22, 84, w - 44, 30);
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '700 11px "IBM Plex Mono", monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText('HORA', 34, 100);
+    ctx.fillText('OFICINA', 120, 100);
+    ctx.fillText('AGENTE', 250, 100);
+    ctx.fillText('DOCUMENTO', 390, 100);
+    ctx.fillText('ESTADO', 610, 100);
+
+    if (files.length === 0) {
+      ctx.fillStyle = '#64748b';
+      ctx.font = '500 14px "IBM Plex Sans", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Todavía no hay corridas guardadas', w * 0.5, 250);
+    } else {
+      files.forEach((f, idx) => {
+        const fy = 124 + idx * 56;
+        ctx.fillStyle = idx % 2 === 0 ? 'rgba(15, 23, 42, 0.7)' : 'rgba(11, 18, 32, 0.7)';
+        ctx.fillRect(22, fy - 6, w - 44, 52);
+
+        // Hora
+        const d = new Date(f.modificado);
+        const timeStr = !isNaN(d.getTime())
+          ? `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
+          : '—';
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '600 12px "IBM Plex Mono", monospace';
+        ctx.textAlign = 'left';
+        ctx.fillText(timeStr, 34, fy + 20);
+
+        // Oficina
+        ctx.fillStyle = '#cbd5e1';
+        ctx.font = '600 12px "IBM Plex Sans", sans-serif';
+        ctx.fillText(f.oficina, 120, fy + 20);
+
+        // Agente
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '500 12px "IBM Plex Sans", sans-serif';
+        ctx.fillText(f.agente, 250, fy + 20);
+
+        // Documento
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = '700 13px "IBM Plex Mono", monospace';
+        const docName = f.nombre.length > 24 ? f.nombre.slice(0, 22) + '…' : f.nombre;
+        ctx.fillText(docName, 390, fy + 20);
+
+        // Estado con píldora coloreada
+        const est = ARCHIVADOR_ESTADOS_MAP[f.estado] || {
+          nombre: f.estado,
+          hex: '#94a3b8',
+          badgeBg: 'rgba(148, 163, 184, 0.16)'
+        };
+        const estW = ctx.measureText(est.nombre).width + 20;
+        ctx.fillStyle = est.badgeBg;
+        ctx.strokeStyle = est.hex;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.roundRect(606, fy + 6, Math.min(134, estW), 26, 6);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = est.hex;
+        ctx.font = '600 10.5px "IBM Plex Sans", sans-serif';
+        ctx.fillText(est.nombre.length > 18 ? est.nombre.slice(0, 16) + '…' : est.nombre, 616, fy + 20);
+      });
+    }
+
+    // Banner inferior
+    ctx.fillStyle = 'rgba(14, 165, 233, 0.15)';
+    ctx.fillRect(0, h - 44, w, 44);
+    ctx.fillStyle = '#38bdf8';
+    ctx.font = '700 13px "Space Grotesk", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('🔍 BÚSQUEDA · FILTROS AVANZADOS · COPIAR RUTA · ACCESO A TABLERO', w * 0.5, h - 22);
   }
 
   /**
