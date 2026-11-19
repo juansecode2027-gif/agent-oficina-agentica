@@ -14,12 +14,12 @@ import re
 from pathlib import Path
 
 from perfil import cargar_perfiles
+import nombres
 
 VERSION_PANEL = 1
 RAIZ_CLAUDE = Path(__file__).resolve().parents[1]
 COLORES = {"agente": "#7F77DD", "verificacion": "#1D9E75", "eventos": "#D4537E", "mejora": "#7A8B00",
            "persona": "#D85A30", "registro": "#378ADD", "limites": "#BA7517", "entrada": "#8a8f99"}
-BOTONES = {"ai-engineering": "AI ENGINEER Y LLMOPS", "frontend-ux": "AGENTES FRONTEND"}
 LOOPS = {1: ("Loop 1 · agente", "agente"), 2: ("Loop 2 · verificación", "verificacion"),
          3: ("Loop 3 · eventos", "eventos"), 4: ("Loop 4 · mejora", "mejora")}
 ORDEN_SECCIONES = ["Rol", "Qué recibe", "Qué entrega", "Qué puede hacer", "Qué no puede hacer", "Cuándo escala", "Revisión", "Instrucciones"]
@@ -246,7 +246,7 @@ def panel(raiz_claude: Path, alcance: str | None = None) -> dict:
         agentes = [_agente(perfiles[i], permisos, catalogo, extra if d.name == "ai-engineering" else {}, pasos_de, vueltas, revisores.get(i, set())) for i in sorted(perfiles)]
         orden = [ag for o in orqs[:1] for s in o["pasos"] for ag in s["agentes"]]
         agentes.sort(key=lambda a: (orden.index(a["id"]) if a["id"] in orden else 999, a["id"]))
-        deptos.append({"id": d.name, "nombre": d.name.replace("-", " ").title(),
-                       "boton": BOTONES.get(d.name, "AGENTES " + d.name.replace("-", " ").upper()),
+        deptos.append({"id": d.name, "nombre": nombres.nombre_de(d.name),
+                       "boton": nombres.boton_de(d.name),
                        "orquestaciones": orqs, "agentes": agentes})
     return {"ejemplo": False, "colores": COLORES, "departamentos": deptos, "repositorios": []}

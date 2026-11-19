@@ -14,11 +14,14 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import sys
 from datetime import datetime
 from pathlib import Path
 
 RAIZ_CLAUDE = Path(__file__).resolve().parents[1]
-GRUPOS = RAIZ_CLAUDE / "archivador" / "grupos.json"
+sys.path.insert(0, str(RAIZ_CLAUDE / "arnes" / "motor"))
+
+import nombres as tabla_nombres  # noqa: E402
 MAX_ARCHIVOS = 2000
 SIN_GRUPO = ("sin-grupo", "Sin grupo")
 
@@ -42,16 +45,11 @@ def raiz_corridas_por_defecto() -> Path:
     return Path(os.environ.get("OFICINA_RAIZ_CORRIDAS") or RAIZ_CLAUDE / "arnes" / "estado-local" / "corridas")
 
 
-def _grupos(ruta: Path) -> tuple[dict[str, tuple[str, str]], dict[str, str], dict[str, str]]:
-    """(oficina → (id, nombre del edificio)), nombres de oficinas y nombres de edificios."""
-    datos = json.loads(Path(ruta).read_text(encoding="utf-8")) if Path(ruta).is_file() else {"edificios": []}
-    edif_de, nombres_ofi, nombres_edif = {}, {}, {}
-    for e in datos["edificios"]:
-        nombres_edif[e["id"]] = e["nombre"]
-        for o in e["oficinas"]:
-            edif_de[o["id"]] = (e["id"], e["nombre"])
-            nombres_ofi[o["id"]] = o["nombre"]
-    return edif_de, nombres_ofi, nombres_edif
+def _grupos(ruta: Path | None) -> tuple[dict[str, tuple[str, str]], dict[str, str], dict[str, str]]:
+    """(oficina → (id, nombre del edificio)), nombres de oficinas y nombres de edificios. Salen de la tabla única `departamentos/nombres.json` (A78)."""
+    ofis = tabla_nombres.oficinas(ruta)
+    return ({p: (o["edificio"]["id"], o["edificio"]["nombre"]) for p, o in ofis.items()},
+            {p: o["nombre"] for p, o in ofis.items()}, tabla_nombres.edificios(ruta))
 
 
 def _nombres_agentes(raiz_claude: Path) -> dict[str, str]:
@@ -111,10 +109,10 @@ def _peor(grupos: list[str]) -> str:
 
 
 def panel(raiz_claude: Path = RAIZ_CLAUDE, raiz_corridas: Path | None = None, raiz_trazas: Path | None = None,
-          ahora: datetime | None = None, grupos: Path | None = None) -> dict:
+          ahora: datetime | None = None, tabla: Path | None = None) -> dict:
     raiz_corridas = Path(raiz_corridas) if raiz_corridas else raiz_corridas_por_defecto()
     hoy = (ahora or datetime.now().astimezone()).date()
-    edif_de, nombres_ofi, nombres_edif = _grupos(grupos or raiz_claude / "archivador" / "grupos.json")
+    edif_de, nombres_ofi, nombres_edif = _grupos(tabla or raiz_claude / "departamentos" / "nombres.json")
     nombres_ag = _nombres_agentes(raiz_claude)
 
     corridas, archivos = [], []

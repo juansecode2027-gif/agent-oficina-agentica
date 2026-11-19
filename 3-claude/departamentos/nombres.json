@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "nota": "La única tabla de nombres visibles de los departamentos y de los edificios (decisión A78). El dashboard, las tablas de modelos, el panel de agentes y el Archivador la leen; nadie escribe un nombre a mano. Cambiar un nombre es cambiarlo aquí. Los identificadores (`id`) no cambian nunca: solo el texto que se ve. Un `boton` es el texto del botón del departamento en el panel de agentes.",
+  "orden_torre": [
+    "ai-engineering",
+    "frontend-ux",
+    "backend-apis",
+    "datos-sql",
+    "marketing-digital",
+    "recepcion-triaje",
+    "costos-eficiencia",
+    "devops-cloud"
+  ],
+  "edificios": [
+    {
+      "id": "full-stack",
+      "nombre": "Full Stack",
+      "oficinas": [
+        {
+          "id": "frontend-ux",
+          "nombre": "Frontend y UX",
+          "boton": "AGENTES FRONTEND"
+        },
+        {
+          "id": "backend-apis",
+          "nombre": "Backend y APIs",
+          "boton": "AGENTES BACKEND"
+        },
+        {
+          "id": "datos-sql",
+          "nombre": "Datos y SQL",
+          "boton": "AGENTES DATOS"
+        },
+        {
+          "id": "devops-cloud",
+          "nombre": "DevOps y LLMOps de producción",
+          "boton": "AGENTES DEVOPS"
+        }
+      ]
+    },
+    {
+      "id": "ai-engineer",
+      "nombre": "AI Engineer y LLMOps",
+      "oficinas": [
+        {
+          "id": "ai-engineering",
+          "nombre": "AI Engineering y LLMOps",
+          "boton": "AI ENGINEER Y LLMOPS"
+        },
+        {
+          "id": "costos-eficiencia",
+          "nombre": "Costos y eficiencia",
+          "boton": "AGENTES COSTOS Y EFICIENCIA"
+        }
+      ]
+    },
+    {
+      "id": "sede",
+      "nombre": "Sede",
+      "oficinas": [
+        {
+          "id": "recepcion-triaje",
+          "nombre": "Recepción y triaje",
+          "boton": "AGENTES RECEPCIÓN"
+        }
+      ]
+    },
+    {
+      "id": "marketing-digital",
+      "nombre": "Marketing digital",
+      "oficinas": [
+        {
+          "id": "marketing-digital",
+          "nombre": "Marketing digital",
+          "boton": "AGENTES MARKETING DIGITAL"
+        }
+      ]
+    }
+  ]
+}
