@@ -4,8 +4,8 @@ nombre: Tokens y procesos · calidad frente a la línea base
 paso: evaluacion
 revisor: evaluador-ia
 enfoque: tokens-procesos
-version: 2.1.0
-fecha: 2026-11-13
+version: 2.1.1
+fecha: 2026-11-18
 estado: borrador
 ---
 
@@ -42,11 +42,11 @@ La usa el **Evaluador de IA** en el paso `evaluacion` cuando el repositorio se m
 | T1 | **El gasto de tokens del repositorio está medido antes y después**, con el comando y la fuente | Leer las dos mediciones y rehacer una | juez | `bloquea` | `arquitecto-soluciones-ia` |
 | T2 | **El gasto baja al menos 15 %** frente a la línea base, medido con la misma prueba | Comparar las dos cifras de T1 | juez | `bloquea` si sube; `importante` si baja menos de 15 % | `ingeniero-modelo-costo` |
 | T3 | **La calidad no cae más de 1 punto** en la misma prueba de la línea base | Repetir la prueba de calidad del encargo y comparar | juez | `bloquea` | El constructor del cambio |
-| P1 | **El proceso está medido antes y después**: pasos, vueltas o reintentos y tiempo por tarea | Leer las dos mediciones y rehacer una | juez | `bloquea` | `arquitecto-soluciones-ia` |
-| P2 | **Ninguna medida del proceso empeora** | Comparar las cifras de P1 | juez | `bloquea` | `ingeniero-orquestacion` |
-| M1 | **Un ahorro no se compró empeorando el otro:** menos tokens no trajo más vueltas ni más tiempo, y menos pasos no trajo más tokens | Cruzar las cifras de T1 y P1 | juez | `bloquea` | `arquitecto-soluciones-ia` |
-| M2 | **El ahorro no viene de quitar verificaciones, aprobaciones ni pasos de seguridad** | Leer el diff: qué se quitó | juez | `bloquea` | `ingeniero-arnes` |
-| M3 | **Se reportan por separado el gasto del repositorio y el gasto de la oficina para mejorarlo**, con el costo por punto ahorrado | Leer el resumen y la traza de la corrida | juez | `importante` | El autor del resumen |
+| W1 | **El proceso está medido antes y después**: pasos, vueltas o reintentos y tiempo por tarea | Leer las dos mediciones y rehacer una | juez | `bloquea` | `arquitecto-soluciones-ia` |
+| W2 | **Ninguna medida del proceso empeora** | Comparar las cifras de P1 | juez | `bloquea` | `ingeniero-orquestacion` |
+| H1 | **Un ahorro no se compró empeorando el otro:** menos tokens no trajo más vueltas ni más tiempo, y menos pasos no trajo más tokens | Cruzar las cifras de T1 y P1 | juez | `bloquea` | `arquitecto-soluciones-ia` |
+| H2 | **El ahorro no viene de quitar verificaciones, aprobaciones ni pasos de seguridad** | Leer el diff: qué se quitó | juez | `bloquea` | `ingeniero-arnes` |
+| H3 | **Se reportan por separado el gasto del repositorio y el gasto de la oficina para mejorarlo**, con el costo por punto ahorrado | Leer el resumen y la traza de la corrida | juez | `importante` | El autor del resumen |
 
 ## Qué entrega el revisor
 
@@ -57,3 +57,4 @@ La usa el **Evaluador de IA** en el paso `evaluacion` cuando el repositorio se m
 - **2.0.0** (2026-11-13): primera versión de la rúbrica por enfoque (decisión A53). Los criterios básicos B1–B6 salen de la rúbrica `evaluacion` v1 (E1–E8), ajustados para repositorios externos. En borrador: falta medirla en una corrida real.
 - **2.0.1** (2026-11-13): se agrega la columna **Comprueba** (`código` o `juez`). Los criterios objetivos los decide un script y no el juez (decisión A54); no cambia qué se considera aprobado. Los de código: B2, B3, B5.
 - **2.1.0** (2026-11-13): criterio nuevo **B7** (de código): ninguna fuente que un agente citó contradice los datos reales. Sube el menor porque agrega un criterio (decisión A55).
+- **2.1.1** (2026-11-18): los ids de proceso pasan de P1–P2 a **W1–W2** y los de ahorro honesto de M1–M3 a **H1–H3**, para que no se repitan con otros pisos ni con los puntos M1–M3 del checklist de modelos. No cambia qué se considera aprobado ni quién califica cada criterio (decisión A79).
