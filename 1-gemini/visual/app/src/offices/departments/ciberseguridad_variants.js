@@ -1,374 +1,338 @@
 /**
  * ============================================================================
- * VARIANTES ARQUITECTÓNICAS DE SUPERLUJO · OFICINA DE CIBERSEGURIDAD (P51–P56)
+ * VARIANTES ARQUITECTÓNICAS · OFICINA DE CIBERSEGURIDAD (TORRE P51–P56)
  * ============================================================================
- * Dos propuestas completamente diferentes entre sí, con nivel de fotografía
- * de arquitectura HD y acabados nobles:
+ * Espacios y estructura de la Oficina de Frontend, vestidos con la calidez
+ * y los materiales de la foto de la sala:
  *
- * 1. Propuesta 1 · «Galería» (`?concept=oficina-ciberseguridad&diseno=galeria` o por defecto)
- *    - Fiel a la fotografía de referencia:
- *      * Pasillo largo y simétrico con perspectiva de un punto de fuga.
- *      * Sala de juntas de vidrio a la izquierda (incident response room) con murete de piedra,
- *        mesa blanca, sillas de aluminio pulido y ventanal panorámico a Dubái de día.
- *      * Pared derecha en piedra caliza con rayado horizontal muy fino y luz indirecta
- *        continua arriba que baña la pared hacia abajo (cove wash light).
- *      * Mueble flotante bajo en roble encalado con tira de luz debajo que ilumina el piso.
- *      * Obra de arte abstracta textil en marco delgado de madera natural separada del muro.
- *      * Orquídeas blancas (phalaenopsis) en maceta de cerámica moteada blanca y negra.
- *      * Techo con franja central de madera teca miel y cielo raso escalonado blanco a los lados
- *        con luminarias cuadradas empotradas.
- *      * Alfombra crema con franjas de piedra y perfil metálico oscuro que refuerza la perspectiva.
- *      * Puerta con dos jambas verticales al fondo que da paso a los 8 puestos y al Líder.
+ * 1. Propuesta 1 · «Mañana» (`?concept=oficina-ciberseguridad&diseno=manana` o por defecto)
+ *    - Marfil cálido con molduras de paneles en el muro del fondo.
+ *    - Pantallas enmarcadas en roble claro natural (#C9A47A).
+ *    - Textiles predominantes: bouclé blanco, cortinas de lino, alfombras de lana crema.
+ *    - Piedra solo en la mesa de centro redonda.
  *
- * 2. Propuesta 2 · «Bóveda» (`?concept=oficina-ciberseguridad&diseno=boveda`)
- *    - Planta circular / anillo de noche:
- *      * Núcleo central cilíndrico de vidrio ahumado (sala de respuesta a incidentes)
- *        con mesa redonda negra y pantalla curva 180°.
- *      * 8 puestos en anillo alrededor del núcleo en dos arcos, mirando al centro.
- *      * Puesto del Líder en estrado bajo detrás del núcleo, con escritorio monolítico.
- *      * Muro curvo perimetral con pantallas continuas de ciberdefensa y paneles de bronce ahumado.
- *      * Portal de bóveda con puerta pivotante de acero cepillado.
- *      * Techo en anillos concéntricos con ranuras de luz circulares y óculo central.
- *      * Piso de piedra negra pulida con reflejo de pantallas y troneras verticales a Dubái nocturno.
- *      * Luz fría (4.500K) y acentos rojos de seguridad (#ef4444).
+ * 2. Propuesta 2 · «Travertino» (`?concept=oficina-ciberseguridad&diseno=travertino`)
+ *    - Muro del fondo revestido en grandes placas de travertino con juntas finas (#E2D6C3).
+ *    - Pantallas enmarcadas en latón cepillado (#B89664).
+ *    - Escritorios con cubierta de travertino sobre base de roble dorado (#B98F5E).
+ *    - Plataforma del Líder en travertino con canto de roble.
+ *    - Más latón en bases, remates y marcos.
+ *
+ * Ambas propuestas:
+ * - 8 puestos en dos islas de 4 puestos cada una, plataforma circular del Líder al centro y Juanse al frente.
+ * - Ventanal lateral izquierdo con cortinas de lino translúcido recogidas y vista a Dubái de mañana.
+ * - Racks de la esquina convertidos en gabinetes de roble con cubierta de travertino y puertas de vidrio esmerilado.
+ * - Zona lounge con sofás curvos de bouclé blanco, mesa redonda de travertino con orquídeas y libros.
+ * - Lámparas de arco con cúpula de acero cromado (#C8CBCF).
+ * - Ficus en maceta clara y plantas verdes en esquinas.
+ * - Espejo redondo con repisas y mesas auxiliares.
  */
 
 import * as THREE from 'three';
 
 // ============================================================================
-// GENERADORES DE TEXTURAS PROCEDURALES EN ALTA RESOLUCIÓN (HD)
+// 1. GENERADORES DE TEXTURAS PROCEDURALES EN ALTA RESOLUCIÓN (HD)
 // ============================================================================
 
 /**
- * Textura de madera teca/sapelli miel anaranjado para la franja central del techo (Galería).
+ * Textura de tablas anchas de Roble Claro natural (o dorado para Travertino).
  */
-export function createTeakCeilingTexture() {
+export function createLightOakFloorTexture(isTravertino = false) {
   const c = document.createElement('canvas');
   c.width = 1024;
   c.height = 1024;
   const ctx = c.getContext('2d');
 
-  // Base miel anaranjado (#B8652F)
-  const grad = ctx.createLinearGradient(0, 0, 1024, 0);
-  grad.addColorStop(0, '#B8652F');
-  grad.addColorStop(0.3, '#CF8048');
-  grad.addColorStop(0.7, '#9A4E22');
-  grad.addColorStop(1, '#B8652F');
-  ctx.fillStyle = grad;
+  // Base roble claro (#C9A47A) o roble dorado (#B98F5E)
+  const baseColor = isTravertino ? '#B98F5E' : '#C9A47A';
+  const lightColor = isTravertino ? '#CEAA7B' : '#DCB992';
+  const darkColor = isTravertino ? '#9A7144' : '#AA8258';
+
+  ctx.fillStyle = baseColor;
   ctx.fillRect(0, 0, 1024, 1024);
 
-  // Vetas longitudinales rectas y finas (efecto chapa teca fina)
-  for (let i = 0; i < 400; i++) {
-    const x = Math.random() * 1024;
-    const alpha = 0.08 + Math.random() * 0.18;
-    const isDark = Math.random() > 0.45;
-    ctx.strokeStyle = isDark ? `rgba(130, 60, 24, ${alpha})` : `rgba(224, 145, 90, ${alpha * 0.9})`;
-    ctx.lineWidth = 1 + Math.random() * 2.2;
-    ctx.beginPath();
-    ctx.moveTo(x, 0);
-    ctx.lineTo(x + (Math.random() - 0.5) * 8, 1024);
-    ctx.stroke();
-  }
+  // Tablas anchas de 128 px
+  const plankH = 128;
+  for (let y = 0; y < 1024; y += plankH) {
+    const shift = (y / plankH) % 2 === 0 ? 0 : 256;
 
-  // Juntas finas transversales cada 256 px (tablones de techo)
-  for (let y = 0; y <= 1024; y += 256) {
-    ctx.strokeStyle = 'rgba(40, 18, 8, 0.75)';
-    ctx.lineWidth = 2.5;
+    // Vetas longitudinales suaves dentro de cada tabla
+    for (let i = 0; i < 70; i++) {
+      const py = y + Math.random() * plankH;
+      const alpha = 0.04 + Math.random() * 0.08;
+      ctx.strokeStyle = Math.random() > 0.5 ? lightColor : darkColor;
+      ctx.globalAlpha = alpha;
+      ctx.lineWidth = 1 + Math.random() * 2.5;
+      ctx.beginPath();
+      ctx.moveTo(0, py);
+      ctx.bezierCurveTo(340, py + (Math.random() - 0.5) * 6, 680, py + (Math.random() - 0.5) * 6, 1024, py);
+      ctx.stroke();
+    }
+
+    // Juntas finas entre tablas horizontales
+    ctx.globalAlpha = 0.6;
+    ctx.strokeStyle = 'rgba(60, 42, 25, 0.55)';
+    ctx.lineWidth = 2.0;
     ctx.beginPath();
     ctx.moveTo(0, y);
     ctx.lineTo(1024, y);
     ctx.stroke();
 
-    ctx.strokeStyle = 'rgba(240, 180, 130, 0.4)';
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(0, y + 2);
-    ctx.lineTo(1024, y + 2);
-    ctx.stroke();
+    // Juntas transversales escalonadas
+    for (let x = shift; x < 1024; x += 512) {
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x, y + plankH);
+      ctx.stroke();
+    }
   }
 
+  ctx.globalAlpha = 1.0;
   const tex = new THREE.CanvasTexture(c);
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(4, 4);
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
 }
 
 /**
- * Textura de piedra caliza/revoque blanco cálido con rayado horizontal muy fino (#F2EFEA).
+ * Textura de piedra Travertino crema con poros y sedimentación (#E2D6C3).
  */
-export function createLimestoneStriatedTexture() {
+export function createTravertineTexture() {
   const c = document.createElement('canvas');
   c.width = 1024;
   c.height = 1024;
   const ctx = c.getContext('2d');
 
-  // Fondo blanco cálido (#F2EFEA)
-  ctx.fillStyle = '#F2EFEA';
+  // Base travertino crema (#E2D6C3)
+  ctx.fillStyle = '#E2D6C3';
   ctx.fillRect(0, 0, 1024, 1024);
 
-  // Micro-rayado horizontal continuo
-  for (let y = 0; y < 1024; y += 3) {
-    const alpha = 0.04 + Math.random() * 0.07;
-    ctx.strokeStyle = `rgba(180, 172, 160, ${alpha})`;
-    ctx.lineWidth = 1.2;
+  // Bandas sedimentarias horizontales sutiles
+  for (let y = 0; y < 1024; y += 4) {
+    const alpha = 0.03 + Math.random() * 0.06;
+    ctx.strokeStyle = Math.random() > 0.5 ? 'rgba(245, 238, 228, 0.4)' : 'rgba(195, 178, 155, 0.35)';
+    ctx.lineWidth = 1 + Math.random() * 3;
     ctx.beginPath();
     ctx.moveTo(0, y);
-    ctx.lineTo(1024, y);
+    ctx.lineTo(1024, y + (Math.random() - 0.5) * 3);
     ctx.stroke();
   }
 
-  // Poros y variaciones sutiles de piedra natural
-  for (let i = 0; i < 300; i++) {
+  // Poros y cavidades minerales alargadas características del travertino
+  for (let i = 0; i < 450; i++) {
     const px = Math.random() * 1024;
     const py = Math.random() * 1024;
-    ctx.fillStyle = 'rgba(195, 188, 178, 0.12)';
-    ctx.fillRect(px, py, 2 + Math.random() * 8, 1);
+    const pw = 4 + Math.random() * 14;
+    const ph = 1.2 + Math.random() * 2.2;
+    ctx.fillStyle = Math.random() > 0.6 ? 'rgba(155, 138, 118, 0.45)' : 'rgba(180, 162, 142, 0.35)';
+    ctx.fillRect(px, py, pw, ph);
   }
+
+  // Juntas de placas grandes (2x2 módulos en el lienzo)
+  ctx.strokeStyle = 'rgba(130, 115, 95, 0.5)';
+  ctx.lineWidth = 2.0;
+  ctx.beginPath();
+  ctx.moveTo(512, 0);
+  ctx.lineTo(512, 1024);
+  ctx.moveTo(0, 512);
+  ctx.lineTo(1024, 512);
+  ctx.stroke();
 
   const tex = new THREE.CanvasTexture(c);
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(2, 2);
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
 }
 
 /**
- * Textura de madera blanqueada (roble encalado #E7E1D7) para la credenza flotante.
+ * Textura de pared Marfil cálido con molduras de paneles rectangulares en relieve (#F3EEE6).
  */
-export function createBleachedOakTexture() {
+export function createIvoryPanelMoldingTexture() {
   const c = document.createElement('canvas');
   c.width = 1024;
+  c.height = 1024;
+  const ctx = c.getContext('2d');
+
+  // Base marfil cálido (#F3EEE6)
+  ctx.fillStyle = '#F3EEE6';
+  ctx.fillRect(0, 0, 1024, 1024);
+
+  // Micro-textura de yeso liso
+  for (let i = 0; i < 4000; i++) {
+    const x = Math.random() * 1024;
+    const y = Math.random() * 1024;
+    ctx.fillStyle = Math.random() > 0.5 ? 'rgba(255, 255, 255, 0.2)' : 'rgba(220, 212, 202, 0.15)';
+    ctx.fillRect(x, y, 1.5, 1.5);
+  }
+
+  // Dibujar 2 marcos rectangulares clásicos de molduras
+  const drawMoldingFrame = (x, y, w, h) => {
+    // Sombra exterior
+    ctx.strokeStyle = 'rgba(160, 150, 138, 0.25)';
+    ctx.lineWidth = 8;
+    ctx.strokeRect(x, y, w, h);
+
+    // Resalte superior/izquierdo claro (#F7F3EC)
+    ctx.strokeStyle = '#F7F3EC';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(x + w, y);
+    ctx.lineTo(x, y);
+    ctx.lineTo(x, y + h);
+    ctx.stroke();
+
+    // Sombra inferior/derecha oscura
+    ctx.strokeStyle = 'rgba(150, 140, 128, 0.35)';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(x + w, y);
+    ctx.lineTo(x + w, y + h);
+    ctx.lineTo(x, y + h);
+    ctx.stroke();
+
+    // Bisel interior fino
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.7)';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(x + 12, y + 12, w - 24, h - 24);
+  };
+
+  drawMoldingFrame(48, 80, 430, 860);
+  drawMoldingFrame(546, 80, 430, 860);
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(4, 1);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+/**
+ * Textura de tejido Bouclé blanco con relieve (#F5F1EA).
+ */
+export function createBoucleTexture() {
+  const c = document.createElement('canvas');
+  c.width = 512;
   c.height = 512;
   const ctx = c.getContext('2d');
 
-  ctx.fillStyle = '#E7E1D7';
-  ctx.fillRect(0, 0, 1024, 512);
+  ctx.fillStyle = '#F5F1EA';
+  ctx.fillRect(0, 0, 512, 512);
 
-  // Vetas horizontales finas en gris cálido
-  for (let i = 0; i < 280; i++) {
+  // Bucles y nudos característicos del tejido bouclé
+  for (let i = 0; i < 3500; i++) {
+    const x = Math.random() * 512;
     const y = Math.random() * 512;
-    const alpha = 0.05 + Math.random() * 0.1;
-    ctx.strokeStyle = `rgba(165, 155, 142, ${alpha})`;
-    ctx.lineWidth = 1 + Math.random() * 2;
-    ctx.beginPath();
-    ctx.moveTo(0, y);
-    ctx.lineTo(1024, y + (Math.random() - 0.5) * 4);
-    ctx.stroke();
-  }
+    const r = 1.5 + Math.random() * 2.5;
 
-  // Juntas verticales de las puertas de la credenza
-  const doorWidth = 1024 / 4;
-  for (let d = 1; d < 4; d++) {
-    const dx = d * doorWidth;
-    ctx.strokeStyle = 'rgba(100, 90, 80, 0.45)';
-    ctx.lineWidth = 2;
+    // Sombra del nudo
+    ctx.fillStyle = 'rgba(180, 170, 155, 0.28)';
     ctx.beginPath();
-    ctx.moveTo(dx, 0);
-    ctx.lineTo(dx, 512);
-    ctx.stroke();
+    ctx.arc(x + 1, y + 1, r, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Resalte luminoso blanco del bucle
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+    ctx.beginPath();
+    ctx.arc(x, y, r * 0.8, 0, Math.PI * 2);
+    ctx.fill();
   }
 
   const tex = new THREE.CanvasTexture(c);
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(6, 6);
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
 }
 
 /**
- * Textura de la obra de arte abstracta textil generada por código:
- * Trama tejida con manchas y trazos en negro ciruela (#2B2433), amarillo ocre (#D6AE4A),
- * mostaza, café claro (#C9A27A) y crema (#F1EADB).
+ * Textura de lana crema con textura para las alfombras (#EAE2D6).
  */
-export function createAbstractTextileArtTexture() {
+export function createWoolRugTexture() {
+  const c = document.createElement('canvas');
+  c.width = 1024;
+  c.height = 1024;
+  const ctx = c.getContext('2d');
+
+  ctx.fillStyle = '#EAE2D6';
+  ctx.fillRect(0, 0, 1024, 1024);
+
+  // Textura orgánica de bucles de lana
+  for (let i = 0; i < 14000; i++) {
+    const x = Math.random() * 1024;
+    const y = Math.random() * 1024;
+    ctx.fillStyle = Math.random() > 0.5 ? 'rgba(255, 255, 255, 0.25)' : 'rgba(190, 180, 168, 0.22)';
+    ctx.fillRect(x, y, 2.0, 2.0);
+  }
+
+  // Borde perimetral tejido suave
+  ctx.strokeStyle = 'rgba(180, 168, 154, 0.45)';
+  ctx.lineWidth = 16;
+  ctx.strokeRect(8, 8, 1008, 1008);
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+/**
+ * Textura del gran cuadro de arte abstracto de la foto de referencia.
+ * Pinceladas expresivas en carbón, negro, ocre cálido y acentos crema.
+ */
+export function createAbstractPaintingTexture() {
   const c = document.createElement('canvas');
   c.width = 1024;
   c.height = 768;
   const ctx = c.getContext('2d');
 
-  // Fondo textil crema (#F1EADB)
-  ctx.fillStyle = '#F1EADB';
+  // Base lienzo marfil cálido texturizado
+  ctx.fillStyle = '#F4EFE6';
   ctx.fillRect(0, 0, 1024, 768);
 
-  // Micro-trama de tela/tejido
-  for (let y = 0; y < 768; y += 4) {
-    ctx.strokeStyle = 'rgba(190, 180, 165, 0.18)';
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(0, y);
-    ctx.lineTo(1024, y);
-    ctx.stroke();
-  }
-  for (let x = 0; x < 1024; x += 4) {
-    ctx.strokeStyle = 'rgba(190, 180, 165, 0.18)';
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(x, 0);
-    ctx.lineTo(x, 768);
-    ctx.stroke();
+  // Grano fino de lienzo de lino
+  for (let i = 0; i < 6000; i++) {
+    ctx.fillStyle = Math.random() > 0.5 ? 'rgba(255,255,255,0.35)' : 'rgba(195,182,165,0.22)';
+    ctx.fillRect(Math.random() * 1024, Math.random() * 768, 2, 2);
   }
 
-  // Grandes manchas de fondo en café claro (#C9A27A) y amarillo ocre (#D6AE4A)
-  ctx.fillStyle = 'rgba(201, 162, 122, 0.85)';
-  ctx.fillRect(180, 140, 240, 380);
-  ctx.fillRect(520, 260, 280, 320);
+  // Pinceladas expresivas y verticales/horizontales (fieles al cuadro de la foto)
+  const strokes = [
+    // Trazos verticales en negro carbón profundo
+    [220, 120, 260, 640, 56, '#18191e', 0.92],
+    [320, 170, 310, 590, 72, '#24252c', 0.88],
+    [410, 95, 435, 680, 88, '#141418', 0.95],
+    [580, 130, 560, 620, 62, '#1f2026', 0.9],
+    [700, 190, 730, 660, 52, '#18191e', 0.88],
+    // Trazos transversales y cruces
+    [175, 375, 785, 355, 48, '#1f2026', 0.86],
+    [235, 235, 625, 245, 42, '#282932', 0.82],
+    // Acentos cálidos en ocre dorado, ámbar y siena
+    [275, 275, 415, 525, 52, '#C48D42', 0.78],
+    [475, 315, 645, 475, 58, '#D8A254', 0.75],
+    [355, 135, 485, 225, 38, '#B27A34', 0.82],
+    [615, 355, 745, 535, 44, '#C29048', 0.72],
+    // Resaltes en crema y blanco roto
+    [295, 335, 375, 435, 32, '#F8F5EE', 0.68],
+    [445, 255, 535, 315, 28, '#FAF7F2', 0.72],
+    [610, 220, 660, 340, 24, '#FDFBF7', 0.65]
+  ];
 
-  ctx.fillStyle = 'rgba(214, 174, 74, 0.88)';
-  ctx.fillRect(360, 200, 220, 340);
-  ctx.fillRect(140, 380, 160, 240);
-
-  // Trazos gruesos caligráficos y expresivos en negro ciruela (#2B2433)
-  ctx.strokeStyle = '#2B2433';
-  ctx.lineCap = 'square';
-  ctx.lineJoin = 'miter';
-
-  const drawThickStroke = (x1, y1, x2, y2, width) => {
-    ctx.lineWidth = width;
+  strokes.forEach(([x1, y1, x2, y2, w, col, a]) => {
+    ctx.save();
+    ctx.strokeStyle = col;
+    ctx.lineWidth = w;
+    ctx.lineCap = 'square';
+    ctx.globalAlpha = a;
     ctx.beginPath();
     ctx.moveTo(x1, y1);
     ctx.lineTo(x2, y2);
     ctx.stroke();
-  };
-
-  // Trazo vertical izquierdo dominante
-  drawThickStroke(180, 80, 190, 680, 48);
-  drawThickStroke(240, 160, 250, 620, 36);
-
-  // Estructura central vertical y cruzada
-  drawThickStroke(360, 90, 370, 660, 56);
-  drawThickStroke(450, 180, 440, 680, 44);
-
-  // Travesaño horizontal negro
-  drawThickStroke(150, 280, 520, 290, 42);
-  drawThickStroke(170, 460, 560, 470, 38);
-
-  // Bloques verticales derechos
-  drawThickStroke(620, 140, 630, 640, 62);
-  drawThickStroke(730, 200, 720, 660, 48);
-  drawThickStroke(580, 340, 780, 340, 36);
-
-  // Acentos diagonales y salpicaduras textiles
-  drawThickStroke(320, 220, 460, 360, 28);
-  drawThickStroke(480, 420, 640, 540, 32);
-
-  // Toques luminosos crema sobre el negro
-  ctx.fillStyle = 'rgba(241, 234, 219, 0.9)';
-  ctx.fillRect(260, 320, 60, 100);
-  ctx.fillRect(520, 240, 50, 80);
-  ctx.fillRect(660, 420, 45, 90);
-
-  const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  return tex;
-}
-
-/**
- * Textura de cerámica moteada blanca y negra para la maceta de orquídeas.
- */
-export function createSpeckledCeramicTexture() {
-  const c = document.createElement('canvas');
-  c.width = 512;
-  c.height = 512;
-  const ctx = c.getContext('2d');
-
-  ctx.fillStyle = '#F8F6F2';
-  ctx.fillRect(0, 0, 512, 512);
-
-  // Motas negras y grises finas
-  for (let i = 0; i < 900; i++) {
-    const x = Math.random() * 512;
-    const y = Math.random() * 512;
-    const r = 0.8 + Math.random() * 2.5;
-    const alpha = 0.4 + Math.random() * 0.55;
-    ctx.fillStyle = Math.random() > 0.3 ? `rgba(20, 20, 24, ${alpha})` : `rgba(80, 80, 90, ${alpha * 0.7})`;
-    ctx.beginPath();
-    ctx.arc(x, y, r, 0, Math.PI * 2);
-    ctx.fill();
-  }
-
-  const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  return tex;
-}
-
-/**
- * Textura de la alfombra crema del pasillo con perfil metálico (#E6DACB).
- */
-export function createCorridorCarpetTexture() {
-  const c = document.createElement('canvas');
-  c.width = 1024;
-  c.height = 1024;
-  const ctx = c.getContext('2d');
-
-  // Base crema suave (#E6DACB)
-  ctx.fillStyle = '#E6DACB';
-  ctx.fillRect(0, 0, 1024, 1024);
-
-  // Grano de pelo bajo
-  for (let i = 0; i < 12000; i++) {
-    const x = Math.random() * 1024;
-    const y = Math.random() * 1024;
-    ctx.fillStyle = Math.random() > 0.5 ? 'rgba(245, 238, 228, 0.22)' : 'rgba(215, 200, 185, 0.22)';
-    ctx.fillRect(x, y, 1.5, 1.5);
-  }
-
-  const tex = new THREE.CanvasTexture(c);
-  tex.wrapS = THREE.RepeatWrapping;
-  tex.wrapT = THREE.RepeatWrapping;
-  tex.colorSpace = THREE.SRGBColorSpace;
-  return tex;
-}
-
-/**
- * Textura de vista panorámica de Dubái de día desde el piso 52 (Galería).
- */
-export function createDubaiDaySkylineTexture() {
-  const c = document.createElement('canvas');
-  c.width = 1024;
-  c.height = 1024;
-  const ctx = c.getContext('2d');
-
-  // Cielo diurno con degradado azul suave
-  const skyGrad = ctx.createLinearGradient(0, 0, 0, 1024);
-  skyGrad.addColorStop(0, '#5A8BB8');
-  skyGrad.addColorStop(0.5, '#8CB1D2');
-  skyGrad.addColorStop(0.78, '#BFD3E6');
-  skyGrad.addColorStop(1, '#D9E6F2');
-  ctx.fillStyle = skyGrad;
-  ctx.fillRect(0, 0, 1024, 1024);
-
-  // Nubes blancas etéreas en el horizonte
-  for (let i = 0; i < 8; i++) {
-    const cx = 100 + i * 140;
-    const cy = 480 + (i % 3) * 60;
-    const rad = ctx.createRadialGradient(cx, cy, 10, cx, cy, 180);
-    rad.addColorStop(0, 'rgba(255, 255, 255, 0.7)');
-    rad.addColorStop(0.5, 'rgba(255, 255, 255, 0.35)');
-    rad.addColorStop(1, 'rgba(255, 255, 255, 0)');
-    ctx.fillStyle = rad;
-    ctx.fillRect(cx - 200, cy - 100, 400, 200);
-  }
-
-  // Siluetas lejanas de rascacielos de Dubái
-  const towers = [
-    { x: 80, w: 60, h: 260 },
-    { x: 180, w: 45, h: 320 },
-    { x: 260, w: 75, h: 380 },
-    { x: 380, w: 90, h: 460 }, // Burj Khalifa style spire
-    { x: 510, w: 55, h: 300 },
-    { x: 600, w: 80, h: 350 },
-    { x: 720, w: 65, h: 280 },
-    { x: 830, w: 90, h: 310 }
-  ];
-
-  ctx.fillStyle = 'rgba(110, 145, 175, 0.55)';
-  towers.forEach((t) => {
-    ctx.fillRect(t.x, 1024 - t.h, t.w, t.h);
-    // Aguja
-    if (t.w > 70) {
-      ctx.fillRect(t.x + t.w / 2 - 2, 1024 - t.h - 50, 4, 50);
-    }
+    ctx.restore();
   });
 
   const tex = new THREE.CanvasTexture(c);
@@ -377,152 +341,34 @@ export function createDubaiDaySkylineTexture() {
 }
 
 /**
- * Textura de pantalla corporativa para la sala de respuesta a incidentes (Galería).
+ * Textura de cortina de lino translúcido (#F5F1EA).
  */
-export function createIncidentScreenTexture() {
-  const c = document.createElement('canvas');
-  c.width = 1024;
-  c.height = 512;
-  const ctx = c.getContext('2d');
-
-  // Fondo oscuro sobrio
-  ctx.fillStyle = '#0F1318';
-  ctx.fillRect(0, 0, 1024, 512);
-
-  // Encabezado
-  ctx.fillStyle = '#1B222B';
-  ctx.fillRect(0, 0, 1024, 60);
-
-  ctx.fillStyle = '#FFFFFF';
-  ctx.font = 'bold 22px "Inter", sans-serif';
-  ctx.fillText('DEVMINUS · CENTRO DE RESPUESTA A INCIDENTES', 32, 38);
-
-  ctx.fillStyle = '#ef4444';
-  ctx.font = 'bold 16px "JetBrains Mono", monospace';
-  ctx.fillText('● ESTADO: MONITORIZACIÓN ACTIVA [EJEMPLO]', 640, 38);
-
-  // Cards de telemetría de ejemplo
-  const metrics = [
-    { title: 'AMENAZAS DETECTADAS', val: '0 CRÍTICAS', sub: '2 advertencias mitigadas', color: '#10b981' },
-    { title: 'LATENCIA DE RESPUESTA', val: '14.2 ms', sub: 'Aislamiento automático listo', color: '#38bdf8' },
-    { title: 'COBERTURA ZERO TRUST', val: '99.8%', sub: 'P51 a P56 microsegmentados', color: '#f59e0b' }
-  ];
-
-  metrics.forEach((m, idx) => {
-    const mx = 32 + idx * 324;
-    ctx.fillStyle = '#161C24';
-    ctx.fillRect(mx, 85, 300, 120);
-
-    ctx.fillStyle = '#94A3B8';
-    ctx.font = '12px "Inter", sans-serif';
-    ctx.fillText(m.title, mx + 16, 114);
-
-    ctx.fillStyle = m.color;
-    ctx.font = 'bold 28px "JetBrains Mono", monospace';
-    ctx.fillText(m.val, mx + 16, 155);
-
-    ctx.fillStyle = '#64748B';
-    ctx.font = '12px "Inter", sans-serif';
-    ctx.fillText(m.sub, mx + 16, 185);
-  });
-
-  // Gráfica de telemetría inferior (EJEMPLO)
-  ctx.fillStyle = '#161C24';
-  ctx.fillRect(32, 230, 960, 250);
-
-  ctx.fillStyle = '#94A3B8';
-  ctx.font = '14px "Inter", sans-serif';
-  ctx.fillText('TELEMETRÍA DE RED & EVENTOS DE FILTRADO (ÚLTIMAS 24 HORAS) · EJEMPLO', 48, 265);
-
-  ctx.strokeStyle = '#ef4444';
-  ctx.lineWidth = 2.5;
-  ctx.beginPath();
-  ctx.moveTo(50, 420);
-  for (let x = 50; x < 970; x += 30) {
-    const y = 390 + Math.sin(x * 0.03) * 35 + (Math.random() - 0.5) * 15;
-    ctx.lineTo(x, y);
-  }
-  ctx.stroke();
-
-  const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  return tex;
-}
-
-// ----------------------------------------------------------------------------
-// TEXTURAS PROCEDURALES PARA PROPUESTA 2: «BÓVEDA»
-// ----------------------------------------------------------------------------
-
-/**
- * Textura de piedra negra pulida con vetas grises finas (#121315 con vetas #3A3D42).
- */
-export function createPolishedBlackStoneTexture() {
-  const c = document.createElement('canvas');
-  c.width = 1024;
-  c.height = 1024;
-  const ctx = c.getContext('2d');
-
-  ctx.fillStyle = '#121315';
-  ctx.fillRect(0, 0, 1024, 1024);
-
-  // Vetas finas sinuosas en gris grafito (#3A3D42)
-  const drawVein = (x0, y0, len, angle, color, width) => {
-    ctx.strokeStyle = color;
-    ctx.lineWidth = width;
-    ctx.beginPath();
-    ctx.moveTo(x0, y0);
-    let cx = x0;
-    let cy = y0;
-    for (let s = 0; s < len; s++) {
-      cx += Math.cos(angle) * 18 + (Math.random() - 0.5) * 16;
-      cy += Math.sin(angle) * 18 + (Math.random() - 0.5) * 16;
-      ctx.lineTo(cx, cy);
-    }
-    ctx.stroke();
-  };
-
-  drawVein(80, 40, 50, 0.72, 'rgba(58, 61, 66, 0.45)', 2.5);
-  drawVein(320, 20, 55, 0.68, 'rgba(75, 80, 88, 0.35)', 1.8);
-  drawVein(540, 400, 45, 0.75, 'rgba(58, 61, 66, 0.4)', 2.2);
-  drawVein(120, 600, 52, 0.62, 'rgba(75, 80, 88, 0.35)', 1.6);
-
-  const tex = new THREE.CanvasTexture(c);
-  tex.wrapS = THREE.RepeatWrapping;
-  tex.wrapT = THREE.RepeatWrapping;
-  tex.colorSpace = THREE.SRGBColorSpace;
-  return tex;
-}
-
-/**
- * Textura de metal bronce ahumado con ranuras verticales finas (#3B3128).
- */
-export function createSmokedBronzeTexture() {
+export function createLinenCurtainTexture() {
   const c = document.createElement('canvas');
   c.width = 512;
   c.height = 1024;
   const ctx = c.getContext('2d');
 
-  ctx.fillStyle = '#3B3128';
+  ctx.fillStyle = 'rgba(245, 241, 234, 0.85)';
   ctx.fillRect(0, 0, 512, 1024);
 
-  // Líneas finas cepilladas
-  for (let x = 0; x < 512; x += 4) {
-    const alpha = 0.05 + Math.random() * 0.1;
-    ctx.strokeStyle = `rgba(18, 14, 11, ${alpha})`;
+  // Pliegues verticales de caída de la cortina
+  for (let x = 0; x < 512; x += 32) {
+    const grad = ctx.createLinearGradient(x, 0, x + 32, 0);
+    grad.addColorStop(0, 'rgba(255, 255, 255, 0.6)');
+    grad.addColorStop(0.5, 'rgba(220, 210, 195, 0.2)');
+    grad.addColorStop(1, 'rgba(180, 170, 155, 0.4)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(x, 0, 32, 1024);
+  }
+
+  // Trama fina de lino
+  for (let y = 0; y < 1024; y += 4) {
+    ctx.strokeStyle = 'rgba(210, 200, 185, 0.15)';
     ctx.lineWidth = 1;
     ctx.beginPath();
-    ctx.moveTo(x, 0);
-    ctx.lineTo(x, 1024);
-    ctx.stroke();
-  }
-
-  // Ranuras verticales cada 128 px
-  for (let x = 0; x <= 512; x += 128) {
-    ctx.strokeStyle = 'rgba(10, 8, 6, 0.85)';
-    ctx.lineWidth = 2.5;
-    ctx.beginPath();
-    ctx.moveTo(x, 0);
-    ctx.lineTo(x, 1024);
+    ctx.moveTo(0, y);
+    ctx.lineTo(512, y);
     ctx.stroke();
   }
 
@@ -534,138 +380,49 @@ export function createSmokedBronzeTexture() {
 }
 
 /**
- * Textura panorámica de muro de pantallas de ciberdefensa (Bóveda).
+ * Textura de vista panorámica de Dubái con luz de mañana (#BFD6E8).
  */
-export function createCurvedCyberWallTexture() {
+export function createDubaiMorningSkylineTexture() {
   const c = document.createElement('canvas');
-  c.width = 2048;
+  c.width = 1024;
   c.height = 512;
   const ctx = c.getContext('2d');
 
-  ctx.fillStyle = '#0B0D11';
-  ctx.fillRect(0, 0, 2048, 512);
+  // Cielo matutino con suave gradiente dorado/azul cielo (#BFD6E8)
+  const skyGrad = ctx.createLinearGradient(0, 0, 0, 512);
+  skyGrad.addColorStop(0, '#8DB4D6');
+  skyGrad.addColorStop(0.45, '#BFD6E8');
+  skyGrad.addColorStop(0.85, '#FCE8CC'); // Resplandor dorado de la mañana
+  skyGrad.addColorStop(1, '#FFE9D0');
+  ctx.fillStyle = skyGrad;
+  ctx.fillRect(0, 0, 1024, 512);
 
-  // Líneas de rejilla y HUD
-  ctx.strokeStyle = 'rgba(75, 141, 255, 0.15)';
-  ctx.lineWidth = 1;
-  for (let x = 0; x < 2048; x += 64) {
-    ctx.beginPath();
-    ctx.moveTo(x, 0);
-    ctx.lineTo(x, 512);
-    ctx.stroke();
-  }
-  for (let y = 0; y < 512; y += 64) {
-    ctx.beginPath();
-    ctx.moveTo(0, y);
-    ctx.lineTo(2048, y);
-    ctx.stroke();
-  }
+  // Sol suave de la mañana
+  const sunGrad = ctx.createRadialGradient(280, 220, 10, 280, 220, 180);
+  sunGrad.addColorStop(0, 'rgba(255, 250, 230, 0.95)');
+  sunGrad.addColorStop(0.35, 'rgba(255, 235, 190, 0.45)');
+  sunGrad.addColorStop(1, 'rgba(255, 235, 190, 0)');
+  ctx.fillStyle = sunGrad;
+  ctx.fillRect(0, 0, 1024, 512);
 
-  // Mapa mundial de ciberataques (EJEMPLO)
-  ctx.fillStyle = '#131822';
-  ctx.fillRect(40, 40, 800, 432);
-
-  ctx.fillStyle = '#94A3B8';
-  ctx.font = 'bold 16px "Inter", sans-serif';
-  ctx.fillText('MAPA GLOBAL DE TELEMETRÍA DE AMENAZAS [EJEMPLO]', 64, 76);
-
-  // Vectores curvos de ataque
-  for (let i = 0; i < 18; i++) {
-    const x1 = 100 + Math.random() * 680;
-    const y1 = 120 + Math.random() * 300;
-    const x2 = 100 + Math.random() * 680;
-    const y2 = 120 + Math.random() * 300;
-
-    const isAlert = i % 3 === 0;
-    ctx.strokeStyle = isAlert ? 'rgba(239, 68, 68, 0.85)' : 'rgba(56, 189, 248, 0.5)';
-    ctx.lineWidth = isAlert ? 2.5 : 1.5;
-    ctx.beginPath();
-    ctx.moveTo(x1, y1);
-    ctx.quadraticCurveTo((x1 + x2) / 2, Math.min(y1, y2) - 40, x2, y2);
-    ctx.stroke();
-
-    ctx.fillStyle = isAlert ? '#ef4444' : '#38bdf8';
-    ctx.beginPath();
-    ctx.arc(x2, y2, 4, 0, Math.PI * 2);
-    ctx.fill();
-  }
-
-  // Panel central de terminales y logs
-  ctx.fillStyle = '#10141D';
-  ctx.fillRect(880, 40, 600, 432);
-
-  ctx.fillStyle = '#38bdf8';
-  ctx.font = '14px "JetBrains Mono", monospace';
-  ctx.fillText('TERMINAL SIEM / REGISTRO DE FILTRADO [EJEMPLO]', 904, 76);
-
-  const logs = [
-    '[02:14:08] DROP inbound 198.51.100.42 -> 443 (SURICATA_RULE_4102)',
-    '[02:14:11] mTLS verify SUCCESS cert_id=sec-p51-vault.internal',
-    '[02:14:15] ANOMALY_SCORE: 0.12 (Normal baseline)',
-    '[02:14:22] IAM token rotation executed for cluster-core',
-    '[02:14:29] Zero Trust check PASS 8/8 nodes verified'
-  ];
-  logs.forEach((log, lidx) => {
-    ctx.fillStyle = log.includes('DROP') ? '#ef4444' : '#94a3b8';
-    ctx.font = '12px "JetBrains Mono", monospace';
-    ctx.fillText(log, 904, 120 + lidx * 34);
-  });
-
-  // Panel derecho de gráfica de anomalías
-  ctx.fillStyle = '#131822';
-  ctx.fillRect(1520, 40, 480, 432);
-  ctx.fillStyle = '#F59E0B';
-  ctx.font = 'bold 16px "Inter", sans-serif';
-  ctx.fillText('FRECUENCIA DE MITIGACIÓN [EJEMPLO]', 1544, 76);
-
-  ctx.strokeStyle = '#ef4444';
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.moveTo(1540, 400);
-  for (let x = 1540; x < 1960; x += 25) {
-    const y = 360 + Math.sin(x * 0.05) * 45 + (Math.random() - 0.5) * 20;
-    ctx.lineTo(x, y);
-  }
-  ctx.stroke();
-
-  const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  return tex;
-}
-
-/**
- * Textura de Dubái de noche vista a través de las troneras verticales estrechas (Bóveda).
- */
-export function createDubaiNightSkylineTexture() {
-  const c = document.createElement('canvas');
-  c.width = 512;
-  c.height = 1024;
-  const ctx = c.getContext('2d');
-
-  // Noche profunda
-  ctx.fillStyle = '#06080D';
-  ctx.fillRect(0, 0, 512, 1024);
-
-  // Siluetas de torres con ventanas iluminadas
+  // Siluetas de torres de Dubái y Burj Khalifa en la distancia
   const towers = [
-    { x: 40, w: 90, h: 480 },
-    { x: 160, w: 110, h: 620 },
-    { x: 300, w: 85, h: 520 },
-    { x: 410, w: 75, h: 430 }
+    { x: 60, w: 55, h: 220 },
+    { x: 140, w: 40, h: 260 },
+    { x: 210, w: 70, h: 320 },
+    { x: 310, w: 85, h: 420 }, // Aguja icónica
+    { x: 420, w: 50, h: 240 },
+    { x: 500, w: 65, h: 280 },
+    { x: 600, w: 75, h: 300 },
+    { x: 710, w: 55, h: 230 },
+    { x: 800, w: 85, h: 270 }
   ];
 
+  ctx.fillStyle = 'rgba(145, 172, 198, 0.45)';
   towers.forEach((t) => {
-    ctx.fillStyle = '#0D111A';
-    ctx.fillRect(t.x, 1024 - t.h, t.w, t.h);
-
-    // Ventanas doradas y frías
-    for (let wy = 1024 - t.h + 20; wy < 1000; wy += 14) {
-      for (let wx = t.x + 8; wx < t.x + t.w - 8; wx += 12) {
-        if (Math.random() > 0.4) {
-          ctx.fillStyle = Math.random() > 0.3 ? 'rgba(255, 230, 160, 0.75)' : 'rgba(160, 210, 255, 0.65)';
-          ctx.fillRect(wx, wy, 5, 6);
-        }
-      }
+    ctx.fillRect(t.x, 512 - t.h, t.w, t.h);
+    if (t.w > 65) {
+      ctx.fillRect(t.x + t.w / 2 - 2, 512 - t.h - 45, 4, 45); // Espira
     }
   });
 
@@ -675,98 +432,289 @@ export function createDubaiNightSkylineTexture() {
 }
 
 // ============================================================================
-// CONSTRUCCIÓN ESCULTÓRICA DE ORQUÍDEAS BLANCAS (PHALAENOPSIS)
+// 2. CONSTRUCCIÓN ESCULTÓRICA: LÁMPARA DE ARCO EN ACERO CROMADO (#C8CBCF)
 // ============================================================================
 
-export function buildOrchidVaseGroup(ceramicTex) {
+export function buildChromeArcLamp() {
   const group = new THREE.Group();
 
-  // Maceta de cerámica moteada blanca y negra (cilindro suavemente cónico)
-  const potMat = new THREE.MeshStandardMaterial({
-    map: ceramicTex,
-    roughness: 0.28,
-    metalness: 0.05
+  const chromeMat = new THREE.MeshStandardMaterial({
+    color: 0xc8cbcf,
+    metalness: 0.95,
+    roughness: 0.12
   });
-  const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.13, 0.32, 24), potMat);
-  pot.position.set(0, 0.16, 0);
-  pot.castShadow = true;
-  group.add(pot);
 
-  // Tierra oscura en la maceta
-  const soilMat = new THREE.MeshStandardMaterial({ color: 0x1f1914, roughness: 0.95 });
-  const soil = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.02, 24), soilMat);
-  soil.position.set(0, 0.31, 0);
-  group.add(soil);
+  // Base pesada de mármol o piedra blanca en el piso
+  const baseMat = new THREE.MeshStandardMaterial({ color: 0xf5f1ea, roughness: 0.4 });
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.35, 0.12, 24), baseMat);
+  base.position.set(0, 0.06, 0);
+  base.castShadow = true;
+  group.add(base);
 
-  // Hojas verdes anchas en la base
-  const leafMat = new THREE.MeshStandardMaterial({ color: 0x224828, roughness: 0.45 });
-  for (let i = 0; i < 5; i++) {
-    const leaf = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.015, 0.26), leafMat);
-    const angle = (i * Math.PI * 2) / 5;
-    leaf.position.set(Math.sin(angle) * 0.12, 0.32, Math.cos(angle) * 0.12);
-    leaf.rotation.y = angle;
-    leaf.rotation.x = 0.55;
-    leaf.castShadow = true;
-    group.add(leaf);
-  }
+  // Mástil vertical inicial
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 2.2, 16), chromeMat);
+  pole.position.set(0, 1.15, 0);
+  group.add(pole);
 
-  // Varas arqueadas con flores de orquídea blanca pura
-  const stemMat = new THREE.MeshStandardMaterial({ color: 0x2d4a2a, roughness: 0.6 });
-  const petalMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.25, metalness: 0.02 });
-  const lipMat = new THREE.MeshStandardMaterial({ color: 0xe5a32b, roughness: 0.35 }); // Labio amarillo dorado
+  // Arco curvo de acero cromado elegante
+  const curve = new THREE.QuadraticBezierCurve3(
+    new THREE.Vector3(0, 2.2, 0),
+    new THREE.Vector3(0, 4.4, 1.2),
+    new THREE.Vector3(0, 3.5, 2.6)
+  );
+  const tubeGeo = new THREE.TubeGeometry(curve, 24, 0.02, 12, false);
+  const arcMesh = new THREE.Mesh(tubeGeo, chromeMat);
+  group.add(arcMesh);
 
-  const stemConfigs = [
-    { startX: -0.04, archZ: -0.12, archH: 0.72, flowers: 5 },
-    { startX: 0.05, archZ: 0.08, archH: 0.85, flowers: 6 }
-  ];
+  // Cúpula semiesférica reflectante en el extremo
+  const domeMat = chromeMat;
+  const dome = new THREE.Mesh(
+    new THREE.SphereGeometry(0.32, 24, 16, 0, Math.PI * 2, 0, Math.PI * 0.5),
+    domeMat
+  );
+  dome.position.set(0, 3.5, 2.6);
+  dome.rotation.x = Math.PI;
+  dome.castShadow = true;
+  group.add(dome);
 
-  stemConfigs.forEach((sc) => {
-    // Vara curva formada por segmentos
-    const segments = 8;
-    for (let s = 0; s < segments; s++) {
-      const t = s / segments;
-      const sy = 0.32 + t * sc.archH;
-      const sx = sc.startX + Math.sin(t * Math.PI * 0.7) * sc.archZ * 0.5;
-      const sz = Math.sin(t * Math.PI * 0.7) * sc.archZ;
+  // Foco cálido en el interior de la cúpula
+  const bulb = new THREE.Mesh(
+    new THREE.SphereGeometry(0.08, 16, 16),
+    new THREE.MeshBasicMaterial({ color: 0xfff3e0 })
+  );
+  bulb.position.set(0, 3.42, 2.6);
+  group.add(bulb);
 
-      const stemPart = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, sc.archH / segments, 8), stemMat);
-      stemPart.position.set(sx, sy, sz);
-      stemPart.rotation.z = (t - 0.5) * 0.35;
-      group.add(stemPart);
-
-      // Flor phalaenopsis en los nudos superiores
-      if (s >= 3) {
-        const flower = new THREE.Group();
-        flower.position.set(sx + 0.02, sy, sz + 0.03);
-
-        // Pétalos blancos (5 lóbulos)
-        for (let p = 0; p < 5; p++) {
-          const petal = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.035, 0.006), petalMat);
-          const pAngle = (p * Math.PI * 2) / 5;
-          petal.position.set(Math.sin(pAngle) * 0.028, Math.cos(pAngle) * 0.028, 0);
-          petal.rotation.z = pAngle;
-          flower.add(petal);
-        }
-
-        // Centro/labio dorado
-        const lip = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.018, 0.012), lipMat);
-        lip.position.set(0, 0, 0.006);
-        flower.add(lip);
-
-        flower.scale.set(1.4, 1.4, 1.4);
-        group.add(flower);
-      }
-    }
-  });
+  const arcLight = new THREE.PointLight(0xffedd5, 0.85, 7.5, 1.8);
+  arcLight.position.set(0, 3.35, 2.6);
+  group.add(arcLight);
 
   return group;
 }
 
 // ============================================================================
-// APLICACIÓN OFICIAL DE VARIANTES DE DISEÑO
+// 3. CONSTRUCCIÓN DE LA ZONA LOUNGE CURVA EN BOUCLÉ BLANCO
 // ============================================================================
 
-export function applyCiberseguridadDesignVariant(builder, variantName = 'galeria') {
+export function buildBoucleLoungeArea(isTravertino = false) {
+  const group = new THREE.Group();
+
+  const boucleMat = new THREE.MeshStandardMaterial({
+    map: createBoucleTexture(),
+    color: 0xf5f1ea,
+    roughness: 0.85,
+    metalness: 0.02
+  });
+
+  const stoneTopMat = new THREE.MeshStandardMaterial({
+    map: createTravertineTexture(),
+    roughness: 0.28,
+    metalness: 0.05
+  });
+
+  const brassMat = new THREE.MeshStandardMaterial({
+    color: 0xb89664,
+    metalness: 0.9,
+    roughness: 0.25
+  });
+
+  const oakMat = new THREE.MeshStandardMaterial({
+    map: createLightOakFloorTexture(isTravertino),
+    roughness: 0.45,
+    metalness: 0.05
+  });
+
+  // A. Sofá curvo modular en bouclé blanco
+  const sofaRadius = 2.4;
+  const sofaArc = Math.PI * 0.55;
+  const sofaCurveGeo = new THREE.CylinderGeometry(sofaRadius, sofaRadius, 0.45, 24, 1, false, -sofaArc / 2, sofaArc);
+  const sofaSeat = new THREE.Mesh(sofaCurveGeo, boucleMat);
+  sofaSeat.position.set(0, 0.28, 0);
+  sofaSeat.castShadow = true;
+  group.add(sofaSeat);
+
+  // Respaldo curvo suave
+  const backGeo = new THREE.CylinderGeometry(sofaRadius + 0.15, sofaRadius + 0.15, 0.55, 24, 1, false, -sofaArc / 2, sofaArc);
+  const sofaBack = new THREE.Mesh(backGeo, boucleMat);
+  sofaBack.position.set(0, 0.65, 0);
+  sofaBack.castShadow = true;
+  group.add(sofaBack);
+
+  // Manta tejida sobre el brazo del sofá (camel cálido)
+  const throwMat = new THREE.MeshStandardMaterial({ color: 0xc49a6c, roughness: 0.92 });
+  const throwBlanket = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.04, 0.65), throwMat);
+  throwBlanket.position.set(Math.sin(sofaArc / 2) * sofaRadius, 0.72, Math.cos(sofaArc / 2) * sofaRadius);
+  throwBlanket.rotation.y = 0.45;
+  throwBlanket.castShadow = true;
+  group.add(throwBlanket);
+
+  // B. Mesa de centro redonda de piedra travertino sobre patas cilíndricas con remates de latón
+  const tableTop = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.68, 0.05, 32), stoneTopMat);
+  tableTop.position.set(0, 0.42, 1.5);
+  tableTop.castShadow = true;
+  group.add(tableTop);
+
+  // 3 patas cilíndricas blancas con anillo de latón
+  for (let i = 0; i < 3; i++) {
+    const angle = (i * Math.PI * 2) / 3;
+    const lx = Math.sin(angle) * 0.42;
+    const lz = 1.5 + Math.cos(angle) * 0.42;
+
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.38, 16), boucleMat);
+    leg.position.set(lx, 0.2, lz);
+    group.add(leg);
+
+    const brassCap = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.05, 16), brassMat);
+    brassCap.position.set(lx, 0.03, lz);
+    group.add(brassCap);
+  }
+
+  // Libros de arte apilados sobre la mesa
+  const book1 = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.03, 0.32), new THREE.MeshStandardMaterial({ color: 0x2d3748, roughness: 0.7 }));
+  book1.position.set(-0.12, 0.46, 1.45);
+  group.add(book1);
+
+  const book2 = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.025, 0.3), new THREE.MeshStandardMaterial({ color: 0xf5f1ea, roughness: 0.8 }));
+  book2.position.set(-0.11, 0.49, 1.46);
+  book2.rotation.y = 0.12;
+  group.add(book2);
+
+  // Cuenco de cerámica blanca moteada y jarrón con orquídeas
+  const bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.06, 0.06, 16), new THREE.MeshStandardMaterial({ color: 0xfaf8f5, roughness: 0.25 }));
+  bowl.position.set(0.18, 0.47, 1.35);
+  group.add(bowl);
+
+  // Jarrón con orquídeas blancas y amarillas
+  const vase = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.07, 0.24, 16), stoneTopMat);
+  vase.position.set(0.15, 0.56, 1.65);
+  group.add(vase);
+
+  // Varas de orquídeas
+  const stemMat = new THREE.MeshStandardMaterial({ color: 0x3f6b3a, roughness: 0.6 });
+  const petalWhite = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.3 });
+  const petalYellow = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.4 });
+
+  for (let s = 0; s < 3; s++) {
+    const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.45, 8), stemMat);
+    stem.position.set(0.15 + (s - 1) * 0.04, 0.82, 1.65 + (s % 2) * 0.03);
+    stem.rotation.z = (s - 1) * 0.18;
+    group.add(stem);
+
+    // Flor
+    const flower = new THREE.Mesh(new THREE.SphereGeometry(0.03, 8, 8), s === 1 ? petalYellow : petalWhite);
+    flower.position.set(0.15 + (s - 1) * 0.07, 1.02, 1.65);
+    group.add(flower);
+  }
+
+  return group;
+}
+
+// ============================================================================
+// 4. GRAN CONSOLA FLOTANTE Y CUADRO DE ARTE ABSTRACTO (PARED DERECHA)
+// ============================================================================
+
+export function buildFloatingConsoleAndArtwork(isTravertino = false) {
+  const credenzaGroup = new THREE.Group();
+  credenzaGroup.position.set(16.75, 0, 1.2);
+  credenzaGroup.rotation.y = -Math.PI / 2;
+
+  const oakMat = new THREE.MeshStandardMaterial({
+    map: createLightOakFloorTexture(isTravertino),
+    roughness: 0.45,
+    metalness: 0.05
+  });
+
+  const brassMat = new THREE.MeshStandardMaterial({
+    color: 0xb89664,
+    metalness: 0.9,
+    roughness: 0.25
+  });
+
+  // Mueble credenza bajo suspendido en pared derecha
+  const credenzaMat = isTravertino
+    ? new THREE.MeshStandardMaterial({ map: createTravertineTexture(), roughness: 0.35 })
+    : new THREE.MeshStandardMaterial({ color: 0xf7f4ee, roughness: 0.4 });
+
+  const credenzaTopMat = isTravertino
+    ? new THREE.MeshStandardMaterial({ map: createTravertineTexture(), roughness: 0.28 })
+    : oakMat;
+
+  // Cuerpo suspendido flotante
+  const credenzaBody = new THREE.Mesh(new THREE.BoxGeometry(5.4, 0.52, 0.55), credenzaMat);
+  credenzaBody.position.set(0, 0.95, 0.28);
+  credenzaBody.castShadow = true;
+  credenzaGroup.add(credenzaBody);
+
+  // Cubierta superior refinada
+  const credenzaTop = new THREE.Mesh(new THREE.BoxGeometry(5.45, 0.04, 0.58), credenzaTopMat);
+  credenzaTop.position.set(0, 1.23, 0.28);
+  credenzaGroup.add(credenzaTop);
+
+  // Tira de luz LED cálida inferior rasante al piso
+  const underGlow = new THREE.PointLight(0xffedd5, 0.45, 2.5, 2.0);
+  underGlow.position.set(0, 0.5, 0.35);
+  credenzaGroup.add(underGlow);
+
+  // Gran cuadro de arte abstracto de la foto
+  const artFrameMat = isTravertino ? brassMat : oakMat;
+  const artFrame = new THREE.Mesh(new THREE.BoxGeometry(3.6, 2.1, 0.06), artFrameMat);
+  artFrame.position.set(0, 2.85, 0.06);
+  credenzaGroup.add(artFrame);
+
+  const canvasMat = new THREE.MeshStandardMaterial({
+    map: createAbstractPaintingTexture(),
+    roughness: 0.85,
+    metalness: 0.02
+  });
+  const artCanvas = new THREE.Mesh(new THREE.PlaneGeometry(3.48, 1.98), canvasMat);
+  artCanvas.position.set(0, 2.85, 0.1);
+  credenzaGroup.add(artCanvas);
+
+  // Luz cenital lineal que baña el cuadro (cove wash light)
+  const artWashLight = new THREE.PointLight(0xfff7ed, 0.65, 4.2, 1.8);
+  artWashLight.position.set(0, 4.4, 0.8);
+  credenzaGroup.add(artWashLight);
+
+  // Maceta de orquídeas blancas sobre el extremo de la credenza
+  const orchidPot = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.2, 0.14, 0.28, 20),
+    new THREE.MeshStandardMaterial({ color: 0xf5f2ec, roughness: 0.25 })
+  );
+  orchidPot.position.set(-2.0, 1.4, 0.28);
+  credenzaGroup.add(orchidPot);
+
+  for (let s = 0; s < 4; s++) {
+    const oStem = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.007, 0.007, 0.55, 8),
+      new THREE.MeshStandardMaterial({ color: 0x3f6b3a, roughness: 0.6 })
+    );
+    oStem.position.set(-2.0 + (s - 1.5) * 0.06, 1.75, 0.28 + (s % 2) * 0.04);
+    oStem.rotation.z = (s - 1.5) * 0.15;
+    credenzaGroup.add(oStem);
+
+    // Flores de orquídea blanca pura
+    for (let f = 0; f < 3; f++) {
+      const oPetal = new THREE.Mesh(
+        new THREE.SphereGeometry(0.035, 10, 10),
+        new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.28 })
+      );
+      oPetal.position.set(
+        -2.0 + (s - 1.5) * 0.06 + (f - 1) * 0.03,
+        1.88 + f * 0.09,
+        0.28 + (s % 2) * 0.04
+      );
+      credenzaGroup.add(oPetal);
+    }
+  }
+
+  return credenzaGroup;
+}
+
+// ============================================================================
+// 5. APLICACIÓN DE VARIANTES: «MAÑANA» VS. «TRAVERTINO»
+// ============================================================================
+
+export function applyCiberseguridadDesignVariant(builder, variantName = 'manana') {
   if (!builder || !builder.scene) return;
 
   const infra = builder.categoryGroups.infra;
@@ -778,740 +726,436 @@ export function applyCiberseguridadDesignVariant(builder, variantName = 'galeria
     builder._ciberseguridadVariantGroup = null;
   }
 
-  const isBoveda = variantName === 'boveda';
+  const isTravertino = variantName === 'travertino';
   const variantGroup = new THREE.Group();
   variantGroup.name = `ciberseguridad-variant-${variantName}`;
   builder._ciberseguridadVariantGroup = variantGroup;
   builder.scene.add(variantGroup);
 
-  // Ocultar elementos base incompatibles de DepartmentOfficeBuilder
+  builder.theme.designVariant = isTravertino ? 'travertino' : 'manana';
+  builder.theme.designTitle = isTravertino
+    ? 'Travertino (Piedra, Roble Dorado y Latón)'
+    : 'Mañana (Roble Claro, Lino y Bouclé)';
+
+  // Paleta de materiales de superlujo
+  const colors = {
+    ivoryWall: 0xf3eee6,
+    moldingLight: 0xf7f3ec,
+    oakLight: isTravertino ? 0xb98f5e : 0xc9a47a,
+    travertine: 0xe2d6c3,
+    brass: 0xb89664,
+    chrome: 0xc8cbcf,
+    boucle: 0xf5f1ea,
+    woolRug: 0xeae2d6,
+    redAccent: 0xef4444 // Rojo discreto de ciberseguridad
+  };
+
+  const oakTex = createLightOakFloorTexture(isTravertino);
+  const travertineTex = createTravertineTexture();
+  const moldingTex = createIvoryPanelMoldingTexture();
+  const woolRugTex = createWoolRugTexture();
+  const linenTex = createLinenCurtainTexture();
+  const morningSkyTex = createDubaiMorningSkylineTexture();
+
+  // Materiales PBR
+  const oakFloorMat = new THREE.MeshStandardMaterial({
+    map: oakTex,
+    roughness: 0.48,
+    metalness: 0.04
+  });
+
+  const wallMat = isTravertino
+    ? new THREE.MeshStandardMaterial({
+        map: travertineTex,
+        roughness: 0.42,
+        metalness: 0.05
+      })
+    : new THREE.MeshStandardMaterial({
+        map: moldingTex,
+        roughness: 0.65,
+        metalness: 0.02
+      });
+
+  const brassMat = new THREE.MeshStandardMaterial({
+    color: colors.brass,
+    metalness: 0.9,
+    roughness: 0.22
+  });
+
+  const oakTrimMat = new THREE.MeshStandardMaterial({
+    map: oakTex,
+    roughness: 0.45,
+    metalness: 0.05
+  });
+
+  const travertineMat = new THREE.MeshStandardMaterial({
+    map: travertineTex,
+    roughness: 0.35,
+    metalness: 0.05
+  });
+
+  const woolRugMat = new THREE.MeshStandardMaterial({
+    map: woolRugTex,
+    roughness: 0.88,
+    metalness: 0.02
+  });
+
+  // A. PISO DE ROBLE CLARO (Reemplaza el mármol frío de Frontend)
+  const mainFloor = infra.children.find(
+    (c) => c.isMesh && c.geometry === builder.geos.box1 && c.scale.x > 30
+  );
+  if (mainFloor) {
+    mainFloor.visible = true;
+    mainFloor.material = oakFloorMat;
+  }
+
+  // B. MUROS: MARFIL CÁLIDO CON MOLDURAS O TRAVERTINO
   infra.traverse((c) => {
-    if (c.isMesh && (c.scale.x > 30 || c.scale.z > 18)) {
-      c.visible = false; // Ocultar pisos y muros genéricos
+    if (c.isMesh && (c.scale.x > 30 || c.scale.z > 18) && c.position.y > 2.0) {
+      c.visible = true;
+      c.material = wallMat;
     }
   });
 
-  // Ocultar letreros de neón antiguos o elementos de otras salas si existen
-  if (builder.neonSignMesh) builder.neonSignMesh.visible = false;
+  // C. ALFOMBRAS DE LANA CREMA CON BORDES REDONDEADOS
+  // 1. Alfombra bajo la isla izquierda (4 puestos: x < 0)
+  const leftRug = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 8.4), woolRugMat);
+  leftRug.rotation.x = -Math.PI / 2;
+  leftRug.position.set(-4.1, 0.015, -1.5);
+  leftRug.receiveShadow = true;
+  variantGroup.add(leftRug);
 
-  // --------------------------------------------------------------------------
-  // CASO 1: PROPUESTA «GALERÍA» (Fiel a la foto)
-  // --------------------------------------------------------------------------
-  if (!isBoveda) {
-    builder.theme.designVariant = 'galeria';
-    builder.theme.designTitle = 'Galería de Superlujo (Fiel a la foto)';
+  // 2. Alfombra bajo la isla derecha (4 puestos: x > 0)
+  const rightRug = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 8.4), woolRugMat);
+  rightRug.rotation.x = -Math.PI / 2;
+  rightRug.position.set(4.1, 0.015, -1.5);
+  rightRug.receiveShadow = true;
+  variantGroup.add(rightRug);
 
-    // Paleta fiel a la foto
-    const colors = {
-      teakWood: 0xb8652f,
-      wallStone: 0xf2efea,
-      credenzaOak: 0xe7e1d7,
-      carpetCream: 0xe6dacb,
-      sideStone: 0xece5da,
-      darkBronze: 0x2a2622,
-      confWood: 0xc9a27c,
-      frameArt: 0xa8733e,
-      warmLight: 0xffedd5
-    };
+  // 3. Alfombra monumental delante de Juanse
+  const juanseRug = new THREE.Mesh(new THREE.PlaneGeometry(5.8, 4.6), woolRugMat);
+  juanseRug.rotation.x = -Math.PI / 2;
+  juanseRug.position.set(0.0, 0.016, 6.2);
+  juanseRug.receiveShadow = true;
+  variantGroup.add(juanseRug);
 
-    const teakTex = createTeakCeilingTexture();
-    const limestoneTex = createLimestoneStriatedTexture();
-    const oakTex = createBleachedOakTexture();
-    const artTex = createAbstractTextileArtTexture();
-    const ceramicTex = createSpeckledCeramicTexture();
-    const carpetTex = createCorridorCarpetTexture();
-    const dubaiSkyTex = createDubaiDaySkylineTexture();
-    const incidentTex = createIncidentScreenTexture();
+  // D. PLATAFORMA CIRCULAR DEL LÍDER
+  // En «Mañana»: Roble claro con canto de piedra crema
+  // En «Travertino»: Travertino con canto de roble
+  const leaderPlatformGroup = new THREE.Group();
+  leaderPlatformGroup.position.set(0.0, 0.0, 0.2);
 
-    // Materiales PBR de superlujo
-    const teakMat = new THREE.MeshStandardMaterial({
-      map: teakTex,
-      roughness: 0.32,
-      metalness: 0.08
-    });
+  const platMat = isTravertino ? travertineMat : oakTrimMat;
+  const rimMat = isTravertino ? oakTrimMat : travertineMat;
 
-    const limestoneMat = new THREE.MeshStandardMaterial({
-      map: limestoneTex,
-      roughness: 0.72,
-      metalness: 0.02
-    });
+  const platformBase = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.25, 0.12, 36), platMat);
+  platformBase.position.y = 0.06;
+  platformBase.receiveShadow = true;
+  leaderPlatformGroup.add(platformBase);
 
-    const oakMat = new THREE.MeshStandardMaterial({
-      map: oakTex,
-      roughness: 0.42,
-      metalness: 0.05
-    });
+  // Canto perimetral contrastante
+  const platformRim = new THREE.Mesh(new THREE.TorusGeometry(2.22, 0.024, 12, 36), rimMat);
+  platformRim.rotation.x = Math.PI / 2;
+  platformRim.position.y = 0.12;
+  leaderPlatformGroup.add(platformRim);
 
-    const darkMullionMat = new THREE.MeshStandardMaterial({
-      color: colors.darkBronze,
-      roughness: 0.28,
-      metalness: 0.82
-    });
+  // Tira de luz cálida rasante en el perímetro inferior
+  const platLight = new THREE.PointLight(0xffedd5, 0.5, 3.2, 1.8);
+  platLight.position.set(0, 0.18, 0);
+  leaderPlatformGroup.add(platLight);
 
-    const glassMat = new THREE.MeshPhysicalMaterial({
-      color: 0xffffff,
+  variantGroup.add(leaderPlatformGroup);
+
+  // E. VENTANAL LATERAL IZQUIERDO CON CORTINAS DE LINO TRANSLÚCIDO
+  // Ocultar muro oeste para dar paso al ventanal panorámico de piso a techo
+  infra.children.forEach((c) => {
+    if (c.isMesh && Math.abs(c.position.x - (-16.8)) < 0.35) {
+      c.visible = false;
+    }
+  });
+
+  const windowGroup = new THREE.Group();
+  windowGroup.position.set(-16.8, 3.2, 0);
+
+  // Imagen panorámica de Dubái de mañana con el sol entrando
+  const skyMesh = new THREE.Mesh(
+    new THREE.PlaneGeometry(21.2, 6.4),
+    new THREE.MeshBasicMaterial({ map: morningSkyTex })
+  );
+  skyMesh.rotation.y = Math.PI / 2;
+  skyMesh.position.set(0.05, 0, 0);
+  windowGroup.add(skyMesh);
+
+  // Marcos esbeltos de ventana en bronce claro / blanco cálido
+  const windowFrameMat = new THREE.MeshStandardMaterial({
+    color: isTravertino ? colors.brass : 0xf7f3ec,
+    metalness: isTravertino ? 0.85 : 0.2,
+    roughness: 0.35
+  });
+
+  for (let wz = -10.5; wz <= 10.5; wz += 3.5) {
+    const mullion = new THREE.Mesh(new THREE.BoxGeometry(0.06, 6.4, 0.08), windowFrameMat);
+    mullion.position.set(0.02, 0, wz);
+    windowGroup.add(mullion);
+
+    // Cortinas de lino translúcido recogidas a los lados de cada tramo
+    const curtainMat = new THREE.MeshStandardMaterial({
+      map: linenTex,
       transparent: true,
-      opacity: 0.22,
-      roughness: 0.08,
-      metalness: 0.12,
-      transmission: 0.88,
-      ior: 1.52
+      opacity: 0.78,
+      roughness: 0.9,
+      side: THREE.DoubleSide
     });
 
-    const stoneFloorMat = new THREE.MeshStandardMaterial({
-      color: colors.sideStone,
-      roughness: 0.55,
-      metalness: 0.08
-    });
+    const curtain = new THREE.Mesh(new THREE.PlaneGeometry(0.85, 6.2), curtainMat);
+    curtain.rotation.y = Math.PI / 2;
+    curtain.position.set(-0.04, 0, wz + 0.45);
+    windowGroup.add(curtain);
+  }
 
-    const carpetMat = new THREE.MeshStandardMaterial({
-      map: carpetTex,
-      roughness: 0.88,
-      metalness: 0.02
-    });
+  // Ficus en maceta clara junto al ventanal
+  const ficusMat = new THREE.MeshStandardMaterial({ color: 0x3f6b3a, roughness: 0.55 });
+  const potMat = new THREE.MeshStandardMaterial({ color: 0xf5f1ea, roughness: 0.35 });
 
-    // A. PISO DEL PASILLO (Longitud 26m, centrado en X=0)
-    // 1. Alfombra central crema
-    const carpetMesh = new THREE.Mesh(new THREE.BoxGeometry(2.35, 0.04, 26.0), carpetMat);
-    carpetMesh.position.set(0.12, 0.02, 0);
-    carpetMesh.receiveShadow = true;
-    variantGroup.add(carpetMesh);
+  const ficusPot = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.28, 0.65, 24), potMat);
+  ficusPot.position.set(-15.6, 0.32, 4.5);
+  ficusPot.castShadow = true;
+  variantGroup.add(ficusPot);
 
-    // 2. Franjas de piedra clara laterales
-    const leftStoneBand = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.04, 26.0), stoneFloorMat);
-    leftStoneBand.position.set(-1.48, 0.015, 0);
-    leftStoneBand.receiveShadow = true;
-    variantGroup.add(leftStoneBand);
+  const ficusTrunk = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 1.4, 12), new THREE.MeshStandardMaterial({ color: 0x5a4635 }));
+  ficusTrunk.position.set(-15.6, 1.3, 4.5);
+  variantGroup.add(ficusTrunk);
 
-    const rightStoneBand = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.04, 26.0), stoneFloorMat);
-    rightStoneBand.position.set(1.72, 0.015, 0);
-    rightStoneBand.receiveShadow = true;
-    variantGroup.add(rightStoneBand);
+  for (let f = 0; f < 6; f++) {
+    const leafBall = new THREE.Mesh(new THREE.SphereGeometry(0.42, 12, 12), ficusMat);
+    const fa = (f * Math.PI * 2) / 6;
+    leafBall.position.set(-15.6 + Math.sin(fa) * 0.25, 1.8 + (f % 3) * 0.25, 4.5 + Math.cos(fa) * 0.25);
+    leafBall.scale.set(1.2, 0.8, 1.2);
+    variantGroup.add(leafBall);
+  }
 
-    // 3. Perfiles metálicos oscuros separadores (#2A2622) que refuerzan la perspectiva
-    [-1.055, 1.295].forEach((px) => {
-      const metalInlay = new THREE.Mesh(new THREE.BoxGeometry(0.024, 0.044, 26.0), darkMullionMat);
-      metalInlay.position.set(px, 0.022, 0);
-      variantGroup.add(metalInlay);
-    });
+  variantGroup.add(windowGroup);
 
-    // B. PARED DERECHA: PIEDRA CON RAYADO HORIZONTAL Y COVE WASH LIGHT
-    const rightWall = new THREE.Mesh(new THREE.BoxGeometry(0.35, 3.6, 26.0), limestoneMat);
-    rightWall.position.set(2.15, 1.8, 0);
-    rightWall.receiveShadow = true;
-    variantGroup.add(rightWall);
-
-    // Ranura de luz indirecta continua arriba que baña la pared hacia abajo (cove wash light)
-    const coveLightStrip = new THREE.Mesh(
-      new THREE.BoxGeometry(0.12, 0.06, 26.0),
-      new THREE.MeshBasicMaterial({ color: 0xfff3e0 })
-    );
-    coveLightStrip.position.set(1.98, 3.52, 0);
-    variantGroup.add(coveLightStrip);
-
-    // Luces de acento bañando la pared de piedra
-    for (let lz = -10; lz <= 10; lz += 5) {
-      const wallWashLight = new THREE.PointLight(colors.warmLight, 0.45, 4.5, 1.8);
-      wallWashLight.position.set(1.85, 3.35, lz);
-      variantGroup.add(wallWashLight);
+  // F. GABINETES DE ROBLE CON TRAVERTINO (Reemplaza los racks de servidores de la esquina izquierda)
+  // Ocultar racks de servidores estándar de infraestructura si existen
+  infra.traverse((c) => {
+    if (c.isMesh && c.material === builder.mats.serverRack) {
+      c.visible = false;
     }
+  });
 
-    // Mueble flotante largo y bajo (credenza en roble encalado #E7E1D7)
-    const credenza = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.54, 7.4), oakMat);
-    credenza.position.set(1.75, 0.62, 0.5);
-    credenza.castShadow = true;
-    credenza.receiveShadow = true;
-    variantGroup.add(credenza);
+  const cabinetGroup = new THREE.Group();
+  cabinetGroup.position.set(-13.8, 0, -8.6);
 
-    // Tira de luz debajo de la credenza iluminando el piso
-    const credenzaUnderglow = new THREE.Mesh(
-      new THREE.BoxGeometry(0.08, 0.02, 7.2),
-      new THREE.MeshBasicMaterial({ color: 0xffedd5 })
+  // Cuerpo del mueble en roble claro
+  const cabBody = new THREE.Mesh(new THREE.BoxGeometry(4.2, 2.4, 1.0), oakTrimMat);
+  cabBody.position.set(0, 1.2, 0);
+  cabBody.castShadow = true;
+  cabinetGroup.add(cabBody);
+
+  // Cubierta de travertino pulido
+  const cabTop = new THREE.Mesh(new THREE.BoxGeometry(4.35, 0.08, 1.15), travertineMat);
+  cabTop.position.set(0, 2.44, 0);
+  cabTop.castShadow = true;
+  cabinetGroup.add(cabTop);
+
+  // Puertas de vidrio esmerilado con perfiles de latón/roble y LEDs interiores suaves
+  const frostedGlassMat = new THREE.MeshPhysicalMaterial({
+    color: 0xffffff,
+    transparent: true,
+    opacity: 0.38,
+    roughness: 0.35,
+    transmission: 0.55
+  });
+
+  for (let gx = -1.4; gx <= 1.4; gx += 0.95) {
+    const door = new THREE.Mesh(new THREE.BoxGeometry(0.85, 2.1, 0.04), frostedGlassMat);
+    door.position.set(gx, 1.15, 0.52);
+    cabinetGroup.add(door);
+
+    // Tirador fino en latón
+    const handle = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.35, 0.04), brassMat);
+    handle.position.set(gx + 0.35, 1.15, 0.56);
+    cabinetGroup.add(handle);
+
+    // Fulgor interior suave de los servidores (ciberseguridad)
+    const ledIndicator = new THREE.Mesh(
+      new THREE.BoxGeometry(0.12, 0.02, 0.02),
+      new THREE.MeshBasicMaterial({ color: gx < 0 ? 0x38bdf8 : colors.redAccent })
     );
-    credenzaUnderglow.position.set(1.75, 0.35, 0.5);
-    variantGroup.add(credenzaUnderglow);
+    ledIndicator.position.set(gx, 1.4, 0.35);
+    cabinetGroup.add(ledIndicator);
+  }
 
-    const credenzaFloorLight = new THREE.PointLight(0xffecd2, 0.5, 2.2, 1.5);
-    credenzaFloorLight.position.set(1.75, 0.22, 0.5);
-    variantGroup.add(credenzaFloorLight);
+  variantGroup.add(cabinetGroup);
 
-    // Obra de arte abstracta grande textil con marco delgado de madera
-    const artGroup = new THREE.Group();
-    artGroup.position.set(1.96, 2.1, 0.6);
-    artGroup.rotation.y = -Math.PI / 2;
+  // G. ZONA LOUNGE CURVA EN BOUCLÉ BLANCO CON MESA DE TRAVERTINO (Lado derecho)
+  const loungeArea = buildBoucleLoungeArea(isTravertino);
+  loungeArea.position.set(13.2, 0, -1.8);
+  variantGroup.add(loungeArea);
 
-    const artCanvas = new THREE.Mesh(new THREE.BoxGeometry(2.7, 1.55, 0.04), new THREE.MeshStandardMaterial({
-      map: artTex,
-      roughness: 0.85
-    }));
-    artGroup.add(artCanvas);
+  // G2. GRAN CONSOLA FLOTANTE Y CUADRO DE ARTE ABSTRACTO (Pared derecha)
+  const credenzaGroup = buildFloatingConsoleAndArtwork(isTravertino);
+  variantGroup.add(credenzaGroup);
 
-    // Marco de madera natural fina (#A8733E)
-    const frameMat = new THREE.MeshStandardMaterial({ color: colors.frameArt, roughness: 0.45 });
-    const frameT = new THREE.Mesh(new THREE.BoxGeometry(2.76, 0.035, 0.06), frameMat);
-    frameT.position.set(0, 0.79, 0.01);
-    artGroup.add(frameT);
+  // H. LÁMPARAS DE ARCO CROMADAS (#C8CBCF)
+  // 1. Sobre la zona lounge
+  const loungeArcLamp = buildChromeArcLamp();
+  loungeArcLamp.position.set(15.2, 0, -4.5);
+  loungeArcLamp.rotation.y = -Math.PI * 0.75;
+  variantGroup.add(loungeArcLamp);
 
-    const frameB = new THREE.Mesh(new THREE.BoxGeometry(2.76, 0.035, 0.06), frameMat);
-    frameB.position.set(0, -0.79, 0.01);
-    artGroup.add(frameB);
+  // 2. Sobre la isla izquierda
+  const leftArcLamp = buildChromeArcLamp();
+  leftArcLamp.position.set(-7.8, 0, -5.2);
+  leftArcLamp.rotation.y = Math.PI * 0.35;
+  variantGroup.add(leftArcLamp);
 
-    const frameL = new THREE.Mesh(new THREE.BoxGeometry(0.035, 1.58, 0.06), frameMat);
-    frameL.position.set(-1.36, 0, 0.01);
-    artGroup.add(frameL);
+  // 3. Sobre la isla derecha
+  const rightArcLamp = buildChromeArcLamp();
+  rightArcLamp.position.set(7.8, 0, -5.2);
+  rightArcLamp.rotation.y = -Math.PI * 0.35;
+  variantGroup.add(rightArcLamp);
 
-    const frameR = new THREE.Mesh(new THREE.BoxGeometry(0.035, 1.58, 0.06), frameMat);
-    frameR.position.set(1.36, 0, 0.01);
-    artGroup.add(frameR);
+  // I. MARCOS DE LAS DOS PANTALLAS DEL FONDO
+  // En «Mañana»: Roble claro (#C9A47A) | En «Travertino»: Latón cepillado (#B89664)
+  const screenFrameMat = isTravertino ? brassMat : oakTrimMat;
 
-    variantGroup.add(artGroup);
+  // 1. Marco para Pantalla Gigante central
+  const giantFrame = new THREE.Mesh(new THREE.BoxGeometry(16.4, 0.14, 0.12), screenFrameMat);
+  giantFrame.position.set(-2.2, 6.4, -10.15);
+  variantGroup.add(giantFrame);
 
-    // Orquídeas blancas en maceta de cerámica moteada sobre el mueble
-    const orchidGroup = buildOrchidVaseGroup(ceramicTex);
-    orchidGroup.position.set(1.72, 0.9, 3.4);
-    variantGroup.add(orchidGroup);
+  // 2. Marco para Pantalla de Agentes lateral
+  const agentsFrame = new THREE.Mesh(new THREE.BoxGeometry(7.2, 0.14, 0.12), screenFrameMat);
+  agentsFrame.position.set(8.2, 6.4, -10.15);
+  variantGroup.add(agentsFrame);
 
-    // C. TECHO DEL PASILLO (Franja de madera miel + yeso blanco escalonado)
-    // 1. Franja central de madera teca miel (#B8652F)
-    const woodCeilingStrip = new THREE.Mesh(new THREE.BoxGeometry(1.65, 0.06, 26.0), teakMat);
-    woodCeilingStrip.position.set(0.12, 3.55, 0);
-    variantGroup.add(woodCeilingStrip);
+  // J. ADAPTAR LOS 8 PUESTOS, LÍDER Y JUANSE
+  // Superficie de escritorios: Crema en «Mañana», Travertino en «Travertino»
+  const deskCoverMat = isTravertino ? travertineMat : new THREE.MeshStandardMaterial({
+    color: colors.boucle,
+    roughness: 0.38,
+    metalness: 0.05
+  });
 
-    // 2. Cielo raso blanco escalonado en 2 niveles a los lados
-    const gypsumMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.85 });
+  const deskBaseMat = oakTrimMat;
+  const chairMat = new THREE.MeshStandardMaterial({
+    map: createBoucleTexture(),
+    color: colors.boucle,
+    roughness: 0.82
+  });
 
-    // Lado izquierdo (yeso superior e inferior)
-    const ceilLeft1 = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.08, 26.0), gypsumMat);
-    ceilLeft1.position.set(-1.32, 3.52, 0);
-    variantGroup.add(ceilLeft1);
-
-    // Lado derecho (yeso superior e inferior)
-    const ceilRight1 = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.08, 26.0), gypsumMat);
-    ceilRight1.position.set(1.54, 3.52, 0);
-    variantGroup.add(ceilRight1);
-
-    // 3. Fila de luminarias cuadradas empotradas sin marco sobre el lado derecho de la madera
-    for (let lz = -9; lz <= 11; lz += 3.2) {
-      const spotMesh = new THREE.Mesh(
-        new THREE.BoxGeometry(0.08, 0.01, 0.08),
-        new THREE.MeshBasicMaterial({ color: 0xfff7ed })
-      );
-      spotMesh.position.set(0.72, 3.51, lz);
-      variantGroup.add(spotMesh);
-
-      const spotLight = new THREE.PointLight(colors.warmLight, 0.65, 5.0, 2.0);
-      spotLight.position.set(0.72, 3.35, lz);
-      variantGroup.add(spotLight);
-    }
-
-    // D. SALA DE JUNTAS DE VIDRIO A LA IZQUIERDA (INCIDENT RESPONSE ROOM)
-    // 1. Murete bajo de piedra crema (~70 cm) en dos tramos
-    const parapetMat = new THREE.MeshStandardMaterial({ color: colors.sideStone, roughness: 0.65 });
-    const parapet1 = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.70, 7.2), parapetMat);
-    parapet1.position.set(-1.85, 0.35, 1.5);
-    parapet1.castShadow = true;
-    variantGroup.add(parapet1);
-
-    const parapet2 = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.70, 6.4), parapetMat);
-    parapet2.position.set(-1.85, 0.35, -6.0);
-    parapet2.castShadow = true;
-    variantGroup.add(parapet2);
-
-    // 2. Vidrio de piso a techo con montantes de bronce oscuro casi negro
-    const glassWall = new THREE.Mesh(new THREE.BoxGeometry(0.04, 2.75, 18.0), glassMat);
-    glassWall.position.set(-1.85, 2.1, -1.8);
-    variantGroup.add(glassWall);
-
-    // Montantes verticales
-    for (let mz = -10.5; mz <= 7.0; mz += 2.2) {
-      const mullion = new THREE.Mesh(new THREE.BoxGeometry(0.08, 2.8, 0.04), darkMullionMat);
-      mullion.position.set(-1.85, 2.1, mz);
-      variantGroup.add(mullion);
-    }
-
-    // Puerta corrediza de vidrio con manija cuadrada negra (#2A2622)
-    const slidingDoor = new THREE.Mesh(new THREE.BoxGeometry(0.035, 2.7, 1.6), glassMat);
-    slidingDoor.position.set(-1.82, 2.08, -1.8);
-    variantGroup.add(slidingDoor);
-
-    const doorHandle = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.14, 0.14), darkMullionMat);
-    doorHandle.position.set(-1.78, 1.25, -1.1);
-    variantGroup.add(doorHandle);
-
-    // Riel superior empotrado y rejilla lineal de aire acondicionado
-    const ceilingTrack = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.05, 18.0), darkMullionMat);
-    ceilingTrack.position.set(-1.85, 3.48, -1.8);
-    variantGroup.add(ceilingTrack);
-
-    // 3. Interior de la sala de juntas
-    // Gran mesa de juntas blanca sobre base de madera
-    const confTableTop = new THREE.Mesh(
-      new THREE.BoxGeometry(2.4, 0.06, 6.8),
-      new THREE.MeshStandardMaterial({ color: 0xfcfbf9, roughness: 0.2, metalness: 0.05 })
-    );
-    confTableTop.position.set(-4.8, 0.76, -1.8);
-    confTableTop.castShadow = true;
-    variantGroup.add(confTableTop);
-
-    // Base de madera de la mesa
-    [-4.0, 0.4].forEach((bz) => {
-      const tableBase = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.72, 0.6), teakMat);
-      tableBase.position.set(-4.8, 0.36, -1.8 + bz);
-      variantGroup.add(tableBase);
-    });
-
-    // Sillas ejecutivas con respaldo blanco y estructura de aluminio pulido
-    const chairBackMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.35 });
-    const alumMat = new THREE.MeshStandardMaterial({ color: 0xd1d5db, roughness: 0.25, metalness: 0.9 });
-
-    for (let ci = 0; ci < 8; ci++) {
-      const cz = -4.5 + (ci % 4) * 1.8;
-      const isLeft = ci < 4;
-      const cx = isLeft ? -3.4 : -6.2;
-      const rot = isLeft ? -Math.PI / 2 : Math.PI / 2;
-
-      const chair = new THREE.Group();
-      chair.position.set(cx, 0, cz);
-      chair.rotation.y = rot;
-
-      // Respaldo blanco
-      const back = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.58, 0.06), chairBackMat);
-      back.position.set(0, 0.78, -0.22);
-      chair.add(back);
-
-      // Asiento
-      const seat = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.06, 0.5), chairBackMat);
-      seat.position.set(0, 0.48, 0);
-      chair.add(seat);
-
-      // Columna y base estrella de aluminio
-      const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.45, 12), alumMat);
-      stem.position.set(0, 0.24, 0);
-      chair.add(stem);
-
-      const star = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.04, 5), alumMat);
-      star.position.set(0, 0.04, 0);
-      chair.add(star);
-
-      chair.castShadow = true;
-      variantGroup.add(chair);
-    }
-
-    // Pared de fondo de la sala revestida en madera clara (#C9A27C)
-    const confBackWall = new THREE.Mesh(
-      new THREE.BoxGeometry(0.25, 3.6, 12.0),
-      new THREE.MeshStandardMaterial({ color: colors.confWood, roughness: 0.48 })
-    );
-    confBackWall.position.set(-8.4, 1.8, -1.8);
-    variantGroup.add(confBackWall);
-
-    // Mueble bajo de fondo y dos lámparas cilíndricas cálidas
-    const confCredenza = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.65, 5.0), teakMat);
-    confCredenza.position.set(-8.1, 0.32, -1.8);
-    variantGroup.add(confCredenza);
-
-    [-3.2, -0.4].forEach((lz) => {
-      const lampBase = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.04, 16), alumMat);
-      lampBase.position.set(-8.1, 0.67, lz);
-      variantGroup.add(lampBase);
-
-      const lampShade = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.12, 0.12, 0.32, 16),
-        new THREE.MeshStandardMaterial({
-          color: 0xffedd5,
-          emissive: 0xff9800,
-          emissiveIntensity: 0.65,
-          roughness: 0.3
-        })
-      );
-      lampShade.position.set(-8.1, 0.84, lz);
-      variantGroup.add(lampShade);
-
-      const lampLight = new THREE.PointLight(0xffb74d, 0.8, 3.5, 2.0);
-      lampLight.position.set(-8.1, 0.84, lz);
-      variantGroup.add(lampLight);
-    });
-
-    // Ventanal panorámico de piso a techo con vista de Dubái de día
-    const windowSkyMesh = new THREE.Mesh(
-      new THREE.PlaneGeometry(12.0, 3.6),
-      new THREE.MeshBasicMaterial({ map: dubaiSkyTex })
-    );
-    windowSkyMesh.position.set(-4.8, 1.8, -7.8);
-    windowSkyMesh.rotation.y = 0;
-    variantGroup.add(windowSkyMesh);
-
-    // Pantalla de respuesta a incidentes en la pared de madera
-    const incidentScreen = new THREE.Mesh(
-      new THREE.PlaneGeometry(3.6, 1.8),
-      new THREE.MeshBasicMaterial({ map: incidentTex })
-    );
-    incidentScreen.position.set(-8.26, 2.1, -1.8);
-    incidentScreen.rotation.y = Math.PI / 2;
-    variantGroup.add(incidentScreen);
-
-    // E. FONDO DEL PASILLO (PUERTA ABIERTA ENMARCADA EN JAMBAS DE MADERA)
-    // Jambas verticales de madera teca de piso a techo
-    const jambMat = teakMat;
-    const jambLeft = new THREE.Mesh(new THREE.BoxGeometry(0.18, 3.6, 0.35), jambMat);
-    jambLeft.position.set(-0.85, 1.8, -12.9);
-    variantGroup.add(jambLeft);
-
-    const jambRight = new THREE.Mesh(new THREE.BoxGeometry(0.18, 3.6, 0.35), jambMat);
-    jambRight.position.set(1.05, 1.8, -12.9);
-    variantGroup.add(jambRight);
-
-    const jambTop = new THREE.Mesh(new THREE.BoxGeometry(2.08, 0.18, 0.35), jambMat);
-    jambTop.position.set(0.1, 3.45, -12.9);
-    variantGroup.add(jambTop);
-
-    // Espacio posterior visible a través de la puerta abierta:
-    // Mesa redonda pequeña, orquídeas y fondo iluminado
-    const backVestibuleFloor = new THREE.Mesh(new THREE.BoxGeometry(16.0, 0.04, 12.0), carpetMat);
-    backVestibuleFloor.position.set(0, 0.02, -18.0);
-    variantGroup.add(backVestibuleFloor);
-
-    const accentTable = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.45, 0.45, 0.72, 24),
-      new THREE.MeshStandardMaterial({ color: colors.sideStone, roughness: 0.35 })
-    );
-    accentTable.position.set(0.1, 0.36, -15.2);
-    accentTable.castShadow = true;
-    variantGroup.add(accentTable);
-
-    const backOrchids = buildOrchidVaseGroup(ceramicTex);
-    backOrchids.position.set(0.1, 0.72, -15.2);
-    variantGroup.add(backOrchids);
-
-    // Adaptar los 8 puestos y el Líder a la zona de trabajo con materiales de superlujo
-    builder.personControllers.forEach((ctrl, personId) => {
-      // Reubicar puestos ordenadamente en la zona de oficinas detrás del pasillo o en módulos
-      if (ctrl.deskObj?.group) {
-        ctrl.deskObj.group.traverse((child) => {
-          if (child.isMesh) {
-            if (child.geometry?.type === 'BoxGeometry' && child.scale?.y < 0.2) {
-              child.material = oakMat; // Cubierta en roble encalado
-            }
-            if (child.geometry?.type === 'CylinderGeometry') {
-              child.material = darkMullionMat; // Patas en bronce oscuro
-            }
+  builder.personControllers.forEach((ctrl, personId) => {
+    // 1. Escritorio
+    if (ctrl.deskObj?.group) {
+      ctrl.deskObj.group.traverse((child) => {
+        if (child.isMesh) {
+          // Cubierta del escritorio
+          if (child.geometry?.type === 'BoxGeometry' && child.scale?.y < 0.2) {
+            child.material = deskCoverMat;
           }
-        });
-      }
-
-      // Vestimenta de analistas de seguridad de superlujo (suéteres y camisas oscuras finas)
-      if (ctrl.upperBody && !ctrl.isBrain) {
-        ctrl.upperBody.traverse((part) => {
-          if (part.isMesh && part.material) {
-            part.material = new THREE.MeshStandardMaterial({
-              color: 0x1a202c, // Suéter oscuro grafito
-              roughness: 0.82
-            });
+          // Patas del escritorio
+          if (child.geometry?.type === 'CylinderGeometry') {
+            child.material = isTravertino ? brassMat : deskBaseMat;
           }
-        });
+        }
+      });
+    }
 
-        // Audífonos de analista SOC en algunos puestos
-        if (ctrl.headGroup && (personId === 'puesto-1' || personId === 'puesto-2' || personId === 'puesto-7')) {
-          const headphoneMat = new THREE.MeshStandardMaterial({ color: 0x2d3748, metalness: 0.8, roughness: 0.3 });
-          const arc = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.014, 8, 16, Math.PI), headphoneMat);
-          arc.position.set(0, 0.42, 0);
-          arc.rotation.z = Math.PI;
-          ctrl.headGroup.add(arc);
+    // 2. Sillas y vestimenta de los analistas de seguridad
+    if (ctrl.upperBody && !ctrl.isBrain) {
+      // Suéteres y camisas en tonos crema, arena, camel o gris claro
+      const analystShirts = [0xf5f1ea, 0xdecbb7, 0xc49a6c, 0xd1d5db, 0xe2d6c3];
+      const pIdx = parseInt(personId.replace('puesto-', ''), 10) || 0;
+      const shirtColor = analystShirts[pIdx % analystShirts.length];
 
-          [-0.14, 0.14].forEach((hx) => {
-            const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.03, 12), headphoneMat);
-            cup.position.set(hx, 0.42, 0);
-            cup.rotation.z = Math.PI / 2;
-            ctrl.headGroup.add(cup);
+      ctrl.upperBody.traverse((part) => {
+        if (part.isMesh && part.material) {
+          part.material = new THREE.MeshStandardMaterial({
+            color: shirtColor,
+            roughness: 0.85
           });
         }
+      });
+
+      // Audífonos de analista de seguridad en algunos puestos
+      if (ctrl.headGroup && (personId === 'puesto-1' || personId === 'puesto-3' || personId === 'puesto-7')) {
+        const headphoneMat = new THREE.MeshStandardMaterial({
+          color: colors.brass,
+          metalness: 0.9,
+          roughness: 0.2
+        });
+        const arc = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.014, 8, 16, Math.PI), headphoneMat);
+        arc.position.set(0, 0.42, 0);
+        arc.rotation.z = Math.PI;
+        ctrl.headGroup.add(arc);
+
+        [-0.14, 0.14].forEach((hx) => {
+          const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.03, 12), headphoneMat);
+          cup.position.set(hx, 0.42, 0);
+          cup.rotation.z = Math.PI / 2;
+          ctrl.headGroup.add(cup);
+        });
       }
+    }
+  });
+
+  // L. PLAFÓN CENTRAL DE MADERA SUSPENDIDO EN EL TECHO (Directo de la foto de referencia)
+  const ceilingGroup = new THREE.Group();
+  ceilingGroup.position.set(0, 6.32, 0);
+
+  // Plafón longitudinal continuo en madera noble
+  const ceilingMat = oakTrimMat;
+  const ceilingRunner = new THREE.Mesh(new THREE.BoxGeometry(6.4, 0.08, 20.8), ceilingMat);
+  ceilingRunner.castShadow = true;
+  ceilingGroup.add(ceilingRunner);
+
+  // Fosas laterales con luz cálida indirecta perimetral
+  const leftCoveLight = new THREE.PointLight(0xffedd5, 0.8, 14.0, 1.8);
+  leftCoveLight.position.set(-3.4, -0.15, 0);
+  ceilingGroup.add(leftCoveLight);
+
+  const rightCoveLight = new THREE.PointLight(0xffedd5, 0.8, 14.0, 1.8);
+  rightCoveLight.position.set(3.4, -0.15, 0);
+  ceilingGroup.add(rightCoveLight);
+
+  // Focos empotrados cuadrados a lo largo del plafón de madera (como en la foto)
+  const spotMat = isTravertino ? brassMat : new THREE.MeshStandardMaterial({ color: 0x333333, metalness: 0.8 });
+  for (let sz = -8.0; sz <= 8.0; sz += 4.0) {
+    [-1.6, 1.6].forEach((sx) => {
+      const spotFrame = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.02, 0.22), spotMat);
+      spotFrame.position.set(sx, -0.045, sz);
+      ceilingGroup.add(spotFrame);
+
+      const spotBulb = new THREE.Mesh(
+        new THREE.PlaneGeometry(0.16, 0.16),
+        new THREE.MeshBasicMaterial({ color: 0xfff7ed })
+      );
+      spotBulb.rotation.x = Math.PI / 2;
+      spotBulb.position.set(sx, -0.05, sz);
+      ceilingGroup.add(spotBulb);
+
+      const downLight = new THREE.PointLight(0xffedd5, 0.45, 6.5, 1.6);
+      downLight.position.set(sx, -0.3, sz);
+      ceilingGroup.add(downLight);
     });
   }
 
-  // --------------------------------------------------------------------------
-  // CASO 2: PROPUESTA «BÓVEDA» (Planta circular de noche)
-  // --------------------------------------------------------------------------
-  else {
-    builder.theme.designVariant = 'boveda';
-    builder.theme.designTitle = 'Bóveda de Ciberdefensa (Circular / Noche)';
+  variantGroup.add(ceilingGroup);
+  builder._ciberseguridadCeilingGroup = ceilingGroup;
 
-    const colors = {
-      blackStone: 0x121315,
-      smokedBronze: 0x3b3128,
-      brushedSteel: 0x9ea3aa,
-      smokedGlass: 0x1e2328,
-      carpetCharcoal: 0x2c2d30,
-      coldSlotLight: 0xcfe3f2,
-      redSecurity: 0xef4444
-    };
+  // K. ILUMINACIÓN CÁLIDA DE MAÑANA (3.000 K - 3.500 K)
+  // Luz del sol suave entrando en diagonal por el ventanal
+  if (builder.officeMainLight) {
+    builder.officeMainLight.color.setHex(0xfff7ed);
+    builder.officeMainLight.intensity = 1.35;
+    builder.officeMainLight.position.set(-18, 14, 6);
+  }
 
-    const blackStoneTex = createPolishedBlackStoneTexture();
-    const bronzeTex = createSmokedBronzeTexture();
-    const cyberWallTex = createCurvedCyberWallTexture();
-    const nightSkyTex = createDubaiNightSkylineTexture();
-
-    const blackStoneMat = new THREE.MeshStandardMaterial({
-      map: blackStoneTex,
-      roughness: 0.18,
-      metalness: 0.35
-    });
-
-    const bronzeMat = new THREE.MeshStandardMaterial({
-      map: bronzeTex,
-      roughness: 0.45,
-      metalness: 0.75
-    });
-
-    const steelMat = new THREE.MeshStandardMaterial({
-      color: colors.brushedSteel,
-      roughness: 0.25,
-      metalness: 0.92
-    });
-
-    const smokedGlassMat = new THREE.MeshPhysicalMaterial({
-      color: colors.smokedGlass,
-      transparent: true,
-      opacity: 0.35,
-      roughness: 0.12,
-      metalness: 0.25,
-      transmission: 0.65
-    });
-
-    const charcoalCarpetMat = new THREE.MeshStandardMaterial({
-      color: colors.carpetCharcoal,
-      roughness: 0.92,
-      metalness: 0.05
-    });
-
-    // A. PISO CIRCULAR DE PIEDRA NEGRA PULIDA (Radio 16 m)
-    const floorRingMesh = new THREE.Mesh(new THREE.CylinderGeometry(16.5, 16.5, 0.1, 48), blackStoneMat);
-    floorRingMesh.position.set(0, -0.05, 0);
-    floorRingMesh.receiveShadow = true;
-    variantGroup.add(floorRingMesh);
-
-    // Alfombra circular gris carbón bajo el anillo de puestos (Radio 11 m)
-    const carpetCircle = new THREE.Mesh(new THREE.CylinderGeometry(11.2, 11.2, 0.02, 48), charcoalCarpetMat);
-    carpetCircle.position.set(0, 0.01, 0);
-    carpetCircle.receiveShadow = true;
-    variantGroup.add(carpetCircle);
-
-    // Anillo sutil de acento rojo de seguridad en el piso (#ef4444)
-    const ringAccent = new THREE.Mesh(
-      new THREE.RingGeometry(11.25, 11.35, 48),
-      new THREE.MeshBasicMaterial({ color: colors.redSecurity, side: THREE.DoubleSide })
-    );
-    ringAccent.rotation.x = -Math.PI / 2;
-    ringAccent.position.set(0, 0.025, 0);
-    variantGroup.add(ringAccent);
-
-    // B. NÚCLEO CILÍNDRICO CENTRAL DE VIDRIO AHUMADO (INCIDENT RESPONSE ROOM)
-    // Cilindro de piso a techo (Radio 3.6m, altura 4.2m)
-    const coreCylinder = new THREE.Mesh(
-      new THREE.CylinderGeometry(3.6, 3.6, 4.2, 48, 1, true),
-      smokedGlassMat
-    );
-    coreCylinder.position.set(0, 2.1, 0);
-    variantGroup.add(coreCylinder);
-
-    // Marcos de acero cepillado arriba y abajo del cilindro
-    [0.05, 4.15].forEach((my) => {
-      const ringFrame = new THREE.Mesh(new THREE.TorusGeometry(3.6, 0.05, 12, 48), steelMat);
-      ringFrame.position.set(0, my, 0);
-      ringFrame.rotation.x = Math.PI / 2;
-      variantGroup.add(ringFrame);
-    });
-
-    // Interior del núcleo: Mesa redonda de piedra negra y pantalla curva 180°
-    const roundConfTable = new THREE.Mesh(
-      new THREE.CylinderGeometry(1.6, 1.6, 0.08, 36),
-      blackStoneMat
-    );
-    roundConfTable.position.set(0, 0.76, 0);
-    roundConfTable.castShadow = true;
-    variantGroup.add(roundConfTable);
-
-    const confPedestal = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.65, 0.72, 24), steelMat);
-    confPedestal.position.set(0, 0.36, 0);
-    variantGroup.add(confPedestal);
-
-    // Pantalla curva de incidentes dentro del núcleo
-    const innerScreenGeo = new THREE.CylinderGeometry(3.45, 3.45, 1.4, 32, 1, true, -Math.PI * 0.45, Math.PI * 0.9);
-    const innerScreen = new THREE.Mesh(innerScreenGeo, new THREE.MeshBasicMaterial({
-      map: cyberWallTex,
-      side: THREE.DoubleSide
-    }));
-    innerScreen.position.set(0, 2.2, 0);
-    variantGroup.add(innerScreen);
-
-    // C. ESTRADO Y PUESTO DEL LÍDER (Detrás del núcleo, mirando a la entrada)
-    const daisMesh = new THREE.Mesh(
-      new THREE.CylinderGeometry(3.2, 3.4, 0.18, 32, 1, false, Math.PI * 0.65, Math.PI * 0.7),
-      blackStoneMat
-    );
-    daisMesh.position.set(0, 0.09, -5.6);
-    variantGroup.add(daisMesh);
-
-    // Escritorio curvo monolítico del Líder con luz debajo
-    const leaderDesk = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.08, 0.9), blackStoneMat);
-    leaderDesk.position.set(0, 0.76, -5.6);
-    leaderDesk.castShadow = true;
-    variantGroup.add(leaderDesk);
-
-    const leaderUnderglow = new THREE.PointLight(colors.redSecurity, 0.8, 3.0, 2.0);
-    leaderUnderglow.position.set(0, 0.35, -5.6);
-    variantGroup.add(leaderUnderglow);
-
-    // D. 8 PUESTOS EN ANILLO ALREDEDOR DEL NÚCLEO (Dos arcos de 4 puestos)
-    const deskRadius = 6.8;
-    const angles = [
-      -0.65, -0.35, 0.35, 0.65, // Arco frontal/lateral
-      Math.PI - 0.65, Math.PI - 0.35, Math.PI + 0.35, Math.PI + 0.65 // Arco posterior
-    ];
-
-    builder.personControllers.forEach((ctrl, personId) => {
-      let targetX = 0;
-      let targetZ = 0;
-      let targetRotY = 0;
-
-      if (ctrl.isLeader) {
-        targetX = 0;
-        targetZ = -5.6;
-        targetRotY = 0;
-      } else {
-        const pNum = parseInt(personId.replace('puesto-', ''), 10) || 1;
-        const angle = angles[(pNum - 1) % angles.length];
-        targetX = Math.sin(angle) * deskRadius;
-        targetZ = Math.cos(angle) * deskRadius;
-        targetRotY = angle + Math.PI; // Mirando hacia el núcleo central
-      }
-
-      // Reubicar raíz del agente
-      if (ctrl.root) {
-        ctrl.root.position.set(targetX, ctrl.isLeader ? 0.18 : 0, targetZ);
-        ctrl.root.rotation.y = targetRotY;
-      }
-
-      // Adaptar el escritorio y monitores
-      if (ctrl.deskObj?.group) {
-        ctrl.deskObj.group.position.set(targetX, 0, targetZ);
-        ctrl.deskObj.group.rotation.y = targetRotY;
-        ctrl.deskObj.group.traverse((child) => {
-          if (child.isMesh) {
-            if (child.geometry?.type === 'BoxGeometry' && child.scale?.y < 0.2) {
-              child.material = blackStoneMat; // Piedra negra pulida
-            }
-            if (child.geometry?.type === 'CylinderGeometry') {
-              child.material = steelMat; // Estructura de acero cepillado
-            }
-          }
-        });
-      }
-
-      // Vestir al agente con atuendo de analista nocturno
-      if (ctrl.upperBody && !ctrl.isBrain) {
-        ctrl.upperBody.traverse((part) => {
-          if (part.isMesh && part.material) {
-            part.material = new THREE.MeshStandardMaterial({
-              color: 0x111317,
-              roughness: 0.75
-            });
-          }
-        });
-      }
-    });
-
-    // E. PARED PERIMETRAL CURVA CON MURO DE PANTALLAS Y PANELES DE BRONCE
-    const wallRadius = 15.2;
-    // Muro cilíndrico exterior
-    const outerWallGeo = new THREE.CylinderGeometry(wallRadius, wallRadius, 4.6, 48, 1, true, -Math.PI * 0.75, Math.PI * 1.5);
-    const outerWall = new THREE.Mesh(outerWallGeo, bronzeMat);
-    outerWall.position.set(0, 2.3, 0);
-    variantGroup.add(outerWall);
-
-    // Muro de pantallas continuo que sigue la curva
-    const screenWallGeo = new THREE.CylinderGeometry(wallRadius - 0.1, wallRadius - 0.1, 1.8, 36, 1, true, -Math.PI * 0.65, Math.PI * 1.3);
-    const screenWall = new THREE.Mesh(screenWallGeo, new THREE.MeshBasicMaterial({
-      map: cyberWallTex,
-      side: THREE.DoubleSide
-    }));
-    screenWall.position.set(0, 2.5, 0);
-    variantGroup.add(screenWall);
-
-    // Troneras verticales estrechas con vista a Dubái de noche
-    [-1.2, -0.6, 0.6, 1.2].forEach((ta) => {
-      const tx = Math.sin(ta) * (wallRadius - 0.05);
-      const tz = Math.cos(ta) * (wallRadius - 0.05);
-      const slit = new THREE.Mesh(new THREE.PlaneGeometry(0.45, 2.6), new THREE.MeshBasicMaterial({ map: nightSkyTex }));
-      slit.position.set(tx, 2.2, tz);
-      slit.rotation.y = ta + Math.PI;
-      variantGroup.add(slit);
-    });
-
-    // F. ENTRADA TIPO BÓVEDA CON PUERTA PIVOTANTE DE ACERO CEPILLADO
-    const portalGroup = new THREE.Group();
-    portalGroup.position.set(0, 0, 14.8);
-
-    // Marco monumental de metal oscuro
-    const portalFrame = new THREE.Mesh(new THREE.BoxGeometry(4.2, 3.8, 0.8), bronzeMat);
-    portalFrame.position.set(0, 1.9, 0);
-    portalGroup.add(portalFrame);
-
-    // Abertura del portal
-    const portalHole = new THREE.Mesh(new THREE.BoxGeometry(2.4, 3.2, 0.85), new THREE.MeshBasicMaterial({ color: 0x07090d }));
-    portalHole.position.set(0, 1.6, 0);
-    portalGroup.add(portalHole);
-
-    // Gran puerta redonda/pivotante de acero cepillado abierta
-    const vaultDoor = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.4, 0.16, 32), steelMat);
-    vaultDoor.rotation.x = Math.PI / 2;
-    vaultDoor.rotation.y = 0.55; // Abierta en ángulo de 30°
-    vaultDoor.position.set(-1.1, 1.6, 0.6);
-    portalGroup.add(vaultDoor);
-
-    // Pernos radiales de bloqueo de la bóveda
-    for (let b = 0; b < 8; b++) {
-      const boltAngle = (b * Math.PI * 2) / 8;
-      const bolt = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.18, 12), steelMat);
-      bolt.position.set(
-        -1.1 + Math.sin(boltAngle) * 1.4,
-        1.6 + Math.cos(boltAngle) * 1.4,
-        0.6
-      );
-      bolt.rotation.z = -boltAngle;
-      portalGroup.add(bolt);
-    }
-
-    variantGroup.add(portalGroup);
-
-    // G. TECHO EN ANILLOS CONCÉNTRICOS, RANURAS CIRCULARES Y ÓCULO
-    const ceilingDisc = new THREE.Mesh(new THREE.CylinderGeometry(16.5, 16.5, 0.15, 48), bronzeMat);
-    ceilingDisc.position.set(0, 4.4, 0);
-    variantGroup.add(ceilingDisc);
-
-    // Ranuras circulares de luz fría (#CFE3F2)
-    [5.4, 9.8, 13.6].forEach((sr) => {
-      const slot = new THREE.Mesh(
-        new THREE.RingGeometry(sr - 0.06, sr + 0.06, 48),
-        new THREE.MeshBasicMaterial({ color: colors.coldSlotLight, side: THREE.DoubleSide })
-      );
-      slot.rotation.x = Math.PI / 2;
-      slot.position.set(0, 4.32, 0);
-      variantGroup.add(slot);
-    });
-
-    // Óculo central sobre el núcleo cilíndrico
-    const oculus = new THREE.Mesh(
-      new THREE.CircleGeometry(2.4, 36),
-      new THREE.MeshBasicMaterial({ color: colors.coldSlotLight, side: THREE.DoubleSide })
-    );
-    oculus.rotation.x = Math.PI / 2;
-    oculus.position.set(0, 4.31, 0);
-    variantGroup.add(oculus);
-
-    // Luz cenital focalizada del óculo
-    const oculusLight = new THREE.PointLight(colors.coldSlotLight, 1.2, 9.0, 1.8);
-    oculusLight.position.set(0, 4.1, 0);
-    variantGroup.add(oculusLight);
+  if (builder.officeHemiLight) {
+    builder.officeHemiLight.color.setHex(0xfffbf5); // Luz de cielo matutino cálido
+    builder.officeHemiLight.groundColor.setHex(0xc9a47a); // Rebote en roble claro
+    builder.officeHemiLight.intensity = 0.95;
   }
 }

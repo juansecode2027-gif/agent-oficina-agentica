@@ -320,14 +320,14 @@ export class DepartmentOfficeBuilder {
       }
     }
 
-    // Propuestas de diseño arquitectónico para Ciberseguridad (?concept=oficina-ciberseguridad&diseno=galeria|boveda)
-    // «Galería» establecida como diseño predeterminado
+    // Propuestas de diseño arquitectónico para Ciberseguridad (?concept=oficina-ciberseguridad&diseno=manana|travertino)
+    // «Mañana» establecida como diseño predeterminado (arquitectura Frontend + calidez de la sala)
     if (this.data.pisoId === 'seguridad' || this.data.pisoId === 'ciberseguridad') {
       const urlParams = typeof window !== 'undefined'
         ? new URLSearchParams(window.location.search)
         : null;
       const urlVariant = urlParams ? urlParams.get('diseno') : null;
-      const variantToApply = urlVariant === 'boveda' ? 'boveda' : 'galeria';
+      const variantToApply = urlVariant === 'travertino' ? 'travertino' : 'manana';
       applyCiberseguridadDesignVariant(this, variantToApply);
     }
 
@@ -1689,6 +1689,11 @@ export class DepartmentOfficeBuilder {
 
     if (this._backendVariantController?.update) {
       this._backendVariantController.update(elapsed);
+    }
+
+    if (this._ciberseguridadCeilingGroup) {
+      // Ocultar plafón en vista aérea alta (y > 6.5) para vista en planta idéntica a Frontend
+      this._ciberseguridadCeilingGroup.visible = this.activeCamera ? this.activeCamera.position.y < 6.5 : false;
     }
   }
 

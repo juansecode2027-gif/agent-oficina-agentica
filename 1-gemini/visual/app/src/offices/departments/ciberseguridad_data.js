@@ -2,9 +2,11 @@
  * ============================================================================
  * DATOS DEL DEPARTAMENTO: CIBERSEGURIDAD (TORRE DEVMINUS · P51–P56)
  * ============================================================================
- * 8 puestos de trabajo genéricos y puesto del Líder.
- * Todo el contenido está marcado como «EJEMPLO» conforme al contrato.
- * Estructura compatible con `backend_apis_data.js` para fácil reemplazo futuro.
+ * Estructura de sala idéntica a Frontend & UX:
+ * - 8 puestos de trabajo distribuidos en dos islas (4 por lado).
+ * - Puesto central del Líder en plataforma circular.
+ * - Puesto frontal de Juanse (aprobación humana).
+ * - Todo el contenido marcado como «EJEMPLO».
  */
 
 export const CIBERSEGURIDAD_DATA = {
@@ -36,7 +38,7 @@ export const CIBERSEGURIDAD_DATA = {
 
     previewImage: {
       url: '',
-      caption: 'Mapa de vectores de ataque y matriz de mitigación',
+      caption: 'Topología de perímetros microsegmentados y matriz de mitigación',
       mockupKind: 'security-matrix'
     },
 
@@ -159,7 +161,7 @@ export const CIBERSEGURIDAD_DATA = {
     model: 'humano',
     zone: 'juanse',
     standing: true,
-    deskPos: [0.0, 7.2],
+    deskPos: [0.0, 6.2],
     rotY: Math.PI,
     color: '#D9A441',
     isJuanse: true,
@@ -188,8 +190,8 @@ export const CIBERSEGURIDAD_DATA = {
     permissionRole: 'lider',
     model: 'opus',
     zone: 'coordina',
-    standing: false, // Sentado trabajando en su escritorio de lujo
-    deskPos: [0.0, 0.4],
+    standing: false,
+    deskPos: [0.0, 0.2],
     rotY: 0,
     tokenCap: 40000,
     color: '#ef4444',
@@ -208,7 +210,10 @@ export const CIBERSEGURIDAD_DATA = {
     ]
   },
 
+  // 8 puestos distribuidos en dos islas simétricas de 4 puestos cada una
+  // Isla Izquierda: Puestos 1 a 4 | Isla Derecha: Puestos 5 a 8
   agents: [
+    // --- Isla Izquierda (x < 0) ---
     {
       id: 'puesto-1',
       shortName: 'Puesto 1',
@@ -220,8 +225,8 @@ export const CIBERSEGURIDAD_DATA = {
       permissionRole: 'analisis',
       model: 'sonnet',
       zone: 'analisis',
-      deskPos: [-5.6, -4.2],
-      rotY: 0.15,
+      deskPos: [-5.6, -3.8],
+      rotY: 0,
       color: '#ef4444',
       monitorsCount: 2,
       standing: false,
@@ -240,8 +245,8 @@ export const CIBERSEGURIDAD_DATA = {
       permissionRole: 'analisis',
       model: 'sonnet',
       zone: 'analisis',
-      deskPos: [-2.6, -4.2],
-      rotY: 0.05,
+      deskPos: [-2.6, -3.8],
+      rotY: 0,
       color: '#ef4444',
       monitorsCount: 2,
       standing: false,
@@ -260,8 +265,8 @@ export const CIBERSEGURIDAD_DATA = {
       permissionRole: 'analisis',
       model: 'sonnet',
       zone: 'analisis',
-      deskPos: [2.6, -4.2],
-      rotY: -0.05,
+      deskPos: [-5.6, 0.8],
+      rotY: 0,
       color: '#f97316',
       monitorsCount: 2,
       standing: false,
@@ -280,8 +285,8 @@ export const CIBERSEGURIDAD_DATA = {
       permissionRole: 'construccion',
       model: 'sonnet',
       zone: 'construccion',
-      deskPos: [5.6, -4.2],
-      rotY: -0.15,
+      deskPos: [-2.6, 0.8],
+      rotY: 0,
       color: '#f97316',
       monitorsCount: 2,
       standing: false,
@@ -289,6 +294,8 @@ export const CIBERSEGURIDAD_DATA = {
       deliverables: ['analisis-sast.md'],
       summary: 'Auditoría SAST/DAST y validación de reglas de codificación segura OWASP (EJEMPLO).'
     },
+
+    // --- Isla Derecha (x > 0) ---
     {
       id: 'puesto-5',
       shortName: 'Puesto 5',
@@ -300,8 +307,8 @@ export const CIBERSEGURIDAD_DATA = {
       permissionRole: 'construccion',
       model: 'sonnet',
       zone: 'construccion',
-      deskPos: [-5.6, 2.8],
-      rotY: Math.PI - 0.15,
+      deskPos: [2.6, -3.8],
+      rotY: 0,
       color: '#eab308',
       monitorsCount: 2,
       standing: false,
@@ -320,8 +327,8 @@ export const CIBERSEGURIDAD_DATA = {
       permissionRole: 'construccion',
       model: 'sonnet',
       zone: 'construccion',
-      deskPos: [-2.6, 2.8],
-      rotY: Math.PI - 0.05,
+      deskPos: [5.6, -3.8],
+      rotY: 0,
       color: '#eab308',
       monitorsCount: 2,
       standing: false,
@@ -340,8 +347,8 @@ export const CIBERSEGURIDAD_DATA = {
       permissionRole: 'calidad',
       model: 'sonnet',
       zone: 'calidad',
-      deskPos: [2.6, 2.8],
-      rotY: Math.PI + 0.05,
+      deskPos: [2.6, 0.8],
+      rotY: 0,
       color: '#ef4444',
       monitorsCount: 2,
       standing: false,
@@ -360,8 +367,8 @@ export const CIBERSEGURIDAD_DATA = {
       permissionRole: 'calidad',
       model: 'sonnet',
       zone: 'calidad',
-      deskPos: [5.6, 2.8],
-      rotY: Math.PI + 0.15,
+      deskPos: [5.6, 0.8],
+      rotY: 0,
       color: '#38bdf8',
       monitorsCount: 2,
       standing: false,

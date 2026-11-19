@@ -2,9 +2,9 @@
  * ============================================================================
  * TEMA VISUAL: OFICINA CIBERSEGURIDAD (TORRE DEVMINUS · P51–P56)
  * ============================================================================
- * Dos propuestas de superlujo:
- * 1. «Galería»: Fiel a la foto de referencia (piedra blanca, madera teca miel, alfombra crema, luz de día)
- * 2. «Bóveda»: Planta circular de noche (núcleo cilíndrico ahumado, piedra negra, metal bronce, ranuras frías)
+ * Estructura espacial de Frontend vestida con la calidez de la sala:
+ * 1. «Mañana»: Lo más fiel a la foto de la sala (marfil, bouclé blanco, roble claro, cortinas de lino)
+ * 2. «Travertino»: Misma estructura y paleta, con muro de fondo y escritorios en travertino y latón
  */
 
 export const CIBERSEGURIDAD_THEME = {
@@ -12,30 +12,30 @@ export const CIBERSEGURIDAD_THEME = {
   departmentTitle: 'CIBERSEGURIDAD',
   neonSignText: 'CIBERSEGURIDAD',
   floorSubtitle: 'TORRE DEVMINUS · P51–P56 · CIBERDEFENSA & SOC',
-  designVariant: 'galeria',
-  designTitle: 'Galería de Superlujo (Fiel a la foto)',
+  designVariant: 'manana',
+  designTitle: 'Mañana (Roble Claro, Lino y Bouclé)',
 
   palette: {
-    sceneBackground: 0x0c0f14,
-    fogColor: 0x0c0f14,
+    sceneBackground: 0xf7f3ec,
+    fogColor: 0xf7f3ec,
     accentHex: 0xef4444, // Rojo oficial de Ciberseguridad en la Torre
     accentCss: '#ef4444',
     accentSoftCss: 'rgba(239, 68, 68, 0.22)',
-    background: 0x0c0f14,
-    fog: 0x0c0f14,
-    floorMain: 0xe6dacb,
-    floorWorkZone: 0xe6dacb,
+    background: 0xf7f3ec,
+    fog: 0xf7f3ec,
+    floorMain: 0xc9a47a, // Roble claro
+    floorWorkZone: 0xeae2d6, // Lana crema
     floorCommandZone: 0x1f242d,
-    wallMain: 0xf2efea,
-    wallAccent: 0xb8652f,
-    deskSurface: 0xe7e1d7,
-    deskLegs: 0x2a2622,
-    chairBody: 0xf8fafc,
-    serverRack: 0x1e2328,
+    wallMain: 0xf3eee6, // Marfil cálido
+    wallAccent: 0xf7f3ec, // Molduras y zócalos
+    deskSurface: 0xf5f1ea, // Cubierta crema
+    deskLegs: 0xc9a47a, // Roble
+    chairBody: 0xf5f1ea, // Bouclé blanco
+    serverRack: 0xc9a47a, // Gabinetes de roble con travertino
     glassTint: 0xffffff,
-    robotChassisMain: 0x1c2128,
+    robotChassisMain: 0x2d3748,
     robotChassisLeader: 0xf8fafc,
-    robotJointDark: 0x111317
+    robotJointDark: 0x1a202c
   },
 
   zones: {
@@ -43,37 +43,37 @@ export const CIBERSEGURIDAD_THEME = {
       id: 'coordina',
       label: 'Líder · Ciberdefensa',
       color: '#ef4444',
-      center: [0.0, 0.4],
-      radius: 2.0,
+      center: [0.0, 0.2],
+      radius: 2.2,
       isRound: true
     },
     analisis: {
       id: 'analisis',
-      label: 'SIEM, EDR & Vulnerabilidades',
+      label: 'Isla Izquierda · SIEM & Detección',
       color: '#ef4444',
-      center: [-4.0, -4.2],
-      size: [8.0, 3.4]
+      center: [-4.1, -1.5],
+      size: [6.8, 8.2]
     },
     construccion: {
       id: 'construccion',
-      label: 'AppSec, Cloud & Criptografía',
+      label: 'Isla Derecha · Cloud & Criptografía',
       color: '#f97316',
-      center: [4.0, -4.2],
-      size: [8.0, 3.4]
+      center: [4.1, -1.5],
+      size: [6.8, 8.2]
     },
     calidad: {
       id: 'calidad',
-      label: 'Incident Response & Compliance',
+      label: 'Respuesta & Compliance',
       color: '#ef4444',
-      center: [0.0, 2.8],
-      size: [10.0, 3.4]
+      center: [4.1, 0.8],
+      size: [6.8, 3.8]
     },
     juanse: {
       id: 'juanse',
       label: 'Aprobación Humana',
       color: '#D9A441',
-      center: [0.0, 7.2],
-      size: [4.8, 3.6]
+      center: [0.0, 6.2],
+      size: [5.4, 4.4]
     }
   },
 
