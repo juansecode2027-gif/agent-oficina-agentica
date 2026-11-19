@@ -22,7 +22,7 @@ from motor import Motor, cargar_grafo, validar_grafo  # noqa: E402
 from perfil import cargar_perfiles  # noqa: E402
 from trazas import Trazas  # noqa: E402
 
-PISOS = ("backend-apis", "frontend-ux", "datos-sql")
+PISOS = ("backend-apis", "frontend-ux", "datos-sql", "recepcion-triaje")
 
 
 def rubrica_del_paso(piso: str, paso: str) -> Path:
@@ -42,7 +42,7 @@ class CadaResponsableTieneAdondeVolver(unittest.TestCase):
                 faltan = responsables - set(paso["corrige"]["vuelve"])
                 self.assertFalse(faltan, f"{piso}/{paso['id']}: sin vuelta para {sorted(faltan)}; caerían en «{paso['corrige'].get('por_defecto')}»")
                 revisados += 1
-        self.assertGreaterEqual(revisados, 7)      # backend 2, frontend 3 y datos 2
+        self.assertGreaterEqual(revisados, 8)      # backend 2, frontend 3, datos 2 y recepción 1
 
     def test_los_destinos_de_vuelta_existen_y_los_grafos_siguen_siendo_validos(self):
         for piso in PISOS:

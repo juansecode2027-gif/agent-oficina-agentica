@@ -7,7 +7,8 @@ si un agente puede usar una herramienta sobre una ruta y valida que las reglas d
   2. quien edita código no corre pruebas, y quien corre pruebas no edita código (quien escribe nunca verifica);
   3. los roles de solo lectura y los líderes no editan código;
   4. las rutas de dos agentes que escriben no se pisan;
-  5. solo quien edita tiene `guardar-cambios`.
+  5. solo quien edita tiene `guardar-cambios`;
+  6. lo que ve cada agente (`ve`: encargo, copia y documentos de otros agentes) está bien escrito, y nadie edita lo que no ve (A82).
 
 No llama a Claude ni ejecuta comandos.
 """
@@ -111,6 +112,22 @@ def puede_editar(permisos: dict, agente: str, ruta: str) -> bool:
     return coincide(r, a["rutas"].get("incluye", [])) and not coincide(r, a["rutas"].get("excluye", []))
 
 
+def ve(permisos: dict, agente: str) -> dict:
+    """Qué ve un agente (decisión A82). Con la clave opcional `ve` de su permiso:
+      - `encargo` (por defecto sí): si recibe el encargo de Juanse en su mensaje;
+      - `copia` (por defecto sí): si puede leer la copia del repositorio; si no, trabaja desde su carpeta de documentos;
+      - `documentos_de` (por defecto todos, `None`): de qué otros agentes puede leer documentos y ver resúmenes; los suyos, siempre.
+    Sin la clave `ve` el agente ve todo, como antes: los pisos que no la declaran no cambian."""
+    v = permisos.get("agentes", {}).get(agente, {}).get("ve") or {}
+    return {"encargo": v.get("encargo", True), "copia": v.get("copia", True), "documentos_de": v.get("documentos_de")}
+
+
+def ve_documentos_de(permisos: dict, agente: str, otro: str) -> bool:
+    """¿Puede `agente` leer los documentos (y ver el resumen) de `otro`? Los suyos, siempre."""
+    lista = ve(permisos, agente)["documentos_de"]
+    return otro == agente or lista is None or otro in lista
+
+
 def puede_instalar(permisos: dict, agente: str, paquete: str) -> bool:
     """Los paquetes fuera de la lista del agente piden la aprobación de Juanse (aquí responde False)."""
     a = permisos["agentes"].get(agente, {})
@@ -138,6 +155,17 @@ def validar_permisos(permisos: dict, perfiles: dict[str, Perfil], catalogo: dict
             raise PermisoInvalido(f"{nombre}: guardar-cambios solo para quien edita")
         if hs & EDITAN and not a.get("rutas", {}).get("incluye"):
             raise PermisoInvalido(f"{nombre}: edita pero no tiene rutas asignadas")
+        if "ve" in a:   # A82: qué ve el agente
+            v = a["ve"]
+            if not isinstance(v, dict) or set(v) - {"encargo", "copia", "documentos_de"}:
+                raise PermisoInvalido(f"{nombre}: «ve» solo admite encargo, copia y documentos_de")
+            if any(k in v and not isinstance(v[k], bool) for k in ("encargo", "copia")):
+                raise PermisoInvalido(f"{nombre}: «ve.encargo» y «ve.copia» son verdadero o falso")
+            otros = v.get("documentos_de")
+            if otros is not None and (not isinstance(otros, list) or set(otros) - set(agentes) or nombre in otros):
+                raise PermisoInvalido(f"{nombre}: «ve.documentos_de» nombra solo a otros agentes del piso")
+            if v.get("copia") is False and hs & EDITAN:
+                raise PermisoInvalido(f"{nombre}: no puede editar la copia si no la ve")
     for ruta in MUESTRAS:
         dueños = [n for n in agentes if puede_editar(permisos, n, ruta)]
         if len(dueños) > 1:

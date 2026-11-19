@@ -2,9 +2,9 @@
 
 Qué herramientas del catálogo (`3-claude/catalogo-herramientas/herramientas/`) lleva cada agente. Es la parte del arnés que convierte lo que dice el perfil («no puedo editar», «solo pruebo») en un candado: el ejecutor le pasa a cada agente **solo** sus herramientas, y el motor valida que las reglas se cumplan (`3-claude/arnes/motor/permisos.py`).
 
-Un archivo por piso. Hoy: [`ai-engineering.json`](ai-engineering.json), [`frontend-ux.json`](frontend-ux.json), [`backend-apis.json`](backend-apis.json) y [`datos-sql.json`](datos-sql.json).
+Un archivo por piso. Hoy: [`ai-engineering.json`](ai-engineering.json), [`frontend-ux.json`](frontend-ux.json), [`backend-apis.json`](backend-apis.json), [`datos-sql.json`](datos-sql.json) y [`recepcion-triaje.json`](recepcion-triaje.json).
 
-**Pisos sin permisos todavía:** `marketing-digital` y `recepcion-triaje`. Sin su archivo el ejecutor no corre: `EjecutorClaudeCode` lanza «faltan permisos por rol» y `correr_fabrica.py` dice que el piso no está listo. Escribirlos es parte de construir el arnés de ese piso, antes de la primera corrida real.
+**Pisos sin permisos todavía:** `marketing-digital`. Sin su archivo el ejecutor no corre: `EjecutorClaudeCode` lanza «faltan permisos por rol» y `correr_fabrica.py` dice que el piso no está listo. Escribirlos es parte de construir el arnés de ese piso, antes de la primera corrida real.
 
 ## Frontend
 
@@ -65,4 +65,4 @@ Nadie edita `package.json` a mano (lo cambia `instalar-dependencias`), `.env`, `
 5. Solo quien tiene `editar-codigo` o `editar-pruebas` tiene `guardar-cambios`.
 
 ---
-Historial: 0.3.0 (2026-11-19) permisos del piso Datos: solo el Ingeniero edita y nadie aplica migraciones (decisión A80). 0.2.0 (2026-11-18) permisos del piso Backend (decisión A76). 0.1.0 (2026-11-06) borrador inicial del piso Frontend (decisión A36).
+Historial: 0.4.0 (2026-11-19) permisos de Recepción y la clave `ve`: qué ve cada agente (encargo, copia y documentos de otros), que hace cumplir la guardia (decisión A82). 0.3.0 (2026-11-19) permisos del piso Datos: solo el Ingeniero edita y nadie aplica migraciones (decisión A80). 0.2.0 (2026-11-18) permisos del piso Backend (decisión A76). 0.1.0 (2026-11-06) borrador inicial del piso Frontend (decisión A36).

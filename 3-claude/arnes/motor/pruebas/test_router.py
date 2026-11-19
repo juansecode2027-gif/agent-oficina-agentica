@@ -105,7 +105,7 @@ class ArchivoDeReglas(unittest.TestCase):
         r = cargar_router("ai-engineering", set(PERFILES))
         self.assertEqual(r.modo, "sombra")
         self.assertEqual(r.reglas["activo_por_agente"], [])
-        self.assertIsNone(cargar_router("recepcion-triaje", set()))       # un piso sin sección corre sin router
+        self.assertIsNone(cargar_router("marketing-digital", set()))       # un piso sin sección corre sin router
         self.assertEqual(json.loads(REGLAS.read_text(encoding="utf-8"))["estado"], "borrador")
 
     def test_reglas_mal_escritas_se_rechazan(self):
@@ -361,6 +361,20 @@ class Datos(unittest.TestCase):
             for agente, perfil in self.P.items():
                 d = router.decidir_modelo({"id": "diseno"}, agente, perfil.modelo)
                 self.assertEqual((d.modelo_router, d.aplicada), (perfil.modelo, False), agente)
+
+
+class Recepcion(unittest.TestCase):
+    """Decisión A82: Recepción no tiene pasos opcionales ni mide el tamaño, así que el router solo anota y nadie baja de modelo."""
+
+    P = cargar_perfiles(RAIZ_CLAUDE / "departamentos" / "recepcion-triaje" / "agentes")
+
+    def test_las_reglas_son_validas_arrancan_en_sombra_y_nadie_baja_de_modelo(self):
+        r = cargar_router("recepcion-triaje", set(self.P))
+        self.assertEqual((r.modo, r.reglas["activo_por_agente"]), ("sombra", []))
+        self.assertEqual(set(r.reglas["nunca_bajan"]), set(self.P))
+        for agente, perfil in self.P.items():
+            d = Router({**r.reglas, "modo": "activo"}, tamano="pequeno").decidir_modelo({"id": "ruta"}, agente, perfil.modelo)
+            self.assertEqual((d.modelo_router, d.aplicada), (perfil.modelo, False), agente)
 
 
 if __name__ == "__main__":

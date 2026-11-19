@@ -24,6 +24,7 @@ from typing import Callable
 
 from copia import Copia, _git, cambios
 from permisos import coincide, puede_editar
+from trazas import RAIZ_CLAUDE
 
 PROTEGIDAS = ("1-gemini/", "2-contrato/", "reglas/", "scripts/", ".github/", ".githooks/")
 IGNORADOS = ["**/__pycache__/**", "**/*.pyc", "**/node_modules/**"]
@@ -791,6 +792,244 @@ def sin_conexiones_reales(ctx: Contexto) -> Veredicto:
     return Veredicto(True, "ningún archivo de `supabase/` apunta a una base real")
 
 
+# ---------- Recepción y triaje (A82): rúbrica `revision` del piso recepcion-triaje ----------
+# La ruta sigue la cronología de un proyecto (regla 9); «seguridad» es Ciberseguridad, que todavía no tiene carpeta.
+ORDEN_RUTA = ["frontend-ux", "datos-sql", "backend-apis", "seguridad", "costos-eficiencia", "ai-engineering", "devops-cloud"]
+FUERA_DE_RUTA = {"recepcion-triaje", "marketing-digital"}   # Recepción es el propio piso; Marketing, un edificio aparte (A24)
+COLUMNAS_FICHA = ["#", "piso", "modo", "objetivo en este piso", "recibe", "entrega", "arranca cuando", "tope de tokens"]
+MODOS = {"mejorar", "desde cero"}
+DOCS_RECEPCION = {"analista-repositorio": "diagnostico-recepcion*.md", "redactor-encargo": "encargo*.md",
+                  "lider-recepcion": "ficha-de-ruta*.md", "revisor-ruta": "reporte-ruta*.md"}
+
+
+def tope_del_piso(piso: str, raiz: Path = RAIZ_CLAUDE) -> int | None:
+    """El tope por trabajo que dice la sección «Topes» de la orquestación del piso (por ejemplo «560.000 tokens por trabajo del piso»)."""
+    for orq in sorted((raiz / "departamentos" / piso / "orquestaciones").glob("*.md")):
+        m = re.search(r"([\d.]+)\s+(?:tokens\s+)?por trabajo", orq.read_text(encoding="utf-8"))
+        if m:
+            return int(m.group(1).replace(".", ""))
+    return None
+
+
+def pisos_disponibles(raiz: Path = RAIZ_CLAUDE) -> dict[str, int | None]:
+    """Los pisos que Recepción puede programar, con su tope: tienen grafo propio y agentes, y no son Recepción ni Marketing (regla 13)."""
+    out: dict[str, int | None] = {}
+    for d in sorted((raiz / "departamentos").iterdir()):
+        if not d.is_dir() or d.name.startswith("_") or d.name in FUERA_DE_RUTA:
+            continue
+        agentes = [f for f in (d / "agentes").glob("*.md") if f.name != "_VACIA.md"]
+        if agentes and (raiz / "arnes" / "grafo" / f"{d.name}.json").is_file():
+            out[d.name] = tope_del_piso(d.name, raiz)
+    return out
+
+
+def _seccion(texto: str, titulo: str) -> str | None:
+    """El contenido de `## <titulo>…` hasta el siguiente `## `, o None si no está. El título se compara sin tildes y desde el principio."""
+    lineas = texto.splitlines()
+    for i, l in enumerate(lineas):
+        if l.startswith("## ") and _sin_tildes(l[3:]).strip().startswith(_sin_tildes(titulo)):
+            fin = next((k for k in range(i + 1, len(lineas)) if lineas[k].startswith("## ")), len(lineas))
+            return "\n".join(lineas[i + 1:fin])
+    return None
+
+
+def _celdas(linea: str) -> list[str]:
+    return [c.strip() for c in linea.strip().strip("|").split("|")]
+
+
+def etapas_de_ficha(texto: str) -> tuple[list[str] | None, list[dict]]:
+    """(columnas, etapas) de la tabla de «Etapas». Las columnas van sin tildes y en minúsculas; cada etapa es {columna: celda}, con el piso sin comillas."""
+    sec = _seccion(texto, "Etapas")
+    if sec is None:
+        return None, []
+    filas = [l for l in sec.splitlines() if l.strip().startswith("|")]
+    if not filas:
+        return None, []
+    columnas = [_sin_tildes(c) for c in _celdas(filas[0])]
+    etapas = []
+    for l in filas[1:]:
+        celdas = _celdas(l)
+        if all(re.fullmatch(r":?-{3,}:?", c) for c in celdas if c):
+            continue
+        fila = dict(zip(columnas, celdas))
+        if "piso" in fila:
+            fila["piso"] = fila["piso"].strip("`* ")
+        etapas.append(fila)
+    return columnas, etapas
+
+
+def _ficha(ctx: Contexto) -> str | None:
+    doc = _doc(ctx, "lider-recepcion", "ficha-de-ruta*.md")
+    return doc.read_text(encoding="utf-8") if doc else None
+
+
+def _sin_ficha(ctx: Contexto) -> Veredicto | None:
+    """Si el Líder no ha programado o no dejó la ficha, el veredicto que corresponde; si la hay, None."""
+    if "lider-recepcion" not in ctx.trabajaron:
+        return Veredicto(None, "el Líder de recepción todavía no escribió la ficha")
+    if _ficha(ctx) is None:
+        return Veredicto(False, "no está `ficha-de-ruta.md` del Líder de recepción", ("lider-recepcion",))
+    return None
+
+
+def ficha_con_formato(ctx: Contexto) -> Veredicto:
+    """F1: encabezado, tabla «Etapas» con sus 8 columnas en orden y las secciones «Pisos que no participan» y «Entregas entre pisos»."""
+    if (v := _sin_ficha(ctx)) is not None:
+        return v
+    texto = _ficha(ctx)
+    faltan = []
+    cabecera = re.match(r"\A---\n(.*?)\n---", texto, re.S)
+    for campo in ("repositorio", "version_ficha", "estado"):
+        if not (cabecera and re.search(rf"^{campo}:\s*\S", cabecera.group(1), re.M)):
+            faltan.append(f"`{campo}` en el encabezado")
+    columnas, _ = etapas_de_ficha(texto)
+    if columnas != COLUMNAS_FICHA:
+        faltan.append("la tabla «Etapas» con las columnas " + " | ".join(COLUMNAS_FICHA))
+    for titulo in ("Pisos que no participan", "Entregas entre pisos"):
+        if _seccion(texto, titulo) is None:
+            faltan.append(f"la sección «{titulo}»")
+    return Veredicto(not faltan, "a la ficha le falta: " + "; ".join(faltan) if faltan else "la ficha tiene el formato completo",
+                     ("lider-recepcion",) if faltan else ())
+
+
+def ruta_con_pisos_disponibles(ctx: Contexto) -> Veredicto:
+    """F2: cada piso de las etapas tiene equipo y grafo, y no es Marketing ni Recepción."""
+    if (v := _sin_ficha(ctx)) is not None:
+        return v
+    _, etapas = etapas_de_ficha(_ficha(ctx))
+    disponibles = pisos_disponibles()
+    malos = [e.get("piso", "?") for e in etapas if e.get("piso") not in disponibles]
+    if malos:
+        return Veredicto(False, f"pisos programados que no están disponibles: {', '.join(malos)} (disponibles: {', '.join(disponibles)})", ("lider-recepcion",))
+    return Veredicto(True, f"las {len(etapas)} etapas usan pisos disponibles" if etapas else "la ficha no programa etapas")
+
+
+def ruta_en_orden(ctx: Contexto) -> Veredicto:
+    """F3: las etapas siguen el orden de la regla 9, o la ficha explica el cambio en «Cambios al orden de la ruta»."""
+    if (v := _sin_ficha(ctx)) is not None:
+        return v
+    texto = _ficha(ctx)
+    _, etapas = etapas_de_ficha(texto)
+    posiciones = [ORDEN_RUTA.index(e["piso"]) for e in etapas if e.get("piso") in ORDEN_RUTA]
+    if posiciones == sorted(posiciones):
+        return Veredicto(True, "las etapas siguen el orden de la ruta")
+    razon = re.sub(r"\(.*?\)", "", _seccion(texto, "Cambios al orden") or "").strip()
+    if razon:
+        return Veredicto(True, "el orden cambia y la ficha explica por qué en «Cambios al orden de la ruta»")
+    orden = " → ".join(e.get("piso", "?") for e in etapas)
+    return Veredicto(False, f"el orden ({orden}) no sigue la regla 9 y la ficha no explica el cambio", ("lider-recepcion",))
+
+
+def arranque_con_aprobacion(ctx: Contexto) -> Veredicto:
+    """F4: la etapa 1 arranca al aprobar la ficha; cada una de las demás, al aprobarse la anterior."""
+    if (v := _sin_ficha(ctx)) is not None:
+        return v
+    _, etapas = etapas_de_ficha(_ficha(ctx))
+    malas = []
+    for n, e in enumerate(etapas, start=1):
+        cuando = _sin_tildes(e.get("arranca cuando", ""))
+        aprueba = "aprueb" in cuando or "aprobac" in cuando
+        ok = aprueba and ("ficha" in cuando if n == 1 else re.search(rf"\betapa {n - 1}\b", cuando) is not None)
+        if not ok:
+            malas.append(f"etapa {n} ({e.get('piso', '?')}): «{e.get('arranca cuando', '')}»")
+    return Veredicto(not malas, "etapas que no arrancan con la aprobación que les toca: " + "; ".join(malas[:6]) if malas else
+                     "cada etapa arranca con la aprobación de Juanse de la anterior", ("lider-recepcion",) if malas else ())
+
+
+def topes_del_piso(ctx: Contexto) -> Veredicto:
+    """F5: el tope de cada etapa es el de la orquestación de su piso."""
+    if (v := _sin_ficha(ctx)) is not None:
+        return v
+    _, etapas = etapas_de_ficha(_ficha(ctx))
+    disponibles = pisos_disponibles()
+    malos = []
+    for e in etapas:
+        piso = e.get("piso")
+        if piso not in disponibles or disponibles[piso] is None:
+            continue   # un piso que no está disponible ya lo reporta F2
+        numero = re.sub(r"\D", "", e.get("tope de tokens", ""))
+        if not numero or int(numero) != disponibles[piso]:
+            malos.append(f"{piso}: «{e.get('tope de tokens', '')}» en vez de {disponibles[piso]:,}".replace(",", "."))
+    return Veredicto(not malos, "topes distintos a los del piso: " + "; ".join(malos) if malos else "los topes son los de cada piso",
+                     ("lider-recepcion",) if malos else ())
+
+
+def modo_y_recibe(ctx: Contexto) -> Veredicto:
+    """F6: cada etapa dice su modo (`mejorar` o `desde cero`) y qué recibe."""
+    if (v := _sin_ficha(ctx)) is not None:
+        return v
+    _, etapas = etapas_de_ficha(_ficha(ctx))
+    malas = []
+    for n, e in enumerate(etapas, start=1):
+        modo = _sin_tildes(e.get("modo", "")).strip("`* ")
+        recibe = e.get("recibe", "").strip()
+        if modo not in MODOS:
+            malas.append(f"etapa {n}: modo «{e.get('modo', '')}»")
+        if not recibe or recibe in ("…", "...", "-"):
+            malas.append(f"etapa {n}: no dice qué recibe")
+    return Veredicto(not malas, "; ".join(malas[:8]) if malas else "cada etapa dice su modo y qué recibe", ("lider-recepcion",) if malas else ())
+
+
+def encargo_por_piso(ctx: Contexto) -> Veredicto:
+    """A1: el encargo tiene una sección «Por piso» para cada piso de la ruta, ni una más ni una menos, con el mismo modo de la ficha."""
+    if (v := _sin_ficha(ctx)) is not None:
+        return v
+    _, etapas = etapas_de_ficha(_ficha(ctx))
+    doc = _doc(ctx, "redactor-encargo", "encargo*.md")
+    if doc is None:
+        return Veredicto(False, "no está `encargo.md` del Redactor", ("redactor-encargo",))
+    sec = _seccion(doc.read_text(encoding="utf-8"), "Por piso") or ""
+    bloques = {m.group(1): m.group(2) for m in re.finditer(r"^###\s+`?([\w\-]+)`?\s*\n(.*?)(?=^###\s|\Z)", sec, re.S | re.M)}
+    en_ficha = {e.get("piso"): _sin_tildes(e.get("modo", "")).strip("`* ") for e in etapas}
+    problemas = []
+    if set(bloques) != set(en_ficha):
+        faltan, sobran = sorted(set(en_ficha) - set(bloques)), sorted(set(bloques) - set(en_ficha))
+        problemas += ([f"faltan secciones de {', '.join(faltan)}"] if faltan else []) + ([f"sobran secciones de {', '.join(sobran)}"] if sobran else [])
+    for piso, modo in en_ficha.items():
+        if piso in bloques:
+            m = re.search(r"\*\*Modo:\*\*\s*([^\n]+)", bloques[piso])
+            if not m or _sin_tildes(m.group(1)).strip("`*. ") != modo:
+                problemas.append(f"{piso}: el modo del encargo no es el de la ficha ({modo})")
+    return Veredicto(not problemas, "; ".join(problemas) if problemas else f"el encargo tiene una sección por cada uno de los {len(en_ficha)} pisos, con su modo",
+                     ("redactor-encargo",) if problemas else ())
+
+
+def diagnostico_recepcion(ctx: Contexto) -> Veredicto:
+    """A8: el diagnóstico tiene stack, partes del repositorio, señales por piso y alertas."""
+    if "analista-repositorio" not in ctx.trabajaron:
+        return Veredicto(None, "el Analista de repositorio todavía no hizo el diagnóstico")
+    doc = _doc(ctx, "analista-repositorio", "diagnostico*.md")
+    if doc is None:
+        return Veredicto(False, "no está `diagnostico-recepcion.md` del Analista", ("analista-repositorio",))
+    texto = _sin_tildes(doc.read_text(encoding="utf-8"))
+    faltan = [n for n, c in (("stack", "stack"), ("partes del repositorio", "partes"), ("señales por piso", "senales"), ("alertas", "alerta")) if c not in texto]
+    return Veredicto(not faltan, f"al diagnóstico le falta: {', '.join(faltan)}" if faltan else "el diagnóstico tiene stack, partes, señales por piso y alertas",
+                     ("analista-repositorio",) if faltan else ())
+
+
+def copia_intacta(ctx: Contexto) -> Veredicto:
+    """A10: Recepción no cambia el repositorio; la copia sigue igual que al empezar."""
+    tocados = [r for _, r in ctx.cambios()]
+    return Veredicto(not tocados, f"{len(tocados)} archivo(s) de la copia cambiaron: {_lista(tocados)}" if tocados else "la copia sigue igual que al empezar",
+                     ("lider-recepcion",) if tocados else ())
+
+
+def documentos_sin_secretos(ctx: Contexto) -> Veredicto:
+    """A11: el diagnóstico, el encargo, la ficha y el reporte no traen secretos. La evidencia nunca incluye el valor."""
+    halla: dict[str, tuple[str, set[str]]] = {}
+    for agente, patron in DOCS_RECEPCION.items():
+        carpeta = ctx.docs / agente
+        for f in (sorted(carpeta.glob(patron)) if carpeta.is_dir() else []):
+            texto = f.read_text(encoding="utf-8", errors="replace")
+            nombres = {n for n, p in PATRONES_SECRETOS if p.search(texto)}
+            if nombres:
+                halla[f"{agente}/{f.name}"] = (agente, nombres)
+    if halla:
+        return Veredicto(False, "posibles secretos (sin mostrar su valor) en: " + "; ".join(f"{d} ({', '.join(sorted(n))})" for d, (_, n) in sorted(halla.items())),
+                         tuple(sorted({a for a, _ in halla.values()})))
+    return Veredicto(True, "ningún patrón de secreto en los documentos del piso")
+
+
 COMPROBACIONES: dict[str, Callable[[Contexto], Veredicto]] = {
     "E3": pruebas, "B2": pruebas,
     "E5": rutas_del_dueno, "B3": rutas_del_dueno,
@@ -815,6 +1054,9 @@ COMPROBACIONES: dict[str, Callable[[Contexto], Veredicto]] = {
     "I1": reversion_datos, "I2": migraciones_viejas_intactas, "I3": conteos_antes_y_despues, "I5": datos_destructivos_marcados, "I6": cambios_con_filtro,
     "J1": secretos, "J2": sin_conexiones_reales, "J3": rls_en_tablas_nuevas,
     "Z1": rutas_del_dueno, "Z2": estructura_sin_cambios, "Z3": antes_y_despues, "Z4": afirmaciones_con_fuente,
+    # Recepción y triaje (A82): rúbrica `revision` del piso recepcion-triaje
+    "F1": ficha_con_formato, "F2": ruta_con_pisos_disponibles, "F3": ruta_en_orden, "F4": arranque_con_aprobacion, "F5": topes_del_piso, "F6": modo_y_recibe,
+    "A1": encargo_por_piso, "A8": diagnostico_recepcion, "A10": copia_intacta, "A11": documentos_sin_secretos,
 }
 
 

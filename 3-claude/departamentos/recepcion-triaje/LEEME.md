@@ -8,9 +8,9 @@ Es la puerta de la torre y el primer piso desde abajo (decisión A13). Aquí lle
 
 1. Recibe el repositorio, tus instrucciones y, si quieres, un artefacto adjunto, por el **panel de chat** del piso.
 2. Analiza el repositorio y, por separado, convierte lo tuyo en un **encargo**: el prompt de trabajo de cada piso.
-3. Te pregunta por el chat solo lo que falta, como máximo 2 preguntas por ronda.
-4. Propone la **ficha de ruta**: qué pisos recorre el repositorio, en qué orden y qué entrega cada uno.
-5. Cuando la apruebas, el arnés del proyecto ejecuta la ruta piso por piso. Ningún piso arranca sin que tú hayas aprobado el anterior.
+3. Te pregunta solo lo que falta, como máximo 2 preguntas por ronda, y espera tu respuesta antes de decidir la ruta.
+4. Propone la **ficha de ruta**: qué pisos recorre el repositorio (solo los que existen), en qué orden, si cada uno **mejora** lo que hay o **empieza de cero**, qué recibe y entrega cada uno y su tope. Lo que hace falta y no existe queda como pendiente de construir.
+5. Cuando la apruebas, el arnés del proyecto ejecuta la ruta piso por piso. Ningún piso arranca sin que tú hayas aprobado el anterior. Si la rechazas, la ruta se vuelve a armar (hasta 3 veces).
 
 ## Equipo (4 agentes, una orquestación)
 
@@ -21,7 +21,14 @@ Es la puerta de la torre y el primer piso desde abajo (decisión A13). Aquí lle
 | [Redactor de encargo](agentes/redactor-encargo.md) | Sonnet | Diseño (documentos) | Solo tus instrucciones y tus adjuntos |
 | [Revisor de ruta](agentes/revisor-ruta.md) | Sonnet | Solo lectura | Diagnóstico, encargo y ficha |
 
-Orquestación: [orquestaciones/recepcion.md](orquestaciones/recepcion.md). El Analista y el Redactor trabajan **en paralelo y con datos separados**: cada uno trabaja con su propio material y no se mezclan, para mantener el contexto separado y barato.
+Orquestación: [orquestaciones/recepcion.md](orquestaciones/recepcion.md). El Analista y el Redactor trabajan **en paralelo y con datos separados**: cada uno trabaja con su propio material y no se mezclan, para mantener el contexto separado y barato. **El arnés lo hace cumplir** (decisión A82): la clave `ve` de [los permisos del piso](../../arnes/permisos-por-rol/recepcion-triaje.json) dice qué ve cada uno, el ejecutor no le pasa el encargo al Analista y la guardia niega leer la copia a los otros tres.
+
+## Arnés (decisión A82)
+
+- **Permisos:** [`recepcion-triaje.json`](../../arnes/permisos-por-rol/recepcion-triaje.json). Nadie edita: todos leen y escriben documentos.
+- **Rúbrica:** [rubricas/revision.md](rubricas/LEEME.md), 18 criterios; la ficha se revisa casi toda por código.
+- **Router:** en sombra; no hay nada que recortar y nadie baja de modelo.
+- **Pisos disponibles:** [compartidos/pisos-disponibles.md](compartidos/pisos-disponibles.md), la lista de lo que se puede programar, con su tope. Una prueba la mantiene igual a lo que existe.
 
 ## De dónde recibe y a quién entrega
 
@@ -34,6 +41,7 @@ Orquestación: [orquestaciones/recepcion.md](orquestaciones/recepcion.md). El An
 - [compartidos/reglas.md](compartidos/reglas.md): lo que leen todos los agentes del piso.
 - [compartidos/ficha-de-ruta.md](compartidos/ficha-de-ruta.md): el formato de la ficha y cómo se programan las etapas.
 - [compartidos/encargo.md](compartidos/encargo.md): el formato del encargo.
+- [compartidos/pisos-disponibles.md](compartidos/pisos-disponibles.md): qué pisos se pueden programar hoy, con su tope.
 
 ## No construido todavía
 
