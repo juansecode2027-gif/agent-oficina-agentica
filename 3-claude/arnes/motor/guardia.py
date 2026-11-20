@@ -23,7 +23,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from permisos import cargar_catalogo, cargar_permisos, coincide, puede_editar, puede_instalar  # noqa: E402
+from permisos import cargar_catalogo, cargar_permisos, coincide, puede_editar, puede_instalar, ve, ve_documentos_de  # noqa: E402
 
 LECTURA = {"Read", "Glob", "Grep"}
 ESCRITURA = {"Edit", "Write", "MultiEdit"}
@@ -105,15 +105,27 @@ def decidir(permisos: dict, catalogo: dict[str, dict], agente: str, herramienta:
         ruta = entrada.get("file_path") or entrada.get("path") or ""
         if ".." in str(entrada.get("pattern", "")).replace("\\", "/").split("/"):
             return False, "el patrón sale de la copia"
+        mira = ve(permisos, agente)   # A82: qué ve este agente
         if not ruta:
+            if not mira["copia"]:   # sin ruta se busca en el directorio de trabajo; quien no ve la copia tiene que decir dónde
+                return False, f"{agente} no lee la copia del repositorio: indica la ruta de los documentos que sí puede leer"
             return True, "lee en la copia"
         absoluta = _absoluta(copia, ruta)
-        for raiz in [copia] + ([docs] if docs else []):
-            rel = _relativa(raiz, absoluta)
-            if rel is not None:
-                if coincide(rel, PROHIBIDAS):
-                    return False, f"nunca se lee {rel}"
-                return True, "lectura permitida"
+        rel_docs = _relativa(docs, absoluta) if docs else None
+        if rel_docs is not None:   # primero los documentos, por si la carpeta de la corrida quedara dentro de la copia
+            if coincide(rel_docs, PROHIBIDAS):
+                return False, f"nunca se lee {rel_docs}"
+            dueno = rel_docs.split("/")[0] if rel_docs not in ("", ".") else ""
+            if mira["documentos_de"] is not None and not (dueno and ve_documentos_de(permisos, agente, dueno)):
+                return False, f"{agente} no lee los documentos de {dueno or 'todos los agentes'}"
+            return True, "lectura permitida"
+        rel = _relativa(copia, absoluta)
+        if rel is not None:
+            if coincide(rel, PROHIBIDAS):
+                return False, f"nunca se lee {rel}"
+            if not mira["copia"]:
+                return False, f"{agente} no lee la copia del repositorio"
+            return True, "lectura permitida"
         return False, f"{ruta} está fuera de la copia"
 
     if herramienta in ESCRITURA:

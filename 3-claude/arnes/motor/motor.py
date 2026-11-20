@@ -385,7 +385,8 @@ class Motor:
                     # repetir la prueba en la copia y la aprobación antes de tocar datos reales)
                     cola_de_pasos = list(pasos[min(indice[d] for d in destinos):])
                     continue
-                repetir = sorted(destinos, key=lambda d: indice[d]) + sorted(revisores, key=lambda d: indice[d])
+                # sin repetidos: si el destino es el mismo paso del revisor (el Tester corrige sus propias pruebas), corre una sola vez
+                repetir = list(dict.fromkeys(sorted(destinos, key=lambda d: indice[d]) + sorted(revisores, key=lambda d: indice[d])))
                 pendientes = [pasos[indice[d]] for d in repetir]
                 resto = [x for x in cola_de_pasos if x["id"] not in repetir]
                 cola_de_pasos = pendientes + resto

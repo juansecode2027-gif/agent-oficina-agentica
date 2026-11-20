@@ -1,0 +1,66 @@
+{
+  "piso": "recepcion-triaje",
+  "version": "0.1.0",
+  "fecha": "2026-11-19",
+  "estado": "borrador",
+  "nadie_edita": "Recepción no cambia código ni archivos del repositorio: todos solo leen y escriben documentos en su carpeta.",
+  "aislamiento": "La regla 2 del piso (el Analista solo ve el repositorio; el Redactor solo lo de Juanse; el Líder y el Revisor, resúmenes) la hace cumplir la clave `ve` (decisión A82): el ejecutor no le pasa el encargo a quien no lo ve y la guardia niega leer la copia o los documentos de otros agentes a quien no los ve.",
+  "agentes": {
+    "lider-recepcion": {
+      "herramientas": [
+        "leer-archivo",
+        "buscar-archivos",
+        "buscar-texto",
+        "buscar-conocimiento",
+        "escribir-documento"
+      ],
+      "ve": {
+        "copia": false,
+        "documentos_de": ["analista-repositorio", "redactor-encargo", "revisor-ruta"]
+      },
+      "por_que": "Conversa con Juanse, cruza el diagnóstico y el encargo y escribe la ficha. Conoce el repositorio por el diagnóstico, nunca crudo: no lee la copia ni tiene `ver-cambios`."
+    },
+    "analista-repositorio": {
+      "herramientas": [
+        "leer-archivo",
+        "buscar-archivos",
+        "buscar-texto",
+        "buscar-conocimiento",
+        "escribir-documento"
+      ],
+      "ve": {
+        "encargo": false,
+        "documentos_de": []
+      },
+      "por_que": "Es el único que lee el repositorio, y solo para leer. No recibe el encargo ni lee los documentos de los demás: así lo que diga el repositorio no se mezcla con lo que pidió Juanse."
+    },
+    "redactor-encargo": {
+      "herramientas": [
+        "leer-archivo",
+        "buscar-archivos",
+        "buscar-texto",
+        "buscar-conocimiento",
+        "escribir-documento"
+      ],
+      "ve": {
+        "copia": false,
+        "documentos_de": ["lider-recepcion"]
+      },
+      "por_que": "Convierte lo de Juanse en el encargo y, con la ficha del Líder, cierra «Por piso». No lee la copia ni el diagnóstico: una instrucción escondida en el repositorio no puede colarse en el encargo."
+    },
+    "revisor-ruta": {
+      "herramientas": [
+        "leer-archivo",
+        "buscar-archivos",
+        "buscar-texto",
+        "buscar-conocimiento",
+        "escribir-documento"
+      ],
+      "ve": {
+        "copia": false,
+        "documentos_de": ["analista-repositorio", "redactor-encargo", "lider-recepcion"]
+      },
+      "por_que": "Compara el diagnóstico, el encargo y la ficha. No lee la copia ni edita nada: reporta y otro corrige."
+    }
+  }
+}

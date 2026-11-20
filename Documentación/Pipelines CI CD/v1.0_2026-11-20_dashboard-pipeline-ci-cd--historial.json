@@ -1,0 +1,58 @@
+[
+  {
+    "fecha": "2026-10-01",
+    "cumplimiento": 66,
+    "precision_evals": 0.86,
+    "latencia_p95": 5.6,
+    "despliegues": 1
+  },
+  {
+    "fecha": "2026-10-08",
+    "cumplimiento": 68,
+    "precision_evals": 0.87,
+    "latencia_p95": 5.4,
+    "despliegues": 1
+  },
+  {
+    "fecha": "2026-10-15",
+    "cumplimiento": 70,
+    "precision_evals": 0.89,
+    "latencia_p95": 5.1,
+    "despliegues": 2
+  },
+  {
+    "fecha": "2026-10-22",
+    "cumplimiento": 71,
+    "precision_evals": 0.9,
+    "latencia_p95": 4.9,
+    "despliegues": 2
+  },
+  {
+    "fecha": "2026-10-29",
+    "cumplimiento": 73,
+    "precision_evals": 0.92,
+    "latencia_p95": 4.7,
+    "despliegues": 3
+  },
+  {
+    "fecha": "2026-11-05",
+    "cumplimiento": 72,
+    "precision_evals": 0.91,
+    "latencia_p95": 4.9,
+    "despliegues": 2
+  },
+  {
+    "fecha": "2026-11-12",
+    "cumplimiento": 74,
+    "precision_evals": 0.91,
+    "latencia_p95": 4.8,
+    "despliegues": 2
+  },
+  {
+    "fecha": "2026-11-19",
+    "cumplimiento": 78,
+    "precision_evals": 0.88,
+    "latencia_p95": 6.4,
+    "despliegues": 3
+  }
+]

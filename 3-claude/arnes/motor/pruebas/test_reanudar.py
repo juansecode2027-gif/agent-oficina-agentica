@@ -91,7 +91,7 @@ class Reanudar(Base):
         r = self.motor(segundo, reanudacion=self.reanudacion()).correr()
         self.assertEqual(r.estado, "aprobada")
         # solo se pagó lo que faltaba: ruta en adelante
-        self.assertEqual([c[0] for c in segundo.llamadas], ["ruta", "programacion", "revision"])
+        self.assertEqual([c[0] for c in segundo.llamadas], ["ruta", "programacion", "encargo-por-piso", "revision"])
         # la aprobación intermedia que Juanse ya dio no se le vuelve a pedir; la final sí
         self.assertEqual(self.aprobador.pedidas, ["Aprobar la ficha de ruta"])
         limpia, _ = self.limpia()
@@ -193,7 +193,7 @@ class Reanudar(Base):
             self.motor(EjecutorQueSeCorta(corta_en=("revision", 1))).correr()
         e = ConMemoria()
         self.motor(e, reanudacion=self.reanudacion()).correr()
-        self.assertEqual([x[0] for x in e.recuperados], ["entrada", "analisis", "encargo", "preguntas", "ruta", "programacion"])
+        self.assertEqual([x[0] for x in e.recuperados], ["entrada", "analisis", "encargo", "preguntas", "ruta", "programacion", "encargo-por-piso"])
 
 
 class Utilidades(unittest.TestCase):
@@ -252,7 +252,7 @@ class TramosYHistorial(Base):
         self.assertEqual((h["estado"], h["cerrada"], h["tokens"]), ("aprobada", True, r.tokens))
         self.assertEqual(len(h["reanudaciones"]), 1)
         self.assertEqual(h["pasos_cortados"], [{"paso": "ruta", "intento": 1}])
-        self.assertEqual(len(h["pasos"]), 7)                                       # cada paso con agente una vez, aunque hubo dos tramos
+        self.assertEqual(len(h["pasos"]), 8)                                       # cada paso con agente una vez, aunque hubo dos tramos
         self.assertNotIn("corrida_reanudada", h["otros_eventos"])
 
 

@@ -6,7 +6,7 @@ orquestaciones: [datos-sql]
 rol: lider
 modelo: opus
 tope_tokens_por_llamada: 40000
-version: 0.1.1
+version: 0.1.2
 estado: borrador
 ---
 
@@ -22,10 +22,11 @@ Coordina el piso: fija el objetivo, ordena el trabajo, junta las preguntas para 
 ## 3. Qué entrega
 - `plan.md`: objetivo medible, alcance y criterio de terminado.
 - La pregunta unificada del stack para Juanse.
-- La solicitud de aprobación aparte para borrar o cambiar datos, con la lista exacta de qué se toca.
+- La solicitud de aprobación aparte para borrar o cambiar datos, con la lista exacta de qué se toca y el guion con que Juanse aplica la migración.
 - `resumen-aprobacion.md` para el arnés del proyecto.
 
 ## 4. Qué puede hacer
+- **Herramientas del arnés:** leer archivo, buscar archivos, buscar texto, buscar conocimiento, escribir documento, ver cambios (ver `3-claude/arnes/permisos-por-rol/datos-sql.json`).
 - Leer todos los documentos del piso.
 - Ordenar el trabajo y decidir cuándo avanzar de paso.
 - Preguntar a Juanse por medio del arnés.
@@ -34,6 +35,7 @@ Coordina el piso: fija el objetivo, ordena el trabajo, junta las preguntas para 
 ## 5. Qué no puede hacer
 - Escribir código ni scripts.
 - Autorizar la migración: solo Juanse la aprueba.
+- Aplicar una migración: ningún agente tiene con qué; la aplica Juanse.
 - Saltarse la revisión del Revisor.
 - Enviar trabajo directo a otro piso: todo va por el arnés.
 
@@ -64,4 +66,4 @@ Las reglas del piso ya están en tu contexto; no las abras.
 6. Si un loop llega a 3 vueltas, detente y escala a Juanse explicando qué falla y qué opciones hay.
 
 ---
-Historial: 0.1.1 (2026-11-17) las reglas del piso ya llegan en el contexto: deja de pedir que se abra el archivo (A75). 0.1.0 (2026-11-04) borrador inicial desde la planeación v1.9, secciones 7.6 y 7.9.
+Historial: 0.1.2 (2026-11-19) la ficha dice qué herramientas del arnés lleva; ningún agente aplica migraciones, las aplica Juanse (A80). 0.1.1 (2026-11-17) las reglas del piso ya llegan en el contexto: deja de pedir que se abra el archivo (A75). 0.1.0 (2026-11-04) borrador inicial desde la planeación v1.9, secciones 7.6 y 7.9.

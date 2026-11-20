@@ -13,6 +13,7 @@ sys.path.insert(0, str(MOTOR))
 
 import comprobaciones as C  # noqa: E402
 from copia import crear_copia, retirar_copia  # noqa: E402
+from permisos import cargar_permisos  # noqa: E402
 
 ENTORNO = {**os.environ, "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t", "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@t"}
 SECRETO = "sk-ant-api03-ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
@@ -229,8 +230,11 @@ class RubricasReales(unittest.TestCase):
         base = RAIZ_CLAUDE / "departamentos" / "ai-engineering" / "rubricas"
         fe = RAIZ_CLAUDE / "departamentos" / "frontend-ux" / "rubricas"
         be = RAIZ_CLAUDE / "departamentos" / "backend-apis" / "rubricas"
+        da = RAIZ_CLAUDE / "departamentos" / "datos-sql" / "rubricas"
         return ([base / "evaluacion.md", base / "seguridad-costos.md"] + sorted((base / "enfoques").glob("*/evaluacion.md"))
-                + [fe / "revision-diseno.md", fe / "pruebas.md", fe / "calidad.md"] + [be / "pruebas.md", be / "revision.md"])
+                + [fe / "revision-diseno.md", fe / "pruebas.md", fe / "calidad.md"] + [be / "pruebas.md", be / "revision.md"]
+                + [da / "revision-copia.md", da / "revision-final.md"]
+                + [RAIZ_CLAUDE / "departamentos" / "recepcion-triaje" / "rubricas" / "revision.md"])
 
     def test_ningun_id_de_criterio_se_repite_entre_pisos(self):
         """COMPROBACIONES es un mapa global por id: el sistema busca la comprobación automática por el id. Un mismo id con dos significados en dos pisos
@@ -599,6 +603,167 @@ class Backend(unittest.TestCase):
         p = C.comprobar((base / "pruebas.md").read_text(encoding="utf-8"), self.ctx())
         self.assertEqual(sorted(p), ["U1", "U2", "U5"])
         self.assertTrue(all("no tiene comprobación escrita" not in x["evidencia"] for x in {**r, **p}.values()))
+
+
+class Datos(unittest.TestCase):
+    """A80: comprobaciones de código de las rúbricas de Datos. Los agentes escriben migraciones, reversiones y consultas de verificación; nunca las aplican."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
+        self.addCleanup(self.tmp.cleanup)
+        raiz = Path(self.tmp.name)
+        self.repo = raiz / "repo"
+        archivos = {
+            "backend/index.js": "const express = require('express');\n",
+            MIGRACION_VIEJA: "create table propiedades (id uuid primary key, zona text);\nalter table propiedades enable row level security;\n",
+        }
+        for r, texto in archivos.items():
+            f = self.repo / r
+            f.parent.mkdir(parents=True, exist_ok=True)
+            f.write_text(texto, encoding="utf-8")
+        for args in (["init", "-q", "-b", "main"], ["add", "-A"], ["commit", "-q", "-m", "base"]):
+            git(self.repo, *args)
+        self.copia = crear_copia(self.repo, raiz / "copia", "corrida/datos")
+        self.addCleanup(lambda: retirar_copia(self.copia, borrar_rama=True))
+        self.docs = raiz / "docs"
+        self.docs.mkdir()
+        self.permisos = cargar_permisos("datos-sql")
+
+    def escribir(self, ruta, texto):
+        f = self.copia.ruta / ruta
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text(texto, encoding="utf-8")
+
+    def doc(self, agente, nombre, texto):
+        (self.docs / agente).mkdir(exist_ok=True)
+        (self.docs / agente / nombre).write_text(texto, encoding="utf-8")
+
+    def ctx(self, trabajaron=("ingeniero-migracion-datos",)):
+        return C.Contexto(self.copia, self.permisos, list(trabajaron), self.docs)
+
+    def migracion(self, nombre, sql):
+        self.escribir(f"supabase/migrations/{nombre}", sql)
+
+    def test_y1_el_diagnostico_debe_tener_motor_tablas_relaciones_y_problemas(self):
+        self.assertIsNone(C.diagnostico_datos(self.ctx()).cumple)
+        self.assertFalse(C.diagnostico_datos(self.ctx(("analista-datos",))).cumple)       # trabajó y no dejó el documento
+        self.doc("analista-datos", "diagnostico-datos.md", "## Motor\nPostgreSQL\n## Tablas y tamaños\n...")
+        v = C.diagnostico_datos(self.ctx(("analista-datos",)))
+        self.assertFalse(v.cumple)
+        self.assertIn("relaciones", v.evidencia)
+        self.assertIn("problemas", v.evidencia)
+        self.doc("analista-datos", "diagnostico-datos.md", "## Motor\n## Tablas\n## Relaciones\n## Problemas por impacto\nduplicados\n")
+        self.assertTrue(C.diagnostico_datos(self.ctx(("analista-datos",))).cumple)
+
+    def test_i1_i2_cada_migracion_se_revierte_y_las_viejas_no_se_tocan(self):
+        self.migracion("20261119000001_zona.sql", "alter table propiedades add column barrio text;\n")
+        self.assertFalse(C.migraciones_reversibles(self.ctx()).cumple)
+        self.escribir("supabase/migrations/20261119000001_zona.down.sql", "alter table propiedades drop column barrio;\n")
+        self.assertTrue(C.migraciones_reversibles(self.ctx()).cumple)
+        self.assertTrue(C.migraciones_viejas_intactas(self.ctx()).cumple)
+        self.escribir(MIGRACION_VIEJA, "-- editada\n")
+        self.assertFalse(C.migraciones_viejas_intactas(self.ctx()).cumple)
+
+    def test_i3_las_migraciones_nuevas_traen_conteos_antes_y_despues(self):
+        self.assertTrue(C.conteos_antes_y_despues(self.ctx()).cumple)                    # sin migraciones nuevas no hay nada que contar
+        self.migracion("20261119000001_zona.sql", "alter table propiedades add column barrio text;\n-- Revertir: alter table propiedades drop column barrio;\n")
+        v = C.conteos_antes_y_despues(self.ctx())
+        self.assertFalse(v.cumple)
+        self.assertEqual(v.responsables, ("ingeniero-migracion-datos",))
+        self.escribir("supabase/verificacion/zona.sql", "select 1;\n")
+        v = C.conteos_antes_y_despues(self.ctx())
+        self.assertFalse(v.cumple)
+        self.assertIn("no cuentan filas", v.evidencia)
+        self.escribir("supabase/verificacion/zona.sql", "select count(*) from propiedades;\n")
+        self.assertTrue(C.conteos_antes_y_despues(self.ctx()).cumple)
+
+    def test_i5_lo_que_borra_o_cambia_datos_debe_estar_anotado_para_la_puerta(self):
+        self.migracion("20261119000001_limpieza.sql", "delete from propiedades where zona is null;\n-- Revertir: no se puede\n")
+        v = C.datos_destructivos_marcados(self.ctx())
+        self.assertFalse(v.cumple)
+        self.assertIn("20261119000001_limpieza.sql", v.evidencia)
+        self.doc("ingeniero-migracion-datos", "cambios-ingeniero-migracion-datos.md", "## 20261119000001_limpieza.sql\nBorra propiedades sin zona.\n")
+        self.assertTrue(C.datos_destructivos_marcados(self.ctx()).cumple)
+
+    def test_i6_ningun_delete_ni_update_va_sin_where(self):
+        self.migracion("20261119000001_a.sql", "update propiedades set zona = 'centro';\n-- Revertir: nada\n")
+        v = C.cambios_con_filtro(self.ctx())
+        self.assertFalse(v.cumple)
+        self.assertIn("20261119000001_a.sql", v.evidencia)
+        self.migracion("20261119000001_a.sql", "update propiedades set zona = 'centro' where zona is null;\n-- Revertir: nada\n")
+        self.assertTrue(C.cambios_con_filtro(self.ctx()).cumple)
+        self.migracion("20261119000002_b.sql", "delete from propiedades;\n-- Revertir: nada\n")
+        self.assertFalse(C.cambios_con_filtro(self.ctx()).cumple)
+
+    def test_i6_lo_comentado_y_el_upsert_no_cuentan(self):
+        self.migracion("20261119000001_a.sql", "-- delete from propiedades;\n/* update propiedades set zona = 'x'; */\n"
+                       "insert into propiedades (id) values (1) on conflict (id) do update set zona = 'y' where propiedades.zona is null;\n"
+                       "insert into propiedades (id, zona) values (2, 'z') on conflict (id) do update set zona = excluded.zona;\n")
+        self.assertTrue(C.cambios_con_filtro(self.ctx()).cumple)
+
+    def test_j2_una_conexion_real_falla_sin_mostrar_el_valor(self):
+        self.escribir("supabase/verificacion/local.sql", "-- postgres://postgres:clave@localhost:5432/pruebas\nselect count(*) from propiedades;\n")
+        self.assertTrue(C.sin_conexiones_reales(self.ctx()).cumple)                       # una base local está bien
+        self.escribir("supabase/verificacion/remoto.sql", "-- postgresql://u:secreta@db.abcdefghijklmnop.supabase.co:5432/postgres\n")
+        v = C.sin_conexiones_reales(self.ctx())
+        self.assertFalse(v.cumple)
+        self.assertIn("supabase/verificacion/remoto.sql", v.evidencia)
+        self.assertNotIn("secreta", v.evidencia)
+        self.assertNotIn("abcdefghijklmnop", v.evidencia)
+
+    def test_j3_y_z1_rls_en_tablas_nuevas_y_cada_cambio_en_su_ruta(self):
+        self.migracion("20261119000001_notas.sql", "create table notas (id uuid primary key);\n")
+        self.assertFalse(C.rls_en_tablas_nuevas(self.ctx()).cumple)
+        self.migracion("20261119000001_notas.sql", "create table notas (id uuid primary key);\nalter table notas enable row level security;\n")
+        self.assertTrue(C.rls_en_tablas_nuevas(self.ctx()).cumple)
+        self.assertTrue(C.rutas_del_dueno(self.ctx()).cumple)                              # migraciones: del Ingeniero
+        self.escribir("backend/routes/notas.js", "module.exports = {};\n")                 # el código de la aplicación no es de Datos
+        v = C.rutas_del_dueno(self.ctx())
+        self.assertFalse(v.cumple)
+        self.assertIn("backend/routes/notas.js", v.evidencia)
+
+    def test_i1_no_se_puede_a_secas_no_basta_hay_que_decir_como_volver_con_el_respaldo(self):
+        self.migracion("20261119000001_limpieza.sql", "delete from propiedades where zona is null;\n-- Revertir: no se puede\n")
+        v = C.reversion_datos(self.ctx())
+        self.assertFalse(v.cumple)
+        self.assertEqual(v.responsables, ("ingeniero-migracion-datos",))
+        self.migracion("20261119000001_limpieza.sql", "delete from propiedades where zona is null;\n-- Revertir: no se puede con SQL;\n"
+                       "-- restaurar la tabla propiedades desde el respaldo del paso 1 del guion\n")
+        self.assertTrue(C.reversion_datos(self.ctx()).cumple)
+        self.migracion("20261119000002_zona.sql", "alter table propiedades add column barrio text;\n")     # sin reversión: falla como D2
+        self.assertFalse(C.reversion_datos(self.ctx()).cumple)
+        self.escribir("supabase/migrations/20261119000002_zona.down.sql", "alter table propiedades drop column barrio;\n")
+        self.assertTrue(C.reversion_datos(self.ctx()).cumple)
+
+    def test_i3_cada_tabla_que_ya_existia_y_se_toca_tiene_su_conteo(self):
+        self.migracion("20261119000001_a.sql", "create table notas (id uuid primary key);\nalter table notas enable row level security;\n"
+                       "update public.propiedades set zona = 'centro' where zona is null;\ndelete from historial where viejo;\n-- Revertir: respaldo\n")
+        self.escribir("supabase/verificacion/conteos.sql", "select count(*) from propiedades;\n")
+        v = C.conteos_antes_y_despues(self.ctx())
+        self.assertFalse(v.cumple)
+        self.assertIn("historial", v.evidencia)
+        self.assertNotIn("notas", v.evidencia)                                                # la tabla nueva no tiene «antes»
+        self.escribir("supabase/verificacion/conteos.sql", "select count(*) from public.propiedades;\nselect count(*) from historial;\n")
+        self.assertTrue(C.conteos_antes_y_despues(self.ctx()).cumple)
+        self.escribir("supabase/verificacion/conteos.sql", "select count(*) from propiedades;\n-- select count(*) from historial;\n")
+        self.assertFalse(C.conteos_antes_y_despues(self.ctx()).cumple)                       # un conteo comentado no cuenta
+
+    def test_cada_responsable_de_las_rubricas_de_datos_tiene_a_donde_volver(self):
+        """Un hallazgo cuyo responsable no está en `corrige.vuelve` cae en `por_defecto`: lo corregiría otro agente (pasaba con el diagnóstico, Y1)."""
+        import json
+        grafo = json.loads((RAIZ_CLAUDE / "arnes" / "grafo" / "datos-sql.json").read_text(encoding="utf-8"))
+        for paso in (p for p in grafo["pasos"] if p.get("corrige")):
+            rubrica = RAIZ_CLAUDE / "departamentos" / "datos-sql" / "rubricas" / f"{paso['id']}.md"
+            responsables = {c["responsable"] for c in C.criterios_de_rubrica(rubrica.read_text(encoding="utf-8")).values()}
+            self.assertLessEqual(responsables, set(paso["corrige"]["vuelve"]), paso["id"])
+
+    def test_las_rubricas_de_datos_se_corren_completas(self):
+        base = RAIZ_CLAUDE / "departamentos" / "datos-sql" / "rubricas"
+        copia = C.comprobar((base / "revision-copia.md").read_text(encoding="utf-8"), self.ctx())
+        self.assertEqual(sorted(copia), ["I1", "I2", "I3", "I5", "I6", "J1", "J2", "J3", "Y1", "Z1", "Z2", "Z3", "Z4"])
+        final = C.comprobar((base / "revision-final.md").read_text(encoding="utf-8"), self.ctx())
+        self.assertEqual(sorted(final), ["I1", "I2", "I3", "I5", "I6", "J1", "J2", "J3", "Z1", "Z2", "Z4"])
+        self.assertTrue(all("no tiene comprobación escrita" not in x["evidencia"] for x in {**copia, **final}.values()))
 
 
 if __name__ == "__main__":
