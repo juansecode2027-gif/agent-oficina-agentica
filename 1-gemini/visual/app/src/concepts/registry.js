@@ -20,6 +20,8 @@ import { QA_TESTING_THEME } from '../offices/themes/qa_testing_theme.js';
 import { CIBERSEGURIDAD_DATA } from '../offices/departments/ciberseguridad_data.js';
 import { CIBERSEGURIDAD_THEME } from '../offices/themes/ciberseguridad_theme.js';
 import { createDepartmentOfficeBuilderClass } from '../offices/engine/DepartmentOfficeBuilder.js';
+import { CicdLineBuilder } from './cicd_line/CicdLineBuilder.js';
+import { CICD_STATIONS } from './cicd_line/cicd_data.js';
 
 const AIEngineeringOfficeBuilder = createDepartmentOfficeBuilderClass(
   AI_ENGINEERING_DATA,
@@ -169,5 +171,29 @@ export const CONCEPTS = {
     BuilderClass: CiberseguridadOfficeBuilder,
     initialCamera: { x: 0.12, y: 1.62, z: 10.5 },
     initialTarget: { x: 0.12, y: 1.60, z: -10.0 }
+  },
+  'linea-cicd': {
+    id: 'linea-cicd',
+    number: 10,
+    isCicdLine: true,
+    title: 'Línea de Producción CI/CD al Aire Libre',
+    badge: 'PRODUCCIÓN // CI/CD GITHUB ACTIONS',
+    subtitle: 'Línea exterior de 840 m (Z: -220 a +620, eje X: +540): 18 estaciones en 6 fases, banda de flujo y retorno, aprobación humana y tablero final',
+    presetAtmosphere: 'noon',
+    stages: CICD_STATIONS.map((s) => ({
+      id: s.id,
+      name: s.name,
+      step: s.num,
+      badge: s.badge,
+      desc: s.simple,
+      color: '#00d2ff',
+      position: { x: (s.xOffset || 0) + 540, y: 5, z: s.z },
+      dimensions: { width: 10, height: 10, depth: 10 },
+      cameraOffset: { x: (s.xOffset || 0) + 575, y: 18, z: s.z + 25 },
+      interiorCameraOffset: { x: (s.xOffset || 0) + 555, y: 8, z: s.z + 10 }
+    })),
+    BuilderClass: CicdLineBuilder,
+    initialCamera: { x: 740, y: 160, z: 200 },
+    initialTarget: { x: 540, y: 15, z: 200 }
   }
 };

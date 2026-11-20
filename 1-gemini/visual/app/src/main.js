@@ -7,6 +7,7 @@ import { getCommandIconSvg } from './offices/themes/ai_engineering_theme.js';
 import { PanelAgentesModal } from './offices/panel/PanelAgentesModal.js';
 import { TableroAgentesOverlay } from './offices/tablero/TableroAgentesOverlay.js';
 import { ArchivadorModal } from './concepts/ArchivadorModal.js';
+import { CICD_PHASES } from './concepts/cicd_line/cicd_data.js';
 
 /**
  * ============================================================================
@@ -677,16 +678,18 @@ class DubaiMegafactoryApp {
     const ctxCard = document.getElementById('context-card');
     if (ctxCard) ctxCard.style.top = '';
     const bottomHeliBar = document.getElementById('bottom-action-bar');
-    if (bottomHeliBar) bottomHeliBar.classList.toggle('hidden', isOffice);
+    if (bottomHeliBar) bottomHeliBar.classList.toggle('hidden', isOffice || conceptId === 'linea-cicd');
     const minimapWidget = document.getElementById('minimap-widget');
-    if (minimapWidget) minimapWidget.classList.toggle('hidden', isOffice);
+    if (minimapWidget) minimapWidget.classList.toggle('hidden', isOffice || conceptId === 'linea-cicd');
+    const sectorRail = document.getElementById('sector-rail-wrapper');
+    if (sectorRail) sectorRail.classList.toggle('hidden', isOffice || conceptId === 'linea-cicd');
     const hoverTooltip = document.getElementById('office-hover-tooltip');
     if (hoverTooltip) hoverTooltip.classList.add('hidden');
 
-    // Ocultar botones exclusivos de ciudad cuando estamos en una oficina departamental
+    // Ocultar botones exclusivos de ciudad cuando estamos en una oficina departamental o línea CI/CD
     ['btn-toggle-xray', 'btn-toggle-labels', 'btn-toggle-xray-more', 'btn-toggle-labels-more'].forEach((id) => {
       const el = document.getElementById(id);
-      if (el) el.classList.toggle('hidden', isOffice);
+      if (el) el.classList.toggle('hidden', isOffice || conceptId === 'linea-cicd');
     });
 
     const frontendDesignSelector = document.getElementById('frontend-design-selector');
@@ -765,6 +768,13 @@ class DubaiMegafactoryApp {
       }
     }
 
+    const cicdControlsBar = document.getElementById('cicd-controls-bar');
+    if (cicdControlsBar) {
+      const isCicd = conceptId === 'linea-cicd';
+      cicdControlsBar.classList.toggle('hidden', !isCicd);
+      cicdControlsBar.classList.toggle('inline-flex', isCicd);
+    }
+
     document.querySelectorAll('.view-option-btn').forEach((btn) => {
       const isC4Only = btn.classList.contains('c4-view-option-btn');
       btn.classList.toggle('hidden', isOffice || (isC4Only && conceptId !== 'concept4'));
@@ -777,15 +787,17 @@ class DubaiMegafactoryApp {
     if (viewLbl) {
       viewLbl.textContent = isOffice
         ? (this.conceptConfig.title || 'Oficina 3D')
-        : conceptId === 'concept4'
-          ? 'Concepto 4'
-          : conceptId === 'concept3'
-            ? 'Concepto 3'
-            : conceptId === 'concept2'
-              ? 'Concepto 2'
-              : conceptId === 'concept1'
-                ? 'Concepto 1'
-                : 'General';
+        : conceptId === 'linea-cicd'
+          ? 'Línea CI/CD'
+          : conceptId === 'concept4'
+            ? 'Concepto 4'
+            : conceptId === 'concept3'
+              ? 'Concepto 3'
+              : conceptId === 'concept2'
+                ? 'Concepto 2'
+                : conceptId === 'concept1'
+                  ? 'Concepto 1'
+                  : 'General';
     }
 
     const alcance = this.conceptConfig?.officeData?.id || 'oficina-ai';
@@ -798,12 +810,14 @@ class DubaiMegafactoryApp {
       dockTableroBtn.href = `http://localhost:5174/?alcance=${alcance}&route=inicio`;
     }
 
-    this.initLabelsAndHUD();
+    if (!isOffice && conceptId !== 'linea-cicd') {
+      this.initLabelsAndHUD();
+    }
     const labelsContainer = document.getElementById('floating-labels-container');
     if (labelsContainer) {
-      labelsContainer.style.display = !isOffice && !this.cinematicMode && this.showLabels ? 'block' : 'none';
+      labelsContainer.style.display = !isOffice && conceptId !== 'linea-cicd' && !this.cinematicMode && this.showLabels ? 'block' : 'none';
     }
-    if (!isOffice) {
+    if (!isOffice && conceptId !== 'linea-cicd') {
       this.buildMinimapPoints();
     }
     this.syncOfficeCommandHUD();
@@ -900,9 +914,9 @@ class DubaiMegafactoryApp {
         ? (stage.signTitle || 'BINANCE')
         : isTower
           ? 'TORRE DEVMINUS'
-          : stage.displayName.length > 12
-            ? stage.displayName.slice(0, 11) + '.'
-            : stage.displayName;
+          : (stage.displayName || stage.name || '').length > 12
+            ? (stage.displayName || stage.name || '').slice(0, 11) + '.'
+            : (stage.displayName || stage.name || '');
 
       const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
       g.setAttribute('id', `mm-point-${stage.id}`);
@@ -1445,7 +1459,7 @@ class DubaiMegafactoryApp {
         navList.appendChild(btn);
       }
 
-      if (isOffice) {
+      if (isOffice || this.conceptConfig?.isCicdLine) {
         return;
       }
 
@@ -1713,10 +1727,16 @@ class DubaiMegafactoryApp {
       this.mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
 
       this.raycaster.setFromCamera(this.mouse, this.camera);
-      const intersects = this.raycaster.intersectObjects(this.builder.pickableMeshes, false);
+      const pickables = this.builder?.pickableMeshes || this.builder?.stationMeshes || [];
+      const intersects = this.raycaster.intersectObjects(pickables, true);
 
       if (intersects.length > 0) {
         const hitObj = intersects[0].object;
+        const cicdData = hitObj.userData?.stationData || hitObj.parent?.userData?.stationData;
+        if (hitObj.userData?.isCicdStation || hitObj.parent?.userData?.isCicdStation) {
+          this.openCicdStationModal(cicdData);
+          return;
+        }
         if (hitObj.userData?.isArchivadorMonitor) {
           this.openArchivadorModal();
           return;
@@ -2114,6 +2134,97 @@ class DubaiMegafactoryApp {
         window.location.href = url.toString();
       });
     });
+
+    // Controles específicos de la Línea CI/CD al aire libre
+    document.getElementById('btn-close-cicd-modal')?.addEventListener('click', () => {
+      this.closeCicdStationModal();
+    });
+    document.getElementById('cicd-station-modal')?.addEventListener('click', (e) => {
+      if (e.target.id === 'cicd-station-modal') this.closeCicdStationModal();
+    });
+
+    document.querySelectorAll('.cicd-phase-btn').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const pKey = btn.getAttribute('data-cicd-phase');
+        this.jumpToCicdPhase(pKey);
+      });
+    });
+
+    document.querySelectorAll('.cicd-scenario-btn').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const sc = btn.getAttribute('data-cicd-scenario');
+        if (typeof this.builder?.playScenario === 'function') {
+          this.builder.playScenario(sc);
+        }
+        document.querySelectorAll('.cicd-scenario-btn').forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle('border-emerald-400/50', active && sc === 'pass');
+          b.classList.toggle('border-red-400/50', active && sc === 'fail');
+          b.classList.toggle('border-purple-400/50', active && sc === 'roll');
+          b.classList.toggle('text-white', active);
+        });
+      });
+    });
+
+    document.getElementById('btn-toggle-cicd-neighbors')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (this.builder && typeof this.builder.setNeighborsVisible === 'function') {
+        const nextVis = !this.builder.neighborsVisible;
+        this.builder.setNeighborsVisible(nextVis);
+        e.currentTarget.classList.toggle('bg-white/30', nextVis);
+      }
+    });
+  }
+
+  jumpToCicdPhase(key) {
+    const p = CICD_PHASES[key];
+    if (!p) return;
+    this.closeContextCard();
+    this.flyToView(
+      new THREE.Vector3(p.cameraView.x, p.cameraView.y, p.cameraView.z),
+      new THREE.Vector3(p.cameraTarget.x, p.cameraTarget.y, p.cameraTarget.z),
+      false
+    );
+  }
+
+  openCicdStationModal(st) {
+    if (!st) return;
+    const modal = document.getElementById('cicd-station-modal');
+    if (!modal) return;
+    const numEl = document.getElementById('modal-station-num');
+    const nameEl = document.getElementById('modal-station-name');
+    const toolEl = document.getElementById('modal-station-tool');
+    const simpleEl = document.getElementById('modal-station-simple');
+    const techEl = document.getElementById('modal-station-tech');
+    const ruleEl = document.getElementById('modal-station-rule');
+    const statusEl = document.getElementById('modal-station-status');
+
+    if (numEl) numEl.textContent = String(st.num).padStart(2, '0');
+    if (nameEl) nameEl.textContent = `${st.num}. ${st.name}`;
+    if (toolEl) toolEl.textContent = `${st.tool} · ${st.techWord}`;
+    if (simpleEl) simpleEl.textContent = st.simple;
+    if (techEl) techEl.textContent = st.tech;
+    if (ruleEl) ruleEl.textContent = st.rule || st.decision;
+    if (statusEl) {
+      statusEl.textContent = st.decision.toUpperCase();
+      statusEl.className = st.severity === 'blocking'
+        ? 'px-2.5 py-1 rounded-full font-bold text-red-400 bg-red-500/20'
+        : (st.severity === 'warning'
+          ? 'px-2.5 py-1 rounded-full font-bold text-amber-400 bg-amber-500/20'
+          : 'px-2.5 py-1 rounded-full font-bold text-emerald-400 bg-emerald-500/20');
+    }
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+  }
+
+  closeCicdStationModal() {
+    const modal = document.getElementById('cicd-station-modal');
+    if (modal) {
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
   }
 
   selectStage(stageId, enterInterior = false) {
@@ -2618,7 +2729,7 @@ class DubaiMegafactoryApp {
   }
 
   updateFloatingLabels() {
-    if (!this.showLabels || this.cinematicMode || this.conceptConfig?.isDepartmentOffice) return;
+    if (!this.showLabels || this.cinematicMode || this.conceptConfig?.isDepartmentOffice || this.conceptConfig?.isCicdLine || !this.floatingLabels) return;
     if (this.frameCounter % 2 !== 0) return;
 
     const W = window.innerWidth;
@@ -3321,4 +3432,5 @@ class DubaiMegafactoryApp {
 
 window.addEventListener('DOMContentLoaded', () => {
   window.__devminusApp = new DubaiMegafactoryApp();
+  window.app = window.__devminusApp;
 });

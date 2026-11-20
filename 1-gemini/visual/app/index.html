@@ -409,6 +409,10 @@
             <span>9. Oficina 3D · Ciberseguridad</span>
             <span class="font-mono text-[10px] text-[#ef4444]">SEC</span>
           </button>
+          <button data-concept-switch="linea-cicd" class="concept-switch-btn w-full text-left px-3 py-1.5 rounded-xl hover:bg-white/10 text-xs font-medium text-white flex items-center justify-between transition">
+            <span>10. Línea de Producción CI/CD</span>
+            <span class="font-mono text-[10px] text-[#00d2ff]">CI/CD</span>
+          </button>
         <div class="my-1 border-t border-white/10"></div>
         <button data-view-preset="general" class="view-option-btn w-full text-left px-3 py-2 rounded-xl hover:bg-white/10 text-xs font-medium text-white flex items-center justify-between transition">
           <span>General</span>
@@ -563,6 +567,39 @@
         </button>
         <button data-ciberseguridad-design="manana" class="ciberseguridad-design-btn px-2.5 py-1 rounded-lg text-xs font-medium text-slate-300 hover:text-white border border-transparent transition whitespace-nowrap">
           ☀️ 2 · Mañana (Roble y Bouclé)
+        </button>
+      </div>
+
+      <!-- Selector y controles exclusivos de la Línea CI/CD -->
+      <div id="cicd-controls-bar" class="hidden items-center rounded-xl border border-cyan-500/35 bg-black/75 backdrop-blur-md p-1 gap-1.5 shadow-lg shadow-black/25">
+        <!-- Fases -->
+        <span class="text-[10px] uppercase font-bold tracking-wider text-cyan-400 px-1">Fases:</span>
+        <button data-cicd-phase="A" title="Fase A · Arranque" class="cicd-phase-btn px-2.5 py-0.5 rounded-lg text-xs font-bold text-white bg-[#0a5cff]/80 hover:bg-[#0a5cff] transition">A</button>
+        <button data-cicd-phase="B" title="Fase B · Quality gate" class="cicd-phase-btn px-2.5 py-0.5 rounded-lg text-xs font-bold text-white bg-[#d81b60]/80 hover:bg-[#d81b60] transition">B</button>
+        <button data-cicd-phase="C" title="Fase C · Build" class="cicd-phase-btn px-2.5 py-0.5 rounded-lg text-xs font-bold text-white bg-[#e09b00]/80 hover:bg-[#e09b00] transition">C</button>
+        <button data-cicd-phase="D" title="Fase D · Deploy" class="cicd-phase-btn px-2.5 py-0.5 rounded-lg text-xs font-bold text-white bg-[#0097b2]/80 hover:bg-[#0097b2] transition">D</button>
+        <button data-cicd-phase="E" title="Fase E · Monitoring" class="cicd-phase-btn px-2.5 py-0.5 rounded-lg text-xs font-bold text-white bg-[#6d4aff]/80 hover:bg-[#6d4aff] transition">E</button>
+        <button data-cicd-phase="T" title="Fase T · Reporting" class="cicd-phase-btn px-2.5 py-0.5 rounded-lg text-xs font-bold text-white bg-[#3a4352] hover:bg-[#4a5568] transition">T</button>
+        
+        <div class="h-4 w-px bg-white/20 mx-0.5"></div>
+        
+        <!-- Escenarios -->
+        <span class="text-[10px] uppercase font-bold tracking-wider text-amber-400 px-1">Escenarios:</span>
+        <button data-cicd-scenario="pass" class="cicd-scenario-btn px-2.5 py-0.5 rounded-lg text-xs font-medium bg-emerald-500/25 text-emerald-300 border border-emerald-400/50 hover:bg-emerald-500/40 transition whitespace-nowrap">
+          ▶ Cambio aprobado
+        </button>
+        <button data-cicd-scenario="fail" class="cicd-scenario-btn px-2.5 py-0.5 rounded-lg text-xs font-medium text-slate-300 border border-transparent hover:text-white hover:bg-red-500/20 transition whitespace-nowrap">
+          ⚠ Falla en evals
+        </button>
+        <button data-cicd-scenario="roll" class="cicd-scenario-btn px-2.5 py-0.5 rounded-lg text-xs font-medium text-slate-300 border border-transparent hover:text-white hover:bg-purple-500/20 transition whitespace-nowrap">
+          ↺ Rollback
+        </button>
+
+        <div class="h-4 w-px bg-white/20 mx-0.5"></div>
+
+        <!-- Botón Ver vecinos -->
+        <button id="btn-toggle-cicd-neighbors" class="px-2.5 py-0.5 rounded-lg text-xs font-medium bg-white/10 text-slate-200 border border-white/20 hover:bg-white/20 transition whitespace-nowrap">
+          🏢 Ver vecinos
         </button>
       </div>
 
@@ -1108,6 +1145,45 @@
       <span class="text-[8px] font-mono text-slate-400 block leading-tight">AvPág/E ↓</span>
     </div>
   </aside>
+
+  <!-- MODAL DE DETALLE DE ESTACIÓN CI/CD -->
+  <div id="cicd-station-modal" class="hidden fixed inset-0 z-50 items-center justify-center p-4 bg-black/75 backdrop-blur-md">
+    <div class="relative w-full max-w-xl rounded-2xl hud-glass-strong border border-white/20 p-6 shadow-2xl space-y-4">
+      <div class="flex items-start justify-between gap-3 border-b border-white/15 pb-4">
+        <div class="flex items-center gap-3">
+          <div id="modal-station-num" class="w-12 h-12 rounded-xl flex items-center justify-center font-bold text-2xl text-white bg-blue-600 shadow-lg">01</div>
+          <div>
+            <h3 id="modal-station-name" class="text-xl font-bold text-white leading-tight">Disparador</h3>
+            <p id="modal-station-tool" class="text-xs font-mono text-cyan-300">GitHub Actions · trigger</p>
+          </div>
+        </div>
+        <button id="btn-close-cicd-modal" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition text-sm">✕</button>
+      </div>
+
+      <div class="space-y-3 text-sm">
+        <div class="p-3 rounded-xl bg-white/5 border border-white/10">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1">En simple</span>
+          <p id="modal-station-simple" class="text-slate-200 leading-relaxed"></p>
+        </div>
+
+        <div class="p-3 rounded-xl bg-white/5 border border-white/10">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-cyan-400 block mb-1">En técnico (Guía v1.3)</span>
+          <p id="modal-station-tech" class="text-slate-300 leading-relaxed font-mono text-xs"></p>
+        </div>
+
+        <div class="flex items-center justify-between p-3 rounded-xl bg-white/5 border border-white/10 text-xs">
+          <div>
+            <span class="text-slate-400 block">Decisión / Regla</span>
+            <span id="modal-station-rule" class="font-semibold text-amber-300"></span>
+          </div>
+          <div class="text-right">
+            <span class="text-slate-400 block">Estado en vivo</span>
+            <span id="modal-station-status" class="px-2.5 py-1 rounded-full font-bold text-emerald-400 bg-emerald-500/20">PASÓ (OK)</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <script type="module" src="/src/main.js"></script>
 </body>
