@@ -1,0 +1,50 @@
+{
+  "descripcion": "De dónde salen los documentos de esta carpeta y cómo saber si el artefacto original cambió. Lo usa Claude para mantenerlos al día: si la huella actual de un artefacto es distinta de la guardada aquí, se vuelve a bajar y se actualiza la carpeta.",
+  "guardado_el": "2026-11-20",
+  "artefactos": [
+    {
+      "nombre": "Pipeline CI/CD 3D",
+      "url": "https://claude.ai/artifact/XWaYxGKQKtjaHcFezxKdiU",
+      "id_artefacto": "f71367d6-4318-4e40-b45c-b025f383f995",
+      "version_al_guardar": "1795147723-ba45",
+      "como_comprobar": "Artifact read con path index.html y out_dir: la respuesta trae la versión y el sha256 del archivo",
+      "huella_sha256": "c5e55a175cb49398b1dcf3896d73fc7a8d2519e30bc89616a45b941711131c3c",
+      "cuenta": "todo el archivo",
+      "archivos": [
+        "v1.0_2026-11-19_pipeline-ci-cd-3d.html"
+      ]
+    },
+    {
+      "nombre": "Guía del Pipeline CI/CD v1.3",
+      "url": "https://claude.ai/artifact/DDv3yv2Dj6tiBiZK2E15Uh",
+      "id_artefacto": "62fb4882-ea17-4c0a-869d-9398213d13c6",
+      "version_al_guardar": "1795188806-0a3d",
+      "como_comprobar": "Artifact read con path index.html y out_dir: la respuesta trae la versión y el sha256 del archivo",
+      "huella_sha256": "c7e136c33c1a12ea98ce50d3080a6be5277dd2fde000470476c524638c47aed1",
+      "cuenta": "todo el archivo",
+      "archivos": [
+        "v1.3_2026-11-19_pipeline-ci-cd.html",
+        "v1.3_2026-11-19_pipeline-ci-cd.md"
+      ],
+      "al_cambiar": "bajar el HTML, regenerar el Markdown y, si el documento cambia de versión, renombrar los dos archivos con la versión y la fecha nuevas"
+    },
+    {
+      "nombre": "Dashboard Pipeline CI/CD",
+      "url": "https://claude.ai/artifact/JZAdcXRg3ajWBAGvtsfQTd",
+      "id_artefacto": "8e2917e4-5f57-427c-b006-ed61430a5bf4",
+      "version_al_guardar": "1795192571-820f",
+      "como_comprobar": "El contenido vive en el almacén del artefacto (tipo Dashboard): ArtifactData list de las colecciones files y datasets con out_dir, y los archivos de datos con Artifact read y path; se recalcula la huella de estructura",
+      "datos": "FICTICIOS. Los datos del tablero son de muestra y no se tienen en cuenta: solo cuenta la estructura",
+      "cuenta": "solo la estructura: el código de la página, los campos de los dos archivos y qué indicadores existen (id, fase, estación, nombre, qué mide, unidad, comparador y decisión)",
+      "no_cuenta": "los valores, metas, anteriores, estados, prioridades, textos de recomendación y el historial",
+      "huella_estructura_sha256": "0c3eff49e26463e67f3f85bcd4a4c12f28d84db72961b5928767159ed2ee5fcc",
+      "archivos": [
+        "v1.0_2026-11-20_dashboard-pipeline-ci-cd.md",
+        "v1.0_2026-11-20_dashboard-pipeline-ci-cd--indicadores-FICTICIOS.json",
+        "v1.0_2026-11-20_dashboard-pipeline-ci-cd--historial-FICTICIO.json",
+        "v1.0_2026-11-20_dashboard-pipeline-ci-cd--pagina.html"
+      ],
+      "al_cambiar": "si cambia la estructura, actualizar la página, la descripción y las tablas de campos e indicadores; si solo cambian los valores ficticios, no hacer nada"
+    }
+  ]
+}
