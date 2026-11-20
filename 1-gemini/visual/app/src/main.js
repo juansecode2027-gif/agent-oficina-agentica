@@ -778,14 +778,14 @@ class DubaiMegafactoryApp {
       viewLbl.textContent = isOffice
         ? (this.conceptConfig.title || 'Oficina 3D')
         : conceptId === 'concept4'
-        ? 'Concepto 4'
-        : conceptId === 'concept3'
-        ? 'Concepto 3'
-        : conceptId === 'concept2'
-        ? 'Concepto 2'
-        : conceptId === 'concept1'
-        ? 'Concepto 1'
-        : 'General';
+          ? 'Concepto 4'
+          : conceptId === 'concept3'
+            ? 'Concepto 3'
+            : conceptId === 'concept2'
+              ? 'Concepto 2'
+              : conceptId === 'concept1'
+                ? 'Concepto 1'
+                : 'General';
     }
 
     const alcance = this.conceptConfig?.officeData?.id || 'oficina-ai';
@@ -2193,11 +2193,10 @@ class DubaiMegafactoryApp {
           return `
             <button
               data-office-mode="${b.id}"
-              class="office-mode-btn px-2.5 py-1 rounded-lg border text-[13px] font-semibold flex items-center gap-1.5 transition ${
-                active
-                  ? 'bg-[#42A9F2] border-[#42A9F2] text-[#08121E]'
-                  : 'bg-[#131F36] hover:bg-[#162540] border-[#1F2F4D] text-[#EEF2F7]'
-              }"
+              class="office-mode-btn px-2.5 py-1 rounded-lg border text-[13px] font-semibold flex items-center gap-1.5 transition ${active
+              ? 'bg-[#42A9F2] border-[#42A9F2] text-[#08121E]'
+              : 'bg-[#131F36] hover:bg-[#162540] border-[#1F2F4D] text-[#EEF2F7]'
+            }"
             >
               <span class="w-4 h-4 inline-flex items-center justify-center shrink-0">${svg}</span>
               <span>${b.label}</span>
