@@ -1,0 +1,335 @@
+<meta name="dash-one-writer">
+<style>
+.pd{font-family:var(--font-anthropic-sans);color:var(--color-fg)}
+.pd *{box-sizing:border-box;min-width:0}
+.pd-title{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);line-height:1.1;margin:0 0 var(--cds-gap-sm)}
+.pd-take{font-size:var(--cds-font-size-heading);line-height:1.4;margin:0 0 var(--cds-gap-xs);max-width:62rem}
+.pd-take b{font-weight:var(--cds-font-weight-medium)}
+.pd-sub{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);margin:0}
+.pd-h2{font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium);margin:0 0 var(--cds-gap-xs)}
+.pd-lead{color:var(--color-fg-muted);margin:0 0 var(--cds-gap-md);font-size:var(--cds-font-size-body)}
+.pd-sec{margin-top:var(--cds-gap-xl)}
+.pd-card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg)}
+.pd-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--cds-gap-md);margin-top:var(--cds-gap-lg)}
+.pd-klab{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.pd-kval{font-family:var(--font-anthropic-serif);font-weight:400;font-size:2.4rem;line-height:1.1;margin:6px 0 2px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pd-kmeta{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);font-variant-numeric:tabular-nums}
+.pd-kmeta span{white-space:nowrap}
+.pd-spark{position:relative;height:78px;margin-top:10px}
+.pd-spark svg{display:block;width:100%;height:100%;overflow:visible}
+.pd-spark text{fill:var(--cds-text-secondary);font-size:11px}
+.pd-tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:8px;padding:4px 8px;font-size:var(--cds-font-size-caption);white-space:nowrap;transform:translate(-50%,-110%)}
+.pd-flow{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--cds-gap-sm)}
+.pd-tile{position:relative;text-align:left;font:inherit;color:inherit;cursor:pointer;background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-md);border-top:4px solid var(--pc)}
+.pd-tile:hover{border-color:var(--pc)}
+.pd-tile:focus-visible{outline:2px solid var(--pc);outline-offset:2px}
+.pd-tile[aria-pressed=true]{box-shadow:0 0 0 2px var(--pc)}
+.pd-tile .pd-arrow{position:absolute;right:-12px;top:50%;transform:translateY(-50%);color:var(--color-fg-muted);font-size:14px;z-index:1}
+.pd-badge{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:7px;background:var(--pc);color:#fff;font-weight:600;font-size:13px;flex:none}
+.pd-tname{display:flex;gap:8px;align-items:center;font-weight:var(--cds-font-weight-medium);font-size:var(--cds-font-size-caption)}
+.pd-word{font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium);color:var(--pc);margin:8px 0 10px;line-height:1.15}
+.pd-bar{display:flex;height:8px;border-radius:4px;overflow:hidden;background:var(--color-border-line)}
+.pd-bar i{display:block;height:100%}
+.pd-cnt{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:8px;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);font-variant-numeric:tabular-nums}
+.pd-cnt b{color:var(--color-fg);font-weight:var(--cds-font-weight-medium)}
+.pd-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;vertical-align:1px}
+.pd-ok{background:var(--color-ok)}.pd-wa{background:var(--color-warn)}.pd-ba{background:var(--color-bad)}
+.pd-ctrl{display:flex;flex-wrap:wrap;gap:var(--cds-gap-sm);align-items:center;margin:0 0 var(--cds-gap-md)}
+.pd-seg{display:flex;border:1px solid var(--color-border-line);border-radius:var(--cds-radius);overflow:hidden}
+.pd-seg button{font:inherit;font-size:var(--cds-font-size-caption);color:var(--color-fg);background:transparent;border:0;padding:8px 14px;min-height:36px;cursor:pointer}
+.pd-seg button[aria-pressed=true]{background:var(--color-panel);font-weight:var(--cds-font-weight-medium);box-shadow:inset 0 -2px 0 var(--color-fg)}
+.pd-fs{margin-bottom:var(--cds-gap-lg)}
+.pd-fh{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;padding-bottom:8px;border-bottom:2px solid var(--pc);margin-bottom:4px}
+.pd-fh h3{margin:0;font-size:var(--cds-font-size-body);font-weight:var(--cds-font-weight-medium);display:flex;gap:8px;align-items:center}
+.pd-fh .pd-w{color:var(--pc);font-weight:var(--cds-font-weight-medium)}
+.pd-fh p{margin:0;color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);flex:1 1 18rem}
+.pd-wrap{overflow-x:auto}
+.pd-t{width:100%;border-collapse:collapse;font-size:var(--cds-font-size-caption);min-width:720px}
+.pd-t th{text-align:left;font-weight:var(--cds-font-weight-medium);color:var(--color-fg-muted);padding:8px 10px;border-bottom:1px solid var(--color-border-line);white-space:nowrap}
+.pd-t td{padding:10px;border-bottom:1px solid var(--color-border-line);vertical-align:top}
+.pd-t .r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pd-t .n{color:var(--color-fg-muted);font-variant-numeric:tabular-nums;width:3em}
+.pd-t td small{display:block;color:var(--color-fg-muted);margin-top:2px;line-height:1.35}
+.pd-t .big{font-size:var(--cds-font-size-body);font-weight:var(--cds-font-weight-medium)}
+.pd-pill{display:inline-block;white-space:nowrap;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:var(--cds-font-weight-medium)}
+.pd-pill.ok{background:color-mix(in srgb,var(--color-ok) 18%,transparent)}
+.pd-pill.atencion{background:color-mix(in srgb,var(--color-warn) 24%,transparent)}
+.pd-pill.critico{background:color-mix(in srgb,var(--color-bad) 18%,transparent)}
+.pd-tr{white-space:nowrap}
+.pd-tr.good{color:var(--color-ok)}.pd-tr.bad{color:var(--color-bad)}.pd-tr.same{color:var(--color-fg-muted)}
+.pd-dec{white-space:nowrap}
+.pd-recs{display:grid;gap:var(--cds-gap-md)}
+.pd-rec{display:grid;grid-template-columns:minmax(0,15rem) repeat(3,minmax(0,1fr));gap:var(--cds-gap-md);border-left:4px solid var(--pc)}
+.pd-rec h4{margin:6px 0 4px;font-size:var(--cds-font-size-body);font-weight:var(--cds-font-weight-medium)}
+.pd-rhead{display:flex;gap:8px;align-items:center;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.pd-rnum{font-size:var(--cds-font-size-caption);font-variant-numeric:tabular-nums;margin:2px 0 8px}
+.pd-rnum span{white-space:nowrap}
+.pd-rcol h5{margin:0 0 4px;font-size:12px;font-weight:var(--cds-font-weight-medium);color:var(--color-fg-muted)}
+.pd-rcol p{margin:0;font-size:var(--cds-font-size-caption);line-height:1.5}
+.pd-empty{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption)}
+.pd-det{margin-top:var(--cds-gap-xl);font-size:var(--cds-font-size-caption)}
+.pd-det summary{cursor:pointer;font-weight:var(--cds-font-weight-medium)}
+.pd-det dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px;margin:10px 0 0}
+.pd-det dd{margin:0;color:var(--color-fg-muted)}
+.pA{--pc:#0a5cff}.pB{--pc:#d81b60}.pC{--pc:#c98900}.pD{--pc:#0097b2}.pE{--pc:#6d4aff}.pT{--pc:#5b6576}
+@media (max-width:900px){.pd-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.pd-flow{grid-template-columns:repeat(3,minmax(0,1fr))}.pd-rec{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.pd-rec>div:first-child{grid-column:1/-1}.pd-tile .pd-arrow{display:none}}
+@media (max-width:560px){.pd-kpis{grid-template-columns:minmax(0,1fr)}.pd-flow{grid-template-columns:repeat(2,minmax(0,1fr))}.pd-rec{grid-template-columns:minmax(0,1fr)}.pd-kval{font-size:2rem}}
+.pd-pnote{color:var(--color-fg-muted);margin:10px 0 0;max-width:62rem;line-height:1.5}
+.pd-pbar{display:flex;gap:var(--cds-gap-sm);align-items:center;margin:10px 0}
+.pd-copy{font:inherit;font-size:var(--cds-font-size-caption);color:var(--color-fg);background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:8px 14px;min-height:36px;cursor:pointer}
+.pd-copy:hover{border-color:var(--color-fg)}
+.pd-copied{color:var(--color-fg-muted)}
+.pd-ph{font-size:var(--cds-font-size-caption);font-weight:var(--cds-font-weight-medium);margin:14px 0 6px}
+.pd-pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-family:var(--font-anthropic-sans);font-size:var(--cds-font-size-caption);line-height:1.55;background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-md);max-height:26rem;overflow:auto}
+@media print{.pd-ctrl{display:none}.pd-prompt{display:none}}
+</style>
+
+<div class="pd">
+<header id="encabezado">
+<h1 class="pd-title">Pipeline CI/CD · tablero de indicadores</h1>
+<p class="pd-take">De <b data-draw="conteo" data-source="resumen_fases" data-field="total" data-where="fase=Todas">—</b> indicadores, <b data-draw="conteo" data-source="resumen_fases" data-field="ok" data-where="fase=Todas">—</b> están en meta, <b data-draw="conteo" data-source="resumen_fases" data-field="atencion" data-where="fase=Todas">—</b> requieren atención y <b data-draw="conteo" data-source="resumen_fases" data-field="critico" data-where="fase=Todas">—</b> están en rojo. Lo primero por resolver: <span data-draw="urgente" data-source="indicadores">—</span>.</p>
+<p class="pd-sub">Proyecto de muestra «agente-pedidos» · último escaneo: <span data-draw="fecha" data-source="historial" data-field="fecha">—</span> · comparado con el escaneo anterior</p>
+</header>
+
+<section id="decision" class="pd-kpis" aria-label="Indicadores para decidir">
+<div class="pd-card" id="kpi-cumplimiento">
+<div class="pd-klab"><span>Cumplimiento LLMOps · transversal</span><span data-draw="pill" data-id="T1"></span></div>
+<div class="pd-kval" data-draw="cifra" data-source="indicadores" data-field="valor" data-where="id=T1">—</div>
+<div class="pd-kmeta"><span>Meta <span data-draw="cifra" data-source="indicadores" data-field="meta" data-where="id=T1">—</span></span> · <span>antes <span data-draw="cifra" data-source="indicadores" data-field="anterior" data-where="id=T1">—</span></span></div>
+<div class="pd-spark" data-draw="spark" data-metric="cumplimiento" data-ref="T1" data-source="historial indicadores"></div>
+</div>
+<div class="pd-card" id="kpi-precision">
+<div class="pd-klab"><span>Precisión de evals · fase B</span><span data-draw="pill" data-id="B7"></span></div>
+<div class="pd-kval" data-draw="cifra" data-source="indicadores" data-field="valor" data-where="id=B7">—</div>
+<div class="pd-kmeta"><span>Meta <span data-draw="cifra" data-source="indicadores" data-field="meta" data-where="id=B7">—</span></span> · <span>antes <span data-draw="cifra" data-source="indicadores" data-field="anterior" data-where="id=B7">—</span></span></div>
+<div class="pd-spark" data-draw="spark" data-metric="precision_evals" data-ref="B7" data-source="historial indicadores"></div>
+</div>
+<div class="pd-card" id="kpi-latencia">
+<div class="pd-klab"><span>Latencia p95 · fase E</span><span data-draw="pill" data-id="E2"></span></div>
+<div class="pd-kval" data-draw="cifra" data-source="indicadores" data-field="valor" data-where="id=E2">—</div>
+<div class="pd-kmeta"><span>Meta <span data-draw="cifra" data-source="indicadores" data-field="meta" data-where="id=E2">—</span></span> · <span>antes <span data-draw="cifra" data-source="indicadores" data-field="anterior" data-where="id=E2">—</span></span></div>
+<div class="pd-spark" data-draw="spark" data-metric="latencia_p95" data-ref="E2" data-source="historial indicadores"></div>
+</div>
+<div class="pd-card" id="kpi-despliegues">
+<div class="pd-klab"><span>Despliegues por semana · fase D</span><span data-draw="pill" data-id="D1"></span></div>
+<div class="pd-kval" data-draw="cifra" data-source="indicadores" data-field="valor" data-where="id=D1">—</div>
+<div class="pd-kmeta"><span>Meta <span data-draw="cifra" data-source="indicadores" data-field="meta" data-where="id=D1">—</span></span> · <span>antes <span data-draw="cifra" data-source="indicadores" data-field="anterior" data-where="id=D1">—</span></span></div>
+<div class="pd-spark" data-draw="spark" data-metric="despliegues" data-ref="D1" data-source="historial indicadores"></div>
+</div>
+</section>
+
+<section id="flujo" class="pd-sec">
+<h2 class="pd-h2">Estado del flujo, fase por fase</h2>
+<p class="pd-lead">Toca una fase para ver solo sus indicadores.</p>
+<div class="pd-flow">
+<button class="pd-tile pA" data-fase="A" aria-pressed="false"><span class="pd-tname"><span class="pd-badge">A</span>Arranque</span><div class="pd-word">Trigger</div><div class="pd-bar" data-draw="barra" data-fase="A" data-source="resumen_fases"></div><div class="pd-cnt"><span><i class="pd-dot pd-ok"></i><b data-draw="conteo" data-source="resumen_fases" data-field="ok" data-where="fase=A">—</b></span><span><i class="pd-dot pd-wa"></i><b data-draw="conteo" data-source="resumen_fases" data-field="atencion" data-where="fase=A">—</b></span><span><i class="pd-dot pd-ba"></i><b data-draw="conteo" data-source="resumen_fases" data-field="critico" data-where="fase=A">—</b></span></div><span class="pd-arrow">›</span></button>
+<button class="pd-tile pB" data-fase="B" aria-pressed="false"><span class="pd-tname"><span class="pd-badge">B</span>Verificación</span><div class="pd-word">Quality gate</div><div class="pd-bar" data-draw="barra" data-fase="B" data-source="resumen_fases"></div><div class="pd-cnt"><span><i class="pd-dot pd-ok"></i><b data-draw="conteo" data-source="resumen_fases" data-field="ok" data-where="fase=B">—</b></span><span><i class="pd-dot pd-wa"></i><b data-draw="conteo" data-source="resumen_fases" data-field="atencion" data-where="fase=B">—</b></span><span><i class="pd-dot pd-ba"></i><b data-draw="conteo" data-source="resumen_fases" data-field="critico" data-where="fase=B">—</b></span></div><span class="pd-arrow">›</span></button>
+<button class="pd-tile pC" data-fase="C" aria-pressed="false"><span class="pd-tname"><span class="pd-badge">C</span>Empaquetado</span><div class="pd-word">Build</div><div class="pd-bar" data-draw="barra" data-fase="C" data-source="resumen_fases"></div><div class="pd-cnt"><span><i class="pd-dot pd-ok"></i><b data-draw="conteo" data-source="resumen_fases" data-field="ok" data-where="fase=C">—</b></span><span><i class="pd-dot pd-wa"></i><b data-draw="conteo" data-source="resumen_fases" data-field="atencion" data-where="fase=C">—</b></span><span><i class="pd-dot pd-ba"></i><b data-draw="conteo" data-source="resumen_fases" data-field="critico" data-where="fase=C">—</b></span></div><span class="pd-arrow">›</span></button>
+<button class="pd-tile pD" data-fase="D" aria-pressed="false"><span class="pd-tname"><span class="pd-badge">D</span>Entrega</span><div class="pd-word">Deploy</div><div class="pd-bar" data-draw="barra" data-fase="D" data-source="resumen_fases"></div><div class="pd-cnt"><span><i class="pd-dot pd-ok"></i><b data-draw="conteo" data-source="resumen_fases" data-field="ok" data-where="fase=D">—</b></span><span><i class="pd-dot pd-wa"></i><b data-draw="conteo" data-source="resumen_fases" data-field="atencion" data-where="fase=D">—</b></span><span><i class="pd-dot pd-ba"></i><b data-draw="conteo" data-source="resumen_fases" data-field="critico" data-where="fase=D">—</b></span></div><span class="pd-arrow">›</span></button>
+<button class="pd-tile pE" data-fase="E" aria-pressed="false"><span class="pd-tname"><span class="pd-badge">E</span>Después de publicar</span><div class="pd-word">Monitoring</div><div class="pd-bar" data-draw="barra" data-fase="E" data-source="resumen_fases"></div><div class="pd-cnt"><span><i class="pd-dot pd-ok"></i><b data-draw="conteo" data-source="resumen_fases" data-field="ok" data-where="fase=E">—</b></span><span><i class="pd-dot pd-wa"></i><b data-draw="conteo" data-source="resumen_fases" data-field="atencion" data-where="fase=E">—</b></span><span><i class="pd-dot pd-ba"></i><b data-draw="conteo" data-source="resumen_fases" data-field="critico" data-where="fase=E">—</b></span></div><span class="pd-arrow">›</span></button>
+<button class="pd-tile pT" data-fase="T" aria-pressed="false"><span class="pd-tname"><span class="pd-badge">T</span>Transversal</span><div class="pd-word">Reporting</div><div class="pd-bar" data-draw="barra" data-fase="T" data-source="resumen_fases"></div><div class="pd-cnt"><span><i class="pd-dot pd-ok"></i><b data-draw="conteo" data-source="resumen_fases" data-field="ok" data-where="fase=T">—</b></span><span><i class="pd-dot pd-wa"></i><b data-draw="conteo" data-source="resumen_fases" data-field="atencion" data-where="fase=T">—</b></span><span><i class="pd-dot pd-ba"></i><b data-draw="conteo" data-source="resumen_fases" data-field="critico" data-where="fase=T">—</b></span></div></button>
+</div>
+</section>
+
+<section id="indicadores" class="pd-sec">
+<h2 class="pd-h2">Indicadores por fase</h2>
+<p class="pd-lead">Cada fila es una medición del último escaneo, con su meta, el valor del escaneo anterior y lo que el pipeline decide con ella.</p>
+<div class="pd-ctrl" id="filtros">
+<div class="pd-seg" role="group" aria-label="Qué indicadores mostrar"><button id="f-todos" aria-pressed="true">Todos los indicadores</button><button id="f-accion" aria-pressed="false">Solo los que requieren acción</button></div>
+<select class="dash-select" id="f-fase" aria-label="Fase"><option value="">Todas las fases</option><option value="A">A · Arranque</option><option value="B">B · Verificación</option><option value="C">C · Empaquetado</option><option value="D">D · Entrega</option><option value="E">E · Después de publicar</option><option value="T">T · Transversal</option></select>
+</div>
+
+<section class="pd-fs pA" id="fase-A" data-fase="A"><div class="pd-fh"><h3><span class="pd-badge">A</span>Fase A · Arranque <span class="pd-w">Trigger</span></h3><p>¿El pipeline arranca y prepara la máquina sin fallar?</p></div>
+<div class="pd-wrap"><table class="pd-t" data-source="indicadores" data-row-key="id"><thead><tr><th data-field="estacion">Est.</th><th data-field="indicador">Indicador</th><th data-field="valor" class="r">Actual</th><th data-field="meta" class="r">Meta</th><th data-field="anterior" class="r">Anterior</th><th>Tendencia</th><th data-field="estado">Estado</th><th data-field="decision">Decisión</th></tr></thead><tbody data-draw="filas" data-fase="A"></tbody></table></div></section>
+
+<section class="pd-fs pB" id="fase-B" data-fase="B"><div class="pd-fh"><h3><span class="pd-badge">B</span>Fase B · Verificación <span class="pd-w">Quality gate</span></h3><p>¿El cambio es seguro, está probado y mantiene la calidad del agente?</p></div>
+<div class="pd-wrap"><table class="pd-t" data-source="indicadores" data-row-key="id"><thead><tr><th data-field="estacion">Est.</th><th data-field="indicador">Indicador</th><th data-field="valor" class="r">Actual</th><th data-field="meta" class="r">Meta</th><th data-field="anterior" class="r">Anterior</th><th>Tendencia</th><th data-field="estado">Estado</th><th data-field="decision">Decisión</th></tr></thead><tbody data-draw="filas" data-fase="B"></tbody></table></div></section>
+
+<section class="pd-fs pC" id="fase-C" data-fase="C"><div class="pd-fh"><h3><span class="pd-badge">C</span>Fase C · Empaquetado <span class="pd-w">Build</span></h3><p>¿La caja que se publica se construye bien y es liviana?</p></div>
+<div class="pd-wrap"><table class="pd-t" data-source="indicadores" data-row-key="id"><thead><tr><th data-field="estacion">Est.</th><th data-field="indicador">Indicador</th><th data-field="valor" class="r">Actual</th><th data-field="meta" class="r">Meta</th><th data-field="anterior" class="r">Anterior</th><th>Tendencia</th><th data-field="estado">Estado</th><th data-field="decision">Decisión</th></tr></thead><tbody data-draw="filas" data-fase="C"></tbody></table></div></section>
+
+<section class="pd-fs pD" id="fase-D" data-fase="D"><div class="pd-fh"><h3><span class="pd-badge">D</span>Fase D · Entrega <span class="pd-w">Deploy</span></h3><p>¿Los cambios llegan a producción seguido, probados y sin esperas largas?</p></div>
+<div class="pd-wrap"><table class="pd-t" data-source="indicadores" data-row-key="id"><thead><tr><th data-field="estacion">Est.</th><th data-field="indicador">Indicador</th><th data-field="valor" class="r">Actual</th><th data-field="meta" class="r">Meta</th><th data-field="anterior" class="r">Anterior</th><th>Tendencia</th><th data-field="estado">Estado</th><th data-field="decision">Decisión</th></tr></thead><tbody data-draw="filas" data-fase="D"></tbody></table></div></section>
+
+<section class="pd-fs pE" id="fase-E" data-fase="E"><div class="pd-fh"><h3><span class="pd-badge">E</span>Fase E · Después de publicar <span class="pd-w">Monitoring</span></h3><p>¿La versión publicada se comporta bien con usuarios reales y se recupera rápido?</p></div>
+<div class="pd-wrap"><table class="pd-t" data-source="indicadores" data-row-key="id"><thead><tr><th data-field="estacion">Est.</th><th data-field="indicador">Indicador</th><th data-field="valor" class="r">Actual</th><th data-field="meta" class="r">Meta</th><th data-field="anterior" class="r">Anterior</th><th>Tendencia</th><th data-field="estado">Estado</th><th data-field="decision">Decisión</th></tr></thead><tbody data-draw="filas" data-fase="E"></tbody></table></div></section>
+
+<section class="pd-fs pT" id="fase-T" data-fase="T"><div class="pd-fh"><h3><span class="pd-badge">T</span>Transversal · Reporte <span class="pd-w">Reporting</span></h3><p>¿Cumplimos las buenas prácticas, el escaneo está al día y el flujo es ágil?</p></div>
+<div class="pd-wrap"><table class="pd-t" data-source="indicadores" data-row-key="id"><thead><tr><th data-field="estacion">Est.</th><th data-field="indicador">Indicador</th><th data-field="valor" class="r">Actual</th><th data-field="meta" class="r">Meta</th><th data-field="anterior" class="r">Anterior</th><th>Tendencia</th><th data-field="estado">Estado</th><th data-field="decision">Decisión</th></tr></thead><tbody data-draw="filas" data-fase="T"></tbody></table></div></section>
+</section>
+
+<section id="recomendaciones" class="pd-sec">
+<h2 class="pd-h2">Qué cambiar para mejorar cada indicador</h2>
+<p class="pd-lead">Indicadores fuera de meta en el último escaneo, ordenados por prioridad: primero los que bloquean el despliegue o disparan alertas en producción.</p>
+<div class="pd-recs" data-draw="recs" data-source="indicadores"></div>
+</section>
+
+<details class="pd-det" id="como-leer">
+<summary>Cómo se lee el tablero</summary>
+<dl>
+<dt><span class="pd-pill ok">En meta</span></dt><dd>El valor cumple la meta definida en llmops.yaml.</dd>
+<dt><span class="pd-pill atencion">Atención</span></dt><dd>Fuera de meta, pero hoy no impide publicar ni afecta a los usuarios: conviene corregirlo en las próximas semanas.</dd>
+<dt><span class="pd-pill critico">Crítico</span></dt><dd>Fuera de meta y hoy impide publicar el cambio o afecta a los usuarios en producción.</dd>
+<dt>Tendencia</dt><dd>Compara con el escaneo anterior. Verde es mejora y rojo empeora, según si en ese indicador conviene subir o bajar.</dd>
+<dt>Decisión</dt><dd>Lo que hace el pipeline con esa medición: bloquea, advierte, alerta o solo informa.</dd>
+<dt>Est.</dt><dd>Número de estación del pipeline (1 a 18) que produce la medición.</dd>
+</dl>
+</details>
+
+<details class="pd-det pd-prompt" id="prompt-origen">
+<summary>Prompt de origen: cómo se creó este tablero</summary>
+<p class="pd-pnote">Es el encargo con el que se construyó el tablero. Sirve para reproducirlo o regenerarlo con otros datos. El texto original se transcribió de un mensaje dictado y solo se corrigieron los errores de dictado.</p>
+<div class="pd-pbar"><button type="button" class="pd-copy" id="copy-prompt">Copiar prompt</button><span class="pd-copied" id="copy-ok" role="status" aria-live="polite"></span></div>
+<h3 class="pd-ph">1. Encargo original</h3>
+<pre class="pd-pre" id="prompt-original">Vas a crearme un dashboard visual. Ese dashboard va a estar fusionado con el pipeline CI/CD. La idea es que muestre, de manera muy organizada, estructurada y ordenada, los indicadores que normalmente se utilizan para tomar decisiones. Esos indicadores los vas a ordenar según cada fase y en columnas. Vas a poner variables y nombres que realmente se necesiten para tomar buenas decisiones.
+
+Hazlo como artefacto visual, donde predomine el orden, la estructura y la organización, para que la información se vea muy limpia de manera visual.
+
+Saca un apartado dentro del dashboard donde, una vez se lleva a cabo el escaneo, se miren las métricas en función de lo que el proceso debería ser correcto. Según el pipeline CI/CD, se sugiere qué cambios debería hacer dentro del proyecto para que ese indicador se vuelva mucho más óptimo.</pre>
+<h3 class="pd-ph">2. Especificación técnica reproducible</h3>
+<pre class="pd-pre" id="prompt-tecnico">Crea un artefacto de tipo Data llamado «Dashboard Pipeline CI/CD».
+
+Contexto: pipeline CI/CD en GitHub Actions con 5 fases y una transversal, 18 estaciones, y un escáner LLMOps (63 prácticas) como estación 8.
+Fases: A Arranque (Trigger), B Verificación (Quality gate), C Empaquetado (Build), D Entrega (Deploy), E Después de publicar (Monitoring), T Transversal (Reporting).
+
+Datos (dos archivos adjuntos):
+- indicadores.json: 22 indicadores (A1, B7, C2, D3, E5, T4). Campos: id, fase, estacion, indicador, definicion, valor, meta, comparador (&gt;= o &lt;=), anterior, unidad, estado (ok, atencion, critico), decision, prioridad, recomendacion, accion_pipeline, impacto.
+- historial.json: 8 escaneos con fecha y cuatro métricas (cumplimiento, precision_evals, latencia_p95, despliegues).
+Los números son de muestra para el proyecto ficticio «agente-pedidos».
+
+Estructura de la página, de lo general al detalle:
+1. Encabezado con una frase de estado (cuántos en meta, en atención y en rojo, y qué resolver primero).
+2. Cuatro tarjetas para decidir, cada una con valor, meta, valor anterior y mini gráfica de los 8 escaneos: Cumplimiento LLMOps, Precisión de evals, Latencia p95, Despliegues por semana.
+3. Seis fichas de fase con su palabra técnica y barra de estados; al tocar una ficha se filtra toda la página a esa fase.
+4. Una tabla por fase con columnas: Est., Indicador con su definición, Actual, Meta, Anterior, Tendencia, Estado, Decisión. Control para ver solo los que requieren acción y selector de fase.
+5. Sección «Qué cambiar para mejorar cada indicador»: solo los fuera de meta, ordenados por prioridad, con tres columnas: qué cambiar en el proyecto, cómo lo refuerza el pipeline, resultado esperado.
+6. Desplegable «Cómo se lee el tablero» y este desplegable con el prompt de origen.
+
+Criterios: estructura limpia y ordenada, color por fase, solo variables útiles para decidir, texto en español sencillo con el término técnico al lado, sin desbordes horizontales en celular, la sección del prompt colapsada para no interrumpir el tablero.</pre>
+</details>
+</div>
+
+<script>
+{
+const cp=document.getElementById('copy-prompt'),ok=document.getElementById('copy-ok');
+if(cp)cp.addEventListener('click',()=>{
+  const t=['ENCARGO ORIGINAL',document.getElementById('prompt-original').textContent,'','ESPECIFICACIÓN TÉCNICA',document.getElementById('prompt-tecnico').textContent].join('\n');
+  const done=m=>{ok.textContent=m;setTimeout(()=>{ok.textContent=''},2500)};
+  const fb=()=>{try{const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.append(a);a.select();const r=document.execCommand('copy');a.remove();done(r?'Copiado':'No se pudo copiar: selecciona el texto a mano')}catch(e){done('No se pudo copiar: selecciona el texto a mano')}};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(()=>done('Copiado'),fb);else fb();
+});
+}
+</script>
+
+<script>
+{
+const PH=['A','B','C','D','E','T'];
+dash.calc('resumen_fases',{inputs:['indicadores'],title:'Indicadores por fase y estado',description:'Cuenta cuántos indicadores de cada fase están en meta, en atención o en crítico.',
+  fn:(indicadores)=>{const fases=['A','B','C','D','E','T','Todas'];return fases.map(f=>{const r=indicadores.filter(x=>f==='Todas'||x.fase===f);
+    return {fase:f,ok:r.filter(x=>x.estado==='ok').length,atencion:r.filter(x=>x.estado==='atencion').length,critico:r.filter(x=>x.estado==='critico').length,total:r.length}})}});
+
+const SYM={'>=':'≥ ','<=':'≤ ','=':''};
+const ESTADO={ok:'En meta',atencion:'Atención',critico:'Crítico'};
+const MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const f2=d3.format(',.2~f'),f3=d3.format('.3f');
+function fmt(v,u){if(v===null||v===undefined||v==='')return '—';v=+v;const n=u==='USD'?f3(v):f2(v);return u==='USD'?'US$ '+n:(u?n+' '+u:n)}
+function fmtMeta(r){return SYM[r.comparador]+fmt(r.meta,r.unidad)}
+function fecha(s){const d=new Date(s+'T00:00:00Z');return d.getUTCDate()+' '+MES[d.getUTCMonth()]+' '+d.getUTCFullYear()}
+function fechaCorta(s){const d=new Date(s+'T00:00:00Z');return d.getUTCDate()+' '+MES[d.getUTCMonth()]}
+function trend(r){const v=+r.valor,a=+r.anterior;if(v===a)return['same','= Igual'];const up=r.comparador==='>=';const better=up?v>a:v<a;return[better?'good':'bad',(v>a?'↑ ':'↓ ')+(better?'Mejoró':'Empeoró')]}
+function rows(){const d=dash.data('indicadores');return d}
+const state={fase:'',solo:false};
+
+function applyView(){
+  const d=dash.data('indicadores');const data=d.status==='ok'?d.data:[];
+  document.querySelectorAll('.pd-fs').forEach(s=>{const f=s.dataset.fase;let show=!state.fase||state.fase===f;
+    if(show&&state.solo&&data.length)show=data.some(x=>x.fase===f&&x.estado!=='ok');s.hidden=!show});
+  document.querySelectorAll('.pd-tile').forEach(t=>t.setAttribute('aria-pressed',String(state.fase===t.dataset.fase)));
+  document.querySelectorAll('#f-fase').forEach(s=>s.value=state.fase);
+  document.querySelectorAll('#f-todos').forEach(b=>b.setAttribute('aria-pressed',String(!state.solo)));
+  document.querySelectorAll('#f-accion').forEach(b=>b.setAttribute('aria-pressed',String(state.solo)));
+}
+function refresh(){applyView();dash.draw('filas');dash.draw('recs')}
+document.querySelectorAll('#f-todos').forEach(b=>b.addEventListener('click',()=>{state.solo=false;refresh()}));
+document.querySelectorAll('#f-accion').forEach(b=>b.addEventListener('click',()=>{state.solo=true;refresh()}));
+document.querySelectorAll('#f-fase').forEach(s=>s.addEventListener('change',()=>{state.fase=s.value;refresh()}));
+document.querySelectorAll('.pd-tile').forEach(t=>t.addEventListener('click',()=>{state.fase=state.fase===t.dataset.fase?'':t.dataset.fase;refresh();
+  const target=document.getElementById('indicadores');if(target)target.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: no-preference)').matches?'smooth':'auto',block:'start'})}));
+window.addEventListener('beforeprint',()=>{state.fase='';state.solo=false;refresh()});
+dash.onData(applyView);
+
+function find(src,where){const d=dash.data(src);if(d.status!=='ok'||!Array.isArray(d.data))return[d.status,null];const [k,v]=where.split('=');return[d.status,d.data.find(x=>String(x[k])===v)||null]}
+
+dash.draw('conteo',el=>{const [s,r]=find('resumen_fases',el.dataset.where);el.classList.toggle('dash-skeleton',s==='loading');el.textContent=r?String(r[el.dataset.field]):'—'});
+
+dash.draw('cifra',el=>{const [s,r]=find('indicadores',el.dataset.where);el.classList.toggle('dash-skeleton',s==='loading');
+  if(!r){el.textContent='—';return}const f=el.dataset.field;el.textContent=f==='meta'?fmtMeta(r):fmt(r[f],r.unidad)});
+
+dash.draw('pill',el=>{const [,r]=find('indicadores','id='+el.dataset.id);el.replaceChildren();if(!r)return;const p=document.createElement('span');p.className='pd-pill '+r.estado;p.textContent=ESTADO[r.estado]||r.estado;el.append(p)});
+
+dash.draw('fecha',el=>{const d=dash.data('historial');if(d.status!=='ok'||!d.data.length){el.textContent='—';return}const i=d.data.length-1;el.dataset.row=String(i);el.textContent=fecha(d.data[i].fecha)});
+
+dash.draw('urgente',el=>{const d=dash.data('indicadores');if(d.status!=='ok'){el.textContent='—';return}
+  const c=d.data.filter(x=>x.estado==='critico').sort((a,b)=>a.prioridad-b.prioridad).map(x=>x.indicador.toLowerCase());
+  el.textContent=c.length?(c.length>1?c.slice(0,-1).join(', ')+' y '+c[c.length-1]:c[0]):'nada crítico en este escaneo'});
+
+dash.draw('barra',el=>{const [,r]=find('resumen_fases','fase='+el.dataset.fase);el.replaceChildren();if(!r||!r.total)return;
+  [['ok','var(--color-ok)'],['atencion','var(--color-warn)'],['critico','var(--color-bad)']].forEach(([k,c])=>{if(!r[k])return;const i=document.createElement('i');i.style.width=(r[k]/r.total*100)+'%';i.style.background=c;el.append(i)})});
+
+dash.draw('filas',tb=>{const d=dash.data('indicadores');tb.replaceChildren();
+  if(d.status==='error'){const tr=tb.insertRow(),td=tr.insertCell();td.colSpan=8;td.className='pd-empty';td.textContent='No se pudieron cargar los indicadores.';return}
+  if(d.status!=='ok')return;
+  d.data.filter(x=>x.fase===tb.dataset.fase&&(!state.solo||x.estado!=='ok')).forEach(r=>{const tr=tb.insertRow();tr.dataset.key=r.id;
+    const c=()=>tr.insertCell();
+    let td=c();td.className='n';td.textContent=r.estacion;
+    td=c();const nm=document.createElement('span');nm.className='big';nm.textContent=r.indicador;const sm=document.createElement('small');sm.textContent=r.definicion;td.append(nm,sm);
+    td=c();td.className='r big';td.textContent=fmt(r.valor,r.unidad);
+    td=c();td.className='r';td.textContent=fmtMeta(r);
+    td=c();td.className='r';td.textContent=fmt(r.anterior,r.unidad);
+    const [tc,tt]=trend(r);td=c();const ts=document.createElement('span');ts.className='pd-tr '+tc;ts.textContent=tt;td.append(ts);
+    td=c();const p=document.createElement('span');p.className='pd-pill '+r.estado;p.textContent=ESTADO[r.estado]||r.estado;td.append(p);
+    td=c();td.className='pd-dec';td.textContent=r.decision});
+});
+
+dash.draw('recs',el=>{const d=dash.data('indicadores');el.replaceChildren();
+  if(d.status==='error'){const p=document.createElement('p');p.className='pd-empty';p.textContent='No se pudieron cargar las recomendaciones.';el.append(p);return}
+  if(d.status!=='ok'){el.textContent='—';return}
+  const list=d.data.filter(x=>x.estado!=='ok'&&(!state.fase||x.fase===state.fase)).sort((a,b)=>a.prioridad-b.prioridad||(a.estado==='critico'?-1:1));
+  if(!list.length){const p=document.createElement('p');p.className='pd-empty';p.textContent='Todos los indicadores de esta selección están en meta.';el.append(p);return}
+  const mk=(t,c,txt)=>{const e=document.createElement(t);if(c)e.className=c;if(txt!==undefined)e.textContent=txt;return e};
+  const mark=(r,f,txt)=>{const s=mk('span','',txt);s.dataset.source='indicadores';s.dataset.field=f;s.dataset.where='id='+r.id;return s};
+  list.forEach(r=>{const card=mk('article','pd-card pd-rec p'+r.fase);card.id='rec-'+r.id;
+    const a=mk('div');const h=mk('div','pd-rhead');const b=mk('span','pd-badge',r.fase);h.append(b,mk('span','','Estación '+r.estacion));
+    const p=mk('span','pd-pill '+r.estado,ESTADO[r.estado]);h.append(p);
+    const nums=mk('div','pd-rnum');const s1=mk('span');s1.append('Actual ',mark(r,'valor',fmt(r.valor,r.unidad)));const s2=mk('span');s2.append('Meta ',mark(r,'meta',fmtMeta(r)));nums.append(s1,' · ',s2);
+    a.append(h,mk('h4','',r.indicador),nums,mk('div','pd-rnum','Decisión del pipeline: '+r.decision));
+    card.append(a);
+    [['Qué cambiar en el proyecto',r.recomendacion],['Cómo lo refuerza el pipeline',r.accion_pipeline],['Resultado esperado',r.impacto]].forEach(([t,x])=>{const col=mk('div','pd-rcol');col.append(mk('h5','',t),mk('p','',x));card.append(col)});
+    el.append(card)});
+});
+
+dash.draw('spark',el=>{const h=dash.data('historial');const [,r]=find('indicadores','id='+el.dataset.ref);
+  if(h.status!=='ok'||!h.data.length||!r){el.replaceChildren(document.createTextNode(h.status==='error'?'No se pudo cargar el historial.':''));return}
+  const m=el.dataset.metric,pts=h.data.map(x=>({f:x.fecha,v:+x[m]}));const W=el.clientWidth,H=el.clientHeight||78;if(!W)return;
+  const ml=4,mr=10,mt=8,mb=18;const ext=d3.extent(pts.map(p=>p.v).concat([+r.meta]));const pad=(ext[1]-ext[0])*.18||1;
+  const x=d3.scalePoint().domain(d3.range(pts.length)).range([ml,W-mr]);const y=d3.scaleLinear().domain([ext[0]-pad,ext[1]+pad]).range([H-mb,mt]);
+  const NS='http://www.w3.org/2000/svg';const svg=document.createElementNS(NS,'svg');svg.setAttribute('role','img');
+  svg.setAttribute('aria-label',r.indicador+' en los últimos '+pts.length+' escaneos, frente a la meta');
+  const S=d3.select(svg);
+  S.append('line').attr('x1',ml).attr('x2',W-mr).attr('y1',y(+r.meta)).attr('y2',y(+r.meta)).style('stroke','var(--cds-chart-reference)').style('stroke-dasharray','4 4');
+  S.append('path').attr('d',d3.line().x((p,i)=>x(i)).y(p=>y(p.v))(pts)).style('fill','none').style('stroke',dash.colors[0]).style('stroke-width',2);
+  const last=pts.length-1;const col=r.estado==='ok'?'var(--color-ok)':r.estado==='critico'?'var(--color-bad)':'var(--color-warn)';
+  S.append('circle').attr('cx',x(last)).attr('cy',y(pts[last].v)).attr('r',4).style('fill',col);
+  S.append('text').attr('x',ml).attr('y',H-3).text(fechaCorta(pts[0].f));
+  S.append('text').attr('x',W-mr).attr('y',H-3).attr('text-anchor','end').text(fechaCorta(pts[last].f));
+  S.append('text').attr('x',ml).attr('y',y(+r.meta)+(y(+r.meta)<mt+14?13:-4)).text('meta');
+  const hov=S.append('circle').attr('r',4).style('fill','none').style('stroke',dash.colors[0]).style('stroke-width',2).style('opacity',0);
+  const tip=document.createElement('div');tip.className='pd-tip';tip.hidden=true;
+  S.append('rect').attr('x',0).attr('y',0).attr('width',W).attr('height',H).style('fill','transparent')
+   .on('pointermove',ev=>{const [px]=d3.pointer(ev,svg);let i=0,best=1e9;pts.forEach((p,j)=>{const dd=Math.abs(x(j)-px);if(dd<best){best=dd;i=j}});
+     hov.attr('cx',x(i)).attr('cy',y(pts[i].v)).style('opacity',1);tip.hidden=false;tip.textContent=fechaCorta(pts[i].f)+' · '+fmt(pts[i].v,r.unidad);
+     tip.style.left=Math.min(Math.max(x(i),50),W-50)+'px';tip.style.top=y(pts[i].v)+'px'})
+   .on('pointerleave',()=>{hov.style('opacity',0);tip.hidden=true});
+  el.replaceChildren(svg,tip)});
+}
+</script>
