@@ -3,18 +3,19 @@
  * ---------------------------------------------------------------------------
  * Constructor 3D modular de la Línea de Producción CI/CD al aire libre.
  *
- * Arquitectura:
- * - Modulo desacoplado parametrizable: (scene, stages, options = { originX: 540, originZ: 0, rotY: 0 }).
- * - Explanada urbana de Dubái con juntas, bordes y demarcaciones por fase (A a T).
- * - Banda principal transportadora en X = 540 (Z: -220 a +620).
- * - Banda de retorno en X = 430 con rampas de transferencia.
- * - Pórtico monumental de entrada: «05 · CI/CD · GitHub Actions».
- * - 18 estaciones arquitectónicamente singulares con numeración 3D visible, herramientas y luces de estado.
- * - Flujo continuo de piezas luminosas por origen (Frontend, BD, Backend, Arnés).
- * - 3 Escenarios interactivos: «Cambio aprobado», «Falla en evals», «Rollback».
- * - Gran pantalla final PBR con 22 indicadores del Dashboard de LLMOps (CicdDashboardScreen).
- * - Grupo de volúmenes de vecinos de referencia toggleable («Ver vecinos»).
- * - 60 FPS estables con InstancedMesh y materiales optimizados.
+ * Escala monumental de campus:
+ * - Terreno amplio de campus (6000 × 6000 m) con textura idéntica a Concept 4 (0xcdb488).
+ * - Explanada urbana en losas claras con franjas y demarcación por fase (Z: -250 a +650).
+ * - Banda principal transportadora: 16 m de ancho, elevada 5 m sobre pilares con barandas y rodillos visibles.
+ * - Banda roja de retorno: 8 m de ancho, elevada 3 m en X = 440 (local X = -100) con shunts de conexión.
+ * - Piezas en tránsito: 9 m × 4.5 m × 9 m luminosas y con colores por origen de trabajo.
+ * - Pórtico monumental de entrada: «05 · CI/CD · GitHub Actions» (70 m de ancho × 40 m de alto).
+ * - Arcos Fase B (Estaciones 3 a 10): 40 m de ancho × 30 m de alto con anillos láser de escaneo.
+ * - Estación 11 (Docker): 60 × 35 × 45 m con pistones hidráulicos y patio de contenedores.
+ * - Estación 14 (Aprobación humana): compuerta monumental de 35 m con barrera móvil de 22 m y haz verde.
+ * - Pantalla final (T): 90 × 50 m de pie mirando al frente, con 22 indicadores del Dashboard LLMOps.
+ * - Números 3D gigantes (11 m de alto) y lámparas de estado esféricas (3.6 m de diámetro).
+ * - Volúmenes fantasma de vecinos con opacidad 0.28 y letreros de 18 m.
  */
 
 import * as THREE from 'three';
@@ -46,11 +47,11 @@ export class CicdLineBuilder {
     this.continuousPieces = [];
     this.scenarioPiece = null;
     this.activeScenario = null;
-    this.scenarioState = { elapsed: 0, phase: 0, speed: 1.0 };
+    this.scenarioState = { elapsed: 0, phase: 0, speed: 1.0, currentZ: -215 };
     this.humanApprovalBeam = null;
     this.humanGateBoom = null;
     this.sentryRadar = null;
-    this.dockerPiston = null;
+    this.dockerPistons = [];
     this.canaryPylons = [];
     this.returnBeltTexture = null;
     this.mainBeltTexture = null;
@@ -62,6 +63,7 @@ export class CicdLineBuilder {
 
     // Inicializar subsistemas
     this.initMaterials();
+    this.buildCampusTerrain();
     this.buildEsplanade();
     this.buildConveyorBelts();
     this.buildEntranceGantry();
@@ -77,9 +79,7 @@ export class CicdLineBuilder {
     return this;
   }
 
-  setTimeOfDay(preset) {
-    // Las luces y emisivos reaccionan a la atmósfera
-  }
+  setTimeOfDay(preset) {}
 
   setRoofCutaway() {}
 
@@ -87,6 +87,11 @@ export class CicdLineBuilder {
 
   initMaterials() {
     this.materials = {
+      campusGround: new THREE.MeshStandardMaterial({
+        color: 0xcdb488,
+        roughness: 1.0,
+        metalness: 0.0
+      }),
       esplanadeBase: new THREE.MeshStandardMaterial({
         color: 0xe6e4df,
         roughness: 0.88,
@@ -98,14 +103,14 @@ export class CicdLineBuilder {
         metalness: 0.15
       }),
       darkSteel: new THREE.MeshStandardMaterial({
-        color: 0x1f242d,
-        roughness: 0.5,
-        metalness: 0.6
+        color: 0x1a1e26,
+        roughness: 0.45,
+        metalness: 0.75
       }),
       lightSteel: new THREE.MeshStandardMaterial({
         color: 0x8a929e,
         roughness: 0.35,
-        metalness: 0.75
+        metalness: 0.8
       }),
       goldAccent: new THREE.MeshStandardMaterial({
         color: 0xd4af37,
@@ -114,297 +119,328 @@ export class CicdLineBuilder {
       }),
       safetyYellow: new THREE.MeshStandardMaterial({
         color: 0xf2b705,
-        roughness: 0.5,
-        metalness: 0.1
+        roughness: 0.4,
+        metalness: 0.2
       }),
       warningRed: new THREE.MeshStandardMaterial({
         color: 0xd32f2f,
-        roughness: 0.45,
-        metalness: 0.2
+        roughness: 0.4,
+        metalness: 0.3
       }),
       glassCyan: new THREE.MeshStandardMaterial({
-        color: 0xb2ebf2,
-        roughness: 0.1,
-        metalness: 0.2,
+        color: 0x80deea,
+        roughness: 0.08,
+        metalness: 0.25,
         transparent: true,
-        opacity: 0.38
-      }),
-      lampIdle: new THREE.MeshStandardMaterial({
-        color: 0x606773,
-        emissive: 0x000000,
-        roughness: 0.4
+        opacity: 0.42
       }),
       lampOk: new THREE.MeshStandardMaterial({
         color: 0x16b364,
         emissive: 0x16b364,
-        emissiveIntensity: 1.8,
-        roughness: 0.3
+        emissiveIntensity: 2.8,
+        roughness: 0.2
       }),
       lampRun: new THREE.MeshStandardMaterial({
         color: 0xffb020,
         emissive: 0xffb020,
-        emissiveIntensity: 1.8,
-        roughness: 0.3
+        emissiveIntensity: 2.8,
+        roughness: 0.2
       }),
       lampFail: new THREE.MeshStandardMaterial({
         color: 0xff3b30,
         emissive: 0xff3b30,
-        emissiveIntensity: 2.2,
-        roughness: 0.3
+        emissiveIntensity: 3.2,
+        roughness: 0.2
       }),
       lampInfo: new THREE.MeshStandardMaterial({
         color: 0x00d2ff,
         emissive: 0x00d2ff,
-        emissiveIntensity: 1.8,
-        roughness: 0.3
+        emissiveIntensity: 2.8,
+        roughness: 0.2
       })
     };
   }
 
   createBeltTexture() {
     const canvas = document.createElement('canvas');
-    canvas.width = 256;
-    canvas.height = 64;
+    canvas.width = 512;
+    canvas.height = 128;
     const ctx = canvas.getContext('2d');
     ctx.fillStyle = '#1c2026';
-    ctx.fillRect(0, 0, 256, 64);
-    ctx.fillStyle = '#2b313b';
-    for (let x = 0; x < 256; x += 32) {
-      ctx.fillRect(x, 0, 14, 64);
+    ctx.fillRect(0, 0, 512, 128);
+    ctx.fillStyle = '#2c3340';
+    for (let x = 0; x < 512; x += 40) {
+      ctx.fillRect(x, 0, 18, 128);
     }
-    ctx.fillStyle = 'rgba(255,255,255,0.08)';
-    ctx.fillRect(0, 28, 256, 8);
+    ctx.fillStyle = 'rgba(255,255,255,0.12)';
+    ctx.fillRect(0, 58, 512, 12);
 
     const tex = new THREE.CanvasTexture(canvas);
     tex.wrapS = THREE.RepeatWrapping;
     tex.wrapT = THREE.RepeatWrapping;
-    tex.repeat.set(1, 60);
+    tex.repeat.set(1, 40);
     tex.anisotropy = 8;
     return tex;
   }
 
-  createLabelSprite(text, bgColor = '#0a5cff', fgColor = '#ffffff', height = 2.4, subText = '') {
+  createLabelSprite(text, bgColor = '#0a5cff', fgColor = '#ffffff', height = 11.0, subText = '') {
     const canvas = document.createElement('canvas');
-    canvas.width = 512;
-    canvas.height = subText ? 160 : 110;
+    canvas.width = 1024;
+    canvas.height = subText ? 280 : 190;
     const ctx = canvas.getContext('2d');
 
-    // Fondo redondeado estilo badge
+    // Fondo estilo badge redondeado
     ctx.fillStyle = bgColor;
-    const r = 16;
-    const w = 504;
-    const h = canvas.height - 8;
+    const r = 24;
+    const w = canvas.width - 16;
+    const h = canvas.height - 16;
     ctx.beginPath();
-    ctx.moveTo(4 + r, 4);
-    ctx.arcTo(4 + w, 4, 4 + w, 4 + h, r);
-    ctx.arcTo(4 + w, 4 + h, 4, 4 + h, r);
-    ctx.arcTo(4, 4 + h, 4, 4, r);
-    ctx.arcTo(4, 4, 4 + w, 4, r);
+    ctx.moveTo(8 + r, 8);
+    ctx.arcTo(8 + w, 8, 8 + w, 8 + h, r);
+    ctx.arcTo(8 + w, 8 + h, 8, 8 + h, r);
+    ctx.arcTo(8, 8 + h, 8, 8, r);
+    ctx.arcTo(8, 8, 8 + w, 8, r);
     ctx.closePath();
     ctx.fill();
 
-    ctx.strokeStyle = 'rgba(255,255,255,0.3)';
-    ctx.lineWidth = 3;
+    ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+    ctx.lineWidth = 6;
     ctx.stroke();
 
     ctx.fillStyle = fgColor;
-    ctx.font = '800 48px Figtree, sans-serif';
+    ctx.font = '900 84px Figtree, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(text, 256, subText ? 52 : 55);
+    ctx.fillText(text, canvas.width / 2, subText ? 85 : 95);
 
     if (subText) {
-      ctx.fillStyle = 'rgba(255,255,255,0.85)';
-      ctx.font = '600 28px Figtree, sans-serif';
-      ctx.fillText(subText, 256, 114);
+      ctx.fillStyle = 'rgba(255,255,255,0.92)';
+      ctx.font = '700 44px Figtree, sans-serif';
+      ctx.fillText(subText, canvas.width / 2, 200);
     }
 
     const tex = new THREE.CanvasTexture(canvas);
     tex.colorSpace = THREE.SRGBColorSpace || 'srgb';
-    const mat = new THREE.SpriteMaterial({ map: tex, transparent: true });
+    const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false });
     const sprite = new THREE.Sprite(mat);
     sprite.scale.set((canvas.width / canvas.height) * height, height, 1);
     return sprite;
   }
 
-  buildEsplanade() {
-    // Explanada de Dubái: ancho de x = -150 a +110 en coordenadas locales (x = 390 a 650 en campus)
-    // Largo de z = -260 a +650 (910 m!)
-    const totalLength = 910;
-    const totalWidth = 260; // cubre desde return belt (430) hasta stations este (600) con holgura
-    const localCenterX = -20; // x = 520 en campus
-    const localCenterZ = 195;
+  buildCampusTerrain() {
+    // Terreno amplio de campus de 6000 × 6000 m con color y rugosidad exactos a Concept 4 (0xcdb488)
+    const terrainGeo = new THREE.PlaneGeometry(6000, 6000, 1, 1);
+    terrainGeo.rotateX(-Math.PI / 2);
+    const terrain = new THREE.Mesh(terrainGeo, this.materials.campusGround);
+    terrain.position.set(0, -0.5, 200);
+    terrain.receiveShadow = true;
+    this.root.add(terrain);
+  }
 
-    // Piso base en losas claras
-    const floorGeo = new THREE.PlaneGeometry(totalWidth, totalLength, 26, 91);
+  buildEsplanade() {
+    // Explanada urbana en losas de travertino claro: ancho 280 m (x = -150 a +130 en local), largo 920 m (z = -250 a +670)
+    const totalLength = 920;
+    const totalWidth = 280;
+    const localCenterX = -10; // campus X = 530
+    const localCenterZ = 210;
+
+    const floorGeo = new THREE.PlaneGeometry(totalWidth, totalLength, 28, 92);
     floorGeo.rotateX(-Math.PI / 2);
     const floorMesh = new THREE.Mesh(floorGeo, this.materials.esplanadeBase);
-    floorMesh.position.set(localCenterX, 0, localCenterZ);
+    floorMesh.position.set(localCenterX, 0.0, localCenterZ);
     floorMesh.receiveShadow = true;
     this.root.add(floorMesh);
 
     // Cordones de delimitación lateral
-    const curbGeo = new THREE.BoxGeometry(2, 0.45, totalLength);
+    const curbGeo = new THREE.BoxGeometry(3.0, 0.6, totalLength);
     const curbLeft = new THREE.Mesh(curbGeo, this.materials.esplanadeBorder);
-    curbLeft.position.set(localCenterX - totalWidth / 2, 0.22, localCenterZ);
+    curbLeft.position.set(localCenterX - totalWidth / 2, 0.3, localCenterZ);
     this.root.add(curbLeft);
 
     const curbRight = new THREE.Mesh(curbGeo, this.materials.esplanadeBorder);
-    curbRight.position.set(localCenterX + totalWidth / 2, 0.22, localCenterZ);
+    curbRight.position.set(localCenterX + totalWidth / 2, 0.3, localCenterZ);
     this.root.add(curbRight);
 
-    // Franjas de color y juntas metálicas por cada Fase
+    // Franjas de color, juntas transversales de acero y 20 m de explanada vacía entre fases
     Object.values(CICD_PHASES).forEach(phase => {
       const pLen = phase.zEnd - phase.zStart;
       const pMat = new THREE.MeshStandardMaterial({
         color: phase.color,
-        roughness: 0.6,
-        metalness: 0.3
+        roughness: 0.5,
+        metalness: 0.35
       });
 
-      // Cinta longitudinal de color bajo la banda
-      const ribbonGeo = new THREE.BoxGeometry(6, 0.08, pLen);
+      // Cinta longitudinal de color bajo la banda principal
+      const ribbonGeo = new THREE.BoxGeometry(18, 0.12, pLen);
       const ribbon = new THREE.Mesh(ribbonGeo, pMat);
-      ribbon.position.set(0, 0.04, (phase.zStart + phase.zEnd) / 2);
+      ribbon.position.set(0, 0.06, (phase.zStart + phase.zEnd) / 2);
       this.root.add(ribbon);
 
-      // Líneas de cruce transversal al inicio y final de fase
-      const jointGeo = new THREE.BoxGeometry(totalWidth - 10, 0.1, 1.2);
+      // Juntas transversales de acero oscuro al inicio y al final de cada fase
+      const jointGeo = new THREE.BoxGeometry(totalWidth - 10, 0.2, 2.5);
       const startJoint = new THREE.Mesh(jointGeo, this.materials.darkSteel);
-      startJoint.position.set(localCenterX, 0.05, phase.zStart);
+      startJoint.position.set(localCenterX, 0.1, phase.zStart);
       this.root.add(startJoint);
 
       const endJoint = new THREE.Mesh(jointGeo, this.materials.darkSteel);
-      endJoint.position.set(localCenterX, 0.05, phase.zEnd);
+      endJoint.position.set(localCenterX, 0.1, phase.zEnd);
       this.root.add(endJoint);
 
-      // Rótulo de fase sobre el suelo en relieve discreto
+      // Rótulo monumental de fase sobre la explanada
       const phaseSign = this.createLabelSprite(
-        `${phase.key} · ${phase.techWord.toUpperCase()}`,
+        `FASE ${phase.key} · ${phase.techWord.toUpperCase()}`,
         phase.color,
         '#ffffff',
-        3.5,
+        8.0,
         phase.name
       );
-      phaseSign.position.set(24, 2.5, phase.zStart + 12);
+      phaseSign.position.set(38, 5.0, phase.zStart + 16);
       this.root.add(phaseSign);
     });
   }
 
   buildConveyorBelts() {
-    // 1. Banda Principal en X = 0 (x = 540 campus)
-    const beltLen = 845;
-    const beltZCenter = 195; // de -228 a +617
-    const beltY = 1.35;
-    const beltWidth = 3.2;
+    // =========================================================================
+    // 1. BANDA PRINCIPAL: 16 m de ancho, elevada 5 m sobre pilares
+    // =========================================================================
+    const beltLen = 840;
+    const beltZCenter = 200; // de -220 a +620
+    const beltY = 5.0;
+    const beltWidth = 16.0;
 
     this.mainBeltTexture = this.createBeltTexture();
     const beltMat = new THREE.MeshStandardMaterial({
-      color: 0x444b56,
-      roughness: 0.75,
-      metalness: 0.1,
+      color: 0x3e4550,
+      roughness: 0.7,
+      metalness: 0.15,
       map: this.mainBeltTexture
     });
 
-    const mainBeltGeo = new THREE.BoxGeometry(beltWidth, 0.15, beltLen);
+    const mainBeltGeo = new THREE.BoxGeometry(beltWidth, 0.3, beltLen);
     const mainBelt = new THREE.Mesh(mainBeltGeo, beltMat);
     mainBelt.position.set(0, beltY, beltZCenter);
     mainBelt.receiveShadow = true;
     this.root.add(mainBelt);
 
-    // Marco portante de acero
-    const frameGeo = new THREE.BoxGeometry(beltWidth + 0.6, 0.45, beltLen);
+    // Marco portante de acero estructural oscuro
+    const frameGeo = new THREE.BoxGeometry(beltWidth + 1.6, 1.0, beltLen);
     const mainFrame = new THREE.Mesh(frameGeo, this.materials.darkSteel);
-    mainFrame.position.set(0, beltY - 0.28, beltZCenter);
+    mainFrame.position.set(0, beltY - 0.65, beltZCenter);
     mainFrame.castShadow = true;
     mainFrame.receiveShadow = true;
     this.root.add(mainFrame);
 
-    // Bordes de seguridad amarillos
-    const yellowRailGeo = new THREE.BoxGeometry(0.25, 0.28, beltLen);
-    const leftYellowRail = new THREE.Mesh(yellowRailGeo, this.materials.safetyYellow);
-    leftYellowRail.position.set(-(beltWidth / 2 + 0.15), beltY + 0.14, beltZCenter);
-    this.root.add(leftYellowRail);
+    // Barandas de seguridad amarillas industriales con rodapié y pasamanos
+    const railXOffset = beltWidth / 2 + 0.6;
+    const railMat = this.materials.safetyYellow;
 
-    const rightYellowRail = new THREE.Mesh(yellowRailGeo, this.materials.safetyYellow);
-    rightYellowRail.position.set(beltWidth / 2 + 0.15, beltY + 0.14, beltZCenter);
-    this.root.add(rightYellowRail);
+    const leftCurb = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.6, beltLen), railMat);
+    leftCurb.position.set(-railXOffset, beltY + 0.3, beltZCenter);
+    this.root.add(leftCurb);
 
-    // Pilares de soporte instanciados para la banda principal
-    const pylonGeo = new THREE.CylinderGeometry(0.25, 0.35, beltY - 0.5, 12);
-    const numPylons = Math.floor(beltLen / 12);
+    const rightCurb = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.6, beltLen), railMat);
+    rightCurb.position.set(railXOffset, beltY + 0.3, beltZCenter);
+    this.root.add(rightCurb);
+
+    const leftHandrail = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.2, beltLen), railMat);
+    leftHandrail.position.set(-railXOffset, beltY + 1.6, beltZCenter);
+    this.root.add(leftHandrail);
+
+    const rightHandrail = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.2, beltLen), railMat);
+    rightHandrail.position.set(railXOffset, beltY + 1.6, beltZCenter);
+    this.root.add(rightHandrail);
+
+    // Pilares de soporte instanciados para la banda principal (altura 4.5 m)
+    const pylonGeo = new THREE.CylinderGeometry(0.85, 1.15, beltY - 0.6, 16);
+    const numPylons = Math.floor(beltLen / 18);
     const pylonMesh = new THREE.InstancedMesh(pylonGeo, this.materials.darkSteel, numPylons * 2);
     const pylonMatrix = new THREE.Matrix4();
 
     for (let i = 0; i < numPylons; i++) {
-      const pz = -225 + i * 12;
+      const pz = -220 + i * 18;
       // Izquierda
-      pylonMatrix.setPosition(-(beltWidth / 2 + 0.1), (beltY - 0.5) / 2, pz);
+      pylonMatrix.setPosition(-(beltWidth / 2 - 0.5), (beltY - 0.6) / 2, pz);
       pylonMesh.setMatrixAt(i * 2, pylonMatrix);
       // Derecha
-      pylonMatrix.setPosition(beltWidth / 2 + 0.1, (beltY - 0.5) / 2, pz);
+      pylonMatrix.setPosition(beltWidth / 2 - 0.5, (beltY - 0.6) / 2, pz);
       pylonMesh.setMatrixAt(i * 2 + 1, pylonMatrix);
     }
     pylonMesh.instanceMatrix.needsUpdate = true;
     pylonMesh.castShadow = true;
     this.root.add(pylonMesh);
 
-    // Rodillos giratorios instanciados
-    const rollerGeo = new THREE.CylinderGeometry(0.12, 0.12, beltWidth - 0.2, 12);
+    // Rodillos giratorios instanciados visibles a lo largo de la banda
+    const rollerGeo = new THREE.CylinderGeometry(0.4, 0.4, beltWidth - 0.6, 16);
     rollerGeo.rotateZ(Math.PI / 2);
-    const numRollers = Math.floor(beltLen / 2.5);
+    const numRollers = Math.floor(beltLen / 5.0);
     this.rollerMesh = new THREE.InstancedMesh(rollerGeo, this.materials.lightSteel, numRollers);
     const rollerMatrix = new THREE.Matrix4();
     for (let i = 0; i < numRollers; i++) {
-      const rz = -225 + i * 2.5;
-      rollerMatrix.setPosition(0, beltY - 0.08, rz);
+      const rz = -220 + i * 5.0;
+      rollerMatrix.setPosition(0, beltY - 0.2, rz);
       this.rollerMesh.setMatrixAt(i, rollerMatrix);
     }
     this.rollerMesh.instanceMatrix.needsUpdate = true;
     this.root.add(this.rollerMesh);
 
-    // 2. Banda de Retorno en X = -110 (x = 430 campus)
-    // Corre desde z = +540 hacia z = -230
-    const returnLen = 770;
-    const returnZCenter = 155;
-    const returnX = -110;
-    const returnY = 1.15;
-    const returnWidth = 2.4;
+    // =========================================================================
+    // 2. BANDA ROJA DE RETORNO: 8 m de ancho, elevada 3 m en X = 440 (local -100)
+    // =========================================================================
+    const returnLen = 760;
+    const returnZCenter = 160;
+    const returnX = -100; // campus X = 440
+    const returnY = 3.0;
+    const returnWidth = 8.0;
 
     this.returnBeltTexture = this.createBeltTexture();
     const returnBeltMat = new THREE.MeshStandardMaterial({
-      color: 0x3d2020,
-      roughness: 0.7,
+      color: 0x421d1d,
+      roughness: 0.65,
       metalness: 0.2,
       map: this.returnBeltTexture
     });
 
-    const returnBeltGeo = new THREE.BoxGeometry(returnWidth, 0.12, returnLen);
+    const returnBeltGeo = new THREE.BoxGeometry(returnWidth, 0.25, returnLen);
     const returnBelt = new THREE.Mesh(returnBeltGeo, returnBeltMat);
     returnBelt.position.set(returnX, returnY, returnZCenter);
     this.root.add(returnBelt);
 
-    const returnFrameGeo = new THREE.BoxGeometry(returnWidth + 0.4, 0.35, returnLen);
+    const returnFrameGeo = new THREE.BoxGeometry(returnWidth + 1.2, 0.8, returnLen);
     const returnFrame = new THREE.Mesh(returnFrameGeo, this.materials.warningRed);
-    returnFrame.position.set(returnX, returnY - 0.22, returnZCenter);
+    returnFrame.position.set(returnX, returnY - 0.5, returnZCenter);
     this.root.add(returnFrame);
 
-    // Rótulo aéreo de la banda de retorno
+    // Pilares instanciados banda de retorno (altura 2.6 m)
+    const retPylonGeo = new THREE.CylinderGeometry(0.55, 0.75, returnY - 0.4, 12);
+    const numRetPylons = Math.floor(returnLen / 18);
+    const retPylonMesh = new THREE.InstancedMesh(retPylonGeo, this.materials.darkSteel, numRetPylons * 2);
+    const retMatrix = new THREE.Matrix4();
+    for (let i = 0; i < numRetPylons; i++) {
+      const pz = -220 + i * 18;
+      retMatrix.setPosition(returnX - 3.2, (returnY - 0.4) / 2, pz);
+      retPylonMesh.setMatrixAt(i * 2, retMatrix);
+      retMatrix.setPosition(returnX + 3.2, (returnY - 0.4) / 2, pz);
+      retPylonMesh.setMatrixAt(i * 2 + 1, retMatrix);
+    }
+    retPylonMesh.instanceMatrix.needsUpdate = true;
+    this.root.add(retPylonMesh);
+
+    // Rótulo aéreo de la banda roja de retorno
     const returnSign = this.createLabelSprite(
       'BANDA ROJA DE RETORNO (ROLLBACK & RECHAZO)',
       '#d32f2f',
       '#ffffff',
-      2.8,
-      'Canal de desvío hacia hangares constructores'
+      7.0,
+      'CANAL DE DESVÍO A HANGARES CONSTRUCTORES'
     );
-    returnSign.position.set(returnX, 5.5, -120);
+    returnSign.position.set(returnX, 14.0, -110);
     this.root.add(returnSign);
 
-    // Rampas diagonales de desvío (Shunts) hacia la banda de retorno
-    // Shunt 1: desde Estación 9 (Evals fail, z = 100) hasta x = -110
-    this.buildTransferChute(0, 100, returnX, 115, '#d81b60');
-    // Shunt 2: desde Estación 17 (Rollback, z = 520) hasta x = -110
-    this.buildTransferChute(0, 520, returnX, 535, '#6d4aff');
+    // Rampas de transferencia (Shunts) monumentales (ancho 6 m, conectan Y: 5.0 a Y: 3.0)
+    // Shunt 1: desde Estación 9 (Evals fail, z = 100) hasta x = -100
+    this.buildTransferChute(0, 100, returnX, 125, '#d81b60');
+    // Shunt 2: desde Estación 17 (Rollback, z = 520) hasta x = -100
+    this.buildTransferChute(0, 520, returnX, 545, '#6d4aff');
   }
 
   buildTransferChute(xStart, zStart, xEnd, zEnd, colorHex) {
@@ -413,38 +449,45 @@ export class CicdLineBuilder {
     const length = Math.hypot(dx, dz);
     const angle = Math.atan2(dx, dz);
 
-    const chuteGeo = new THREE.BoxGeometry(2.2, 0.15, length);
+    const chuteGeo = new THREE.BoxGeometry(6.0, 0.35, length);
     const chuteMat = new THREE.MeshStandardMaterial({
-      color: 0x222730,
-      roughness: 0.6,
-      metalness: 0.4
+      color: 0x1f242d,
+      roughness: 0.5,
+      metalness: 0.5
     });
     const chute = new THREE.Mesh(chuteGeo, chuteMat);
-    chute.position.set((xStart + xEnd) / 2, 1.25, (zStart + zEnd) / 2);
+    chute.position.set((xStart + xEnd) / 2, 4.0, (zStart + zEnd) / 2);
     chute.rotation.y = angle;
     this.root.add(chute);
 
-    // Riel guía luminoso
-    const railGeo = new THREE.BoxGeometry(0.18, 0.3, length);
+    // Rieles laterales luminosos
+    const railGeo = new THREE.BoxGeometry(0.4, 0.8, length);
     const railMat = new THREE.MeshStandardMaterial({
       color: colorHex,
       emissive: colorHex,
-      emissiveIntensity: 1.2
+      emissiveIntensity: 2.2
     });
-    const rail = new THREE.Mesh(railGeo, railMat);
-    rail.position.set((xStart + xEnd) / 2, 1.45, (zStart + zEnd) / 2);
-    rail.rotation.y = angle;
-    this.root.add(rail);
+    const railLeft = new THREE.Mesh(railGeo, railMat);
+    railLeft.position.set((xStart + xEnd) / 2 - Math.cos(angle) * 3.0, 4.4, (zStart + zEnd) / 2 + Math.sin(angle) * 3.0);
+    railLeft.rotation.y = angle;
+    this.root.add(railLeft);
+
+    const railRight = new THREE.Mesh(railGeo, railMat);
+    railRight.position.set((xStart + xEnd) / 2 + Math.cos(angle) * 3.0, 4.4, (zStart + zEnd) / 2 - Math.sin(angle) * 3.0);
+    railRight.rotation.y = angle;
+    this.root.add(railRight);
   }
 
   buildEntranceGantry() {
-    // Monumental pórtico de entrada en Z = -225
+    // =========================================================================
+    // PÓRTICO MONUMENTAL: 70 m de ancho × 40 m de alto en Z = -225
+    // =========================================================================
     const gantry = new THREE.Group();
     gantry.position.set(0, 0, -225);
 
-    const gantryWidth = 26;
-    const gantryHeight = 16;
-    const pillarGeo = new THREE.BoxGeometry(2.2, gantryHeight, 2.8);
+    const gantryWidth = 70;
+    const gantryHeight = 40;
+    const pillarGeo = new THREE.BoxGeometry(5.0, gantryHeight, 6.0);
 
     const leftPillar = new THREE.Mesh(pillarGeo, this.materials.darkSteel);
     leftPillar.position.set(-gantryWidth / 2, gantryHeight / 2, 0);
@@ -456,43 +499,43 @@ export class CicdLineBuilder {
     rightPillar.castShadow = true;
     gantry.add(rightPillar);
 
-    // Viga superior transversal
-    const beamGeo = new THREE.BoxGeometry(gantryWidth + 3, 2.8, 3.2);
+    // Viga superior transversal colosal
+    const beamGeo = new THREE.BoxGeometry(gantryWidth + 6.0, 6.0, 7.0);
     const topBeam = new THREE.Mesh(beamGeo, this.materials.darkSteel);
-    topBeam.position.set(0, gantryHeight - 1.4, 0);
+    topBeam.position.set(0, gantryHeight - 3.0, 0);
     topBeam.castShadow = true;
     gantry.add(topBeam);
 
-    // Borde luminoso en azul Fase A (Trigger)
-    const neonGeo = new THREE.BoxGeometry(gantryWidth + 3.2, 0.4, 0.4);
+    // Franja neón azul (Trigger / Fase A)
+    const neonGeo = new THREE.BoxGeometry(gantryWidth + 6.2, 1.2, 1.0);
     const neonMat = new THREE.MeshStandardMaterial({
       color: 0x0a5cff,
       emissive: 0x0a5cff,
-      emissiveIntensity: 2.2
+      emissiveIntensity: 2.8
     });
     const neonStrip = new THREE.Mesh(neonGeo, neonMat);
-    neonStrip.position.set(0, gantryHeight - 0.2, 1.7);
+    neonStrip.position.set(0, gantryHeight - 0.5, 3.6);
     gantry.add(neonStrip);
 
-    // Letrero monumental: «05 · CI/CD · GitHub Actions»
+    // Rótulo monumental: «05 · CI/CD · GitHub Actions»
     const signSprite = this.createLabelSprite(
       '05 · CI/CD · GitHub Actions',
       '#0a5cff',
       '#ffffff',
-      4.2,
+      9.5,
       'LÍNEA DE PRODUCCIÓN CONTINUA · DEVMINUS'
     );
-    signSprite.position.set(0, gantryHeight + 2.2, 0);
+    signSprite.position.set(0, gantryHeight + 5.5, 0);
     gantry.add(signSprite);
 
-    // Luces de baliza de entrada
-    const beaconGeo = new THREE.SphereGeometry(0.5, 16, 16);
+    // Luces de baliza de entrada de 3 m
+    const beaconGeo = new THREE.SphereGeometry(1.8, 20, 20);
     const leftBeacon = new THREE.Mesh(beaconGeo, this.materials.lampOk);
-    leftBeacon.position.set(-gantryWidth / 2, gantryHeight + 0.6, 0);
+    leftBeacon.position.set(-gantryWidth / 2, gantryHeight + 3.0, 0);
     gantry.add(leftBeacon);
 
     const rightBeacon = new THREE.Mesh(beaconGeo, this.materials.lampOk);
-    rightBeacon.position.set(gantryWidth / 2, gantryHeight + 0.6, 0);
+    rightBeacon.position.set(gantryWidth / 2, gantryHeight + 3.0, 0);
     gantry.add(rightBeacon);
 
     this.root.add(gantry);
@@ -512,26 +555,26 @@ export class CicdLineBuilder {
       const phase = CICD_PHASES[st.phase];
       const phaseColor = phase.color;
 
-      // 1. Número 3D / Billboard gigante
+      // 1. Número 3D / Billboard gigante: 11 m de alto
       const numSprite = this.createLabelSprite(
         String(st.num).padStart(2, '0'),
         phaseColor,
         '#ffffff',
-        2.8,
+        11.0,
         st.name.toUpperCase()
       );
-      numSprite.position.set(0, 11.5, 0);
+      numSprite.position.set(0, 36.0, 0);
       stationGroup.add(numSprite);
 
-      // 2. Lámpara de estado
-      const lampGeo = new THREE.SphereGeometry(0.55, 20, 16);
+      // 2. Lámpara de estado esférica de 3.6 m de diámetro (radio 1.8 m)
+      const lampGeo = new THREE.SphereGeometry(1.8, 24, 24);
       const lampMat = this.materials.lampOk.clone();
       const lamp = new THREE.Mesh(lampGeo, lampMat);
-      lamp.position.set(0, 9.8, 0);
+      lamp.position.set(0, 31.0, 0);
       stationGroup.add(lamp);
       this.stationLamps.set(st.num, lamp);
 
-      // 3. Estructura arquitectónica propia por estación
+      // 3. Estructura arquitectónica propia de 25 a 45 m de alto
       this.buildStationSpecificArchitecture(stationGroup, st, phaseColor);
 
       this.root.add(stationGroup);
@@ -543,46 +586,47 @@ export class CicdLineBuilder {
     const num = st.num;
     const archMat = new THREE.MeshStandardMaterial({
       color: phaseColor,
-      roughness: 0.45,
-      metalness: 0.4
+      roughness: 0.4,
+      metalness: 0.5
     });
 
     switch (num) {
       case 1: {
-        // Disparador: Torre de control con esfera pulsante
-        const base = new THREE.Mesh(new THREE.CylinderGeometry(2.5, 3.2, 5, 16), this.materials.darkSteel);
-        base.position.set(0, 2.5, 0);
+        // Disparador: Torre de control aerodinámica de 36 m de alto con esfera pulsante gigante
+        const base = new THREE.Mesh(new THREE.CylinderGeometry(7.0, 9.5, 26, 24), this.materials.darkSteel);
+        base.position.set(0, 13, 0);
+        base.castShadow = true;
         group.add(base);
 
-        const sphere = new THREE.Mesh(new THREE.SphereGeometry(1.6, 24, 24), new THREE.MeshStandardMaterial({
+        const domeSphere = new THREE.Mesh(new THREE.SphereGeometry(6.0, 32, 32), new THREE.MeshStandardMaterial({
           color: 0x0a5cff,
           emissive: 0x0a5cff,
-          emissiveIntensity: 1.5,
-          roughness: 0.2
+          emissiveIntensity: 2.2,
+          roughness: 0.15
         }));
-        sphere.position.set(0, 6.2, 0);
-        group.add(sphere);
-        this.animatedObjects.push({ obj: sphere, type: 'pulse', speed: 2 });
+        domeSphere.position.set(0, 27, 0);
+        group.add(domeSphere);
+        this.animatedObjects.push({ obj: domeSphere, type: 'pulse', speed: 2.0 });
         break;
       }
 
       case 2: {
-        // Preparación: Pórtico con brazo robótico y anillo uv sync
-        const arch = this.createArch(8, 7.5, archMat);
+        // Preparación: Pórtico industrial de 32 m de alto con anillos toroidales concéntricos uv sync
+        const arch = this.createArch(40, 32, archMat);
         group.add(arch);
 
-        const ring = new THREE.Mesh(new THREE.TorusGeometry(2.2, 0.15, 16, 48), new THREE.MeshStandardMaterial({
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(12, 0.8, 16, 48), new THREE.MeshStandardMaterial({
           color: 0x00d2ff,
           emissive: 0x00d2ff,
-          emissiveIntensity: 1.8
+          emissiveIntensity: 2.4
         }));
-        ring.position.set(0, 2.8, 0);
+        ring.position.set(0, 12, 0);
         ring.rotation.x = Math.PI / 2;
         group.add(ring);
         break;
       }
 
-      // Estaciones 3 a 10: Arcos de inspección en Fase B
+      // Estaciones 3 a 10: Pórticos de 30 m de alto × 40 m de ancho en Fase B
       case 3: // Estilo y tipos
       case 4: // Secretos
       case 5: // Semgrep SAST
@@ -593,122 +637,149 @@ export class CicdLineBuilder {
       case 10: // Revisor LLM
       {
         const isBig = num === 8 || num === 9;
-        const archWidth = isBig ? 9.5 : 8.2;
-        const archHeight = isBig ? 8.8 : 7.6;
+        const archWidth = 40.0;
+        const archHeight = isBig ? 33.0 : 30.0;
         const arch = this.createArch(archWidth, archHeight, archMat);
         group.add(arch);
 
-        // Anillo / escáner láser central
+        // Anillo de escaneo láser colosal (radio 13 m, atraviesa la banda de 16 m)
+        const laserColor = num === 10 ? 0x00d2ff : 0xd81b60;
         const laserMat = new THREE.MeshStandardMaterial({
-          color: num === 10 ? 0x00d2ff : 0xd81b60,
-          emissive: num === 10 ? 0x00d2ff : 0xd81b60,
-          emissiveIntensity: 1.4,
+          color: laserColor,
+          emissive: laserColor,
+          emissiveIntensity: 2.5,
           transparent: num === 10,
-          opacity: num === 10 ? 0.65 : 1.0
+          opacity: num === 10 ? 0.75 : 1.0
         });
-        const scanRing = new THREE.Mesh(new THREE.TorusGeometry(isBig ? 2.5 : 2.0, 0.12, 16, 48), laserMat);
-        scanRing.position.set(0, 3.0, 0);
+        const scanRing = new THREE.Mesh(new THREE.TorusGeometry(isBig ? 14.0 : 12.5, 0.65, 16, 64), laserMat);
+        scanRing.position.set(0, 10.0, 0);
         group.add(scanRing);
 
         if (num === 9) {
-          // Brazo desviador para fallas en evals
-          const arm = new THREE.Mesh(new THREE.BoxGeometry(0.3, 1.2, 3.2), this.materials.warningRed);
-          arm.position.set(1.6, 2.2, 0);
+          // Brazo desviador hidráulico para fallas en evals
+          const arm = new THREE.Mesh(new THREE.BoxGeometry(1.5, 4.5, 16.0), this.materials.warningRed);
+          arm.position.set(6.5, 7.5, 0);
           group.add(arm);
         }
         break;
       }
 
       case 11: {
-        // Empaquetado: Gran nave de ensamblaje Docker (40 m largo, 16 m alto, 22 m ancho)
-        const dockHouse = new THREE.Mesh(new THREE.BoxGeometry(18, 14, 32), new THREE.MeshStandardMaterial({
-          color: 0x242a35,
-          roughness: 0.5,
-          metalness: 0.5
+        // Empaquetado: Nave monumental Docker: 60 × 35 × 45 m (la pieza más grande de la línea)
+        // Ancho transversal 35 m, alto 45 m, largo Z 60 m
+        const dockHouse = new THREE.Mesh(new THREE.BoxGeometry(35, 45, 60), new THREE.MeshStandardMaterial({
+          color: 0x1f2733,
+          roughness: 0.45,
+          metalness: 0.55
         }));
-        dockHouse.position.set(0, 7, 0);
+        dockHouse.position.set(0, 22.5, 0);
+        dockHouse.castShadow = true;
         group.add(dockHouse);
 
-        // Prensa hidráulica vertical
-        this.dockerPiston = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.2, 6, 20), this.materials.lightSteel);
-        this.dockerPiston.position.set(0, 10, 0);
-        group.add(this.dockerPiston);
+        // Pistones hidráulicos verticales gigantes (diámetro 3 m)
+        for (let p = -1; p <= 1; p += 2) {
+          const piston = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.5, 16, 24), this.materials.lightSteel);
+          piston.position.set(p * 8, 30, 0);
+          group.add(piston);
+          this.dockerPistons.push(piston);
+        }
 
-        // Estante lateral con contenedores Docker
-        const shelfGroup = new THREE.Group();
-        shelfGroup.position.set(16, 0, 0);
-        for (let row = 0; row < 3; row++) {
+        // Patio lateral de contenedores apilados en el flanco este (x = +35)
+        const containerYard = new THREE.Group();
+        containerYard.position.set(28, 0, 0);
+        const colors = [0x1d3557, 0x457b9d, 0xe63946, 0x2a9d8f];
+        for (let row = 0; row < 4; row++) {
           for (let col = 0; col < 3; col++) {
-            const crate = new THREE.Mesh(new THREE.BoxGeometry(3.6, 2.8, 6.2), new THREE.MeshStandardMaterial({
-              color: 0x1d3557,
+            const crateMat = new THREE.MeshStandardMaterial({
+              color: colors[(row + col) % colors.length],
               roughness: 0.4,
               metalness: 0.6
-            }));
-            crate.position.set(0, 1.6 + row * 3.4, -8 + col * 8);
-            shelfGroup.add(crate);
+            });
+            const crate = new THREE.Mesh(new THREE.BoxGeometry(6.5, 5.0, 14.0), crateMat);
+            crate.position.set(0, 2.5 + row * 5.2, -18 + col * 18);
+            containerYard.add(crate);
           }
         }
-        group.add(shelfGroup);
+        group.add(containerYard);
         break;
       }
 
       case 12: {
-        // Staging: Módulo de pruebas con cristal
-        const stagingBox = new THREE.Mesh(new THREE.BoxGeometry(10, 7, 14), this.materials.glassCyan);
-        stagingBox.position.set(0, 3.5, 0);
+        // Staging: Pabellón modular de pruebas con cristal reflectante de 28 m de alto
+        const stagingBox = new THREE.Mesh(new THREE.BoxGeometry(32, 28, 30), this.materials.glassCyan);
+        stagingBox.position.set(0, 14, 0);
         group.add(stagingBox);
+
+        // Estructura interior de soporte
+        const innerFrame = this.createArch(34, 29, this.materials.darkSteel);
+        group.add(innerFrame);
         break;
       }
 
       case 13: {
-        // Smoke tests (Playwright): Sonda robótica
-        const probeTower = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.6, 7, 16), this.materials.lightSteel);
-        probeTower.position.set(0, 5.5, 0);
+        // Smoke tests (Playwright): Sonda robótica telescópica de 34 m de alto
+        const probeTower = new THREE.Mesh(new THREE.CylinderGeometry(1.8, 3.2, 34, 20), this.materials.lightSteel);
+        probeTower.position.set(0, 17, 0);
         group.add(probeTower);
+
+        const sensorHead = new THREE.Mesh(new THREE.SphereGeometry(3.5, 20, 20), new THREE.MeshStandardMaterial({
+          color: 0x00d2ff,
+          emissive: 0x00d2ff,
+          emissiveIntensity: 2.2
+        }));
+        sensorHead.position.set(0, 34, 0);
+        group.add(sensorHead);
         break;
       }
 
       case 14: {
-        // Aprobación Humana: Barrera de paso y haz al centro del campus
-        const booth = new THREE.Mesh(new THREE.BoxGeometry(4, 5, 4), this.materials.darkSteel);
-        booth.position.set(-6, 2.5, 0);
+        // Aprobación Humana: Compuerta monumental de 35 m de alto con barrera móvil de 22 m
+        const gateArch = this.createArch(42, 35, this.materials.darkSteel);
+        group.add(gateArch);
+
+        // Caseta de control lateral suspendida
+        const booth = new THREE.Mesh(new THREE.BoxGeometry(8, 10, 8), this.materials.darkSteel);
+        booth.position.set(-24, 16, 0);
         group.add(booth);
 
-        // Barrera móvil
-        this.humanGateBoom = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.35, 7.5), this.materials.warningRed);
-        this.humanGateBoom.position.set(0, 2.8, 0);
+        // Barrera móvil de 22 m cruzando la banda completa
+        this.humanGateBoom = new THREE.Mesh(new THREE.BoxGeometry(0.8, 1.2, 22), this.materials.warningRed);
+        this.humanGateBoom.position.set(0, 7.5, 0);
         this.humanGateBoom.rotation.y = Math.PI / 2;
         group.add(this.humanGateBoom);
 
-        // Haz luminoso hacia el centro del campus (0, 0)
-        const beamGeo = new THREE.CylinderGeometry(0.3, 0.3, 500, 12);
+        // Haz luminoso colosal hacia el centro del campus (0, 0)
+        const beamGeo = new THREE.CylinderGeometry(0.8, 0.8, 650, 16);
         beamGeo.rotateZ(Math.PI / 2);
         const beamMat = new THREE.MeshStandardMaterial({
           color: 0x00e676,
           emissive: 0x00e676,
-          emissiveIntensity: 2.5,
+          emissiveIntensity: 3.5,
           transparent: true,
-          opacity: 0.6
+          opacity: 0.75
         });
         this.humanApprovalBeam = new THREE.Mesh(beamGeo, beamMat);
-        // Apuntar hacia el centro del campus: en coords locales apunta hacia (-540, 0, -380)
-        this.humanApprovalBeam.position.set(-270, 4, -190);
+        this.humanApprovalBeam.position.set(-325, 12, -225);
         this.humanApprovalBeam.rotation.y = Math.atan2(-380, -540);
         group.add(this.humanApprovalBeam);
         break;
       }
 
       case 15: {
-        // Despliegue producción (Canary): 10 pilones de tráfico progresivo (10% a 100%)
+        // Despliegue producción (Canary): 10 torres de tráfico progresivo (18 a 28 m)
         const canaryGroup = new THREE.Group();
         canaryGroup.position.set(0, 0, 0);
         for (let i = 0; i < 10; i++) {
-          const pylon = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.25, 2.5, 12), new THREE.MeshStandardMaterial({
-            color: 0x16b364,
-            emissive: 0x16b364,
-            emissiveIntensity: 1.5
-          }));
-          pylon.position.set(-5 + i * 1.1, 1.25, 3.5);
+          const height = 18 + i * 1.1;
+          const pylon = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.8, 1.2, height, 16),
+            new THREE.MeshStandardMaterial({
+              color: 0x16b364,
+              emissive: 0x16b364,
+              emissiveIntensity: 1.8 + i * 0.15
+            })
+          );
+          pylon.position.set(-22 + i * 4.9, height / 2, 10);
           canaryGroup.add(pylon);
           this.canaryPylons.push(pylon);
         }
@@ -717,19 +788,19 @@ export class CicdLineBuilder {
       }
 
       case 16: {
-        // Verificación posterior: Antena parabólica de radar giratoria (Sentry)
-        const tower = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 1.4, 22, 16), this.materials.darkSteel);
-        tower.position.set(0, 11, 0);
+        // Verificación posterior: Torre de observación de 42 m con radar parabólico gigante (Sentry)
+        const tower = new THREE.Mesh(new THREE.CylinderGeometry(2.5, 4.5, 42, 24), this.materials.darkSteel);
+        tower.position.set(0, 21, 0);
         group.add(tower);
 
         this.sentryRadar = new THREE.Group();
-        this.sentryRadar.position.set(0, 22, 0);
+        this.sentryRadar.position.set(0, 42, 0);
         const dish = new THREE.Mesh(
-          new THREE.SphereGeometry(3.2, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2.5),
+          new THREE.SphereGeometry(7.0, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2.3),
           new THREE.MeshStandardMaterial({
             color: 0x6d4aff,
             emissive: 0x6d4aff,
-            emissiveIntensity: 0.8,
+            emissiveIntensity: 1.5,
             side: THREE.DoubleSide
           })
         );
@@ -740,26 +811,30 @@ export class CicdLineBuilder {
       }
 
       case 17: {
-        // Rollback: Grúa pórtico de reversión conectada al shunt
-        const crane = this.createArch(14, 10, new THREE.MeshStandardMaterial({
+        // Rollback: Grúa pórtico colosal de 34 m de alto × 44 m de ancho sobre el shunt de retorno
+        const crane = this.createArch(44, 34, new THREE.MeshStandardMaterial({
           color: 0x6d4aff,
-          roughness: 0.4,
-          metalness: 0.5
+          roughness: 0.35,
+          metalness: 0.65
         }));
         group.add(crane);
         break;
       }
 
       case 18: {
-        // Reporte y notificación: Mástil de telecomunicaciones
-        const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.8, 16, 12), this.materials.lightSteel);
-        mast.position.set(0, 8, 0);
+        // Reporte y notificación: Mástil piramidal de telecomunicaciones de 44 m de alto
+        const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 3.5, 44, 16), this.materials.lightSteel);
+        mast.position.set(0, 22, 0);
         group.add(mast);
+
+        const beacon = new THREE.Mesh(new THREE.SphereGeometry(2.0, 16, 16), this.materials.lampOk);
+        beacon.position.set(0, 44, 0);
+        group.add(beacon);
         break;
       }
     }
 
-    // Registrar mallas para detección de clics
+    // Registrar mallas para detección de clics interactivos
     group.traverse(child => {
       if (child.isMesh) {
         child.userData = group.userData;
@@ -770,25 +845,30 @@ export class CicdLineBuilder {
 
   createArch(width, height, material) {
     const archGroup = new THREE.Group();
-    const pillarGeo = new THREE.BoxGeometry(0.9, height, 0.9);
+    const pillarGeo = new THREE.BoxGeometry(3.0, height, 3.5);
     const left = new THREE.Mesh(pillarGeo, material);
     left.position.set(-width / 2, height / 2, 0);
+    left.castShadow = true;
     archGroup.add(left);
 
     const right = new THREE.Mesh(pillarGeo, material);
     right.position.set(width / 2, height / 2, 0);
+    right.castShadow = true;
     archGroup.add(right);
 
-    const beamGeo = new THREE.BoxGeometry(width + 0.9, 0.9, 1.2);
+    const beamGeo = new THREE.BoxGeometry(width + 3.0, 3.5, 4.0);
     const top = new THREE.Mesh(beamGeo, material);
     top.position.set(0, height, 0);
+    top.castShadow = true;
     archGroup.add(top);
 
     return archGroup;
   }
 
   buildFinalDashboardScreen() {
-    // Pantalla gigante freestanding en Z = 605 m (32 m ancho × 18 m alto)
+    // =========================================================================
+    // PANTALLA FINAL (FASE T): 90 m de ancho × 50 m de alto, de pie mirando al frente
+    // =========================================================================
     this.dashboardScreenGen = new CicdDashboardScreen({ width: 2048, height: 1024 });
     const screenTex = this.dashboardScreenGen.getTexture();
 
@@ -796,41 +876,44 @@ export class CicdLineBuilder {
       map: screenTex,
       emissive: 0xffffff,
       emissiveMap: screenTex,
-      emissiveIntensity: 0.35,
-      roughness: 0.3,
+      emissiveIntensity: 0.55,
+      roughness: 0.25,
       metalness: 0.1
     });
 
-    const screenGeo = new THREE.BoxGeometry(32, 18, 0.8);
+    const screenGeo = new THREE.BoxGeometry(90, 50, 1.8);
     const screenMesh = new THREE.Mesh(screenGeo, screenMat);
-    screenMesh.position.set(0, 14, 605);
+    // Centro a Y = 37 m (base a Y = 12 m, tope a Y = 62 m)
+    screenMesh.position.set(0, 37, 605);
     screenMesh.castShadow = true;
     this.root.add(screenMesh);
 
-    // Soporte monolítico de la pantalla
-    const standGeo = new THREE.BoxGeometry(6, 6, 3);
-    const stand = new THREE.Mesh(standGeo, this.materials.darkSteel);
-    stand.position.set(0, 3, 605);
-    this.root.add(stand);
+    // Cuatro pilares monolíticos de soporte estructural
+    const standGeo = new THREE.BoxGeometry(3.5, 12, 4.0);
+    for (let x of [-35, -12, 12, 35]) {
+      const stand = new THREE.Mesh(standGeo, this.materials.darkSteel);
+      stand.position.set(x, 6, 605);
+      this.root.add(stand);
+    }
 
-    // Letrero superior de la pantalla final
+    // Letrero superior monumental de la pantalla final: 12 m de alto
     const headerSprite = this.createLabelSprite(
       'FASE T · REPORTING & TELEMETRÍA LLMOPS',
       '#3a4352',
       '#ffffff',
-      3.2,
+      12.0,
       'AUDITORÍA CONTINUA Y EVALUACIONES DEVMINUS'
     );
-    headerSprite.position.set(0, 25, 605);
+    headerSprite.position.set(0, 68, 605);
     this.root.add(headerSprite);
   }
 
   buildCampusTreeLine() {
-    // Franja de árboles en X = +660 (en coords locales: x = 120, z: -220 a 620)
+    // Franja de árboles en X = +660 (local X = 120): árboles de 18 a 20 m de alto
     const treeX = 120;
     const count = 40;
-    const trunkGeo = new THREE.CylinderGeometry(0.35, 0.55, 6, 8);
-    const foliageGeo = new THREE.ConeGeometry(2.4, 7, 8);
+    const trunkGeo = new THREE.CylinderGeometry(0.8, 1.2, 6, 8);
+    const foliageGeo = new THREE.ConeGeometry(5.0, 14, 8);
     const trunkMat = new THREE.MeshStandardMaterial({ color: 0x4a3525, roughness: 0.9 });
     const foliageMat = new THREE.MeshStandardMaterial({ color: 0x2e5a27, roughness: 0.8 });
 
@@ -844,7 +927,7 @@ export class CicdLineBuilder {
       matTrunk.setPosition(treeX, 3, z);
       trunksMesh.setMatrixAt(i, matTrunk);
 
-      matFoliage.setPosition(treeX, 8.5, z);
+      matFoliage.setPosition(treeX, 13, z);
       foliageMesh.setMatrixAt(i, matFoliage);
     }
     trunksMesh.instanceMatrix.needsUpdate = true;
@@ -854,12 +937,12 @@ export class CicdLineBuilder {
   }
 
   buildNeighborReferenceVolumes() {
-    // Volúmenes semitransparentes de referencia del campus para verificar holguras
+    // Volúmenes semitransparentes de referencia del campus: opacidad baja 0.28 y letreros grandes (18 m)
     const ghostMat = new THREE.MeshStandardMaterial({
-      color: 0x5a6578,
+      color: 0x64748b,
       transparent: true,
-      opacity: 0.35,
-      roughness: 0.8,
+      opacity: 0.28,
+      roughness: 0.85,
       metalness: 0.1
     });
 
@@ -869,9 +952,9 @@ export class CicdLineBuilder {
       mesh.position.set(nb.center.x, nb.height / 2, nb.center.z);
       this.neighborsGroup.add(mesh);
 
-      // Etiqueta flotante del vecino
-      const label = this.createLabelSprite(nb.label, '#252b36', '#ffffff', 6.0);
-      label.position.set(nb.center.x, nb.height + 6, nb.center.z);
+      // Etiqueta flotante gigante del vecino: 18 m de alto
+      const label = this.createLabelSprite(nb.label, '#1e293b', '#ffffff', 18.0, `${nb.size.width} × ${nb.size.depth} m`);
+      label.position.set(nb.center.x, nb.height + 14, nb.center.z);
       this.neighborsGroup.add(label);
     });
   }
@@ -882,31 +965,42 @@ export class CicdLineBuilder {
   }
 
   initContinuousFlow() {
-    // Generar 14 piezas que avanzan de forma continua
-    const pieceCount = 14;
+    // Generar 12 piezas de 9 × 4.5 × 9 m que avanzan de forma continua
+    const pieceCount = 12;
     const spacing = 820 / pieceCount;
 
     for (let i = 0; i < pieceCount; i++) {
       const origin = WORK_ORIGINS[i % WORK_ORIGINS.length];
       const pieceGroup = new THREE.Group();
 
-      // Contenedor / cápsula con brillo propio
+      // Malla del contenedor luminoso de 9 × 4.5 × 9 m
       const crateMat = new THREE.MeshStandardMaterial({
         color: origin.color,
         emissive: origin.emissive,
-        emissiveIntensity: 1.4,
-        roughness: 0.3,
-        metalness: 0.4
+        emissiveIntensity: 2.2,
+        roughness: 0.25,
+        metalness: 0.45
       });
-      const box = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.2, 2.2), crateMat);
+      const box = new THREE.Mesh(new THREE.BoxGeometry(9.0, 4.5, 9.0), crateMat);
       pieceGroup.add(box);
 
-      pieceGroup.position.set(0, 2.0, -220 + i * spacing);
+      // Marco de contorno luminoso
+      const edgeGeo = new THREE.BoxGeometry(9.4, 4.8, 9.4);
+      const edgeMat = new THREE.MeshStandardMaterial({
+        color: 0xffffff,
+        emissive: origin.emissive,
+        emissiveIntensity: 1.2,
+        wireframe: true
+      });
+      const edge = new THREE.Mesh(edgeGeo, edgeMat);
+      pieceGroup.add(edge);
+
+      pieceGroup.position.set(0, 7.4, -220 + i * spacing);
       this.root.add(pieceGroup);
       this.continuousPieces.push({
         group: pieceGroup,
         origin,
-        speed: 18 // metros por segundo tranquilos
+        speed: 20
       });
     }
   }
@@ -921,7 +1015,6 @@ export class CicdLineBuilder {
       state: 'running'
     };
 
-    // Crear pieza exclusiva del escenario
     if (this.scenarioPiece) {
       this.root.remove(this.scenarioPiece);
     }
@@ -929,37 +1022,39 @@ export class CicdLineBuilder {
     const mat = new THREE.MeshStandardMaterial({
       color: 0x00d2ff,
       emissive: 0x00d2ff,
-      emissiveIntensity: 2.2,
+      emissiveIntensity: 2.8,
       roughness: 0.2
     });
-    const box = new THREE.Mesh(new THREE.BoxGeometry(1.8, 1.4, 2.4), mat);
+    const box = new THREE.Mesh(new THREE.BoxGeometry(9.0, 4.5, 9.0), mat);
     this.scenarioPiece.add(box);
-    this.scenarioPiece.position.set(0, 2.0, -215);
+    this.scenarioPiece.position.set(0, 7.4, -215);
     this.root.add(this.scenarioPiece);
   }
 
   update(delta, elapsed, cameraPos) {
-    // 1. Desplazar texturas de bandas
+    // 1. Texturas de bandas en movimiento
     if (this.mainBeltTexture) {
-      this.mainBeltTexture.offset.y -= delta * 0.15;
+      this.mainBeltTexture.offset.y -= delta * 0.12;
     }
     if (this.returnBeltTexture) {
-      this.returnBeltTexture.offset.y += delta * 0.18;
+      this.returnBeltTexture.offset.y += delta * 0.15;
     }
 
-    // 2. Rotación de radar de Sentry (estación 16)
+    // 2. Rotación radar de Sentry (estación 16)
     if (this.sentryRadar) {
       this.sentryRadar.rotation.y += delta * 1.5;
     }
 
-    // 3. Animación de pistón de Docker
-    if (this.dockerPiston) {
-      this.dockerPiston.position.y = 10 + Math.sin(elapsed * 2.5) * 1.8;
+    // 3. Pistones hidráulicos de Docker (estación 11)
+    if (this.dockerPistons.length > 0) {
+      this.dockerPistons.forEach((p, idx) => {
+        p.position.y = 30 + Math.sin(elapsed * 2.5 + idx * Math.PI) * 4.0;
+      });
     }
 
-    // 4. Pulso de haz de aprobación humana
+    // 4. Pulso haz de aprobación humana
     if (this.humanApprovalBeam) {
-      this.humanApprovalBeam.material.opacity = 0.4 + Math.sin(elapsed * 4) * 0.35;
+      this.humanApprovalBeam.material.opacity = 0.5 + Math.sin(elapsed * 4) * 0.3;
     }
 
     // 5. Flujo continuo de piezas ordinarias
@@ -970,7 +1065,7 @@ export class CicdLineBuilder {
       }
     });
 
-    // 6. Ejecución del escenario interactivo
+    // 6. Lógica de escenarios interactivos
     if (this.activeScenario && this.scenarioPiece) {
       this.updateScenarioLogic(delta, elapsed);
     }
@@ -981,8 +1076,7 @@ export class CicdLineBuilder {
     sc.elapsed += delta;
 
     if (this.activeScenario === 'pass') {
-      // Avanza triunfalmente hasta z = 600
-      sc.currentZ += delta * 35;
+      sc.currentZ += delta * 40;
       this.scenarioPiece.position.z = sc.currentZ;
 
       // Parada breve en aprobación humana (z = 380)
@@ -997,54 +1091,58 @@ export class CicdLineBuilder {
     } else if (this.activeScenario === 'fail') {
       // Falla en evals (z = 100)
       if (sc.currentZ < 100) {
-        sc.currentZ += delta * 35;
+        sc.currentZ += delta * 40;
         this.scenarioPiece.position.z = sc.currentZ;
       } else if (sc.phase === 0) {
-        // Alarma en estación 9
         const lamp = this.stationLamps.get(9);
         if (lamp) lamp.material.color.set(0xff3b30);
         this.scenarioPiece.children[0].material.color.set(0xff3b30);
         this.scenarioPiece.children[0].material.emissive.set(0xff3b30);
         sc.phase = 1;
       } else if (sc.phase === 1) {
-        // Desvío diagonal hacia banda de retorno (x: 0 -> -110)
-        this.scenarioPiece.position.x -= delta * 60;
-        this.scenarioPiece.position.z += delta * 8;
-        if (this.scenarioPiece.position.x <= -110) {
-          this.scenarioPiece.position.x = -110;
+        // Desvío diagonal hacia banda de retorno (x: 0 -> -100)
+        this.scenarioPiece.position.x -= delta * 70;
+        this.scenarioPiece.position.z += delta * 12;
+        this.scenarioPiece.position.y = 7.4 - (Math.abs(this.scenarioPiece.position.x) / 100) * 2.4;
+        if (this.scenarioPiece.position.x <= -100) {
+          this.scenarioPiece.position.x = -100;
+          this.scenarioPiece.position.y = 5.0; // altura en banda de retorno
           sc.phase = 2;
         }
       } else if (sc.phase === 2) {
-        // Viaje de regreso al fondo en banda roja
-        this.scenarioPiece.position.z -= delta * 45;
+        this.scenarioPiece.position.z -= delta * 50;
         if (this.scenarioPiece.position.z <= -220) {
           sc.currentZ = -215;
           this.scenarioPiece.position.x = 0;
+          this.scenarioPiece.position.y = 7.4;
           sc.phase = 0;
         }
       }
     } else if (this.activeScenario === 'roll') {
-      // Rollback en estación 16-17
-      if (sc.currentZ < 485) {
-        sc.currentZ += delta * 45;
+      // Rollback en estación 16-17 (z = 500)
+      if (sc.currentZ < 490) {
+        sc.currentZ += delta * 50;
         this.scenarioPiece.position.z = sc.currentZ;
       } else if (sc.phase === 0) {
-        // Sentry detecta error
         const lamp = this.stationLamps.get(16);
         if (lamp) lamp.material.color.set(0xff3b30);
         sc.phase = 1;
       } else if (sc.phase === 1) {
-        // Retroceder hacia estación 17 y transferir a retorno
-        this.scenarioPiece.position.x -= delta * 50;
+        // Transferir hacia banda de retorno
+        this.scenarioPiece.position.x -= delta * 65;
         this.scenarioPiece.position.z += delta * 15;
-        if (this.scenarioPiece.position.x <= -110) {
+        this.scenarioPiece.position.y = 7.4 - (Math.abs(this.scenarioPiece.position.x) / 100) * 2.4;
+        if (this.scenarioPiece.position.x <= -100) {
+          this.scenarioPiece.position.x = -100;
+          this.scenarioPiece.position.y = 5.0;
           sc.phase = 2;
         }
       } else if (sc.phase === 2) {
-        this.scenarioPiece.position.z -= delta * 55;
+        this.scenarioPiece.position.z -= delta * 60;
         if (this.scenarioPiece.position.z <= -220) {
           sc.currentZ = -215;
           this.scenarioPiece.position.x = 0;
+          this.scenarioPiece.position.y = 7.4;
           sc.phase = 0;
         }
       }

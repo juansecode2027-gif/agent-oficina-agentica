@@ -165,7 +165,7 @@ export const CONCEPTS = {
     officeTheme: CIBERSEGURIDAD_THEME,
     title: 'Oficina 3D · Ciberseguridad',
     badge: 'OFICINA DEPARTAMENTAL // CIBERSEGURIDAD',
-    subtitle: 'Pisos P51–P56 · Ciberdefensa, Respuesta a Incidentes y SOC en Dos Variantes Arquitectónicas (Galería / Bóveda)',
+    subtitle: 'Pisos P51–P56 · Ciberdefensa, Respuesta a Incidentes y SOC en Dos Variantes Arquitectónicas (Mañana / Travertino)',
     presetAtmosphere: 'noon',
     stages: buildOfficeStagesList(CIBERSEGURIDAD_DATA),
     BuilderClass: CiberseguridadOfficeBuilder,
@@ -193,7 +193,7 @@ export const CONCEPTS = {
       interiorCameraOffset: { x: (s.xOffset || 0) + 555, y: 8, z: s.z + 10 }
     })),
     BuilderClass: CicdLineBuilder,
-    initialCamera: { x: 740, y: 160, z: 200 },
-    initialTarget: { x: 540, y: 15, z: 200 }
+    initialCamera: { x: 960, y: 390, z: 720 },
+    initialTarget: { x: 540, y: 25, z: 200 }
   }
 };

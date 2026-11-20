@@ -330,7 +330,7 @@
   <!-- 1. UNA SOLA BARRA SUPERIOR -->
   <header
     id="hud-top-bar"
-    class="fixed top-3 left-3 right-3 z-30 h-12 px-3.5 rounded-2xl hud-glass shadow-2xl flex items-center justify-between gap-2 pointer-events-auto"
+    class="fixed top-3 left-3 right-3 z-30 min-h-[48px] h-auto py-1 px-3 rounded-2xl hud-glass shadow-2xl flex flex-wrap items-center justify-between gap-1.5 pointer-events-auto"
   >
     <!-- Izquierda: Marca "DM · DEVMINUS" y nombre de la escena "Sovereign Cyber-Foundry" -->
     <div class="flex items-center gap-2.5 min-w-0 shrink-0">
@@ -571,34 +571,34 @@
       </div>
 
       <!-- Selector y controles exclusivos de la Línea CI/CD -->
-      <div id="cicd-controls-bar" class="hidden items-center rounded-xl border border-cyan-500/35 bg-black/75 backdrop-blur-md p-1 gap-1.5 shadow-lg shadow-black/25">
+      <div id="cicd-controls-bar" class="hidden flex-wrap items-center rounded-xl border border-cyan-500/35 bg-black/75 backdrop-blur-md p-1 gap-1 shadow-lg shadow-black/25">
         <!-- Fases -->
         <span class="text-[10px] uppercase font-bold tracking-wider text-cyan-400 px-1">Fases:</span>
-        <button data-cicd-phase="A" title="Fase A · Arranque" class="cicd-phase-btn px-2.5 py-0.5 rounded-lg text-xs font-bold text-white bg-[#0a5cff]/80 hover:bg-[#0a5cff] transition">A</button>
-        <button data-cicd-phase="B" title="Fase B · Quality gate" class="cicd-phase-btn px-2.5 py-0.5 rounded-lg text-xs font-bold text-white bg-[#d81b60]/80 hover:bg-[#d81b60] transition">B</button>
-        <button data-cicd-phase="C" title="Fase C · Build" class="cicd-phase-btn px-2.5 py-0.5 rounded-lg text-xs font-bold text-white bg-[#e09b00]/80 hover:bg-[#e09b00] transition">C</button>
-        <button data-cicd-phase="D" title="Fase D · Deploy" class="cicd-phase-btn px-2.5 py-0.5 rounded-lg text-xs font-bold text-white bg-[#0097b2]/80 hover:bg-[#0097b2] transition">D</button>
-        <button data-cicd-phase="E" title="Fase E · Monitoring" class="cicd-phase-btn px-2.5 py-0.5 rounded-lg text-xs font-bold text-white bg-[#6d4aff]/80 hover:bg-[#6d4aff] transition">E</button>
-        <button data-cicd-phase="T" title="Fase T · Reporting" class="cicd-phase-btn px-2.5 py-0.5 rounded-lg text-xs font-bold text-white bg-[#3a4352] hover:bg-[#4a5568] transition">T</button>
+        <button data-cicd-phase="A" title="Fase A · Arranque" class="cicd-phase-btn px-2 py-0.5 rounded-lg text-xs font-bold text-white bg-[#0a5cff]/80 hover:bg-[#0a5cff] transition">A</button>
+        <button data-cicd-phase="B" title="Fase B · Quality gate" class="cicd-phase-btn px-2 py-0.5 rounded-lg text-xs font-bold text-white bg-[#d81b60]/80 hover:bg-[#d81b60] transition">B</button>
+        <button data-cicd-phase="C" title="Fase C · Build" class="cicd-phase-btn px-2 py-0.5 rounded-lg text-xs font-bold text-white bg-[#e09b00]/80 hover:bg-[#e09b00] transition">C</button>
+        <button data-cicd-phase="D" title="Fase D · Deploy" class="cicd-phase-btn px-2 py-0.5 rounded-lg text-xs font-bold text-white bg-[#0097b2]/80 hover:bg-[#0097b2] transition">D</button>
+        <button data-cicd-phase="E" title="Fase E · Monitoring" class="cicd-phase-btn px-2 py-0.5 rounded-lg text-xs font-bold text-white bg-[#6d4aff]/80 hover:bg-[#6d4aff] transition">E</button>
+        <button data-cicd-phase="T" title="Fase T · Reporting" class="cicd-phase-btn px-2 py-0.5 rounded-lg text-xs font-bold text-white bg-[#3a4352] hover:bg-[#4a5568] transition">T</button>
         
         <div class="h-4 w-px bg-white/20 mx-0.5"></div>
         
         <!-- Escenarios -->
-        <span class="text-[10px] uppercase font-bold tracking-wider text-amber-400 px-1">Escenarios:</span>
-        <button data-cicd-scenario="pass" class="cicd-scenario-btn px-2.5 py-0.5 rounded-lg text-xs font-medium bg-emerald-500/25 text-emerald-300 border border-emerald-400/50 hover:bg-emerald-500/40 transition whitespace-nowrap">
-          ▶ Cambio aprobado
+        <span class="text-[10px] uppercase font-bold tracking-wider text-amber-400 px-0.5">Escenarios:</span>
+        <button data-cicd-scenario="pass" class="cicd-scenario-btn px-2 py-0.5 rounded-lg text-xs font-medium bg-emerald-500/25 text-emerald-300 border border-emerald-400/50 hover:bg-emerald-500/40 transition whitespace-nowrap">
+          ▶ Aprobado
         </button>
-        <button data-cicd-scenario="fail" class="cicd-scenario-btn px-2.5 py-0.5 rounded-lg text-xs font-medium text-slate-300 border border-transparent hover:text-white hover:bg-red-500/20 transition whitespace-nowrap">
-          ⚠ Falla en evals
+        <button data-cicd-scenario="fail" class="cicd-scenario-btn px-2 py-0.5 rounded-lg text-xs font-medium text-slate-300 border border-transparent hover:text-white hover:bg-red-500/20 transition whitespace-nowrap">
+          ⚠ Falla evals
         </button>
-        <button data-cicd-scenario="roll" class="cicd-scenario-btn px-2.5 py-0.5 rounded-lg text-xs font-medium text-slate-300 border border-transparent hover:text-white hover:bg-purple-500/20 transition whitespace-nowrap">
+        <button data-cicd-scenario="roll" class="cicd-scenario-btn px-2 py-0.5 rounded-lg text-xs font-medium text-slate-300 border border-transparent hover:text-white hover:bg-purple-500/20 transition whitespace-nowrap">
           ↺ Rollback
         </button>
 
         <div class="h-4 w-px bg-white/20 mx-0.5"></div>
 
         <!-- Botón Ver vecinos -->
-        <button id="btn-toggle-cicd-neighbors" class="px-2.5 py-0.5 rounded-lg text-xs font-medium bg-white/10 text-slate-200 border border-white/20 hover:bg-white/20 transition whitespace-nowrap">
+        <button id="btn-toggle-cicd-neighbors" class="px-2 py-0.5 rounded-lg text-xs font-medium bg-white/10 text-slate-200 border border-white/20 hover:bg-white/20 transition whitespace-nowrap">
           🏢 Ver vecinos
         </button>
       </div>

@@ -20,8 +20,8 @@ export const CICD_PHASES = {
     zStart: -220,
     zEnd: -160,
     zCenter: -190,
-    cameraView: { x: 590, y: 35, z: -170 },
-    cameraTarget: { x: 540, y: 6, z: -190 },
+    cameraView: { x: 690, y: 80, z: -140 },
+    cameraTarget: { x: 540, y: 22, z: -190 },
     simple: 'Suena el timbre de la fábrica: llega un cambio de código y la línea se enciende con una máquina limpia, siempre igual.',
     tech: 'Un evento de GitHub (pull_request, push, schedule o workflow_dispatch) dispara el workflow en runners efímeros. Se realiza checkout del commit y setup del entorno con uv sync --frozen.'
   },
@@ -34,8 +34,8 @@ export const CICD_PHASES = {
     zStart: -140,
     zEnd: 160,
     zCenter: 10,
-    cameraView: { x: 630, y: 65, z: 20 },
-    cameraTarget: { x: 540, y: 10, z: 10 },
+    cameraView: { x: 710, y: 90, z: 30 },
+    cameraTarget: { x: 540, y: 20, z: 10 },
     simple: 'La pieza pasa por ocho compuertas de inspección continua. Si una compuerta obligatoria se pone en rojo, la pieza es expulsada de la línea y no continúa.',
     tech: 'Integración continua (CI): 8 status checks requeridos ejecutados en paralelo y serie. Branch protection bloquea el merge hacia la rama principal si una sola compuerta obligatoria falla.'
   },
@@ -48,8 +48,8 @@ export const CICD_PHASES = {
     zStart: 180,
     zEnd: 260,
     zCenter: 220,
-    cameraView: { x: 600, y: 45, z: 240 },
-    cameraTarget: { x: 540, y: 12, z: 220 },
+    cameraView: { x: 700, y: 95, z: 280 },
+    cameraTarget: { x: 540, y: 25, z: 220 },
     simple: 'La pieza aprobada se sella en un contenedor idéntico, inmutable, listo para correr igual en cualquier nube. Una copia queda registrada para posibles reversiones.',
     tech: 'docker build a partir del Dockerfile multicapa optimizado. La imagen se etiqueta con el commit SHA (inmutable) y se publica en el Container Registry (ghcr.io).'
   },
@@ -62,8 +62,8 @@ export const CICD_PHASES = {
     zStart: 280,
     zEnd: 440,
     zCenter: 360,
-    cameraView: { x: 620, y: 55, z: 380 },
-    cameraTarget: { x: 540, y: 10, z: 360 },
+    cameraView: { x: 700, y: 90, z: 410 },
+    cameraTarget: { x: 540, y: 20, z: 360 },
     simple: 'El contenedor va a un ensayo general en staging, un humano autorizado da el visto bueno y sale a producción de forma progresiva (canary).',
     tech: 'Despliegue continuo (CD) orquestado por GitHub Environments: deploy to staging, smoke tests automatizados con Playwright, manual approval gate y canary release.'
   },
@@ -76,8 +76,8 @@ export const CICD_PHASES = {
     zStart: 460,
     zEnd: 540,
     zCenter: 500,
-    cameraView: { x: 610, y: 50, z: 515 },
-    cameraTarget: { x: 540, y: 12, z: 500 },
+    cameraView: { x: 690, y: 85, z: 545 },
+    cameraTarget: { x: 540, y: 22, z: 500 },
     simple: 'Vigilancia activa de telemetría y calidad. Si la latencia o los errores se disparan, la línea revierte automáticamente a la versión anterior.',
     tech: 'Post-deploy monitoring: trazabilidad en tiempo real con Sentry y LangSmith/Langfuse etiquetadas por release. Rollback automatizado al SHA previo si se rebasa el SLA.'
   },
@@ -90,8 +90,8 @@ export const CICD_PHASES = {
     zStart: 560,
     zEnd: 620,
     zCenter: 590,
-    cameraView: { x: 595, y: 35, z: 635 },
-    cameraTarget: { x: 540, y: 14, z: 595 },
+    cameraView: { x: 540, y: 65, z: 460 },
+    cameraTarget: { x: 540, y: 32, z: 605 },
     simple: 'Una pantalla monumental en la explanada resume los 22 indicadores del sistema, el historial de escaneos y notifica al equipo en tiempo real.',
     tech: 'Dashboard transversal, step summaries de GitHub Actions, notificaciones a Slack y persistencia en base de datos de auditoría de LLMOps.'
   }
