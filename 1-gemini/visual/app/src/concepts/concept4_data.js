@@ -51,6 +51,12 @@ const Z_LAB_BACK = -60;
 const Z_LAB_MID = Z_LAB_BACK + ROW_STEP_LAB;  // +215
 const Z_LAB_FRONT = Z_LAB_MID + ROW_STEP_LAB; // +490
 
+export const Z_SPACEX = -335;
+export const Z_GOOGLE = -60;
+export const Z_OPENAI = 215;
+export const Z_ANTHROPIC = 490;
+export const Z_BINANCE = 765;
+
 export const PLAZA_RADIUS = 1.25 * UNIT_U; // 165 m
 export const CENTRAL_QUAD_X = 145;
 export const ARCHIVADOR_Z = 270;
@@ -63,10 +69,10 @@ export const PORTAL_X = 175;
 export const PARKING_Z = 935;
 
 export const FRAMEWORKS_CAMPUS_BOUNDS = {
-  xMin: 590 + LATERAL_SHIFT_X,  // 690
-  xMax: 1145 + LATERAL_SHIFT_X, // 1245
-  zMin: 385,
-  zMax: 675
+  xMin: 820,
+  xMax: 1180,
+  zMin: -40,
+  zMax: 400
 };
 
 /**
@@ -171,15 +177,15 @@ export const DISTRICTS_4 = [
     shortLabel: 'Labs IA Oeste',
     color: '#3f7fe0',
     accentHex: 0x3f7fe0,
-    bounds: { xMin: -(LAB_X + 145), xMax: -(GREEN_X + 26), zMin: -155, zMax: 585 }
+    bounds: { xMin: -(LAB_X + 175), xMax: -(GREEN_X + 26), zMin: -430, zMax: 860 }
   },
   {
     id: 'labs-derecha',
-    name: 'EMPRESAS & CAMPUS FRAMEWORKS DE IA · ESTE',
-    shortLabel: 'Empresas y Frameworks',
-    color: '#e0ae27',
-    accentHex: 0xe0ae27,
-    bounds: { xMin: 675, xMax: 1265, zMin: -155, zMax: 695 }
+    name: 'CAMPUS FRAMEWORKS DE IA · ESTE',
+    shortLabel: 'Frameworks IA Este',
+    color: '#8e7cc3',
+    accentHex: 0x8e7cc3,
+    bounds: { xMin: 820, xMax: 1180, zMin: -40, zMax: 400 }
   }
 ];
 
@@ -563,6 +569,7 @@ export const PIPELINE_STAGES_4 = [
     codeNumber: 'FW',
     isCampusFramework: true,
     isMainFrameworkHangar: true,
+    alignZAxis: true,
     id: 'campus-frameworks-main',
     groupName: 'Campus Frameworks de IA · Sede Principal',
     code: 'FW // FRAMEWORKS IA (60M)',
@@ -571,23 +578,23 @@ export const PIPELINE_STAGES_4 = [
     signTitle: 'FRAMEWORKS IA',
     roofTitle: 'FRAMEWORKS IA',
     name: 'Frameworks IA',
-    subtitle: 'Hangar principal de 60 m con techo doble bóveda + vidrio, RAG y vectores y observabilidad',
+    subtitle: 'Hangar principal de 60 m en (1000, 40) con letrero mirando al sur hacia la calle central',
     category: 'Campus Frameworks de IA · Principal',
     color: '#8e7cc3',
     accentHex: 0x8e7cc3,
-    position: { x: 795, y: 0, z: 530 },
+    position: { x: 1000, y: 0, z: 40 },
     dimensions: { width: FW_MAIN_W, height: FW_MAIN_H, depth: FW_MAIN_D }, // 156 x 60 x 98
     minorNavesRow: [],
     flowSteps: ['RAG y vectores', 'Orquestación', 'Observabilidad', 'Trazas y evals'],
     flowText: 'RAG y vectores → Orquestación → Observabilidad → Trazas y evals',
-    cameraOffset: { x: 605, y: 78, z: 530 },
-    lookAtOffset: { x: 840, y: 32, z: 530 },
-    interiorCameraOffset: { x: 735, y: 28, z: 530 },
-    interiorLookAtOffset: { x: 820, y: 26, z: 530 },
+    cameraOffset: { x: 1000, y: 78, z: 180 },
+    lookAtOffset: { x: 1000, y: 32, z: 40 },
+    interiorCameraOffset: { x: 1000, y: 28, z: 85 },
+    interiorLookAtOffset: { x: 1000, y: 24, z: 30 },
     machinery: [
-      'Ubicado en (+795, +530 m), huella 156 × 98 m (~1.41× hangar normal) y altura 60 m con techo doble bóveda y cumbrera de vidrio',
+      'Ubicado en (+1000, +40 m), huella 156 × 98 m (~1.41× hangar normal) y altura 60 m con techo doble bóveda y cumbrera de vidrio',
       'Contiene RAG y vectores (ingesta, embeddings, búsqueda HNSW) y observabilidad general del campus',
-      'Rodeado por los 4 hangares propios: LangChain, LangGraph, LangSmith y Langfuse'
+      'Flanqueado al sur por la cuadrícula 2×2 de LangChain, LangGraph, Langfuse y LangSmith'
     ],
     pipelineRole: 'RAG, vectores, observabilidad y núcleo del Campus Frameworks de IA'
   },
@@ -603,21 +610,21 @@ export const PIPELINE_STAGES_4 = [
     signTitle: 'LANGCHAIN',
     roofTitle: 'LANGCHAIN',
     name: 'LangChain',
-    subtitle: 'Componentes, prompts, modelos e interfaces estándar de agentes (solo texto)',
+    subtitle: 'Componentes, prompts, modelos e interfaces estándar de agentes en fila norte oeste (914, 180)',
     category: 'Campus Frameworks de IA',
     color: '#a78bfa',
     accentHex: 0xa78bfa,
-    position: { x: 980, y: 0, z: 455 },
+    position: { x: 914, y: 0, z: 180 },
     dimensions: { width: HANGAR_W, height: HANGAR_H, depth: HANGAR_D },
     minorNavesRow: [],
     flowSteps: ['Prompts', 'Modelos LLM', 'Cadenas', 'Salida estructurada'],
     flowText: 'Prompts → Modelos LLM → Cadenas → Salida estructurada',
-    cameraOffset: { x: 845, y: 65, z: 455 },
-    lookAtOffset: { x: 980, y: 23, z: 455 },
-    interiorCameraOffset: { x: 940, y: 22, z: 455 },
-    interiorLookAtOffset: { x: 1000, y: 22, z: 455 },
+    cameraOffset: { x: 980, y: 65, z: 180 },
+    lookAtOffset: { x: 914, y: 23, z: 180 },
+    interiorCameraOffset: { x: 940, y: 22, z: 180 },
+    interiorLookAtOffset: { x: 914, y: 22, z: 180 },
     machinery: [
-      'Hangar propio en (+980, +455 m), tamaño normal 132 × 81.8 × 46 m',
+      'Hangar propio en (+914, +180 m), fila de arriba, lado oeste del bulevar central',
       'Capa base de componentes, plantillas e interfaz común de modelos (sin logos oficiales)'
     ],
     pipelineRole: 'componentes, prompts e interfaz de modelos'
@@ -634,55 +641,24 @@ export const PIPELINE_STAGES_4 = [
     signTitle: 'LANGGRAPH',
     roofTitle: 'LANGGRAPH',
     name: 'LangGraph',
-    subtitle: 'Grafos de estado, nodos, memoria de corto plazo y control de flujo de agentes',
+    subtitle: 'Grafos de estado, nodos, memoria de corto plazo y control de flujo en fila norte este (1086, 180)',
     category: 'Campus Frameworks de IA',
     color: '#818cf8',
     accentHex: 0x818cf8,
-    position: { x: 980, y: 0, z: 595 },
+    position: { x: 1086, y: 0, z: 180 },
     dimensions: { width: HANGAR_W, height: HANGAR_H, depth: HANGAR_D },
     minorNavesRow: [],
     flowSteps: ['Estado', 'Nodos', 'Aristas condicionales', 'Checkpoints'],
     flowText: 'Estado → Nodos → Aristas condicionales → Checkpoints',
-    cameraOffset: { x: 845, y: 65, z: 595 },
-    lookAtOffset: { x: 980, y: 23, z: 595 },
-    interiorCameraOffset: { x: 940, y: 22, z: 595 },
-    interiorLookAtOffset: { x: 1000, y: 22, z: 595 },
+    cameraOffset: { x: 1020, y: 65, z: 180 },
+    lookAtOffset: { x: 1086, y: 23, z: 180 },
+    interiorCameraOffset: { x: 1060, y: 22, z: 180 },
+    interiorLookAtOffset: { x: 1086, y: 22, z: 180 },
     machinery: [
-      'Hangar propio en (+980, +595 m), tamaño normal 132 × 81.8 × 46 m',
+      'Hangar propio en (+1086, +180 m), fila de arriba, lado este del bulevar central',
       'Orquestación de grafos dirigidos, ciclos y checkpointing de estado'
     ],
     pipelineRole: 'orquestación de grafos y flujo de estado de agentes'
-  },
-  {
-    step: null,
-    codeNumber: 'LS',
-    isCampusFramework: true,
-    id: 'campus-langsmith',
-    groupName: 'Campus Frameworks de IA',
-    code: 'FW // LANGSMITH',
-    shortName: 'LangSmith',
-    displayName: 'LangSmith',
-    signTitle: 'LANGSMITH',
-    roofTitle: 'LANGSMITH',
-    name: 'LangSmith',
-    subtitle: 'Trazabilidad, evaluación automática de prompts y depuración de corridas',
-    category: 'Campus Frameworks de IA',
-    color: '#c084fc',
-    accentHex: 0xc084fc,
-    position: { x: 1150, y: 0, z: 455 },
-    dimensions: { width: HANGAR_W, height: HANGAR_H, depth: HANGAR_D },
-    minorNavesRow: [],
-    flowSteps: ['Captura de traza', 'Árbol de llamadas', 'Evals', 'Comparativa'],
-    flowText: 'Captura de traza → Árbol de llamadas → Evals → Comparativa',
-    cameraOffset: { x: 1015, y: 65, z: 455 },
-    lookAtOffset: { x: 1150, y: 23, z: 455 },
-    interiorCameraOffset: { x: 1110, y: 22, z: 455 },
-    interiorLookAtOffset: { x: 1170, y: 22, z: 455 },
-    machinery: [
-      'Hangar propio en (+1150, +455 m), tamaño normal 132 × 81.8 × 46 m',
-      'Observabilidad, inspección de spans y evaluación de calidad'
-    ],
-    pipelineRole: 'trazas, depuración y evaluación de agentes'
   },
   {
     step: null,
@@ -696,24 +672,55 @@ export const PIPELINE_STAGES_4 = [
     signTitle: 'LANGFUSE',
     roofTitle: 'LANGFUSE',
     name: 'Langfuse',
-    subtitle: 'Observabilidad abierta de LLMs, métricas de costo/latencia y trazas de producción',
+    subtitle: 'Observabilidad abierta de LLMs, métricas de costo/latencia y trazas en fila sur oeste (914, 320)',
     category: 'Campus Frameworks de IA',
     color: '#67e8f9',
     accentHex: 0x67e8f9,
-    position: { x: 1150, y: 0, z: 595 },
+    position: { x: 914, y: 0, z: 320 },
     dimensions: { width: HANGAR_W, height: HANGAR_H, depth: HANGAR_D },
     minorNavesRow: [],
     flowSteps: ['Telemetría LLM', 'Latencia y tokens', 'Scores', 'Mejora continua'],
     flowText: 'Telemetría LLM → Latencia y tokens → Scores → Mejora continua',
-    cameraOffset: { x: 1015, y: 65, z: 595 },
-    lookAtOffset: { x: 1150, y: 23, z: 595 },
-    interiorCameraOffset: { x: 1110, y: 22, z: 595 },
-    interiorLookAtOffset: { x: 1170, y: 22, z: 595 },
+    cameraOffset: { x: 980, y: 65, z: 320 },
+    lookAtOffset: { x: 914, y: 23, z: 320 },
+    interiorCameraOffset: { x: 940, y: 22, z: 320 },
+    interiorLookAtOffset: { x: 914, y: 22, z: 320 },
     machinery: [
-      'Hangar propio en (+1150, +595 m), tamaño normal 132 × 81.8 × 46 m',
+      'Hangar propio en (+914, +320 m), fila de abajo, lado oeste del bulevar central',
       'Telemetría abierta de LLMOps, consumo por modelo y puntuación de corridas'
     ],
-    pipelineRole: 'observabilidad abierta LLMOps, tokens y costos'
+    pipelineRole: 'observabilidad de LLMs y trazas de producción'
+  },
+  {
+    step: null,
+    codeNumber: 'LS',
+    isCampusFramework: true,
+    id: 'campus-langsmith',
+    groupName: 'Campus Frameworks de IA',
+    code: 'FW // LANGSMITH',
+    shortName: 'LangSmith',
+    displayName: 'LangSmith',
+    signTitle: 'LANGSMITH',
+    roofTitle: 'LANGSMITH',
+    name: 'LangSmith',
+    subtitle: 'Trazabilidad, evaluación automática de prompts y depuración en fila sur este (1086, 320)',
+    category: 'Campus Frameworks de IA',
+    color: '#c084fc',
+    accentHex: 0xc084fc,
+    position: { x: 1086, y: 0, z: 320 },
+    dimensions: { width: HANGAR_W, height: HANGAR_H, depth: HANGAR_D },
+    minorNavesRow: [],
+    flowSteps: ['Captura de traza', 'Árbol de llamadas', 'Evals', 'Comparativa'],
+    flowText: 'Captura de traza → Árbol de llamadas → Evals → Comparativa',
+    cameraOffset: { x: 1020, y: 65, z: 320 },
+    lookAtOffset: { x: 1086, y: 23, z: 320 },
+    interiorCameraOffset: { x: 1060, y: 22, z: 320 },
+    interiorLookAtOffset: { x: 1086, y: 22, z: 320 },
+    machinery: [
+      'Hangar propio en (+1086, +320 m), fila de abajo, lado este del bulevar central',
+      'Observabilidad, inspección de spans y evaluación de calidad'
+    ],
+    pipelineRole: 'trazas, depuración y evaluación de agentes'
   },
 
   // =========================================================================
@@ -850,28 +857,28 @@ export const PIPELINE_STAGES_4 = [
     isTower: true,
     isPartnerTower: true,
     isFactoryLab: true,
-    labelAnchorOffset: { x: 24, y: 152, z: -20 },
+    labelAnchorOffset: { x: -24, y: 152, z: -20 },
     id: 'edificio-spacex',
-    groupName: 'Empresas & IA · Este',
+    groupName: 'Laboratorios de IA · Oeste',
     code: 'LAB SPACEX // 92M',
     shortName: 'SpaceX',
     displayName: 'SpaceX (Fábrica · Grok)',
     signTitle: 'SPACEX',
     name: 'SpaceX',
-    subtitle: 'Fábrica aeroespacial e IA en (+5.6 U, -60 m) · 250.8 × 141.2 m · Altura 92 m · Robot Grok',
+    subtitle: 'Fábrica aeroespacial e IA en (-5.6 U, -335 m) · 250.8 × 141.2 m · Altura 92 m · Robot Grok',
     category: 'Empresa & IA · Acero Titanio #a7b1c2',
     color: '#a7b1c2',
     accentHex: 0xa7b1c2,
-    position: { x: LAB_X, y: 0, z: Z_LAB_BACK },
+    position: { x: -LAB_X, y: 0, z: Z_SPACEX },
     dimensions: { width: LAB_W, height: LAB_H, depth: LAB_D },
-    cameraOffset: { x: 520, y: 95, z: Z_LAB_BACK },
-    lookAtOffset: { x: LAB_X - 35, y: 54, z: Z_LAB_BACK },
-    interiorCameraOffset: { x: 670, y: 185, z: Z_LAB_BACK + 180 },
-    interiorLookAtOffset: { x: LAB_X, y: 60, z: Z_LAB_BACK },
+    cameraOffset: { x: -520, y: 95, z: Z_SPACEX },
+    lookAtOffset: { x: -LAB_X + 35, y: 54, z: Z_SPACEX },
+    interiorCameraOffset: { x: -670, y: 185, z: Z_SPACEX + 180 },
+    interiorLookAtOffset: { x: -LAB_X, y: 60, z: Z_SPACEX },
     machinery: [
-      `Fábrica en X = +5.6 U (+${LAB_X.toFixed(2)} m), Z = ${Z_LAB_BACK} m`,
+      `Fábrica en X = -5.6 U (${(-LAB_X).toFixed(2)} m), Z = ${Z_SPACEX} m al norte de Google`,
       'Techo en diente de sierra, chimenea y franja acero SpaceX (#a7b1c2)',
-      `Robot Grok posicionado del lado interior (+${ROBOT_X.toFixed(1)}, ${Z_LAB_BACK}) mirando al centro`
+      `Robot Grok posicionado del lado interior (${(-ROBOT_X).toFixed(1)}, ${Z_SPACEX}) mirando al centro`
     ],
     pipelineRole: 'laboratorio SpaceX y robot Grok (92 m)'
   },
@@ -883,26 +890,26 @@ export const PIPELINE_STAGES_4 = [
     isFactoryLab: true,
     labelAnchorOffset: { x: -24, y: 130, z: 24 },
     id: 'edificio-binance',
-    groupName: 'Empresas & IA · Este',
+    groupName: 'Laboratorios de IA · Oeste',
     code: 'LAB BINANCE // 92M',
     shortName: 'Binance',
     displayName: 'Binance (Fábrica)',
     signTitle: 'BINANCE',
     name: 'Binance',
-    subtitle: 'Fábrica cripto en (+5.6 U, +215 m) · 250.8 × 141.2 m · Altura 92 m · Sin robot',
+    subtitle: 'Fábrica cripto en (-5.6 U, +765 m) · 250.8 × 141.2 m · Altura 92 m · Sin robot',
     category: 'Empresa & Cripto · Dorado #e0ae27',
     color: '#e0ae27',
     accentHex: 0xe0ae27,
-    position: { x: LAB_X, y: 0, z: Z_LAB_MID },
+    position: { x: -LAB_X, y: 0, z: Z_BINANCE },
     dimensions: { width: LAB_W, height: LAB_H, depth: LAB_D },
-    cameraOffset: { x: 520, y: 95, z: Z_LAB_MID },
-    lookAtOffset: { x: LAB_X - 35, y: 54, z: Z_LAB_MID },
-    interiorCameraOffset: { x: 670, y: 185, z: Z_LAB_MID + 180 },
-    interiorLookAtOffset: { x: LAB_X, y: 60, z: Z_LAB_MID },
+    cameraOffset: { x: -520, y: 95, z: Z_BINANCE },
+    lookAtOffset: { x: -LAB_X + 35, y: 54, z: Z_BINANCE },
+    interiorCameraOffset: { x: -670, y: 185, z: Z_BINANCE + 180 },
+    interiorLookAtOffset: { x: -LAB_X, y: 60, z: Z_BINANCE },
     machinery: [
-      `Fábrica en X = +5.6 U (+${LAB_X.toFixed(2)} m), Z = +${Z_LAB_MID} m`,
+      `Fábrica en X = -5.6 U (${(-LAB_X).toFixed(2)} m), Z = +${Z_BINANCE} m al sur de Anthropic`,
       'Techo en diente de sierra, chimenea y franja dorada Binance (#e0ae27)',
-      'Al sur queda el Campus independiente de Frameworks de IA (+590..+1145)'
+      'Columna Oeste de Laboratorios unificada en X = -839.20 m'
     ],
     pipelineRole: 'planta Binance sin robot (92 m)'
   }

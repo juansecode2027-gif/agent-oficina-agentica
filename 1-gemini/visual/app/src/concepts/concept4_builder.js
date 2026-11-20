@@ -1667,11 +1667,13 @@ export class Concept4Builder extends Concept3Builder {
     // - alignZAxis: frente hacia el Sur (+Z -> local -X rotado +Math.PI/2)
     // - Eje central (X=0): rotado -Math.PI/2
     // - Columna izq (X<0): mira al Este (+X -> Math.PI)
-    // - Columna der / Campus Frameworks (X>0): mira al Oeste (-X -> 0)
+    // - Campus Frameworks: fila oeste (X=914) mira al Este (+X -> Math.PI) hacia la calle; fila este (X=1086) mira al Oeste (-X -> 0)
     if (stage.alignZAxis) {
       group.rotation.y = Math.PI / 2;
     } else if (stage.isCentralAxis) {
       group.rotation.y = -Math.PI / 2;
+    } else if (stage.isCampusFramework) {
+      group.rotation.y = stage.position.x < 1000 ? Math.PI : 0;
     } else {
       group.rotation.y = stage.position.x < 0 ? Math.PI : 0;
     }
@@ -1866,6 +1868,8 @@ export class Concept4Builder extends Concept3Builder {
         roofPaintPlane.rotation.z = -Math.PI / 2;
       } else if (stage.isCentralAxis) {
         roofPaintPlane.rotation.z = Math.PI / 2;
+      } else if (stage.isCampusFramework) {
+        roofPaintPlane.rotation.z = stage.position.x < 1000 ? Math.PI : 0;
       } else if (stage.position.x < 0) {
         roofPaintPlane.rotation.z = Math.PI;
       }
@@ -2044,7 +2048,7 @@ export class Concept4Builder extends Concept3Builder {
     campusPad.receiveShadow = true;
     campusGroup.add(campusPad);
 
-    // Bordillo y seto verde bajo perimetral (con acceso abierto de 60 m en cara oeste z ∈ [500..560])
+    // Bordillo y seto verde bajo perimetral
     const hedgeMat = new THREE.MeshStandardMaterial({ color: 0x2f6f36, roughness: 0.85 });
     const curbMat = new THREE.MeshStandardMaterial({
       color: 0x8e7cc3,
@@ -2055,11 +2059,11 @@ export class Concept4Builder extends Concept3Builder {
     });
     this.emissiveSignMaterials.push(curbMat);
 
-    // Bordes Norte, Sur y Este continuos
+    // Bordes continuos: Norte (-40), Este (1180), Oeste (820)
     [
       { x: cx, z: zMin, bw: w, bd: 3.2 },
-      { x: cx, z: zMax, bw: w, bd: 3.2 },
-      { x: xMax, z: cz, bw: 3.2, bd: d }
+      { x: xMax, z: cz, bw: 3.2, bd: d },
+      { x: xMin, z: cz, bw: 3.2, bd: d }
     ].forEach((b) => {
       const curb = new THREE.Mesh(new THREE.BoxGeometry(b.bw, 0.85, b.bd * 0.65), curbMat);
       curb.position.set(b.x, 0.45, b.z);
@@ -2071,42 +2075,55 @@ export class Concept4Builder extends Concept3Builder {
       campusGroup.add(hedge);
     });
 
-    // Borde Oeste dividido en dos tramos para dejar el paso central hacia el campus (z = 500..560)
-    const westNorthLen = 500 - zMin; // 115 m
-    const westSouthLen = zMax - 560; // 115 m
+    // Borde Sur (z = 400) dividido en dos alas para dejar la calle central de 40 m (x = 980..1020)
+    const southWingWestW = 980 - xMin; // 160 m
+    const southWingEastW = xMax - 1020; // 160 m
     [
-      { z: zMin + westNorthLen * 0.5, len: westNorthLen },
-      { z: 560 + westSouthLen * 0.5, len: westSouthLen }
+      { x: xMin + southWingWestW * 0.5, bw: southWingWestW },
+      { x: 1020 + southWingEastW * 0.5, bw: southWingEastW }
     ].forEach((seg) => {
-      const curb = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.85, seg.len), curbMat);
-      curb.position.set(xMin, 0.45, seg.z);
+      const curb = new THREE.Mesh(new THREE.BoxGeometry(seg.bw, 0.85, 2.1), curbMat);
+      curb.position.set(seg.x, 0.45, zMax);
       campusGroup.add(curb);
 
-      const hedge = new THREE.Mesh(new THREE.BoxGeometry(3.2, 2.2, seg.len), hedgeMat);
-      hedge.position.set(xMin, 1.35, seg.z);
+      const hedge = new THREE.Mesh(new THREE.BoxGeometry(seg.bw, 2.2, 3.2), hedgeMat);
+      hedge.position.set(seg.x, 1.35, zMax);
       hedge.castShadow = true;
       campusGroup.add(hedge);
     });
 
-    // Sendero interno del campus conectando la entrada oeste con los 5 hangares
+    // Calle central de 40 m de ancho en X = 1000, desde la entrada sur (z = 400) hasta el hangar principal (z = 89)
+    const streetLen = zMax - 89; // 311 m
+    const streetCenterZ = (zMax + 89) * 0.5;
     const campusAisle = new THREE.Mesh(
-      new THREE.BoxGeometry(w - 30, 0.65, 22),
+      new THREE.BoxGeometry(40, 0.65, streetLen),
       this.materials.serviceRoad
     );
-    campusAisle.position.set(cx, 0.35, cz);
+    campusAisle.position.set(1000, 0.35, streetCenterZ);
     campusAisle.receiveShadow = true;
     campusGroup.add(campusAisle);
 
-    // Letrero de entrada del campus "FRAMEWORKS DE IA" en el acceso oeste (586, 0, 530)
+    // Calles transversales peatonales hacia las filas 1 (z = 180) y 2 (z = 320)
+    [180, 320].forEach((crossZ) => {
+      const crossWalk = new THREE.Mesh(
+        new THREE.BoxGeometry(w - 40, 0.62, 18),
+        this.materials.serviceRoad
+      );
+      crossWalk.position.set(cx, 0.33, crossZ);
+      crossWalk.receiveShadow = true;
+      campusGroup.add(crossWalk);
+    });
+
+    // Pórtico de entrada monumental al sur del bulevar central (1000, 0, 400)
     const gateGroup = new THREE.Group();
-    gateGroup.position.set(xMin - 4, 0, cz);
-    [ -24, 24 ].forEach((pz) => {
+    gateGroup.position.set(1000, 0, zMax);
+    [-22, 22].forEach((px) => {
       const pylon = new THREE.Mesh(new THREE.BoxGeometry(4.2, 25, 4.2), this.materials.darkCarbon);
-      pylon.position.set(0, 12.5, pz);
+      pylon.position.set(px, 12.5, 0);
       pylon.castShadow = true;
       gateGroup.add(pylon);
     });
-    const gateBeam = new THREE.Mesh(new THREE.BoxGeometry(4.6, 8.8, 56), this.materials.darkTitanium);
+    const gateBeam = new THREE.Mesh(new THREE.BoxGeometry(50, 8.8, 4.6), this.materials.darkTitanium);
     gateBeam.position.set(0, 23, 0);
     gateBeam.castShadow = true;
     gateGroup.add(gateBeam);
@@ -2117,14 +2134,14 @@ export class Concept4Builder extends Concept3Builder {
       '#8e7cc3'
     );
     const gateMat = this.createEmissiveSignMaterial(gateTex);
-    const gateWestFace = new THREE.Mesh(new THREE.PlaneGeometry(52, 8.0), gateMat);
-    gateWestFace.rotation.y = -Math.PI / 2;
-    gateWestFace.position.set(-2.5, 23, 0);
-    gateGroup.add(gateWestFace);
+    const gateSouthFace = new THREE.Mesh(new THREE.PlaneGeometry(46, 8.0), gateMat);
+    gateSouthFace.position.set(0, 23, 2.5);
+    gateGroup.add(gateSouthFace);
 
-    const gateSouthPlaque = new THREE.Mesh(new THREE.PlaneGeometry(34, 7.0), gateMat);
-    gateSouthPlaque.position.set(16, 7.5, 34);
-    gateGroup.add(gateSouthPlaque);
+    const gateNorthFace = new THREE.Mesh(new THREE.PlaneGeometry(46, 8.0), gateMat);
+    gateNorthFace.rotation.y = Math.PI;
+    gateNorthFace.position.set(0, 23, -2.5);
+    gateGroup.add(gateNorthFace);
 
     campusGroup.add(gateGroup);
     this.scene.add(campusGroup);
@@ -3452,16 +3469,16 @@ export class Concept4Builder extends Concept3Builder {
   }
 
   /**
-   * 11. FRANJA VERDE CON ÁRBOLES Y CERCA AL OESTE (-GREEN_X = -601.60 m)
-   *     (En el lado Este la franja de árboles de 18-20 m va integrada a lo largo de la Línea CI/CD en X = +660 m)
+   * 11. FRANJAS VERDES CON ÁRBOLES: OESTE (-GREEN_X = -601.60 m) Y ESTE (+740 m)
+   *     - Franja Oeste (-601.60 m): abarca los 5 laboratorios (z: -420 a +860 m).
+   *     - Franja Este (+740 m): entre la Línea CI/CD (X = 540) y Frameworks (X = 820), z: -40 a +420 m.
+   *     - El hueco central entre el eje central y la línea (x: 210 a 410 m) queda como explanada/parque abierto.
    */
   buildGreenStripsWithTreesAndFence() {
-    const stripXPositions = [-GREEN_X];
-    const zMin = -180;
-    const zMax = 555;
-    const lenZ = zMax - zMin; // 735 m
-    const centerZ = (zMin + zMax) * 0.5;
-    const stripW = 24;
+    const strips = [
+      { sx: -GREEN_X, zMin: -420, zMax: 860, stripW: 24, hasFence: true },
+      { sx: 740, zMin: -40, zMax: 420, stripW: 20, hasFence: false }
+    ];
 
     const turfMat = new THREE.MeshStandardMaterial({ color: 0x2f6f36, roughness: 0.88 });
     const curbMat = new THREE.MeshStandardMaterial({ color: 0xbcb096, roughness: 0.72 });
@@ -3472,7 +3489,10 @@ export class Concept4Builder extends Concept3Builder {
     const treeLocations = [];
     const postLocations = [];
 
-    stripXPositions.forEach((sx) => {
+    strips.forEach(({ sx, zMin, zMax, stripW, hasFence }) => {
+      const lenZ = zMax - zMin;
+      const centerZ = (zMin + zMax) * 0.5;
+
       const turf = new THREE.Mesh(new THREE.BoxGeometry(stripW, 0.7, lenZ), turfMat);
       turf.position.set(sx, 0.35, centerZ);
       turf.receiveShadow = true;
@@ -3484,26 +3504,28 @@ export class Concept4Builder extends Concept3Builder {
         curb.receiveShadow = true;
         this.scene.add(curb);
 
-        [2.2, 4.2].forEach((ry) => {
-          const rail = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.28, lenZ), fenceMat);
-          rail.position.set(sx + dx, ry, centerZ);
-          this.scene.add(rail);
-        });
+        if (hasFence) {
+          [2.2, 4.2].forEach((ry) => {
+            const rail = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.28, lenZ), fenceMat);
+            rail.position.set(sx + dx, ry, centerZ);
+            this.scene.add(rail);
+          });
 
-        for (let pz = zMin; pz <= zMax; pz += 14) {
-          postLocations.push({ x: sx + dx, z: pz });
+          for (let pz = zMin; pz <= zMax; pz += 14) {
+            postLocations.push({ x: sx + dx, z: pz });
+          }
         }
       });
 
       for (let tz = zMin + 14; tz <= zMax - 14; tz += 22) {
-        treeLocations.push({ x: sx - 5.2, z: tz });
-        treeLocations.push({ x: sx + 5.2, z: tz + 10 });
+        treeLocations.push({ x: sx - 4.2, z: tz });
+        treeLocations.push({ x: sx + 4.2, z: tz + 10 });
       }
     });
 
     const postGeo = new THREE.BoxGeometry(0.45, 5.2, 0.45);
     postGeo.translate(0, 2.6, 0);
-    const postInst = new THREE.InstancedMesh(postGeo, fenceMat, postLocations.length);
+    const postInst = new THREE.InstancedMesh(postGeo, fenceMat, Math.max(1, postLocations.length));
     const dummy = new THREE.Object3D();
     postLocations.forEach((p, i) => {
       dummy.position.set(p.x, 0.2, p.z);
@@ -3542,7 +3564,8 @@ export class Concept4Builder extends Concept3Builder {
   }
 
   /**
-   * 12. LABORATORIOS TIPO FÁBRICA EN ±5.6 U (±739.20 m) + ROBOTS + LOTE VACÍO
+   * 12. LABORATORIOS TIPO FÁBRICA EN -5.6 U (-839.20 m) + ROBOTS COMPAÑEROS
+   *     Columna unificada Oeste: SpaceX (-335), Google (-60), OpenAI (+215), Anthropic (+490), Binance (+765)
    */
   buildFactoryLaboratoriesAndRobots() {
     const labMeta = [
@@ -3578,16 +3601,16 @@ export class Concept4Builder extends Concept3Builder {
         name: 'SpaceX',
         sub: 'AEROSPACE & GROK COMPUTATION',
         colorHex: '#a7b1c2',
-        facingDir: -1,
+        facingDir: 1,
         globe: null,
-        robot: { name: 'GROK', logoType: 'grok', x: 688 }
+        robot: { name: 'GROK', logoType: 'grok', x: -ROBOT_X }
       },
       {
         stageId: 'edificio-binance',
         name: 'BINANCE',
         sub: 'CRYPTO INFRASTRUCTURE PLANT',
         colorHex: '#e0ae27',
-        facingDir: -1,
+        facingDir: 1,
         globe: null,
         robot: null
       }

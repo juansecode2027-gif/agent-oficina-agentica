@@ -92,11 +92,13 @@
     #minimap-widget {
       width: 220px;
       height: 220px;
+      max-width: calc(100vw - 24px);
+      max-height: calc(100vh - 80px);
       transition: width 0.25s cubic-bezier(0.22, 1, 0.36, 1), height 0.25s cubic-bezier(0.22, 1, 0.36, 1);
     }
     #minimap-widget.minimap-expanded {
-      width: 330px;
-      height: 330px;
+      width: 480px;
+      height: 480px;
     }
     ::-webkit-scrollbar {
       width: 5px;
@@ -333,13 +335,65 @@
     class="fixed top-3 left-3 right-3 z-30 min-h-[48px] h-auto py-1 px-3 rounded-2xl hud-glass shadow-2xl flex flex-wrap items-center justify-between gap-1.5 pointer-events-auto"
   >
     <!-- Izquierda: Marca "DM · DEVMINUS" y nombre de la escena "Sovereign Cyber-Foundry" -->
-    <div class="flex items-center gap-2.5 min-w-0 shrink-0">
+    <div class="flex items-center gap-2 min-w-0 shrink-0">
       <div class="px-2.5 py-1 rounded-xl bg-white/5 border border-white/10 font-title text-xs font-bold tracking-wider flex items-center shrink-0">
         <span class="text-white">DM&nbsp;·&nbsp;DEV</span><span style="color:#F26B21">MINUS</span>
       </div>
-      <span class="font-title text-xs sm:text-sm font-semibold text-white whitespace-nowrap">
+      <span class="hidden md:inline font-title text-xs sm:text-sm font-semibold text-white whitespace-nowrap">
         Sovereign Cyber-Foundry
       </span>
+
+      <!-- Buscador Rápido («Ir a…» Ctrl+K o /) -->
+      <button
+        id="btn-quick-search-top"
+        type="button"
+        class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-medium text-white transition flex items-center gap-1.5 shadow-lg cursor-pointer"
+        title="Buscar edificio, estación, fase, piso u oficina (Ctrl+K o /)"
+      >
+        <span class="text-amber-300">🔍</span>
+        <span class="font-medium">Ir a…</span>
+        <kbd class="hidden sm:inline-block px-1.5 py-0.5 rounded bg-black/40 border border-white/20 font-mono text-[10px] text-slate-300">Ctrl+K</kbd>
+      </button>
+
+      <!-- Volver, Inicio y Adelante -->
+      <div class="flex items-center gap-0.5 bg-white/5 border border-white/10 rounded-xl p-0.5">
+        <button
+          id="btn-nav-back"
+          type="button"
+          class="px-2 py-1 rounded-lg text-xs text-slate-300 hover:text-white hover:bg-white/10 transition flex items-center gap-1 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+          title="Volver (Alt+← o Backspace)"
+        >
+          <span>←</span>
+          <span class="hidden xl:inline text-[11px]">Volver</span>
+        </button>
+        <button
+          id="btn-nav-home"
+          type="button"
+          class="px-2 py-1 rounded-lg text-xs text-slate-300 hover:text-white hover:bg-white/10 transition cursor-pointer"
+          title="Inicio / Vista General (Tecla H o 0)"
+        >
+          <span>🏠</span>
+        </button>
+        <button
+          id="btn-nav-forward"
+          type="button"
+          class="px-2 py-1 rounded-lg text-xs text-slate-300 hover:text-white hover:bg-white/10 transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+          title="Adelante (Alt+→)"
+        >
+          <span>→</span>
+        </button>
+      </div>
+
+      <!-- Migas de pan («Estás en») -->
+      <div id="breadcrumbs-bar" class="hidden lg:flex items-center gap-1 px-2.5 py-1 rounded-xl bg-white/5 border border-white/10 text-xs text-slate-300 font-mono max-w-[320px] overflow-hidden whitespace-nowrap">
+        <span class="text-slate-500 text-[10px]">Estás en:</span>
+        <div id="breadcrumbs-trail" class="flex items-center gap-1 truncate text-slate-200">
+          <button class="hover:text-amber-300 transition underline underline-offset-2" data-crumb="campus">Campus</button>
+        </div>
+        <button id="btn-toggle-favorite" class="ml-1 text-slate-400 hover:text-amber-400 text-sm transition" title="Fijar en Favoritos (teclas 1 a 9)">
+          ☆
+        </button>
+      </div>
     </div>
 
     <!-- Centro: Acceso Dashboard General + Menú desplegable "Vistas" -->
@@ -641,9 +695,16 @@
         </button>
         <button
           id="btn-screenshot-hd"
-          class="px-2.5 py-1.5 rounded-xl border border-white/12 bg-white/5 hover:bg-white/10 text-xs font-medium text-slate-100 transition whitespace-nowrap"
+          class="px-2.5 py-1.5 rounded-xl border border-white/12 bg-white/5 hover:bg-white/10 text-xs font-medium text-slate-100 transition whitespace-nowrap cursor-pointer"
         >
           Captura HD
+        </button>
+        <button
+          id="btn-shortcuts-help"
+          title="Atajos de teclado (?)"
+          class="w-8 h-8 rounded-xl border border-white/15 bg-white/10 hover:bg-white/20 text-xs font-bold text-amber-300 flex items-center justify-center transition cursor-pointer"
+        >
+          ?
         </button>
       </div>
 
@@ -659,6 +720,14 @@
         <div
           id="more-dropdown-menu"
           class="hidden absolute right-0 mt-2 w-60 rounded-2xl hud-glass-strong p-2 shadow-2xl z-50 space-y-1.5"
+        >
+          <button
+            id="btn-shortcuts-help-more"
+            class="w-full text-left px-3 py-2 rounded-xl hover:bg-white/10 text-xs font-medium text-amber-300 transition flex items-center justify-between"
+          >
+            <span>Atajos de teclado</span>
+            <span class="font-mono text-[10px] text-amber-400">Tecla ?</span>
+          </button>
         >
           <div class="lg:hidden pb-1.5 border-b border-white/10 space-y-1">
             <div class="px-2 text-[11px] font-mono text-slate-400 uppercase">Luz del cielo</div>
@@ -776,6 +845,18 @@
       <span class="flex items-center gap-1.5"><i class="w-2 h-2 rounded-full shrink-0" style="background:#22C55E"></i>Trabajando</span>
       <span class="flex items-center gap-1.5"><i class="w-2 h-2 rounded-full shrink-0" style="background:#8FA3C4"></i>En espera</span>
       <span class="flex items-center gap-1.5"><i class="w-2 h-2 rounded-full shrink-0" style="background:#FFB020"></i>Atención</span>
+    </div>
+
+    <!-- Buscador / filtro rápido integrado en el menú lateral -->
+    <div class="relative mb-2">
+      <input
+        id="drawer-search-filter"
+        type="text"
+        placeholder="Filtrar sectores o estaciones..."
+        class="w-full px-3 py-1.5 pl-8 rounded-xl bg-white/10 border border-white/15 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-amber-400/60 font-medium"
+      />
+      <span class="absolute left-2.5 top-1.5 text-xs text-slate-400">🔍</span>
+      <button id="btn-clear-drawer-filter" class="hidden absolute right-2.5 top-1.5 text-xs text-slate-400 hover:text-white" title="Limpiar filtro">✕</button>
     </div>
 
     <div id="warehouse-nav-list" class="flex-1 overflow-y-auto space-y-1.5 pr-1"></div>
@@ -1184,6 +1265,121 @@
             <span class="text-slate-400 block">Estado en vivo</span>
             <span id="modal-station-status" class="px-2.5 py-1 rounded-full font-bold text-emerald-400 bg-emerald-500/20">PASÓ (OK)</span>
           </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BARRA FLOTANTE DE NAVEGACIÓN POR ESTACIONES CI/CD -->
+  <div
+    id="cicd-station-bar"
+    class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-30 px-3.5 py-2 rounded-2xl hud-glass-strong border border-cyan-400/40 shadow-2xl flex items-center gap-2.5 pointer-events-auto"
+  >
+    <button
+      id="btn-station-prev"
+      type="button"
+      class="px-2.5 py-1 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold text-white transition flex items-center gap-1 cursor-pointer"
+      title="Estación anterior (← o [)"
+    >
+      <span>←</span>
+      <span class="hidden sm:inline">Anterior</span>
+    </button>
+    <div id="station-bar-badge" class="flex items-center gap-2 px-1 cursor-pointer hover:opacity-85 transition" title="Ver ficha de estación">
+      <span id="station-bar-pill" class="px-2 py-0.5 rounded-full text-xs font-bold text-white bg-blue-600">Estación 1 de 18</span>
+      <span id="station-bar-title" class="text-xs sm:text-sm font-semibold text-slate-100 whitespace-nowrap">Disparador</span>
+    </div>
+    <button
+      id="btn-station-next"
+      type="button"
+      class="px-2.5 py-1 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold text-white transition flex items-center gap-1 cursor-pointer"
+      title="Estación siguiente (→ o ])"
+    >
+      <span class="hidden sm:inline">Siguiente</span>
+      <span>→</span>
+    </button>
+    <button
+      id="btn-station-inspect"
+      type="button"
+      class="px-2 py-1 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/35 border border-cyan-400/40 text-[11px] font-mono text-cyan-300 transition cursor-pointer"
+      title="Ver tarjeta técnica detallada"
+    >
+      Ver ficha
+    </button>
+  </div>
+
+  <!-- MODAL BUSCADOR RÁPIDO («Ir a…» Ctrl+K o /) -->
+  <div id="quick-search-modal" class="hidden fixed inset-0 z-50 flex items-start justify-center pt-16 sm:pt-24 p-4 bg-black/80 backdrop-blur-md">
+    <div class="relative w-full max-w-xl rounded-2xl hud-glass-strong border border-white/20 shadow-2xl overflow-hidden flex flex-col max-h-[80vh]">
+      <!-- Input de búsqueda -->
+      <div class="flex items-center gap-3 p-3.5 border-b border-white/15 bg-white/5">
+        <span class="text-lg text-amber-300">🔍</span>
+        <input
+          id="quick-search-input"
+          type="text"
+          autocomplete="off"
+          placeholder="Buscar edificio, estación (e6), fase, piso (p51), oficina o alias..."
+          class="flex-1 bg-transparent text-sm text-white placeholder-slate-400 focus:outline-none font-medium"
+        />
+        <kbd class="hidden sm:inline-block px-1.5 py-0.5 rounded bg-white/10 border border-white/20 font-mono text-[10px] text-slate-300">Esc</kbd>
+        <button id="btn-close-quick-search" class="w-7 h-7 rounded-lg hover:bg-white/10 text-slate-300 hover:text-white flex items-center justify-center text-xs cursor-pointer">✕</button>
+      </div>
+
+      <!-- Lista de resultados agrupados -->
+      <div id="quick-search-results" class="flex-1 overflow-y-auto p-3 space-y-3">
+        <!-- Generado dinámicamente -->
+      </div>
+
+      <!-- Pie con indicaciones -->
+      <div class="px-4 py-2 border-t border-white/10 bg-black/50 flex items-center justify-between text-[11px] text-slate-400 font-mono">
+        <span>↑↓ navegar · ↵ volar · Esc cerrar</span>
+        <span class="hidden sm:inline">Tolerante a tildes y tipeo</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DE AYUDA DE ATAJOS DE TECLADO (?) -->
+  <div id="shortcuts-modal" class="hidden fixed inset-0 z-50 items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+    <div class="relative w-full max-w-md rounded-2xl hud-glass-strong border border-white/20 p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-white/15 pb-3">
+        <div class="flex items-center gap-2">
+          <span class="text-xl">⌨️</span>
+          <h3 class="text-sm font-title font-semibold text-white">Atajos de Teclado · Navegación</h3>
+        </div>
+        <button id="btn-close-shortcuts-modal" class="w-7 h-7 rounded-lg hover:bg-white/10 text-slate-300 hover:text-white flex items-center justify-center text-xs cursor-pointer">✕</button>
+      </div>
+
+      <div class="space-y-2 text-xs">
+        <div class="flex items-center justify-between py-1.5 border-b border-white/5">
+          <span class="text-slate-300">Buscador rápido («Ir a…»)</span>
+          <div class="flex gap-1"><kbd class="px-1.5 py-0.5 rounded bg-white/10 border border-white/20 font-mono text-[10px] text-amber-300">Ctrl+K</kbd> <kbd class="px-1.5 py-0.5 rounded bg-white/10 border border-white/20 font-mono text-[10px] text-amber-300">/</kbd></div>
+        </div>
+        <div class="flex items-center justify-between py-1.5 border-b border-white/5">
+          <span class="text-slate-300">Inicio / Vista General</span>
+          <div class="flex gap-1"><kbd class="px-1.5 py-0.5 rounded bg-white/10 border border-white/20 font-mono text-[10px] text-amber-300">H</kbd> <kbd class="px-1.5 py-0.5 rounded bg-white/10 border border-white/20 font-mono text-[10px] text-amber-300">0</kbd></div>
+        </div>
+        <div class="flex items-center justify-between py-1.5 border-b border-white/5">
+          <span class="text-slate-300">Volver al lugar anterior</span>
+          <div class="flex gap-1"><kbd class="px-1.5 py-0.5 rounded bg-white/10 border border-white/20 font-mono text-[10px] text-amber-300">Alt+←</kbd> <kbd class="px-1.5 py-0.5 rounded bg-white/10 border border-white/20 font-mono text-[10px] text-amber-300">Backspace</kbd></div>
+        </div>
+        <div class="flex items-center justify-between py-1.5 border-b border-white/5">
+          <span class="text-slate-300">Avanzar al siguiente lugar</span>
+          <kbd class="px-1.5 py-0.5 rounded bg-white/10 border border-white/20 font-mono text-[10px] text-amber-300">Alt+→</kbd>
+        </div>
+        <div class="flex items-center justify-between py-1.5 border-b border-white/5">
+          <span class="text-slate-300">Estación CI/CD anterior / siguiente</span>
+          <div class="flex gap-1"><kbd class="px-1.5 py-0.5 rounded bg-white/10 border border-white/20 font-mono text-[10px] text-amber-300">←</kbd> <kbd class="px-1.5 py-0.5 rounded bg-white/10 border border-white/20 font-mono text-[10px] text-amber-300">→</kbd> o <kbd class="px-1.5 py-0.5 rounded bg-white/10 border border-white/20 font-mono text-[10px] text-amber-300">[</kbd> <kbd class="px-1.5 py-0.5 rounded bg-white/10 border border-white/20 font-mono text-[10px] text-amber-300">]</kbd></div>
+        </div>
+        <div class="flex items-center justify-between py-1.5 border-b border-white/5">
+          <span class="text-slate-300">Favoritos guardados (1 a 9)</span>
+          <kbd class="px-1.5 py-0.5 rounded bg-white/10 border border-white/20 font-mono text-[10px] text-amber-300">1 al 9</kbd>
+        </div>
+        <div class="flex items-center justify-between py-1.5 border-b border-white/5">
+          <span class="text-slate-300">Agrandar / achicar minimapa</span>
+          <kbd class="px-1.5 py-0.5 rounded bg-white/10 border border-white/20 font-mono text-[10px] text-amber-300">M</kbd>
+        </div>
+        <div class="flex items-center justify-between py-1.5">
+          <span class="text-slate-300">Ver esta ayuda de atajos</span>
+          <kbd class="px-1.5 py-0.5 rounded bg-white/10 border border-white/20 font-mono text-[10px] text-amber-300">?</kbd>
         </div>
       </div>
     </div>

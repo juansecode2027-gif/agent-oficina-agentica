@@ -7,7 +7,8 @@ import { getCommandIconSvg } from './offices/themes/ai_engineering_theme.js';
 import { PanelAgentesModal } from './offices/panel/PanelAgentesModal.js';
 import { TableroAgentesOverlay } from './offices/tablero/TableroAgentesOverlay.js';
 import { ArchivadorModal } from './concepts/ArchivadorModal.js';
-import { CICD_PHASES } from './concepts/cicd_line/cicd_data.js';
+import { CICD_PHASES, CICD_STATIONS } from './concepts/cicd_line/cicd_data.js';
+import { CampusNavigationManager } from './concepts/CampusNavigationManager.js';
 
 /**
  * ============================================================================
@@ -66,6 +67,8 @@ class DubaiMegafactoryApp {
     this.isFlying = false;
     this.flightElapsed = 0;
     this.flightDuration = 1.6;
+    this.flightArcHeight = 0;
+    this.flightLateralOffset = new THREE.Vector3();
 
     this.followingHelicopter = false;
 
@@ -86,6 +89,7 @@ class DubaiMegafactoryApp {
     this.initSkyAndLighting();
     this.loadConcept(this.currentConceptId, true);
     this.initInteraction();
+    this.navigation = new CampusNavigationManager(this);
     document.getElementById('btn-open-tablero-top')?.addEventListener('click', (e) => {
       e.stopPropagation();
     });
@@ -151,7 +155,59 @@ class DubaiMegafactoryApp {
     this.flightStartPos.copy(this.camera.position);
     this.flightStartTarget.copy(this.controls.target);
     this.flightElapsed = 0;
-    this.flightDuration = 1.6;
+
+    // Distancia 3D entre origen y destino
+    const dist = this.flightStartPos.distanceTo(this.cameraTargetPos);
+    // Duración dinámica: 0.8 s en distancias cortas hasta 2.2 s de punta a punta del campus
+    this.flightDuration = Math.min(2.2, Math.max(0.8, 0.8 + (dist / 2200) * 1.4));
+
+    // Trayectoria en arco y evasión de colisión con la Torre DevMinus (770 m en 0, 0)
+    const isCampus = !this.conceptConfig?.isDepartmentOffice;
+    if (isCampus) {
+      const baseArc = Math.min(180, (dist / 2000) * 160);
+
+      const p0x = this.flightStartPos.x;
+      const p0z = this.flightStartPos.z;
+      const p1x = this.cameraTargetPos.x;
+      const p1z = this.cameraTargetPos.z;
+      const vx = p1x - p0x;
+      const vz = p1z - p0z;
+      const lenSq = vx * vx + vz * vz;
+
+      let towerNear = false;
+      let towerArcY = 0;
+      this.flightLateralOffset.set(0, 0, 0);
+
+      if (lenSq > 100) {
+        const tProj = Math.min(1, Math.max(0, -(p0x * vx + p0z * vz) / lenSq));
+        const nearX = p0x + tProj * vx;
+        const nearZ = p0z + tProj * vz;
+        const dTower = Math.hypot(nearX, nearZ);
+
+        // Si la trayectoria cruza a menos de 220 m de la torre y la cámara no está ya por encima de 820 m
+        if (dTower < 220 && Math.max(this.flightStartPos.y, this.cameraTargetPos.y) < 820) {
+          towerNear = true;
+          const midLinearY = (this.flightStartPos.y + this.cameraTargetPos.y) * 0.5;
+          towerArcY = Math.max(0, 840 - midLinearY);
+
+          // Arco lateral para bordear suavemente la torre por fuera
+          const lenV = Math.sqrt(lenSq);
+          let nx = -vz / lenV;
+          let nz = vx / lenV;
+          if (nearX * nx + nearZ * nz < 0) {
+            nx = -nx;
+            nz = -nz;
+          }
+          this.flightLateralOffset.set(nx * 150, 0, nz * 150);
+        }
+      }
+
+      this.flightArcHeight = towerNear ? Math.max(baseArc, towerArcY) : baseArc;
+    } else {
+      this.flightArcHeight = 0;
+      this.flightLateralOffset.set(0, 0, 0);
+    }
+
     this.isFlying = true;
   }
 
@@ -876,15 +932,17 @@ class DubaiMegafactoryApp {
           <!-- Parqueaderos frontales (±235, +935) -->
           <rect x="${toX4(-340)}" y="${toY4(870)}" width="${(210 * scale4).toFixed(1)}" height="${(130 * scale4).toFixed(1)}" rx="1.5" fill="rgba(148,163,184,0.18)" stroke="rgba(148,163,184,0.45)" stroke-width="0.8" />
           <rect x="${toX4(130)}" y="${toY4(870)}" width="${(210 * scale4).toFixed(1)}" height="${(130 * scale4).toFixed(1)}" rx="1.5" fill="rgba(148,163,184,0.18)" stroke="rgba(148,163,184,0.45)" stroke-width="0.8" />
-          <!-- Franja verde Oeste (-601.60 m) y Franja de árboles CI/CD Este (+660 m) -->
-          <line x1="${toX4(-601.6)}" y1="${toY4(-180)}" x2="${toX4(-601.6)}" y2="${toY4(555)}" stroke="#22c55e" stroke-width="2.2" stroke-opacity="0.72" />
-          <line x1="${toX4(660)}" y1="${toY4(-220)}" x2="${toX4(660)}" y2="${toY4(620)}" stroke="#22c55e" stroke-width="2.2" stroke-opacity="0.72" />
+          <!-- Franja verde Oeste (-601.60 m) continua (Z=-420..860) -->
+          <line x1="${toX4(-601.6)}" y1="${toY4(-420)}" x2="${toX4(-601.6)}" y2="${toY4(860)}" stroke="#22c55e" stroke-width="2.2" stroke-opacity="0.72" />
+          <!-- Franja de árboles Este (+740 m) continua (Z=-40..420) -->
+          <line x1="${toX4(740)}" y1="${toY4(-40)}" x2="${toX4(740)}" y2="${toY4(420)}" stroke="#22c55e" stroke-width="2.2" stroke-opacity="0.72" />
           <!-- Línea de Producción CI/CD (X=540, Z=-220..+620, retorno X=440) -->
           <rect x="${toX4(420)}" y="${toY4(-220)}" width="${(240 * scale4).toFixed(1)}" height="${(840 * scale4).toFixed(1)}" rx="2" fill="rgba(0,210,255,0.14)" stroke="#00d2ff" stroke-width="1.0" />
           <line x1="${toX4(540)}" y1="${toY4(-220)}" x2="${toX4(540)}" y2="${toY4(620)}" stroke="#00d2ff" stroke-width="1.8" />
           <line x1="${toX4(440)}" y1="${toY4(-220)}" x2="${toX4(440)}" y2="${toY4(540)}" stroke="#ef4444" stroke-width="1.1" stroke-dasharray="2 1" />
-          <!-- Campus Frameworks de IA (+690..+1245, +385..+675) -->
-          <rect x="${toX4(690)}" y="${toY4(385)}" width="${((1245 - 690) * scale4).toFixed(1)}" height="${((675 - 385) * scale4).toFixed(1)}" rx="2" fill="rgba(142,124,195,0.18)" stroke="#8e7cc3" stroke-width="1.0" />
+          <!-- Campus Frameworks de IA (+820..+1180, -40..+400) con calle central x=1000 -->
+          <rect x="${toX4(820)}" y="${toY4(-40)}" width="${(360 * scale4).toFixed(1)}" height="${(440 * scale4).toFixed(1)}" rx="2" fill="rgba(142,124,195,0.18)" stroke="#8e7cc3" stroke-width="1.0" />
+          <line x1="${toX4(1000)}" y1="${toY4(40)}" x2="${toX4(1000)}" y2="${toY4(400)}" stroke="rgba(142,124,195,0.6)" stroke-width="1.4" stroke-dasharray="2 2" />
           <!-- Entrada DEVMINUS + Portales (+785) -->
           <rect x="${(originMapX - 11).toFixed(1)}" y="${toY4(785)}" width="22" height="3.5" rx="1.5" fill="rgba(75,141,255,0.85)" />
         `;
@@ -976,6 +1034,29 @@ class DubaiMegafactoryApp {
 
       layer.appendChild(g);
     });
+
+    // Puntos interactivos de las 18 estaciones de la Línea CI/CD en Concept 4
+    if (isC4 && Array.isArray(CICD_STATIONS)) {
+      CICD_STATIONS.forEach((st) => {
+        const sx = toMapX(540);
+        const sy = toMapY(st.z);
+        const sg = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        sg.setAttribute('class', 'minimap-station-point cursor-pointer transition-transform');
+        sg.setAttribute('data-station-num', st.number);
+        sg.innerHTML = `
+          <title>Estación ${st.number}: ${st.name} (${st.phase})</title>
+          <circle cx="${sx}" cy="${sy}" r="2.8" fill="#00d2ff" stroke="#0b121e" stroke-width="0.8" />
+          <circle cx="${sx}" cy="${sy}" r="1.4" fill="#ffffff" />
+        `;
+        sg.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (this.navigation) {
+            this.navigation.selectCicdStation(st.number, false);
+          }
+        });
+        layer.appendChild(sg);
+      });
+    }
   }
 
   /**
@@ -1559,6 +1640,10 @@ class DubaiMegafactoryApp {
         currentLod: 'medium'
       });
     });
+
+    if (this.currentConceptId === 'concept4' && this.navigation) {
+      this.navigation.renderZoneGroupedDrawer('');
+    }
   }
 
   setSectorDrawerOpen(open) {
@@ -2284,6 +2369,23 @@ class DubaiMegafactoryApp {
     this.flyToView(nextPos, nextTarget, enterInterior);
     this.updateContextCard(stage);
     this.syncOfficeFlowVisibility();
+
+    if (this.navigation && this.currentConceptId === 'concept4') {
+      const zoneName = stage.isTower
+        ? 'Torre DevMinus'
+        : stage.isFactoryLab
+          ? 'Oeste · Laboratorios'
+          : stage.isCampusFramework
+            ? 'Campus Frameworks IA'
+            : stage.districtTitle || 'Campus';
+      this.navigation.recordNav({
+        type: 'stage',
+        id: stage.id,
+        label: stage.displayName || stage.name,
+        crumbs: ['Campus', zoneName, stage.displayName || stage.name],
+        ir: stage.id
+      });
+    }
   }
 
   resetOverview() {
@@ -2300,6 +2402,16 @@ class DubaiMegafactoryApp {
         : this.currentConceptId === 'concept4'
           ? 'Concepto 4'
           : 'General';
+    }
+
+    if (this.navigation && this.currentConceptId === 'concept4') {
+      this.navigation.recordNav({
+        type: 'home',
+        id: 'home',
+        label: 'Vista General Campus',
+        crumbs: ['Campus', 'Vista General'],
+        ir: 'general'
+      });
     }
   }
 
@@ -3150,8 +3262,22 @@ class DubaiMegafactoryApp {
       this.flightElapsed += delta;
       const rawT = Math.min(1, this.flightElapsed / this.flightDuration);
       const easedT = this.cubicEaseInOut(rawT);
+      const arcFactor = Math.sin(Math.PI * easedT);
 
       this.camera.position.lerpVectors(this.flightStartPos, this.cameraTargetPos, easedT);
+      if (this.flightArcHeight > 0) {
+        this.camera.position.y += this.flightArcHeight * arcFactor;
+      }
+      if (this.flightLateralOffset && (this.flightLateralOffset.x !== 0 || this.flightLateralOffset.z !== 0)) {
+        this.camera.position.x += this.flightLateralOffset.x * arcFactor;
+        this.camera.position.z += this.flightLateralOffset.z * arcFactor;
+      }
+
+      // Garantía absoluta: nunca intersectar el prisma de la Torre DevMinus (120x120 m, 770 m)
+      if (Math.hypot(this.camera.position.x, this.camera.position.z) < 95 && this.camera.position.y < 785) {
+        this.camera.position.y = 825;
+      }
+
       this.controls.target.lerpVectors(this.flightStartTarget, this.controlsTargetPos, easedT);
 
       if (rawT >= 1) {
