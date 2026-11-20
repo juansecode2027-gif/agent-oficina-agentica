@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pipeline CI/CD 3D</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: un explicador técnico claro, para ingenieros y para dueños de negocio
+   IDEA una planta de producción: el cambio de código es una pieza que avanza por una cinta transportadora
+   PICTURE la línea 3D completa, con cinco zonas de color, 18 estaciones numeradas y una pieza que la recorre
+   COLOUR suelo de concreto, acero, una tinta por fase (azul, magenta, ámbar, cian, violeta) y luces de estado
+   TYPE Figtree 800 para títulos y la palabra técnica, Figtree para el texto
+   LAYOUT título y controles arriba, la planta a todo el ancho, fases en tarjetas debajo; en celular todo apilado */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1116);--ink:light-dark(#10141b,#e9edf3);--mut:light-dark(#566070,#9aa4b4);--line:light-dark(#e3e6eb,#252b36);--panel:light-dark(#f5f6f8,#161b23);--scene:light-dark(#ebe8e3,#151920);
+--A:#0a5cff;--B:#d81b60;--C:#e09b00;--D:#0097b2;--E:#6d4aff;--T:#3a4352;--ok:#16b364;--fail:#ff3b30;--run:#ffb020;--info:#3b82f6}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(22px,3.4vw,48px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-weight:800;font-size:clamp(30px,4.4vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 10px;text-wrap:balance}
+.lead{margin:0;color:var(--mut);max-width:68ch;font-size:17px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:20px 0 12px}
+button{font:600 15px Figtree,system-ui,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:12px;min-height:44px;padding:0 16px;cursor:pointer}
+button:hover{border-color:var(--mut)}
+button:focus-visible{outline:3px solid var(--A);outline-offset:2px}
+button.go{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:800}
+.seg{display:flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{border:0;border-radius:0;background:transparent}
+.seg button[aria-pressed=true]{background:var(--panel);box-shadow:inset 0 -3px 0 var(--ink)}
+.fig{position:relative;height:clamp(380px,58vw,640px);border-radius:18px;overflow:hidden;background:var(--scene);border:1px solid var(--line)}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab}
+.fig canvas:active{cursor:grabbing}
+.status{position:absolute;left:14px;right:70px;bottom:14px;display:flex;gap:10px;align-items:center;pointer-events:none}
+.status span{background:color-mix(in srgb,var(--bg) 88%,transparent);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:15px;line-height:1.35;max-width:640px}
+.zoom{position:absolute;right:14px;bottom:14px;display:grid;gap:8px}
+.zoom button{width:44px;padding:0;font-size:22px;background:color-mix(in srgb,var(--bg) 88%,transparent)}
+.hint{position:absolute;left:14px;top:12px;font-size:13px;color:var(--mut);background:color-mix(in srgb,var(--bg) 80%,transparent);padding:4px 10px;border-radius:10px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin:12px 0 0;font-size:14px;color:var(--mut)}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.steps{display:flex;gap:8px;overflow-x:auto;margin:22px 0 0;padding-bottom:4px}
+.steps button{flex:none;display:flex;align-items:center;gap:10px;padding:0 14px 0 6px}
+.steps b{display:grid;place-items:center;width:32px;height:32px;border-radius:9px;color:#fff;font-weight:800}
+.steps em{font-style:normal;font-weight:800}
+.steps .arr{flex:none;align-self:center;color:var(--mut)}
+.steps button.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:22px}
+.card{border:1px solid var(--line);border-radius:18px;padding:22px 24px;background:var(--bg);border-top:6px solid var(--c);cursor:pointer;transition:box-shadow .2s}
+.card.on{box-shadow:0 0 0 2px var(--c)}
+.card h2{margin:0;font-size:15px;font-weight:600;color:var(--mut)}
+.word{font-weight:800;font-size:clamp(28px,3.4vw,38px);line-height:1.05;letter-spacing:-.02em;color:var(--c);margin:4px 0 14px}
+.pair{display:grid;grid-template-columns:7.2em minmax(0,1fr);gap:4px 12px;margin:0 0 8px}
+.pair dt{font-weight:800;font-size:14px;padding-top:2px}
+.pair dd{margin:0}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 14px;font-size:14px}
+.flow span{background:var(--panel);border-radius:8px;padding:4px 10px}
+.st{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.st li{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+.st .n{font-weight:800;color:var(--c)}
+.st small{display:block;color:var(--mut);font-size:13.5px}
+.tag{font-size:13px;font-weight:600;padding:2px 9px;border-radius:999px;white-space:nowrap;background:var(--panel)}
+.tag.b{background:color-mix(in srgb,var(--fail) 16%,transparent)}
+.tag.w{background:color-mix(in srgb,var(--run) 22%,transparent)}
+.tag.i{background:color-mix(in srgb,var(--info) 18%,transparent)}
+.note{font-size:14px;color:var(--mut);margin:26px 0 0}
+.pr{margin-top:26px;border:1px solid var(--line);border-radius:18px;background:var(--panel);padding:20px 24px}
+.prh{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.prh h2{margin:0;font-size:20px;font-weight:800;letter-spacing:-.01em}
+.pr pre{margin:14px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;font:16px/1.6 Figtree,system-ui,sans-serif;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.pr .note{margin:12px 0 0}
+@media(max-width:900px){.cards{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.fig{height:440px;border-radius:14px}.card{padding:18px}.pair{grid-template-columns:minmax(0,1fr)}.status{right:66px}.status span{font-size:14px}.hint{display:none}}
+@media(prefers-reduced-motion:reduce){.card{transition:none}}
+</style>
+</head>
+<body>
+<main class="band"><div class="wrap">
+<h1>Pipeline CI/CD como línea de producción</h1>
+<p class="lead">Un cambio de código entra por la izquierda como una pieza en bruto, pasa por cinco fases de control y sale publicado al cliente. Cada estación está numerada del 1 al 18. Pulsa «Recorrer» para ver el flujo o toca una fase para acercarte.</p>
+<div class="bar">
+<button class="go" id="play">▶ Recorrer</button>
+<div class="seg" role="group" aria-label="Escenario">
+<button id="sc-pass" aria-pressed="true">Cambio aprobado</button>
+<button id="sc-fail" aria-pressed="false">Falla en evals</button>
+<button id="sc-roll" aria-pressed="false">Rollback</button>
+</div>
+<button id="overview">Vista general</button>
+<button id="speed">Velocidad 1×</button>
+</div>
+<div class="fig" id="fig">
+<span class="hint">Arrastra para girar · rueda para acercar</span>
+<div class="status"><span id="msg">Planta en espera. Elige un escenario y pulsa «Recorrer».</span></div>
+<div class="zoom"><button id="zin" aria-label="Acercar">+</button><button id="zout" aria-label="Alejar">−</button></div>
+</div>
+<div class="legend"><span><i style="background:var(--ok)"></i>Pasa</span><span><i style="background:var(--run)"></i>Revisando</span><span><i style="background:var(--fail)"></i>Bloquea</span><span><i style="background:var(--info)"></i>Solo comenta</span><span><i style="background:#8b929c"></i>Sin correr</span></div>
+<div class="steps" id="steps"></div>
+<div class="cards" id="cards"></div>
+<section class="pr" aria-labelledby="prt">
+<div class="prh"><h2 id="prt">Prompt de creación de este artefacto</h2><button id="copyp">Copiar prompt</button></div>
+<pre id="ptxt">Crea un artefacto en 3D que muestre cómo es un pipeline CI/CD.
+
+Pon cada una de las fases de manera muy organizada y estructurada, siguiendo el flujo paso a paso.
+
+Explica cada fase con palabras muy simples, sincronizadas con la palabra técnica, para que se vea que se maneja el concepto y a la vez se esboce la lógica del proceso.
+
+La parte visual debe ser tipo esquema de producción: la pieza pasa primero a una parte y luego a la otra, para que se entienda de forma visual el proceso paso a paso del pipeline.
+
+En cada fase usa una palabra técnica predominante.
+
+Es importante que la parte visual quede de altísima calidad.
+
+Incluye dentro del artefacto este prompt de creación.</pre>
+<p class="note" id="pnote">Texto transcrito de un mensaje de voz y ordenado. Base del contenido: documento «Pipeline CI/CD» v1.3.</p>
+</section>
+<p class="note">Las herramientas y nombres siguen el documento «Pipeline CI/CD» v1.3. La animación es una representación del flujo, no una ejecución real.</p>
+</div></main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const PH=[
+{k:'A',name:'Fase A · Arranque',word:'Trigger',c:'#0a5cff',x:[-42.5,-32],
+ simple:'Suena el timbre de la fábrica: llegó un cambio y la línea se enciende con una máquina limpia, siempre igual.',
+ tech:'Un evento de GitHub (pull_request, push, schedule o workflow_dispatch) dispara el workflow. El runner hace checkout del commit y setup del entorno con uv sync --frozen.',
+ io:['Commit nuevo','Entorno listo'],
+ st:[[1,'Disparador','trigger','Decide cuándo',''],[2,'Preparación','checkout y setup','Bloquea si no instala','b']]},
+{k:'B',name:'Fase B · Verificación',word:'Quality gate',c:'#d81b60',x:[-31,-7.2],
+ simple:'La pieza pasa por ocho puertas de inspección. Si una puerta obligatoria se pone en rojo, la pieza sale de la línea y no sigue.',
+ tech:'Integración continua (CI): cada estación es un status check requerido. Branch protection impide el merge a main mientras un check obligatorio esté en rojo.',
+ io:['Código del PR','Cambio aprobado para merge'],
+ st:[[3,'Estilo y tipos','linting y type checking · ruff, mypy','Advierte o bloquea','w'],[4,'Secretos','secret scanning · gitleaks','Bloquea','b'],[5,'Seguridad del código','SAST · Semgrep','Bloquea si es grave','b'],[6,'Librerías','SCA · Dependabot','Bloquea o advierte','w'],[7,'Pruebas unitarias','unit tests · pytest','Bloquea','b'],[8,'Escáner LLMOps','policy as code · 63 prácticas','Bloquea obligatorias','b'],[9,'Evals','regression testing · LangSmith o Langfuse','Bloquea bajo el umbral','b'],[10,'Revisor con LLM','LLM-assisted review · opcional','Solo comenta','i']]},
+{k:'C',name:'Fase C · Empaquetado',word:'Build',c:'#e09b00',x:[-7,2.6],
+ simple:'La pieza aprobada se sella en una caja idéntica, que funciona igual en cualquier servidor. Una copia queda guardada en el almacén.',
+ tech:'docker build a partir del Dockerfile. La imagen se etiqueta con el SHA del commit y se publica en el container registry (ghcr.io), donde queda disponible para el rollback.',
+ io:['Código aprobado','Imagen inmutable etiquetada'],
+ st:[[11,'Empaquetado','build · contenedor Docker','Bloquea si falla','b']]},
+{k:'D',name:'Fase D · Entrega',word:'Deploy',c:'#0097b2',x:[2.8,21.6],
+ simple:'La caja va primero a un ensayo general, una persona da el visto bueno y luego sale al cliente, a veces solo a una parte de los usuarios.',
+ tech:'Entrega continua (CD) con GitHub Environments: deploy to staging, smoke tests end-to-end, manual approval gate con required reviewers y deploy to production con canary release.',
+ io:['Imagen probada','Versión en producción'],
+ st:[[12,'Despliegue a staging','deploy to staging · health check','Bloquea si no arranca','b'],[13,'Pruebas de humo','smoke tests · end-to-end','Bloquea','b'],[14,'Aprobación humana','manual approval gate','Bloquea hasta aprobar','b'],[15,'Despliegue a producción','deploy to production · canary','Registra versión y hora','']]},
+{k:'E',name:'Fase E · Después de publicar',word:'Monitoring',c:'#6d4aff',x:[21.8,31],
+ simple:'Un vigía observa las primeras horas. Si algo empeora, la caja anterior sale del almacén y vuelve a producción en minutos.',
+ tech:'Post-deploy monitoring con trazas de LangSmith o Langfuse etiquetadas con el release: errores, latencia p95 y costo por conversación. Si cruzan el umbral, rollback a la imagen anterior del registry.',
+ io:['Versión publicada','Versión estable o revertida'],
+ st:[[16,'Verificación posterior','post-deploy monitoring · trazas','Dispara alerta',''],[17,'Reversión','rollback · imagen anterior','Restaura versión','']]},
+{k:'T',name:'Transversal · Reporte',word:'Reporting',c:'#3a4352',x:[31.2,40],
+ simple:'Un tablero en lo alto de la planta muestra por qué puerta va cada pieza y avisa al equipo cuando algo falla.',
+ tech:'Reporting y notifications: comentario en el PR con gh, GITHUB_STEP_SUMMARY, alertas por Slack webhook y resultados guardados en la base de datos que alimenta el dashboard.',
+ io:['Salida de cada estación','Reporte, alerta y historial'],
+ st:[[18,'Reporte y notificación','reporting · notifications','Informa','']]}
+];
+const $=id=>document.getElementById(id);
+
+/* ---------- tarjetas y pasos ---------- */
+$('steps').innerHTML=PH.map((p,i)=>`${i?'<span class="arr">→</span>':''}<button data-k="${p.k}"><b style="background:${p.c}">${p.k}</b><em>${p.word}</em></button>`).join('');
+$('cards').innerHTML=PH.map(p=>`<article class="card" data-k="${p.k}" style="--c:${p.c}" tabindex="0">
+<h2>${p.name}</h2><div class="word">${p.word}</div>
+<dl class="pair"><dt>En simple</dt><dd>${p.simple}</dd></dl>
+<dl class="pair"><dt>En técnico</dt><dd>${p.tech}</dd></dl>
+<div class="flow"><span>Entra: ${p.io[0]}</span>→<span>Sale: ${p.io[1]}</span></div>
+<ul class="st">${p.st.map(s=>`<li><span class="n">${s[0]}</span><span>${s[1]}<small>${s[2]}</small></span><span class="tag ${s[4]}">${s[3]}</span></li>`).join('')}</ul></article>`).join('');
+function markPhase(k){
+  document.querySelectorAll('[data-k]').forEach(e=>e.classList.toggle('on',e.dataset.k===k));
+}
+
+$('copyp').onclick=async e=>{const b=e.currentTarget,t=$('ptxt').textContent;let ok=false;
+  try{await navigator.clipboard.writeText(t);ok=true}catch(_){
+    try{const r=document.createRange();r.selectNodeContents($('ptxt'));const s=getSelection();s.removeAllRanges();s.addRange(r);ok=document.execCommand('copy')}catch(_2){}}
+  b.textContent=ok?'Copiado':'Selecciona el texto y copia';setTimeout(()=>b.textContent='Copiar prompt',2000)};
+
+if(!window.THREE){$('msg').textContent='No se pudo cargar el motor 3D. Las fases siguen explicadas debajo.';}
+else init();
+
+function init(){
+const T=THREE,fig=$('fig');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const renderer=new T.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
+renderer.outputEncoding=T.sRGBEncoding;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
+fig.prepend(renderer.domElement);
+const scene=new T.Scene();
+const cam=new T.PerspectiveCamera(36,1,.1,400);
+scene.add(new T.HemisphereLight(0xffffff,0x8a8f99,.75));
+const sun=new T.DirectionalLight(0xffffff,1.05);sun.position.set(-18,42,26);sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-52,right:52,top:30,bottom:-30,near:1,far:120});sun.shadow.bias=-.0004;sun.shadow.camera.updateProjectionMatrix();scene.add(sun);
+
+const M=(c,r=.6,m=.1,o={})=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:r,metalness:m},o));
+function add(geo,mat,x,y,z,parent=scene){const m=new T.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
+const box=(w,h,d,mat,x,y,z,p)=>add(new T.BoxGeometry(w,h,d),mat,x,y,z,p);
+const cyl=(r1,r2,h,mat,x,y,z,p,s=24)=>add(new T.CylinderGeometry(r1,r2,h,s),mat,x,y,z,p);
+function canvasTex(w,h,draw,rep){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.anisotropy=8;if(rep){t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rep[0],rep[1])}t.cv=c;return t}
+function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
+function label(text,bg,h=1.1,fg='#fff',sub){
+  const s=72,pad=34,f=`800 ${s}px Figtree, sans-serif`,fs=`600 ${s*.55}px Figtree, sans-serif`;
+  const g0=document.createElement('canvas').getContext('2d');g0.font=f;let w=g0.measureText(text).width;
+  if(sub){g0.font=fs;w=Math.max(w,g0.measureText(sub).width)}
+  const W=Math.ceil(w+pad*2),H=Math.ceil(sub?s*2.25:s*1.5);
+  const t=canvasTex(W,H,(g)=>{rr(g,2,2,W-4,H-4,H*.28);g.fillStyle=bg;g.fill();g.fillStyle=fg;g.textBaseline='middle';g.font=f;g.fillText(text,pad,sub?H*.36:H/2);if(sub){g.font=fs;g.globalAlpha=.85;g.fillText(sub,pad,H*.74)}});
+  const sp=new T.Sprite(new T.SpriteMaterial({map:t,transparent:true}));sp.scale.set(h*W/H,h,1);scene.add(sp);return sp;
+}
+
+/* ---------- suelo y zonas ---------- */
+const floorMat=M('#ebe8e3',.95,0);
+const floor=add(new T.PlaneGeometry(260,120),floorMat,0,0,0);floor.rotation.x=-Math.PI/2;floor.castShadow=false;
+const zoneMats=[];
+PH.forEach(p=>{const m=M(p.c,.9,0);zoneMats.push([m,p.c]);const z=box(p.x[1]-p.x[0],.05,15,m,(p.x[0]+p.x[1])/2,.025,.6);z.castShadow=false;
+  const edge=box(p.x[1]-p.x[0],.07,.35,M(p.c,.7,0),(p.x[0]+p.x[1])/2,.04,8.1);edge.castShadow=false});
+const steel=M('#7c8592',.45,.6),dark=M('#2a2f37',.7,.3),yel=M('#f2b705',.5,.1),white=M('#f4f5f7',.6,0);
+
+/* ---------- cinta transportadora ---------- */
+const X0=-42,X1=19.8,BL=X1-X0,BY=1.28;
+const beltTex=canvasTex(256,64,(g,w,h)=>{g.fillStyle='#262a31';g.fillRect(0,0,w,h);g.fillStyle='#363b44';for(let i=0;i<w;i+=32)g.fillRect(i,0,12,h)},[BL/1.4,1]);
+box(BL,.55,2.3,steel,(X0+X1)/2,.95,0);
+const belt=box(BL,.1,1.95,M('#ffffff',.85,0,{map:beltTex}),(X0+X1)/2,BY-.02,0);
+[-1.2,1.2].forEach(z=>box(BL,.14,.12,yel,(X0+X1)/2,BY+.07,z));
+for(let x=X0+1;x<X1;x+=4){[-.95,.95].forEach(z=>box(.22,.7,.22,dark,x,.35,z))}
+const rollG=new T.CylinderGeometry(.13,.13,2.36,12);rollG.rotateX(Math.PI/2);
+const nR=Math.floor(BL/.7),rolls=new T.InstancedMesh(rollG,steel,nR),dm=new T.Object3D();
+for(let i=0;i<nR;i++){dm.position.set(X0+.35+i*.7,1.1,0);dm.updateMatrix();rolls.setMatrixAt(i,dm.matrix)}scene.add(rolls);
+
+/* ---------- luces de estado ---------- */
+const COL={idle:'#8b929c',run:'#ffb020',ok:'#16b364',fail:'#ff3b30',info:'#3b82f6'};
+function lamp(x,y,z,r=.26){const m=M(COL.idle,.3,0,{emissive:COL.idle,emissiveIntensity:0});const l=add(new T.SphereGeometry(r,20,14),m,x,y,z);l.castShadow=false;return l}
+function setLamp(l,s){l.material.color.set(COL[s]);l.material.emissive.set(COL[s]);l.material.emissiveIntensity=s==='idle'?0:1.4}
+function num(n,x,y,z,c){return label(String(n),c,1.2)}
+function place(sp,x,y,z){sp.position.set(x,y,z);return sp}
+
+/* ---------- A · arranque ---------- */
+const cA=PH[0].c;
+box(1.1,2.6,1.1,M('#d9dde3',.6,.2),-40.6,1.3,-2.8);
+const button=cyl(.42,.48,.3,M('#ff3b30',.4,0,{emissive:'#ff3b30',emissiveIntensity:0}),-40.6,2.75,-2.8);
+place(num(1,0,0,0,cA),-40.6,4,-2.8);
+const hop=add(new T.CylinderGeometry(1.25,.55,1.4,4,1,true),M(cA,.5,.2,{side:T.DoubleSide}),-39,4.7,0);hop.rotation.y=Math.PI/4;
+[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>box(.14,4,.14,dark,-39+a*.95,2,b*1.3));
+[-1.5,1.5].forEach(z=>box(.35,4.2,.35,M(cA,.5,.2),-35,2.1,z));box(.6,.45,3.5,M(cA,.5,.2),-35,4.2,0);
+const arm=new T.Group();arm.position.set(-35,4,0);scene.add(arm);box(.25,1.5,.25,steel,0,-.75,0,arm);box(.6,.3,.6,dark,0,-1.55,0,arm);
+const lampA=lamp(-35,4.75,0);place(num(2,0,0,0,cA),-35,5.6,-1.6);
+
+/* ---------- B · verificación ---------- */
+const cB=PH[1].c,gates=[];
+for(let i=0;i<8;i++){
+  const x=-28.4+i*2.85,big=i===6,opt=i===7,hh=big?4:3.3;
+  const mat=M(cB,.5,.15,opt?{transparent:true,opacity:.45}:{});
+  [-1.55,1.55].forEach(z=>box(.3,hh,.3,mat,x,hh/2,z));box(.42,.32,3.42,mat,x,hh,0);
+  const ring=add(new T.TorusGeometry(big?1.5:1.35,big?.11:.07,10,48),M('#c9ced6',.35,.7,{emissive:cB,emissiveIntensity:0}),x,1.85,0);ring.rotation.y=Math.PI/2;
+  if(big){const r2=add(new T.TorusGeometry(1.25,.06,10,48),ring.material,x+.45,1.85,0);r2.rotation.y=Math.PI/2}
+  const l=lamp(x,hh+.45,0);const sp=place(num(i+3,0,0,0,cB),x,hh+1.35,0);if(opt)sp.material.opacity=.6;
+  gates.push({x,ring,l});
+}
+const bin=new T.Group();bin.position.set(-11.4,0,-3.3);scene.add(bin);
+box(2.2,.15,2,M('#b8261f',.6,.1),0,.08,0,bin);[[0,1],[0,-1]].forEach(([a,b])=>box(2.2,1.2,.12,M('#d6332a',.6,.1),0,.6,b*.95,bin));[-1,1].forEach(a=>box(.12,1.2,2,M('#d6332a',.6,.1),a*1.05,.6,0,bin));
+place(label('Rechazado','#b8261f',.9),-11.4,2.9,-3.3);
+
+/* ---------- C · empaquetado ---------- */
+const cC=PH[2].c,PX=-2.6;
+[-1.7,1.7].forEach(z=>box(3.2,4.4,.4,M(cC,.5,.15),PX,2.2,z));box(3.4,1.3,3.8,M(cC,.5,.15),PX,4.95,0);
+const piston=cyl(.55,.55,1.2,steel,PX,3.7,0);const plate=box(1.6,.18,1.6,dark,PX,3.05,0);
+const lampC=lamp(PX,5.95,0);place(num(11,0,0,0,cC),PX,6.9,0);
+const rack=new T.Group();rack.position.set(.6,0,5.4);scene.add(rack);
+[[-1.8,0],[1.8,0]].forEach(([a])=>[-.8,.8].forEach(b=>box(.14,3.4,.14,steel,a,1.7,b,rack)));[.12,1.75].forEach(y=>box(3.8,.12,1.8,M('#9aa3ae',.5,.5),0,y,0,rack));
+place(label('Registro de imágenes',cC,.62,'#1a1300'),.6,4.1,5.4);
+
+/* ---------- pieza (commit) y contenedor ---------- */
+const crateTex=()=>canvasTex(256,256,(g,w,h)=>{g.fillStyle='#c98a4b';g.fillRect(0,0,w,h);g.fillStyle='#a96d34';for(let i=0;i<4;i++)g.fillRect(0,i*64+58,w,6);g.strokeStyle='#8a5526';g.lineWidth=14;g.strokeRect(7,7,w-14,h-14);g.fillStyle='#4a2c10';g.font='800 46px Figtree, sans-serif';g.textAlign='center';g.fillText('commit',w/2,h/2+16)});
+function contTex(txt,base){return canvasTex(256,256,(g,w,h)=>{g.fillStyle=base;g.fillRect(0,0,w,h);g.fillStyle='rgba(0,0,0,.18)';for(let i=0;i<w;i+=22)g.fillRect(i,0,8,h);g.fillStyle=cC;g.fillRect(0,96,w,64);g.fillStyle='#1a1300';g.font='800 40px Figtree, sans-serif';g.textAlign='center';g.fillText(txt,w/2,140)})}
+function makePiece(){const gr=new T.Group();scene.add(gr);
+  const crate=box(1.1,1.1,1.1,M('#ffffff',.8,0,{map:crateTex()}),0,0,0,gr);
+  const cont=box(1.5,1.1,1.25,M('#ffffff',.5,.35,{map:contTex('img','#2d3a4b')}),0,0,0,gr);cont.visible=false;
+  gr.userData={crate,cont};return gr}
+const piece=makePiece();
+const oldC=box(1.5,1.1,1.25,M('#ffffff',.5,.35,{map:contTex('v anterior','#3c4a3e')}),.6-.9,1.75-.0,5.4);
+const shelfNew=box(1.5,1.1,1.25,M('#ffffff',.5,.35,{map:contTex('img','#2d3a4b')}),.6+.9,1.75,5.4);shelfNew.visible=false;
+box(1.5,1.1,1.25,M('#ffffff',.5,.35,{map:contTex('v antigua','#4b3d3a')}),.6,.75,5.4);
+
+/* ---------- D · entrega ---------- */
+const cD=PH[3].c,SX=6.6,GX=11.6,PRX=17.4;
+const glass=M('#bfe9f2',.1,.1,{transparent:true,opacity:.35});
+[-1.8,1.8].forEach(z=>box(3.6,3.4,.25,M(cD,.55,.1),SX,1.7,z));box(4,.35,4,M(cD,.55,.1),SX,3.55,0);
+place(label('Staging',cD,.7),SX,4.4,2.1);
+const probe=new T.Group();probe.position.set(SX,3.35,0);scene.add(probe);box(.18,1,.18,steel,0,-.5,0,probe);const tip=cyl(.16,.06,.3,M('#ffb020',.4,0,{emissive:'#ffb020',emissiveIntensity:0}),0,-1.1,0,probe);
+const lampS=lamp(SX,4.05,-1.2);place(num('12 · 13',0,0,0,cD),SX,5.3,0);
+box(.45,2.2,.45,M('#d9dde3',.6,.2),GX,1.1,-1.75);
+const boomP=new T.Group();boomP.position.set(GX,2.15,-1.75);scene.add(boomP);
+const boomTex=canvasTex(256,32,(g,w,h)=>{for(let i=0;i<8;i++){g.fillStyle=i%2?'#ffffff':'#e6261f';g.fillRect(i*32,0,32,h)}});
+box(.16,.16,3.7,M('#ffffff',.5,0,{map:boomTex}),0,0,1.85,boomP);
+const lampG=lamp(GX,2.6,-1.75,.2);place(num(14,0,0,0,cD),GX,3.4,-1.75);
+const person=new T.Group();person.position.set(GX-.4,0,-3);scene.add(person);
+[-.17,.17].forEach(z=>cyl(.11,.11,.9,dark,0,.45,z,person,10));cyl(.32,.28,.95,M('#ff7a1a',.6,0),0,1.38,0,person);
+add(new T.SphereGeometry(.24,16,12),M('#e8b48a',.7,0),0,2.08,0,person);add(new T.SphereGeometry(.27,16,8,0,Math.PI*2,0,Math.PI/2),M('#f2c200',.4,0),0,2.15,0,person);
+const parm=new T.Group();parm.position.set(0,1.75,.36);person.add(parm);cyl(.09,.09,.75,M('#ff7a1a',.6,0),0,-.37,0,parm,10);
+[-2,2].forEach(z=>box(4.6,4.6,.25,glass,PRX,2.3,z));box(.3,4.6,4.25,M(cD,.55,.1),PRX+2.3,2.3,0);box(5.2,.45,4.6,M(cD,.55,.1),PRX,4.8,0);
+place(label('Producción',cD,.8),PRX,6.6,0);
+const canary=[];for(let i=0;i<10;i++){const b=box(.36,.25,.5,M('#8b929c',.4,0,{emissive:'#16b364',emissiveIntensity:0}),PRX-2.05+i*.455,5.15,1.6);canary.push(b)}
+const lampP=lamp(PRX-2,5.4,-1.6);place(num(15,0,0,0,cD),PRX+1.6,5.9,-1.6);
+const trackTex=canvasTex(128,64,(g,w,h)=>{g.fillStyle='#2a2f37';g.fillRect(0,0,w,h);g.strokeStyle=PH[4].c;g.lineWidth=9;g.beginPath();g.moveTo(40,10);g.lineTo(80,32);g.lineTo(40,54);g.stroke()},[22,1]);
+const TZ=3.3;box(22.6,.5,1.6,steel,11.6,.55,TZ);box(22.6,.08,1.4,M('#ffffff',.8,0,{map:trackTex}),11.6,.84,TZ);
+const qbin=new T.Group();qbin.position.set(24.6,0,TZ);scene.add(qbin);box(2,.12,2,M('#5a5f68',.7,.2),0,.06,0,qbin);[-1,1].forEach(a=>{box(2,.9,.1,M('#6d4aff',.6,.1),0,.45,a*.95,qbin);box(.1,.9,2,M('#6d4aff',.6,.1),a*.95,.45,0,qbin)});
+place(label('Retirada',PH[4].c,.6),24.6,1.7,TZ);place(num(17,0,0,0,PH[4].c),9,1.9,TZ+.2);
+
+/* ---------- E · monitoreo ---------- */
+const cE=PH[4].c,EX=27;
+cyl(.22,.3,7,steel,EX,3.5,-3.6);box(1.8,1.2,1.8,M(cE,.5,.15),EX,7.3,-3.6);box(2.2,.2,2.2,dark,EX,7.95,-3.6);
+const radar=new T.Group();radar.position.set(EX,8.5,-3.6);scene.add(radar);
+const dish=add(new T.SphereGeometry(.8,24,12,0,Math.PI*2,0,Math.PI/2.4),M('#e9ecf0',.35,.4,{side:T.DoubleSide}),0,.3,0,radar);dish.rotation.x=-Math.PI/2.6;cyl(.08,.08,.6,steel,0,0,0,radar);
+const lampE=lamp(EX+1.2,7.3,-2.6);place(num(16,0,0,0,cE),EX,10.1,-3.6);
+const monTex=canvasTex(512,300,()=>{});const mon=box(4.2,2.5,.18,M('#ffffff',.4,0,{map:monTex,emissive:'#ffffff',emissiveMap:monTex,emissiveIntensity:.35}),EX+1.2,3.2,1.6);mon.rotation.y=-.35;
+[-1.6,1.6].forEach(a=>box(.14,1.9,.14,dark,EX+1.2+a*.94,.95,1.6-a*.34));
+let series=[];
+function drawMon(spike){const c=monTex.cv,g=c.getContext('2d');g.fillStyle='#141821';g.fillRect(0,0,512,300);g.fillStyle='#e9edf3';g.font='800 30px Figtree, sans-serif';g.fillText('Trazas en producción',22,44);g.font='600 22px Figtree, sans-serif';g.fillStyle='#9aa4b4';g.fillText('latencia p95 · errores · costo',22,76);
+  g.strokeStyle='#2c3340';g.lineWidth=2;g.setLineDash([6,8]);g.beginPath();g.moveTo(20,150);g.lineTo(492,150);g.stroke();g.setLineDash([]);g.fillStyle='#ff6b62';g.fillText('umbral',412,140);
+  g.strokeStyle=spike?'#ff3b30':'#8c78ff';g.lineWidth=6;g.lineJoin='round';g.beginPath();series.forEach((v,i)=>{const x=22+i*(470/39),y=272-v*120;i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke();monTex.needsUpdate=true}
+drawMon(false);
+
+/* ---------- transversal · reporte ---------- */
+const cT=PH[5].c,TRY=7.6,TRZ=-2.4;
+box(76,.22,.22,dark,-4.5,TRY,TRZ);box(76,.22,.22,dark,-4.5,TRY+.6,TRZ);for(let x=-42;x<33;x+=1.5){const d=box(.06,.75,.06,dark,x,TRY+.3,TRZ);d.rotation.z=.7}
+for(let x=-40;x<33;x+=14)box(.3,TRY+.6,.3,dark,x,(TRY+.6)/2,TRZ-.6);
+const hl={};PH.slice(0,5).forEach(p=>{const cx=(p.x[0]+p.x[1])/2;box(.04,.9,.04,dark,cx,TRY-.45,TRZ);hl[p.k]=lamp(cx,TRY-1.05,TRZ,.32);
+  place(label(`${p.k} · ${p.word}`,p.c,1.9,'#fff',p.name.split('·')[1].trim()),cx,TRY+2.9,TRZ)});
+const BX=36;const repTex=canvasTex(1024,640,()=>{});
+const board=box(7.6,4.75,.25,M('#ffffff',.4,0,{map:repTex,emissive:'#ffffff',emissiveMap:repTex,emissiveIntensity:.3}),BX,5.2,-1.4);board.rotation.y=-.42;
+[-3,3].forEach(a=>box(.22,3,.22,dark,BX+a*.91,1.5,-1.4+a*.41));hl.T=lamp(BX-3.4,8,-1.4+1.4,.32);
+place(label('T · Reporting',cT,1.9,'#fff','Reporte y notificación'),BX,10,-1.4);place(num(18,0,0,0,cT),BX+3.2,8.25,-2.6);
+const pulse=add(new T.SphereGeometry(.22,16,12),M('#ffffff',.2,0,{emissive:'#ffffff',emissiveIntensity:2}),0,TRY,TRZ);pulse.visible=false;pulse.castShadow=false;
+
+/* ---------- estado y reporte ---------- */
+const st={A:'idle',B:'idle',C:'idle',D:'idle',E:'idle',T:'idle'};let sha='a1b2c3d',note='Esperando un cambio';
+const TXT={idle:'Sin correr',run:'Revisando…',ok:'Pasó',fail:'Bloqueado',info:'Comentó',warn:'Revertido'};
+function drawRep(){const c=repTex.cv,g=c.getContext('2d');g.fillStyle='#10141b';g.fillRect(0,0,1024,640);g.fillStyle='#e9edf3';g.font='800 50px Figtree, sans-serif';g.fillText('Reporte del pipeline',44,78);
+  g.font='600 30px Figtree, sans-serif';g.fillStyle='#9aa4b4';g.fillText('commit '+sha+' · '+note,44,124);
+  PH.forEach((p,i)=>{const y=190+i*72,s=st[p.k];g.fillStyle='#1c222c';rr(g,40,y-44,944,60,14);g.fill();g.fillStyle=p.c;rr(g,56,y-34,40,40,9);g.fill();g.fillStyle='#fff';g.font='800 28px Figtree, sans-serif';g.fillText(p.k,67,y-5);
+    g.fillStyle='#e9edf3';g.font='600 30px Figtree, sans-serif';g.fillText(p.word,118,y-3);g.fillStyle=s==='warn'?COL.run:COL[s]||COL.idle;g.beginPath();g.arc(760,y-14,14,0,7);g.fill();g.fillStyle='#e9edf3';g.fillText(TXT[s],790,y-3)});repTex.needsUpdate=true}
+function setSt(k,s){st[k]=s;if(hl[k])setLamp(hl[k],s==='warn'?'run':s);drawRep()}
+drawRep();
+
+/* ---------- tema ---------- */
+function applyTheme(){const cs=getComputedStyle(document.body);const dk=matchMedia('(prefers-color-scheme: dark)').matches,at=document.documentElement.dataset.theme;const isD=at?at==='dark':dk;
+  const bg=new T.Color(isD?'#151920':'#ebe8e3');scene.background=bg;scene.fog=new T.Fog(bg,80,170);floorMat.color.set(isD?'#1b2029':'#e7e3dd');
+  zoneMats.forEach(([m,c])=>m.color.set(new T.Color(c).lerp(new T.Color(isD?'#1b2029':'#ffffff'),isD?.72:.8)))}
+applyTheme();new MutationObserver(applyTheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyTheme);
+
+/* ---------- cámara ---------- */
+const view={tx:-1,ty:3,tz:1,r:86,th:.3,ph:1.0},goal={...view};let follow=false;
+function wide(){const a=fig.clientWidth/fig.clientHeight;return a<1.2?86*1.25/Math.max(a,.55):86}
+function setGoal(o){Object.assign(goal,o)}
+function overview(){follow=false;setGoal({tx:-1,ty:3,tz:1,r:wide(),th:.3,ph:1.0});markPhase('')}
+function focus(k){const p=PH.find(q=>q.k===k);follow=false;const w=p.x[1]-p.x[0];const a=fig.clientWidth/fig.clientHeight;
+  setGoal({tx:(p.x[0]+p.x[1])/2,ty:2.4,tz:.5,r:Math.max(17,w*1.35)*(a<1.2?1.6:1),th:.42,ph:1.08});markPhase(k)}
+const cv=renderer.domElement,ptr=new Map();let last=null;
+cv.addEventListener('pointerdown',e=>{ptr.set(e.pointerId,e);last={x:e.clientX,y:e.clientY};cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{if(!ptr.has(e.pointerId)||!last)return;const dx=e.clientX-last.x,dy=e.clientY-last.y;last={x:e.clientX,y:e.clientY};
+  goal.th-=dx*.006;if(e.pointerType==='mouse')goal.ph=Math.min(1.42,Math.max(.4,goal.ph-dy*.005));follow=false});
+['pointerup','pointercancel'].forEach(t=>cv.addEventListener(t,e=>{ptr.delete(e.pointerId);last=null}));
+cv.addEventListener('wheel',e=>{e.preventDefault();goal.r=Math.min(140,Math.max(9,goal.r*(1+e.deltaY*.0012)))},{passive:false});
+$('zin').onclick=()=>goal.r=Math.max(9,goal.r*.8);$('zout').onclick=()=>goal.r=Math.min(140,goal.r*1.25);
+function resize(){const w=fig.clientWidth,h=fig.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+const ro=new ResizeObserver(resize);ro.observe(fig);resize();Object.assign(view,{r:wide()});goal.r=view.r;
+
+/* ---------- animación ---------- */
+let run=0,speed=1;const tws=[];
+const ease=k=>k<.5?2*k*k:1-(-2*k+2)**2/2;
+function tw(ms,fn,lin){return new Promise(res=>tws.push({t0:performance.now(),ms:ms/speed,fn,res,id:run,lin}))}
+const wait=ms=>tw(ms,()=>{});
+function chk(id){if(id!==run)throw 'stop'}
+async function moveTo(o,to,ms,lin){const f={x:o.position.x,y:o.position.y,z:o.position.z};await tw(ms,k=>{for(const a in to)o.position[a]=f[a]+(to[a]-f[a])*k},lin)}
+let beltOn=false;
+async function ride(x,id){const d=Math.abs(x-piece.position.x);beltOn=true;await moveTo(piece,{x},d/7*1000,true);beltOn=false;chk(id)}
+async function sendPulse(k){const p=PH.find(q=>q.k===k);pulse.visible=true;pulse.position.set((p.x[0]+p.x[1])/2,TRY,TRZ);await moveTo(pulse,{x:BX-3.4},900,true);pulse.visible=false;setLamp(hl.T,'ok')}
+function say(t,k){$('msg').textContent=t;if(k)markPhase(k)}
+function resetAll(){run++;tws.length=0;beltOn=false;
+  Object.keys(st).forEach(k=>st[k]='idle');Object.values(hl).forEach(l=>setLamp(l,'idle'));[lampA,lampC,lampS,lampG,lampP,lampE,...gates.map(g=>g.l)].forEach(l=>setLamp(l,'idle'));
+  gates.forEach(g=>g.ring.material.emissiveIntensity=0);button.material.emissiveIntensity=0;tip.material.emissiveIntensity=0;
+  const u=piece.userData;u.crate.visible=true;u.cont.visible=false;u.crate.material.color.set('#ffffff');piece.position.set(-39,4.7,0);piece.rotation.set(0,0,0);piece.visible=false;
+  oldC.position.set(-.3,1.75,5.4);shelfNew.visible=false;boomP.rotation.x=0;parm.rotation.x=0;piston.position.y=3.7;plate.position.y=3.05;probe.position.y=3.35;
+  canary.forEach(b=>{b.material.emissiveIntensity=0;b.material.color.set('#8b929c')});series=Array.from({length:40},(_,i)=>.35+.06*Math.sin(i*.9));drawMon(false);pulse.visible=false;
+  sha=Math.random().toString(16).slice(2,9);note='Esperando un cambio';drawRep()}
+let scen='pass';
+async function play(){resetAll();const id=run;const sc=scen;follow=!reduce;try{
+  /* A */
+  note='en curso';setSt('A','run');say('Fase A · Trigger: llega un pull request y se dispara el workflow (estación 1).','A');
+  button.material.emissiveIntensity=1.6;await wait(500);chk(id);piece.visible=true;await moveTo(piece,{y:BY+.56},700);chk(id);
+  await ride(-35,id);say('Estación 2 · checkout y setup: la máquina descarga el código e instala las librerías con uv sync --frozen.');setLamp(lampA,'run');
+  await tw(800,k=>arm.rotation.z=Math.sin(k*Math.PI*2)*.5);chk(id);setLamp(lampA,'ok');setSt('A','ok');sendPulse('A');
+  /* B */
+  setSt('B','run');say('Fase B · Quality gate: el cambio pasa por las estaciones de inspección 3 a 10.','B');
+  const names=['ruff y mypy revisan estilo y tipos','gitleaks busca claves expuestas','Semgrep busca código peligroso (SAST)','Dependabot revisa librerías vulnerables (SCA)','pytest corre las pruebas unitarias','el escáner revisa las 63 prácticas LLMOps','las evals miden la calidad del agente contra la versión anterior','el revisor con LLM deja comentarios'];
+  for(let i=0;i<8;i++){const g=gates[i];await ride(g.x,id);say(`Estación ${i+3}: ${names[i]}.`);setLamp(g.l,'run');
+    await tw(650,k=>g.ring.material.emissiveIntensity=Math.sin(k*Math.PI)*1.8);chk(id);
+    if(sc==='fail'&&i===6){setLamp(g.l,'fail');setSt('B','fail');note='bloqueado en evals';drawRep();piece.userData.crate.material.color.set('#ff8a80');
+      say('Estación 9 en rojo: la precisión bajó del umbral. El quality gate bloquea el merge y la pieza sale de la línea.');
+      await moveTo(piece,{z:-3.3,x:-11.4},900);chk(id);await moveTo(piece,{y:.75},500);chk(id);sendPulse('B');await wait(900);chk(id);
+      setSt('T','fail');say('Reporting: el PR recibe el comentario con la falla y el equipo recibe la alerta. Las fases C, D y E nunca arrancan.','T');follow=false;setGoal({tx:-12,ty:2,tz:0,r:30,th:.25,ph:1.05});return}
+    setLamp(g.l,i===7?'info':'ok')}
+  setSt('B','ok');sendPulse('B');
+  /* C */
+  setSt('C','run');say('Fase C · Build: la pieza aprobada entra a la prensa y se convierte en una imagen Docker (estación 11).','C');
+  await ride(PX,id);setLamp(lampC,'run');await tw(450,k=>{piston.position.y=3.7-k*.9;plate.position.y=3.05-k*.9});chk(id);
+  piece.userData.crate.visible=false;piece.userData.cont.visible=true;await tw(450,k=>{piston.position.y=2.8+k*.9;plate.position.y=2.15+k*.9});chk(id);
+  shelfNew.visible=true;setLamp(lampC,'ok');setSt('C','ok');say(`Imagen etiquetada con el commit ${sha} y guardada en el registro: queda lista para el rollback.`);sendPulse('C');await wait(700);chk(id);
+  /* D */
+  setSt('D','run');say('Fase D · Deploy: primero el ensayo general en staging (estaciones 12 y 13).','D');
+  await ride(SX,id);setLamp(lampS,'run');await moveTo(probe,{y:2.75},400);chk(id);tip.material.emissiveIntensity=1.6;say('Smoke tests: el sistema responde una pregunta real del flujo crítico.');await wait(700);chk(id);
+  tip.material.emissiveIntensity=0;await moveTo(probe,{y:3.35},350);chk(id);setLamp(lampS,'ok');
+  await ride(GX-1.4,id);setLamp(lampG,'run');say('Estación 14 · manual approval gate: una persona autorizada revisa y aprueba.');await wait(500);chk(id);
+  await tw(500,k=>parm.rotation.x=-k*2.6);chk(id);await tw(700,k=>boomP.rotation.x=-k*1.45);chk(id);setLamp(lampG,'ok');
+  await ride(PRX,id);setLamp(lampP,'run');say('Estación 15 · deploy to production con canary: primero recibe el 10 % del tráfico.');
+  canary[0].material.emissiveIntensity=1.4;canary[0].material.color.set('#16b364');await wait(800);chk(id);
+  for(let i=1;i<10;i++){canary[i].material.emissiveIntensity=1.4;canary[i].material.color.set('#16b364');await wait(120);chk(id)}
+  say('El canary va bien y sube al 100 %. La publicación queda registrada con fecha, commit y aprobador.');setLamp(lampP,'ok');setSt('D','ok');sendPulse('D');
+  await tw(500,k=>{parm.rotation.x=-2.6*(1-k);boomP.rotation.x=-1.45*(1-k)});chk(id);
+  /* E */
+  setSt('E','run');setLamp(lampE,'run');say('Fase E · Monitoring: el vigía revisa errores, latencia p95 y costo en las trazas, etiquetadas con el release.','E');
+  if(follow)setGoal({tx:23,ty:3,tz:1,r:26,th:.38,ph:1.1});follow=false;
+  for(let i=0;i<40;i++){series.shift();const bad=sc==='roll'&&i>18;series.push(bad?Math.min(1.45,.5+(i-18)*.06):.33+.07*Math.sin(i*.7)+Math.random()*.05);drawMon(bad);await wait(70);chk(id)}
+  if(sc==='roll'){setLamp(lampE,'fail');say('La latencia cruzó el umbral. Estación 17 · rollback: la versión nueva se retira y vuelve la anterior.');
+    await moveTo(piece,{z:TZ},700);chk(id);await moveTo(piece,{x:24.6},900);chk(id);await moveTo(piece,{y:.75},400);chk(id);
+    await moveTo(oldC,{x:1.2,z:TZ,y:1.42},800);chk(id);await moveTo(oldC,{x:PRX},1500,true);chk(id);await moveTo(oldC,{z:0,y:BY+.56},700);chk(id);
+    series=series.map(()=>.34+Math.random()*.05);drawMon(false);setLamp(lampE,'ok');setSt('E','warn');note='revertido a la versión anterior';drawRep();sendPulse('E');
+    say('Servicio estable otra vez con la versión anterior. El caso que falló se agrega al dataset de evals.');}
+  else{setLamp(lampE,'ok');setSt('E','ok');sendPulse('E');say('Las métricas siguen bajo el umbral: la versión queda estable en producción.')}
+  await wait(1100);chk(id);note=sc==='roll'?'revertido a la versión anterior':'publicado';setSt('T','ok');
+  say(sc==='roll'?'Reporting: el tablero registra el rollback, quién lo ejecutó y la versión restaurada.':'Reporting: el PR muestra el semáforo en verde y el resultado queda guardado para el dashboard.','T');
+  setGoal({tx:30,ty:4,tz:0,r:30,th:.2,ph:1.05});
+}catch(e){if(e!=='stop')throw e}}
+
+/* ---------- controles ---------- */
+const sbtn={pass:$('sc-pass'),fail:$('sc-fail'),roll:$('sc-roll')};
+Object.entries(sbtn).forEach(([k,b])=>b.onclick=()=>{scen=k;Object.values(sbtn).forEach(x=>x.setAttribute('aria-pressed',x===b));overview();play()});
+$('play').onclick=()=>{play()};
+$('overview').onclick=overview;
+$('speed').onclick=e=>{speed=speed===1?2:speed===2?.6:1;e.target.textContent='Velocidad '+(speed===.6?'lenta':speed+'×')};
+document.querySelectorAll('[data-k]').forEach(el=>{const go=()=>{focus(el.dataset.k);if(el.classList.contains('card'))fig.scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'})};el.addEventListener('click',go);el.addEventListener('keydown',e=>{if(e.key==='Enter')go()})});
+
+resetAll();
+let prev=performance.now();
+function loop(now){const dt=Math.min(.05,(now-prev)/1000);prev=now;
+  for(let i=tws.length-1;i>=0;i--){const t=tws[i];if(t.id!==run){tws.splice(i,1);continue}const k=Math.min(1,(now-t.t0)/t.ms);t.fn(t.lin?k:ease(k));if(k>=1){tws.splice(i,1);t.res()}}
+  if(beltOn)beltTex.offset.x-=dt*7*speed/1.4;
+  if(!reduce)radar.rotation.y+=dt*1.2;
+  if(follow&&piece.visible)setGoal({tx:piece.position.x+3,ty:2.2,tz:.5,r:Math.max(24,goal.r>40?28:goal.r),th:.36,ph:1.08});
+  const f=reduce?1:1-Math.pow(.02,dt);for(const a in view)view[a]+=(goal[a]-view[a])*f;
+  const sp=Math.sin(view.ph);cam.position.set(view.tx+view.r*sp*Math.sin(view.th),view.ty+view.r*Math.cos(view.ph),view.tz+view.r*sp*Math.cos(view.th));cam.lookAt(view.tx,view.ty,view.tz);
+  renderer.render(scene,cam);requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{drawRep();drawMon(false)});
+}
+}
+</script>
+</body>
+</html>
