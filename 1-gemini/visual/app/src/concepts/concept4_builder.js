@@ -38,6 +38,7 @@ import {
   ARCHIVADOR_ESTADOS_MAP,
   GRUPO_ESTADO_COLOR
 } from './ArchivadorDataSource.js';
+import { CicdLineBuilder } from './cicd_line/CicdLineBuilder.js';
 
 /**
  * ============================================================================
@@ -78,6 +79,7 @@ export class Concept4Builder extends Concept3Builder {
     this.buildDistantDubaiLandmarks();
     this.buildDevMinusHeadquarters();
     this.buildSymmetricHangarsAndCentralBuildings();
+    this.buildCicdProductionLine();
     this.buildMemoryAndEvalsConduits();
     this.buildFrameworksIACampus();
     this.buildGreenStripsWithTreesAndFence();
@@ -306,11 +308,10 @@ export class Concept4Builder extends Concept3Builder {
 
   /**
    * 4. FLUJO SUTIL DEL PROYECTO EN EL SUELO (LÍNEA Y FLECHAS EN U DESDE CENTRO DE OPERACIONES)
-   *    Centro de Operaciones -> 01..04 (izq entrada->fondo) -> 05..08 (der fondo->entrada) -> Centro
+   *    Centro de Operaciones -> 01..04 (izq entrada->fondo) -> 05 Línea CI/CD (X=540, Z=-225..+560) -> Evals
    */
   buildSubtleWorkflowPath() {
-    const xL = -(HANGAR_X - 96); // -247.20 m (pasillo frontal frente a los hangares izq.)
-    const xR = HANGAR_X - 96;    // +247.20 m (pasillo frontal frente a los hangares der.)
+    const xL = -(HANGAR_X - 96); // -347.20 m (pasillo frontal frente a los hangares izq.)
 
     const flowPts = [
       new THREE.Vector3(-CENTRAL_QUAD_X - 46, 0, OPERACIONES_Z), // Salida oeste de Operaciones
@@ -318,14 +319,10 @@ export class Concept4Builder extends Concept3Builder {
       new THREE.Vector3(xL, 0, 270),             // 02 Backend
       new THREE.Vector3(xL, 0, 90),              // 03 Bases de datos
       new THREE.Vector3(xL, 0, -90),             // 04 Arnés + agente
-      new THREE.Vector3(-155, 0, -210),          // Paso detrás de la plaza circular
-      new THREE.Vector3(0, 0, -220),
-      new THREE.Vector3(155, 0, -210),
-      new THREE.Vector3(xR, 0, -90),             // 05 Pruebas
-      new THREE.Vector3(xR, 0, 90),              // 06 Seguridad
-      new THREE.Vector3(xR, 0, 270),             // 07 Deploy y monitoreo
-      new THREE.Vector3(xR, 0, 450),             // 08 Análisis de resultados
-      new THREE.Vector3(CENTRAL_QUAD_X + 46, 0, EVALS_Z) // Cierre hacia Evals (cuadrícula 2×2)
+      new THREE.Vector3(-155, 0, -215),          // Paso detrás de la plaza circular
+      new THREE.Vector3(0, 0, -225),
+      new THREE.Vector3(260, 0, -225),
+      new THREE.Vector3(540, 0, -225)            // Entrada al pórtico 05 · CI/CD · GitHub Actions
     ];
 
     this.workflowCurve = new THREE.CatmullRomCurve3(flowPts, false, 'catmullrom', 0.25);
@@ -1616,13 +1613,44 @@ export class Concept4Builder extends Concept3Builder {
   }
 
   /**
-   * 10. LOS 8 HANGARES EN COLUMNAS (4+4) + CENTRO DE OPERACIONES Y ARCHIVADOR EN EL EJE CENTRAL
+   * 10. LOS 4 HANGARES EN COLUMNA IZQUIERDA + CUADRÍCULA CENTRAL (OPERACIONES, ARCHIVADOR, MEMORIA, EVALS, RAG)
    */
   buildSymmetricHangarsAndCentralBuildings() {
     this.stages.forEach((stage) => {
-      if (stage.isTower || stage.isPartnerTower || stage.isFactoryLab || stage.isCampusFramework) return;
+      if (
+        stage.isTower ||
+        stage.isPartnerTower ||
+        stage.isFactoryLab ||
+        stage.isCampusFramework ||
+        stage.isCicdLineStage
+      ) {
+        return;
+      }
       this.buildSingleHangarStage(stage);
     });
+  }
+
+  /**
+   * 10A. LÍNEA DE PRODUCCIÓN CI/CD AL AIRE LIBRE EN EL COSTADO ESTE DEL CAMPUS (X = +540, Z: -220 a +620)
+   *      Reutiliza el módulo autónomo CicdLineBuilder con isCampusMode: true.
+   */
+  buildCicdProductionLine() {
+    this.cicdLine = new CicdLineBuilder(this.scene, [], {
+      originX: 540,
+      originZ: 0,
+      rotY: 0,
+      isCampusMode: true
+    });
+    if (Array.isArray(this.cicdLine.pickableMeshes)) {
+      this.pickableMeshes.push(...this.cicdLine.pickableMeshes);
+    }
+    this.buildingGroups.set('linea-cicd-campus', this.cicdLine.root);
+  }
+
+  playScenario(type = 'pass') {
+    if (this.cicdLine && typeof this.cicdLine.playScenario === 'function') {
+      this.cicdLine.playScenario(type);
+    }
   }
 
   /**
@@ -3424,10 +3452,11 @@ export class Concept4Builder extends Concept3Builder {
   }
 
   /**
-   * 11. FRANJAS VERDES CON ÁRBOLES Y CERCA A ±3.8 U (±501.60 m), CUBRIENDO TODAS LAS FILAS
+   * 11. FRANJA VERDE CON ÁRBOLES Y CERCA AL OESTE (-GREEN_X = -601.60 m)
+   *     (En el lado Este la franja de árboles de 18-20 m va integrada a lo largo de la Línea CI/CD en X = +660 m)
    */
   buildGreenStripsWithTreesAndFence() {
-    const stripXPositions = [-GREEN_X, GREEN_X];
+    const stripXPositions = [-GREEN_X];
     const zMin = -180;
     const zMax = 555;
     const lenZ = zMax - zMin; // 735 m
@@ -3551,7 +3580,7 @@ export class Concept4Builder extends Concept3Builder {
         colorHex: '#a7b1c2',
         facingDir: -1,
         globe: null,
-        robot: { name: 'GROK', logoType: 'grok', x: ROBOT_X }
+        robot: { name: 'GROK', logoType: 'grok', x: 688 }
       },
       {
         stageId: 'edificio-binance',
@@ -4201,10 +4230,13 @@ export class Concept4Builder extends Concept3Builder {
   }
 
   /**
-   * 14. ACTUALIZACIÓN POR FRAME (TORRE 100 % ESTÁTICA SIN LOD POR DISTANCIA)
+   * 14. ACTUALIZACIÓN POR FRAME (TORRE 100 % ESTÁTICA SIN LOD POR DISTANCIA + LÍNEA CI/CD)
    */
   update(delta, elapsed) {
     super.update(delta, elapsed);
+    if (this.cicdLine && typeof this.cicdLine.update === 'function') {
+      this.cicdLine.update(delta, elapsed, this.activeCamera?.position);
+    }
     if (this._monitorLastDrawSec < 0 || elapsed - this._monitorLastDrawSec >= 0.11) {
       this._monitorLastDrawSec = elapsed;
       this.redrawDynamicMonitors(elapsed, false);

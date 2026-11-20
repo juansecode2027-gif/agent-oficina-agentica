@@ -166,14 +166,6 @@ export const DISTRICTS_4 = [
     bounds: { xMin: -(HANGAR_X + 140), xMax: -(HANGAR_X - 80), zMin: -165, zMax: 515 }
   },
   {
-    id: 'hangares-derecha',
-    name: 'HANGARES · CALIDAD, DEPLOY Y RESULTADOS',
-    shortLabel: 'Calidad y Deploy',
-    color: '#c9854b',
-    accentHex: 0xc9854b,
-    bounds: { xMin: HANGAR_X - 80, xMax: HANGAR_X + 140, zMin: -165, zMax: 515 }
-  },
-  {
     id: 'labs-izquierda',
     name: 'LABORATORIOS DE IA · OESTE',
     shortLabel: 'Labs IA Oeste',
@@ -187,7 +179,7 @@ export const DISTRICTS_4 = [
     shortLabel: 'Empresas y Frameworks',
     color: '#e0ae27',
     accentHex: 0xe0ae27,
-    bounds: { xMin: GREEN_X + 26, xMax: 1265, zMin: -155, zMax: 695 }
+    bounds: { xMin: 675, xMax: 1265, zMin: -155, zMax: 695 }
   }
 ];
 
@@ -519,150 +511,48 @@ export const PIPELINE_STAGES_4 = [
   },
 
   // =========================================================================
-  // COLUMNA DERECHA 4 HANGARES (X = +2.6 U = +343.20 m), FONDO (-90) -> ENTRADA (+450)
+  // LADO DERECHO · LÍNEA DE PRODUCCIÓN CI/CD AL AIRE LIBRE (X = +540 m, Z: -220 a +620)
   // =========================================================================
   {
     step: 5,
     codeNumber: '05',
-    id: 'hangar-pruebas',
-    groupName: 'Flujo Derecho · Calidad',
-    code: '05 // PRUEBAS',
-    shortName: '05. Pruebas',
-    displayName: 'Pruebas',
-    signTitle: 'PRUEBAS',
-    roofTitle: '05 · PRUEBAS',
-    name: '05. Pruebas',
-    subtitle: 'Naves exteriores: Vitest (principal), Playwright, pytest',
-    category: 'Etapa 05 · Pruebas y Calidad',
-    color: '#7da842',
-    accentHex: 0x7da842,
-    position: { x: HANGAR_X, y: 0, z: Z_H_ROW4_BACK }, // (+343.20, -90)
-    dimensions: { width: HANGAR_W, height: HANGAR_H, depth: HANGAR_D },
-    minorNavesRow: [
-      { name: 'Playwright', signTitle: 'PLAYWRIGHT', isPrimary: false },
-      { name: 'Vitest', signTitle: 'VITEST', isPrimary: true },
-      { name: 'pytest', signTitle: 'PYTEST', isPrimary: false }
+    isCicdLineStage: true,
+    labelAnchorOffset: { x: 0, y: 74, z: 0 },
+    id: 'linea-cicd-campus',
+    groupName: 'Flujo Derecho · Línea de Producción CI/CD',
+    code: '05 // CI/CD · GITHUB ACTIONS',
+    shortName: '05. Línea CI/CD',
+    displayName: 'Línea CI/CD · GitHub Actions',
+    signTitle: '05 · CI/CD · GITHUB ACTIONS',
+    roofTitle: '05 · CI/CD · GITHUB ACTIONS',
+    name: '05. Línea de Producción CI/CD',
+    subtitle: 'Línea exterior de 840 m (Z: -220 a +620, eje X: +540): 18 estaciones en 6 fases (A–E + T), banda de retorno y tablero final',
+    category: 'Etapa 05 · Integración y Despliegue Continuo (18 Estaciones)',
+    color: '#00d2ff',
+    accentHex: 0x00d2ff,
+    position: { x: 540, y: 0, z: 200 },
+    dimensions: { width: 240, height: 50, depth: 840 },
+    minorNavesRow: [],
+    flowSteps: [
+      'A · Trigger (1–2)',
+      'B · Quality Gate (3–10)',
+      'C · Build Docker (11)',
+      'D · Deploy & Human Gate (12–15)',
+      'E · Monitoring & Rollback (16–17)',
+      'T · Reporting Dashboard (18)'
     ],
-    flowSteps: ['Unitarias', 'Integración', 'Extremo a extremo', 'Informe'],
-    flowText: 'Unitarias → Integración → Extremo a extremo → Informe',
-    cameraOffset: { x: HANGAR_X - 178, y: 46, z: Z_H_ROW4_BACK },
-    lookAtOffset: { x: HANGAR_X, y: 23, z: Z_H_ROW4_BACK },
-    interiorCameraOffset: { x: HANGAR_X - 42, y: 22, z: Z_H_ROW4_BACK },
-    interiorLookAtOffset: { x: HANGAR_X + 24, y: 22, z: Z_H_ROW4_BACK },
+    flowText: 'A · Trigger → B · Quality Gate (8 arcos) → C · Docker Build → D · Staging, Aprobación y Canary → E · Sentry y Rollback → T · Dashboard 22 Indicadores',
+    cameraOffset: { x: 960, y: 390, z: 720 },
+    lookAtOffset: { x: 540, y: 25, z: 200 },
+    interiorCameraOffset: { x: 700, y: 95, z: 280 },
+    interiorLookAtOffset: { x: 540, y: 25, z: 220 },
     machinery: [
-      `Ubicado en X = +2.6 U (+${HANGAR_X.toFixed(2)} m), Z = ${Z_H_ROW4_BACK} m`,
-      'Naves exteriores: Vitest (principal), Playwright y pytest',
-      'Pantalla interior: Unitarias → Integración → Extremo a extremo → Informe'
+      'Eje de la banda principal (16 m de ancho, elevada 5 m) en X = +540 m, desde Z = -220 m hasta Z = +620 m (840 m de recorrido)',
+      'Banda roja de retorno (8 m de ancho, elevada 3 m) en X = +440 m con rampas de desvío desde Evals (St 09) y Rollback (St 17)',
+      '18 estaciones en 6 fases con 20 m de explanada libre entre fases y pantalla final monumental de 90 × 50 m en Z = +605 m',
+      'Haz clic en cualquiera de las 18 estaciones para abrir su ficha técnica o usa los botones de Fase (A–T) y Escenarios'
     ],
-    pipelineRole: 'Unitarias → Integración → Extremo a extremo → Informe'
-  },
-  {
-    step: 6,
-    codeNumber: '06',
-    id: 'hangar-seguridad',
-    groupName: 'Flujo Derecho · Revisión',
-    code: '06 // SEGURIDAD',
-    shortName: '06. Seguridad',
-    displayName: 'Seguridad',
-    signTitle: 'SEGURIDAD',
-    roofTitle: '06 · SEGURIDAD',
-    name: '06. Seguridad',
-    subtitle: 'Naves exteriores: Supabase Auth + RLS (principal), Clerk, Dependabot',
-    category: 'Etapa 06 · Seguridad y Permisos',
-    color: '#c95656',
-    accentHex: 0xc95656,
-    position: { x: HANGAR_X, y: 0, z: Z_H_ROW3 }, // (+343.20, +90)
-    dimensions: { width: HANGAR_W, height: HANGAR_H, depth: HANGAR_D },
-    minorNavesRow: [
-      { name: 'Clerk', signTitle: 'CLERK', isPrimary: false },
-      { name: 'Supabase Auth + RLS', signTitle: 'AUTH + RLS', isPrimary: true },
-      { name: 'Dependabot', signTitle: 'DEPENDABOT', isPrimary: false }
-    ],
-    flowSteps: ['Secretos', 'Dependencias', 'Permisos', 'Visto bueno'],
-    flowText: 'Secretos → Dependencias → Permisos → Visto bueno',
-    cameraOffset: { x: HANGAR_X - 178, y: 46, z: Z_H_ROW3 },
-    lookAtOffset: { x: HANGAR_X, y: 23, z: Z_H_ROW3 },
-    interiorCameraOffset: { x: HANGAR_X - 42, y: 22, z: Z_H_ROW3 },
-    interiorLookAtOffset: { x: HANGAR_X + 24, y: 22, z: Z_H_ROW3 },
-    machinery: [
-      `Ubicado en X = +2.6 U (+${HANGAR_X.toFixed(2)} m), Z = +${Z_H_ROW3} m`,
-      'Naves exteriores: Supabase Auth + RLS (principal), Clerk y Dependabot',
-      'Pantalla interior: Secretos → Dependencias → Permisos → Visto bueno'
-    ],
-    pipelineRole: 'Secretos → Dependencias → Permisos → Visto bueno'
-  },
-  {
-    step: 7,
-    codeNumber: '07',
-    id: 'hangar-deploy',
-    groupName: 'Flujo Derecho · Despliegue',
-    code: '07 // DEPLOY Y MONITOREO',
-    shortName: '07. Deploy y monitoreo',
-    displayName: 'Deploy y monitoreo',
-    signTitle: 'DEPLOY Y MONITOREO',
-    roofTitle: '07 · DEPLOY Y MONITOREO',
-    name: '07. Deploy y monitoreo',
-    subtitle: 'Naves exteriores: GitHub Actions (principal), Docker, Vercel, Sentry',
-    category: 'Etapa 07 · Publicación',
-    color: '#d47c3f',
-    accentHex: 0xd47c3f,
-    position: { x: HANGAR_X, y: 0, z: Z_H_ROW2 }, // (+343.20, +270)
-    dimensions: { width: HANGAR_W, height: HANGAR_H, depth: HANGAR_D },
-    minorNavesRow: [
-      { name: 'Docker', signTitle: 'DOCKER', isPrimary: false },
-      { name: 'GitHub Actions', signTitle: 'GH ACTIONS', isPrimary: true },
-      { name: 'Vercel', signTitle: 'VERCEL', isPrimary: false },
-      { name: 'Sentry', signTitle: 'SENTRY', isPrimary: false }
-    ],
-    flowSteps: ['Commit', 'Build', 'Aprobación', 'Producción', 'Monitoreo'],
-    flowText: 'Commit → Build → Aprobación → Producción → Monitoreo',
-    cameraOffset: { x: HANGAR_X - 178, y: 46, z: Z_H_ROW2 },
-    lookAtOffset: { x: HANGAR_X, y: 23, z: Z_H_ROW2 },
-    interiorCameraOffset: { x: HANGAR_X - 42, y: 22, z: Z_H_ROW2 },
-    interiorLookAtOffset: { x: HANGAR_X + 24, y: 22, z: Z_H_ROW2 },
-    machinery: [
-      `Ubicado en X = +2.6 U (+${HANGAR_X.toFixed(2)} m), Z = +${Z_H_ROW2} m`,
-      'Naves exteriores (2×2): GitHub Actions (principal), Docker, Vercel y Sentry',
-      'Pantalla interior: Commit → Build → Aprobación → Producción → Monitoreo'
-    ],
-    pipelineRole: 'Commit → Build → Aprobación → Producción → Monitoreo'
-  },
-  {
-    step: 8,
-    codeNumber: '08',
-    id: 'hangar-resultados',
-    groupName: 'Flujo Derecho · Cierre de Ciclo',
-    code: '08 // ANÁLISIS DE RESULTADOS',
-    shortName: '08. Análisis de resultados',
-    displayName: 'Análisis de resultados',
-    signTitle: 'ANÁLISIS DE RESULTADOS',
-    roofTitle: '08 · RESULTADOS',
-    name: '08. Análisis de resultados',
-    subtitle: 'Naves exteriores: Frontend, Backend, Datos, IA, Deploy · Cierra el ciclo al frente derecho',
-    category: 'Etapa 08 · Mejora Continua',
-    color: '#4ea1c9',
-    accentHex: 0x4ea1c9,
-    position: { x: HANGAR_X, y: 0, z: Z_H_ROW1_FRONT }, // (+343.20, +450)
-    dimensions: { width: HANGAR_W, height: HANGAR_H, depth: HANGAR_D },
-    minorNavesRow: [
-      { name: 'Frontend', signTitle: 'FRONTEND', isPrimary: false },
-      { name: 'Backend', signTitle: 'BACKEND', isPrimary: false },
-      { name: 'Datos', signTitle: 'DATOS', isPrimary: false },
-      { name: 'IA', signTitle: 'IA', isPrimary: false },
-      { name: 'Deploy', signTitle: 'DEPLOY', isPrimary: false }
-    ],
-    flowSteps: ['Resultado de cada etapa', 'Comparación', 'Mejora o aprobación'],
-    flowText: 'Resultado de cada etapa → Comparación → Mejora o aprobación',
-    cameraOffset: { x: HANGAR_X - 178, y: 46, z: Z_H_ROW1_FRONT },
-    lookAtOffset: { x: HANGAR_X, y: 23, z: Z_H_ROW1_FRONT },
-    interiorCameraOffset: { x: HANGAR_X - 42, y: 22, z: Z_H_ROW1_FRONT },
-    interiorLookAtOffset: { x: HANGAR_X + 24, y: 22, z: Z_H_ROW1_FRONT },
-    machinery: [
-      `Ubicado en X = +2.6 U (+${HANGAR_X.toFixed(2)} m), Z = +${Z_H_ROW1_FRONT} m (frente al Centro de Operaciones)`,
-      'Naves exteriores (2+3): Frontend, Backend, Datos, IA y Deploy',
-      'Pantalla interior: Resultado de cada etapa → Comparación → Mejora o aprobación'
-    ],
-    pipelineRole: 'Resultado de cada etapa → Comparación → Mejora o aprobación'
+    pipelineRole: 'línea de producción CI/CD al aire libre con 18 estaciones, 6 fases y tablero de 22 indicadores'
   },
 
   // =========================================================================

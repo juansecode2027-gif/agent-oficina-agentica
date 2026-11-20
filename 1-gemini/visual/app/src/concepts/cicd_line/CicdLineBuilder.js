@@ -63,14 +63,18 @@ export class CicdLineBuilder {
 
     // Inicializar subsistemas
     this.initMaterials();
-    this.buildCampusTerrain();
+    if (!this.isCampusMode) {
+      this.buildCampusTerrain();
+    }
     this.buildEsplanade();
     this.buildConveyorBelts();
     this.buildEntranceGantry();
     this.buildAllStations();
     this.buildFinalDashboardScreen();
     this.buildCampusTreeLine();
-    this.buildNeighborReferenceVolumes();
+    if (!this.isCampusMode) {
+      this.buildNeighborReferenceVolumes();
+    }
     this.initContinuousFlow();
     this.pickableMeshes = this.stationMeshes;
   }
@@ -238,27 +242,26 @@ export class CicdLineBuilder {
   }
 
   buildEsplanade() {
-    // Explanada urbana en losas de travertino claro: ancho 280 m (x = -150 a +130 en local), largo 920 m (z = -250 a +670)
-    const totalLength = 920;
-    const totalWidth = 280;
-    const localCenterX = -10; // campus X = 530
-    const localCenterZ = 210;
+    // Explanada urbana en losas de travertino claro: ancho 240 m (x = -120 a +120 en local, campus X = 420 a 660), largo 900 m (z = -245 a +655)
+    const totalLength = 900;
+    const totalWidth = 240;
+    const localCenterX = 0; // campus X = 540
+    const localCenterZ = 205;
 
-    const floorGeo = new THREE.PlaneGeometry(totalWidth, totalLength, 28, 92);
-    floorGeo.rotateX(-Math.PI / 2);
+    const floorGeo = new THREE.BoxGeometry(totalWidth, 0.44, totalLength);
     const floorMesh = new THREE.Mesh(floorGeo, this.materials.esplanadeBase);
-    floorMesh.position.set(localCenterX, 0.0, localCenterZ);
+    floorMesh.position.set(localCenterX, 0.22, localCenterZ);
     floorMesh.receiveShadow = true;
     this.root.add(floorMesh);
 
     // Cordones de delimitación lateral
-    const curbGeo = new THREE.BoxGeometry(3.0, 0.6, totalLength);
+    const curbGeo = new THREE.BoxGeometry(2.6, 0.72, totalLength);
     const curbLeft = new THREE.Mesh(curbGeo, this.materials.esplanadeBorder);
-    curbLeft.position.set(localCenterX - totalWidth / 2, 0.3, localCenterZ);
+    curbLeft.position.set(localCenterX - totalWidth / 2, 0.44, localCenterZ);
     this.root.add(curbLeft);
 
     const curbRight = new THREE.Mesh(curbGeo, this.materials.esplanadeBorder);
-    curbRight.position.set(localCenterX + totalWidth / 2, 0.3, localCenterZ);
+    curbRight.position.set(localCenterX + totalWidth / 2, 0.44, localCenterZ);
     this.root.add(curbRight);
 
     // Franjas de color, juntas transversales de acero y 20 m de explanada vacía entre fases
@@ -271,19 +274,19 @@ export class CicdLineBuilder {
       });
 
       // Cinta longitudinal de color bajo la banda principal
-      const ribbonGeo = new THREE.BoxGeometry(18, 0.12, pLen);
+      const ribbonGeo = new THREE.BoxGeometry(18, 0.14, pLen);
       const ribbon = new THREE.Mesh(ribbonGeo, pMat);
-      ribbon.position.set(0, 0.06, (phase.zStart + phase.zEnd) / 2);
+      ribbon.position.set(0, 0.48, (phase.zStart + phase.zEnd) / 2);
       this.root.add(ribbon);
 
       // Juntas transversales de acero oscuro al inicio y al final de cada fase
-      const jointGeo = new THREE.BoxGeometry(totalWidth - 10, 0.2, 2.5);
+      const jointGeo = new THREE.BoxGeometry(totalWidth - 8, 0.22, 2.5);
       const startJoint = new THREE.Mesh(jointGeo, this.materials.darkSteel);
-      startJoint.position.set(localCenterX, 0.1, phase.zStart);
+      startJoint.position.set(localCenterX, 0.50, phase.zStart);
       this.root.add(startJoint);
 
       const endJoint = new THREE.Mesh(jointGeo, this.materials.darkSteel);
-      endJoint.position.set(localCenterX, 0.1, phase.zEnd);
+      endJoint.position.set(localCenterX, 0.50, phase.zEnd);
       this.root.add(endJoint);
 
       // Rótulo monumental de fase sobre la explanada
@@ -294,7 +297,7 @@ export class CicdLineBuilder {
         8.0,
         phase.name
       );
-      phaseSign.position.set(38, 5.0, phase.zStart + 16);
+      phaseSign.position.set(38, 5.5, phase.zStart + 16);
       this.root.add(phaseSign);
     });
   }
@@ -748,9 +751,10 @@ export class CicdLineBuilder {
         this.humanGateBoom.rotation.y = Math.PI / 2;
         group.add(this.humanGateBoom);
 
-        // Haz luminoso colosal hacia el centro del campus (0, 0)
-        const beamGeo = new THREE.CylinderGeometry(0.8, 0.8, 650, 16);
-        beamGeo.rotateZ(Math.PI / 2);
+        // Haz luminoso colosal hacia el Centro de Operaciones (-145, 18, 475) desde Estación 14 (540, 12, 380)
+        const targetLocal = new THREE.Vector3(-685, 6, 95);
+        const beamLen = targetLocal.length();
+        const beamGeo = new THREE.CylinderGeometry(0.85, 0.85, beamLen, 16);
         const beamMat = new THREE.MeshStandardMaterial({
           color: 0x00e676,
           emissive: 0x00e676,
@@ -759,8 +763,15 @@ export class CicdLineBuilder {
           opacity: 0.75
         });
         this.humanApprovalBeam = new THREE.Mesh(beamGeo, beamMat);
-        this.humanApprovalBeam.position.set(-325, 12, -225);
-        this.humanApprovalBeam.rotation.y = Math.atan2(-380, -540);
+        this.humanApprovalBeam.position.set(
+          targetLocal.x * 0.5,
+          12 + targetLocal.y * 0.5,
+          targetLocal.z * 0.5
+        );
+        this.humanApprovalBeam.quaternion.setFromUnitVectors(
+          new THREE.Vector3(0, 1, 0),
+          targetLocal.clone().normalize()
+        );
         group.add(this.humanApprovalBeam);
         break;
       }
@@ -911,7 +922,14 @@ export class CicdLineBuilder {
   buildCampusTreeLine() {
     // Franja de árboles en X = +660 (local X = 120): árboles de 18 a 20 m de alto
     const treeX = 120;
-    const count = 40;
+    const zPositions = [];
+    for (let i = 0; i < 40; i++) {
+      const z = -220 + i * 21;
+      // Dejar vano frente al Robot Grok de SpaceX en Z ≈ -60
+      if (this.isCampusMode && Math.abs(z - (-60)) < 24) continue;
+      zPositions.push(z);
+    }
+    const count = zPositions.length;
     const trunkGeo = new THREE.CylinderGeometry(0.8, 1.2, 6, 8);
     const foliageGeo = new THREE.ConeGeometry(5.0, 14, 8);
     const trunkMat = new THREE.MeshStandardMaterial({ color: 0x4a3525, roughness: 0.9 });
@@ -922,14 +940,13 @@ export class CicdLineBuilder {
     const matTrunk = new THREE.Matrix4();
     const matFoliage = new THREE.Matrix4();
 
-    for (let i = 0; i < count; i++) {
-      const z = -220 + i * 21;
-      matTrunk.setPosition(treeX, 3, z);
+    zPositions.forEach((z, i) => {
+      matTrunk.setPosition(treeX, 3.4, z);
       trunksMesh.setMatrixAt(i, matTrunk);
 
-      matFoliage.setPosition(treeX, 13, z);
+      matFoliage.setPosition(treeX, 13.4, z);
       foliageMesh.setMatrixAt(i, matFoliage);
-    }
+    });
     trunksMesh.instanceMatrix.needsUpdate = true;
     foliageMesh.instanceMatrix.needsUpdate = true;
     this.root.add(trunksMesh);

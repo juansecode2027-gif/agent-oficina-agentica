@@ -481,6 +481,10 @@
           <span>RAG (buscador)</span>
           <span class="font-mono text-[10px] text-indigo-400">RG</span>
         </button>
+        <button data-view-preset="cicd-line" class="view-option-btn c4-view-option-btn hidden w-full text-left px-3 py-2 rounded-xl hover:bg-white/10 text-xs font-medium text-white flex items-center justify-between transition">
+          <span>05 Línea CI/CD (18 estaciones)</span>
+          <span class="font-mono text-[10px] text-cyan-400">CI/CD</span>
+        </button>
         <button data-view-preset="topdown" class="view-option-btn w-full text-left px-3 py-2 rounded-xl hover:bg-white/10 text-xs font-medium text-white flex items-center justify-between transition">
           <span>Desde arriba</span>
           <span class="font-mono text-[10px] text-slate-400">90°</span>
@@ -595,7 +599,7 @@
           ↺ Rollback
         </button>
 
-        <div class="h-4 w-px bg-white/20 mx-0.5"></div>
+        <div id="cicd-neighbors-sep" class="h-4 w-px bg-white/20 mx-0.5"></div>
 
         <!-- Botón Ver vecinos -->
         <button id="btn-toggle-cicd-neighbors" class="px-2 py-0.5 rounded-lg text-xs font-medium bg-white/10 text-slate-200 border border-white/20 hover:bg-white/20 transition whitespace-nowrap">

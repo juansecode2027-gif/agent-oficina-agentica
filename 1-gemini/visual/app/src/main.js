@@ -770,9 +770,17 @@ class DubaiMegafactoryApp {
 
     const cicdControlsBar = document.getElementById('cicd-controls-bar');
     if (cicdControlsBar) {
-      const isCicd = conceptId === 'linea-cicd';
-      cicdControlsBar.classList.toggle('hidden', !isCicd);
-      cicdControlsBar.classList.toggle('inline-flex', isCicd);
+      const showCicdControls = conceptId === 'linea-cicd' || conceptId === 'concept4';
+      cicdControlsBar.classList.toggle('hidden', !showCicdControls);
+      cicdControlsBar.classList.toggle('inline-flex', showCicdControls);
+    }
+    const cicdNeighborsBtn = document.getElementById('btn-toggle-cicd-neighbors');
+    const cicdNeighborsSep = document.getElementById('cicd-neighbors-sep');
+    if (cicdNeighborsBtn) {
+      cicdNeighborsBtn.classList.toggle('hidden', conceptId !== 'linea-cicd');
+    }
+    if (cicdNeighborsSep) {
+      cicdNeighborsSep.classList.toggle('hidden', conceptId !== 'linea-cicd');
     }
 
     document.querySelectorAll('.view-option-btn').forEach((btn) => {
@@ -868,9 +876,13 @@ class DubaiMegafactoryApp {
           <!-- Parqueaderos frontales (±235, +935) -->
           <rect x="${toX4(-340)}" y="${toY4(870)}" width="${(210 * scale4).toFixed(1)}" height="${(130 * scale4).toFixed(1)}" rx="1.5" fill="rgba(148,163,184,0.18)" stroke="rgba(148,163,184,0.45)" stroke-width="0.8" />
           <rect x="${toX4(130)}" y="${toY4(870)}" width="${(210 * scale4).toFixed(1)}" height="${(130 * scale4).toFixed(1)}" rx="1.5" fill="rgba(148,163,184,0.18)" stroke="rgba(148,163,184,0.45)" stroke-width="0.8" />
-          <!-- Franjas verdes (±601.60 m) -->
+          <!-- Franja verde Oeste (-601.60 m) y Franja de árboles CI/CD Este (+660 m) -->
           <line x1="${toX4(-601.6)}" y1="${toY4(-180)}" x2="${toX4(-601.6)}" y2="${toY4(555)}" stroke="#22c55e" stroke-width="2.2" stroke-opacity="0.72" />
-          <line x1="${toX4(601.6)}" y1="${toY4(-180)}" x2="${toX4(601.6)}" y2="${toY4(555)}" stroke="#22c55e" stroke-width="2.2" stroke-opacity="0.72" />
+          <line x1="${toX4(660)}" y1="${toY4(-220)}" x2="${toX4(660)}" y2="${toY4(620)}" stroke="#22c55e" stroke-width="2.2" stroke-opacity="0.72" />
+          <!-- Línea de Producción CI/CD (X=540, Z=-220..+620, retorno X=440) -->
+          <rect x="${toX4(420)}" y="${toY4(-220)}" width="${(240 * scale4).toFixed(1)}" height="${(840 * scale4).toFixed(1)}" rx="2" fill="rgba(0,210,255,0.14)" stroke="#00d2ff" stroke-width="1.0" />
+          <line x1="${toX4(540)}" y1="${toY4(-220)}" x2="${toX4(540)}" y2="${toY4(620)}" stroke="#00d2ff" stroke-width="1.8" />
+          <line x1="${toX4(440)}" y1="${toY4(-220)}" x2="${toX4(440)}" y2="${toY4(540)}" stroke="#ef4444" stroke-width="1.1" stroke-dasharray="2 1" />
           <!-- Campus Frameworks de IA (+690..+1245, +385..+675) -->
           <rect x="${toX4(690)}" y="${toY4(385)}" width="${((1245 - 690) * scale4).toFixed(1)}" height="${((675 - 385) * scale4).toFixed(1)}" rx="2" fill="rgba(142,124,195,0.18)" stroke="#8e7cc3" stroke-width="1.0" />
           <!-- Entrada DEVMINUS + Portales (+785) -->
@@ -1004,6 +1016,7 @@ class DubaiMegafactoryApp {
       memoria: 'Memoria',
       evals: 'Evals',
       rag: 'RAG',
+      'cicd-line': '05 Línea CI/CD',
       topdown: 'Desde arriba'
     };
 
@@ -1083,6 +1096,8 @@ class DubaiMegafactoryApp {
       this.selectStage('hangar-evals', false);
     } else if (preset === 'rag') {
       this.selectStage('hangar-rag', false);
+    } else if (preset === 'cicd-line') {
+      this.selectStage('linea-cicd-campus', false);
     } else if (preset === 'topdown') {
       this.closeContextCard();
       if (isC4) {
@@ -1464,10 +1479,17 @@ class DubaiMegafactoryApp {
       }
 
       // C. Etiqueta 3D flotante unida a su edificio con una línea fina vertical
-      // En Concepto 4: etiquetas para Sede DevMinus, Laboratorios y sede principal del Campus Frameworks de IA
+      // En Concepto 4: etiquetas para Sede DevMinus, Laboratorios, sede principal del Campus Frameworks de IA y Línea CI/CD
       const isFactoryLab = Boolean(stage.isFactoryLab);
       const isMainFrameworkHangar = Boolean(stage.isMainFrameworkHangar);
-      if (this.currentConceptId === 'concept4' && !isTower && !isFactoryLab && !isMainFrameworkHangar) {
+      const isCicdLineStage = Boolean(stage.isCicdLineStage);
+      if (
+        this.currentConceptId === 'concept4' &&
+        !isTower &&
+        !isFactoryLab &&
+        !isMainFrameworkHangar &&
+        !isCicdLineStage
+      ) {
         return;
       }
 
@@ -2558,6 +2580,66 @@ class DubaiMegafactoryApp {
 
     const existingTowerContainer = document.getElementById('card-tower-depts-container');
     if (existingTowerContainer) existingTowerContainer.remove();
+    const existingCicdContainer = document.getElementById('card-cicd-phases-container');
+    if (existingCicdContainer) existingCicdContainer.remove();
+
+    if (stage.isCicdLineStage && card) {
+      const cicdContainer = document.createElement('div');
+      cicdContainer.id = 'card-cicd-phases-container';
+      cicdContainer.className = 'mt-3 pt-2.5 border-t border-white/10 flex flex-col gap-2';
+      cicdContainer.innerHTML = `
+        <div class="text-[11px] font-semibold text-cyan-300 flex items-center justify-between">
+          <span>Saltar a Fase (A–T)</span>
+          <span class="text-[9px] text-slate-400 font-mono">18 Estaciones</span>
+        </div>
+        <div class="grid grid-cols-3 gap-1">
+          ${Object.values(CICD_PHASES).map((p) => `
+            <button
+              type="button"
+              data-card-cicd-phase="${p.key}"
+              class="card-cicd-phase-btn px-2 py-1 rounded-lg text-[11px] font-bold text-white border border-white/15 hover:brightness-110 transition flex items-center justify-between"
+              style="background-color: ${p.color}cc;"
+            >
+              <span>Fase ${p.key}</span>
+              <span class="text-[9px] font-mono opacity-85">${p.code}</span>
+            </button>
+          `).join('')}
+        </div>
+        <div class="text-[11px] font-semibold text-amber-300 mt-1 flex items-center justify-between">
+          <span>Simular Escenario en Vivo</span>
+          <span class="text-[9px] text-slate-400 font-mono">Flujo 3D</span>
+        </div>
+        <div class="flex flex-col gap-1">
+          <button type="button" data-card-cicd-sc="pass" class="card-cicd-sc-btn text-left px-2.5 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/40 text-[11px] font-semibold text-emerald-200 transition">
+            ▶ Cambio aprobado (Fase A → Producción)
+          </button>
+          <button type="button" data-card-cicd-sc="fail" class="card-cicd-sc-btn text-left px-2.5 py-1.5 rounded-lg bg-red-500/20 hover:bg-red-500/35 border border-red-400/40 text-[11px] font-semibold text-red-200 transition">
+            ⚠ Falla en evals (St 09 → Banda roja de retorno)
+          </button>
+          <button type="button" data-card-cicd-sc="roll" class="card-cicd-sc-btn text-left px-2.5 py-1.5 rounded-lg bg-purple-500/20 hover:bg-purple-500/35 border border-purple-400/40 text-[11px] font-semibold text-purple-200 transition">
+            ↺ Rollback automático (St 16–17 → Reversión)
+          </button>
+        </div>
+      `;
+      listEl?.insertAdjacentElement('afterend', cicdContainer);
+
+      cicdContainer.querySelectorAll('.card-cicd-phase-btn').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const pKey = btn.getAttribute('data-card-cicd-phase');
+          if (pKey) this.jumpToCicdPhase(pKey);
+        });
+      });
+      cicdContainer.querySelectorAll('.card-cicd-sc-btn').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const sc = btn.getAttribute('data-card-cicd-sc');
+          if (sc && typeof this.builder?.playScenario === 'function') {
+            this.builder.playScenario(sc);
+          }
+        });
+      });
+    }
 
     if (isTower && card) {
       const deptsContainer = document.createElement('div');
