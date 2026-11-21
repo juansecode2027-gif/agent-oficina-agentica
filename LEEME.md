@@ -52,4 +52,4 @@ Límite honesto: el chequeo se basa en el nombre de la rama. Quien trabaje en un
 
 ## Dónde está el contexto
 
-Los documentos de planeación están en `Documentación/Planeación del proyecto/` (planeación v1.9, arnés compartido y prompts de Gemini), el análisis legal en `Documentación/Legal devMinus/` y los artefactos de referencia en `Documentación/Artefactos Estructura en Dubai/` y `Documentación/Artefactos Candidatos/`. El mapa de qué carpetas tienen contenido está en `ESTRUCTURA.md`.
+Los documentos de planeación están en `Documentación/Planeación del proyecto/` (planeación v1.9, arnés compartido y prompts de Gemini), el análisis legal en `Documentación/Legal devMinus/` y los artefactos de referencia en `Documentación/Artefactos Estructura en Dubai/` y `Documentación/Artefactos Candidatos/`. Cómo no perder el contexto al cambiar de cuenta de Claude está en `Documentación/Contexto entre cuentas/`, y el estado actual del proyecto, al principio de `NOTAS.md`. El mapa de qué carpetas tienen contenido está en `ESTRUCTURA.md`.
