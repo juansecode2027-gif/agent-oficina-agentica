@@ -38,6 +38,17 @@ Los agentes que hoy se piensan para Gemini (candidato aplazado) irán en `1-gemi
 - Los repositorios que analiza la oficina son de Juanse y se consideran de confianza (decisión A32, 2026-11-06).
 - Cada candidato a automatizar que aparezca sobre la marcha va a `DECISIONES.md` como aplazado, no se construye.
 
+## Al empezar una sesión
+
+Antes de tocar nada: lee `NOTAS.md` (estado actual), `DECISIONES.md`, tu memoria (empieza por la nota «EMPEZAR AQUÍ» más reciente) y `git log -20`. Resume el estado en 5 líneas y espera la confirmación de Juanse. Si algo no coincide con el código, manda el código.
+
+## Contra las alucinaciones
+
+- Si no sabes algo del proyecto, pregunta; no asumas.
+- Verifica en el código antes de afirmar que algo existe o está hecho.
+- Cambios grandes: propón primero y espera el visto bueno.
+- La memoria puede estar desactualizada: comprueba cualquier archivo, rama o estado que cite antes de recomendarlo.
+
 ## Dónde mirar primero
 
-`LEEME.md` (mapa y convenciones) · `DECISIONES.md` (qué se aceptó, qué quedó aplazado) · `NOTAS.md` (bitácora) · `ESTRUCTURA.md` (qué carpetas tienen contenido).
+`LEEME.md` (mapa y convenciones) · `DECISIONES.md` (qué se aceptó, qué quedó aplazado) · `NOTAS.md` (bitácora y estado actual) · `ESTRUCTURA.md` (qué carpetas tienen contenido). Cómo no perder el contexto al cambiar de cuenta de Claude: `Documentación/Contexto entre cuentas/`.
