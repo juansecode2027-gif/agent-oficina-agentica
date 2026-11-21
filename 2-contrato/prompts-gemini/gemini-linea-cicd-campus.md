@@ -2,10 +2,13 @@
 
 > Para pegar en Gemini (Antigravity). Adjuntar antes una captura del mapa desde arriba (artefacto «Mapa campus CI/CD») como referencia de la conectividad.
 > Decisiones de Juanse del 2026-11-20: los hangares 05 a 08 se reemplazan por una línea de producción animada; 02 y 03 cambian de lugar; la pantalla final de la línea absorbe al hangar 08.
+> **Es el paso 2 de 2.** Se pega cuando Juanse haya aprobado el canvas del paso 1 (`gemini-linea-cicd-canvas.md`).
 
 ---
 
 ## Qué vas a construir
+
+**Ya existe el canvas aprobado** (`?concept=linea-cicd`). Integra al campus **su mismo módulo de la línea**, con los cambios que Juanse haya pedido sobre el canvas; no lo rehagas. Si algo de este prompt contradice lo que Juanse aprobó en el canvas, **manda el canvas aprobado**. La escena `?concept=linea-cicd` se queda como vista suelta de la línea.
 
 En el campus del concepto 4 (`1-gemini/visual/app/src/concepts/concept4_data.js` y su constructor), los cuatro hangares del flujo derecho (**05 Pruebas, 06 Seguridad, 07 Deploy y monitoreo, 08 Análisis de resultados**) repiten, en edificios cerrados, lo que en realidad es **un solo recorrido**: el pipeline CI/CD. Reemplázalos por una **línea de producción al aire libre, animada y en movimiento**, llamada **«05 · CI/CD»**, por la que pasa el trabajo de todo el proyecto antes de publicarse.
 
