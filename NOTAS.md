@@ -41,7 +41,10 @@ Bitácora: qué se repitió, qué falló, qué se aprendió. Arriba va el **esta
 5. Arnés del piso Marketing digital (Opus; necesita los ejemplos de video de Juanse y su enfoque de venta).
 6. Arnés común P37 a P44 y política de versiones (Opus).
 7. Respaldar al repositorio los artefactos que solo existen en una cuenta: 17 de 19 se bajaron a una carpeta temporal que puede perderse; faltan los dos acuerdos de dominios (tipo «Docs»). Hacerlo desde la cuenta Juanse, dueña de la mayoría.
-8. Cuatro prompts viejos de Gemini siguen sin guardar, en carpetas temporales del computador de Juanse (dos de Ciberseguridad, el interior del Archivador y la cámara de la torre, este último probablemente obsoleto): decidir cuáles se llevan al repositorio.
+8. Cuatro prompts viejos de Gemini, ya guardados en `2-contrato/prompts-gemini/` el 2026-11-21 (verificado en `git`, rama de Gemini):
+   - **Ciberseguridad (dos prompts): ya aplicados.** Gemini implementó la oficina en dos canvas (`7473c5b`), quitó las referencias a «Galería» y «Bóveda» (`f12cb7d`) y dejó Travertino como diseño definitivo (`531cf21`). Son historia.
+   - **Interior del Archivador (`gemini-archivador-interior-amplio.md`): probablemente sin aplicar.** El interior es del commit `6113ff9` y no ha vuelto a cambiar; el prompt pide monitores de frente e interior más amplio. Falta que Juanse decida si se lo pega a Gemini.
+   - **Cámara de los pisos de la torre (`gemini-camara-pisos-torre.md`): probablemente superado** por el selector de pisos y la navegación nueva; sin verificar en pantalla.
 9. Diseñar los equipos que faltan (QA, Ciberseguridad, Costos) y, al final, aprobar las fichas y hacer las pruebas con repositorios reales.
 
 **Reglas de trabajo vigentes:** proponer antes de construir y esperar el visto bueno; commit, PR y merge solo con la aprobación de Juanse; decir en cada propuesta si conviene Sonnet u Opus y por qué; nunca hacer push de la rama de Gemini ni editar `1-gemini/`; el contrato y las zonas protegidas solo en ramas `humano/`; primero se construye todo y las pruebas van al final; ninguna clave ni contraseña en documentos.
