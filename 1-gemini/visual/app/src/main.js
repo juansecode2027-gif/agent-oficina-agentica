@@ -9,6 +9,7 @@ import { TableroAgentesOverlay } from './offices/tablero/TableroAgentesOverlay.j
 import { ArchivadorModal } from './concepts/ArchivadorModal.js';
 import { CICD_PHASES, CICD_STATIONS } from './concepts/cicd_line/cicd_data.js';
 import { CampusNavigationManager } from './concepts/CampusNavigationManager.js';
+import { CampusTopBarVariants } from './concepts/CampusTopBarVariants.js';
 
 /**
  * ============================================================================
@@ -90,6 +91,8 @@ class DubaiMegafactoryApp {
     this.loadConcept(this.currentConceptId, true);
     this.initInteraction();
     this.navigation = new CampusNavigationManager(this);
+    this.topBarVariants = new CampusTopBarVariants(this);
+    this.topBarVariants.init();
     document.getElementById('btn-open-tablero-top')?.addEventListener('click', (e) => {
       e.stopPropagation();
     });
@@ -2369,6 +2372,7 @@ class DubaiMegafactoryApp {
     this.flyToView(nextPos, nextTarget, enterInterior);
     this.updateContextCard(stage);
     this.syncOfficeFlowVisibility();
+    this.topBarVariants?.onStageChanged(stage.id);
 
     if (this.navigation && this.currentConceptId === 'concept4') {
       const zoneName = stage.isTower
@@ -2390,6 +2394,7 @@ class DubaiMegafactoryApp {
 
   resetOverview() {
     this.closeContextCard();
+    this.topBarVariants?.onStageChanged(null);
     this.flyToView(
       this.conceptConfig.initialCamera,
       this.conceptConfig.initialTarget,
