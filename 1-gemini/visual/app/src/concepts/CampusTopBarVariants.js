@@ -173,6 +173,10 @@ export class CampusTopBarVariants {
       navTabs.className = 'flex items-center gap-1.5 shrink-0 bg-white/5 border border-white/10 rounded-xl p-1';
 
       navTabs.innerHTML = `
+        <div class="flex items-center gap-0.5 bg-black/40 border border-white/10 rounded-lg p-0.5 font-mono text-[10px] mr-1">
+          <a href="?concept=concept4&nav=1" class="px-2 py-0.5 rounded transition no-underline ${this.navParam === '1' ? 'bg-amber-500/35 text-amber-300 font-bold border border-amber-400/40' : 'text-slate-400 hover:text-white'}" title="Activar Modelo 1: Menús Grandes">Modelo 1</a>
+          <a href="?concept=concept4&nav=2" class="px-2 py-0.5 rounded transition no-underline ${this.navParam === '2' ? 'bg-sky-500/35 text-sky-300 font-bold border border-sky-400/40' : 'text-slate-400 hover:text-white'}" title="Activar Modelo 2: Lista y Vista Previa">Modelo 2</a>
+        </div>
         <button id="navtab-campus" type="button" class="nav-main-tab px-3 py-1.5 rounded-lg text-xs font-medium text-slate-200 hover:text-white hover:bg-white/10 transition flex items-center gap-1.5 cursor-pointer">
           <span>Campus</span>
           <span class="text-[10px] text-slate-400">▾</span>
