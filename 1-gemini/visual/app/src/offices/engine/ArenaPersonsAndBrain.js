@@ -174,19 +174,20 @@ export function buildJuanseBrainUnit({ rootGroup, personData, mats, registerPick
   const floorHaloMat = new THREE.MeshBasicMaterial({
     map: makeZoneHaloTexture(goldHex),
     transparent: true,
-    opacity: 0.7,
+    opacity: 0.0,
     depthWrite: false
   });
   const floorHalo = new THREE.Mesh(new THREE.PlaneGeometry(2.45, 2.45), floorHaloMat);
   floorHalo.rotation.x = -Math.PI / 2;
   floorHalo.position.set(0, 0.022, 0);
+  floorHalo.visible = false;
   root.add(floorHalo);
 
   const outerGoldRingMat = new THREE.MeshBasicMaterial({
-    color: new THREE.Color(goldHex),
+    color: new THREE.Color('#D9A441'),
     side: THREE.DoubleSide,
     transparent: true,
-    opacity: 0.8
+    opacity: 0.42
   });
   const outerGoldRing = new THREE.Mesh(new THREE.RingGeometry(0.76, 0.88, 36), outerGoldRingMat);
   outerGoldRing.rotation.x = -Math.PI / 2;
@@ -353,6 +354,13 @@ export function buildJuanseBrainUnit({ rootGroup, personData, mats, registerPick
 
   rootGroup.add(root);
 
+  root.traverse((obj) => {
+    if (obj.isMesh && obj.material?.visible !== false && !obj.material?.transparent) {
+      obj.castShadow = true;
+      obj.receiveShadow = true;
+    }
+  });
+
   return {
     data: personData,
     isBrain: true,
@@ -402,7 +410,7 @@ function buildDeskAndMonitor(x, z, rotY, zoneColor, deskColor, monitorSide = 1, 
 
   const accentStrip = new THREE.Mesh(
     new THREE.BoxGeometry(1.52, 0.025, 0.03),
-    new THREE.MeshBasicMaterial({ color: new THREE.Color(zoneColor) })
+    legMat
   );
   accentStrip.position.set(0, 0.74, 0.39);
   g.add(accentStrip);
@@ -492,20 +500,20 @@ function buildDeskAndMonitor(x, z, rotY, zoneColor, deskColor, monitorSide = 1, 
 
 function makeSuitAppearance(idx, isLeader) {
   const palette = [
-    { skin: '#D49E7A', hair: '#1E1A17', suit: '#262C36', shirt: '#E5DDD0' },
-    { skin: '#9C6848', hair: '#191614', suit: '#2D2A32', shirt: '#EFE9DE' },
-    { skin: '#E0B290', hair: '#4A3122', suit: '#252B33', shirt: '#E8E0D4' },
-    { skin: '#B57B56', hair: '#211B18', suit: '#2C2826', shirt: '#EDE6DA' }
+    { skin: '#D49E7A', hair: '#1E1A17', suit: '#262D38', shirt: '#EEF2F7' },
+    { skin: '#9C6848', hair: '#191614', suit: '#2B313D', shirt: '#EEF2F7' },
+    { skin: '#E0B290', hair: '#4A3122', suit: '#252C36', shirt: '#EEF2F7' },
+    { skin: '#B57B56', hair: '#211B18', suit: '#2B3039', shirt: '#EEF2F7' }
   ];
   const base = palette[idx % palette.length];
   return isLeader
-    ? { skin: '#DFAF8C', hair: '#221C18', suit: '#1E1B18', shirt: '#FAF5EC', glasses: true }
+    ? { skin: '#DFAF8C', hair: '#221C18', suit: '#1D2430', shirt: '#F8FAFC', glasses: true }
     : { ...base, glasses: idx % 3 === 1 };
 }
 
 /**
  * Construye una persona ejecutiva estilizada con escritorio de roble, monitor
- * dinámico y halos de estado en piso.
+ * dinámico y luz discreta de estado en el pecho (sin anillos de neón en piso).
  */
 export function buildProceduralExecutivePerson({
   rootGroup,
@@ -517,44 +525,52 @@ export function buildProceduralExecutivePerson({
 }) {
   const stageId = personData.id;
   const ap = makeSuitAppearance(index, Boolean(personData.standing));
+  const isLeader = Boolean(personData.standing);
+  const agentAccent = isLeader ? '#D9A441' : personData.color || zoneColor || '#42A9F2';
 
   const skinMat = new THREE.MeshStandardMaterial({ color: ap.skin, roughness: 0.62, metalness: 0.02, transparent: true, opacity: 1 });
-  const suitMat = new THREE.MeshStandardMaterial({ color: ap.suit, roughness: 0.7, metalness: 0.05, transparent: true, opacity: 1 });
-  const shirtMat = new THREE.MeshStandardMaterial({ color: ap.shirt, roughness: 0.76, metalness: 0.02, transparent: true, opacity: 1 });
+  const suitMat = new THREE.MeshStandardMaterial({ color: ap.suit, roughness: 0.72, metalness: 0.05, transparent: true, opacity: 1 });
+  const shirtMat = new THREE.MeshStandardMaterial({ color: ap.shirt, roughness: 0.78, metalness: 0.02, transparent: true, opacity: 1 });
   const hairMat = new THREE.MeshStandardMaterial({ color: ap.hair, roughness: 0.76, metalness: 0.04, transparent: true, opacity: 1 });
-  const zoneMat = new THREE.MeshStandardMaterial({ color: zoneColor, roughness: 0.45, metalness: 0.1, transparent: true, opacity: 1 });
-  const glowingBadgeMat = new THREE.MeshStandardMaterial({
-    color: zoneColor,
-    emissive: zoneColor,
-    emissiveIntensity: 0.75,
+  const zoneMat = new THREE.MeshStandardMaterial({
+    color: isLeader ? '#D9A441' : '#334155',
+    roughness: 0.55,
+    metalness: 0.12
+  });
+  const chestLightMat = new THREE.MeshStandardMaterial({
+    color: agentAccent,
+    emissive: agentAccent,
+    emissiveIntensity: 0.35,
     roughness: 0.3
   });
-  const borderMat = personData.model === 'opus' ? mats.goldMat : mats.silverMat;
+  const borderMat = isLeader ? mats.goldMat : mats.silverMat;
 
   const root = new THREE.Group();
-  root.position.set(personData.deskPos[0], personData.standing ? 0.16 : 0, personData.deskPos[1]);
+  root.position.set(personData.deskPos[0], isLeader ? 0.08 : 0, personData.deskPos[1]);
   root.userData = { stageId };
 
   const chairHaloMat = new THREE.MeshBasicMaterial({
-    map: makeZoneHaloTexture(zoneColor),
+    map: makeZoneHaloTexture(agentAccent),
     transparent: true,
-    opacity: 0.05,
+    opacity: 0,
     depthWrite: false
   });
   const chairHalo = new THREE.Mesh(new THREE.PlaneGeometry(1.75, 1.75), chairHaloMat);
   chairHalo.rotation.x = -Math.PI / 2;
   chairHalo.position.set(0, 0.02, 0);
+  chairHalo.visible = false;
   root.add(chairHalo);
 
   const floorRingMat = new THREE.MeshBasicMaterial({
-    color: new THREE.Color(zoneColor),
+    color: new THREE.Color('#42A9F2'),
     side: THREE.DoubleSide,
     transparent: true,
-    opacity: 0.12
+    opacity: 0
   });
   const floorRing = new THREE.Mesh(new THREE.RingGeometry(0.55, 0.64, 24), floorRingMat);
   floorRing.rotation.x = -Math.PI / 2;
   floorRing.position.set(0, 0.024, 0);
+  floorRing.visible = false;
   root.add(floorRing);
 
   let deskObj = null;
@@ -653,11 +669,11 @@ export function buildProceduralExecutivePerson({
   tie.position.set(0, 0.23, 0.008);
   upperBody.add(tie);
 
-  const belt = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.045, 0.235), glowingBadgeMat);
+  const belt = new THREE.Mesh(new THREE.BoxGeometry(0.37, 0.04, 0.23), borderMat);
   belt.position.set(0, 0.04, 0);
   upperBody.add(belt);
 
-  const chestBadge = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.055, 0.025), borderMat);
+  const chestBadge = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.06, 0.025), chestLightMat);
   chestBadge.position.set(0.11, 0.34, 0.12);
   upperBody.add(chestBadge);
 
@@ -751,6 +767,21 @@ export function buildProceduralExecutivePerson({
 
   rootGroup.add(root);
 
+  root.traverse((obj) => {
+    if (obj.isMesh && obj.material?.visible !== false && !obj.material?.transparent) {
+      obj.castShadow = true;
+      obj.receiveShadow = true;
+    }
+  });
+  if (deskObj?.group) {
+    deskObj.group.traverse((obj) => {
+      if (obj.isMesh) {
+        obj.castShadow = true;
+        obj.receiveShadow = true;
+      }
+    });
+  }
+
   return {
     data: personData,
     isBrain: false,
@@ -765,6 +796,8 @@ export function buildProceduralExecutivePerson({
     chairHalo,
     chairHaloMat,
     floorRingMat,
+    chestLightMat,
+    agentAccent,
     materials: [skinMat, suitMat, shirtMat, hairMat, zoneMat],
     receiveTimer: 0,
     phaseOffset: index * 0.72

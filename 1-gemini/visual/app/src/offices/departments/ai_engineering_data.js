@@ -3,7 +3,7 @@
  * DATOS OFICIALES DEL DEPARTAMENTO: AI ENGINEERING (`3-claude/departamentos/ai-engineering`)
  * ============================================================================
  * Fuente canónica:
- * - `3-claude/departamentos/ai-engineering/LEEME.md` (13 agentes: 1 Líder + 12 Especialistas)
+ * - `3-claude/departamentos/ai-engineering/LEEME.md` (12 agentes: 1 Líder + 11 Especialistas)
  * - `3-claude/departamentos/ai-engineering/orquestaciones/ai-engineering.md`
  * - `3-claude/arnes/grafo/ai-engineering.json`
  * - `3-claude/memoria/episodica/crudas/ai-engineering/principal/sim-aie-2.jsonl`
@@ -12,14 +12,19 @@
 export const AI_ENGINEERING_DATA = {
   id: 'oficina-ai',
   pisoId: 'ai-engineering',
-  name: 'Oficina AI Engineering',
-  subtitle: 'Torre DevMinus (P61–P72) · 13 Agentes Oficiales (3-claude) · Datos simulados',
+  name: 'Oficina AI Engineering y LLMOps',
+  subtitle: 'Torre DevMinus (P105–P125) · 12 Agentes Oficiales (3-claude) · Datos simulados',
+
+  letrero: {
+    titulo: 'AI ENGINEERING Y LLMOPS',
+    subtitulo: 'DevMinus · Departamento de AI Engineering y LLMOps'
+  },
 
   harnessConfig: {
     version: '1.1',
     vueltasMaximas: 3,
     topePorLlamada: 40000,
-    topeTrabajo: 760000, // (13 agentes + 6) * 40.000
+    topeTrabajo: 720000, // (12 agentes + 6) * 40.000
     fuenteGrafo: '3-claude/arnes/grafo/ai-engineering.json',
     fuenteOrquestacion: '3-claude/departamentos/ai-engineering/orquestaciones/ai-engineering.md'
   },
@@ -38,7 +43,7 @@ export const AI_ENGINEERING_DATA = {
    */
   deliverable: {
     type: 'harness', // 'web' | 'service' | 'pipeline' | 'suite' | 'audit' | 'roadmap' | 'harness'
-    title: 'Arnés Multi-Agente DevMinus v1.1 · Piso AI Engineering',
+    title: 'Arnés Multi-Agente DevMinus v1.1 · Piso AI Engineering y LLMOps',
     status: 'building', // En la fuente simulada alterna entre 'building' y 'completed'
     repositoryUrl: '', // Vacío por defecto: clic en Repositorio abre #repositorio del informe local
 
@@ -241,9 +246,9 @@ export const AI_ENGINEERING_DATA = {
     wave: 'aprobacion',
     isBrain: true,
     isJuanse: true,
-    deskPos: [-2.2, 6.8],
+    deskPos: [0.0, 6.2],
     rotY: Math.PI,
-    color: '#E8C26A',
+    color: '#D9A441',
     deliverable: 'aprobacion-final.md',
     summary: 'Puerta de aprobación humana de toda la fábrica: responde preguntas del piso y aprueba la entrega final antes de aplicarla.',
     passesTo: ['lider-ai-engineering'],
@@ -263,7 +268,7 @@ export const AI_ENGINEERING_DATA = {
     chipLabel: '★ Líder · Coordina',
     initials: 'LI',
     alias: 'Líder',
-    name: 'Líder · AI Engineering',
+    name: 'Líder AI Engineering y LLMOps',
     badgeText: 'Líder',
     role: 'Coordinación y Orquestación del Piso',
     shortRole: 'Coordina',
@@ -271,7 +276,7 @@ export const AI_ENGINEERING_DATA = {
     model: 'opus',
     zone: 'coordina',
     standing: true,
-    deskPos: [-2.2, 0.6],
+    deskPos: [0.0, 0.2],
     rotY: 0,
     tokenCap: 40000,
     color: '#D9A441',
@@ -308,8 +313,8 @@ export const AI_ENGINEERING_DATA = {
       model: 'sonnet',
       zone: 'entrada',
       wave: 'entrada',
-      deskPos: [-9.4, 4.1],
-      rotY: Math.PI * 0.45,
+      deskPos: [-9.6, -4.6],
+      rotY: 0,
       color: '#C8643B',
       monitorKind: 'diagnostico',
       metricBigValue: '31',
@@ -344,8 +349,8 @@ export const AI_ENGINEERING_DATA = {
       model: 'opus',
       zone: 'entrada',
       wave: 'entrada',
-      deskPos: [-9.4, 0.8],
-      rotY: Math.PI * 0.45,
+      deskPos: [-4.8, -4.6],
+      rotY: 0,
       color: '#C8643B',
       monitorKind: 'arquitectura',
       metricBigValue: '5',
@@ -381,7 +386,7 @@ export const AI_ENGINEERING_DATA = {
       zone: 'ola-1',
       wave: 'ola-1',
       optional: true,
-      deskPos: [-9.9, -5.0],
+      deskPos: [0.0, -4.6],
       rotY: 0,
       color: '#2F7F7A',
       monitorKind: 'llm',
@@ -418,7 +423,7 @@ export const AI_ENGINEERING_DATA = {
       zone: 'ola-1',
       wave: 'ola-1',
       optional: true,
-      deskPos: [-6.5, -5.0],
+      deskPos: [4.8, -4.6],
       rotY: 0,
       color: '#2F7F7A',
       monitorKind: 'mcp',
@@ -455,7 +460,7 @@ export const AI_ENGINEERING_DATA = {
       zone: 'ola-1',
       wave: 'ola-1',
       optional: true,
-      deskPos: [-3.1, -5.0],
+      deskPos: [9.6, -4.6],
       rotY: 0,
       color: '#2F7F7A',
       monitorKind: 'rag',
@@ -492,7 +497,7 @@ export const AI_ENGINEERING_DATA = {
       zone: 'ola-1',
       wave: 'ola-1',
       optional: true,
-      deskPos: [0.3, -5.0],
+      deskPos: [-12.0, 1.0],
       rotY: 0,
       color: '#2F7F7A',
       monitorKind: 'loop',
@@ -529,7 +534,7 @@ export const AI_ENGINEERING_DATA = {
       zone: 'ola-2',
       wave: 'ola-2',
       optional: true,
-      deskPos: [4.0, -5.0],
+      deskPos: [-8.2, 1.0],
       rotY: 0,
       color: '#3D5A8C',
       monitorKind: 'prompts',
@@ -571,7 +576,7 @@ export const AI_ENGINEERING_DATA = {
       zone: 'ola-2',
       wave: 'ola-2',
       optional: true,
-      deskPos: [7.3, -5.0],
+      deskPos: [-4.4, 1.0],
       rotY: 0,
       color: '#3D5A8C',
       monitorKind: 'harness',
@@ -613,8 +618,8 @@ export const AI_ENGINEERING_DATA = {
       zone: 'ola-2',
       wave: 'ola-2',
       optional: true,
-      deskPos: [6.8, -1.2],
-      rotY: -Math.PI * 0.45,
+      deskPos: [4.4, 1.0],
+      rotY: 0,
       color: '#3D5A8C',
       monitorKind: 'agentes',
       metricBigValue: '17',
@@ -649,8 +654,8 @@ export const AI_ENGINEERING_DATA = {
       model: 'sonnet',
       zone: 'revision',
       wave: 'revisar',
-      deskPos: [4.2, 3.8],
-      rotY: -Math.PI * 0.45,
+      deskPos: [8.2, 1.0],
+      rotY: 0,
       color: '#8A4F7D',
       monitorKind: 'jest',
       metricBigValue: '96.8%',
@@ -685,8 +690,8 @@ export const AI_ENGINEERING_DATA = {
       model: 'opus',
       zone: 'revision',
       wave: 'revisar',
-      deskPos: [7.4, 3.8],
-      rotY: -Math.PI * 0.45,
+      deskPos: [12.0, 1.0],
+      rotY: 0,
       color: '#8A4F7D',
       monitorKind: 'seguridad',
       metricBigValue: '0',
@@ -818,7 +823,7 @@ export const AI_ENGINEERING_DATA = {
       agente: 'lider-ai-engineering',
       modelo: 'opus',
       vuelta: 2,
-      resumen: '[simulado] Líder AI Engineering generó resumen-aprobacion.md'
+      resumen: '[simulado] Líder AI Engineering y LLMOps generó resumen-aprobacion.md'
     },
     {
       corrida: 'sim-aie-2',
@@ -917,7 +922,7 @@ export function buildOfficeStagesList(data) {
     signTitle: 'LÍDER',
     name: data.leader.name,
     subtitle: `${data.leader.role} · Modelo ${data.leader.model.toUpperCase()}`,
-    category: 'Liderazgo · AI Engineering',
+    category: 'Liderazgo · AI Engineering y LLMOps',
     color: data.leader.color,
     accentHex: parseInt(data.leader.color.replace('#', ''), 16),
     position: { x: lx, y: 0.2, z: lz },
@@ -952,7 +957,7 @@ export function buildOfficeStagesList(data) {
       signTitle: (ag.chipLabel || ag.shortName).toUpperCase(),
       name: ag.name,
       subtitle: `${ag.roleTitle} · Entregable: ${ag.deliverable}`,
-      category: `AI Engineering · ${ag.permissionRole}`,
+      category: `AI Engineering y LLMOps · ${ag.permissionRole}`,
       color: ag.color,
       accentHex: parseInt(ag.color.replace('#', ''), 16),
       position: { x, y: 0, z },
@@ -981,7 +986,7 @@ export function buildOfficeStagesList(data) {
   const extraStages = [];
   if (data.humanGate) {
     const hg = data.humanGate;
-    const [hx, hz] = hg.deskPos || [-2.2, 6.8];
+    const [hx, hz] = hg.deskPos || [0.0, 6.2];
     extraStages.push({
       step: agentStages.length + 1,
       codeNumber: 'JU',
@@ -1014,43 +1019,7 @@ export function buildOfficeStagesList(data) {
     });
   }
 
-  const gameCenterStage = {
-    step: agentStages.length + 2,
-    codeNumber: 'GM',
-    isOfficeNode: true,
-    id: 'zona-centro-juegos',
-    groupName: 'Zona de Pausa Activa',
-    code: 'GAME CENTER // SWITCH 2',
-    shortName: 'Centro de Juegos',
-    displayName: 'Centro de Juegos · Switch 2',
-    signTitle: 'CENTRO DE JUEGOS',
-    name: 'Centro de Juegos · Pausa Activa',
-    subtitle: '3 estaciones Nintendo Switch 2 con GTA 6 · recreación estilizada',
-    category: 'Bienestar y Espera',
-    color: '#F2A541',
-    accentHex: 0xf2a541,
-    position: { x: 16.5, y: 0, z: 0 },
-    dimensions: { width: 11, height: 4.5, depth: 16 },
-    flowSteps: ['Pausa activa', '3 estaciones Switch 2'],
-    flowText: 'Ala conectada para pausa activa y recreación del departamento',
-    cameraOffset: { x: 11.5, y: 4.8, z: 8.5 },
-    lookAtOffset: { x: 17.0, y: 1.6, z: -1.5 },
-    interiorCameraOffset: { x: 13.5, y: 2.4, z: 3.8 },
-    interiorLookAtOffset: { x: 18.5, y: 1.8, z: -3.5 },
-    currentTask: 'Ala conectada con 3 consolas Switch 2 y sillones de descanso',
-    recentHistory: [
-      '3 consolas estilizadas Nintendo Switch 2 encendidas',
-      'Pantallas con GTA 6 · recreación estilizada',
-      'Conectada visualmente con la sala Arena al atardecer'
-    ],
-    machinery: [
-      '3 consolas estilizadas Nintendo Switch 2',
-      'Pantallas con GTA 6 · recreación estilizada'
-    ],
-    pipelineRole: 'Zona de pausa activa junto a la sala de ingeniería'
-  };
-
-  return [leaderStage, ...agentStages, ...extraStages, gameCenterStage];
+  return [leaderStage, ...agentStages, ...extraStages];
 }
 
 /* ============================================================================

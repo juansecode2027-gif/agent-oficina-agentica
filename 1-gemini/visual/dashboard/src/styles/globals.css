@@ -1,0 +1,227 @@
+@import "tailwindcss";
+
+@theme {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-border: var(--border);
+  --color-text: var(--text);
+  --color-text-muted: var(--text-muted);
+  --color-text-faint: var(--text-faint);
+
+  --color-action: var(--action);
+  --color-action-hover: var(--action-hover);
+  --color-action-t: var(--action-t);
+
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  --color-state-ok: var(--state-ok);
+  --color-state-alerta: var(--state-alerta);
+  --color-state-error: var(--state-error);
+  --color-state-inactivo: var(--state-inactivo);
+
+  --color-sel: var(--sel);
+  --color-sel-t: var(--sel-t);
+
+  /* Acentos de compatibilidad */
+  --color-accent-inicio: var(--chart-1);
+  --color-accent-agentes: var(--chart-4);
+  --color-accent-loops: var(--chart-3);
+  --color-accent-arnes: var(--action);
+  --color-accent-llmops: var(--chart-5);
+  --color-accent-evals: var(--state-ok);
+  --color-accent-costos: var(--chart-2);
+  --color-accent-enterprise: var(--accent-enterprise);
+
+  --color-status-ok: var(--state-ok);
+  --color-status-alerta: var(--state-alerta);
+  --color-status-error: var(--state-error);
+  --color-status-neutro: var(--text-muted);
+
+  --color-rojo: var(--state-error);
+  --color-alerta-b: var(--state-alerta);
+  --color-m1: var(--chart-1);
+  --color-m2: var(--chart-1);
+  --color-m3: var(--chart-1);
+
+  /* Tokens de barra lateral shadcn */
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+}
+
+@layer base {
+  :root {
+    /* Modo Claro (Template Shadcn) */
+    --bg: #f5f5f6;
+    --surface: #ffffff;
+    --surface-2: #ececee;
+    --border: #e5e5e5;
+    --text: #171717;
+    --text-muted: #737373;
+    --text-faint: #a1a1a1;
+
+    /* Acento de acción (naranja de la plantilla) */
+    --action: #e0531f;
+    --action-hover: #c94413;
+    --action-t: #ffffff;
+
+    /* Paleta de datos */
+    --chart-1: #3c63a6;
+    --chart-2: #e0531f;
+    --chart-3: #2c7b74;
+    --chart-4: #7a5ca8;
+    --chart-5: #b0456f;
+
+    /* Estados */
+    --state-ok: #16a34a;
+    --state-alerta: #a16207;
+    --state-error: #dc2626;
+    --state-inactivo: #1e40af;
+
+    /* Selección */
+    --sel: #171717;
+    --sel-t: #ffffff;
+
+    /* Acento Claude Enterprise (rosa intenso) */
+    --accent-enterprise: #BE185D;
+
+    /* Tokens shadcn estándar mapeados */
+    --background: 0 0% 96%;
+    --foreground: 0 0% 9%;
+    --card: 0 0% 100%;
+    --card-foreground: 0 0% 9%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 0% 9%;
+    --primary: 18 84% 50%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 0 0% 93%;
+    --secondary-foreground: 0 0% 9%;
+    --muted: 0 0% 93%;
+    --muted-foreground: 0 0% 45%;
+    --accent: 0 0% 93%;
+    --accent-foreground: 0 0% 9%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 98%;
+    --border-color: #e5e5e5;
+    --input: 0 0% 90%;
+    --ring: 18 84% 50%;
+    --radius: 0.5rem;
+
+    /* Tokens Sidebar de Shadcn (Modo Claro) */
+    --sidebar: #ffffff;
+    --sidebar-foreground: #171717;
+    --sidebar-primary: #e0531f;
+    --sidebar-primary-foreground: #ffffff;
+    --sidebar-accent: #f4f4f5;
+    --sidebar-accent-foreground: #171717;
+    --sidebar-border: #e5e5e5;
+    --sidebar-ring: #e0531f;
+  }
+
+  .dark {
+    /* Modo Oscuro (Template Shadcn, casi negro sin tinte azul) */
+    --bg: #171717;
+    --surface: #1f1f1f;
+    --surface-2: #262626;
+    --border: #2a2a2a;
+    --text: #ededed;
+    --text-muted: #a1a1a1;
+    --text-faint: #737373;
+
+    /* Acento de acción (naranja de la plantilla) */
+    --action: #f26b3a;
+    --action-hover: #fa7b4b;
+    --action-t: #ffffff;
+
+    /* Paleta de datos */
+    --chart-1: #7ea6e8;
+    --chart-2: #f26b3a;
+    --chart-3: #74bdb5;
+    --chart-4: #b8a1e0;
+    --chart-5: #e58fb0;
+
+    /* Estados */
+    --state-ok: #22c55e;
+    --state-alerta: #eab308;
+    --state-error: #ef4444;
+    --state-inactivo: #1e3a8a;
+
+    /* Selección */
+    --sel: #ededed;
+    --sel-t: #171717;
+
+    /* Acento Claude Enterprise (rosa intenso) */
+    --accent-enterprise: #F472B6;
+
+    /* Tokens shadcn estándar para modo oscuro */
+    --background: 0 0% 9%;
+    --foreground: 0 0% 93%;
+    --card: 0 0% 12%;
+    --card-foreground: 0 0% 93%;
+    --popover: 0 0% 12%;
+    --popover-foreground: 0 0% 93%;
+    --primary: 16 88% 59%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 0 0% 15%;
+    --secondary-foreground: 0 0% 93%;
+    --muted: 0 0% 15%;
+    --muted-foreground: 0 0% 63%;
+    --accent: 0 0% 15%;
+    --accent-foreground: 0 0% 93%;
+    --destructive: 0 63% 31%;
+    --destructive-foreground: 0 0% 98%;
+    --border-color: #2a2a2a;
+    --input: 0 0% 18%;
+    --ring: 16 88% 59%;
+
+    /* Tokens Sidebar de Shadcn (Modo Oscuro) */
+    --sidebar: #171717;
+    --sidebar-foreground: #ededed;
+    --sidebar-primary: #f26b3a;
+    --sidebar-primary-foreground: #ffffff;
+    --sidebar-accent: #262626;
+    --sidebar-accent-foreground: #ededed;
+    --sidebar-border: #2a2a2a;
+    --sidebar-ring: #f26b3a;
+  }
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: 'Geist Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  overflow-x: hidden;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+/* Patrón punteado para gráficas Dotted Area */
+.bg-dotted-pattern {
+  background-image: radial-gradient(var(--border) 1px, transparent 1px);
+  background-size: 8px 8px;
+}
+
+/* Barras de desplazamiento finas adaptativas */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
+}

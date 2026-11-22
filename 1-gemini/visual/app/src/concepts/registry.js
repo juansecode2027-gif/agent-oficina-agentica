@@ -11,11 +11,41 @@ import { PIPELINE_STAGES_4 as stages4 } from './concept4_data.js';
 import { Concept4Builder as Builder4 } from './concept4_builder.js';
 import { AI_ENGINEERING_DATA, buildOfficeStagesList } from '../offices/departments/ai_engineering_data.js';
 import { AI_ENGINEERING_THEME } from '../offices/themes/ai_engineering_theme.js';
+import { FRONTEND_UX_DATA } from '../offices/departments/frontend_ux_data.js';
+import { FRONTEND_UX_THEME } from '../offices/themes/frontend_ux_theme.js';
+import { BACKEND_APIS_DATA } from '../offices/departments/backend_apis_data.js';
+import { BACKEND_APIS_THEME } from '../offices/themes/backend_apis_theme.js';
+import { QA_TESTING_DATA } from '../offices/departments/qa_testing_data.js';
+import { QA_TESTING_THEME } from '../offices/themes/qa_testing_theme.js';
+import { CIBERSEGURIDAD_DATA } from '../offices/departments/ciberseguridad_data.js';
+import { CIBERSEGURIDAD_THEME } from '../offices/themes/ciberseguridad_theme.js';
 import { createDepartmentOfficeBuilderClass } from '../offices/engine/DepartmentOfficeBuilder.js';
+import { CicdLineBuilder } from './cicd_line/CicdLineBuilder.js';
+import { CICD_STATIONS } from './cicd_line/cicd_data.js';
 
 const AIEngineeringOfficeBuilder = createDepartmentOfficeBuilderClass(
   AI_ENGINEERING_DATA,
   AI_ENGINEERING_THEME
+);
+
+const FrontendOfficeBuilder = createDepartmentOfficeBuilderClass(
+  FRONTEND_UX_DATA,
+  FRONTEND_UX_THEME
+);
+
+const BackendOfficeBuilder = createDepartmentOfficeBuilderClass(
+  BACKEND_APIS_DATA,
+  BACKEND_APIS_THEME
+);
+
+const QAOfficeBuilder = createDepartmentOfficeBuilderClass(
+  QA_TESTING_DATA,
+  QA_TESTING_THEME
+);
+
+const CiberseguridadOfficeBuilder = createDepartmentOfficeBuilderClass(
+  CIBERSEGURIDAD_DATA,
+  CIBERSEGURIDAD_THEME
 );
 
 export const CONCEPTS = {
@@ -73,13 +103,97 @@ export const CONCEPTS = {
     isDepartmentOffice: true,
     officeData: AI_ENGINEERING_DATA,
     officeTheme: AI_ENGINEERING_THEME,
-    title: 'Oficina 3D · AI Engineering · Arena al atardecer',
-    badge: 'OFICINA PILOTO // AI ENGINEERING · ARENA AL ATARDECER',
-    subtitle: 'Fábrica de agentes en estudio cálido: 12 agentes reales de AI Engineering, Cerebro 3D de Juanse, flujo numerado 1→17, Panel de Agentes y Centro de Juegos',
-    presetAtmosphere: 'sunset',
+    title: 'Oficina 3D · AI Engineering y LLMOps',
+    badge: 'OFICINA PILOTO // AI ENGINEERING Y LLMOPS',
+    subtitle: 'Fábrica de agentes en estudio sobrio: 12 agentes reales de AI Engineering y LLMOps, Cerebro 3D de Juanse, flujo numerado 1→17 y Panel de Agentes',
+    presetAtmosphere: 'noon',
     stages: buildOfficeStagesList(AI_ENGINEERING_DATA),
     BuilderClass: AIEngineeringOfficeBuilder,
-    initialCamera: { x: -1.4, y: 12.6, z: 20.6 },
-    initialTarget: { x: 0.6, y: 1.1, z: -0.2 }
+    initialCamera: { x: 0.0, y: 14.2, z: 24.4 },
+    initialTarget: { x: 0.0, y: 1.5, z: -0.6 }
+  },
+  'oficina-frontend': {
+    id: 'oficina-frontend',
+    number: 6,
+    isDepartmentOffice: true,
+    officeData: FRONTEND_UX_DATA,
+    officeTheme: FRONTEND_UX_THEME,
+    title: 'Oficina 3D · Frontend & UX',
+    badge: 'OFICINA DEPARTAMENTAL // FRONTEND & UX',
+    subtitle: '7 agentes oficiales de Frontend & UX, maquetas, componentes accesibles, estado reactivo y puertas de aprobación',
+    presetAtmosphere: 'noon',
+    stages: buildOfficeStagesList(FRONTEND_UX_DATA),
+    BuilderClass: FrontendOfficeBuilder,
+    initialCamera: { x: 0.0, y: 14.2, z: 24.4 },
+    initialTarget: { x: 0.0, y: 1.5, z: -0.6 }
+  },
+  'oficina-backend': {
+    id: 'oficina-backend',
+    number: 7,
+    isDepartmentOffice: true,
+    officeData: BACKEND_APIS_DATA,
+    officeTheme: BACKEND_APIS_THEME,
+    title: 'Oficina 3D · Backend & APIs',
+    badge: 'OFICINA DEPARTAMENTAL // BACKEND & APIS',
+    subtitle: '8 agentes oficiales de Backend & APIs, contrato OpenAPI 3.1, persistencia relacional, migraciones y seguridad',
+    presetAtmosphere: 'noon',
+    stages: buildOfficeStagesList(BACKEND_APIS_DATA),
+    BuilderClass: BackendOfficeBuilder,
+    initialCamera: { x: 0.0, y: 14.2, z: 24.4 },
+    initialTarget: { x: 0.0, y: 1.5, z: -0.6 }
+  },
+  'oficina-qa': {
+    id: 'oficina-qa',
+    number: 8,
+    isDepartmentOffice: true,
+    officeData: QA_TESTING_DATA,
+    officeTheme: QA_TESTING_THEME,
+    title: 'Oficina 3D · QA & Testing',
+    badge: 'OFICINA DEPARTAMENTAL // QA & TESTING',
+    subtitle: 'Centro de Calidad, Suites E2E Playwright, Pruebas de Carga k6, Cobertura 98.4% y Quality Gates (Noche y Plata)',
+    presetAtmosphere: 'night',
+    stages: buildOfficeStagesList(QA_TESTING_DATA),
+    BuilderClass: QAOfficeBuilder,
+    initialCamera: { x: 0.0, y: 14.2, z: 24.4 },
+    initialTarget: { x: 0.0, y: 1.5, z: -0.6 }
+  },
+  'oficina-ciberseguridad': {
+    id: 'oficina-ciberseguridad',
+    number: 9,
+    isDepartmentOffice: true,
+    officeData: CIBERSEGURIDAD_DATA,
+    officeTheme: CIBERSEGURIDAD_THEME,
+    title: 'Oficina 3D · Ciberseguridad',
+    badge: 'OFICINA DEPARTAMENTAL // CIBERSEGURIDAD',
+    subtitle: 'Pisos P51–P56 · Ciberdefensa, Respuesta a Incidentes y SOC en Dos Variantes Arquitectónicas (Mañana / Travertino)',
+    presetAtmosphere: 'noon',
+    stages: buildOfficeStagesList(CIBERSEGURIDAD_DATA),
+    BuilderClass: CiberseguridadOfficeBuilder,
+    initialCamera: { x: 0.12, y: 1.62, z: 10.5 },
+    initialTarget: { x: 0.12, y: 1.60, z: -10.0 }
+  },
+  'linea-cicd': {
+    id: 'linea-cicd',
+    number: 10,
+    isCicdLine: true,
+    title: 'Línea de Producción CI/CD al Aire Libre',
+    badge: 'PRODUCCIÓN // CI/CD GITHUB ACTIONS',
+    subtitle: 'Línea exterior de 840 m (Z: -220 a +620, eje X: +540): 18 estaciones en 6 fases, banda de flujo y retorno, aprobación humana y tablero final',
+    presetAtmosphere: 'noon',
+    stages: CICD_STATIONS.map((s) => ({
+      id: s.id,
+      name: s.name,
+      step: s.num,
+      badge: s.badge,
+      desc: s.simple,
+      color: '#00d2ff',
+      position: { x: (s.xOffset || 0) + 540, y: 5, z: s.z },
+      dimensions: { width: 10, height: 10, depth: 10 },
+      cameraOffset: { x: (s.xOffset || 0) + 575, y: 18, z: s.z + 25 },
+      interiorCameraOffset: { x: (s.xOffset || 0) + 555, y: 8, z: s.z + 10 }
+    })),
+    BuilderClass: CicdLineBuilder,
+    initialCamera: { x: 960, y: 390, z: 720 },
+    initialTarget: { x: 540, y: 25, z: 200 }
   }
 };

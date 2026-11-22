@@ -1,0 +1,126 @@
+import React, { useEffect } from 'react';
+import { useDashboardStore } from '../../store/useDashboardStore';
+import { AppSidebar } from './AppSidebar';
+import { AppHeader } from './AppHeader';
+import { CommandPalette } from './CommandPalette';
+import { InicioPage } from '../../pages/InicioPage';
+import { AgentesPage } from '../../pages/AgentesPage';
+import { LoopsPage } from '../../pages/LoopsPage';
+import { ArnesPage } from '../../pages/ArnesPage';
+import { LlmopsPage } from '../../pages/LlmopsPage';
+import { EvalsPage } from '../../pages/EvalsPage';
+import { CostosPage } from '../../pages/CostosPage';
+import { EnterprisePage } from '../../pages/EnterprisePage';
+import { WorkspacesPage } from '../../pages/WorkspacesPage';
+import { ProductPage } from '../../pages/ProductPage';
+import { UsersPage } from '../../pages/UsersPage';
+import { KanbanPage } from '../../pages/KanbanPage';
+import { ChatPage } from '../../pages/ChatPage';
+import { AiChatPage } from '../../pages/AiChatPage';
+import { FormsBasicPage } from '../../pages/FormsBasicPage';
+import { FormsMultiStepPage } from '../../pages/FormsMultiStepPage';
+import { FormsSheetPage } from '../../pages/FormsSheetPage';
+import { FormsAdvancedPage } from '../../pages/FormsAdvancedPage';
+import { ReactQueryPage } from '../../pages/ReactQueryPage';
+import { IconsPage } from '../../pages/IconsPage';
+import { ProPage } from '../../pages/ProPage';
+import { ErrorBoundary } from '../common/ErrorBoundary';
+import { cn } from '../../lib/utils';
+
+export const DashboardLayout: React.FC = () => {
+  const { activeRoute, theme, modo, loadAlcances } = useDashboardStore();
+
+  useEffect(() => {
+    loadAlcances();
+  }, [loadAlcances]);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (modo === 'oscuro') {
+      root.classList.add('dark');
+      root.classList.remove('light');
+    } else {
+      root.classList.remove('dark');
+      root.classList.add('light');
+    }
+  }, [modo]);
+
+  const renderActivePage = () => {
+    switch (activeRoute) {
+      case 'inicio':
+      case 'overview':
+        return <InicioPage />;
+      case 'agentes':
+        return <AgentesPage />;
+      case 'loops':
+        return <LoopsPage />;
+      case 'arnes':
+        return <ArnesPage />;
+      case 'llmops':
+        return <LlmopsPage />;
+      case 'evals':
+        return <EvalsPage />;
+      case 'costos':
+        return <CostosPage />;
+      case 'enterprise':
+        return <EnterprisePage />;
+      case 'workspaces':
+        return <WorkspacesPage />;
+      case 'product':
+        return <ProductPage />;
+      case 'users':
+        return <UsersPage />;
+      case 'kanban':
+        return <KanbanPage />;
+      case 'chat':
+        return <ChatPage />;
+      case 'ai-chat':
+        return <AiChatPage />;
+      case 'forms/basic':
+        return <FormsBasicPage />;
+      case 'forms/multi-step':
+        return <FormsMultiStepPage />;
+      case 'forms/sheet':
+        return <FormsSheetPage />;
+      case 'forms/advanced':
+        return <FormsAdvancedPage />;
+      case 'react-query':
+        return <ReactQueryPage />;
+      case 'icons':
+        return <IconsPage />;
+      case 'pro':
+        return <ProPage />;
+      default:
+        return <InicioPage />;
+    }
+  };
+
+  const isDark = modo === 'oscuro';
+
+  return (
+    <div
+      data-theme={theme}
+      className={cn(
+        'min-h-screen w-full flex font-sans transition-colors duration-200 bg-bg text-text',
+        isDark ? 'dark' : ''
+      )}
+    >
+      {/* Sidebar con selector de alcance y menú original shadcn */}
+      <AppSidebar />
+
+      {/* Main Content Area */}
+      <div className="flex-1 flex flex-col min-w-0">
+        <AppHeader />
+
+        <main className="flex-1 p-6 overflow-y-auto max-w-7xl w-full mx-auto">
+          <ErrorBoundary key={activeRoute}>
+            {renderActivePage()}
+          </ErrorBoundary>
+        </main>
+      </div>
+
+      {/* Global Command Palette */}
+      <CommandPalette />
+    </div>
+  );
+};

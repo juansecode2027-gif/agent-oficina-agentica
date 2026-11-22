@@ -92,11 +92,13 @@
     #minimap-widget {
       width: 220px;
       height: 220px;
+      max-width: calc(100vw - 24px);
+      max-height: calc(100vh - 80px);
       transition: width 0.25s cubic-bezier(0.22, 1, 0.36, 1), height 0.25s cubic-bezier(0.22, 1, 0.36, 1);
     }
     #minimap-widget.minimap-expanded {
-      width: 330px;
-      height: 330px;
+      width: 480px;
+      height: 480px;
     }
     ::-webkit-scrollbar {
       width: 5px;
@@ -109,38 +111,101 @@
       border-radius: 9999px;
     }
 
-    /* Etiquetas flotantes y flujo 1→17 para Oficina AI Engineering (Arena al atardecer) */
+    /* Etiquetas flotantes y flujo 1→17 para Oficina AI Engineering */
+    body.mode-oficina-ai {
+      font-family: 'Poppins', ui-sans-serif, system-ui, -apple-system, sans-serif;
+      font-size: 14px;
+    }
+    body.mode-oficina-ai h1,
+    body.mode-oficina-ai h2,
+    body.mode-oficina-ai h3,
+    body.mode-oficina-ai .font-title {
+      font-family: 'Poppins', ui-sans-serif, system-ui, sans-serif;
+    }
+    body.mode-oficina-ai .hud-glass,
+    body.mode-oficina-ai .hud-glass-strong {
+      background: rgba(11, 21, 38, 0.92);
+      border-color: #1F2F4D;
+      color: #EEF2F7;
+    }
+    body.mode-oficina-ai .office-hud-label {
+      font-family: 'Poppins', ui-sans-serif, system-ui, sans-serif;
+      font-size: 13px;
+    }
+    body.mode-oficina-ai #hud-top-bar,
+    body.mode-oficina-ai #sector-drawer,
+    body.mode-oficina-ai #context-card,
+    body.mode-oficina-ai #office-flow-panel,
+    body.mode-oficina-ai #office-command-bar,
+    body.mode-oficina-ai #office-hover-tooltip {
+      font-family: 'Poppins', ui-sans-serif, system-ui, sans-serif;
+      font-size: 13px;
+    }
+    body.mode-oficina-ai #hud-top-bar button,
+    body.mode-oficina-ai #sector-drawer button,
+    body.mode-oficina-ai #context-card button,
+    body.mode-oficina-ai #context-card p,
+    body.mode-oficina-ai #context-card li,
+    body.mode-oficina-ai #office-flow-panel button,
+    body.mode-oficina-ai #office-command-bar button,
+    body.mode-oficina-ai #office-command-bar input {
+      font-size: 13px !important;
+    }
+    body.mode-oficina-ai #card-stage-title,
+    body.mode-oficina-ai #drawer-header-title {
+      font-size: 16px !important;
+    }
+    body.mode-oficina-ai #hud-top-bar .text-sm,
+    body.mode-oficina-ai #card-stage-role {
+      font-size: 14px !important;
+    }
+    body.mode-oficina-ai #hud-top-bar .font-mono:not(#hud-debug-box),
+    body.mode-oficina-ai #office-command-bar .font-mono,
+    body.mode-oficina-ai #sector-drawer .font-mono {
+      font-family: 'Poppins', ui-sans-serif, system-ui, sans-serif;
+    }
+    body.mode-oficina-ai #btn-look-front-sign {
+      background: #131F36;
+      border-color: #26385B;
+      color: #EEF2F7;
+    }
+    body.mode-oficina-ai #btn-look-front-sign:hover {
+      background: #162540;
+      border-color: #42A9F2;
+    }
     .office-person-tag {
       position: absolute;
       transform: translate(-50%, -100%);
       display: inline-flex;
       flex-direction: column;
       align-items: center;
-      gap: 2px;
-      padding: 4px 9px;
-      border-radius: 11px;
-      background: rgba(26, 20, 16, 0.92);
-      border: 1.5px solid rgba(244, 239, 231, 0.22);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
-      color: #F4EFE7;
-      font-size: 11.5px;
-      font-weight: 600;
+      gap: 3px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: rgba(19, 31, 54, 0.92);
+      border: 1px solid #1F2F4D;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.36);
+      color: #EEF2F7;
+      font-family: 'Poppins', ui-sans-serif, system-ui, sans-serif;
+      font-size: 13px;
+      font-weight: 500;
+      line-height: 1.25;
       white-space: nowrap;
       transition: border-color 0.16s ease, box-shadow 0.16s ease, opacity 0.16s ease;
     }
     .office-person-tag.is-working {
-      border-color: #F2A541;
-      box-shadow: 0 0 16px rgba(242, 165, 65, 0.48);
+      border-color: #22C55E;
     }
-    .office-person-tag.is-active {
-      border-color: #E8C26A;
-      background: rgba(24, 18, 14, 0.98);
-      box-shadow: 0 0 14px rgba(232, 194, 106, 0.42);
+    .office-person-tag.is-active,
+    .office-person-tag.is-hovered {
+      border-color: #42A9F2;
+      background: rgba(19, 31, 54, 0.98);
+      box-shadow: 0 0 0 1px rgba(66, 169, 242, 0.35), 0 8px 20px rgba(0, 0, 0, 0.45);
     }
     .office-person-tag-row {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
     }
     .office-person-tag-dot {
       width: 7px;
@@ -148,49 +213,53 @@
       border-radius: 50%;
       flex-shrink: 0;
     }
+    .office-person-tag-role {
+      color: #8FA3C4;
+      font-weight: 400;
+    }
     .office-person-tag-steps {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 10px;
-      color: #E8C26A;
-      background: rgba(232, 194, 106, 0.14);
-      border: 1px solid rgba(232, 194, 106, 0.34);
-      border-radius: 999px;
-      padding: 0 5px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 13px;
+      color: #42A9F2;
+      background: rgba(66, 169, 242, 0.14);
+      border: 1px solid rgba(66, 169, 242, 0.35);
+      border-radius: 6px;
+      padding: 0 6px;
     }
     .office-person-tag-model {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 9.5px;
-      padding: 0 5px;
-      border-radius: 999px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 13px;
+      padding: 0 6px;
+      border-radius: 6px;
       text-transform: uppercase;
-      border: 1px solid rgba(203, 213, 225, 0.45);
-      color: #E2E8F0;
+      border: 1px solid #26385B;
+      color: #EEF2F7;
     }
     .office-person-tag-model.opus,
     .office-person-tag-model.humano {
-      border-color: #E8C26A;
-      color: #FCE9B8;
-      background: rgba(232, 194, 106, 0.15);
+      border-color: #D9A441;
+      color: #D9A441;
+      background: rgba(217, 164, 65, 0.14);
     }
     .office-person-tag-check {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 14px;
-      height: 14px;
+      width: 16px;
+      height: 16px;
       border-radius: 50%;
-      background: #10B981;
-      color: #09221A;
-      font-size: 9.5px;
-      font-weight: 800;
+      background: #22C55E;
+      color: #08121E;
+      font-size: 11px;
+      font-weight: 700;
     }
     .office-person-tag-state {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 10px;
-      color: #F2A541;
+      font-family: 'Poppins', ui-sans-serif, system-ui, sans-serif;
+      font-size: 13px;
+      color: #22C55E;
     }
     .office-person-tag-state.waiting-juanse {
-      color: #FCD34D;
+      color: #FFB020;
     }
     .office-flow-step-btn {
       width: 100%;
@@ -198,34 +267,36 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
-      padding: 4px 7px;
-      margin-bottom: 3px;
-      border-radius: 8px;
+      gap: 8px;
+      padding: 6px 8px;
+      margin-bottom: 4px;
+      border-radius: 6px;
       border: 1px solid transparent;
-      background: rgba(255, 255, 255, 0.04);
-      color: #FAF4EB;
-      font-size: 11.5px;
+      background: rgba(19, 31, 54, 0.72);
+      color: #EEF2F7;
+      font-family: 'Poppins', ui-sans-serif, system-ui, sans-serif;
+      font-size: 13px;
       cursor: pointer;
     }
     .office-flow-step-btn:hover {
-      border-color: rgba(242, 165, 65, 0.45);
+      border-color: #26385B;
+      background: #162540;
     }
     .office-flow-step-btn.is-active {
-      background: rgba(242, 165, 65, 0.18);
-      border-color: #F2A541;
+      background: rgba(66, 169, 242, 0.14);
+      border-color: #42A9F2;
       font-weight: 600;
     }
     .office-flow-status {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 9.5px;
-      padding: 1px 6px;
-      border-radius: 999px;
+      font-family: 'Poppins', ui-sans-serif, system-ui, sans-serif;
+      font-size: 13px;
+      padding: 1px 7px;
+      border-radius: 6px;
       flex-shrink: 0;
     }
-    .office-flow-status.hecho { background: rgba(16, 185, 129, 0.22); color: #6EE7B7; }
-    .office-flow-status.en-curso { background: #F2A541; color: #21160D; font-weight: 700; }
-    .office-flow-status.pendiente { background: rgba(148, 163, 184, 0.18); color: #CBD5E1; }
+    .office-flow-status.hecho { background: rgba(34, 197, 94, 0.16); color: #22C55E; }
+    .office-flow-status.en-curso { background: #22C55E; color: #08121E; font-weight: 600; }
+    .office-flow-status.pendiente { background: rgba(143, 163, 196, 0.15); color: #8FA3C4; }
   </style>
 </head>
 <body class="text-slate-100 select-none">
@@ -236,16 +307,6 @@
   <!-- ETIQUETAS 3D FLOTANTES -->
   <div id="floating-labels-container"></div>
   <div id="office-person-tags-layer" class="hidden pointer-events-none fixed inset-0 z-10 overflow-hidden" aria-hidden="true"></div>
-
-  <!-- PASTILLA DEL PASO ACTIVO + SIMULACIÓN / EN VIVO (SOLO EN OFICINA AI) -->
-  <div
-    id="office-flow-step-pill"
-    class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-20 px-3.5 py-1.5 rounded-full hud-glass-strong border border-[#F2A541]/45 shadow-2xl flex items-center gap-2 font-mono text-[11px] text-[#FAF4EB] pointer-events-none"
-  >
-    <span class="w-2 h-2 rounded-full bg-[#F2A541] shadow-[0_0_8px_#F2A541]"></span>
-    <span id="office-flow-step-text">Paso 1/17 · escaneo (Analista)</span>
-    <span id="office-flow-run-badge" class="px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase bg-[#F2A541]/20 text-[#FAD08C] border border-[#F2A541]/55">simulación</span>
-  </div>
 
   <!-- FLECHA INDICADORA EN EL BORDE CUANDO EL EDIFICIO ELEGIDO QUEDA FUERA DE PANTALLA -->
   <button
@@ -271,28 +332,82 @@
   <!-- 1. UNA SOLA BARRA SUPERIOR -->
   <header
     id="hud-top-bar"
-    class="fixed top-3 left-3 right-3 z-30 h-12 px-3.5 rounded-2xl hud-glass shadow-2xl flex items-center justify-between gap-2 pointer-events-auto"
+    class="fixed top-3 left-3 right-3 z-30 min-h-[48px] h-auto py-1 px-3 rounded-2xl hud-glass shadow-2xl flex flex-wrap items-center justify-between gap-1.5 pointer-events-auto"
   >
     <!-- Izquierda: Marca "DM · DEVMINUS" y nombre de la escena "Sovereign Cyber-Foundry" -->
-    <div class="flex items-center gap-2.5 min-w-0 shrink-0">
+    <div class="flex items-center gap-2 min-w-0 shrink-0">
       <div class="px-2.5 py-1 rounded-xl bg-white/5 border border-white/10 font-title text-xs font-bold tracking-wider flex items-center shrink-0">
         <span class="text-white">DM&nbsp;·&nbsp;DEV</span><span style="color:#F26B21">MINUS</span>
       </div>
-      <span class="font-title text-xs sm:text-sm font-semibold text-white whitespace-nowrap">
+      <span class="hidden md:inline font-title text-xs sm:text-sm font-semibold text-white whitespace-nowrap">
         Sovereign Cyber-Foundry
       </span>
+
+      <!-- Buscador Rápido («Ir a…» Ctrl+K o /) -->
+      <button
+        id="btn-quick-search-top"
+        type="button"
+        class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-medium text-white transition flex items-center gap-1.5 shadow-lg cursor-pointer"
+        title="Buscar edificio, estación, fase, piso u oficina (Ctrl+K o /)"
+      >
+        <span class="text-amber-300">🔍</span>
+        <span class="font-medium">Ir a…</span>
+        <kbd class="hidden sm:inline-block px-1.5 py-0.5 rounded bg-black/40 border border-white/20 font-mono text-[10px] text-slate-300">Ctrl+K</kbd>
+      </button>
+
+      <!-- Volver, Inicio y Adelante -->
+      <div class="flex items-center gap-0.5 bg-white/5 border border-white/10 rounded-xl p-0.5">
+        <button
+          id="btn-nav-back"
+          type="button"
+          class="px-2 py-1 rounded-lg text-xs text-slate-300 hover:text-white hover:bg-white/10 transition flex items-center gap-1 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+          title="Volver (Alt+← o Backspace)"
+        >
+          <span>←</span>
+          <span class="hidden xl:inline text-[11px]">Volver</span>
+        </button>
+        <button
+          id="btn-nav-home"
+          type="button"
+          class="px-2 py-1 rounded-lg text-xs text-slate-300 hover:text-white hover:bg-white/10 transition cursor-pointer"
+          title="Inicio / Vista General (Tecla H o 0)"
+        >
+          <span>🏠</span>
+        </button>
+        <button
+          id="btn-nav-forward"
+          type="button"
+          class="px-2 py-1 rounded-lg text-xs text-slate-300 hover:text-white hover:bg-white/10 transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+          title="Adelante (Alt+→)"
+        >
+          <span>→</span>
+        </button>
+      </div>
+
+      <!-- Migas de pan («Estás en») -->
+      <div id="breadcrumbs-bar" class="hidden lg:flex items-center gap-1 px-2.5 py-1 rounded-xl bg-white/5 border border-white/10 text-xs text-slate-300 font-mono max-w-[320px] overflow-hidden whitespace-nowrap">
+        <span class="text-slate-500 text-[10px]">Estás en:</span>
+        <div id="breadcrumbs-trail" class="flex items-center gap-1 truncate text-slate-200">
+          <button class="hover:text-amber-300 transition underline underline-offset-2" data-crumb="campus">Campus</button>
+        </div>
+        <button id="btn-toggle-favorite" class="ml-1 text-slate-400 hover:text-amber-400 text-sm transition" title="Fijar en Favoritos (teclas 1 a 9)">
+          ☆
+        </button>
+      </div>
     </div>
 
-    <!-- Centro: Acceso Tablero + Menú desplegable "Vistas" -->
+    <!-- Centro: Acceso Dashboard General + Menú desplegable "Vistas" -->
     <div class="shrink-0 flex items-center gap-2">
-      <button
+      <a
         id="btn-open-tablero-top"
-        type="button"
-        class="px-3 py-1.5 rounded-xl bg-[#42A9F2] hover:bg-[#3197E0] text-xs font-semibold text-white shadow-lg transition flex items-center gap-1.5"
-        title="Abrir Tablero de agentes DevMinus (estilo Fox Admin)"
+        href="http://localhost:5174/?alcance=oficina-ai&route=inicio"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="px-3 py-1.5 rounded-xl bg-[#42A9F2] hover:bg-[#3197E0] text-xs font-semibold text-[#08121E] shadow-lg transition flex items-center gap-1.5 no-underline cursor-pointer"
+        title="Abrir Dashboard General DevMinus"
       >
-        <span>Tablero de agentes ↗</span>
-      </button>
+        <span>Dashboard General ↗</span>
+      </a>
 
       <div class="relative shrink-0" id="views-dropdown-container">
         <button
@@ -329,8 +444,28 @@
             <span class="font-mono text-[10px] text-sky-400">C4</span>
           </button>
           <button data-concept-switch="oficina-ai" class="concept-switch-btn w-full text-left px-3 py-1.5 rounded-xl hover:bg-white/10 text-xs font-medium text-white flex items-center justify-between transition">
-            <span>Adentro · Oficina AI Engineering</span>
+            <span>5. Oficina 3D · AI Engineering y LLMOps</span>
             <span class="font-mono text-[10px] text-[#4b8dff]">AIE</span>
+          </button>
+          <button data-concept-switch="oficina-frontend" class="concept-switch-btn w-full text-left px-3 py-1.5 rounded-xl hover:bg-white/10 text-xs font-medium text-white flex items-center justify-between transition">
+            <span>6. Oficina 3D · Frontend</span>
+            <span class="font-mono text-[10px] text-[#38bdf8]">FE</span>
+          </button>
+          <button data-concept-switch="oficina-backend" class="concept-switch-btn w-full text-left px-3 py-1.5 rounded-xl hover:bg-white/10 text-xs font-medium text-white flex items-center justify-between transition">
+            <span>7. Oficina 3D · Backend</span>
+            <span class="font-mono text-[10px] text-[#818cf8]">BE</span>
+          </button>
+          <button data-concept-switch="oficina-qa" class="concept-switch-btn w-full text-left px-3 py-1.5 rounded-xl hover:bg-white/10 text-xs font-medium text-white flex items-center justify-between transition">
+            <span>8. Oficina 3D · QA & Testing</span>
+            <span class="font-mono text-[10px] text-[#6fa8dc]">QA</span>
+          </button>
+          <button data-concept-switch="oficina-ciberseguridad" class="concept-switch-btn w-full text-left px-3 py-1.5 rounded-xl hover:bg-white/10 text-xs font-medium text-white flex items-center justify-between transition">
+            <span>9. Oficina 3D · Ciberseguridad</span>
+            <span class="font-mono text-[10px] text-[#ef4444]">SEC</span>
+          </button>
+          <button data-concept-switch="linea-cicd" class="concept-switch-btn w-full text-left px-3 py-1.5 rounded-xl hover:bg-white/10 text-xs font-medium text-white flex items-center justify-between transition">
+            <span>10. Línea de Producción CI/CD</span>
+            <span class="font-mono text-[10px] text-[#00d2ff]">CI/CD</span>
           </button>
         <div class="my-1 border-t border-white/10"></div>
         <button data-view-preset="general" class="view-option-btn w-full text-left px-3 py-2 rounded-xl hover:bg-white/10 text-xs font-medium text-white flex items-center justify-between transition">
@@ -345,6 +480,25 @@
           <span>Torre · Pisos y agentes</span>
           <span class="font-mono text-[10px] text-sky-400">&lt;400m</span>
         </button>
+
+        <!-- Selector interactivo de los 13 departamentos de la Torre DevMinus -->
+        <button
+          id="btn-tower-dept-toggle"
+          type="button"
+          class="w-full text-left px-3 py-2 rounded-xl hover:bg-white/10 text-xs font-medium text-white flex items-center justify-between transition group border border-white/10 bg-white/[0.03]"
+        >
+          <span class="flex items-center gap-1.5">
+            <span>🏢</span>
+            <span>Torre · Ir a un departamento</span>
+          </span>
+          <span id="tower-dept-toggle-arrow" class="font-mono text-[10px] text-amber-300 transition-transform">13 pisos ▾</span>
+        </button>
+        <div
+          id="tower-dept-submenu"
+          class="hidden flex flex-col gap-1 p-1.5 my-1 bg-black/60 backdrop-blur-md rounded-xl border border-white/15 max-h-64 overflow-y-auto"
+        >
+          <!-- Poblado dinámicamente con los 13 departamentos ordenados de arriba hacia abajo (P140 -> P1) -->
+        </div>
         <button data-view-preset="helipad" class="view-option-btn w-full text-left px-3 py-2 rounded-xl hover:bg-white/10 text-xs font-medium text-white flex items-center justify-between transition">
           <span>Helipuerto</span>
           <span class="font-mono text-[10px] text-slate-400">547 m</span>
@@ -381,6 +535,10 @@
           <span>RAG (buscador)</span>
           <span class="font-mono text-[10px] text-indigo-400">RG</span>
         </button>
+        <button data-view-preset="cicd-line" class="view-option-btn c4-view-option-btn hidden w-full text-left px-3 py-2 rounded-xl hover:bg-white/10 text-xs font-medium text-white flex items-center justify-between transition">
+          <span>05 Línea CI/CD (18 estaciones)</span>
+          <span class="font-mono text-[10px] text-cyan-400">CI/CD</span>
+        </button>
         <button data-view-preset="topdown" class="view-option-btn w-full text-left px-3 py-2 rounded-xl hover:bg-white/10 text-xs font-medium text-white flex items-center justify-between transition">
           <span>Desde arriba</span>
           <span class="font-mono text-[10px] text-slate-400">90°</span>
@@ -395,20 +553,114 @@
           <span>Pantalla Gigante</span>
           <span class="font-mono text-[10px] text-sky-400">Muro</span>
         </button>
-        <button data-office-cam="creator" class="office-view-option-btn hidden w-full text-left px-3 py-2 rounded-xl hover:bg-white/10 text-xs font-medium text-white flex items-center justify-between transition">
-          <span>Juan → Líder Orion</span>
-          <span class="font-mono text-[10px] text-indigo-400">Mando</span>
+        <button data-office-cam="letrero" class="office-view-option-btn hidden w-full text-left px-3 py-2 rounded-xl hover:bg-white/10 text-xs font-medium text-white flex items-center justify-between transition">
+          <span>Letrero Departamento</span>
+          <span class="font-mono text-[10px] text-amber-400">Letrero</span>
         </button>
-        <button data-office-cam="gamecenter" class="office-view-option-btn hidden w-full text-left px-3 py-2 rounded-xl hover:bg-white/10 text-xs font-medium text-white flex items-center justify-between transition">
-          <span>Centro de Juegos</span>
-          <span class="font-mono text-[10px] text-amber-400">Pausa</span>
+        <button data-office-cam="creator" class="office-view-option-btn hidden w-full text-left px-3 py-2 rounded-xl hover:bg-white/10 text-xs font-medium text-white flex items-center justify-between transition">
+          <span>Juanse → Líder</span>
+          <span class="font-mono text-[10px] text-indigo-400">Mando</span>
         </button>
       </div>
     </div>
     </div>
 
-    <!-- Derecha: Luz (Mediodía, Atardecer dorado, Noche), X-Ray, Ocultar letras, Modo cinemático, Captura HD y menú "Más" responsivo -->
+    <!-- Derecha: Selector de diseño (exclusivo Frontend), Luz, X-Ray, Ocultar letras, Modo cinemático, Captura HD -->
     <div class="flex items-center gap-1.5 shrink-0">
+      <div id="frontend-design-selector" class="hidden items-center rounded-xl border border-amber-500/35 bg-black/60 backdrop-blur-md p-0.5 gap-0.5 shadow-lg shadow-black/20">
+        <span class="text-[10px] uppercase font-bold tracking-wider text-amber-400 px-2 flex items-center gap-1">
+          <span class="inline-block w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
+          Diseño
+        </span>
+        <button data-frontend-design="base" class="frontend-design-btn px-2.5 py-1 rounded-lg text-xs font-medium text-slate-300 hover:text-white border border-transparent transition whitespace-nowrap">
+          Base
+        </button>
+        <button data-frontend-design="lujo" class="frontend-design-btn px-2.5 py-1 rounded-lg text-xs font-medium text-slate-300 hover:text-white border border-transparent transition whitespace-nowrap">
+          ✨ Lujo de Dubái
+        </button>
+        <button data-frontend-design="minimal" class="frontend-design-btn px-2.5 py-1 rounded-lg text-xs font-medium text-slate-300 hover:text-white border border-transparent transition whitespace-nowrap">
+          🌿 Minimalista
+        </button>
+      </div>
+
+      <div id="backend-design-selector" class="hidden items-center rounded-xl border border-amber-500/35 bg-black/60 backdrop-blur-md p-0.5 gap-0.5 shadow-lg shadow-black/20">
+        <span class="text-[10px] uppercase font-bold tracking-wider text-amber-400 px-2 flex items-center gap-1">
+          <span class="inline-block w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
+          Diseño
+        </span>
+        <button data-backend-design="base" class="backend-design-btn px-2.5 py-1 rounded-lg text-xs font-medium text-slate-300 hover:text-white border border-transparent transition whitespace-nowrap">
+          Base
+        </button>
+        <button data-backend-design="devminus" class="backend-design-btn px-2.5 py-1 rounded-lg text-xs font-medium text-slate-300 hover:text-white border border-transparent transition whitespace-nowrap">
+          🏛️ DevMinus (Ámbar)
+        </button>
+        <button data-backend-design="noche" class="backend-design-btn px-2.5 py-1 rounded-lg text-xs font-medium text-slate-300 hover:text-white border border-transparent transition whitespace-nowrap">
+          🌙 Noche y Plata
+        </button>
+      </div>
+
+      <div id="backend-letrero-selector" class="hidden items-center rounded-xl border border-amber-500/35 bg-black/60 backdrop-blur-md p-0.5 gap-0.5 shadow-lg shadow-black/20">
+        <span class="text-[10px] uppercase font-bold tracking-wider text-amber-400 px-2 flex items-center gap-1">
+          <span class="inline-block w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
+          Letrero
+        </span>
+        <button data-backend-letrero="none" class="backend-letrero-btn px-2.5 py-1 rounded-lg text-xs font-medium text-slate-300 hover:text-white border border-transparent transition whitespace-nowrap">
+          Sin letrero
+        </button>
+        <button data-backend-letrero="a" class="backend-letrero-btn px-2.5 py-1 rounded-lg text-xs font-medium text-slate-300 hover:text-white border border-transparent transition whitespace-nowrap">
+          🏛️ Letrero A: Bronce y Ónix
+        </button>
+        <button data-backend-letrero="b" class="backend-letrero-btn px-2.5 py-1 rounded-lg text-xs font-medium text-slate-300 hover:text-white border border-transparent transition whitespace-nowrap">
+          💡 Letrero B: Luz Lineal
+        </button>
+      </div>
+
+      <div id="ciberseguridad-design-selector" class="hidden items-center rounded-xl border border-red-500/35 bg-black/60 backdrop-blur-md p-0.5 gap-0.5 shadow-lg shadow-black/20">
+        <span class="text-[10px] uppercase font-bold tracking-wider text-red-400 px-2 flex items-center gap-1">
+          <span class="inline-block w-1.5 h-1.5 rounded-full bg-red-400 animate-pulse"></span>
+          Diseño
+        </span>
+        <button data-ciberseguridad-design="travertino" class="ciberseguridad-design-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-red-500/25 text-red-100 border border-red-400/50 transition whitespace-nowrap">
+          🏛️ 1 · Travertino (Definitivo · Piedra y Latón)
+        </button>
+        <button data-ciberseguridad-design="manana" class="ciberseguridad-design-btn px-2.5 py-1 rounded-lg text-xs font-medium text-slate-300 hover:text-white border border-transparent transition whitespace-nowrap">
+          ☀️ 2 · Mañana (Roble y Bouclé)
+        </button>
+      </div>
+
+      <!-- Selector y controles exclusivos de la Línea CI/CD -->
+      <div id="cicd-controls-bar" class="hidden flex-wrap items-center rounded-xl border border-cyan-500/35 bg-black/75 backdrop-blur-md p-1 gap-1 shadow-lg shadow-black/25">
+        <!-- Fases -->
+        <span class="text-[10px] uppercase font-bold tracking-wider text-cyan-400 px-1">Fases:</span>
+        <button data-cicd-phase="A" title="Fase A · Arranque" class="cicd-phase-btn px-2 py-0.5 rounded-lg text-xs font-bold text-white bg-[#0a5cff]/80 hover:bg-[#0a5cff] transition">A</button>
+        <button data-cicd-phase="B" title="Fase B · Quality gate" class="cicd-phase-btn px-2 py-0.5 rounded-lg text-xs font-bold text-white bg-[#d81b60]/80 hover:bg-[#d81b60] transition">B</button>
+        <button data-cicd-phase="C" title="Fase C · Build" class="cicd-phase-btn px-2 py-0.5 rounded-lg text-xs font-bold text-white bg-[#e09b00]/80 hover:bg-[#e09b00] transition">C</button>
+        <button data-cicd-phase="D" title="Fase D · Deploy" class="cicd-phase-btn px-2 py-0.5 rounded-lg text-xs font-bold text-white bg-[#0097b2]/80 hover:bg-[#0097b2] transition">D</button>
+        <button data-cicd-phase="E" title="Fase E · Monitoring" class="cicd-phase-btn px-2 py-0.5 rounded-lg text-xs font-bold text-white bg-[#6d4aff]/80 hover:bg-[#6d4aff] transition">E</button>
+        <button data-cicd-phase="T" title="Fase T · Reporting" class="cicd-phase-btn px-2 py-0.5 rounded-lg text-xs font-bold text-white bg-[#3a4352] hover:bg-[#4a5568] transition">T</button>
+        
+        <div class="h-4 w-px bg-white/20 mx-0.5"></div>
+        
+        <!-- Escenarios -->
+        <span class="text-[10px] uppercase font-bold tracking-wider text-amber-400 px-0.5">Escenarios:</span>
+        <button data-cicd-scenario="pass" class="cicd-scenario-btn px-2 py-0.5 rounded-lg text-xs font-medium bg-emerald-500/25 text-emerald-300 border border-emerald-400/50 hover:bg-emerald-500/40 transition whitespace-nowrap">
+          ▶ Aprobado
+        </button>
+        <button data-cicd-scenario="fail" class="cicd-scenario-btn px-2 py-0.5 rounded-lg text-xs font-medium text-slate-300 border border-transparent hover:text-white hover:bg-red-500/20 transition whitespace-nowrap">
+          ⚠ Falla evals
+        </button>
+        <button data-cicd-scenario="roll" class="cicd-scenario-btn px-2 py-0.5 rounded-lg text-xs font-medium text-slate-300 border border-transparent hover:text-white hover:bg-purple-500/20 transition whitespace-nowrap">
+          ↺ Rollback
+        </button>
+
+        <div id="cicd-neighbors-sep" class="h-4 w-px bg-white/20 mx-0.5"></div>
+
+        <!-- Botón Ver vecinos -->
+        <button id="btn-toggle-cicd-neighbors" class="px-2 py-0.5 rounded-lg text-xs font-medium bg-white/10 text-slate-200 border border-white/20 hover:bg-white/20 transition whitespace-nowrap">
+          🏢 Ver vecinos
+        </button>
+      </div>
+
       <div class="hidden lg:inline-flex items-center rounded-xl border border-white/15 bg-white/5 p-0.5 gap-0.5">
         <button data-time-preset="noon" class="time-preset-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-amber-500/25 text-amber-100 border border-amber-400/50 transition whitespace-nowrap">
           Mediodía
@@ -443,9 +695,16 @@
         </button>
         <button
           id="btn-screenshot-hd"
-          class="px-2.5 py-1.5 rounded-xl border border-white/12 bg-white/5 hover:bg-white/10 text-xs font-medium text-slate-100 transition whitespace-nowrap"
+          class="px-2.5 py-1.5 rounded-xl border border-white/12 bg-white/5 hover:bg-white/10 text-xs font-medium text-slate-100 transition whitespace-nowrap cursor-pointer"
         >
           Captura HD
+        </button>
+        <button
+          id="btn-shortcuts-help"
+          title="Atajos de teclado (?)"
+          class="w-8 h-8 rounded-xl border border-white/15 bg-white/10 hover:bg-white/20 text-xs font-bold text-amber-300 flex items-center justify-center transition cursor-pointer"
+        >
+          ?
         </button>
       </div>
 
@@ -461,6 +720,14 @@
         <div
           id="more-dropdown-menu"
           class="hidden absolute right-0 mt-2 w-60 rounded-2xl hud-glass-strong p-2 shadow-2xl z-50 space-y-1.5"
+        >
+          <button
+            id="btn-shortcuts-help-more"
+            class="w-full text-left px-3 py-2 rounded-xl hover:bg-white/10 text-xs font-medium text-amber-300 transition flex items-center justify-between"
+          >
+            <span>Atajos de teclado</span>
+            <span class="font-mono text-[10px] text-amber-400">Tecla ?</span>
+          </button>
         >
           <div class="lg:hidden pb-1.5 border-b border-white/10 space-y-1">
             <div class="px-2 text-[11px] font-mono text-slate-400 uppercase">Luz del cielo</div>
@@ -574,40 +841,55 @@
     </div>
 
     <!-- Leyenda de estados de agentes (Oficina) -->
-    <div id="drawer-legend-office" class="hidden grid-cols-3 gap-1.5 pb-2.5 mb-2 border-b border-white/10 text-[10px] font-mono text-slate-200">
-      <span class="flex items-center gap-1.5"><i class="w-2 h-2 rounded-full shrink-0" style="background:#F2A541"></i>Trabajando</span>
-      <span class="flex items-center gap-1.5"><i class="w-2 h-2 rounded-full shrink-0" style="background:#94a3b8"></i>En espera</span>
-      <span class="flex items-center gap-1.5"><i class="w-2 h-2 rounded-full shrink-0" style="background:#10B981"></i>Terminó</span>
+    <div id="drawer-legend-office" class="hidden grid-cols-3 gap-1.5 pb-2.5 mb-2 border-b border-[#1F2F4D] text-[13px] text-[#EEF2F7]">
+      <span class="flex items-center gap-1.5"><i class="w-2 h-2 rounded-full shrink-0" style="background:#22C55E"></i>Trabajando</span>
+      <span class="flex items-center gap-1.5"><i class="w-2 h-2 rounded-full shrink-0" style="background:#8FA3C4"></i>En espera</span>
+      <span class="flex items-center gap-1.5"><i class="w-2 h-2 rounded-full shrink-0" style="background:#FFB020"></i>Atención</span>
+    </div>
+
+    <!-- Buscador / filtro rápido integrado en el menú lateral -->
+    <div class="relative mb-2">
+      <input
+        id="drawer-search-filter"
+        type="text"
+        placeholder="Filtrar sectores o estaciones..."
+        class="w-full px-3 py-1.5 pl-8 rounded-xl bg-white/10 border border-white/15 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-amber-400/60 font-medium"
+      />
+      <span class="absolute left-2.5 top-1.5 text-xs text-slate-400">🔍</span>
+      <button id="btn-clear-drawer-filter" class="hidden absolute right-2.5 top-1.5 text-xs text-slate-400 hover:text-white" title="Limpiar filtro">✕</button>
     </div>
 
     <div id="warehouse-nav-list" class="flex-1 overflow-y-auto space-y-1.5 pr-1"></div>
   </aside>
 
-  <!-- PANEL DERECHO COMPACTO DE ESTADO ACTIVO Y ESTRUCTURA DEL FLUJO (SOLO OFICINA AI) -->
+  <!-- PANEL ÚNICO DE FLUJO (FUSIONADO Y PLEGADO POR DEFECTO EN 1 LÍNEA) -->
   <aside
     id="office-flow-panel"
-    class="hidden fixed top-16 right-3 z-20 w-72 rounded-2xl hud-glass-strong border border-[#F2A541]/35 p-2.5 shadow-2xl flex-col gap-2 pointer-events-auto"
+    class="hidden fixed top-16 right-3 z-20 max-w-[min(360px,calc(100vw-88px))] rounded-xl hud-glass-strong border border-[#1F2F4D] shadow-2xl flex-col pointer-events-auto"
   >
-    <div class="flex items-center justify-between gap-2">
-      <div class="flex items-center gap-1.5 min-w-0 font-mono text-[11px] font-medium text-[#FAF4EB]">
-        <span class="w-2 h-2 rounded-full bg-[#F2A541] shrink-0"></span>
-        <span id="office-nb-working-text" class="truncate">1 trabajando · escaneo</span>
-      </div>
-      <button
-        id="btn-office-overview"
-        type="button"
-        class="px-2 py-0.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-[10.5px] font-medium text-[#FAF4EB] transition shrink-0"
-      >
-        Vista general
-      </button>
-    </div>
-
-    <details id="office-flow-accordion" class="rounded-xl bg-black/25 border border-white/10">
-      <summary class="px-2.5 py-1.5 cursor-pointer font-mono text-[10.5px] font-semibold uppercase tracking-wider text-[#E8C26A] select-none flex items-center justify-between">
-        <span>Estructura del flujo · 17 pasos</span>
-        <span class="text-[9px] text-slate-400">▾</span>
+    <details id="office-flow-accordion" class="w-full">
+      <summary class="px-3 py-1.5 cursor-pointer select-none flex items-center gap-2 text-[13px] font-medium text-[#EEF2F7] list-none">
+        <span id="office-flow-live-dot" class="w-2 h-2 rounded-full bg-[#22C55E] shrink-0"></span>
+        <span id="office-flow-step-text" class="truncate">Paso 1 de 17 · Escaneo · Analista</span>
+        <span class="text-[13px] text-[#8FA3C4] shrink-0">▾</span>
       </summary>
-      <div id="office-flow-accordion-body" class="px-2 pb-2 max-h-[34vh] overflow-y-auto space-y-0.5"></div>
+      <div class="px-3 pb-2.5 pt-2 border-t border-[#1F2F4D] space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span id="office-flow-run-badge" class="px-2 py-0.5 rounded text-[13px] font-medium bg-[#42A9F2]/15 text-[#42A9F2] border border-[#42A9F2]/40 shrink-0">Simulación</span>
+            <span id="office-nb-working-text" class="truncate text-[13px] text-[#8FA3C4]">1 trabajando</span>
+          </div>
+          <button
+            id="btn-office-overview"
+            type="button"
+            class="px-2.5 py-1 rounded-lg bg-[#131F36] hover:bg-[#162540] border border-[#1F2F4D] text-[13px] font-medium text-[#EEF2F7] transition shrink-0"
+          >
+            Vista general
+          </button>
+        </div>
+        <div class="text-[13px] font-semibold text-[#EEF2F7]">Estructura del flujo · 17 pasos</div>
+        <div id="office-flow-accordion-body" class="max-h-[34vh] overflow-y-auto space-y-1 pr-0.5"></div>
+      </div>
     </details>
   </aside>
 
@@ -679,7 +961,16 @@
       class="hidden w-full py-2 px-3 rounded-xl bg-[#42A9F2]/25 hover:bg-[#42A9F2]/40 border border-[#42A9F2] text-xs font-semibold text-white transition flex items-center justify-center gap-1.5"
     >
       <span>🏢</span>
-      <span>Ir adentro de la oficina (AI Engineering)</span>
+      <span>Ir adentro de la oficina (AI Engineering y LLMOps)</span>
+    </button>
+
+    <button
+      id="btn-open-archivador"
+      type="button"
+      class="hidden w-full py-2 px-3 rounded-xl bg-amber-500/20 hover:bg-amber-500/35 border border-amber-500/50 text-xs font-semibold text-amber-200 transition flex items-center justify-center gap-1.5 cursor-pointer mt-2"
+    >
+      <span>📂</span>
+      <span>Abrir Archivador General (Panel 2D)</span>
     </button>
   </aside>
 
@@ -810,75 +1101,286 @@
     class="hidden fixed z-40 pointer-events-none px-3 py-1.5 rounded-xl hud-glass-strong border border-[#4b8dff]/50 shadow-2xl text-xs text-white max-w-xs"
   ></div>
 
-  <!-- 6. PUESTO DE MANDO DE OFICINA DEPARTAMENTAL (PLEGABLE, VISIBLE SOLO EN OFICINAS 3D) -->
+  <!-- 6. PUESTO DE MANDO DE OFICINA DEPARTAMENTAL (PLEGADO EN 1 FILA DELGADA, DEJA LIBRE ESQUINA INF. DERECHA) -->
   <div
     id="office-command-bar"
-    class="hidden fixed bottom-3 left-1/2 -translate-x-1/2 z-20 pointer-events-auto w-[min(1040px,95vw)] hud-glass-strong border border-[#4b8dff]/45 rounded-2xl px-3.5 py-2 shadow-2xl transition-all"
+    class="hidden fixed bottom-3 left-1/2 -translate-x-1/2 z-20 pointer-events-auto max-w-[calc(100vw-260px)] hud-glass-strong border border-[#1F2F4D] rounded-xl px-2.5 py-1.5 shadow-2xl transition-all"
   >
-    <div class="flex flex-wrap items-center justify-between gap-2">
+    <div class="flex items-center justify-between gap-2 whitespace-nowrap overflow-x-auto">
       <!-- 6 botones de modo de la Pantalla Gigante (con íconos SVG propios) -->
-      <div class="flex items-center gap-1.5 flex-wrap">
-        <span class="font-mono text-[10px] uppercase tracking-wider text-[#93c5fd] mr-1">Pantalla:</span>
-        <div id="office-mode-buttons" class="flex items-center gap-1.5 flex-wrap"></div>
+      <div class="flex items-center gap-1 shrink-0">
+        <span class="text-[13px] font-medium text-[#8FA3C4] mr-0.5 hidden xl:inline">Pantalla</span>
+        <div id="office-mode-buttons" class="flex items-center gap-1"></div>
       </div>
 
-      <!-- Controles de estado del entregable, informe web, cámara y plegado -->
-      <div class="flex items-center gap-1.5 flex-wrap">
-        <button
-          id="btn-toggle-deliverable-state"
-          class="px-2.5 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/45 text-[11px] font-mono font-semibold text-sky-200 transition"
-          title="Alternar vista del entregable entre En Construcción y Terminado"
-        >
-          Estado: Auto
-        </button>
-        <button
-          id="btn-open-tablero"
-          class="px-2.5 py-1 rounded-lg bg-[#42A9F2] hover:bg-[#3197E0] border border-[#6CC0FA] text-[11px] font-semibold text-white transition"
-          title="Abrir el Tablero de agentes de la oficina DevMinus"
-        >
-          Tablero de agentes ↗
-        </button>
-        <button
-          id="btn-open-office-report"
-          class="px-2.5 py-1 rounded-lg bg-[#4b8dff]/25 hover:bg-[#4b8dff]/40 border border-[#4b8dff] text-[11px] font-semibold text-white transition"
-          title="Abrir el informe web completo del modo activo en una pestaña nueva"
-        >
-          Abrir informe ↗
-        </button>
+      <!-- Botón rápido de cámara + botón Desplegar / Plegar -->
+      <div class="flex items-center gap-1 shrink-0 border-l border-[#1F2F4D] pl-2">
+        <button data-office-cam="general" class="office-cam-btn px-2 py-1 rounded-lg bg-[#131F36] hover:bg-[#162540] border border-[#1F2F4D] text-[13px] font-medium text-[#EEF2F7] transition">Sala</button>
+        <button data-office-cam="creator" class="office-cam-btn px-2 py-1 rounded-lg bg-[#131F36] hover:bg-[#162540] border border-[#1F2F4D] text-[13px] font-medium text-[#EEF2F7] transition">Juanse</button>
+        <button data-office-cam="screen" class="office-cam-btn px-2 py-1 rounded-lg bg-[#131F36] hover:bg-[#162540] border border-[#1F2F4D] text-[13px] font-medium text-[#EEF2F7] transition">Pantalla</button>
         <button
           id="btn-collapse-office-bar"
-          class="px-2 py-1 rounded-lg bg-white/5 hover:bg-white/15 border border-white/15 text-[11px] font-mono text-slate-300 transition"
-          title="Plegar o desplegar barra de orden de Juan"
+          type="button"
+          class="px-2 py-1 rounded-lg bg-[#131F36] hover:bg-[#162540] border border-[#26385B] text-[13px] font-medium text-[#EEF2F7] transition"
+          title="Desplegar o plegar controles adicionales del dock"
         >
-          ▾ Plegar
+          <span id="collapse-office-bar-label">▸ Desplegar</span>
         </button>
       </div>
     </div>
 
-    <!-- Sección plegable: Cámaras rápidas + Barra de orden personalizada de Juan -->
-    <div id="office-command-collapsible" class="mt-2 pt-2 border-t border-white/10 flex flex-wrap items-center justify-between gap-2">
-      <div class="flex items-center gap-1 flex-wrap">
-        <span class="font-mono text-[10px] uppercase tracking-wider text-slate-400 mr-1">Cámara:</span>
-        <button data-office-cam="general" class="office-cam-btn px-2 py-1 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 text-[11px] font-medium text-slate-200 transition">Sala</button>
-        <button data-office-cam="creator" class="office-cam-btn px-2 py-1 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 text-[11px] font-medium text-slate-200 transition">Juanse · Cerebro</button>
-        <button data-office-cam="screen" class="office-cam-btn px-2 py-1 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 text-[11px] font-medium text-slate-200 transition">Pantalla Gigante</button>
-        <button data-office-cam="gamecenter" class="office-cam-btn px-2 py-1 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 text-[11px] font-medium text-slate-200 transition">Centro de Juegos</button>
+    <!-- Sección plegable (arranca oculta por defecto) -->
+    <div id="office-command-collapsible" class="hidden mt-2 pt-2 border-t border-[#1F2F4D] flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-1.5 flex-wrap">
+        <button
+          id="btn-toggle-deliverable-state"
+          class="px-2.5 py-1 rounded-lg bg-[#131F36] hover:bg-[#162540] border border-[#1F2F4D] text-[13px] font-medium text-[#EEF2F7] transition"
+          title="Alternar vista del entregable entre En Construcción y Terminado"
+        >
+          Estado: <span id="deliverable-state-label">Auto</span>
+        </button>
+        <a
+          id="btn-open-tablero"
+          href="http://localhost:5174/?alcance=oficina-ai&route=inicio"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="px-2.5 py-1 rounded-lg bg-[#42A9F2] hover:bg-[#3197E0] border border-[#42A9F2] text-[13px] font-semibold text-[#08121E] transition no-underline inline-block cursor-pointer"
+          title="Abrir el Dashboard General de la oficina DevMinus"
+        >
+          Dashboard General ↗
+        </a>
+        <button
+          id="btn-open-office-report"
+          class="px-2.5 py-1 rounded-lg bg-[#131F36] hover:bg-[#162540] border border-[#26385B] text-[13px] font-medium text-[#EEF2F7] transition"
+          title="Abrir el informe web completo del modo activo en una pestaña nueva"
+        >
+          Abrir informe ↗
+        </button>
       </div>
 
       <div class="flex-1 min-w-[260px] flex items-center gap-1.5">
-        <span class="font-mono text-[10px] text-[#E8C26A] shrink-0">JUANSE &gt;_</span>
+        <span class="text-[13px] font-semibold text-[#D9A441] shrink-0">Juanse</span>
         <input
           id="office-creator-input"
           type="text"
           placeholder="Pídele algo al Líder (ej. Revisa el paso 7 con Modelo y costo)..."
-          class="flex-1 bg-slate-950/80 border border-white/15 focus:border-[#F2A541] rounded-xl px-2.5 py-1 text-xs text-white placeholder-slate-500 outline-none"
+          class="flex-1 bg-[#0B1526] border border-[#1F2F4D] focus:border-[#42A9F2] rounded-lg px-2.5 py-1 text-[13px] text-[#EEF2F7] placeholder-[#8FA3C4] outline-none"
         />
         <button
           id="office-creator-send"
-          class="px-3 py-1 rounded-xl bg-[#F2A541]/25 hover:bg-[#F2A541]/40 border border-[#F2A541] text-xs font-semibold text-white transition shrink-0"
+          class="px-3 py-1 rounded-lg bg-[#42A9F2] hover:bg-[#3197E0] text-[13px] font-semibold text-[#08121E] transition shrink-0"
         >
           Transmitir
         </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Control vertical discreto: elevador de cámara de la Torre DevMinus (P1 a P140) -->
+  <aside
+    id="tower-elevator-scrubber"
+    class="hidden fixed right-4 top-1/2 -translate-y-1/2 z-40 select-none flex-col items-center hud-glass-strong rounded-2xl p-2.5 shadow-2xl border border-white/15"
+    style="width: 58px; height: 420px;"
+    aria-label="Control vertical de pisos de la Torre DevMinus"
+  >
+    <div class="text-[9px] font-mono text-amber-300 font-semibold mb-1 tracking-wider text-center">
+      590m
+      <span class="block text-[8px] text-slate-400 font-normal">P140</span>
+    </div>
+
+    <!-- Pista vertical interactiva -->
+    <div
+      id="tower-scrubber-track"
+      class="relative flex-1 w-full flex items-center justify-center cursor-pointer my-1"
+    >
+      <!-- Línea guía vertical -->
+      <div class="absolute w-1.5 h-full bg-white/10 rounded-full"></div>
+
+      <!-- Marcas de los 13 departamentos posicionadas proporcionalmente a su yMid -->
+      <div id="tower-scrubber-ticks" class="absolute inset-0 pointer-events-auto">
+        <!-- Generados dinámicamente -->
+      </div>
+
+      <!-- Puntero / Handle deslizante -->
+      <div
+        id="tower-scrubber-thumb"
+        class="absolute left-1/2 -translate-x-1/2 -translate-y-1/2 w-9 h-5 rounded-lg bg-gradient-to-r from-amber-400 to-amber-500 shadow-lg cursor-grab active:cursor-grabbing border border-white/60 flex items-center justify-center pointer-events-auto transition-transform hover:scale-110 z-10"
+        title="Arrastra para subir o bajar la cámara verticalmente"
+      >
+        <div class="w-3 h-0.5 bg-black/80 rounded-full"></div>
+      </div>
+
+      <!-- Badge flotante al pasar el mouse o arrastrar -->
+      <div
+        id="tower-scrubber-badge"
+        class="hidden absolute right-full mr-3 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-xl bg-slate-950/90 border border-amber-400/50 shadow-2xl text-[11px] font-medium text-white whitespace-nowrap pointer-events-none z-20 flex items-center gap-1.5"
+      >
+        <span id="tower-scrubber-badge-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+        <span id="tower-scrubber-badge-text">P105–P125 · AI Engineering y LLMOps (481 m)</span>
+      </div>
+    </div>
+
+    <div class="text-[9px] font-mono text-slate-400 mt-1 tracking-wider text-center">
+      0m
+      <span class="block text-[8px] text-slate-500 font-normal">P1</span>
+    </div>
+
+    <div class="mt-1.5 pt-1 border-t border-white/10 text-center">
+      <span class="text-[8px] font-mono text-slate-400 block leading-tight">RePág/Q ↑</span>
+      <span class="text-[8px] font-mono text-slate-400 block leading-tight">AvPág/E ↓</span>
+    </div>
+  </aside>
+
+  <!-- MODAL DE DETALLE DE ESTACIÓN CI/CD -->
+  <div id="cicd-station-modal" class="hidden fixed inset-0 z-50 items-center justify-center p-4 bg-black/75 backdrop-blur-md">
+    <div class="relative w-full max-w-xl rounded-2xl hud-glass-strong border border-white/20 p-6 shadow-2xl space-y-4">
+      <div class="flex items-start justify-between gap-3 border-b border-white/15 pb-4">
+        <div class="flex items-center gap-3">
+          <div id="modal-station-num" class="w-12 h-12 rounded-xl flex items-center justify-center font-bold text-2xl text-white bg-blue-600 shadow-lg">01</div>
+          <div>
+            <h3 id="modal-station-name" class="text-xl font-bold text-white leading-tight">Disparador</h3>
+            <p id="modal-station-tool" class="text-xs font-mono text-cyan-300">GitHub Actions · trigger</p>
+          </div>
+        </div>
+        <button id="btn-close-cicd-modal" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition text-sm">✕</button>
+      </div>
+
+      <div class="space-y-3 text-sm">
+        <div class="p-3 rounded-xl bg-white/5 border border-white/10">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1">En simple</span>
+          <p id="modal-station-simple" class="text-slate-200 leading-relaxed"></p>
+        </div>
+
+        <div class="p-3 rounded-xl bg-white/5 border border-white/10">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-cyan-400 block mb-1">En técnico (Guía v1.3)</span>
+          <p id="modal-station-tech" class="text-slate-300 leading-relaxed font-mono text-xs"></p>
+        </div>
+
+        <div class="flex items-center justify-between p-3 rounded-xl bg-white/5 border border-white/10 text-xs">
+          <div>
+            <span class="text-slate-400 block">Decisión / Regla</span>
+            <span id="modal-station-rule" class="font-semibold text-amber-300"></span>
+          </div>
+          <div class="text-right">
+            <span class="text-slate-400 block">Estado en vivo</span>
+            <span id="modal-station-status" class="px-2.5 py-1 rounded-full font-bold text-emerald-400 bg-emerald-500/20">PASÓ (OK)</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BARRA FLOTANTE DE NAVEGACIÓN POR ESTACIONES CI/CD -->
+  <div
+    id="cicd-station-bar"
+    class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-30 px-3.5 py-2 rounded-2xl hud-glass-strong border border-cyan-400/40 shadow-2xl flex items-center gap-2.5 pointer-events-auto"
+  >
+    <button
+      id="btn-station-prev"
+      type="button"
+      class="px-2.5 py-1 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold text-white transition flex items-center gap-1 cursor-pointer"
+      title="Estación anterior (← o [)"
+    >
+      <span>←</span>
+      <span class="hidden sm:inline">Anterior</span>
+    </button>
+    <div id="station-bar-badge" class="flex items-center gap-2 px-1 cursor-pointer hover:opacity-85 transition" title="Ver ficha de estación">
+      <span id="station-bar-pill" class="px-2 py-0.5 rounded-full text-xs font-bold text-white bg-blue-600">Estación 1 de 18</span>
+      <span id="station-bar-title" class="text-xs sm:text-sm font-semibold text-slate-100 whitespace-nowrap">Disparador</span>
+    </div>
+    <button
+      id="btn-station-next"
+      type="button"
+      class="px-2.5 py-1 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold text-white transition flex items-center gap-1 cursor-pointer"
+      title="Estación siguiente (→ o ])"
+    >
+      <span class="hidden sm:inline">Siguiente</span>
+      <span>→</span>
+    </button>
+    <button
+      id="btn-station-inspect"
+      type="button"
+      class="px-2 py-1 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/35 border border-cyan-400/40 text-[11px] font-mono text-cyan-300 transition cursor-pointer"
+      title="Ver tarjeta técnica detallada"
+    >
+      Ver ficha
+    </button>
+  </div>
+
+  <!-- MODAL BUSCADOR RÁPIDO («Ir a…» Ctrl+K o /) -->
+  <div id="quick-search-modal" class="hidden fixed inset-0 z-50 flex items-start justify-center pt-16 sm:pt-24 p-4 bg-black/80 backdrop-blur-md">
+    <div class="relative w-full max-w-xl rounded-2xl hud-glass-strong border border-white/20 shadow-2xl overflow-hidden flex flex-col max-h-[80vh]">
+      <!-- Input de búsqueda -->
+      <div class="flex items-center gap-3 p-3.5 border-b border-white/15 bg-white/5">
+        <span class="text-lg text-amber-300">🔍</span>
+        <input
+          id="quick-search-input"
+          type="text"
+          autocomplete="off"
+          placeholder="Buscar edificio, estación (e6), fase, piso (p51), oficina o alias..."
+          class="flex-1 bg-transparent text-sm text-white placeholder-slate-400 focus:outline-none font-medium"
+        />
+        <kbd class="hidden sm:inline-block px-1.5 py-0.5 rounded bg-white/10 border border-white/20 font-mono text-[10px] text-slate-300">Esc</kbd>
+        <button id="btn-close-quick-search" class="w-7 h-7 rounded-lg hover:bg-white/10 text-slate-300 hover:text-white flex items-center justify-center text-xs cursor-pointer">✕</button>
+      </div>
+
+      <!-- Lista de resultados agrupados -->
+      <div id="quick-search-results" class="flex-1 overflow-y-auto p-3 space-y-3">
+        <!-- Generado dinámicamente -->
+      </div>
+
+      <!-- Pie con indicaciones -->
+      <div class="px-4 py-2 border-t border-white/10 bg-black/50 flex items-center justify-between text-[11px] text-slate-400 font-mono">
+        <span>↑↓ navegar · ↵ volar · Esc cerrar</span>
+        <span class="hidden sm:inline">Tolerante a tildes y tipeo</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DE AYUDA DE ATAJOS DE TECLADO (?) -->
+  <div id="shortcuts-modal" class="hidden fixed inset-0 z-50 items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+    <div class="relative w-full max-w-md rounded-2xl hud-glass-strong border border-white/20 p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-white/15 pb-3">
+        <div class="flex items-center gap-2">
+          <span class="text-xl">⌨️</span>
+          <h3 class="text-sm font-title font-semibold text-white">Atajos de Teclado · Navegación</h3>
+        </div>
+        <button id="btn-close-shortcuts-modal" class="w-7 h-7 rounded-lg hover:bg-white/10 text-slate-300 hover:text-white flex items-center justify-center text-xs cursor-pointer">✕</button>
+      </div>
+
+      <div class="space-y-2 text-xs">
+        <div class="flex items-center justify-between py-1.5 border-b border-white/5">
+          <span class="text-slate-300">Buscador rápido («Ir a…»)</span>
+          <div class="flex gap-1"><kbd class="px-1.5 py-0.5 rounded bg-white/10 border border-white/20 font-mono text-[10px] text-amber-300">Ctrl+K</kbd> <kbd class="px-1.5 py-0.5 rounded bg-white/10 border border-white/20 font-mono text-[10px] text-amber-300">/</kbd></div>
+        </div>
+        <div class="flex items-center justify-between py-1.5 border-b border-white/5">
+          <span class="text-slate-300">Inicio / Vista General</span>
+          <div class="flex gap-1"><kbd class="px-1.5 py-0.5 rounded bg-white/10 border border-white/20 font-mono text-[10px] text-amber-300">H</kbd> <kbd class="px-1.5 py-0.5 rounded bg-white/10 border border-white/20 font-mono text-[10px] text-amber-300">0</kbd></div>
+        </div>
+        <div class="flex items-center justify-between py-1.5 border-b border-white/5">
+          <span class="text-slate-300">Volver al lugar anterior</span>
+          <div class="flex gap-1"><kbd class="px-1.5 py-0.5 rounded bg-white/10 border border-white/20 font-mono text-[10px] text-amber-300">Alt+←</kbd> <kbd class="px-1.5 py-0.5 rounded bg-white/10 border border-white/20 font-mono text-[10px] text-amber-300">Backspace</kbd></div>
+        </div>
+        <div class="flex items-center justify-between py-1.5 border-b border-white/5">
+          <span class="text-slate-300">Avanzar al siguiente lugar</span>
+          <kbd class="px-1.5 py-0.5 rounded bg-white/10 border border-white/20 font-mono text-[10px] text-amber-300">Alt+→</kbd>
+        </div>
+        <div class="flex items-center justify-between py-1.5 border-b border-white/5">
+          <span class="text-slate-300">Estación CI/CD anterior / siguiente</span>
+          <div class="flex gap-1"><kbd class="px-1.5 py-0.5 rounded bg-white/10 border border-white/20 font-mono text-[10px] text-amber-300">←</kbd> <kbd class="px-1.5 py-0.5 rounded bg-white/10 border border-white/20 font-mono text-[10px] text-amber-300">→</kbd> o <kbd class="px-1.5 py-0.5 rounded bg-white/10 border border-white/20 font-mono text-[10px] text-amber-300">[</kbd> <kbd class="px-1.5 py-0.5 rounded bg-white/10 border border-white/20 font-mono text-[10px] text-amber-300">]</kbd></div>
+        </div>
+        <div class="flex items-center justify-between py-1.5 border-b border-white/5">
+          <span class="text-slate-300">Favoritos guardados (1 a 9)</span>
+          <kbd class="px-1.5 py-0.5 rounded bg-white/10 border border-white/20 font-mono text-[10px] text-amber-300">1 al 9</kbd>
+        </div>
+        <div class="flex items-center justify-between py-1.5 border-b border-white/5">
+          <span class="text-slate-300">Agrandar / achicar minimapa</span>
+          <kbd class="px-1.5 py-0.5 rounded bg-white/10 border border-white/20 font-mono text-[10px] text-amber-300">M</kbd>
+        </div>
+        <div class="flex items-center justify-between py-1.5">
+          <span class="text-slate-300">Ver esta ayuda de atajos</span>
+          <kbd class="px-1.5 py-0.5 rounded bg-white/10 border border-white/20 font-mono text-[10px] text-amber-300">?</kbd>
+        </div>
       </div>
     </div>
   </div>

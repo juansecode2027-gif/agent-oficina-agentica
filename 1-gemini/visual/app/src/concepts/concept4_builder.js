@@ -28,9 +28,17 @@ import {
   PORTAL_X,
   PARKING_Z,
   FRAMEWORKS_CAMPUS_BOUNDS,
-  TORRE_DEPARTMENTS_4
+  TORRE_DEPARTMENTS_4,
+  TORRE_DEPARTMENTS_META_4
 } from './concept4_data.js';
 import { getConcept4MemoryEvalsDataSource } from './concept4_memory_evals_datasource.js';
+import {
+  getArchivadorRepository,
+  formatArchivadorBytes,
+  ARCHIVADOR_ESTADOS_MAP,
+  GRUPO_ESTADO_COLOR
+} from './ArchivadorDataSource.js';
+import { CicdLineBuilder } from './cicd_line/CicdLineBuilder.js';
 
 /**
  * ============================================================================
@@ -71,6 +79,7 @@ export class Concept4Builder extends Concept3Builder {
     this.buildDistantDubaiLandmarks();
     this.buildDevMinusHeadquarters();
     this.buildSymmetricHangarsAndCentralBuildings();
+    this.buildCicdProductionLine();
     this.buildMemoryAndEvalsConduits();
     this.buildFrameworksIACampus();
     this.buildGreenStripsWithTreesAndFence();
@@ -299,11 +308,10 @@ export class Concept4Builder extends Concept3Builder {
 
   /**
    * 4. FLUJO SUTIL DEL PROYECTO EN EL SUELO (LÍNEA Y FLECHAS EN U DESDE CENTRO DE OPERACIONES)
-   *    Centro de Operaciones -> 01..04 (izq entrada->fondo) -> 05..08 (der fondo->entrada) -> Centro
+   *    Centro de Operaciones -> 01..04 (izq entrada->fondo) -> 05 Línea CI/CD (X=540, Z=-225..+560) -> Evals
    */
   buildSubtleWorkflowPath() {
-    const xL = -(HANGAR_X - 96); // -247.20 m (pasillo frontal frente a los hangares izq.)
-    const xR = HANGAR_X - 96;    // +247.20 m (pasillo frontal frente a los hangares der.)
+    const xL = -(HANGAR_X - 96); // -347.20 m (pasillo frontal frente a los hangares izq.)
 
     const flowPts = [
       new THREE.Vector3(-CENTRAL_QUAD_X - 46, 0, OPERACIONES_Z), // Salida oeste de Operaciones
@@ -311,14 +319,10 @@ export class Concept4Builder extends Concept3Builder {
       new THREE.Vector3(xL, 0, 270),             // 02 Backend
       new THREE.Vector3(xL, 0, 90),              // 03 Bases de datos
       new THREE.Vector3(xL, 0, -90),             // 04 Arnés + agente
-      new THREE.Vector3(-155, 0, -210),          // Paso detrás de la plaza circular
-      new THREE.Vector3(0, 0, -220),
-      new THREE.Vector3(155, 0, -210),
-      new THREE.Vector3(xR, 0, -90),             // 05 Pruebas
-      new THREE.Vector3(xR, 0, 90),              // 06 Seguridad
-      new THREE.Vector3(xR, 0, 270),             // 07 Deploy y monitoreo
-      new THREE.Vector3(xR, 0, 450),             // 08 Análisis de resultados
-      new THREE.Vector3(CENTRAL_QUAD_X + 46, 0, EVALS_Z) // Cierre hacia Evals (cuadrícula 2×2)
+      new THREE.Vector3(-155, 0, -215),          // Paso detrás de la plaza circular
+      new THREE.Vector3(0, 0, -225),
+      new THREE.Vector3(260, 0, -225),
+      new THREE.Vector3(540, 0, -225)            // Entrada al pórtico 05 · CI/CD · GitHub Actions
     ];
 
     this.workflowCurve = new THREE.CatmullRomCurve3(flowPts, false, 'catmullrom', 0.25);
@@ -726,8 +730,8 @@ export class Concept4Builder extends Concept3Builder {
       const label = `${dept.pisos} · ${dept.nombre.toUpperCase()}`;
       let fontSize = 86;
       ctx.font = `800 ${fontSize}px "Space Grotesk", "Segoe UI", sans-serif`;
-      while (ctx.measureText(label).width > W - 110 && fontSize > 46) {
-        fontSize -= 4;
+      while (ctx.measureText(label).width > W - 110 && fontSize > 36) {
+        fontSize -= 3;
         ctx.font = `800 ${fontSize}px "Space Grotesk", "Segoe UI", sans-serif`;
       }
 
@@ -968,13 +972,15 @@ export class Concept4Builder extends Concept3Builder {
     const partEntries = [];
 
     const layoutStyleForDept = (deptId) => {
+      if (deptId === 'devops-cloud') {
+        return 'empty'; // Sigue vacío a propósito: no dibujar agentes ni escritorios (LLMOps de producción aplazado)
+      }
       if (deptId === 'frontend-ux' || deptId === 'backend-apis' || deptId === 'ai-engineering') {
         return 'islands';
       }
       if (
         deptId === 'datos-sql' ||
         deptId === 'seguridad' ||
-        deptId === 'devops-cloud' ||
         deptId === 'costos-eficiencia'
       ) {
         return 'rows';
@@ -1267,8 +1273,14 @@ export class Concept4Builder extends Concept3Builder {
     });
     this.emissiveSignMaterials.push(atlasSignMat);
 
-    const standardSignEntries = [];
-    let aiSignEntry = null;
+    // ------------------------------------------------------------------------
+    // NOMBRES DISCRETOS DE LOS 13 DEPARTAMENTOS (LETRAS >= 8 M EN ATLAS ÚNICO)
+    // CADA DEPARTAMENTO CUENTA CON SU MALLA INTERACTIVA CLICABLE EN this.pickableMeshes
+    // ------------------------------------------------------------------------
+    this.towerDepartmentsMeta = TORRE_DEPARTMENTS_META_4;
+    this.floorsMeta = floorsMeta;
+
+    const deptSignMeshes = [];
     TORRE_DEPARTMENTS_4.forEach((dept, idx) => {
       const startFloor = floorsMeta[dept.pStart - 1];
       if (!startFloor) return;
@@ -1280,43 +1292,35 @@ export class Concept4Builder extends Concept3Builder {
           ? transFloorH + 5.2
           : 9.2;
       const signY = startFloor.yBottom + yOffset;
-      if (dept.id === 'ai-engineering') {
-        aiSignEntry = { deptIndex: idx, y: signY };
-      } else {
-        standardSignEntries.push({ deptIndex: idx, y: signY });
-      }
+
+      const signGeo = this.buildDeptSignsGeometry(
+        [{ deptIndex: idx, y: signY }],
+        TORRE_DEPARTMENTS_4.length,
+        towerW,
+        towerD,
+        78,
+        11.4
+      );
+      const signMesh = new THREE.Mesh(signGeo, atlasSignMat);
+      signMesh.renderOrder = 3;
+      signMesh.userData = {
+        stageId: hqStage.id,
+        towerDeptId: dept.id,
+        isTowerDeptSign: true,
+        deptName: dept.nombre,
+        deptFloors: dept.pisos,
+        openConceptId: dept.id === 'ai-engineering' ? 'oficina-ai' :
+                       dept.id === 'frontend-ux' ? 'oficina-frontend' :
+                       dept.id === 'backend-apis' ? 'oficina-backend' :
+                       dept.id === 'qa-pruebas' ? 'oficina-qa' :
+                       dept.id === 'seguridad' ? 'oficina-ciberseguridad' : null
+      };
+      markStatic(signMesh);
+      hqGroup.add(signMesh);
+      this.pickableMeshes.push(signMesh);
+      deptSignMeshes.push(signMesh);
     });
-
-    const stdSignsGeo = this.buildDeptSignsGeometry(
-      standardSignEntries,
-      TORRE_DEPARTMENTS_4.length,
-      towerW,
-      towerD,
-      78,
-      11.4
-    );
-    const deptSignsMesh = new THREE.Mesh(stdSignsGeo, atlasSignMat);
-    deptSignsMesh.renderOrder = 3;
-    markStatic(deptSignsMesh);
-    hqGroup.add(deptSignsMesh);
-
-    const aiSignsGeo = this.buildDeptSignsGeometry(
-      aiSignEntry ? [aiSignEntry] : [],
-      TORRE_DEPARTMENTS_4.length,
-      towerW,
-      towerD,
-      78,
-      11.4
-    );
-    const aiEngSignMesh = new THREE.Mesh(aiSignsGeo, atlasSignMat);
-    aiEngSignMesh.renderOrder = 3;
-    aiEngSignMesh.userData = {
-      stageId: hqStage.id,
-      openConceptId: 'oficina-ai'
-    };
-    markStatic(aiEngSignMesh);
-    hqGroup.add(aiEngSignMesh);
-    this.pickableMeshes.push(aiEngSignMesh);
+    this.towerDeptSignMeshes = deptSignMeshes;
 
     // ------------------------------------------------------------------------
     // PARTELUCES Y CANTOS CLAROS DE LOSA EN FACHADA (HORIZONTALES 0,60 m + 48 VERTICALES)
@@ -1521,8 +1525,7 @@ export class Concept4Builder extends Concept3Builder {
       transitionLouverInst,
       desksInst,
       partitionsInst,
-      deptSignsMesh,
-      aiEngSignMesh
+      ...deptSignMeshes
     ];
     let interiorTriangles = 0;
     interiorMeshes.forEach((m) => {
@@ -1610,13 +1613,44 @@ export class Concept4Builder extends Concept3Builder {
   }
 
   /**
-   * 10. LOS 8 HANGARES EN COLUMNAS (4+4) + CENTRO DE OPERACIONES Y ARCHIVADOR EN EL EJE CENTRAL
+   * 10. LOS 4 HANGARES EN COLUMNA IZQUIERDA + CUADRÍCULA CENTRAL (OPERACIONES, ARCHIVADOR, MEMORIA, EVALS, RAG)
    */
   buildSymmetricHangarsAndCentralBuildings() {
     this.stages.forEach((stage) => {
-      if (stage.isTower || stage.isPartnerTower || stage.isFactoryLab || stage.isCampusFramework) return;
+      if (
+        stage.isTower ||
+        stage.isPartnerTower ||
+        stage.isFactoryLab ||
+        stage.isCampusFramework ||
+        stage.isCicdLineStage
+      ) {
+        return;
+      }
       this.buildSingleHangarStage(stage);
     });
+  }
+
+  /**
+   * 10A. LÍNEA DE PRODUCCIÓN CI/CD AL AIRE LIBRE EN EL COSTADO ESTE DEL CAMPUS (X = +540, Z: -220 a +620)
+   *      Reutiliza el módulo autónomo CicdLineBuilder con isCampusMode: true.
+   */
+  buildCicdProductionLine() {
+    this.cicdLine = new CicdLineBuilder(this.scene, [], {
+      originX: 540,
+      originZ: 0,
+      rotY: 0,
+      isCampusMode: true
+    });
+    if (Array.isArray(this.cicdLine.pickableMeshes)) {
+      this.pickableMeshes.push(...this.cicdLine.pickableMeshes);
+    }
+    this.buildingGroups.set('linea-cicd-campus', this.cicdLine.root);
+  }
+
+  playScenario(type = 'pass') {
+    if (this.cicdLine && typeof this.cicdLine.playScenario === 'function') {
+      this.cicdLine.playScenario(type);
+    }
   }
 
   /**
@@ -1633,11 +1667,13 @@ export class Concept4Builder extends Concept3Builder {
     // - alignZAxis: frente hacia el Sur (+Z -> local -X rotado +Math.PI/2)
     // - Eje central (X=0): rotado -Math.PI/2
     // - Columna izq (X<0): mira al Este (+X -> Math.PI)
-    // - Columna der / Campus Frameworks (X>0): mira al Oeste (-X -> 0)
+    // - Campus Frameworks: fila oeste (X=914) mira al Este (+X -> Math.PI) hacia la calle; fila este (X=1086) mira al Oeste (-X -> 0)
     if (stage.alignZAxis) {
       group.rotation.y = Math.PI / 2;
     } else if (stage.isCentralAxis) {
       group.rotation.y = -Math.PI / 2;
+    } else if (stage.isCampusFramework) {
+      group.rotation.y = stage.position.x < 1000 ? Math.PI : 0;
     } else {
       group.rotation.y = stage.position.x < 0 ? Math.PI : 0;
     }
@@ -1832,6 +1868,8 @@ export class Concept4Builder extends Concept3Builder {
         roofPaintPlane.rotation.z = -Math.PI / 2;
       } else if (stage.isCentralAxis) {
         roofPaintPlane.rotation.z = Math.PI / 2;
+      } else if (stage.isCampusFramework) {
+        roofPaintPlane.rotation.z = stage.position.x < 1000 ? Math.PI : 0;
       } else if (stage.position.x < 0) {
         roofPaintPlane.rotation.z = Math.PI;
       }
@@ -2010,7 +2048,7 @@ export class Concept4Builder extends Concept3Builder {
     campusPad.receiveShadow = true;
     campusGroup.add(campusPad);
 
-    // Bordillo y seto verde bajo perimetral (con acceso abierto de 60 m en cara oeste z ∈ [500..560])
+    // Bordillo y seto verde bajo perimetral
     const hedgeMat = new THREE.MeshStandardMaterial({ color: 0x2f6f36, roughness: 0.85 });
     const curbMat = new THREE.MeshStandardMaterial({
       color: 0x8e7cc3,
@@ -2021,11 +2059,11 @@ export class Concept4Builder extends Concept3Builder {
     });
     this.emissiveSignMaterials.push(curbMat);
 
-    // Bordes Norte, Sur y Este continuos
+    // Bordes continuos: Norte (-40), Este (1180), Oeste (820)
     [
       { x: cx, z: zMin, bw: w, bd: 3.2 },
-      { x: cx, z: zMax, bw: w, bd: 3.2 },
-      { x: xMax, z: cz, bw: 3.2, bd: d }
+      { x: xMax, z: cz, bw: 3.2, bd: d },
+      { x: xMin, z: cz, bw: 3.2, bd: d }
     ].forEach((b) => {
       const curb = new THREE.Mesh(new THREE.BoxGeometry(b.bw, 0.85, b.bd * 0.65), curbMat);
       curb.position.set(b.x, 0.45, b.z);
@@ -2037,42 +2075,55 @@ export class Concept4Builder extends Concept3Builder {
       campusGroup.add(hedge);
     });
 
-    // Borde Oeste dividido en dos tramos para dejar el paso central hacia el campus (z = 500..560)
-    const westNorthLen = 500 - zMin; // 115 m
-    const westSouthLen = zMax - 560; // 115 m
+    // Borde Sur (z = 400) dividido en dos alas para dejar la calle central de 40 m (x = 980..1020)
+    const southWingWestW = 980 - xMin; // 160 m
+    const southWingEastW = xMax - 1020; // 160 m
     [
-      { z: zMin + westNorthLen * 0.5, len: westNorthLen },
-      { z: 560 + westSouthLen * 0.5, len: westSouthLen }
+      { x: xMin + southWingWestW * 0.5, bw: southWingWestW },
+      { x: 1020 + southWingEastW * 0.5, bw: southWingEastW }
     ].forEach((seg) => {
-      const curb = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.85, seg.len), curbMat);
-      curb.position.set(xMin, 0.45, seg.z);
+      const curb = new THREE.Mesh(new THREE.BoxGeometry(seg.bw, 0.85, 2.1), curbMat);
+      curb.position.set(seg.x, 0.45, zMax);
       campusGroup.add(curb);
 
-      const hedge = new THREE.Mesh(new THREE.BoxGeometry(3.2, 2.2, seg.len), hedgeMat);
-      hedge.position.set(xMin, 1.35, seg.z);
+      const hedge = new THREE.Mesh(new THREE.BoxGeometry(seg.bw, 2.2, 3.2), hedgeMat);
+      hedge.position.set(seg.x, 1.35, zMax);
       hedge.castShadow = true;
       campusGroup.add(hedge);
     });
 
-    // Sendero interno del campus conectando la entrada oeste con los 5 hangares
+    // Calle central de 40 m de ancho en X = 1000, desde la entrada sur (z = 400) hasta el hangar principal (z = 89)
+    const streetLen = zMax - 89; // 311 m
+    const streetCenterZ = (zMax + 89) * 0.5;
     const campusAisle = new THREE.Mesh(
-      new THREE.BoxGeometry(w - 30, 0.65, 22),
+      new THREE.BoxGeometry(40, 0.65, streetLen),
       this.materials.serviceRoad
     );
-    campusAisle.position.set(cx, 0.35, cz);
+    campusAisle.position.set(1000, 0.35, streetCenterZ);
     campusAisle.receiveShadow = true;
     campusGroup.add(campusAisle);
 
-    // Letrero de entrada del campus "FRAMEWORKS DE IA" en el acceso oeste (586, 0, 530)
+    // Calles transversales peatonales hacia las filas 1 (z = 180) y 2 (z = 320)
+    [180, 320].forEach((crossZ) => {
+      const crossWalk = new THREE.Mesh(
+        new THREE.BoxGeometry(w - 40, 0.62, 18),
+        this.materials.serviceRoad
+      );
+      crossWalk.position.set(cx, 0.33, crossZ);
+      crossWalk.receiveShadow = true;
+      campusGroup.add(crossWalk);
+    });
+
+    // Pórtico de entrada monumental al sur del bulevar central (1000, 0, 400)
     const gateGroup = new THREE.Group();
-    gateGroup.position.set(xMin - 4, 0, cz);
-    [ -24, 24 ].forEach((pz) => {
+    gateGroup.position.set(1000, 0, zMax);
+    [-22, 22].forEach((px) => {
       const pylon = new THREE.Mesh(new THREE.BoxGeometry(4.2, 25, 4.2), this.materials.darkCarbon);
-      pylon.position.set(0, 12.5, pz);
+      pylon.position.set(px, 12.5, 0);
       pylon.castShadow = true;
       gateGroup.add(pylon);
     });
-    const gateBeam = new THREE.Mesh(new THREE.BoxGeometry(4.6, 8.8, 56), this.materials.darkTitanium);
+    const gateBeam = new THREE.Mesh(new THREE.BoxGeometry(50, 8.8, 4.6), this.materials.darkTitanium);
     gateBeam.position.set(0, 23, 0);
     gateBeam.castShadow = true;
     gateGroup.add(gateBeam);
@@ -2083,14 +2134,14 @@ export class Concept4Builder extends Concept3Builder {
       '#8e7cc3'
     );
     const gateMat = this.createEmissiveSignMaterial(gateTex);
-    const gateWestFace = new THREE.Mesh(new THREE.PlaneGeometry(52, 8.0), gateMat);
-    gateWestFace.rotation.y = -Math.PI / 2;
-    gateWestFace.position.set(-2.5, 23, 0);
-    gateGroup.add(gateWestFace);
+    const gateSouthFace = new THREE.Mesh(new THREE.PlaneGeometry(46, 8.0), gateMat);
+    gateSouthFace.position.set(0, 23, 2.5);
+    gateGroup.add(gateSouthFace);
 
-    const gateSouthPlaque = new THREE.Mesh(new THREE.PlaneGeometry(34, 7.0), gateMat);
-    gateSouthPlaque.position.set(16, 7.5, 34);
-    gateGroup.add(gateSouthPlaque);
+    const gateNorthFace = new THREE.Mesh(new THREE.PlaneGeometry(46, 8.0), gateMat);
+    gateNorthFace.rotation.y = Math.PI;
+    gateNorthFace.position.set(0, 23, -2.5);
+    gateGroup.add(gateNorthFace);
 
     campusGroup.add(gateGroup);
     this.scene.add(campusGroup);
@@ -2182,19 +2233,7 @@ export class Concept4Builder extends Concept3Builder {
     }
 
     if (stage.id === 'hangar-archivador') {
-      for (let ax = -36; ax <= 36; ax += 24) {
-        for (let az = -20; az <= 20; az += 20) {
-          const cabinet = new THREE.Mesh(
-            new THREE.BoxGeometry(12, 22, 8),
-            this.materials.darkTitanium
-          );
-          cabinet.position.set(ax, 12.5, az);
-          group.add(cabinet);
-          const cap = new THREE.Mesh(new THREE.BoxGeometry(12.5, 2, 8.5), accentMat);
-          cap.position.set(ax, 23.5, az);
-          group.add(cap);
-        }
-      }
+      this.buildArchivadorInterior4(group, stage, accentMat);
       return;
     }
 
@@ -2328,6 +2367,375 @@ export class Concept4Builder extends Concept3Builder {
       tex,
       drawFn
     });
+  }
+
+  /**
+   * Interior del hangar Archivador General:
+   * - Dos monitores grandes en canvas (Métricas & Jerarquía / Últimos Entregables y Estados)
+   * - Consola de comando central interactiva y racks de almacenamiento instanciados
+   * - Al seleccionar cualquier monitor se abre el panel 2D completo de consulta
+   */
+  buildArchivadorInterior4(group, stage, accentMat) {
+    const unitBox = new THREE.BoxGeometry(1, 1, 1);
+    const specs = [
+      {
+        idx: 0,
+        kind: 'metrics',
+        x: -14.5,
+        y: 14.5,
+        z: -18.0,
+        w: 24,
+        h: 14.5,
+        rotY: 0.10,
+        cw: 768,
+        ch: 480,
+        userData: { isArchivadorMonitor: true }
+      },
+      {
+        idx: 1,
+        kind: 'files',
+        x: 14.5,
+        y: 14.5,
+        z: -18.0,
+        w: 24,
+        h: 14.5,
+        rotY: -0.10,
+        cw: 768,
+        ch: 480,
+        userData: { isArchivadorMonitor: true }
+      }
+    ];
+
+    // 1. Espaldar y marcos instanciados de las dos pantallas (cero draw calls sueltos)
+    const backingInst = new THREE.InstancedMesh(unitBox, this.materials.darkCarbon, specs.length);
+    const frameInst = new THREE.InstancedMesh(unitBox, accentMat, specs.length);
+    const dummy = new THREE.Object3D();
+
+    specs.forEach((s, i) => {
+      dummy.position.set(s.x, s.y, s.z);
+      dummy.rotation.set(0, s.rotY, 0);
+      dummy.scale.set(s.w + 1.6, s.h + 1.6, 1.0);
+      dummy.updateMatrix();
+      backingInst.setMatrixAt(i, dummy.matrix);
+
+      dummy.scale.set(s.w + 2.4, s.h + 2.4, 0.45);
+      dummy.updateMatrix();
+      frameInst.setMatrixAt(i, dummy.matrix);
+    });
+    backingInst.instanceMatrix.needsUpdate = true;
+    frameInst.instanceMatrix.needsUpdate = true;
+    group.add(backingInst);
+    group.add(frameInst);
+
+    // 2. Consola de comando central interactiva en planta baja
+    const consoleTable = new THREE.Mesh(
+      new THREE.BoxGeometry(32, 2.2, 7.5),
+      this.materials.darkCarbon
+    );
+    consoleTable.position.set(0, 1.8, -4);
+    consoleTable.userData = { isArchivadorMonitor: true, stageId: stage.id };
+    group.add(consoleTable);
+    this.pickableMeshes.push(consoleTable);
+
+    const consoleTop = new THREE.Mesh(
+      new THREE.BoxGeometry(31, 0.35, 7.0),
+      this.materials.obsidianGlass
+    );
+    consoleTop.position.set(0, 2.95, -4);
+    group.add(consoleTop);
+
+    // Disco holográfico sutil de acento en el suelo de la consola
+    const holoRing = new THREE.Mesh(
+      new THREE.RingGeometry(8, 9.4, 32),
+      new THREE.MeshBasicMaterial({ color: 0xd4a359, side: THREE.DoubleSide, transparent: true, opacity: 0.35 })
+    );
+    holoRing.rotation.x = -Math.PI / 2;
+    holoRing.position.set(0, 0.08, -4);
+    group.add(holoRing);
+
+    // 3. Racks laterales de archivo documental instanciados (10 gabinetes a los lados)
+    const rackSpots = [
+      [-30, -22], [-30, -10], [-30, 2], [-30, 14], [-30, 26],
+      [30, -22], [30, -10], [30, 2], [30, 14], [30, 26]
+    ];
+    const rackInst = new THREE.InstancedMesh(unitBox, this.materials.darkTitanium, rackSpots.length);
+    const rackCapInst = new THREE.InstancedMesh(unitBox, accentMat, rackSpots.length);
+
+    rackSpots.forEach(([rx, rz], i) => {
+      dummy.position.set(rx, 11, rz);
+      dummy.rotation.set(0, 0, 0);
+      dummy.scale.set(7.5, 20, 6.5);
+      dummy.updateMatrix();
+      rackInst.setMatrixAt(i, dummy.matrix);
+
+      dummy.position.set(rx, 21.5, rz);
+      dummy.scale.set(8.0, 1.2, 7.0);
+      dummy.updateMatrix();
+      rackCapInst.setMatrixAt(i, dummy.matrix);
+    });
+    rackInst.instanceMatrix.needsUpdate = true;
+    rackCapInst.instanceMatrix.needsUpdate = true;
+    group.add(rackInst);
+    group.add(rackCapInst);
+
+    // 4. Monitores dinámicos en canvas (redibujo 8-10 fps dentro del frustum)
+    const repo = getArchivadorRepository();
+    repo.load(); // asegura disparo de carga
+
+    specs.forEach((s) => {
+      this.addDynamicMonitorScreen(group, stage, s, (ctx, wPx, hPx, elapsedSec) => {
+        const payload = repo.lastResult?.data;
+        const isExample = repo.lastResult?.isExample ?? true;
+        if (s.kind === 'metrics') {
+          this.drawArchivadorMetricsCanvas(ctx, wPx, hPx, payload, isExample, elapsedSec);
+        } else {
+          this.drawArchivadorLatestFilesCanvas(ctx, wPx, hPx, payload, isExample, elapsedSec);
+        }
+      });
+    });
+  }
+
+  drawArchivadorMetricsCanvas(ctx, w, h, data, isExample, elapsedSec) {
+    ctx.fillStyle = '#070b14';
+    ctx.fillRect(0, 0, w, h);
+
+    // Barra superior dorada institucional
+    ctx.fillStyle = '#d4a359';
+    ctx.fillRect(0, 0, w, 6);
+
+    // Cabecera oscura
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(0, 6, w, 66);
+
+    ctx.fillStyle = '#f8fafc';
+    ctx.font = '800 24px "Space Grotesk", "Segoe UI", sans-serif';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('ARCHIVADOR GENERAL · MÉTRICAS', 22, 32);
+
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '600 13px "IBM Plex Sans", sans-serif';
+    ctx.fillText('Resumen de entregables, corridas y peso acumulado', 22, 56);
+
+    // Badge derecha (ejemplo / real)
+    const badgeText = isExample ? 'DATOS DE EJEMPLO' : 'TRAZA REAL EN VIVO';
+    ctx.font = '700 11px "IBM Plex Mono", monospace';
+    const badgeW = ctx.measureText(badgeText).width + 24;
+    ctx.fillStyle = isExample ? 'rgba(245, 158, 11, 0.2)' : 'rgba(34, 197, 94, 0.2)';
+    ctx.strokeStyle = isExample ? '#f59e0b' : '#22c55e';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.roundRect(w - badgeW - 20, 22, badgeW, 28, 6);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = isExample ? '#fbbf24' : '#4ade80';
+    ctx.textAlign = 'center';
+    ctx.fillText(badgeText, w - badgeW / 2 - 20, 36);
+
+    const r = data?.resumen || {};
+
+    // 4 tarjetas de KPIs
+    const kpis = [
+      { label: 'HOY (ENTREGABLES)', val: r.hoy ?? 0, color: '#f8fafc', sub: 'Modificados hoy' },
+      { label: 'ESPERAN VISTO BUENO', val: r.esperan_aprobacion ?? 0, color: '#fbbf24', sub: 'Requiere atención' },
+      { label: 'CON PROBLEMA', val: r.con_problema ?? 0, color: '#f87171', sub: 'Rechazo o error' },
+      { label: 'PESO TOTAL', val: formatArchivadorBytes(r.bytes ?? 0), color: '#34d399', sub: `${r.archivos ?? 0} archivos` }
+    ];
+
+    const kw = (w - 44 - 36) / 4;
+    kpis.forEach((kpi, idx) => {
+      const kx = 22 + idx * (kw + 12);
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.2)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.roundRect(kx, 84, kw, 88, 8);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '700 10px "IBM Plex Mono", monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText(kpi.label, kx + 12, 104);
+
+      ctx.fillStyle = kpi.color;
+      ctx.font = '800 24px "Space Grotesk", sans-serif';
+      ctx.fillText(String(kpi.val), kx + 12, 134);
+
+      ctx.fillStyle = '#64748b';
+      ctx.font = '500 11px "IBM Plex Sans", sans-serif';
+      ctx.fillText(kpi.sub, kx + 12, 156);
+    });
+
+    // Sección de desglose por Jerarquía / Árbol
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.65)';
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.18)';
+    ctx.beginPath();
+    ctx.roundRect(22, 184, w - 44, 236, 10);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#d4a359';
+    ctx.font = '700 13px "Space Grotesk", sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('JERARQUÍA DOCUMENTAL (EDIFICIO → OFICINA)', 38, 208);
+
+    const arbol = data?.arbol || [];
+    let curY = 236;
+    if (arbol.length === 0) {
+      ctx.fillStyle = '#64748b';
+      ctx.font = '500 13px "IBM Plex Sans", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Todavía no hay corridas guardadas', w * 0.5, 300);
+    } else {
+      arbol.slice(0, 4).forEach((edif) => {
+        ctx.fillStyle = '#e2e8f0';
+        ctx.font = '700 13px "IBM Plex Sans", sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(`🏢 ${edif.nombre}`, 40, curY);
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '500 12px "IBM Plex Mono", monospace';
+        ctx.fillText(`${edif.archivos} docs`, 230, curY);
+
+        // Oficinas hijas
+        const hijos = edif.hijos || [];
+        hijos.slice(0, 2).forEach((ofic, oIdx) => {
+          const ox = 330 + oIdx * 190;
+          ctx.fillStyle = '#cbd5e1';
+          ctx.font = '500 12px "IBM Plex Sans", sans-serif';
+          ctx.fillText(`› ${ofic.nombre}`, ox, curY);
+
+          const stColor = GRUPO_ESTADO_COLOR[ofic.grupo_estado] || '#94a3b8';
+          ctx.fillStyle = stColor;
+          ctx.beginPath();
+          ctx.arc(ox + 160, curY - 3, 4, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        curY += 36;
+      });
+    }
+
+    // Franja inferior interactiva
+    const pulse = 0.65 + Math.sin(elapsedSec * 4.0) * 0.35;
+    ctx.fillStyle = `rgba(212, 163, 89, ${0.12 * pulse})`;
+    ctx.fillRect(0, h - 44, w, 44);
+    ctx.fillStyle = '#d4a359';
+    ctx.font = '700 13px "Space Grotesk", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('⚡ SELECCIONA EL MONITOR PARA ABRIR EL PANEL 2D COMPLETO', w * 0.5, h - 22);
+  }
+
+  drawArchivadorLatestFilesCanvas(ctx, w, h, data, isExample, elapsedSec) {
+    ctx.fillStyle = '#070b14';
+    ctx.fillRect(0, 0, w, h);
+
+    // Barra superior cyan
+    ctx.fillStyle = '#38bdf8';
+    ctx.fillRect(0, 0, w, 6);
+
+    // Cabecera oscura
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(0, 6, w, 66);
+
+    ctx.fillStyle = '#f8fafc';
+    ctx.font = '800 24px "Space Grotesk", "Segoe UI", sans-serif';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('ÚLTIMOS ENTREGABLES REGISTRADOS', 22, 32);
+
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '600 13px "IBM Plex Sans", sans-serif';
+    ctx.fillText('Ordenados cronológicamente · Solo lectura', 22, 56);
+
+    ctx.fillStyle = '#38bdf8';
+    ctx.font = '700 12px "IBM Plex Mono", monospace';
+    ctx.textAlign = 'right';
+    const totalFiles = data?.archivos?.length ?? 0;
+    ctx.fillText(`${totalFiles} archivos cargados`, w - 24, 40);
+
+    // Tabla de últimos 5 entregables
+    const files = (data?.archivos || []).filter((f) => f.clase === 'entregable').slice(0, 5);
+
+    // Encabezado de columnas
+    ctx.fillStyle = '#1e293b';
+    ctx.fillRect(22, 84, w - 44, 30);
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '700 11px "IBM Plex Mono", monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText('HORA', 34, 100);
+    ctx.fillText('OFICINA', 120, 100);
+    ctx.fillText('AGENTE', 250, 100);
+    ctx.fillText('DOCUMENTO', 390, 100);
+    ctx.fillText('ESTADO', 610, 100);
+
+    if (files.length === 0) {
+      ctx.fillStyle = '#64748b';
+      ctx.font = '500 14px "IBM Plex Sans", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Todavía no hay corridas guardadas', w * 0.5, 250);
+    } else {
+      files.forEach((f, idx) => {
+        const fy = 124 + idx * 56;
+        ctx.fillStyle = idx % 2 === 0 ? 'rgba(15, 23, 42, 0.7)' : 'rgba(11, 18, 32, 0.7)';
+        ctx.fillRect(22, fy - 6, w - 44, 52);
+
+        // Hora
+        const d = new Date(f.modificado);
+        const timeStr = !isNaN(d.getTime())
+          ? `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
+          : '—';
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '600 12px "IBM Plex Mono", monospace';
+        ctx.textAlign = 'left';
+        ctx.fillText(timeStr, 34, fy + 20);
+
+        // Oficina
+        ctx.fillStyle = '#cbd5e1';
+        ctx.font = '600 12px "IBM Plex Sans", sans-serif';
+        ctx.fillText(f.oficina, 120, fy + 20);
+
+        // Agente
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '500 12px "IBM Plex Sans", sans-serif';
+        ctx.fillText(f.agente, 250, fy + 20);
+
+        // Documento
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = '700 13px "IBM Plex Mono", monospace';
+        const docName = f.nombre.length > 24 ? f.nombre.slice(0, 22) + '…' : f.nombre;
+        ctx.fillText(docName, 390, fy + 20);
+
+        // Estado con píldora coloreada
+        const est = ARCHIVADOR_ESTADOS_MAP[f.estado] || {
+          nombre: f.estado,
+          hex: '#94a3b8',
+          badgeBg: 'rgba(148, 163, 184, 0.16)'
+        };
+        const estW = ctx.measureText(est.nombre).width + 20;
+        ctx.fillStyle = est.badgeBg;
+        ctx.strokeStyle = est.hex;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.roundRect(606, fy + 6, Math.min(134, estW), 26, 6);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = est.hex;
+        ctx.font = '600 10.5px "IBM Plex Sans", sans-serif';
+        ctx.fillText(est.nombre.length > 18 ? est.nombre.slice(0, 16) + '…' : est.nombre, 616, fy + 20);
+      });
+    }
+
+    // Banner inferior
+    ctx.fillStyle = 'rgba(14, 165, 233, 0.15)';
+    ctx.fillRect(0, h - 44, w, 44);
+    ctx.fillStyle = '#38bdf8';
+    ctx.font = '700 13px "Space Grotesk", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('🔍 BÚSQUEDA · FILTROS AVANZADOS · COPIAR RUTA · ACCESO A TABLERO', w * 0.5, h - 22);
   }
 
   /**
@@ -3061,15 +3469,16 @@ export class Concept4Builder extends Concept3Builder {
   }
 
   /**
-   * 11. FRANJAS VERDES CON ÁRBOLES Y CERCA A ±3.8 U (±501.60 m), CUBRIENDO TODAS LAS FILAS
+   * 11. FRANJAS VERDES CON ÁRBOLES: OESTE (-GREEN_X = -601.60 m) Y ESTE (+740 m)
+   *     - Franja Oeste (-601.60 m): abarca los 5 laboratorios (z: -420 a +860 m).
+   *     - Franja Este (+740 m): entre la Línea CI/CD (X = 540) y Frameworks (X = 820), z: -40 a +420 m.
+   *     - El hueco central entre el eje central y la línea (x: 210 a 410 m) queda como explanada/parque abierto.
    */
   buildGreenStripsWithTreesAndFence() {
-    const stripXPositions = [-GREEN_X, GREEN_X];
-    const zMin = -180;
-    const zMax = 555;
-    const lenZ = zMax - zMin; // 735 m
-    const centerZ = (zMin + zMax) * 0.5;
-    const stripW = 24;
+    const strips = [
+      { sx: -GREEN_X, zMin: -420, zMax: 860, stripW: 24, hasFence: true },
+      { sx: 740, zMin: -40, zMax: 420, stripW: 20, hasFence: false }
+    ];
 
     const turfMat = new THREE.MeshStandardMaterial({ color: 0x2f6f36, roughness: 0.88 });
     const curbMat = new THREE.MeshStandardMaterial({ color: 0xbcb096, roughness: 0.72 });
@@ -3080,7 +3489,10 @@ export class Concept4Builder extends Concept3Builder {
     const treeLocations = [];
     const postLocations = [];
 
-    stripXPositions.forEach((sx) => {
+    strips.forEach(({ sx, zMin, zMax, stripW, hasFence }) => {
+      const lenZ = zMax - zMin;
+      const centerZ = (zMin + zMax) * 0.5;
+
       const turf = new THREE.Mesh(new THREE.BoxGeometry(stripW, 0.7, lenZ), turfMat);
       turf.position.set(sx, 0.35, centerZ);
       turf.receiveShadow = true;
@@ -3092,26 +3504,28 @@ export class Concept4Builder extends Concept3Builder {
         curb.receiveShadow = true;
         this.scene.add(curb);
 
-        [2.2, 4.2].forEach((ry) => {
-          const rail = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.28, lenZ), fenceMat);
-          rail.position.set(sx + dx, ry, centerZ);
-          this.scene.add(rail);
-        });
+        if (hasFence) {
+          [2.2, 4.2].forEach((ry) => {
+            const rail = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.28, lenZ), fenceMat);
+            rail.position.set(sx + dx, ry, centerZ);
+            this.scene.add(rail);
+          });
 
-        for (let pz = zMin; pz <= zMax; pz += 14) {
-          postLocations.push({ x: sx + dx, z: pz });
+          for (let pz = zMin; pz <= zMax; pz += 14) {
+            postLocations.push({ x: sx + dx, z: pz });
+          }
         }
       });
 
       for (let tz = zMin + 14; tz <= zMax - 14; tz += 22) {
-        treeLocations.push({ x: sx - 5.2, z: tz });
-        treeLocations.push({ x: sx + 5.2, z: tz + 10 });
+        treeLocations.push({ x: sx - 4.2, z: tz });
+        treeLocations.push({ x: sx + 4.2, z: tz + 10 });
       }
     });
 
     const postGeo = new THREE.BoxGeometry(0.45, 5.2, 0.45);
     postGeo.translate(0, 2.6, 0);
-    const postInst = new THREE.InstancedMesh(postGeo, fenceMat, postLocations.length);
+    const postInst = new THREE.InstancedMesh(postGeo, fenceMat, Math.max(1, postLocations.length));
     const dummy = new THREE.Object3D();
     postLocations.forEach((p, i) => {
       dummy.position.set(p.x, 0.2, p.z);
@@ -3150,7 +3564,8 @@ export class Concept4Builder extends Concept3Builder {
   }
 
   /**
-   * 12. LABORATORIOS TIPO FÁBRICA EN ±5.6 U (±739.20 m) + ROBOTS + LOTE VACÍO
+   * 12. LABORATORIOS TIPO FÁBRICA EN -5.6 U (-839.20 m) + ROBOTS COMPAÑEROS
+   *     Columna unificada Oeste: SpaceX (-335), Google (-60), OpenAI (+215), Anthropic (+490), Binance (+765)
    */
   buildFactoryLaboratoriesAndRobots() {
     const labMeta = [
@@ -3186,16 +3601,16 @@ export class Concept4Builder extends Concept3Builder {
         name: 'SpaceX',
         sub: 'AEROSPACE & GROK COMPUTATION',
         colorHex: '#a7b1c2',
-        facingDir: -1,
+        facingDir: 1,
         globe: null,
-        robot: { name: 'GROK', logoType: 'grok', x: ROBOT_X }
+        robot: { name: 'GROK', logoType: 'grok', x: -ROBOT_X }
       },
       {
         stageId: 'edificio-binance',
         name: 'BINANCE',
         sub: 'CRYPTO INFRASTRUCTURE PLANT',
         colorHex: '#e0ae27',
-        facingDir: -1,
+        facingDir: 1,
         globe: null,
         robot: null
       }
@@ -3838,10 +4253,13 @@ export class Concept4Builder extends Concept3Builder {
   }
 
   /**
-   * 14. ACTUALIZACIÓN POR FRAME (TORRE 100 % ESTÁTICA SIN LOD POR DISTANCIA)
+   * 14. ACTUALIZACIÓN POR FRAME (TORRE 100 % ESTÁTICA SIN LOD POR DISTANCIA + LÍNEA CI/CD)
    */
   update(delta, elapsed) {
     super.update(delta, elapsed);
+    if (this.cicdLine && typeof this.cicdLine.update === 'function') {
+      this.cicdLine.update(delta, elapsed, this.activeCamera?.position);
+    }
     if (this._monitorLastDrawSec < 0 || elapsed - this._monitorLastDrawSec >= 0.11) {
       this._monitorLastDrawSec = elapsed;
       this.redrawDynamicMonitors(elapsed, false);

@@ -2,9 +2,14 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 
 import { CONCEPTS } from './concepts/registry.js';
+import { TORRE_DEPARTMENTS_META_4 } from './concepts/concept4_data.js';
 import { getCommandIconSvg } from './offices/themes/ai_engineering_theme.js';
 import { PanelAgentesModal } from './offices/panel/PanelAgentesModal.js';
 import { TableroAgentesOverlay } from './offices/tablero/TableroAgentesOverlay.js';
+import { ArchivadorModal } from './concepts/ArchivadorModal.js';
+import { CICD_PHASES, CICD_STATIONS } from './concepts/cicd_line/cicd_data.js';
+import { CampusNavigationManager } from './concepts/CampusNavigationManager.js';
+import { CampusTopBarVariants } from './concepts/CampusTopBarVariants.js';
 
 /**
  * ============================================================================
@@ -63,6 +68,8 @@ class DubaiMegafactoryApp {
     this.isFlying = false;
     this.flightElapsed = 0;
     this.flightDuration = 1.6;
+    this.flightArcHeight = 0;
+    this.flightLateralOffset = new THREE.Vector3();
 
     this.followingHelicopter = false;
 
@@ -83,9 +90,11 @@ class DubaiMegafactoryApp {
     this.initSkyAndLighting();
     this.loadConcept(this.currentConceptId, true);
     this.initInteraction();
+    this.navigation = new CampusNavigationManager(this);
+    this.topBarVariants = new CampusTopBarVariants(this);
+    this.topBarVariants.init();
     document.getElementById('btn-open-tablero-top')?.addEventListener('click', (e) => {
       e.stopPropagation();
-      this.openTableroAgentes('#ai-engineering/resumen');
     });
     if (
       new URLSearchParams(window.location.search).get('panel') === 'tablero' ||
@@ -149,7 +158,59 @@ class DubaiMegafactoryApp {
     this.flightStartPos.copy(this.camera.position);
     this.flightStartTarget.copy(this.controls.target);
     this.flightElapsed = 0;
-    this.flightDuration = 1.6;
+
+    // Distancia 3D entre origen y destino
+    const dist = this.flightStartPos.distanceTo(this.cameraTargetPos);
+    // Duración dinámica: 0.8 s en distancias cortas hasta 2.2 s de punta a punta del campus
+    this.flightDuration = Math.min(2.2, Math.max(0.8, 0.8 + (dist / 2200) * 1.4));
+
+    // Trayectoria en arco y evasión de colisión con la Torre DevMinus (770 m en 0, 0)
+    const isCampus = !this.conceptConfig?.isDepartmentOffice;
+    if (isCampus) {
+      const baseArc = Math.min(180, (dist / 2000) * 160);
+
+      const p0x = this.flightStartPos.x;
+      const p0z = this.flightStartPos.z;
+      const p1x = this.cameraTargetPos.x;
+      const p1z = this.cameraTargetPos.z;
+      const vx = p1x - p0x;
+      const vz = p1z - p0z;
+      const lenSq = vx * vx + vz * vz;
+
+      let towerNear = false;
+      let towerArcY = 0;
+      this.flightLateralOffset.set(0, 0, 0);
+
+      if (lenSq > 100) {
+        const tProj = Math.min(1, Math.max(0, -(p0x * vx + p0z * vz) / lenSq));
+        const nearX = p0x + tProj * vx;
+        const nearZ = p0z + tProj * vz;
+        const dTower = Math.hypot(nearX, nearZ);
+
+        // Si la trayectoria cruza a menos de 220 m de la torre y la cámara no está ya por encima de 820 m
+        if (dTower < 220 && Math.max(this.flightStartPos.y, this.cameraTargetPos.y) < 820) {
+          towerNear = true;
+          const midLinearY = (this.flightStartPos.y + this.cameraTargetPos.y) * 0.5;
+          towerArcY = Math.max(0, 840 - midLinearY);
+
+          // Arco lateral para bordear suavemente la torre por fuera
+          const lenV = Math.sqrt(lenSq);
+          let nx = -vz / lenV;
+          let nz = vx / lenV;
+          if (nearX * nx + nearZ * nz < 0) {
+            nx = -nx;
+            nz = -nz;
+          }
+          this.flightLateralOffset.set(nx * 150, 0, nz * 150);
+        }
+      }
+
+      this.flightArcHeight = towerNear ? Math.max(baseArc, towerArcY) : baseArc;
+    } else {
+      this.flightArcHeight = 0;
+      this.flightLateralOffset.set(0, 0, 0);
+    }
+
     this.isFlying = true;
   }
 
@@ -200,7 +261,11 @@ class DubaiMegafactoryApp {
     this.pauseTimeout = null;
 
     const syncModalPauseState = () => {
-      const anyOpen = Boolean(this.panelAgentesModal?.isOpen || this.tableroOverlay?.isOpen);
+      const anyOpen = Boolean(
+        this.panelAgentesModal?.isOpen ||
+        this.tableroOverlay?.isOpen ||
+        this.archivadorModal?.isOpen
+      );
       this.isPanelModalOpen = anyOpen;
       if (this.pauseTimeout) clearTimeout(this.pauseTimeout);
       this.isRenderPaused = anyOpen;
@@ -208,14 +273,30 @@ class DubaiMegafactoryApp {
 
     this.panelAgentesModal = new PanelAgentesModal({
       getQualityMode: () => this.qualityMode,
-      onOpenStateChange: syncModalPauseState
+      onOpenStateChange: syncModalPauseState,
+      onOpenProyectoRepos: () => this.openTableroAgentes('#proyecto/repos')
     });
     window.__panelAgentesModal = this.panelAgentesModal;
 
     this.tableroOverlay = new TableroAgentesOverlay({
-      onOpenStateChange: syncModalPauseState
+      onOpenStateChange: syncModalPauseState,
+      onOpenAgentSheet: (deptId, agentId) => {
+        this.panelAgentesModal?.open({
+          topTab: 'project',
+          deptId,
+          agentId,
+          agentView: 'loops'
+        });
+      }
     });
     window.__tableroOverlay = this.tableroOverlay;
+
+    this.archivadorModal = new ArchivadorModal({
+      onNavigateTablero: (accion) => {
+        this.openTableroAgentes(accion?.etiqueta ? `#puerta/${accion.etiqueta}` : '#proyecto/repos');
+      }
+    });
+    window.__archivadorModal = this.archivadorModal;
 
     const pauseRender = () => {
       if (this.isPanelModalOpen) {
@@ -300,6 +381,7 @@ class DubaiMegafactoryApp {
     this.controls.maxPolarAngle = Math.PI * 0.495;
     this.controls.autoRotate = false;
     this.controls.autoRotateSpeed = 0.6;
+    this.controls.zoomToCursor = true;
 
     this.controls.mouseButtons = {
       LEFT: THREE.MOUSE.ROTATE,
@@ -332,6 +414,10 @@ class DubaiMegafactoryApp {
         }
       });
     }
+
+    window.__DEVMINUS_APP__ = this;
+    window.__DEVMINUS_CONTROLS__ = this.controls;
+    window.__DEVMINUS_CAMERA__ = this.camera;
   }
 
   createSkyDomeShaderMaterial() {
@@ -518,21 +604,25 @@ class DubaiMegafactoryApp {
     this.updateEnvironmentFromSkyDome();
 
     if (this.conceptConfig?.isDepartmentOffice) {
-      // Preservar la atmósfera interior «Arena al atardecer» sin luces de ciudad quemando la sala
-      this.ambientLight.intensity = 0.08;
-      this.sunLight.intensity = 0.12;
-      this.renderer.toneMappingExposure = 1.05;
+      // Dejar que la iluminación arquitectónica interior con sombras suaves gobierne la oficina
+      this.ambientLight.intensity = 0.04;
+      this.sunLight.intensity = 0.0;
+      this.renderer.toneMappingExposure = 0.96;
     }
 
     if (this.builder && typeof this.builder.setTimeOfDay === 'function') {
       this.builder.setTimeOfDay(this.lightingPreset);
     }
 
+    const useSkyBlue = Boolean(this.conceptConfig?.isDepartmentOffice);
     document.querySelectorAll('.time-preset-btn').forEach((btn) => {
       const isMatch = btn.getAttribute('data-time-preset') === this.lightingPreset;
-      btn.classList.toggle('bg-amber-500/25', isMatch);
-      btn.classList.toggle('text-amber-100', isMatch);
-      btn.classList.toggle('border-amber-400/50', isMatch);
+      btn.classList.toggle('bg-[#42A9F2]', useSkyBlue && isMatch);
+      btn.classList.toggle('text-[#08121E]', useSkyBlue && isMatch);
+      btn.classList.toggle('border-[#42A9F2]', useSkyBlue && isMatch);
+      btn.classList.toggle('bg-amber-500/25', !useSkyBlue && isMatch);
+      btn.classList.toggle('text-amber-100', !useSkyBlue && isMatch);
+      btn.classList.toggle('border-amber-400/50', !useSkyBlue && isMatch);
       btn.classList.toggle('text-slate-300', !isMatch);
       btn.classList.toggle('border-transparent', !isMatch);
     });
@@ -564,6 +654,11 @@ class DubaiMegafactoryApp {
     this.selectedStage = null;
     this.interiorMode = false;
 
+    if (this.controls) {
+      this.controls.zoomToCursor = !this.conceptConfig?.isDepartmentOffice;
+    }
+    this.updateTowerElevatorScrubberUI();
+
     // Sincronizar URL en la barra de direcciones para todas las escenas (concept3, concept4, oficina-ai)
     try {
       const url = new URL(window.location.href);
@@ -592,6 +687,9 @@ class DubaiMegafactoryApp {
     this.renderer.shadowMap.needsUpdate = true;
 
     const isOffice = Boolean(this.conceptConfig.isDepartmentOffice);
+    document.body.classList.toggle('mode-oficina-ai', isOffice);
+    this.hoveredOfficeAgentId = null;
+    this.isOfficeFlowExpanded = false;
     if (this.controls) {
       this.controls.minDistance = isOffice ? 2.2 : 15;
       this.controls.maxDistance = isOffice ? 55 : 5200;
@@ -603,6 +701,11 @@ class DubaiMegafactoryApp {
 
     const officeBar = document.getElementById('office-command-bar');
     if (officeBar) officeBar.classList.toggle('hidden', !isOffice);
+    const officeCollapsible = document.getElementById('office-command-collapsible');
+    if (officeCollapsible) officeCollapsible.classList.add('hidden');
+    const collapseLbl = document.getElementById('collapse-office-bar-label');
+    if (collapseLbl) collapseLbl.textContent = '▸ Desplegar';
+
     const officeTagsLayer = document.getElementById('office-person-tags-layer');
     if (officeTagsLayer) {
       officeTagsLayer.classList.toggle('hidden', !isOffice);
@@ -610,27 +713,135 @@ class DubaiMegafactoryApp {
     }
     this._officeTagNodes = new Map();
     this._lastOfficeFlowKey = '';
-    const officeStepPill = document.getElementById('office-flow-step-pill');
-    if (officeStepPill) officeStepPill.classList.toggle('hidden', !isOffice);
+    const officeFlowAcc = document.getElementById('office-flow-accordion');
+    if (officeFlowAcc) officeFlowAcc.open = false;
     const officeFlowPanel = document.getElementById('office-flow-panel');
     if (officeFlowPanel) {
       officeFlowPanel.classList.toggle('hidden', !isOffice);
       officeFlowPanel.classList.toggle('flex', isOffice);
     }
+    if (isOffice && typeof this.builder?.getWorkflowSnapshot === 'function') {
+      const { steps17, snapshot } = this.builder.getWorkflowSnapshot();
+      const stepTextEl = document.getElementById('office-flow-step-text');
+      const curSteps = snapshot?.curSteps || [];
+      const totalSteps = steps17?.length || (this.conceptConfig?.officeData?.orchestrationSteps || []).length || 12;
+      if (stepTextEl) {
+        if (curSteps.length > 1) {
+          stepTextEl.textContent = `Pasos ${curSteps[0].num}–${curSteps[curSteps.length - 1].num} de ${totalSteps} · ${curSteps[0].wave}`;
+        } else if (curSteps[0]) {
+          const st = curSteps[0];
+          stepTextEl.textContent = `Paso ${st.num} de ${totalSteps} · ${st.label} · ${st.actorLabel}`;
+        }
+      }
+    }
     const ctxCard = document.getElementById('context-card');
     if (ctxCard) ctxCard.style.top = '';
     const bottomHeliBar = document.getElementById('bottom-action-bar');
-    if (bottomHeliBar) bottomHeliBar.classList.toggle('hidden', isOffice);
+    if (bottomHeliBar) bottomHeliBar.classList.toggle('hidden', isOffice || conceptId === 'linea-cicd');
     const minimapWidget = document.getElementById('minimap-widget');
-    if (minimapWidget) minimapWidget.classList.toggle('hidden', isOffice);
+    if (minimapWidget) minimapWidget.classList.toggle('hidden', isOffice || conceptId === 'linea-cicd');
+    const sectorRail = document.getElementById('sector-rail-wrapper');
+    if (sectorRail) sectorRail.classList.toggle('hidden', isOffice || conceptId === 'linea-cicd');
     const hoverTooltip = document.getElementById('office-hover-tooltip');
     if (hoverTooltip) hoverTooltip.classList.add('hidden');
 
-    // Ocultar botones exclusivos de ciudad cuando estamos en una oficina departamental
+    // Ocultar botones exclusivos de ciudad cuando estamos en una oficina departamental o línea CI/CD
     ['btn-toggle-xray', 'btn-toggle-labels', 'btn-toggle-xray-more', 'btn-toggle-labels-more'].forEach((id) => {
       const el = document.getElementById(id);
-      if (el) el.classList.toggle('hidden', isOffice);
+      if (el) el.classList.toggle('hidden', isOffice || conceptId === 'linea-cicd');
     });
+
+    const frontendDesignSelector = document.getElementById('frontend-design-selector');
+    if (frontendDesignSelector) {
+      const isFrontend = conceptId === 'oficina-frontend';
+      frontendDesignSelector.classList.toggle('hidden', !isFrontend);
+      frontendDesignSelector.classList.toggle('inline-flex', isFrontend);
+      if (isFrontend) {
+        const currentDiseno = new URLSearchParams(window.location.search).get('diseno') || 'lujo';
+        frontendDesignSelector.querySelectorAll('.frontend-design-btn').forEach((btn) => {
+          const d = btn.getAttribute('data-frontend-design');
+          const active = d === currentDiseno;
+          btn.classList.toggle('bg-amber-500/25', active);
+          btn.classList.toggle('text-amber-100', active);
+          btn.classList.toggle('border-amber-400/50', active);
+          btn.classList.toggle('text-slate-300', !active);
+          btn.classList.toggle('border-transparent', !active);
+        });
+      }
+    }
+
+    const backendDesignSelector = document.getElementById('backend-design-selector');
+    if (backendDesignSelector) {
+      const isBackend = conceptId === 'oficina-backend';
+      backendDesignSelector.classList.toggle('hidden', !isBackend);
+      backendDesignSelector.classList.toggle('inline-flex', isBackend);
+      if (isBackend) {
+        const currentDiseno = new URLSearchParams(window.location.search).get('diseno') || 'devminus';
+        backendDesignSelector.querySelectorAll('.backend-design-btn').forEach((btn) => {
+          const d = btn.getAttribute('data-backend-design');
+          const active = d === currentDiseno;
+          btn.classList.toggle('bg-amber-500/25', active);
+          btn.classList.toggle('text-amber-100', active);
+          btn.classList.toggle('border-amber-400/50', active);
+          btn.classList.toggle('text-slate-300', !active);
+          btn.classList.toggle('border-transparent', !active);
+        });
+      }
+    }
+
+    const backendLetreroSelector = document.getElementById('backend-letrero-selector');
+    if (backendLetreroSelector) {
+      const isBackend = conceptId === 'oficina-backend';
+      backendLetreroSelector.classList.toggle('hidden', !isBackend);
+      backendLetreroSelector.classList.toggle('inline-flex', isBackend);
+      if (isBackend) {
+        const currentLetrero = new URLSearchParams(window.location.search).get('letrero') || 'none';
+        backendLetreroSelector.querySelectorAll('.backend-letrero-btn').forEach((btn) => {
+          const l = btn.getAttribute('data-backend-letrero');
+          const active = l === currentLetrero;
+          btn.classList.toggle('bg-amber-500/25', active);
+          btn.classList.toggle('text-amber-100', active);
+          btn.classList.toggle('border-amber-400/50', active);
+          btn.classList.toggle('text-slate-300', !active);
+          btn.classList.toggle('border-transparent', !active);
+        });
+      }
+    }
+    const ciberseguridadDesignSelector = document.getElementById('ciberseguridad-design-selector');
+    if (ciberseguridadDesignSelector) {
+      const isSeguridad = conceptId === 'oficina-ciberseguridad';
+      ciberseguridadDesignSelector.classList.toggle('hidden', !isSeguridad);
+      ciberseguridadDesignSelector.classList.toggle('inline-flex', isSeguridad);
+      if (isSeguridad) {
+        const rawDiseno = new URLSearchParams(window.location.search).get('diseno');
+        const activeDiseno = rawDiseno === 'manana' ? 'manana' : 'travertino';
+        ciberseguridadDesignSelector.querySelectorAll('.ciberseguridad-design-btn').forEach((btn) => {
+          const d = btn.getAttribute('data-ciberseguridad-design');
+          const active = d === activeDiseno;
+          btn.classList.toggle('bg-red-500/25', active);
+          btn.classList.toggle('text-red-100', active);
+          btn.classList.toggle('border-red-400/50', active);
+          btn.classList.toggle('text-slate-300', !active);
+          btn.classList.toggle('border-transparent', !active);
+        });
+      }
+    }
+
+    const cicdControlsBar = document.getElementById('cicd-controls-bar');
+    if (cicdControlsBar) {
+      const showCicdControls = conceptId === 'linea-cicd' || conceptId === 'concept4';
+      cicdControlsBar.classList.toggle('hidden', !showCicdControls);
+      cicdControlsBar.classList.toggle('inline-flex', showCicdControls);
+    }
+    const cicdNeighborsBtn = document.getElementById('btn-toggle-cicd-neighbors');
+    const cicdNeighborsSep = document.getElementById('cicd-neighbors-sep');
+    if (cicdNeighborsBtn) {
+      cicdNeighborsBtn.classList.toggle('hidden', conceptId !== 'linea-cicd');
+    }
+    if (cicdNeighborsSep) {
+      cicdNeighborsSep.classList.toggle('hidden', conceptId !== 'linea-cicd');
+    }
+
     document.querySelectorAll('.view-option-btn').forEach((btn) => {
       const isC4Only = btn.classList.contains('c4-view-option-btn');
       btn.classList.toggle('hidden', isOffice || (isC4Only && conceptId !== 'concept4'));
@@ -642,24 +853,38 @@ class DubaiMegafactoryApp {
     const viewLbl = document.getElementById('current-view-label');
     if (viewLbl) {
       viewLbl.textContent = isOffice
-        ? 'Oficina · General'
-        : conceptId === 'concept4'
-        ? 'Concepto 4'
-        : conceptId === 'concept3'
-        ? 'Concepto 3'
-        : conceptId === 'concept2'
-        ? 'Concepto 2'
-        : conceptId === 'concept1'
-        ? 'Concepto 1'
-        : 'General';
+        ? (this.conceptConfig.title || 'Oficina 3D')
+        : conceptId === 'linea-cicd'
+          ? 'Línea CI/CD'
+          : conceptId === 'concept4'
+            ? 'Concepto 4'
+            : conceptId === 'concept3'
+              ? 'Concepto 3'
+              : conceptId === 'concept2'
+                ? 'Concepto 2'
+                : conceptId === 'concept1'
+                  ? 'Concepto 1'
+                  : 'General';
     }
 
-    this.initLabelsAndHUD();
+    const alcance = this.conceptConfig?.officeData?.id || 'oficina-ai';
+    const topTableroBtn = document.getElementById('btn-open-tablero-top');
+    if (topTableroBtn) {
+      topTableroBtn.href = `http://localhost:5174/?alcance=${alcance}&route=inicio`;
+    }
+    const dockTableroBtn = document.getElementById('btn-open-tablero');
+    if (dockTableroBtn) {
+      dockTableroBtn.href = `http://localhost:5174/?alcance=${alcance}&route=inicio`;
+    }
+
+    if (!isOffice && conceptId !== 'linea-cicd') {
+      this.initLabelsAndHUD();
+    }
     const labelsContainer = document.getElementById('floating-labels-container');
     if (labelsContainer) {
-      labelsContainer.style.display = !isOffice && !this.cinematicMode && this.showLabels ? 'block' : 'none';
+      labelsContainer.style.display = !isOffice && conceptId !== 'linea-cicd' && !this.cinematicMode && this.showLabels ? 'block' : 'none';
     }
-    if (!isOffice) {
+    if (!isOffice && conceptId !== 'linea-cicd') {
       this.buildMinimapPoints();
     }
     this.syncOfficeCommandHUD();
@@ -710,11 +935,17 @@ class DubaiMegafactoryApp {
           <!-- Parqueaderos frontales (±235, +935) -->
           <rect x="${toX4(-340)}" y="${toY4(870)}" width="${(210 * scale4).toFixed(1)}" height="${(130 * scale4).toFixed(1)}" rx="1.5" fill="rgba(148,163,184,0.18)" stroke="rgba(148,163,184,0.45)" stroke-width="0.8" />
           <rect x="${toX4(130)}" y="${toY4(870)}" width="${(210 * scale4).toFixed(1)}" height="${(130 * scale4).toFixed(1)}" rx="1.5" fill="rgba(148,163,184,0.18)" stroke="rgba(148,163,184,0.45)" stroke-width="0.8" />
-          <!-- Franjas verdes (±601.60 m) -->
-          <line x1="${toX4(-601.6)}" y1="${toY4(-180)}" x2="${toX4(-601.6)}" y2="${toY4(555)}" stroke="#22c55e" stroke-width="2.2" stroke-opacity="0.72" />
-          <line x1="${toX4(601.6)}" y1="${toY4(-180)}" x2="${toX4(601.6)}" y2="${toY4(555)}" stroke="#22c55e" stroke-width="2.2" stroke-opacity="0.72" />
-          <!-- Campus Frameworks de IA (+690..+1245, +385..+675) -->
-          <rect x="${toX4(690)}" y="${toY4(385)}" width="${((1245 - 690) * scale4).toFixed(1)}" height="${((675 - 385) * scale4).toFixed(1)}" rx="2" fill="rgba(142,124,195,0.18)" stroke="#8e7cc3" stroke-width="1.0" />
+          <!-- Franja verde Oeste (-601.60 m) continua (Z=-420..860) -->
+          <line x1="${toX4(-601.6)}" y1="${toY4(-420)}" x2="${toX4(-601.6)}" y2="${toY4(860)}" stroke="#22c55e" stroke-width="2.2" stroke-opacity="0.72" />
+          <!-- Franja de árboles Este (+740 m) continua (Z=-40..420) -->
+          <line x1="${toX4(740)}" y1="${toY4(-40)}" x2="${toX4(740)}" y2="${toY4(420)}" stroke="#22c55e" stroke-width="2.2" stroke-opacity="0.72" />
+          <!-- Línea de Producción CI/CD (X=540, Z=-220..+620, retorno X=440) -->
+          <rect x="${toX4(420)}" y="${toY4(-220)}" width="${(240 * scale4).toFixed(1)}" height="${(840 * scale4).toFixed(1)}" rx="2" fill="rgba(0,210,255,0.14)" stroke="#00d2ff" stroke-width="1.0" />
+          <line x1="${toX4(540)}" y1="${toY4(-220)}" x2="${toX4(540)}" y2="${toY4(620)}" stroke="#00d2ff" stroke-width="1.8" />
+          <line x1="${toX4(440)}" y1="${toY4(-220)}" x2="${toX4(440)}" y2="${toY4(540)}" stroke="#ef4444" stroke-width="1.1" stroke-dasharray="2 1" />
+          <!-- Campus Frameworks de IA (+820..+1180, -40..+400) con calle central x=1000 -->
+          <rect x="${toX4(820)}" y="${toY4(-40)}" width="${(360 * scale4).toFixed(1)}" height="${(440 * scale4).toFixed(1)}" rx="2" fill="rgba(142,124,195,0.18)" stroke="#8e7cc3" stroke-width="1.0" />
+          <line x1="${toX4(1000)}" y1="${toY4(40)}" x2="${toX4(1000)}" y2="${toY4(400)}" stroke="rgba(142,124,195,0.6)" stroke-width="1.4" stroke-dasharray="2 2" />
           <!-- Entrada DEVMINUS + Portales (+785) -->
           <rect x="${(originMapX - 11).toFixed(1)}" y="${toY4(785)}" width="22" height="3.5" rx="1.5" fill="rgba(75,141,255,0.85)" />
         `;
@@ -756,9 +987,9 @@ class DubaiMegafactoryApp {
         ? (stage.signTitle || 'BINANCE')
         : isTower
           ? 'TORRE DEVMINUS'
-          : stage.displayName.length > 12
-            ? stage.displayName.slice(0, 11) + '.'
-            : stage.displayName;
+          : (stage.displayName || stage.name || '').length > 12
+            ? (stage.displayName || stage.name || '').slice(0, 11) + '.'
+            : (stage.displayName || stage.name || '');
 
       const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
       g.setAttribute('id', `mm-point-${stage.id}`);
@@ -806,6 +1037,29 @@ class DubaiMegafactoryApp {
 
       layer.appendChild(g);
     });
+
+    // Puntos interactivos de las 18 estaciones de la Línea CI/CD en Concept 4
+    if (isC4 && Array.isArray(CICD_STATIONS)) {
+      CICD_STATIONS.forEach((st) => {
+        const sx = toMapX(540);
+        const sy = toMapY(st.z);
+        const sg = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        sg.setAttribute('class', 'minimap-station-point cursor-pointer transition-transform');
+        sg.setAttribute('data-station-num', st.number);
+        sg.innerHTML = `
+          <title>Estación ${st.number}: ${st.name} (${st.phase})</title>
+          <circle cx="${sx}" cy="${sy}" r="2.8" fill="#00d2ff" stroke="#0b121e" stroke-width="0.8" />
+          <circle cx="${sx}" cy="${sy}" r="1.4" fill="#ffffff" />
+        `;
+        sg.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (this.navigation) {
+            this.navigation.selectCicdStation(st.number, false);
+          }
+        });
+        layer.appendChild(sg);
+      });
+    }
   }
 
   /**
@@ -846,6 +1100,7 @@ class DubaiMegafactoryApp {
       memoria: 'Memoria',
       evals: 'Evals',
       rag: 'RAG',
+      'cicd-line': '05 Línea CI/CD',
       topdown: 'Desde arriba'
     };
 
@@ -925,6 +1180,8 @@ class DubaiMegafactoryApp {
       this.selectStage('hangar-evals', false);
     } else if (preset === 'rag') {
       this.selectStage('hangar-rag', false);
+    } else if (preset === 'cicd-line') {
+      this.selectStage('linea-cicd-campus', false);
     } else if (preset === 'topdown') {
       this.closeContextCard();
       if (isC4) {
@@ -940,6 +1197,184 @@ class DubaiMegafactoryApp {
           false
         );
       }
+    }
+  }
+
+  /**
+   * Navegación precisa a cualquiera de los 13 departamentos de la Torre DevMinus (P1 a P140)
+   * La altura media (yMid) se calcula dinámicamente desde los 140 pisos reales de la Torre (floorsMeta).
+   */
+  flyToTowerDepartment(deptId) {
+    if (!deptId) return;
+    if (this.currentConceptId !== 'concept4') {
+      this.loadConcept('concept4', false);
+    }
+    const dept = TORRE_DEPARTMENTS_META_4.find((d) => d.id === deptId || d.deptIndex === deptId);
+    if (!dept) return;
+
+    this.closeContextCard();
+    this.activeTowerDeptId = dept.id;
+
+    // Altura media del departamento para el punto de giro (controls.target)
+    const targetY = Math.max(10, dept.yMid);
+    const targetLookAt = new THREE.Vector3(0, targetY, 0);
+
+    // Cámara frente al departamento en la cara Sur (+Z) con ángulo arquitectónico a 45 m en X
+    // Distancia adaptada para encuadrar la altura completa del departamento
+    const camDist = Math.max(175, Math.min(275, dept.height * 1.5 + 145));
+    const camY = Math.max(18, targetY + 6);
+    const cameraPos = new THREE.Vector3(45, camY, camDist);
+
+    this.flyToView(cameraPos, targetLookAt, false);
+
+    const lbl = document.getElementById('current-view-label');
+    if (lbl) {
+      lbl.textContent = `Torre · ${dept.pisos}`;
+    }
+
+    this.updateTowerElevatorScrubberUI(dept);
+  }
+
+  stepTowerDepartment(direction) {
+    const currentY = this.controls?.target ? this.controls.target.y : 260;
+    let closestIdx = 0;
+    let minDist = Infinity;
+    TORRE_DEPARTMENTS_META_4.forEach((d, idx) => {
+      const dist = Math.abs(d.yMid - currentY);
+      if (dist < minDist) {
+        minDist = dist;
+        closestIdx = idx;
+      }
+    });
+
+    const nextIdx = Math.max(0, Math.min(TORRE_DEPARTMENTS_META_4.length - 1, closestIdx + direction));
+    this.flyToTowerDepartment(TORRE_DEPARTMENTS_META_4[nextIdx].id);
+  }
+
+  getTowerDeptAtHeight(heightY) {
+    for (let i = TORRE_DEPARTMENTS_META_4.length - 1; i >= 0; i--) {
+      const d = TORRE_DEPARTMENTS_META_4[i];
+      if (heightY >= d.yBottom) return d;
+    }
+    return TORRE_DEPARTMENTS_META_4[0];
+  }
+
+  initTowerElevatorScrubber() {
+    const scrubberEl = document.getElementById('tower-elevator-scrubber');
+    const trackEl = document.getElementById('tower-scrubber-track');
+    const ticksContainer = document.getElementById('tower-scrubber-ticks');
+    const thumbEl = document.getElementById('tower-scrubber-thumb');
+    const badgeEl = document.getElementById('tower-scrubber-badge');
+    const badgeText = document.getElementById('tower-scrubber-badge-text');
+    const badgeDot = document.getElementById('tower-scrubber-badge-dot');
+
+    if (!scrubberEl || !trackEl || !ticksContainer) return;
+
+    // Generar marcas clicables para los 13 departamentos sobre la pista de 590 m
+    ticksContainer.innerHTML = TORRE_DEPARTMENTS_META_4.map((d) => {
+      const pct = Math.max(2, Math.min(98, (d.yMid / 590) * 100));
+      return `
+        <button
+          type="button"
+          data-tower-scrubber-dept="${d.id}"
+          class="tower-scrubber-tick absolute left-1/2 -translate-x-1/2 -translate-y-1/2 w-4 h-4 rounded-full flex items-center justify-center hover:scale-125 transition-transform group"
+          style="bottom: ${pct}%;"
+          title="${d.pisos} · ${d.nombre} (${Math.round(d.yMid)} m)"
+        >
+          <span class="w-2 h-2 rounded-full ring-1 ring-white/40 group-hover:ring-white transition-all" style="background-color: ${d.color}; box-shadow: 0 0 6px ${d.color};"></span>
+        </button>
+      `;
+    }).join('');
+
+    ticksContainer.querySelectorAll('.tower-scrubber-tick').forEach((tick) => {
+      tick.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const deptId = tick.getAttribute('data-tower-scrubber-dept');
+        if (deptId) {
+          this.flyToTowerDepartment(deptId);
+        }
+      });
+    });
+
+    // Arrastre vertical: sube y baja cámara y target juntos sin rotación
+    let isDragging = false;
+
+    const updateHeightFromPointer = (clientY) => {
+      const rect = trackEl.getBoundingClientRect();
+      const clampedY = Math.max(rect.top, Math.min(rect.bottom, clientY));
+      const ratio = 1 - (clampedY - rect.top) / rect.height;
+      const targetY = ratio * 590;
+
+      const deltaY = targetY - this.controls.target.y;
+      this.controls.target.y = Math.max(0, targetY);
+      this.camera.position.y = Math.max(1.5, this.camera.position.y + deltaY);
+      this.controls.update();
+
+      const currentDept = this.getTowerDeptAtHeight(targetY);
+      if (badgeEl && badgeText && currentDept) {
+        badgeEl.classList.remove('hidden');
+        badgeText.textContent = `${currentDept.pisos} · ${currentDept.nombre} (${Math.round(targetY)} m)`;
+        if (badgeDot) badgeDot.style.backgroundColor = currentDept.color;
+      }
+      if (thumbEl) {
+        thumbEl.style.bottom = `${ratio * 100}%`;
+      }
+    };
+
+    trackEl.addEventListener('pointerdown', (e) => {
+      e.stopPropagation();
+      isDragging = true;
+      trackEl.setPointerCapture?.(e.pointerId);
+      updateHeightFromPointer(e.clientY);
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      if (!isDragging) return;
+      updateHeightFromPointer(e.clientY);
+    });
+
+    const stopDragging = (e) => {
+      if (!isDragging) return;
+      isDragging = false;
+      if (e?.pointerId && trackEl.hasPointerCapture?.(e.pointerId)) {
+        trackEl.releasePointerCapture(e.pointerId);
+      }
+      if (badgeEl) {
+        setTimeout(() => badgeEl.classList.add('hidden'), 1400);
+      }
+    };
+
+    window.addEventListener('pointerup', stopDragging);
+    window.addEventListener('pointercancel', stopDragging);
+  }
+
+  updateTowerElevatorScrubberUI(activeDept = null) {
+    const scrubberEl = document.getElementById('tower-elevator-scrubber');
+    if (!scrubberEl) return;
+
+    const isVisible =
+      this.currentConceptId === 'concept4' &&
+      !this.conceptConfig?.isDepartmentOffice &&
+      !this.cinematicMode;
+
+    scrubberEl.classList.toggle('hidden', !isVisible);
+    scrubberEl.classList.toggle('flex', isVisible);
+    if (!isVisible) return;
+
+    const currentTargetY = this.controls?.target ? this.controls.target.y : 260;
+    const pct = Math.max(0, Math.min(100, (currentTargetY / 590) * 100));
+
+    const thumbEl = document.getElementById('tower-scrubber-thumb');
+    if (thumbEl) {
+      thumbEl.style.bottom = `${pct}%`;
+    }
+
+    const dept = activeDept || this.getTowerDeptAtHeight(currentTargetY);
+    const badgeText = document.getElementById('tower-scrubber-badge-text');
+    const badgeDot = document.getElementById('tower-scrubber-badge-dot');
+    if (badgeText && dept) {
+      badgeText.textContent = `${dept.pisos} · ${dept.nombre} (${Math.round(currentTargetY)} m)`;
+      if (badgeDot) badgeDot.style.backgroundColor = dept.color;
     }
   }
 
@@ -970,8 +1405,9 @@ class DubaiMegafactoryApp {
       drawerTitle.textContent = isOffice ? 'Agentes del Departamento' : 'Sectores del Distrito';
     }
     if (drawerSub) {
+      const officeName = this.currentConcept?.officeData?.name || 'AI Engineering y LLMOps';
       drawerSub.textContent = isOffice
-        ? 'AI Engineering · Clic en un agente para ver su puesto y tarea'
+        ? `${officeName} · Clic en un agente para ver su puesto y tarea`
         : '01 a 10 + Sede Central · Clic para viajar';
     }
     legendCity?.classList.toggle('hidden', isOffice);
@@ -1122,15 +1558,22 @@ class DubaiMegafactoryApp {
         navList.appendChild(btn);
       }
 
-      if (isOffice) {
+      if (isOffice || this.conceptConfig?.isCicdLine) {
         return;
       }
 
       // C. Etiqueta 3D flotante unida a su edificio con una línea fina vertical
-      // En Concepto 4: etiquetas para Sede DevMinus, Laboratorios y sede principal del Campus Frameworks de IA
+      // En Concepto 4: etiquetas para Sede DevMinus, Laboratorios, sede principal del Campus Frameworks de IA y Línea CI/CD
       const isFactoryLab = Boolean(stage.isFactoryLab);
       const isMainFrameworkHangar = Boolean(stage.isMainFrameworkHangar);
-      if (this.currentConceptId === 'concept4' && !isTower && !isFactoryLab && !isMainFrameworkHangar) {
+      const isCicdLineStage = Boolean(stage.isCicdLineStage);
+      if (
+        this.currentConceptId === 'concept4' &&
+        !isTower &&
+        !isFactoryLab &&
+        !isMainFrameworkHangar &&
+        !isCicdLineStage
+      ) {
         return;
       }
 
@@ -1200,6 +1643,10 @@ class DubaiMegafactoryApp {
         currentLod: 'medium'
       });
     });
+
+    if (this.currentConceptId === 'concept4' && this.navigation) {
+      this.navigation.renderZoneGroupedDrawer('');
+    }
   }
 
   setSectorDrawerOpen(open) {
@@ -1209,6 +1656,14 @@ class DubaiMegafactoryApp {
       drawer.classList.toggle('hidden', !open);
       drawer.classList.toggle('flex', open);
     }
+  }
+
+  syncOfficeFlowVisibility() {
+    if (!this.conceptConfig?.isDepartmentOffice) return;
+    this.builder?.setFlowVisibility?.({
+      flowViewActive: Boolean(this.isOfficeFlowExpanded),
+      selectedActorId: this.selectedStage?.isOfficeAgent ? this.selectedStage.id : null
+    });
   }
 
   closeContextCard() {
@@ -1221,6 +1676,7 @@ class DubaiMegafactoryApp {
         this.builder.setSelectedStageHighlight(null);
       }
     }
+    this.syncOfficeFlowVisibility();
     const card = document.getElementById('context-card');
     if (card) {
       card.classList.add('hidden');
@@ -1230,15 +1686,16 @@ class DubaiMegafactoryApp {
   }
 
   highlightActiveSector(stageId) {
+    const isOffice = Boolean(this.conceptConfig?.isDepartmentOffice);
     document.querySelectorAll('.warehouse-nav-btn').forEach((el) => {
       const isMatch = el.id === `nav-btn-${stageId}`;
-      el.classList.toggle('border-amber-400', isMatch);
+      el.classList.toggle(isOffice ? 'border-[#42A9F2]' : 'border-amber-400', isMatch);
       el.classList.toggle('bg-white/15', isMatch);
     });
     document.querySelectorAll('.rail-sector-btn').forEach((el) => {
       const isMatch = el.id === `rail-btn-${stageId}`;
       el.classList.toggle('ring-2', isMatch);
-      el.classList.toggle('ring-amber-400', isMatch);
+      el.classList.toggle(isOffice ? 'ring-[#42A9F2]' : 'ring-amber-400', isMatch);
       el.classList.toggle('bg-white/20', isMatch);
     });
     document.querySelectorAll('.minimap-point').forEach((el) => {
@@ -1337,9 +1794,13 @@ class DubaiMegafactoryApp {
 
     const viewsMenu = document.getElementById('views-dropdown-menu');
     const moreMenu = document.getElementById('more-dropdown-menu');
+    const towerDeptSubmenu = document.getElementById('tower-dept-submenu');
+    const towerDeptArrow = document.getElementById('tower-dept-toggle-arrow');
     const closeDropdowns = () => {
       viewsMenu?.classList.add('hidden');
       moreMenu?.classList.add('hidden');
+      towerDeptSubmenu?.classList.add('hidden');
+      if (towerDeptArrow) towerDeptArrow.textContent = '13 pisos ▾';
     };
 
     this.canvas.addEventListener('pointerdown', (e) => {
@@ -1376,10 +1837,20 @@ class DubaiMegafactoryApp {
       this.mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
 
       this.raycaster.setFromCamera(this.mouse, this.camera);
-      const intersects = this.raycaster.intersectObjects(this.builder.pickableMeshes, false);
+      const pickables = this.builder?.pickableMeshes || this.builder?.stationMeshes || [];
+      const intersects = this.raycaster.intersectObjects(pickables, true);
 
       if (intersects.length > 0) {
         const hitObj = intersects[0].object;
+        const cicdData = hitObj.userData?.stationData || hitObj.parent?.userData?.stationData;
+        if (hitObj.userData?.isCicdStation || hitObj.parent?.userData?.isCicdStation) {
+          this.openCicdStationModal(cicdData);
+          return;
+        }
+        if (hitObj.userData?.isArchivadorMonitor) {
+          this.openArchivadorModal();
+          return;
+        }
         if (hitObj.userData?.commandScreenMode) {
           this.setOfficeScreenMode(hitObj.userData.commandScreenMode);
           return;
@@ -1389,7 +1860,11 @@ class DubaiMegafactoryApp {
           return;
         }
         if (hitObj.userData?.isGiantScreenWall) {
-          this.openTableroAgentes('#ai-engineering/resumen');
+          window.location.href = 'http://localhost:5174/?alcance=oficina-ai&route=inicio';
+          return;
+        }
+        if (hitObj.userData?.towerDeptId) {
+          this.flyToTowerDepartment(hitObj.userData.towerDeptId);
           return;
         }
         if (hitObj.userData?.openConceptId && CONCEPTS[hitObj.userData.openConceptId]) {
@@ -1446,7 +1921,7 @@ class DubaiMegafactoryApp {
           }
           if (hitObj.userData?.isGiantScreenWall) {
             if (tooltip) {
-              tooltip.innerHTML = `<span class="text-[#42A9F2] font-semibold">Pantalla Gigante</span> · Clic para abrir el Tablero de agentes (AI Engineering) ↗`;
+              tooltip.innerHTML = `<span class="text-[#42A9F2] font-semibold">Pantalla Gigante</span> · Clic para entrar al Dashboard (Modelo A) ↗`;
               tooltip.style.left = `${Math.min(window.innerWidth - 260, e.clientX + 14)}px`;
               tooltip.style.top = `${Math.max(64, e.clientY - 18)}px`;
               tooltip.classList.remove('hidden');
@@ -1465,14 +1940,16 @@ class DubaiMegafactoryApp {
           const stageId = hitObj.userData?.stageId;
           const stage = stageId ? this.stages.find((s) => s.id === stageId) : null;
           if (stage && stage.isOfficeAgent && tooltip) {
+            this.hoveredOfficeAgentId = stage.id;
             const live = this.builder?.getAgentLiveStatus?.(stage.id);
-            tooltip.innerHTML = `<div class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full" style="background:${live?.dotColor || stage.color}"></span><span class="font-semibold text-white">${stage.chipLabel || stage.displayName}</span><span class="font-mono text-[10px] text-slate-400">(${live?.label || 'Activo'})</span></div><div class="text-slate-300 mt-0.5">${stage.currentTask || stage.pipelineRole}</div>`;
-            tooltip.style.left = `${Math.min(window.innerWidth - 260, e.clientX + 14)}px`;
-            tooltip.style.top = `${Math.max(64, e.clientY - 18)}px`;
+            tooltip.innerHTML = `<div class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full" style="background:${live?.dotColor || stage.color}"></span><span class="font-semibold text-white">${stage.chipLabel || stage.displayName}</span><span class="text-[13px] text-[#8FA3C4]">(${live?.label || 'Activo'})</span></div><div class="text-[#8FA3C4] mt-0.5 text-[13px]">${stage.currentTask || stage.pipelineRole}</div>`;
+            tooltip.style.left = `${Math.min(window.innerWidth - 280, e.clientX + 14)}px`;
+            tooltip.style.top = `${Math.max(68, e.clientY - 18)}px`;
             tooltip.classList.remove('hidden');
             return;
           }
         }
+        this.hoveredOfficeAgentId = null;
         this.canvas.style.cursor = '';
         tooltip?.classList.add('hidden');
       },
@@ -1527,6 +2004,51 @@ class DubaiMegafactoryApp {
       viewsMenu?.classList.add('hidden');
       moreMenu?.classList.toggle('hidden');
     });
+
+    // Submenú interactivo: los 13 departamentos de la Torre DevMinus
+    const towerDeptToggleBtn = document.getElementById('btn-tower-dept-toggle');
+    if (towerDeptToggleBtn && towerDeptSubmenu) {
+      const reversedDepts = [...TORRE_DEPARTMENTS_META_4].reverse();
+      towerDeptSubmenu.innerHTML = reversedDepts
+        .map(
+          (d) => `
+        <button
+          type="button"
+          data-tower-dept="${d.id}"
+          class="tower-dept-option-btn w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-white/10 text-xs font-medium text-white flex items-center justify-between transition group"
+        >
+          <span class="flex items-center gap-1.5 truncate">
+            <span class="w-2 h-2 rounded-full shrink-0" style="background-color: ${d.color}; box-shadow: 0 0 6px ${d.color}aa;"></span>
+            <span class="truncate group-hover:text-amber-200 transition-colors">${d.nombre}</span>
+          </span>
+          <span class="font-mono text-[10px] text-slate-400 shrink-0 ml-1.5">${d.pisos}</span>
+        </button>
+      `
+        )
+        .join('');
+
+      towerDeptToggleBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isClosed = towerDeptSubmenu.classList.contains('hidden');
+        towerDeptSubmenu.classList.toggle('hidden', !isClosed);
+        if (towerDeptArrow) {
+          towerDeptArrow.textContent = isClosed ? '13 pisos ▴' : '13 pisos ▾';
+        }
+      });
+
+      towerDeptSubmenu.querySelectorAll('.tower-dept-option-btn').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const deptId = btn.getAttribute('data-tower-dept');
+          closeDropdowns();
+          if (deptId) {
+            this.flyToTowerDepartment(deptId);
+          }
+        });
+      });
+    }
+
+    this.initTowerElevatorScrubber();
 
     document.addEventListener('click', () => {
       closeDropdowns();
@@ -1609,6 +2131,16 @@ class DubaiMegafactoryApp {
             this.setSectorDrawerOpen(false);
           }
         }
+      } else if (e.key === 'PageUp' || e.code === 'PageUp' || e.key === 'q' || e.key === 'Q') {
+        if (this.currentConceptId === 'concept4' && !this.conceptConfig?.isDepartmentOffice) {
+          e.preventDefault();
+          this.stepTowerDepartment(1);
+        }
+      } else if (e.key === 'PageDown' || e.code === 'PageDown' || e.key === 'e' || e.key === 'E') {
+        if (this.currentConceptId === 'concept4' && !this.conceptConfig?.isDepartmentOffice) {
+          e.preventDefault();
+          this.stepTowerDepartment(-1);
+        }
       }
     });
 
@@ -1628,6 +2160,11 @@ class DubaiMegafactoryApp {
       e.stopPropagation();
       this.closeContextCard();
       this.loadConcept('oficina-ai', false);
+    });
+
+    document.getElementById('btn-open-archivador')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      this.openArchivadorModal();
     });
 
     document.getElementById('offscreen-building-indicator')?.addEventListener('click', () => {
@@ -1651,6 +2188,153 @@ class DubaiMegafactoryApp {
         }
       });
     });
+
+    document.querySelectorAll('.frontend-design-btn').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const d = btn.getAttribute('data-frontend-design');
+        const url = new URL(window.location.href);
+        if (d === 'lujo') {
+          url.searchParams.delete('diseno');
+        } else {
+          url.searchParams.set('diseno', d);
+        }
+        window.location.href = url.toString();
+      });
+    });
+
+    document.querySelectorAll('.backend-design-btn').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const d = btn.getAttribute('data-backend-design');
+        const url = new URL(window.location.href);
+        if (d === 'devminus') {
+          url.searchParams.delete('diseno');
+        } else {
+          url.searchParams.set('diseno', d);
+        }
+        window.location.href = url.toString();
+      });
+    });
+
+    document.querySelectorAll('.backend-letrero-btn').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const l = btn.getAttribute('data-backend-letrero');
+        const url = new URL(window.location.href);
+        if (l === 'none' || !l) {
+          url.searchParams.delete('letrero');
+        } else {
+          url.searchParams.set('letrero', l);
+        }
+        window.location.href = url.toString();
+      });
+    });
+
+    document.querySelectorAll('.ciberseguridad-design-btn').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const d = btn.getAttribute('data-ciberseguridad-design');
+        const url = new URL(window.location.href);
+        if (d === 'travertino') {
+          url.searchParams.delete('diseno');
+        } else {
+          url.searchParams.set('diseno', d);
+        }
+        window.location.href = url.toString();
+      });
+    });
+
+    // Controles específicos de la Línea CI/CD al aire libre
+    document.getElementById('btn-close-cicd-modal')?.addEventListener('click', () => {
+      this.closeCicdStationModal();
+    });
+    document.getElementById('cicd-station-modal')?.addEventListener('click', (e) => {
+      if (e.target.id === 'cicd-station-modal') this.closeCicdStationModal();
+    });
+
+    document.querySelectorAll('.cicd-phase-btn').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const pKey = btn.getAttribute('data-cicd-phase');
+        this.jumpToCicdPhase(pKey);
+      });
+    });
+
+    document.querySelectorAll('.cicd-scenario-btn').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const sc = btn.getAttribute('data-cicd-scenario');
+        if (typeof this.builder?.playScenario === 'function') {
+          this.builder.playScenario(sc);
+        }
+        document.querySelectorAll('.cicd-scenario-btn').forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle('border-emerald-400/50', active && sc === 'pass');
+          b.classList.toggle('border-red-400/50', active && sc === 'fail');
+          b.classList.toggle('border-purple-400/50', active && sc === 'roll');
+          b.classList.toggle('text-white', active);
+        });
+      });
+    });
+
+    document.getElementById('btn-toggle-cicd-neighbors')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (this.builder && typeof this.builder.setNeighborsVisible === 'function') {
+        const nextVis = !this.builder.neighborsVisible;
+        this.builder.setNeighborsVisible(nextVis);
+        e.currentTarget.classList.toggle('bg-white/30', nextVis);
+      }
+    });
+  }
+
+  jumpToCicdPhase(key) {
+    const p = CICD_PHASES[key];
+    if (!p) return;
+    this.closeContextCard();
+    this.flyToView(
+      new THREE.Vector3(p.cameraView.x, p.cameraView.y, p.cameraView.z),
+      new THREE.Vector3(p.cameraTarget.x, p.cameraTarget.y, p.cameraTarget.z),
+      false
+    );
+  }
+
+  openCicdStationModal(st) {
+    if (!st) return;
+    const modal = document.getElementById('cicd-station-modal');
+    if (!modal) return;
+    const numEl = document.getElementById('modal-station-num');
+    const nameEl = document.getElementById('modal-station-name');
+    const toolEl = document.getElementById('modal-station-tool');
+    const simpleEl = document.getElementById('modal-station-simple');
+    const techEl = document.getElementById('modal-station-tech');
+    const ruleEl = document.getElementById('modal-station-rule');
+    const statusEl = document.getElementById('modal-station-status');
+
+    if (numEl) numEl.textContent = String(st.num).padStart(2, '0');
+    if (nameEl) nameEl.textContent = `${st.num}. ${st.name}`;
+    if (toolEl) toolEl.textContent = `${st.tool} · ${st.techWord}`;
+    if (simpleEl) simpleEl.textContent = st.simple;
+    if (techEl) techEl.textContent = st.tech;
+    if (ruleEl) ruleEl.textContent = st.rule || st.decision;
+    if (statusEl) {
+      statusEl.textContent = st.decision.toUpperCase();
+      statusEl.className = st.severity === 'blocking'
+        ? 'px-2.5 py-1 rounded-full font-bold text-red-400 bg-red-500/20'
+        : (st.severity === 'warning'
+          ? 'px-2.5 py-1 rounded-full font-bold text-amber-400 bg-amber-500/20'
+          : 'px-2.5 py-1 rounded-full font-bold text-emerald-400 bg-emerald-500/20');
+    }
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+  }
+
+  closeCicdStationModal() {
+    const modal = document.getElementById('cicd-station-modal');
+    if (modal) {
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
   }
 
   selectStage(stageId, enterInterior = false) {
@@ -1687,10 +2371,30 @@ class DubaiMegafactoryApp {
 
     this.flyToView(nextPos, nextTarget, enterInterior);
     this.updateContextCard(stage);
+    this.syncOfficeFlowVisibility();
+    this.topBarVariants?.onStageChanged(stage.id);
+
+    if (this.navigation && this.currentConceptId === 'concept4') {
+      const zoneName = stage.isTower
+        ? 'Torre DevMinus'
+        : stage.isFactoryLab
+          ? 'Oeste · Laboratorios'
+          : stage.isCampusFramework
+            ? 'Campus Frameworks IA'
+            : stage.districtTitle || 'Campus';
+      this.navigation.recordNav({
+        type: 'stage',
+        id: stage.id,
+        label: stage.displayName || stage.name,
+        crumbs: ['Campus', zoneName, stage.displayName || stage.name],
+        ir: stage.id
+      });
+    }
   }
 
   resetOverview() {
     this.closeContextCard();
+    this.topBarVariants?.onStageChanged(null);
     this.flyToView(
       this.conceptConfig.initialCamera,
       this.conceptConfig.initialTarget,
@@ -1703,6 +2407,16 @@ class DubaiMegafactoryApp {
         : this.currentConceptId === 'concept4'
           ? 'Concepto 4'
           : 'General';
+    }
+
+    if (this.navigation && this.currentConceptId === 'concept4') {
+      this.navigation.recordNav({
+        type: 'home',
+        id: 'home',
+        label: 'Vista General Campus',
+        crumbs: ['Campus', 'Vista General'],
+        ir: 'general'
+      });
     }
   }
 
@@ -1725,15 +2439,14 @@ class DubaiMegafactoryApp {
       btnContainer.innerHTML = buttons
         .map((b) => {
           const active = b.id === activeMode;
-          const svg = getCommandIconSvg(b.iconId || b.id, active ? '#93c5fd' : '#cbd5e1');
+          const svg = getCommandIconSvg(b.iconId || b.id, active ? '#08121E' : '#8FA3C4');
           return `
             <button
               data-office-mode="${b.id}"
-              class="office-mode-btn px-2.5 py-1.5 rounded-xl border text-xs font-medium flex items-center gap-1.5 transition ${
-                active
-                  ? 'bg-[#4b8dff]/30 border-[#4b8dff] text-white shadow-lg'
-                  : 'bg-slate-900/75 hover:bg-white/10 border-white/15 text-slate-300'
-              }"
+              class="office-mode-btn px-2.5 py-1 rounded-lg border text-[13px] font-semibold flex items-center gap-1.5 transition ${active
+              ? 'bg-[#42A9F2] border-[#42A9F2] text-[#08121E]'
+              : 'bg-[#131F36] hover:bg-[#162540] border-[#1F2F4D] text-[#EEF2F7]'
+            }"
             >
               <span class="w-4 h-4 inline-flex items-center justify-center shrink-0">${svg}</span>
               <span>${b.label}</span>
@@ -1781,7 +2494,6 @@ class DubaiMegafactoryApp {
       const openTableroBtn = document.getElementById('btn-open-tablero');
       openTableroBtn?.addEventListener('click', (e) => {
         e.stopPropagation();
-        this.openTableroAgentes('#ai-engineering/resumen');
       });
 
       const openReportBtn = document.getElementById('btn-open-office-report');
@@ -1797,7 +2509,7 @@ class DubaiMegafactoryApp {
         const lbl = document.getElementById('collapse-office-bar-label');
         if (!body) return;
         const isHidden = body.classList.toggle('hidden');
-        if (lbl) lbl.textContent = isHidden ? 'Desplegar' : 'Plegar';
+        if (lbl) lbl.textContent = isHidden ? '▸ Desplegar' : '▾ Plegar';
       });
 
       const sendBtn = document.getElementById('office-creator-send');
@@ -1832,6 +2544,10 @@ class DubaiMegafactoryApp {
     this.panelAgentesModal?.open();
   }
 
+  openArchivadorModal() {
+    this.archivadorModal?.open();
+  }
+
   openTableroAgentes(initialHash = '') {
     this.tableroOverlay?.open(initialHash);
   }
@@ -1849,28 +2565,29 @@ class DubaiMegafactoryApp {
     let target = null;
     let label = 'Oficina · General';
     if (preset === 'general') {
-      const c = this.conceptConfig.initialCamera || { x: -1.4, y: 12.6, z: 20.6 };
-      const t = this.conceptConfig.initialTarget || { x: 0.6, y: 1.1, z: -0.2 };
+      const c = this.conceptConfig.initialCamera || { x: 0.0, y: 14.2, z: 24.4 };
+      const t = this.conceptConfig.initialTarget || { x: 0.0, y: 1.5, z: -0.6 };
       pos = new THREE.Vector3(c.x, c.y, c.z);
       target = new THREE.Vector3(t.x, t.y, t.z);
       label = 'Oficina · General';
     } else if (preset === 'creator') {
-      pos = new THREE.Vector3(-0.3, 4.1, 12.2);
-      target = new THREE.Vector3(-2.2, 1.38, 6.8);
+      pos = new THREE.Vector3(0.0, 4.4, 12.6);
+      target = new THREE.Vector3(0.0, 1.38, 6.2);
       label = 'Juanse · Cerebro';
     } else if (preset === 'screen') {
-      pos = new THREE.Vector3(-2.0, 3.45, 0.2);
-      target = new THREE.Vector3(-2.0, 3.45, -9.8);
+      pos = new THREE.Vector3(-2.2, 3.35, 1.4);
+      target = new THREE.Vector3(-2.2, 3.35, -10.2);
       label = 'Pantalla Gigante';
+    } else if (preset === 'letrero') {
+      pos = new THREE.Vector3(0.5, 6.45, 1.5);
+      target = new THREE.Vector3(0.5, 6.45, -10.2);
+      label = 'Letrero Departamento';
     } else if (preset === 'agents-panel') {
-      pos = new THREE.Vector3(7.1, 3.35, -3.2);
-      target = new THREE.Vector3(7.1, 3.35, -9.82);
+      pos = new THREE.Vector3(8.2, 3.35, -2.5);
+      target = new THREE.Vector3(8.2, 3.35, -10.2);
       label = 'Panel de Agentes';
-    } else if (preset === 'gamecenter') {
-      pos = new THREE.Vector3(16.5, 5.2, 6.2);
-      target = new THREE.Vector3(16.5, 1.4, -4.5);
-      label = 'Centro de Juegos';
     }
+
     if (pos && target) {
       this.isFlying = false;
       this.camera.position.copy(pos);
@@ -1907,6 +2624,11 @@ class DubaiMegafactoryApp {
     const enterOfficeBtn = document.getElementById('btn-enter-ai-office');
     if (enterOfficeBtn) {
       enterOfficeBtn.classList.toggle('hidden', isOffice || !isTower);
+    }
+    const openArchivadorBtn = document.getElementById('btn-open-archivador');
+    if (openArchivadorBtn) {
+      const isArchivador = Boolean(stage.id === 'hangar-archivador');
+      openArchivadorBtn.classList.toggle('hidden', isOffice || !isArchivador);
     }
     const numEl = document.getElementById('card-stage-number');
     if (numEl) {
@@ -1973,6 +2695,105 @@ class DubaiMegafactoryApp {
         .join('');
     }
 
+    const existingTowerContainer = document.getElementById('card-tower-depts-container');
+    if (existingTowerContainer) existingTowerContainer.remove();
+    const existingCicdContainer = document.getElementById('card-cicd-phases-container');
+    if (existingCicdContainer) existingCicdContainer.remove();
+
+    if (stage.isCicdLineStage && card) {
+      const cicdContainer = document.createElement('div');
+      cicdContainer.id = 'card-cicd-phases-container';
+      cicdContainer.className = 'mt-3 pt-2.5 border-t border-white/10 flex flex-col gap-2';
+      cicdContainer.innerHTML = `
+        <div class="text-[11px] font-semibold text-cyan-300 flex items-center justify-between">
+          <span>Saltar a Fase (A–T)</span>
+          <span class="text-[9px] text-slate-400 font-mono">18 Estaciones</span>
+        </div>
+        <div class="grid grid-cols-3 gap-1">
+          ${Object.values(CICD_PHASES).map((p) => `
+            <button
+              type="button"
+              data-card-cicd-phase="${p.key}"
+              class="card-cicd-phase-btn px-2 py-1 rounded-lg text-[11px] font-bold text-white border border-white/15 hover:brightness-110 transition flex items-center justify-between"
+              style="background-color: ${p.color}cc;"
+            >
+              <span>Fase ${p.key}</span>
+              <span class="text-[9px] font-mono opacity-85">${p.code}</span>
+            </button>
+          `).join('')}
+        </div>
+        <div class="text-[11px] font-semibold text-amber-300 mt-1 flex items-center justify-between">
+          <span>Simular Escenario en Vivo</span>
+          <span class="text-[9px] text-slate-400 font-mono">Flujo 3D</span>
+        </div>
+        <div class="flex flex-col gap-1">
+          <button type="button" data-card-cicd-sc="pass" class="card-cicd-sc-btn text-left px-2.5 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/40 text-[11px] font-semibold text-emerald-200 transition">
+            ▶ Cambio aprobado (Fase A → Producción)
+          </button>
+          <button type="button" data-card-cicd-sc="fail" class="card-cicd-sc-btn text-left px-2.5 py-1.5 rounded-lg bg-red-500/20 hover:bg-red-500/35 border border-red-400/40 text-[11px] font-semibold text-red-200 transition">
+            ⚠ Falla en evals (St 09 → Banda roja de retorno)
+          </button>
+          <button type="button" data-card-cicd-sc="roll" class="card-cicd-sc-btn text-left px-2.5 py-1.5 rounded-lg bg-purple-500/20 hover:bg-purple-500/35 border border-purple-400/40 text-[11px] font-semibold text-purple-200 transition">
+            ↺ Rollback automático (St 16–17 → Reversión)
+          </button>
+        </div>
+      `;
+      listEl?.insertAdjacentElement('afterend', cicdContainer);
+
+      cicdContainer.querySelectorAll('.card-cicd-phase-btn').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const pKey = btn.getAttribute('data-card-cicd-phase');
+          if (pKey) this.jumpToCicdPhase(pKey);
+        });
+      });
+      cicdContainer.querySelectorAll('.card-cicd-sc-btn').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const sc = btn.getAttribute('data-card-cicd-sc');
+          if (sc && typeof this.builder?.playScenario === 'function') {
+            this.builder.playScenario(sc);
+          }
+        });
+      });
+    }
+
+    if (isTower && card) {
+      const deptsContainer = document.createElement('div');
+      deptsContainer.id = 'card-tower-depts-container';
+      deptsContainer.className = 'mt-3 pt-2.5 border-t border-white/10 flex flex-col gap-1';
+      deptsContainer.innerHTML = `
+        <div class="text-[11px] font-semibold text-amber-300 mb-1 flex items-center justify-between">
+          <span>Departamentos de la Torre (13)</span>
+          <span class="text-[9px] text-slate-400 font-mono">P1 a P140 · Clic para volar</span>
+        </div>
+        <div class="flex flex-col gap-1 max-h-48 overflow-y-auto pr-1">
+          ${[...TORRE_DEPARTMENTS_META_4].reverse().map((d) => `
+            <button
+              type="button"
+              data-card-tower-dept="${d.id}"
+              class="card-tower-dept-btn text-left px-2 py-1 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 text-[11px] font-medium text-slate-200 flex items-center justify-between transition group"
+            >
+              <span class="flex items-center gap-1.5 truncate">
+                <span class="w-2 h-2 rounded-full shrink-0" style="background-color: ${d.color};"></span>
+                <span class="truncate group-hover:text-amber-200">${d.nombre}</span>
+              </span>
+              <span class="font-mono text-[9px] text-slate-400 shrink-0 ml-1">${d.pisos}</span>
+            </button>
+          `).join('')}
+        </div>
+      `;
+      listEl?.insertAdjacentElement('afterend', deptsContainer);
+
+      deptsContainer.querySelectorAll('.card-tower-dept-btn').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const dId = btn.getAttribute('data-card-tower-dept');
+          if (dId) this.flyToTowerDepartment(dId);
+        });
+      });
+    }
+
     const frontBtnLabel = document.getElementById('front-btn-label');
     if (frontBtnLabel) {
       frontBtnLabel.textContent = isOffice ? 'Vista de puesto' : 'Ver letrero de frente';
@@ -2034,8 +2855,15 @@ class DubaiMegafactoryApp {
     if (!this.cinematicMode) {
       if (isDesktop) {
         const leftOccupied = this.isSectorDrawerOpen ? 332 : 68;
-        const rightOccupied = this.isContextCardOpen ? 396 : 0;
+        const rightOccupied = this.isContextCardOpen ? 320 : 0;
         targetOffsetX = (rightOccupied - leftOccupied) * 0.5;
+        if (this.conceptConfig?.isDepartmentOffice) {
+          const topBar = document.getElementById('hud-top-bar')?.getBoundingClientRect();
+          const dock = document.getElementById('office-command-bar')?.getBoundingClientRect();
+          const topSpace = topBar ? topBar.bottom : 60;
+          const bottomSpace = dock && dock.height > 0 ? H - dock.top + 8 : 54;
+          targetOffsetY = (bottomSpace - topSpace) * 0.35;
+        }
       } else {
         if (this.isContextCardOpen) {
           targetOffsetY = H * 0.22;
@@ -2069,6 +2897,8 @@ class DubaiMegafactoryApp {
       'btn-mobile-sectors',
       'sector-drawer',
       'context-card',
+      'office-flow-panel',
+      'office-command-bar',
       'minimap-widget',
       'bottom-action-bar'
     ];
@@ -2098,7 +2928,7 @@ class DubaiMegafactoryApp {
   }
 
   updateFloatingLabels() {
-    if (!this.showLabels || this.cinematicMode || this.conceptConfig?.isDepartmentOffice) return;
+    if (!this.showLabels || this.cinematicMode || this.conceptConfig?.isDepartmentOffice || this.conceptConfig?.isCicdLine || !this.floatingLabels) return;
     if (this.frameCounter % 2 !== 0) return;
 
     const W = window.innerWidth;
@@ -2437,8 +3267,22 @@ class DubaiMegafactoryApp {
       this.flightElapsed += delta;
       const rawT = Math.min(1, this.flightElapsed / this.flightDuration);
       const easedT = this.cubicEaseInOut(rawT);
+      const arcFactor = Math.sin(Math.PI * easedT);
 
       this.camera.position.lerpVectors(this.flightStartPos, this.cameraTargetPos, easedT);
+      if (this.flightArcHeight > 0) {
+        this.camera.position.y += this.flightArcHeight * arcFactor;
+      }
+      if (this.flightLateralOffset && (this.flightLateralOffset.x !== 0 || this.flightLateralOffset.z !== 0)) {
+        this.camera.position.x += this.flightLateralOffset.x * arcFactor;
+        this.camera.position.z += this.flightLateralOffset.z * arcFactor;
+      }
+
+      // Garantía absoluta: nunca intersectar el prisma de la Torre DevMinus (120x120 m, 770 m)
+      if (Math.hypot(this.camera.position.x, this.camera.position.z) < 95 && this.camera.position.y < 785) {
+        this.camera.position.y = 825;
+      }
+
       this.controls.target.lerpVectors(this.flightStartTarget, this.controlsTargetPos, easedT);
 
       if (rawT >= 1) {
@@ -2478,38 +3322,49 @@ class DubaiMegafactoryApp {
     this.updateHelicopterStatusBar();
     this.updateOfficeLiveSidebarDots();
     this.updateHardwareTelemetry();
+    this.updateTowerElevatorScrubberUI();
   }
 
   updateOfficeFlowAndPersonTags() {
     const isOffice = Boolean(this.conceptConfig?.isDepartmentOffice);
     const layer = document.getElementById('office-person-tags-layer');
-    const stepPill = document.getElementById('office-flow-step-pill');
     const flowPanel = document.getElementById('office-flow-panel');
     if (!isOffice || this.cinematicMode || typeof this.builder?.getProjectedPersonTagsData !== 'function') {
       if (layer) layer.classList.add('hidden');
-      if (stepPill) stepPill.classList.add('hidden');
       if (flowPanel) flowPanel.classList.add('hidden');
       return;
     }
 
     if (layer) layer.classList.remove('hidden');
-    if (stepPill) stepPill.classList.remove('hidden');
     if (flowPanel) {
       flowPanel.classList.remove('hidden');
       flowPanel.classList.add('flex');
     }
 
-    // 1. Etiquetas flotantes sobre personas y Cerebro 3D
+    const accEl = document.getElementById('office-flow-accordion');
+    const showDetailedTags = Boolean(this.isOfficeFlowExpanded || accEl?.open);
+
+    // 1. Etiquetas flotantes sobre personas y Cerebro 3D (cero superposiciones)
     if (layer) {
       if (!this._officeTagNodes) this._officeTagNodes = new Map();
+      const W = window.innerWidth;
+      const H = window.innerHeight;
       const activeId = this.selectedStage?.id || null;
-      const items = this.builder.getProjectedPersonTagsData(
-        this.camera,
-        window.innerWidth,
-        window.innerHeight,
-        activeId
-      );
+      const hoveredId = this.hoveredOfficeAgentId || null;
+      const items = this.builder.getProjectedPersonTagsData(this.camera, W, H, activeId);
+      const screenObstacles =
+        typeof this.builder?.getProjectedWallScreenRects === 'function'
+          ? this.builder.getProjectedWallScreenRects(this.camera, W, H)
+          : [];
+      const hudObstacles = this.getActiveUIObstacleRects();
+      const topBarRect = document.getElementById('hud-top-bar')?.getBoundingClientRect();
+      const dockRect = document.getElementById('office-command-bar')?.getBoundingClientRect();
+      const safeMinY = (topBarRect ? topBarRect.bottom : 60) + 10;
+      const safeMaxY = (dockRect && dockRect.height > 0 ? dockRect.top : H) - 10;
+      const allObstacles = [...hudObstacles, ...screenObstacles];
 
+      // Preparar DOM y contenido mínimo por defecto vs expandido en hover/selección/flujo
+      const candidates = [];
       items.forEach((it) => {
         let el = this._officeTagNodes.get(it.id);
         if (!el) {
@@ -2519,8 +3374,9 @@ class DubaiMegafactoryApp {
             <div class="office-person-tag-row">
               <span class="office-person-tag-dot"></span>
               <span class="office-person-tag-name"></span>
+              <span class="office-person-tag-role"></span>
               <span class="office-person-tag-steps" style="display:none;"></span>
-              <span class="office-person-tag-model"></span>
+              <span class="office-person-tag-model" style="display:none;"></span>
               <span class="office-person-tag-check" style="display:none;" aria-label="terminó">✓</span>
             </div>
             <div class="office-person-tag-state" style="display:none;"></div>
@@ -2533,30 +3389,46 @@ class DubaiMegafactoryApp {
           el.style.display = 'none';
           return;
         }
-        el.style.display = 'inline-flex';
-        el.style.left = `${it.sx.toFixed(1)}px`;
-        el.style.top = `${it.sy.toFixed(1)}px`;
 
-        el.querySelector('.office-person-tag-dot').style.backgroundColor = it.zoneColor;
+        const isHovered = it.id === hoveredId;
+        const showExtra = Boolean(it.isActive || isHovered || showDetailedTags);
+        const dotColor =
+          it.status === 'working'
+            ? '#22C55E'
+            : it.status === 'deciding' || it.status === 'waiting_juanse'
+              ? '#FFB020'
+              : it.isLeader || it.isJuanse
+                ? '#D9A441'
+                : '#8FA3C4';
+
+        el.querySelector('.office-person-tag-dot').style.backgroundColor = dotColor;
         el.querySelector('.office-person-tag-name').textContent = it.shortName;
+        const roleEl = el.querySelector('.office-person-tag-role');
+        roleEl.textContent = it.shortRole ? `· ${it.shortRole}` : '';
 
         const stepsEl = el.querySelector('.office-person-tag-steps');
-        if (it.stepNumsText) {
+        const modelEl = el.querySelector('.office-person-tag-model');
+        const checkEl = el.querySelector('.office-person-tag-check');
+        const stateEl = el.querySelector('.office-person-tag-state');
+
+        if (showExtra && it.stepNumsText) {
           stepsEl.textContent = it.stepNumsText;
           stepsEl.style.display = 'inline-block';
         } else {
           stepsEl.style.display = 'none';
         }
 
-        const modelEl = el.querySelector('.office-person-tag-model');
-        modelEl.textContent = it.isJuanse ? 'aprueba' : it.model;
-        modelEl.className = `office-person-tag-model ${it.model}`;
+        if (showExtra) {
+          modelEl.textContent = it.isJuanse ? 'aprueba' : it.model;
+          modelEl.className = `office-person-tag-model ${it.model}`;
+          modelEl.style.display = 'inline-block';
+          checkEl.style.display = it.status === 'done' ? 'inline-flex' : 'none';
+        } else {
+          modelEl.style.display = 'none';
+          checkEl.style.display = 'none';
+        }
 
-        const checkEl = el.querySelector('.office-person-tag-check');
-        checkEl.style.display = it.status === 'done' ? 'inline-flex' : 'none';
-
-        const stateEl = el.querySelector('.office-person-tag-state');
-        if (it.status === 'working' || it.status === 'deciding' || it.status === 'waiting_juanse') {
+        if (showExtra && (it.status === 'working' || it.status === 'deciding' || it.status === 'waiting_juanse')) {
           stateEl.style.display = 'block';
           stateEl.textContent = it.stateLabel;
           stateEl.classList.toggle('waiting-juanse', it.status === 'waiting_juanse');
@@ -2566,10 +3438,93 @@ class DubaiMegafactoryApp {
 
         el.classList.toggle('is-working', it.status === 'working' || it.status === 'deciding');
         el.classList.toggle('is-active', it.isActive);
+        el.classList.toggle('is-hovered', isHovered);
+
+        // Medir fuera de pantalla para resolver colisiones exactamente
+        el.style.display = 'inline-flex';
+        el.style.visibility = 'hidden';
+        const w = el.offsetWidth || 156;
+        const h = el.offsetHeight || 28;
+
+        let priority = 100;
+        if (it.isActive) priority += 1000;
+        if (isHovered) priority += 900;
+        if (it.status === 'working' || it.status === 'deciding') priority += 400;
+        if (it.isLeader || it.isJuanse) priority += 200;
+        priority += (it.deskZ || 0);
+
+        candidates.push({ it, el, w, h, priority, mustShow: Boolean(it.isActive || isHovered) });
+      });
+
+      candidates.sort((a, b) => b.priority - a.priority);
+      const placedRects = [];
+      const offsets = [
+        [0, 0],
+        [0, -28],
+        [0, 30],
+        [-36, 0],
+        [36, 0],
+        [0, -54],
+        [0, 56],
+        [-64, -26],
+        [64, -26],
+        [-72, 24],
+        [72, 24]
+      ];
+
+      candidates.forEach(({ it, el, w, h, mustShow }) => {
+        let chosen = null;
+        for (const [dx, dy] of offsets) {
+          const cx = it.sx + dx;
+          const by = it.sy + dy;
+          const rect = {
+            left: cx - w * 0.5,
+            right: cx + w * 0.5,
+            top: by - h,
+            bottom: by
+          };
+          if (rect.left < 72 || rect.right > W - 14 || rect.top < safeMinY || rect.bottom > safeMaxY) {
+            continue;
+          }
+          const padRect = {
+            left: rect.left - 6,
+            right: rect.right + 6,
+            top: rect.top - 5,
+            bottom: rect.bottom + 5
+          };
+          const hitsObs = allObstacles.some((o) => this.rectsOverlap(padRect, o));
+          if (hitsObs) continue;
+          const hitsTag = placedRects.some((p) => this.rectsOverlap(padRect, p));
+          if (hitsTag) continue;
+
+          chosen = { cx, by, rect };
+          break;
+        }
+
+        if (!chosen && mustShow) {
+          const clampedX = Math.max(72 + w * 0.5, Math.min(W - 14 - w * 0.5, it.sx));
+          const clampedY = Math.max(safeMinY + h, Math.min(safeMaxY, it.sy));
+          chosen = {
+            cx: clampedX,
+            by: clampedY,
+            rect: { left: clampedX - w * 0.5, right: clampedX + w * 0.5, top: clampedY - h, bottom: clampedY }
+          };
+        }
+
+        if (chosen) {
+          el.style.left = `${chosen.cx.toFixed(1)}px`;
+          el.style.top = `${chosen.by.toFixed(1)}px`;
+          el.style.visibility = 'visible';
+          el.style.zIndex = it.isActive ? '16' : '12';
+          placedRects.push(chosen.rect);
+        } else {
+          el.style.display = 'none';
+          el.style.visibility = 'hidden';
+        }
       });
     }
 
-    // 2. Pastilla superior, conteo trabajando y acordeón «Estructura del flujo»
+    // 2. Panel único fusionado arriba derecha (plegado por defecto en 1 línea)
     if (typeof this.builder?.getWorkflowSnapshot === 'function') {
       const { isLiveRun, steps17, flowPhases, snapshot } = this.builder.getWorkflowSnapshot();
       const curSteps = snapshot.curSteps || [];
@@ -2580,29 +3535,35 @@ class DubaiMegafactoryApp {
       const stepTextEl = document.getElementById('office-flow-step-text');
       const runBadgeEl = document.getElementById('office-flow-run-badge');
       const nbWorkingEl = document.getElementById('office-nb-working-text');
+      const liveDotEl = document.getElementById('office-flow-live-dot');
 
       if (curSteps.length > 1 && stepTextEl && nbWorkingEl) {
-        stepTextEl.textContent = `Pasos ${curSteps[0].num}–${curSteps[curSteps.length - 1].num}/${steps17.length} · ${curSteps[0].wave} (${curSteps.length} agentes)`;
-        nbWorkingEl.textContent = `${curSteps.length} trabajando · ${curSteps[0].wave}`;
+        stepTextEl.textContent = `Pasos ${curSteps[0].num}–${curSteps[curSteps.length - 1].num} de ${steps17.length} · ${curSteps[0].wave}`;
+        nbWorkingEl.textContent = `${curSteps.length} trabajando`;
       } else if (curSteps[0] && stepTextEl && nbWorkingEl) {
         const st = curSteps[0];
-        stepTextEl.textContent = `Paso ${st.num}/${steps17.length} · ${st.label} (${st.actorLabel})`;
+        stepTextEl.textContent = `Paso ${st.num} de ${steps17.length} · ${st.label} · ${st.actorLabel}`;
         nbWorkingEl.textContent = snapshot.isApprovalGate
-          ? `Esperando a Juanse · paso ${st.num}`
-          : `1 trabajando · ${st.label}`;
+          ? `Esperando a Juanse`
+          : `1 trabajando`;
+      }
+
+      if (liveDotEl) {
+        liveDotEl.style.backgroundColor = snapshot.isApprovalGate ? '#FFB020' : '#22C55E';
       }
 
       if (runBadgeEl) {
-        runBadgeEl.textContent = isLiveRun ? 'en vivo' : 'simulación';
+        runBadgeEl.textContent = isLiveRun ? 'En vivo' : 'Simulación';
         runBadgeEl.className = isLiveRun
-          ? 'px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase bg-emerald-500/20 text-emerald-300 border border-emerald-400/55'
-          : 'px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase bg-[#F2A541]/20 text-[#FAD08C] border border-[#F2A541]/55';
+          ? 'px-2 py-0.5 rounded text-[13px] font-medium bg-[#22C55E]/15 text-[#22C55E] border border-[#22C55E]/40 shrink-0'
+          : 'px-2 py-0.5 rounded text-[13px] font-medium bg-[#42A9F2]/15 text-[#42A9F2] border border-[#42A9F2]/40 shrink-0';
       }
 
-      const accEl = document.getElementById('office-flow-accordion');
       if (accEl && !this._officeAccordionBound) {
         this._officeAccordionBound = true;
         accEl.addEventListener('toggle', () => {
+          this.isOfficeFlowExpanded = Boolean(accEl.open);
+          this.syncOfficeFlowVisibility();
           const card = document.getElementById('context-card');
           if (card && this.isContextCardOpen && this.conceptConfig?.isDepartmentOffice) {
             const fpRect = flowPanel?.getBoundingClientRect();
@@ -2623,14 +3584,14 @@ class DubaiMegafactoryApp {
                 const lbl = isWork ? 'en curso' : isDone ? 'hecho' : 'pendiente';
                 return `
                   <button type="button" class="office-flow-step-btn ${isWork ? 'is-active' : ''}" data-office-flow-step="${st.num}">
-                    <span class="font-mono text-[10px] text-[#E8C26A] min-w-[20px]">${st.num}.</span>
-                    <span class="flex-1 truncate">${st.label} <span class="text-slate-400 text-[10px]">(${st.actorLabel})</span></span>
+                    <span class="font-mono text-[13px] text-[#42A9F2] min-w-[24px]">${st.num}.</span>
+                    <span class="flex-1 truncate">${st.label} <span class="text-[#8FA3C4]">(${st.actorLabel})</span></span>
                     <span class="office-flow-status ${cls}">${lbl}</span>
                   </button>
                 `;
               })
               .join('');
-            return `<div class="font-mono text-[9.5px] uppercase tracking-wider text-slate-400 pt-1.5 pb-0.5">${phase.title}</div>${rows}`;
+            return `<div class="text-[13px] font-semibold text-[#8FA3C4] pt-2 pb-0.5">${phase.title}</div>${rows}`;
           })
           .join('');
 
@@ -2684,4 +3645,5 @@ class DubaiMegafactoryApp {
 
 window.addEventListener('DOMContentLoaded', () => {
   window.__devminusApp = new DubaiMegafactoryApp();
+  window.app = window.__devminusApp;
 });

@@ -8,8 +8,8 @@
  * (`OfficeDataSource`).
  *
  * Optimizaciones y limpieza visual aplicadas:
- * 1. Tres zonas claramente delimitadas con su propio tapete de piso y rótulo
- *    discreto a ras de suelo: SALA DE TRABAJO, PUESTO DE MANDO y CENTRO DE JUEGOS.
+ * 1. Zonas delimitadas con su propio tapete de piso y rótulo discreto a ras
+ *    de suelo: SALA DE TRABAJO y PUESTO DE MANDO.
  * 2. Robots con paleta neutra unificada (blanco mate, grafito y aluminio), sin
  *    anillos en el piso; el estado vive en la luz del pecho y el color propio
  *    del agente va en una insignia pequeña del hombro y en su chip ("Nova · Pruebas").
@@ -27,7 +27,6 @@ import { PanelAgentesRepository } from '../datasource/PanelAgentesDataSource.js'
 import {
   drawGiantWallScreen,
   drawLeaderMonitor,
-  drawGameCenterScreen,
   createWhiteboardCanvas,
   createWallArtCanvas,
   drawProjectAgentsWallScreen
@@ -43,6 +42,9 @@ import {
   rebuildFloorFlowRoute,
   computePersonStatesSnapshot
 } from './WorkflowFlowController.js';
+import { applyFrontendDesignVariant } from '../departments/frontend_ux_variants.js';
+import { applyBackendDesignVariant } from '../departments/backend_apis_variants.js';
+import { applyCiberseguridadDesignVariant } from '../departments/ciberseguridad_variants.js';
 
 const SCREEN_REDRAW_INTERVAL = 0.14; // ~7 FPS para texturas dinámicas
 
@@ -88,7 +90,6 @@ export class DepartmentOfficeBuilder {
     this.panelAgentesRepo = new PanelAgentesRepository();
     this.leaderMonitors = [];
     this.agentMonitors = new Map();
-    this.gameCenterScreens = [];
 
     // Personas ejecutivas 3D + Cerebro Humano de Juanse ("Arena al atardecer")
     this.personControllers = new Map();
@@ -98,6 +99,9 @@ export class DepartmentOfficeBuilder {
     this.activeWorkLights = [];
     this.travelerPointLight = null;
     this.floorFlowGroup = new THREE.Group();
+    this.floorFlowGroup.visible = false;
+    this.flowViewActive = false;
+    this.selectedActorFlowId = null;
     this.categoryGroups.core.add(this.floorFlowGroup);
 
     this.flowState = {
@@ -114,7 +118,7 @@ export class DepartmentOfficeBuilder {
         typeof window !== 'undefined' &&
         window.matchMedia('(prefers-reduced-motion: reduce)').matches
     };
-    this.selectedStageId = 'lider-ai-engineering';
+    this.selectedStageId = this.data.leader?.id || 'lider-ai-engineering';
 
     // Mantener compatibilidad con estructuras previas
     this.leaderRobot = null;
@@ -145,16 +149,6 @@ export class DepartmentOfficeBuilder {
     this.dispatchLinesGroup = new THREE.Group();
     this.categoryGroups.core.add(this.dispatchLinesGroup);
     this.dispatchBeams = [];
-
-    // Asientos del Centro de Juegos (3 estaciones × 2 asientos = 6 plazas)
-    this.gameCenterSeats = [
-      { pos: new THREE.Vector3(13.2, 0, -4.6), lookAt: new THREE.Vector3(13.2, 1.3, -6.9), stationIdx: 0, occupant: null },
-      { pos: new THREE.Vector3(14.8, 0, -4.6), lookAt: new THREE.Vector3(14.0, 1.3, -6.9), stationIdx: 0, occupant: null },
-      { pos: new THREE.Vector3(18.2, 0, -4.6), lookAt: new THREE.Vector3(18.2, 1.3, -6.9), stationIdx: 1, occupant: null },
-      { pos: new THREE.Vector3(19.8, 0, -4.6), lookAt: new THREE.Vector3(19.0, 1.3, -6.9), stationIdx: 1, occupant: null },
-      { pos: new THREE.Vector3(16.0, 0, 2.2), lookAt: new THREE.Vector3(16.0, 1.3, 4.5), stationIdx: 2, occupant: null },
-      { pos: new THREE.Vector3(17.6, 0, 2.2), lookAt: new THREE.Vector3(16.8, 1.3, 4.5), stationIdx: 2, occupant: null }
-    ];
   }
 
   normalizeOfficeData(raw = {}) {
@@ -183,13 +177,13 @@ export class DepartmentOfficeBuilder {
     const rawLeader = raw.leader || {};
     const leader = {
       ...rawLeader,
-      id: rawLeader.id || 'lider-ai-engineering',
-      displayName: rawLeader.alias || rawLeader.displayName || 'Orion',
-      chipLabel: rawLeader.chipLabel || '★ Líder · Orion',
+      id: rawLeader.id || (raw.pisoId ? `lider-${raw.pisoId}` : 'lider-ai-engineering'),
+      displayName: rawLeader.alias || rawLeader.displayName || rawLeader.name || 'Líder',
+      chipLabel: rawLeader.chipLabel || `★ Líder · ${rawLeader.shortName || rawLeader.displayName || 'Coordina'}`,
       shortRole: rawLeader.shortRole || 'Líder',
       colorHex: rawLeader.colorHex || rawLeader.color || '#4b8dff',
       deskPos: rawLeader.deskPos || [-2.0, 2.2],
-      currentTask: rawLeader.summary || 'Orquestando olas de AI Engineering',
+      currentTask: rawLeader.summary || 'Orquestando olas de AI Engineering y LLMOps',
       recentHistory: rawLeader.recentHistory || []
     };
 
@@ -202,17 +196,17 @@ export class DepartmentOfficeBuilder {
     const sampleInstructions = rawPrompts.map((p) =>
       typeof p === 'string'
         ? {
-            text: p,
-            targets: specialists.slice(0, 3).map((s) => s.id),
-            screenMode: 'orchestration',
-            waveLabel: 'Ola 1 → Ola 2'
-          }
+          text: p,
+          targets: specialists.slice(0, 3).map((s) => s.id),
+          screenMode: 'orchestration',
+          waveLabel: 'Ola 1 → Ola 2'
+        }
         : {
-            text: p.text || p.prompt || 'Líder, coordina la siguiente ola del grafo de AI Engineering.',
-            targets: p.targets || p.assignedAgents || specialists.slice(0, 3).map((s) => s.id),
-            screenMode: p.screenMode || 'orchestration',
-            waveLabel: p.waveLabel || 'Ola 1 → Ola 2 · Ejecución activa'
-          }
+          text: p.text || p.prompt || 'Líder, coordina la siguiente ola del grafo de AI Engineering y LLMOps.',
+          targets: p.targets || p.assignedAgents || specialists.slice(0, 3).map((s) => s.id),
+          screenMode: p.screenMode || 'orchestration',
+          waveLabel: p.waveLabel || 'Ola 1 → Ola 2 · Ejecución activa'
+        }
     );
 
     const commandButtons = raw.commandButtons || [
@@ -249,7 +243,6 @@ export class DepartmentOfficeBuilder {
         floorMain: pal.floorMain || 0x0d1526,
         floorWorkZone: pal.floorWorkZone || 0x111c33,
         floorCommandZone: pal.floorCommandZone || 0x13203d,
-        floorGameCenter: pal.floorGameCenter || 0x10192e,
         wallMain: pal.wallMain || 0x0f172a,
         wallAccent: pal.wallAccent || 0x152238,
         deskSurface: pal.deskSurface || 0x1e293b,
@@ -274,10 +267,9 @@ export class DepartmentOfficeBuilder {
     this.setupOfficeAtmosphere();
     this.buildArchitectureAndZones();
     this.buildArenaPeopleAndZones();
-    this.buildPhysicalCommandConsole(1.05, 1.85);
+    this.buildPhysicalCommandConsole(0.0, 2.7);
     this.buildMainGiantWallScreen();
     this.buildProjectAgentsWallScreen();
-    this.buildGameCenterWing();
     this.buildAIEngineeringDecorations();
     this.registerZoneStageTargets();
 
@@ -288,6 +280,56 @@ export class DepartmentOfficeBuilder {
     this.positionAmberForStage(0, 0.42);
     this.startCreatorOrder(this.creatorState.promptObj, 0);
     this.loadLoopLiveRunState();
+
+    // Diseño arquitectónico oficial para Frontend & UX: «Lujo de Dubái» por defecto
+    if (this.data.pisoId === 'frontend-ux') {
+      const urlVariant = typeof window !== 'undefined'
+        ? new URLSearchParams(window.location.search).get('diseno')
+        : null;
+      const variantToApply = urlVariant !== null ? urlVariant : 'lujo';
+      if (variantToApply && variantToApply !== 'base') {
+        applyFrontendDesignVariant(this, variantToApply);
+      }
+    }
+
+    // Propuestas de diseño de superlujo para Backend & APIs (?concept=oficina-backend&diseno=devminus|noche)
+    // Oficialmente establecido 'devminus' (Ámbar) como diseño predeterminado
+    // Con propuestas de letrero sobre pantallas (?letrero=a|b)
+    if (this.data.pisoId === 'backend-apis') {
+      const urlParams = typeof window !== 'undefined'
+        ? new URLSearchParams(window.location.search)
+        : null;
+      const urlVariant = urlParams ? urlParams.get('diseno') : null;
+      const variantToApply = urlVariant !== null ? urlVariant : 'devminus';
+      const letreroVariant = urlParams ? urlParams.get('letrero') : null;
+      if (variantToApply && variantToApply !== 'base') {
+        applyBackendDesignVariant(this, variantToApply, letreroVariant);
+      }
+    }
+
+    // Diseño arquitectónico oficial para QA & Testing: «Noche y Plata» por defecto
+    if (this.data.pisoId === 'qa-testing') {
+      const urlParams = typeof window !== 'undefined'
+        ? new URLSearchParams(window.location.search)
+        : null;
+      const urlVariant = urlParams ? urlParams.get('diseno') : null;
+      const variantToApply = urlVariant !== null ? urlVariant : 'noche';
+      const letreroVariant = urlParams ? urlParams.get('letrero') : 'b';
+      if (variantToApply && variantToApply !== 'base') {
+        applyBackendDesignVariant(this, variantToApply, letreroVariant);
+      }
+    }
+
+    // Diseño arquitectónico de Ciberseguridad: «Travertino» definitivo (?concept=oficina-ciberseguridad)
+    // Con soporte para comparar con «Mañana» mediante ?diseno=manana
+    if (this.data.pisoId === 'seguridad' || this.data.pisoId === 'ciberseguridad') {
+      const urlParams = typeof window !== 'undefined'
+        ? new URLSearchParams(window.location.search)
+        : null;
+      const urlVariant = urlParams ? urlParams.get('diseno') : null;
+      const variantToApply = urlVariant === 'manana' ? 'manana' : 'travertino';
+      applyCiberseguridadDesignVariant(this, variantToApply);
+    }
 
     this.redrawAllScreens(0.01, true);
   }
@@ -317,11 +359,6 @@ export class DepartmentOfficeBuilder {
         color: pal.floorCommandZone,
         roughness: 0.68,
         metalness: 0.12
-      }),
-      floorGame: new THREE.MeshStandardMaterial({
-        color: pal.floorGameCenter,
-        roughness: 0.72,
-        metalness: 0.1
       }),
       wallMain: new THREE.MeshStandardMaterial({
         color: pal.wallMain,
@@ -432,56 +469,44 @@ export class DepartmentOfficeBuilder {
       stateWorking: new THREE.MeshBasicMaterial({ color: 0xf2a541 }),
       stateDispatched: new THREE.MeshBasicMaterial({ color: 0xe8c26a }),
       stateWalking: new THREE.MeshBasicMaterial({ color: 0x38bdf8 }),
-      stateBreak: new THREE.MeshBasicMaterial({ color: 0x6ee7b7 }),
-      switchCyan: new THREE.MeshStandardMaterial({
-        color: 0x38bdf8,
-        emissive: 0x0284c7,
-        emissiveIntensity: 0.45,
-        roughness: 0.3
-      }),
-      switchCoral: new THREE.MeshStandardMaterial({
-        color: 0xf43f5e,
-        emissive: 0xe11d48,
-        emissiveIntensity: 0.45,
-        roughness: 0.3
-      }),
-      loungeSofa: new THREE.MeshStandardMaterial({
-        color: 0x3f3229,
-        roughness: 0.68,
-        metalness: 0.08
-      })
+      stateBreak: new THREE.MeshBasicMaterial({ color: 0x6ee7b7 })
     };
   }
 
   setupOfficeAtmosphere() {
     this.scene.background = new THREE.Color(this.theme.palette.background);
-    this.scene.fog = new THREE.Fog(this.theme.palette.fog, 30, 74);
+    this.scene.fog = new THREE.Fog(this.theme.palette.fog, 36, 86);
 
-    // Luz ambiente cálida de estudio al atardecer
-    const hemi = new THREE.HemisphereLight(0xffcca0, 0x2a1e16, 0.72);
-    hemi.position.set(0, 15, 0);
-    this.categoryGroups.infra.add(hemi);
+    // Luz ambiente suave realista (Mediodía por defecto)
+    this.officeHemiLight = new THREE.HemisphereLight(0xf8fafc, 0x8c8478, 0.88);
+    this.officeHemiLight.position.set(0, 15, 0);
+    this.categoryGroups.infra.add(this.officeHemiLight);
 
-    // Luz rasante de atardecer entrando desde los ventanales del muro oeste
-    const sunsetKey = new THREE.DirectionalLight(0xffb070, 1.35);
-    sunsetKey.position.set(-18, 6.2, 5.5);
-    sunsetKey.castShadow = false;
-    this.categoryGroups.infra.add(sunsetKey);
+    // Luz principal con sombras suaves (aprovechando GPU RTX) sin quemar superficies
+    this.officeMainLight = new THREE.DirectionalLight(0xfffaf2, 1.18);
+    this.officeMainLight.position.set(-10, 16, 9);
+    this.officeMainLight.castShadow = true;
+    this.officeMainLight.shadow.mapSize.set(2048, 2048);
+    this.officeMainLight.shadow.camera.near = 1;
+    this.officeMainLight.shadow.camera.far = 48;
+    this.officeMainLight.shadow.camera.left = -20;
+    this.officeMainLight.shadow.camera.right = 20;
+    this.officeMainLight.shadow.camera.top = 14;
+    this.officeMainLight.shadow.camera.bottom = -14;
+    this.officeMainLight.shadow.bias = -0.0005;
+    this.officeMainLight.shadow.normalBias = 0.025;
+    this.categoryGroups.infra.add(this.officeMainLight);
 
-    // Relleno suave para lectura clara en zona de trabajo y juego
-    const studioFill = new THREE.PointLight(0xffd2a0, 0.85, 30);
-    studioFill.position.set(-2.0, 5.4, 2.5);
-    this.categoryGroups.infra.add(studioFill);
+    // Relleno suave para legibilidad uniforme
+    this.officeFillLight = new THREE.PointLight(0xf1f5f9, 0.35, 36);
+    this.officeFillLight.position.set(4.0, 6.2, 4.0);
+    this.categoryGroups.infra.add(this.officeFillLight);
 
-    const gameCenterFill = new THREE.PointLight(0xffb878, 0.8, 22);
-    gameCenterFill.position.set(16.5, 4.5, -1.5);
-    this.categoryGroups.infra.add(gameCenterFill);
-
-    // Pool de 4 luces cálidas puntuales para recortar los puestos activos (olas en paralelo)
+    // Pool sutil de 4 luces para puestos en ejecución (sin quemar escritorio)
     this.activeWorkLights = [];
     for (let i = 0; i < 4; i++) {
-      const wl = new THREE.PointLight(0xffd699, 0, 5.5, 1.7);
-      wl.position.set(0, 2.45, 0);
+      const wl = new THREE.PointLight(0xffffff, 0, 4.5, 1.8);
+      wl.position.set(0, 2.5, 0);
       this.categoryGroups.infra.add(wl);
       this.activeWorkLights.push(wl);
     }
@@ -494,174 +519,144 @@ export class DepartmentOfficeBuilder {
   buildArchitectureAndZones() {
     const root = this.categoryGroups.infra;
 
-    // Piso de nogal oscuro (#3A2C22)
+    // Piso continuo sobrio (sala simétrica centrada en X=0 con aire lateral)
     const mainFloor = new THREE.Mesh(this.geos.box1, this.mats.floorMain);
-    mainFloor.scale.set(38.4, 0.2, 20.4);
-    mainFloor.position.set(4.0, -0.1, 0);
+    mainFloor.scale.set(34.0, 0.2, 21.2);
+    mainFloor.position.set(0.0, -0.1, 0);
+    mainFloor.receiveShadow = true;
     root.add(mainFloor);
 
-    // Muros café humo (#4A3A2E / #433328)
-    const northWall = new THREE.Mesh(this.geos.box1, this.mats.wallAccent);
-    northWall.scale.set(38.4, 6.4, 0.35);
-    northWall.position.set(4, 3.2, -10.1);
+    // Muros en un solo tono suave
+    const northWall = new THREE.Mesh(this.geos.box1, this.mats.wallMain);
+    northWall.scale.set(34.0, 6.4, 0.35);
+    northWall.position.set(0, 3.2, -10.5);
+    northWall.receiveShadow = true;
     root.add(northWall);
 
-    // Moldura cálida en muro norte
-    const topWarmTrim = new THREE.Mesh(this.geos.box1, this.mats.darkBronze);
-    topWarmTrim.scale.set(38.0, 0.12, 0.14);
-    topWarmTrim.position.set(4, 6.0, -9.88);
+    const topWarmTrim = new THREE.Mesh(this.geos.box1, this.mats.deskMetal);
+    topWarmTrim.scale.set(33.6, 0.1, 0.12);
+    topWarmTrim.position.set(0, 6.0, -10.28);
     root.add(topWarmTrim);
 
     const westWall = new THREE.Mesh(this.geos.box1, this.mats.wallMain);
-    westWall.scale.set(0.35, 6.4, 20.4);
-    westWall.position.set(-15.1, 3.2, 0);
+    westWall.scale.set(0.35, 6.4, 21.2);
+    westWall.position.set(-17.0, 3.2, 0);
+    westWall.receiveShadow = true;
     root.add(westWall);
 
     const eastWall = new THREE.Mesh(this.geos.box1, this.mats.wallMain);
-    eastWall.scale.set(0.35, 6.4, 20.4);
-    eastWall.position.set(23.1, 3.2, 0);
+    eastWall.scale.set(0.35, 6.4, 21.2);
+    eastWall.position.set(17.0, 3.2, 0);
+    eastWall.receiveShadow = true;
     root.add(eastWall);
 
-    // Ventanales altos de atardecer en muro oeste con resplandor ámbar (#FFB070)
+    // Ventanales arquitectónicos sobrios en muro oeste (sin resplandor quemado)
+    this.windowPaneMat = new THREE.MeshStandardMaterial({
+      color: 0xe2e8f0,
+      emissive: 0xdbeafe,
+      emissiveIntensity: 0.16,
+      roughness: 0.35,
+      transparent: true,
+      opacity: 0.42
+    });
     [-5.2, 0.0, 5.2].forEach((wz) => {
-      const frame = new THREE.Mesh(this.geos.box1, this.mats.darkBronze);
-      frame.scale.set(0.18, 3.85, 3.65);
-      frame.position.set(-14.9, 3.25, wz);
+      const frame = new THREE.Mesh(this.geos.box1, this.mats.deskMetal);
+      frame.scale.set(0.16, 3.6, 3.4);
+      frame.position.set(-16.8, 3.2, wz);
       root.add(frame);
 
-      const pane = new THREE.Mesh(
-        this.geos.box1,
-        new THREE.MeshBasicMaterial({ color: 0xffb070, transparent: true, opacity: 0.54 })
-      );
-      pane.scale.set(0.06, 3.45, 3.25);
-      pane.position.set(-14.84, 3.25, wz);
+      const pane = new THREE.Mesh(this.geos.box1, this.windowPaneMat);
+      pane.scale.set(0.05, 3.25, 3.05);
+      pane.position.set(-16.74, 3.2, wz);
       root.add(pane);
     });
 
-    // Zona 3: Centro de Juegos al este (piso oscuro cálido y semimuro de vidrio ámbar)
-    const gameFloor = new THREE.Mesh(this.geos.box1, this.mats.floorGame);
-    gameFloor.scale.set(12.6, 0.025, 19.2);
-    gameFloor.position.set(16.5, 0.012, 0);
-    root.add(gameFloor);
-
-    const gameZoneSign = this.createFloorZoneLabelMesh('ZONA 03 · CENTRO DE JUEGOS · PAUSA ACTIVA', '#E8C26A');
-    gameZoneSign.position.set(16.5, 0.028, 8.8);
-    root.add(gameZoneSign);
-
-    const glassNorth = new THREE.Mesh(this.geos.box1, this.mats.glassPartition);
-    glassNorth.scale.set(0.12, 4.4, 6.2);
-    glassNorth.position.set(10.0, 2.2, -6.8);
-    root.add(glassNorth);
-
-    const glassSouth = new THREE.Mesh(this.geos.box1, this.mats.glassPartition);
-    glassSouth.scale.set(0.12, 4.4, 6.2);
-    glassSouth.position.set(10.0, 2.2, 6.8);
-    root.add(glassSouth);
-
-    const portalHeader = new THREE.Mesh(this.geos.box1, this.mats.goldMat);
-    portalHeader.scale.set(0.22, 0.14, 7.4);
-    portalHeader.position.set(10.0, 4.45, 0);
-    root.add(portalHeader);
-
-    // 6 Zonas con halo de color saturado en el piso de nogal y lámpara cálida superior
+    // Zonas de piso en dos tonos neutros sobrios y rótulo bajo pequeño (sin neón ni halos)
     const zones = Object.values(this.theme.zones || {});
-    zones.forEach((z) => {
-      const haloTex = createGlowHaloTexture(z.color);
-      if (z.isRound) {
-        const haloDisc = new THREE.Mesh(
-          new THREE.PlaneGeometry(z.radius * 2.5, z.radius * 2.5),
-          new THREE.MeshBasicMaterial({ map: haloTex, transparent: true, depthWrite: false })
-        );
-        haloDisc.rotation.x = -Math.PI / 2;
-        haloDisc.position.set(z.center[0], 0.014, z.center[1]);
-        root.add(haloDisc);
+    const rugMat = new THREE.MeshStandardMaterial({
+      color: 0xb1a99c,
+      roughness: 0.86,
+      metalness: 0.02
+    });
+    const borderMat = new THREE.MeshBasicMaterial({
+      color: 0x766e63,
+      transparent: true,
+      opacity: 0.45
+    });
+    const brassRimMat = new THREE.MeshStandardMaterial({
+      color: 0xd9a441,
+      roughness: 0.42,
+      metalness: 0.48
+    });
 
+    zones.forEach((z) => {
+      if (z.isRound) {
         const podiumRim = new THREE.Mesh(
-          new THREE.CylinderGeometry(z.radius + 0.08, z.radius + 0.12, 0.14, 36),
-          new THREE.MeshStandardMaterial({
-            color: z.color,
-            emissive: z.color,
-            emissiveIntensity: 0.42,
-            roughness: 0.4
-          })
+          new THREE.CylinderGeometry(z.radius + 0.06, z.radius + 0.09, 0.12, 36),
+          brassRimMat
         );
-        podiumRim.position.set(z.center[0], 0.07, z.center[1]);
+        podiumRim.position.set(z.center[0], 0.06, z.center[1]);
         root.add(podiumRim);
 
         const podiumTop = new THREE.Mesh(
-          new THREE.CylinderGeometry(z.radius, z.radius, 0.16, 36),
-          new THREE.MeshStandardMaterial({ color: 0x4c392a, roughness: 0.68 })
+          new THREE.CylinderGeometry(z.radius, z.radius, 0.14, 36),
+          rugMat
         );
-        podiumTop.position.set(z.center[0], 0.08, z.center[1]);
+        podiumTop.position.set(z.center[0], 0.07, z.center[1]);
         root.add(podiumTop);
 
-        const lamp = new THREE.PointLight(new THREE.Color(z.color), 0.72, 9);
-        lamp.position.set(z.center[0], 3.8, z.center[1]);
-        root.add(lamp);
-
-        const lblMesh = this.createFloorZoneLabelMesh(z.label.toUpperCase(), z.color, 2.5, 0.36);
-        lblMesh.position.set(z.center[0], 0.168, z.center[1] + 1.5);
+        const lblMesh = this.createFloorZoneLabelMesh(z.label.toUpperCase(), '#D9A441', 1.85, 0.26);
+        lblMesh.position.set(z.center[0], 0.146, z.center[1] + 1.55);
         root.add(lblMesh);
       } else {
         const [w, d] = z.size;
-        const floorPool = new THREE.Mesh(
-          new THREE.PlaneGeometry(w * 1.14, d * 1.14),
-          new THREE.MeshBasicMaterial({ map: haloTex, transparent: true, depthWrite: false })
-        );
-        floorPool.rotation.x = -Math.PI / 2;
-        floorPool.position.set(z.center[0], 0.013, z.center[1]);
-        root.add(floorPool);
+        const rugMesh = new THREE.Mesh(this.geos.box1, rugMat);
+        rugMesh.scale.set(w, 0.012, d);
+        rugMesh.position.set(z.center[0], 0.006, z.center[1]);
+        rugMesh.receiveShadow = true;
+        root.add(rugMesh);
 
         const outlineGroup = new THREE.Group();
-        outlineGroup.position.set(z.center[0], 0.018, z.center[1]);
-        const lineMat = new THREE.MeshBasicMaterial({
-          color: new THREE.Color(z.color),
-          transparent: true,
-          opacity: 0.84
-        });
-        const barN = new THREE.Mesh(this.geos.box1, lineMat);
-        barN.scale.set(w, 0.02, 0.06);
+        outlineGroup.position.set(z.center[0], 0.014, z.center[1]);
+        const barN = new THREE.Mesh(this.geos.box1, borderMat);
+        barN.scale.set(w, 0.008, 0.03);
         barN.position.set(0, 0, -d * 0.5);
-        const barS = new THREE.Mesh(this.geos.box1, lineMat);
-        barS.scale.set(w, 0.02, 0.06);
+        const barS = new THREE.Mesh(this.geos.box1, borderMat);
+        barS.scale.set(w, 0.008, 0.03);
         barS.position.set(0, 0, d * 0.5);
-        const barW = new THREE.Mesh(this.geos.box1, lineMat);
-        barW.scale.set(0.06, 0.02, d);
+        const barW = new THREE.Mesh(this.geos.box1, borderMat);
+        barW.scale.set(0.03, 0.008, d);
         barW.position.set(-w * 0.5, 0, 0);
-        const barE = new THREE.Mesh(this.geos.box1, lineMat);
-        barE.scale.set(0.06, 0.02, d);
+        const barE = new THREE.Mesh(this.geos.box1, borderMat);
+        barE.scale.set(0.03, 0.008, d);
         barE.position.set(w * 0.5, 0, 0);
         outlineGroup.add(barN, barS, barW, barE);
         root.add(outlineGroup);
 
-        const lamp = new THREE.PointLight(new THREE.Color(z.color), 0.48, 10);
-        lamp.position.set(z.center[0], 4.0, z.center[1]);
-        root.add(lamp);
-
-        const lblW = Math.min(w - 0.4, 4.3);
-        const lblMesh = this.createFloorZoneLabelMesh(z.label.toUpperCase(), z.color, lblW, 0.4);
-        lblMesh.position.set(z.center[0], 0.026, z.center[1] + d * 0.5 - 0.34);
+        const lblW = Math.min(w - 0.8, 3.0);
+        const lblMesh = this.createFloorZoneLabelMesh(z.label.toUpperCase(), '#8FA3C4', lblW, 0.28);
+        lblMesh.position.set(z.center[0], 0.018, z.center[1] + d * 0.5 - 0.28);
         root.add(lblMesh);
       }
     });
   }
 
-  createFloorZoneLabelMesh(text, accentHex = '#F2A541', scaleX = 6.2, scaleZ = 0.58) {
+  createFloorZoneLabelMesh(text, accentHex = '#8FA3C4', scaleX = 3.0, scaleZ = 0.28) {
     const canvas = document.createElement('canvas');
     canvas.width = 768;
     canvas.height = 76;
     const ctx = canvas.getContext('2d');
 
-    ctx.fillStyle = 'rgba(28, 21, 16, 0.92)';
+    ctx.fillStyle = 'rgba(19, 31, 54, 0.86)';
     ctx.strokeStyle = accentHex;
-    ctx.lineWidth = 4;
+    ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.roundRect(6, 6, 756, 64, 12);
+    ctx.roundRect(6, 6, 756, 64, 10);
     ctx.fill();
     ctx.stroke();
 
-    ctx.fillStyle = '#FAF4EB';
-    ctx.font = 'bold 24px "Jost", "Space Grotesk", sans-serif';
+    ctx.fillStyle = '#EEF2F7';
+    ctx.font = '600 22px "Poppins", "Segoe UI", sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(text, 384, 38);
@@ -703,19 +698,19 @@ export class DepartmentOfficeBuilder {
 
       const ctrl = p.isBrain
         ? buildJuanseBrainUnit({
-            rootGroup: this.categoryGroups.core,
-            personData: p,
-            mats: this.mats,
-            registerPickable: registerPick
-          })
+          rootGroup: this.categoryGroups.core,
+          personData: p,
+          mats: this.mats,
+          registerPickable: registerPick
+        })
         : buildProceduralExecutivePerson({
-            rootGroup: this.categoryGroups.core,
-            personData: p,
-            index: idx,
-            zoneColor: zColor,
-            mats: this.mats,
-            registerPickable: registerPick
-          });
+          rootGroup: this.categoryGroups.core,
+          personData: p,
+          index: idx,
+          zoneColor: zColor,
+          mats: this.mats,
+          registerPickable: registerPick
+        });
 
       this.personControllers.set(p.id, ctrl);
       this.stageMeshes.set(p.id, ctrl.root);
@@ -735,6 +730,31 @@ export class DepartmentOfficeBuilder {
       steps17: wf.steps17,
       flowStages: wf.flowStages,
       personById: this.personById
+    });
+    this.setFlowVisibility({
+      flowViewActive: this.flowViewActive,
+      selectedActorId: this.selectedActorFlowId
+    });
+  }
+
+  setFlowVisibility({ flowViewActive = false, selectedActorId = null } = {}) {
+    this.flowViewActive = Boolean(flowViewActive);
+    this.selectedActorFlowId = selectedActorId || null;
+    if (!this.floorFlowGroup) return;
+
+    if (!this.flowViewActive && !this.selectedActorFlowId) {
+      this.floorFlowGroup.visible = false;
+      return;
+    }
+    this.floorFlowGroup.visible = true;
+    this.floorFlowGroup.children.forEach((child) => {
+      if (!this.selectedActorFlowId) {
+        child.visible = true;
+      } else {
+        const from = child.userData?.fromActor;
+        const to = child.userData?.toActor;
+        child.visible = from === this.selectedActorFlowId || to === this.selectedActorFlowId;
+      }
     });
   }
 
@@ -848,8 +868,9 @@ export class DepartmentOfficeBuilder {
       const resp = await fetch('/__panel-agentes/loop.json', { cache: 'no-store' });
       if (!resp.ok) return;
       const loopJson = await resp.json();
-      const piso =
-        (loopJson.pisos || []).find((p) => p.id === 'ai-engineering') || loopJson.pisos?.[0];
+      const pisoId = this.data.pisoId || 'ai-engineering';
+      const piso = (loopJson.pisos || []).find((p) => p.id === pisoId);
+      if (!piso) return;
       const corrida = piso?.orquestaciones?.[0]?.corrida || null;
       if (corrida && typeof corrida === 'object' && corrida.paso_actual) {
         this.flowState.isLiveRun = true;
@@ -872,12 +893,12 @@ export class DepartmentOfficeBuilder {
     consoleGroup.position.set(cx, 0, cz);
     consoleGroup.userData = { stageId: 'zona-puesto-mando' };
 
-    const pedestal = new THREE.Mesh(this.geos.box1, this.mats.wallAccent);
+    const pedestal = new THREE.Mesh(this.geos.box1, this.mats.darkFrame);
     pedestal.scale.set(2.35, 0.86, 0.82);
     pedestal.position.set(0, 0.43, 0);
     consoleGroup.add(pedestal);
 
-    const trim = new THREE.Mesh(this.geos.box1, this.mats.accentGlow);
+    const trim = new THREE.Mesh(this.geos.box1, this.mats.deskMetal);
     trim.scale.set(2.4, 0.05, 0.86);
     trim.position.set(0, 0.87, 0);
     consoleGroup.add(trim);
@@ -894,14 +915,14 @@ export class DepartmentOfficeBuilder {
       btnCanvas.height = 160;
       const bctx = btnCanvas.getContext('2d');
 
-      bctx.fillStyle = '#1E1611';
+      bctx.fillStyle = '#0B1526';
       bctx.fillRect(0, 0, 160, 160);
-      bctx.strokeStyle = '#F2A541';
-      bctx.lineWidth = 6;
+      bctx.strokeStyle = '#42A9F2';
+      bctx.lineWidth = 5;
       bctx.strokeRect(6, 6, 148, 148);
-      drawCommandIconCanvas(bctx, btn.iconId, 80, 62, 44, '#E8C26A');
-      bctx.fillStyle = '#FAF4EB';
-      bctx.font = 'bold 18px "JetBrains Mono", Consolas, monospace';
+      drawCommandIconCanvas(bctx, btn.iconId, 80, 62, 44, '#42A9F2');
+      bctx.fillStyle = '#EEF2F7';
+      bctx.font = 'bold 18px "Poppins", sans-serif';
       bctx.textAlign = 'center';
       bctx.fillText(btn.label.toUpperCase().slice(0, 11), 80, 134);
 
@@ -910,8 +931,8 @@ export class DepartmentOfficeBuilder {
 
       const btnMat = new THREE.MeshStandardMaterial({
         map: btnTex,
-        emissive: new THREE.Color(0xf2a541),
-        emissiveIntensity: idx === 0 ? 0.48 : 0.14,
+        emissive: new THREE.Color(0x42a9f2),
+        emissiveIntensity: idx === 0 ? 0.25 : 0.04,
         roughness: 0.35
       });
 
@@ -937,7 +958,7 @@ export class DepartmentOfficeBuilder {
 
   buildMainGiantWallScreen() {
     const screenGroup = new THREE.Group();
-    screenGroup.position.set(-2.0, 3.35, -9.82);
+    screenGroup.position.set(-2.2, 3.35, -10.22);
     screenGroup.userData = {
       stageId: 'zona-pantalla-gigante',
       isGiantScreenWall: true
@@ -948,10 +969,10 @@ export class DepartmentOfficeBuilder {
     backing.userData = { isGiantScreenWall: true };
     screenGroup.add(backing);
 
-    const glowBorder = new THREE.Mesh(this.geos.box1, this.mats.accentGlow);
-    glowBorder.scale.set(12.35, 4.84, 0.08);
-    glowBorder.position.set(0, 0, -0.03);
-    screenGroup.add(glowBorder);
+    const frameRim = new THREE.Mesh(this.geos.box1, this.mats.deskMetal);
+    frameRim.scale.set(12.32, 4.82, 0.08);
+    frameRim.position.set(0, 0, -0.03);
+    screenGroup.add(frameRim);
 
     const canvas = document.createElement('canvas');
     canvas.width = 1280;
@@ -975,17 +996,16 @@ export class DepartmentOfficeBuilder {
     this.giantScreen = { canvas, ctx, tex, group: screenGroup, mesh: screenMesh };
     this.categoryGroups.core.add(screenGroup);
     this.stageMeshes.set('zona-pantalla-gigante', screenGroup);
-    this.nodePositionMap.set('zona-pantalla-gigante', new THREE.Vector3(-2.0, 3.35, -9.5));
+    this.nodePositionMap.set('zona-pantalla-gigante', new THREE.Vector3(-2.2, 3.35, -9.8));
   }
 
   /**
    * Construye la pantalla en la pared con el letrero «PANEL PARA AGENTES DEL PROYECTO»
-   * en el Muro Norte a la derecha de la Pantalla Gigante (X = +7.10, Y = 3.35, Z = -9.82).
-   * Dimensiones: 4.20 m × 2.50 m (sin tapar la Pantalla Gigante ni el semimuro de vidrio).
+   * en el Muro Norte a la derecha de la Pantalla Gigante (X = +8.20, Y = 3.35, Z = -10.22).
    */
   buildProjectAgentsWallScreen() {
     const panelGroup = new THREE.Group();
-    panelGroup.position.set(7.1, 3.35, -9.82);
+    panelGroup.position.set(8.2, 3.35, -10.22);
     panelGroup.userData = {
       stageId: 'zona-panel-agentes-proyecto',
       isProjectAgentsPanelWall: true
@@ -999,14 +1019,14 @@ export class DepartmentOfficeBuilder {
     };
     panelGroup.add(backing);
 
-    const glowBorder = new THREE.Mesh(this.geos.box1, this.mats.accentGlow);
-    glowBorder.scale.set(4.2, 2.5, 0.08);
-    glowBorder.position.set(0, 0, -0.02);
-    glowBorder.userData = {
+    const frameRim = new THREE.Mesh(this.geos.box1, this.mats.deskMetal);
+    frameRim.scale.set(4.2, 2.5, 0.08);
+    frameRim.position.set(0, 0, -0.02);
+    frameRim.userData = {
       stageId: 'zona-panel-agentes-proyecto',
       isProjectAgentsPanelWall: true
     };
-    panelGroup.add(glowBorder);
+    panelGroup.add(frameRim);
 
     const canvas = document.createElement('canvas');
     canvas.width = 768;
@@ -1043,7 +1063,7 @@ export class DepartmentOfficeBuilder {
 
     this.categoryGroups.core.add(panelGroup);
     this.stageMeshes.set('zona-panel-agentes-proyecto', panelGroup);
-    this.nodePositionMap.set('zona-panel-agentes-proyecto', new THREE.Vector3(7.1, 3.35, -9.5));
+    this.nodePositionMap.set('zona-panel-agentes-proyecto', new THREE.Vector3(8.2, 3.35, -9.8));
 
     // Cargar resumen del JSON una sola vez para pintar los botones en el cartel 3D
     this.refreshProjectAgentsWallScreen();
@@ -1054,9 +1074,8 @@ export class DepartmentOfficeBuilder {
     const res = await this.panelAgentesRepo.load();
     if (!res || !res.data || !this.projectAgentsWallScreen) return;
 
-    const dept =
-      (res.data.departamentos || []).find((d) => d.id === 'ai-engineering') ||
-      res.data.departamentos?.[0];
+    const pisoId = this.data.pisoId || 'ai-engineering';
+    const dept = (res.data.departamentos || []).find((d) => d.id === pisoId);
     const pasos = dept?.orquestaciones?.[0]?.pasos;
     if (Array.isArray(pasos) && pasos.length > 0 && this.personById.size > 0) {
       this.applyWorkflowSteps(pasos);
@@ -1095,12 +1114,13 @@ export class DepartmentOfficeBuilder {
     if (normMode === 'repo' && deliv.repositoryUrl && String(deliv.repositoryUrl).trim() !== '') {
       return String(deliv.repositoryUrl).trim();
     }
+    const pisoId = this.data.pisoId || 'ai-engineering';
     if (normMode === 'metrics') {
-      return urls.metrics || '/informes/metricas-ai-engineering.html';
+      return urls.metrics || `/informes/metricas-${pisoId}.html`;
     }
     return (
       urls[normMode] ||
-      `/informes/entregable-ai-engineering.html#${normMode === 'deliverable' ? 'entregable' : normMode}`
+      `/informes/entregable-${pisoId}.html#${normMode === 'deliverable' ? 'entregable' : normMode}`
     );
   }
 
@@ -1134,102 +1154,6 @@ export class DepartmentOfficeBuilder {
   }
 
   // ==========================================================================
-  // ZONA 3: CENTRO DE JUEGOS CONECTADO (INSTANCEDMESH OPTIMIZADO)
-  // ==========================================================================
-
-  buildGameCenterWing() {
-    const gameGroup = new THREE.Group();
-    gameGroup.userData = { stageId: 'zona-centro-juegos' };
-
-    const stations = [
-      { x: 14.0, z: -7.2, rotY: 0 },
-      { x: 19.0, z: -7.2, rotY: 0 },
-      { x: 16.8, z: 4.8, rotY: Math.PI }
-    ];
-
-    const credenzaInst = new THREE.InstancedMesh(this.geos.box1, this.mats.wallAccent, stations.length);
-    const tvFrameInst = new THREE.InstancedMesh(this.geos.box1, this.mats.darkFrame, stations.length);
-    const dockInst = new THREE.InstancedMesh(this.geos.box1, this.mats.darkFrame, stations.length);
-    const joyCyanInst = new THREE.InstancedMesh(this.geos.box1, this.mats.switchCyan, stations.length);
-    const joyCoralInst = new THREE.InstancedMesh(this.geos.box1, this.mats.switchCoral, stations.length);
-    const sofaInst = new THREE.InstancedMesh(
-      this.geos.box1,
-      this.mats.loungeSofa,
-      this.gameCenterSeats.length
-    );
-
-    const dummy = new THREE.Object3D();
-
-    stations.forEach((st, idx) => {
-      // Mueble bajo instanciado
-      dummy.position.set(st.x, 0.28, st.z);
-      dummy.rotation.set(0, st.rotY, 0);
-      dummy.scale.set(3.2, 0.55, 0.7);
-      dummy.updateMatrix();
-      credenzaInst.setMatrixAt(idx, dummy.matrix);
-
-      // Marco de TV instanciado
-      dummy.position.set(st.x, 1.65, st.z);
-      dummy.rotation.set(0, st.rotY, 0);
-      dummy.scale.set(3.1, 1.8, 0.1);
-      dummy.updateMatrix();
-      tvFrameInst.setMatrixAt(idx, dummy.matrix);
-
-      const canvas = document.createElement('canvas');
-      canvas.width = 420;
-      canvas.height = 240;
-      const ctx = canvas.getContext('2d');
-      const tex = new THREE.CanvasTexture(canvas);
-      tex.colorSpace = THREE.SRGBColorSpace;
-
-      const tvScreen = new THREE.Mesh(
-        this.geos.plane1,
-        new THREE.MeshBasicMaterial({ map: tex })
-      );
-      tvScreen.scale.set(2.96, 1.66, 1);
-      const zOff = st.rotY === 0 ? 0.06 : -0.06;
-      tvScreen.position.set(st.x, 1.65, st.z + zOff);
-      tvScreen.rotation.y = st.rotY;
-      gameGroup.add(tvScreen);
-
-      this.gameCenterScreens.push({ canvas, ctx, tex, stationIdx: idx });
-
-      dummy.position.set(st.x, 0.68, st.z);
-      dummy.rotation.set(0, st.rotY, 0);
-      dummy.scale.set(0.36, 0.22, 0.12);
-      dummy.updateMatrix();
-      dockInst.setMatrixAt(idx, dummy.matrix);
-
-      dummy.position.set(st.x - 0.22, 0.68, st.z);
-      dummy.scale.set(0.08, 0.2, 0.1);
-      dummy.updateMatrix();
-      joyCyanInst.setMatrixAt(idx, dummy.matrix);
-
-      dummy.position.set(st.x + 0.22, 0.68, st.z);
-      dummy.scale.set(0.08, 0.2, 0.1);
-      dummy.updateMatrix();
-      joyCoralInst.setMatrixAt(idx, dummy.matrix);
-    });
-
-    this.gameCenterSeats.forEach((seat, sIdx) => {
-      dummy.position.set(seat.pos.x, 0.34, seat.pos.z);
-      dummy.rotation.set(0, 0, 0);
-      dummy.scale.set(0.95, 0.56, 0.9);
-      dummy.updateMatrix();
-      sofaInst.setMatrixAt(sIdx, dummy.matrix);
-    });
-
-    [credenzaInst, tvFrameInst, dockInst, joyCyanInst, joyCoralInst, sofaInst].forEach((inst) => {
-      inst.instanceMatrix.needsUpdate = true;
-      gameGroup.add(inst);
-    });
-
-    this.categoryGroups.support.add(gameGroup);
-    this.stageMeshes.set('zona-centro-juegos', gameGroup);
-    this.nodePositionMap.set('zona-centro-juegos', new THREE.Vector3(16.5, 1.5, -1.5));
-  }
-
-  // ==========================================================================
   // DECORACIÓN PROPIA DE AI ENGINEERING (LIMPIA Y ORDENADA POR ZONA)
   // ==========================================================================
 
@@ -1237,23 +1161,27 @@ export class DepartmentOfficeBuilder {
     const group = this.categoryGroups.infra;
     const dummy = new THREE.Object3D();
 
-    // 1. Letrero de neón sobrio sobre el Centro de Juegos en #4b8dff
+    // 1. Único letrero de neón: «AI ENGINEERING Y LLMOPS» en el muro norte
     const neonCanvas = document.createElement('canvas');
-    neonCanvas.width = 1024;
-    neonCanvas.height = 140;
+    neonCanvas.width = 896;
+    neonCanvas.height = 128;
     const nctx = neonCanvas.getContext('2d');
-    nctx.fillStyle = '#070b14';
-    nctx.fillRect(0, 0, 1024, 140);
-    nctx.strokeStyle = '#4b8dff';
+    nctx.fillStyle = '#0B1526';
+    nctx.fillRect(0, 0, 896, 128);
+    nctx.strokeStyle = '#42A9F2';
     nctx.lineWidth = 4;
-    nctx.strokeRect(8, 8, 1008, 124);
-    nctx.fillStyle = '#f8fafc';
-    nctx.font = 'bold 46px "Space Grotesk", "Segoe UI", sans-serif';
+    nctx.strokeRect(8, 8, 880, 112);
+    nctx.fillStyle = '#EEF2F7';
     nctx.textAlign = 'center';
-    nctx.fillText('AI ENGINEERING · DEVMINUS', 512, 74);
-    nctx.fillStyle = '#93c5fd';
-    nctx.font = 'bold 18px "JetBrains Mono", Consolas, monospace';
-    nctx.fillText('CENTRO DE JUEGOS · NINTENDO SWITCH 2 · GTA 6 · RECREACIÓN ESTILIZADA', 512, 114);
+    nctx.textBaseline = 'middle';
+    const neonText = (this.theme.neonSignText || this.theme.departmentTitle || this.data.name || 'AI Engineering y LLMOps').toUpperCase();
+    let neonFontSize = 42;
+    nctx.font = `bold ${neonFontSize}px "Poppins", "Segoe UI", sans-serif`;
+    while (nctx.measureText(neonText).width > 830 && neonFontSize > 22) {
+      neonFontSize -= 2;
+      nctx.font = `bold ${neonFontSize}px "Poppins", "Segoe UI", sans-serif`;
+    }
+    nctx.fillText(neonText, 448, 66);
 
     const neonTex = new THREE.CanvasTexture(neonCanvas);
     neonTex.colorSpace = THREE.SRGBColorSpace;
@@ -1261,46 +1189,19 @@ export class DepartmentOfficeBuilder {
       this.geos.plane1,
       new THREE.MeshBasicMaterial({ map: neonTex })
     );
-    neonSign.scale.set(8.4, 1.15, 1);
-    neonSign.position.set(16.5, 4.85, -9.85);
+    neonSign.scale.set(5.2, 0.75, 1);
+    neonSign.position.set(8.2, 5.25, -10.22);
+    neonSign.name = 'officeNeonSign';
     group.add(neonSign);
+    this.neonSignMesh = neonSign;
 
-    // 2. Tres Pizarras en el muro oeste (Sala de Trabajo)
-    (this.theme.whiteboards || []).forEach((wb, idx) => {
-      const wbCanvas = createWhiteboardCanvas(wb, this.theme);
-      const wbTex = new THREE.CanvasTexture(wbCanvas);
-      wbTex.colorSpace = THREE.SRGBColorSpace;
-      const wbMesh = new THREE.Mesh(
-        this.geos.plane1,
-        new THREE.MeshBasicMaterial({ map: wbTex })
-      );
-      wbMesh.scale.set(2.8, 1.75, 1);
-      wbMesh.position.set(-14.85, 2.55, -5.2 + idx * 4.2);
-      wbMesh.rotation.y = Math.PI * 0.5;
-      group.add(wbMesh);
-    });
-
-    // 3. Tres cuadros de redes neuronales en el muro este
-    const artTitles = ['TRANSFORMER ATTENTION', 'RAG VECTOR LATENT SPACE', 'MULTI-AGENT HARNESS'];
-    artTitles.forEach((title, idx) => {
-      const artCanvas = createWallArtCanvas(title, this.theme.accentHex);
-      const artTex = new THREE.CanvasTexture(artCanvas);
-      artTex.colorSpace = THREE.SRGBColorSpace;
-      const artMesh = new THREE.Mesh(
-        this.geos.plane1,
-        new THREE.MeshBasicMaterial({ map: artTex })
-      );
-      artMesh.scale.set(1.5, 1.9, 1);
-      artMesh.position.set(22.85, 2.7, -5.0 + idx * 4.5);
-      artMesh.rotation.y = -Math.PI * 0.5;
-      group.add(artMesh);
-    });
-
-    // 4. Racks de servidores alineados en la esquina noroeste
+    // 2. Racks de servidores alineados en la esquina noroeste (cómputo del piso)
     const rackCount = 4;
     const rackInst = new THREE.InstancedMesh(this.geos.box1, this.mats.serverRack, rackCount);
+    rackInst.castShadow = true;
+    rackInst.receiveShadow = true;
     for (let r = 0; r < rackCount; r++) {
-      dummy.position.set(-13.6 + r * 1.15, 1.4, -8.8);
+      dummy.position.set(-15.0 + r * 1.15, 1.4, -9.2);
       dummy.rotation.set(0, 0, 0);
       dummy.scale.set(0.95, 2.8, 0.95);
       dummy.updateMatrix();
@@ -1319,13 +1220,13 @@ export class DepartmentOfficeBuilder {
     let ledIdx = 0;
     for (let r = 0; r < rackCount; r++) {
       for (let row = 0; row < 6; row++) {
-        dummy.position.set(-13.6 + r * 1.15 - 0.25, 0.55 + row * 0.34, -8.31);
+        dummy.position.set(-15.0 + r * 1.15 - 0.25, 0.55 + row * 0.34, -8.71);
         dummy.scale.set(0.18, 0.04, 0.02);
         dummy.updateMatrix();
         this.serverLedInstanced.setMatrixAt(ledIdx, dummy.matrix);
         this.serverLedInstanced.setColorAt(
           ledIdx,
-          new THREE.Color(row % 2 === 0 ? 0x4b8dff : 0x22c55e)
+          new THREE.Color(row % 2 === 0 ? 0x42a9f2 : 0x22c55e)
         );
         ledIdx++;
       }
@@ -1336,16 +1237,17 @@ export class DepartmentOfficeBuilder {
     }
     group.add(this.serverLedInstanced);
 
-    // 5. Plantas perimetrales (InstancedMesh)
+    // 3. Solo un par de plantas sobrias en el perímetro (sin estorbar pasillos)
     const plantCoords = [
-      [-14.0, 8.2],
-      [8.8, -8.5],
-      [8.8, 8.2],
-      [21.8, -8.5],
-      [21.8, 8.2]
+      [-15.6, 5.4],
+      [15.6, -7.8]
     ];
     const potInst = new THREE.InstancedMesh(this.geos.cyl1, this.mats.plantPot, plantCoords.length);
     const leafInst = new THREE.InstancedMesh(this.geos.sphere1, this.mats.plantLeaf, plantCoords.length);
+    potInst.castShadow = true;
+    potInst.receiveShadow = true;
+    leafInst.castShadow = true;
+    leafInst.receiveShadow = true;
     plantCoords.forEach(([px, pz], idx) => {
       dummy.position.set(px, 0.32, pz);
       dummy.scale.set(0.32, 0.64, 0.32);
@@ -1417,9 +1319,10 @@ export class DepartmentOfficeBuilder {
     const proj = new THREE.Vector3();
     const zones = this.theme.zones || {};
 
-    return this.allPeople.map((p) => {
+    return this.allPeople.map((p, idx) => {
       const ctrl = this.personControllers.get(p.id);
-      const yHead = ctrl?.isBrain ? 2.25 : p.standing ? 2.16 : 1.84;
+      const staggerY = (idx % 2) * 0.14;
+      const yHead = (ctrl?.isBrain ? 2.2 : p.standing ? 2.15 : 1.82) + staggerY;
       proj.set(p.deskPos[0], yHead, p.deskPos[1]);
       proj.project(camera);
 
@@ -1432,9 +1335,12 @@ export class DepartmentOfficeBuilder {
       return {
         id: p.id,
         shortName: p.shortName,
+        shortRole: p.shortRole || (p.isJuanse ? 'Aprueba' : ''),
         model: p.model || 'sonnet',
         isJuanse: Boolean(p.isJuanse),
-        zoneColor: p.isJuanse ? '#E8C26A' : zones[p.zone]?.color || p.color || '#F2A541',
+        isLeader: p.id === (this.data.leader?.id || 'lider-ai-engineering'),
+        deskZ: p.deskPos[1],
+        zoneColor: p.isJuanse ? '#D9A441' : zones[p.zone]?.color || p.color || '#42A9F2',
         stepNumsText: nums.join(' · '),
         status: stInfo.status,
         stateLabel: stInfo.label,
@@ -1444,6 +1350,54 @@ export class DepartmentOfficeBuilder {
         isActive: p.id === activeFocusId
       };
     });
+  }
+
+  getProjectedWallScreenRects(camera, viewportW, viewportH) {
+    if (!camera || !viewportW || !viewportH) return [];
+    const rects = [];
+    const corner = new THREE.Vector3();
+    const addBoxRect = (cx, cy, cz, w, h, pad = 12) => {
+      const hw = w * 0.5;
+      const hh = h * 0.5;
+      const pts = [
+        [cx - hw, cy - hh, cz],
+        [cx + hw, cy - hh, cz],
+        [cx - hw, cy + hh, cz],
+        [cx + hw, cy + hh, cz]
+      ];
+      let minX = Infinity;
+      let maxX = -Infinity;
+      let minY = Infinity;
+      let maxY = -Infinity;
+      let valid = false;
+      pts.forEach(([x, y, z]) => {
+        corner.set(x, y, z).project(camera);
+        if (corner.z <= 1) valid = true;
+        const sx = (corner.x * 0.5 + 0.5) * viewportW;
+        const sy = (-corner.y * 0.5 + 0.5) * viewportH;
+        minX = Math.min(minX, sx);
+        maxX = Math.max(maxX, sx);
+        minY = Math.min(minY, sy);
+        maxY = Math.max(maxY, sy);
+      });
+      if (valid) {
+        rects.push({
+          left: minX - pad,
+          top: minY - pad,
+          right: maxX + pad,
+          bottom: maxY + pad
+        });
+      }
+    };
+    if (this.giantScreen?.group) {
+      const gPos = this.giantScreen.group.position;
+      addBoxRect(gPos.x, gPos.y, gPos.z, 12.4, 4.9, 10);
+    }
+    if (this.projectAgentsWallScreen?.group) {
+      const pPos = this.projectAgentsWallScreen.group.position;
+      addBoxRect(pPos.x, pPos.y, pPos.z, 4.3, 2.6, 10);
+    }
+    return rects;
   }
 
   registerZoneStageTargets() {
@@ -1472,7 +1426,7 @@ export class DepartmentOfficeBuilder {
   }
 
   // ==========================================================================
-  // SECUENCIA CREADOR (JUAN) -> LÍDER (ORION) -> EQUIPO + CENTRO DE JUEGOS
+  // SECUENCIA CREADOR (JUAN) -> LÍDER (ORION) -> EQUIPO
   // ==========================================================================
 
   startCreatorOrder(promptObj, elapsed = 0) {
@@ -1511,8 +1465,8 @@ export class DepartmentOfficeBuilder {
       customTargets && customTargets.length
         ? customTargets
         : matchedTargets.length
-        ? matchedTargets
-        : [
+          ? matchedTargets
+          : [
             'evaluador-ia',
             'ingeniero-herramientas-mcp',
             'ingeniero-prompts',
@@ -1610,21 +1564,20 @@ export class DepartmentOfficeBuilder {
       const stInfo = snapshot.byId.get(pid) || { status: 'waiting' };
       const status = stInfo.status;
 
-      if (ctrl.chairHaloMat && ctrl.floorRingMat) {
+      if (ctrl.chestLightMat) {
         if (status === 'working' || status === 'deciding') {
-          const pulse = 0.5 + 0.5 * Math.sin(elapsed * 5.2 + ctrl.phaseOffset);
-          ctrl.chairHaloMat.opacity = 0.34 + 0.24 * pulse;
-          ctrl.floorRingMat.opacity = 0.58 + 0.32 * pulse;
+          ctrl.chestLightMat.color.set('#22C55E');
+          ctrl.chestLightMat.emissive.set('#22C55E');
+          ctrl.chestLightMat.emissiveIntensity = 0.85;
         } else if (status === 'waiting_juanse') {
-          const slowPulse = 0.5 + 0.5 * Math.sin(elapsed * 3.0);
-          ctrl.chairHaloMat.opacity = 0.24 + 0.1 * slowPulse;
-          ctrl.floorRingMat.opacity = 0.44 + 0.14 * slowPulse;
-        } else if (status === 'done') {
-          ctrl.chairHaloMat.opacity = 0.16;
-          ctrl.floorRingMat.opacity = 0.28;
+          ctrl.chestLightMat.color.set('#FFB020');
+          ctrl.chestLightMat.emissive.set('#FFB020');
+          ctrl.chestLightMat.emissiveIntensity = 0.85;
         } else {
-          ctrl.chairHaloMat.opacity = 0.015;
-          ctrl.floorRingMat.opacity = 0.04;
+          const baseCol = ctrl.agentAccent || '#8FA3C4';
+          ctrl.chestLightMat.color.set(baseCol);
+          ctrl.chestLightMat.emissive.set(baseCol);
+          ctrl.chestLightMat.emissiveIntensity = status === 'done' ? 0.35 : 0.18;
         }
       }
 
@@ -1725,33 +1678,47 @@ export class DepartmentOfficeBuilder {
         }
       }
     });
+
+    if (this._aquariumController) {
+      this._aquariumController.update(elapsed);
+    }
+
+    if (this._backendDualMonitorsController) {
+      this._backendDualMonitorsController.update(elapsed);
+    }
+
+    if (this._backendVariantController?.update) {
+      this._backendVariantController.update(elapsed);
+    }
+
+    if (this._ciberseguridadCeilingGroup) {
+      // Ocultar plafón en vista aérea alta (y > 6.5) para vista en planta idéntica a Frontend
+      this._ciberseguridadCeilingGroup.visible = this.activeCamera ? this.activeCamera.position.y < 6.5 : false;
+    }
   }
 
   /**
    * Devuelve el estado vivo de una persona/puesto para la barra lateral y ficha.
    */
   getAgentLiveStatus(agentId) {
-    if (agentId === 'zona-centro-juegos') {
-      return { code: 'break', label: 'SWITCH 2 · ACTIVO', dotColor: '#F2A541' };
-    }
     const { snapshot } = this.getWorkflowSnapshot();
     const stInfo = snapshot.byId.get(agentId);
     if (!stInfo) {
-      return { code: 'waiting', label: 'EN ESPERA', dotColor: '#94a3b8' };
+      return { code: 'waiting', label: 'EN ESPERA', dotColor: '#8FA3C4' };
     }
     if (stInfo.status === 'working') {
-      return { code: 'working', label: stInfo.label.toUpperCase(), dotColor: '#F2A541' };
+      return { code: 'working', label: stInfo.label.toUpperCase(), dotColor: '#22C55E' };
     }
     if (stInfo.status === 'deciding') {
-      return { code: 'deciding', label: stInfo.label.toUpperCase(), dotColor: '#E8C26A' };
+      return { code: 'deciding', label: stInfo.label.toUpperCase(), dotColor: '#FFB020' };
     }
     if (stInfo.status === 'waiting_juanse') {
-      return { code: 'waiting_juanse', label: 'ESPERANDO A JUANSE', dotColor: '#FCD34D' };
+      return { code: 'waiting_juanse', label: 'ESPERANDO A JUANSE', dotColor: '#FFB020' };
     }
     if (stInfo.status === 'done') {
-      return { code: 'done', label: 'TERMINÓ ✓', dotColor: '#10B981' };
+      return { code: 'done', label: 'TERMINÓ ✓', dotColor: '#22C55E' };
     }
-    return { code: 'waiting', label: 'EN ESPERA', dotColor: '#94a3b8' };
+    return { code: 'waiting', label: 'EN ESPERA', dotColor: '#8FA3C4' };
   }
 
   buildNormalizedSnapshot(elapsed) {
@@ -1787,14 +1754,23 @@ export class DepartmentOfficeBuilder {
       output: st.actorLabel || st.output || 'flujo'
     }));
 
+    const totalSteps = steps17.length || (this.data.graphSteps || []).length || (this.data.pisoId === 'frontend-ux' ? 12 : this.data.pisoId === 'backend-apis' ? 13 : 17);
     const waveSummary =
       curSteps.length > 1
-        ? `Pasos ${curSteps[0].num}–${curSteps[curSteps.length - 1].num}/17 · ${curSteps[0].wave} (${curSteps.length} agentes)`
+        ? `Pasos ${curSteps[0].num}–${curSteps[curSteps.length - 1].num}/${totalSteps} · ${curSteps[0].wave} (${curSteps.length} agentes)`
         : curSteps[0]
-          ? `Paso ${curSteps[0].num}/17 · ${curSteps[0].label} (${curSteps[0].actorLabel})`
-          : 'Grafo 17 pasos';
+          ? `Paso ${curSteps[0].num}/${totalSteps} · ${curSteps[0].label} (${curSteps[0].actorLabel})`
+          : `Grafo ${totalSteps} pasos`;
+
+    const leaderId = this.data.leader?.id || 'lider-ai-engineering';
+    const pisoId = this.data.pisoId || 'ai-engineering';
+    const deptName = this.data.name || this.data.departmentName || 'AI Engineering y LLMOps';
+    const departmentTitle = this.theme.departmentTitle || this.theme.neonSignText || deptName;
 
     return {
+      pisoId,
+      departmentName: deptName,
+      departmentTitle,
       isSimulated: !this.flowState.isLiveRun,
       sourceName: this.flowState.isLiveRun ? 'Corrida en vivo (loop.json)' : 'Simulación · Studio Arena',
       sourceBadge: this.flowState.isLiveRun ? 'CORRIDA EN VIVO' : 'SIMULACIÓN · SIN CORRIDAS REALES',
@@ -1805,7 +1781,7 @@ export class DepartmentOfficeBuilder {
       orchestration: {
         waveLabel: waveSummary,
         activeInstruction:
-          this.creatorState.promptObj?.text || 'Coordinando especialistas de AI Engineering...'
+          this.creatorState.promptObj?.text || `Coordinando especialistas de ${deptName}...`
       },
       loop: {
         iteration: 1,
@@ -1816,20 +1792,20 @@ export class DepartmentOfficeBuilder {
         correctionLoops: this.data.correctionLoops || [],
         traceEvents: (this.data.initialTraceEvents || []).slice(0, 6).map((ev, idx) => ({
           tipo: ev.tipo || 'paso_terminado',
-          agente: ev.agente || 'lider-ai-engineering',
+          agente: ev.agente || leaderId,
           detalle: ev.resumen || ev.detalle || `Paso ${ev.paso || 'eval'} completado`,
           duracion_ms: ev.duracion_ms || 420 + idx * 115,
           ok: ev.tipo !== 'correccion'
         }))
       },
       repo: {
-        workingCopy: this.data.simulatedRepo?.name || 'devminus-suite / copia-trabajo-aie',
-        branch: this.data.simulatedRepo?.branch || 'feat/ai-engineering-rag-mcp-v1',
+        workingCopy: this.data.simulatedRepo?.name || `devminus-suite / copia-trabajo-${pisoId}`,
+        branch: this.data.simulatedRepo?.branch || `feat/${pisoId}-v1`,
         pullRequest: {
           id: this.data.simulatedRepo?.prNumber || 'PR #142',
-          title: this.data.simulatedRepo?.prTitle || 'feat(ai-engineering): RAG + MCP + Evals',
+          title: this.data.simulatedRepo?.prTitle || `feat(${pisoId}): entrega v1`,
           status: this.data.simulatedRepo?.prStatus || 'CHECKS PASSING',
-          approvals: 'Evaluador · Seguridad y costos'
+          approvals: this.data.simulatedRepo?.approvals || 'Revisión técnica'
         },
         recentCommits: this.data.simulatedRepo?.recentCommits || [],
         touchedFiles: this.data.simulatedRepo?.touchedFiles || []
@@ -1873,18 +1849,6 @@ export class DepartmentOfficeBuilder {
       );
       this.giantScreen.tex.needsUpdate = true;
     }
-
-    this.gameCenterScreens.forEach((gs) => {
-      drawGameCenterScreen(
-        gs.ctx,
-        gs.canvas.width,
-        gs.canvas.height,
-        gs.stationIdx,
-        this.theme,
-        elapsed
-      );
-      gs.tex.needsUpdate = true;
-    });
   }
 
   setScreenMode(modeId) {
@@ -1908,15 +1872,62 @@ export class DepartmentOfficeBuilder {
   }
 
   setTimeOfDay(preset) {
-    if (preset === 'day') {
-      this.scene.background = new THREE.Color(0x3a2c22);
-      if (this.scene.fog) this.scene.fog.color.setHex(0x3a2c22);
+    if (preset === 'sunset') {
+      const col = 0x9b826a;
+      this.scene.background = new THREE.Color(col);
+      if (this.scene.fog) this.scene.fog.color.setHex(col);
+      if (this.officeHemiLight) this.officeHemiLight.intensity = 0.65;
+      if (this.officeMainLight) {
+        this.officeMainLight.color.set(0xffcf9e);
+        this.officeMainLight.intensity = 1.1;
+        this.officeMainLight.position.set(-14, 10, 7);
+      }
+      if (this.officeFillLight) this.officeFillLight.intensity = 0.25;
+      if (this.windowPaneMat) {
+        this.windowPaneMat.color.set(0xffcf9e);
+        this.windowPaneMat.emissive.set(0xe09f62);
+        this.windowPaneMat.emissiveIntensity = 0.24;
+      }
     } else if (preset === 'night') {
-      this.scene.background = new THREE.Color(0x1f1711);
-      if (this.scene.fog) this.scene.fog.color.setHex(0x1f1711);
+      const col = 0x111827;
+      this.scene.background = new THREE.Color(col);
+      if (this.scene.fog) this.scene.fog.color.setHex(col);
+      if (this.officeHemiLight) this.officeHemiLight.intensity = 0.48;
+      if (this.officeMainLight) {
+        this.officeMainLight.color.set(0xb8ccee);
+        this.officeMainLight.intensity = 0.72;
+        this.officeMainLight.position.set(-6, 15, 8);
+      }
+      if (this.officeFillLight) this.officeFillLight.intensity = 0.42;
+      if (this.windowPaneMat) {
+        this.windowPaneMat.color.set(0x334155);
+        this.windowPaneMat.emissive.set(0x1e293b);
+        this.windowPaneMat.emissiveIntensity = 0.1;
+      }
     } else {
+      // Mediodía realista predeterminado
       this.scene.background = new THREE.Color(this.theme.palette.background);
       if (this.scene.fog) this.scene.fog.color.setHex(this.theme.palette.fog);
+      if (this.officeHemiLight) this.officeHemiLight.intensity = 0.88;
+      if (this.officeMainLight) {
+        this.officeMainLight.color.set(0xfffaf2);
+        this.officeMainLight.intensity = 1.18;
+        this.officeMainLight.position.set(-10, 16, 9);
+      }
+      if (this.officeFillLight) this.officeFillLight.intensity = 0.35;
+      if (this.windowPaneMat) {
+        this.windowPaneMat.color.set(0xe2e8f0);
+        this.windowPaneMat.emissive.set(0xdbeafe);
+        this.windowPaneMat.emissiveIntensity = 0.16;
+      }
+    }
+
+    if (this._skylineController) {
+      this._skylineController.redraw(preset);
+    }
+
+    if (this._backendVariantController) {
+      this._backendVariantController.setTimeOfDay(preset);
     }
   }
 
@@ -1929,7 +1940,7 @@ export class DepartmentOfficeBuilder {
     if (grp) grp.visible = visible;
   }
 
-  setRoofCutaway() {}
+  setRoofCutaway() { }
 
   isHelicopterFlying() {
     return false;
@@ -1939,7 +1950,7 @@ export class DepartmentOfficeBuilder {
     return null;
   }
 
-  launchHelicopterTour() {}
+  launchHelicopterTour() { }
 }
 
 /**

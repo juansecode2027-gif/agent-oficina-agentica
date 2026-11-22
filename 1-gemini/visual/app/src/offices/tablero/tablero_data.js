@@ -363,7 +363,7 @@ export const BASELINE_DEPARTMENTS = [
   {
     id: 'ai-engineering',
     folio: '05',
-    name: 'AI Engineering',
+    name: 'AI Engineering y LLMOps',
     summary: 'La fábrica que construye a los demás agentes.',
     color: '#7C5CF2',
     opus: 3,
@@ -375,7 +375,7 @@ export const BASELINE_DEPARTMENTS = [
     progress: { fichas: true, proceso: true, permisos: true, loops: true },
     agents: [
       {
-        name: 'Líder AI Engineering',
+        name: 'Líder AI Engineering y LLMOps',
         group: 'Coordina',
         model: 'opus',
         fn: 'Coordina la fábrica de agentes: reparte el encargo, junta los trabajos y presenta el plan a Juanse.',
@@ -493,12 +493,12 @@ export const BASELINE_DEPARTMENTS = [
     ],
     lanes: [
       {
-        title: 'Proceso de AI Engineering (17 pasos)',
+        title: 'Proceso de AI Engineering y LLMOps (17 pasos)',
         steps: [
           { num: 1, name: 'escaneo', actor: 'Analista de IA' },
-          { num: 2, name: 'preguntas', actor: 'Líder AI Engineering' },
+          { num: 2, name: 'preguntas', actor: 'Líder AI Engineering y LLMOps' },
           { num: 3, name: 'responder preguntas', actor: 'Juanse', kind: 'juanse' },
-          { num: 4, name: 'plan', actor: 'Líder AI Engineering' },
+          { num: 4, name: 'plan', actor: 'Líder AI Engineering y LLMOps' },
           { num: 5, name: 'diseno', actor: 'Arquitecto de agentes y orquestación' },
           { num: 6, name: 'linea base', actor: 'Evaluador de IA' },
           { num: 7, name: 'modelo', actor: 'Modelo y costo', group: 'ola-1', optional: true },
@@ -510,7 +510,7 @@ export const BASELINE_DEPARTMENTS = [
           { num: 13, name: 'orquestacion', actor: 'Orquestación', optional: true },
           { num: 14, name: 'evaluacion', actor: 'Evaluador de IA', group: 'revisar', kind: 'revision' },
           { num: 15, name: 'seguridad costos', actor: 'Revisor de seguridad y costos de IA', group: 'revisar', kind: 'revision' },
-          { num: 16, name: 'resumen', actor: 'Líder AI Engineering' },
+          { num: 16, name: 'resumen', actor: 'Líder AI Engineering y LLMOps' },
           { num: 17, name: 'aprobacion', actor: 'Juanse', kind: 'juanse' }
         ]
       }
@@ -659,8 +659,8 @@ export const BASELINE_DEPARTMENTS = [
   {
     id: 'devops-cloud',
     folio: '07',
-    name: 'DevOps y LLMOps',
-    summary: 'Despliegue y operación.',
+    name: 'DevOps y LLMOps de producción',
+    summary: 'Despliegue y operación. El LLMOps de producción llega cuando haya una aplicación con IA publicada.',
     color: '#8FA3C4',
     empty: true,
     opus: 0,
@@ -711,9 +711,9 @@ function mergeLiveDepartment(baseDept, liveDept) {
     const prev = existingByName.get(String(liveAg.nombre || '').toLowerCase());
     const loopArr = Array.isArray(liveAg.loops)
       ? [1, 2, 3, 4].map((n) => {
-          const found = liveAg.loops.find((l) => Number(l.n) === n);
-          return normalizeLoopState(found?.estado);
-        })
+        const found = liveAg.loops.find((l) => Number(l.n) === n);
+        return normalizeLoopState(found?.estado);
+      })
       : prev?.loops;
 
     const toolCount = Array.isArray(liveAg.arnes?.herramientas)
@@ -745,22 +745,22 @@ function mergeLiveDepartment(baseDept, liveDept) {
 
   const lanes = Array.isArray(liveDept.orquestaciones) && liveDept.orquestaciones.length
     ? liveDept.orquestaciones.map((orq) => ({
-        title: `Proceso de ${liveDept.nombre || baseDept.name} (${(orq.pasos || []).length} pasos)`,
-        steps: (orq.pasos || []).map((st, idx) => {
-          const actorIds = Array.isArray(st.agentes) ? st.agentes : [];
-          const actorName = st.tipo === 'aprobacion'
-            ? 'Juanse'
-            : actorIds.map((aid) => agentNameById.get(aid) || aid).join(', ') || 'Equipo';
-          return {
-            num: idx + 1,
-            name: String(st.nombre || st.id).replace(/-/g, ' '),
-            actor: actorName,
-            kind: st.tipo === 'aprobacion' ? 'juanse' : st.tipo === 'revision' ? 'revision' : undefined,
-            group: st.grupo_paralelo || undefined,
-            optional: Boolean(st.opcional)
-          };
-        })
-      }))
+      title: `Proceso de ${liveDept.nombre || baseDept.name} (${(orq.pasos || []).length} pasos)`,
+      steps: (orq.pasos || []).map((st, idx) => {
+        const actorIds = Array.isArray(st.agentes) ? st.agentes : [];
+        const actorName = st.tipo === 'aprobacion'
+          ? 'Juanse'
+          : actorIds.map((aid) => agentNameById.get(aid) || aid).join(', ') || 'Equipo';
+        return {
+          num: idx + 1,
+          name: String(st.nombre || st.id).replace(/-/g, ' '),
+          actor: actorName,
+          kind: st.tipo === 'aprobacion' ? 'juanse' : st.tipo === 'revision' ? 'revision' : undefined,
+          group: st.grupo_paralelo || undefined,
+          optional: Boolean(st.opcional)
+        };
+      })
+    }))
     : baseDept.lanes;
 
   const opusCount = mergedAgents.filter((a) => a.model === 'opus').length;

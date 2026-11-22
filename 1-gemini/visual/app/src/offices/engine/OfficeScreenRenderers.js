@@ -6,9 +6,8 @@
  * - Pantalla Gigante de Pared en 6 modos (Entregable, Arnés, Orquestación,
  *   Bucle, Repositorio, Métricas) con resumen visual limpio (3–4 bloques grandes)
  *   y botón "Abrir informe completo ↗".
- * - Pantalla del Creador (Juan), 3 monitores del Líder (Orion), 12 monitores
- *   individuales de especialistas (1 cifra gigante + 1 ícono grande) y
- *   pantallas del Centro de Juegos ("GTA 6 · recreación estilizada").
+ * - Pantalla del Creador (Juan), 3 monitores del Líder (Orion) y 12 monitores
+ *   individuales de especialistas (1 cifra gigante + 1 ícono grande).
  *
  * REGLA DE ARQUITECTURA:
  * - Ningún renderizador conoce de dónde vienen los datos; recibe únicamente el
@@ -79,19 +78,9 @@ export function drawGiantWallScreen(ctx, w, h, mode, snapshot, theme, elapsed) {
   ctx.arc(26, 30, 7, 0, Math.PI * 2);
   ctx.fill();
 
-  ctx.fillStyle = '#f8fafc';
-  ctx.font = 'bold 20px "Space Grotesk", "Segoe UI", sans-serif';
-  ctx.fillText('DEVMINUS · AI ENGINEERING · PANTALLA DE ENTREGABLE Y PROCESO', 44, 26);
-
-  // Ajuste 4: Rotulado explícito de "DATOS SIMULADOS" y nombre de la fuente activa
-  const sourceName = snapshot.sourceName || 'SimulatedHarnessDataSource (3-claude/arnes v1.1)';
-  const simPrefix = snapshot.isSimulated !== false ? 'DATOS SIMULADOS' : 'TRAZA REAL EN VIVO';
-  ctx.fillStyle = '#93c5fd';
-  ctx.font = 'bold 12px "JetBrains Mono", Consolas, monospace';
-  ctx.fillText(`${simPrefix} · FUENTE ACTIVA: ${sourceName}`, 44, 47);
-
   // Sello superior derecho con estado de fuente
   const badgeLabel = snapshot.isSimulated !== false ? 'MODO: DATOS SIMULADOS' : 'MODO: TRAZA REAL';
+  ctx.font = 'bold 12px "JetBrains Mono", Consolas, monospace';
   const badgeW = ctx.measureText(badgeLabel).width + 28;
   drawBadge(
     ctx,
@@ -105,20 +94,39 @@ export function drawGiantWallScreen(ctx, w, h, mode, snapshot, theme, elapsed) {
     28
   );
 
+  ctx.fillStyle = '#f8fafc';
+  const deptTitle = (snapshot.departmentTitle || snapshot.departmentName || snapshot.deptName || 'AI Engineering y LLMOps').toUpperCase();
+  const fullTitle = `DEVMINUS · ${deptTitle} · PANTALLA DE ENTREGABLE Y PROCESO`;
+  let titleFontSize = 20;
+  ctx.font = `bold ${titleFontSize}px "Space Grotesk", "Segoe UI", sans-serif`;
+  const maxTitleW = w - badgeW - 70;
+  while (ctx.measureText(fullTitle).width > maxTitleW && titleFontSize > 13) {
+    titleFontSize -= 1;
+    ctx.font = `bold ${titleFontSize}px "Space Grotesk", "Segoe UI", sans-serif`;
+  }
+  ctx.fillText(fullTitle, 44, 26);
+
+  // Ajuste 4: Rotulado explícito de "DATOS SIMULADOS" y nombre de la fuente activa
+  const sourceName = snapshot.sourceName || 'SimulatedHarnessDataSource (3-claude/arnes v1.1)';
+  const simPrefix = snapshot.isSimulated !== false ? 'DATOS SIMULADOS' : 'TRAZA REAL EN VIVO';
+  ctx.fillStyle = '#93c5fd';
+  ctx.font = 'bold 12px "JetBrains Mono", Consolas, monospace';
+  ctx.fillText(`${simPrefix} · FUENTE ACTIVA: ${sourceName}`, 44, 47);
+
   const normMode =
     mode === 'entregable'
       ? 'deliverable'
       : mode === 'arnes'
-      ? 'harness'
-      : mode === 'orquestacion'
-      ? 'orchestration'
-      : mode === 'bucle'
-      ? 'loop'
-      : mode === 'repositorio'
-      ? 'repo'
-      : mode === 'metricas'
-      ? 'metrics'
-      : mode || 'deliverable';
+        ? 'harness'
+        : mode === 'orquestacion'
+          ? 'orchestration'
+          : mode === 'bucle'
+            ? 'loop'
+            : mode === 'repositorio'
+              ? 'repo'
+              : mode === 'metricas'
+                ? 'metrics'
+                : mode || 'deliverable';
 
   // Barra de pestañas de los 6 modos
   const modes = [
@@ -187,18 +195,18 @@ function drawFooterReportBar(ctx, w, h, normMode, snapshot) {
     normMode === 'repo' && snapshot.deliverable?.repositoryUrl
       ? snapshot.deliverable.repositoryUrl
       : snapshot.deliverable?.urlsByMode?.[normMode] ||
-        '/informes/entregable-ai-engineering.html';
+      (snapshot.pisoId ? `/informes/entregable-${snapshot.pisoId}.html` : '/informes/entregable-ai-engineering.html');
 
   ctx.fillStyle = '#94a3b8';
   ctx.font = '12px "JetBrains Mono", Consolas, monospace';
   ctx.fillText(
-    `DESTINO WEB AL HACER CLIC EN LA PANTALLA: ${targetUrl} (nueva pestaña)`,
+    `DESTINO AL HACER CLIC: Dashboard Oficial DevMinus Dubai (Modelo A) ↗`,
     24,
     footY + 23
   );
 
-  // Botón esquina inferior derecha "Abrir informe completo ↗"
-  const btnText = 'ABRIR INFORME COMPLETO ↗';
+  // Botón esquina inferior derecha "ENTRAR AL DASHBOARD ↗"
+  const btnText = 'ENTRAR AL DASHBOARD ↗';
   ctx.font = 'bold 13px "JetBrains Mono", Consolas, monospace';
   const btnW = ctx.measureText(btnText).width + 28;
   const btnX = w - btnW - 24;
@@ -267,103 +275,69 @@ function drawDeliverableMode(ctx, x, y, w, h, snapshot, elapsed) {
 }
 
 function drawDeliverableBuildingState(ctx, x, y, w, h, deliv, elapsed) {
-  // Columna izquierda (44%): Barra de progreso grande, etapa actual, vuelta y vista previa (`previewImage`)
-  const leftW = Math.floor(w * 0.44);
-  const rightX = x + leftW + 14;
-  const rightW = w - leftW - 14;
+  // Columna izquierda (42%): Ícono grande + Cifra de avance protagonista y barra limpia
+  const leftW = Math.floor(w * 0.42);
+  const rightX = x + leftW + 16;
+  const rightW = w - leftW - 16;
 
   roundRectPath(ctx, x, y, leftW, h, 10);
-  ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
   ctx.fill();
-  ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
-  ctx.lineWidth = 1.4;
+  ctx.strokeStyle = 'rgba(66, 169, 242, 0.4)';
+  ctx.lineWidth = 1.5;
   ctx.stroke();
 
-  // 1. Progreso grande + Vuelta actual
-  ctx.fillStyle = '#38bdf8';
-  ctx.font = 'bold 12px "JetBrains Mono", Consolas, monospace';
-  ctx.fillText('AVANCE DE CONSTRUCCIÓN EN COPIA DE TRABAJO', x + 16, y + 24);
+  drawCommandIconCanvas(ctx, 'deliverable', x + 54, y + 66, 30, '#42A9F2');
 
-  ctx.fillStyle = '#f8fafc';
-  ctx.font = 'bold 34px "Space Grotesk", sans-serif';
-  ctx.fillText(`${deliv.progressPct}%`, x + 16, y + 62);
+  ctx.fillStyle = '#EEF2F7';
+  ctx.font = 'bold 58px "Poppins", "Space Grotesk", sans-serif';
+  ctx.fillText(`${deliv.progressPct}%`, x + 104, y + 84);
 
-  ctx.fillStyle = '#cbd5e1';
-  ctx.font = 'bold 14px "JetBrains Mono", Consolas, monospace';
-  ctx.fillText(`VUELTA ${deliv.currentLoop} DE ${deliv.maxLoops}`, x + 125, y + 46);
-  ctx.fillStyle = '#94a3b8';
-  ctx.font = '12px "Space Grotesk", sans-serif';
-  ctx.fillText((deliv.activeStage || '').slice(0, 46), x + 125, y + 65);
+  ctx.fillStyle = '#42A9F2';
+  ctx.font = 'bold 16px "IBM Plex Mono", monospace';
+  ctx.fillText(`VUELTA ${deliv.currentLoop} / ${deliv.maxLoops}`, x + 104, y + 114);
 
-  // Barra de progreso
-  const barX = x + 16;
-  const barY = y + 76;
-  const barW = leftW - 32;
+  const barX = x + 22;
+  const barY = y + 136;
+  const barW = leftW - 44;
   roundRectPath(ctx, barX, barY, barW, 14, 7);
   ctx.fillStyle = '#1e293b';
   ctx.fill();
   roundRectPath(ctx, barX, barY, Math.max(18, Math.floor((barW * deliv.progressPct) / 100)), 14, 7);
-  ctx.fillStyle = '#38bdf8';
+  ctx.fillStyle = '#42A9F2';
   ctx.fill();
 
-  // 2. Recuadro `previewImage` (Separado de anatomy según Ajuste 1)
-  const prevY = y + 102;
-  const prevH = 98;
-  roundRectPath(ctx, barX, prevY, barW, prevH, 8);
-  ctx.fillStyle = '#070b14';
-  ctx.fill();
-  ctx.strokeStyle = 'rgba(75, 141, 255, 0.4)';
-  ctx.stroke();
+  ctx.fillStyle = '#8FA3C4';
+  ctx.font = '600 15px "Poppins", "Space Grotesk", sans-serif';
+  ctx.fillText((deliv.activeStage || 'Construcción en copia de trabajo').slice(0, 44), barX, y + 184);
 
-  ctx.fillStyle = '#93c5fd';
-  ctx.font = 'bold 11px "JetBrains Mono", Consolas, monospace';
-  ctx.fillText(
-    `VISTA PREVIA (previewImage): ${deliv.previewImage?.caption?.slice(0, 44) || 'Maqueta en vivo'}`,
-    barX + 12,
-    prevY + 18
-  );
-
-  // Maqueta visual en canvas del entregable en construcción
-  const nodes = ['INGESTA RAG', 'ROUTER SONNET/OPUS', 'MCP CATÁLOGO', 'EVALS 96.8%'];
-  const nw = Math.floor((barW - 44) / 4);
+  // 4 módulos clave de estado en una fila visual legible a distancia
+  const nodes = ['RAG', 'ROUTER', 'MCP', 'EVALS'];
+  const nw = Math.floor((barW - 24) / 4);
   nodes.forEach((n, idx) => {
-    const nx = barX + 12 + idx * (nw + 6);
-    const ny = prevY + 32;
+    const nx = barX + idx * (nw + 8);
+    const ny = y + 210;
     const lit = idx <= deliv.currentLoop;
-    roundRectPath(ctx, nx, ny, nw, 52, 6);
-    ctx.fillStyle = lit ? 'rgba(56, 189, 248, 0.18)' : 'rgba(30, 41, 59, 0.6)';
+    roundRectPath(ctx, nx, ny, nw, 78, 8);
+    ctx.fillStyle = lit ? 'rgba(66, 169, 242, 0.16)' : 'rgba(19, 31, 54, 0.72)';
     ctx.fill();
-    ctx.strokeStyle = lit ? '#38bdf8' : '#334155';
+    ctx.strokeStyle = lit ? '#42A9F2' : '#1F2F4D';
+    ctx.lineWidth = 1.5;
     ctx.stroke();
 
-    ctx.fillStyle = lit ? '#f8fafc' : '#64748b';
-    ctx.font = 'bold 10px "JetBrains Mono", Consolas, monospace';
-    ctx.fillText(n, nx + 6, ny + 24);
-    ctx.fillStyle = lit ? '#4ade80' : '#f59e0b';
-    ctx.fillText(lit ? '● ACTIVO' : '◌ EN COLA', nx + 6, ny + 41);
+    ctx.fillStyle = lit ? '#EEF2F7' : '#8FA3C4';
+    ctx.font = 'bold 15px "Poppins", sans-serif';
+    ctx.fillText(n, nx + 12, ny + 34);
+    ctx.fillStyle = lit ? '#22C55E' : '#8FA3C4';
+    ctx.font = '600 13px "IBM Plex Mono", monospace';
+    ctx.fillText(lit ? 'ACTIVO' : 'COLA', nx + 12, ny + 58);
   });
 
-  // 3. Qué cambió en cada vuelta del bucle
-  ctx.fillStyle = '#94a3b8';
-  ctx.font = 'bold 11px "JetBrains Mono", Consolas, monospace';
-  ctx.fillText('CAMBIOS POR VUELTA DEL BUCLE:', barX, prevY + prevH + 20);
-
-  (deliv.iterationChanges || []).slice(0, 3).forEach((it, idx) => {
-    const iy = prevY + prevH + 38 + idx * 22;
-    const done = it.loop <= deliv.currentLoop;
-    ctx.fillStyle = done ? '#4ade80' : '#64748b';
-    ctx.font = 'bold 11px "JetBrains Mono", Consolas, monospace';
-    ctx.fillText(done ? '✓' : '·', barX, iy);
-    ctx.fillStyle = done ? '#e2e8f0' : '#64748b';
-    ctx.font = '11px "Space Grotesk", sans-serif';
-    ctx.fillText(it.summary.slice(0, 62), barX + 16, iy);
-  });
-
-  // Columna derecha (56%): Los 4 bloques encendiéndose a medida que cada agente construye su parte
+  // Columna derecha (58%): 4 bloques grandes y legibles sin párrafos pequeños
   const blocks = deliv.anatomy?.blocks || [];
   const cols = 2;
   const rows = 2;
-  const gap = 10;
+  const gap = 12;
   const cardW = Math.floor((rightW - gap) / cols);
   const cardH = Math.floor((h - gap) / rows);
 
@@ -377,46 +351,42 @@ function drawDeliverableBuildingState(ctx, x, y, w, h, deliv, elapsed) {
     const pulseBorder = idx === deliv.currentLoop ? 0.5 + Math.sin(elapsed * 5) * 0.5 : 1;
 
     roundRectPath(ctx, bx, by, cardW, cardH, 10);
-    ctx.fillStyle = isLit ? 'rgba(15, 23, 42, 0.94)' : 'rgba(15, 23, 42, 0.55)';
+    ctx.fillStyle = isLit ? 'rgba(19, 31, 54, 0.94)' : 'rgba(15, 23, 42, 0.6)';
     ctx.fill();
-    ctx.strokeStyle = isLit ? blk.color || '#4b8dff' : 'rgba(100, 116, 139, 0.3)';
-    ctx.lineWidth = idx === deliv.currentLoop ? 2.2 * pulseBorder + 0.8 : 1.5;
+    ctx.strokeStyle = isLit ? '#42A9F2' : '#1F2F4D';
+    ctx.lineWidth = idx === deliv.currentLoop ? 2 * pulseBorder + 0.8 : 1.5;
     ctx.stroke();
 
-    // Cabecera del bloque
-    ctx.fillStyle = blk.color || '#4b8dff';
-    ctx.fillRect(bx, by + 8, 5, cardH - 16);
+    ctx.fillStyle = isLit ? '#42A9F2' : '#334155';
+    ctx.fillRect(bx, by + 10, 5, cardH - 20);
 
-    ctx.fillStyle = '#f8fafc';
-    ctx.font = 'bold 13px "Space Grotesk", sans-serif';
-    ctx.fillText(blk.title, bx + 14, by + 22);
+    ctx.fillStyle = '#EEF2F7';
+    ctx.font = 'bold 16px "Poppins", "Space Grotesk", sans-serif';
+    ctx.fillText(blk.title, bx + 16, by + 34);
 
-    ctx.fillStyle = '#93c5fd';
-    ctx.font = '11px "JetBrains Mono", Consolas, monospace';
-    ctx.fillText(`Responsable: ${blk.owner}`, bx + 14, by + 39);
+    ctx.fillStyle = '#8FA3C4';
+    ctx.font = '600 13px "Poppins", sans-serif';
+    ctx.fillText(blk.owner, bx + 16, by + 58);
+
+    const subCount = (blk.subcomponents || []).length;
+    ctx.fillStyle = isLit ? '#22C55E' : '#8FA3C4';
+    ctx.font = 'bold 28px "Poppins", "Space Grotesk", sans-serif';
+    ctx.fillText(`${subCount}`, bx + 16, by + cardH - 24);
+    ctx.fillStyle = '#8FA3C4';
+    ctx.font = '600 13px "Poppins", sans-serif';
+    ctx.fillText('componentes', bx + 44, by + cardH - 27);
 
     drawBadge(
       ctx,
-      bx + cardW - 108,
-      by + 8,
-      isLit ? 'CONSTRUYENDO' : 'PENDIENTE',
-      isLit ? '#e0f2fe' : '#94a3b8',
-      isLit ? 'rgba(2, 132, 199, 0.32)' : 'rgba(30, 41, 59, 0.7)',
-      isLit ? '#38bdf8' : null,
-      9,
-      20
+      bx + cardW - 116,
+      by + cardH - 44,
+      isLit ? 'ACTIVO' : 'PENDIENTE',
+      isLit ? '#08121E' : '#8FA3C4',
+      isLit ? '#22C55E' : 'rgba(19, 31, 54, 0.85)',
+      isLit ? '#22C55E' : '#1F2F4D',
+      11,
+      24
     );
-
-    // Subcomponentes como chips pequeños debajo del bloque
-    (blk.subcomponents || []).slice(0, 4).forEach((sub, sIdx) => {
-      const cy = by + 50 + sIdx * 21;
-      roundRectPath(ctx, bx + 14, cy, cardW - 26, 18, 4);
-      ctx.fillStyle = isLit ? 'rgba(30, 41, 59, 0.9)' : 'rgba(15, 23, 42, 0.5)';
-      ctx.fill();
-      ctx.fillStyle = isLit ? '#e2e8f0' : '#64748b';
-      ctx.font = '11px "JetBrains Mono", Consolas, monospace';
-      ctx.fillText(`• ${sub}`, bx + 20, cy + 13);
-    });
   });
 }
 
@@ -558,8 +528,8 @@ function drawHarnessMode(ctx, x, y, w, h, snapshot) {
     ctx.strokeStyle = ag.isDispatched
       ? '#4b8dff'
       : ag.inBreak
-      ? 'rgba(148,163,184,0.22)'
-      : 'rgba(75,141,255,0.32)';
+        ? 'rgba(148,163,184,0.22)'
+        : 'rgba(75,141,255,0.32)';
     ctx.lineWidth = ag.isDispatched ? 2 : 1.2;
     ctx.stroke();
 
@@ -572,8 +542,8 @@ function drawHarnessMode(ctx, x, y, w, h, snapshot) {
     const stateText = ag.inBreak
       ? 'EN PAUSA (JUEGOS)'
       : ag.isDispatched
-      ? 'EJECUTANDO OLA'
-      : 'TRABAJANDO';
+        ? 'EJECUTANDO OLA'
+        : 'TRABAJANDO';
 
     ctx.fillStyle = stateColor;
     ctx.beginPath();
@@ -623,8 +593,8 @@ function drawOrchestrationMode(ctx, x, y, w, h, snapshot, elapsed) {
     ctx.strokeStyle = ag.isDispatched
       ? '#4b8dff'
       : active
-      ? 'rgba(148,163,184,0.35)'
-      : 'rgba(100,116,139,0.15)';
+        ? 'rgba(148,163,184,0.35)'
+        : 'rgba(100,116,139,0.15)';
     ctx.lineWidth = ag.isDispatched ? 2.6 : 1.2;
     ctx.beginPath();
     ctx.moveTo(cx, cy);
@@ -1024,18 +994,6 @@ export function drawAgentMonitor(ctx, w, h, agentConfig, agentState) {
   ctx.font = 'bold 13px "JetBrains Mono", Consolas, monospace';
   ctx.fillText((agentConfig.chipLabel || agentConfig.displayName).toUpperCase(), 16, 28);
 
-  if (inBreak) {
-    drawCommandIconCanvas(ctx, 'loop', 62, 108, 34, '#f59e0b');
-    ctx.fillStyle = '#f59e0b';
-    ctx.font = 'bold 34px "Space Grotesk", sans-serif';
-    ctx.fillText('PAUSA', 118, 114);
-    ctx.fillStyle = '#cbd5e1';
-    ctx.font = '12px "JetBrains Mono", Consolas, monospace';
-    ctx.fillText('CENTRO DE JUEGOS', 118, 140);
-    ctx.restore();
-    return;
-  }
-
   // 1 Ícono grande a la izquierda + 1 Cifra gigante a la derecha
   drawCommandIconCanvas(ctx, agentConfig.monitorKind || 'harness', 60, 106, 36, color);
 
@@ -1055,84 +1013,6 @@ export function drawAgentMonitor(ctx, w, h, agentConfig, agentState) {
   ctx.fillRect(16, h - 14, w - 32, 6);
   ctx.fillStyle = color;
   ctx.fillRect(16, h - 14, Math.floor((w - 32) * 0.82), 6);
-
-  ctx.restore();
-}
-
-// ============================================================================
-// 4. PANTALLAS DEL CENTRO DE JUEGOS (NINTENDO SWITCH 2 · GTA 6 ESTILIZADO)
-// ============================================================================
-
-export function drawGameCenterScreen(ctx, w, h, stationIdx, _theme, elapsed) {
-  ctx.save();
-
-  const sky = ctx.createLinearGradient(0, 0, 0, h * 0.58);
-  sky.addColorStop(0, '#1e1b4b');
-  sky.addColorStop(0.45, '#7e22ce');
-  sky.addColorStop(0.8, '#f97316');
-  sky.addColorStop(1, '#facc15');
-  ctx.fillStyle = sky;
-  ctx.fillRect(0, 0, w, h * 0.58);
-
-  const sunX = w * 0.5;
-  const sunY = h * 0.36;
-  ctx.fillStyle = '#fde047';
-  ctx.beginPath();
-  ctx.arc(sunX, sunY, 44, 0, Math.PI * 2);
-  ctx.fill();
-
-  ctx.fillStyle = '#0f172a';
-  const buildings = [28, 52, 38, 68, 46, 74, 42, 58, 36, 62, 48, 32];
-  const bw = w / buildings.length;
-  buildings.forEach((bh, idx) => {
-    ctx.fillRect(idx * bw, h * 0.58 - bh, bw - 2, bh);
-  });
-
-  const horizonY = h * 0.58;
-  ctx.fillStyle = '#111827';
-  ctx.beginPath();
-  ctx.moveTo(0, h);
-  ctx.lineTo(w, h);
-  ctx.lineTo(w * 0.62, horizonY);
-  ctx.lineTo(w * 0.38, horizonY);
-  ctx.closePath();
-  ctx.fill();
-
-  const dashOffset = (elapsed * 6) % 1;
-  ctx.strokeStyle = '#facc15';
-  ctx.lineWidth = 3;
-  for (let i = 0; i < 5; i++) {
-    const t0 = ((i + dashOffset) / 5) ** 1.6;
-    const t1 = Math.min(1, ((i + 0.45 + dashOffset) / 5) ** 1.6);
-    const y0 = horizonY + (h - horizonY) * t0;
-    const y1 = horizonY + (h - horizonY) * t1;
-    ctx.beginPath();
-    ctx.moveTo(w * 0.5, y0);
-    ctx.lineTo(w * 0.5, y1);
-    ctx.stroke();
-  }
-
-  const carShift = Math.sin(elapsed * 2.1 + stationIdx * 1.4) * 36;
-  const carX = w * 0.5 + carShift - 38;
-  const carY = h - 56;
-  roundRectPath(ctx, carX, carY, 76, 30, 8);
-  ctx.fillStyle = stationIdx % 2 === 0 ? '#38bdf8' : '#f43f5e';
-  ctx.fill();
-
-  ctx.fillStyle = '#ef4444';
-  ctx.fillRect(carX + 6, carY + 10, 16, 6);
-  ctx.fillRect(carX + 54, carY + 10, 16, 6);
-
-  roundRectPath(ctx, 12, 10, w - 24, 30, 6);
-  ctx.fillStyle = 'rgba(7, 11, 20, 0.78)';
-  ctx.fill();
-  ctx.fillStyle = '#f8fafc';
-  ctx.font = 'bold 13px "Space Grotesk", sans-serif';
-  ctx.fillText('GTA 6 · recreación estilizada', 22, 29);
-
-  ctx.fillStyle = '#38bdf8';
-  ctx.font = 'bold 11px "JetBrains Mono", Consolas, monospace';
-  ctx.fillText('Nintendo Switch 2', w - 138, 29);
 
   ctx.restore();
 }

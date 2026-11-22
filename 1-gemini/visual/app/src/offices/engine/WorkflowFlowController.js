@@ -69,7 +69,16 @@ function makeFloorWaveTag(text, accentColor) {
   return mesh;
 }
 
-function addFloorArrowSegment(targetGroup, pFrom, pTo, colorHex, yLevel, dashed, curveSide) {
+function addFloorArrowSegment(
+  targetGroup,
+  pFrom,
+  pTo,
+  colorHex,
+  yLevel,
+  dashed,
+  curveSide,
+  actorsMeta = {}
+) {
   const start = new THREE.Vector3(pFrom.x, yLevel, pFrom.z);
   const end = new THREE.Vector3(pTo.x, yLevel, pTo.z);
   const dir = end.clone().sub(start);
@@ -88,7 +97,7 @@ function addFloorArrowSegment(targetGroup, pFrom, pTo, colorHex, yLevel, dashed,
       dashSize: 0.26,
       gapSize: 0.18,
       transparent: true,
-      opacity: 0.44
+      opacity: 0.28
     });
     lineObj = new THREE.Line(geom, mat);
     lineObj.computeLineDistances();
@@ -96,22 +105,24 @@ function addFloorArrowSegment(targetGroup, pFrom, pTo, colorHex, yLevel, dashed,
     const mat = new THREE.LineBasicMaterial({
       color: new THREE.Color(colorHex),
       transparent: true,
-      opacity: 0.56
+      opacity: 0.34
     });
     lineObj = new THREE.Line(geom, mat);
   }
+  lineObj.userData = { ...actorsMeta, isFlowSegment: true };
   targetGroup.add(lineObj);
 
   const cone = new THREE.Mesh(
-    new THREE.ConeGeometry(0.11, 0.26, 8),
+    new THREE.ConeGeometry(0.08, 0.2, 8),
     new THREE.MeshBasicMaterial({
       color: new THREE.Color(colorHex),
       transparent: true,
-      opacity: dashed ? 0.48 : 0.72
+      opacity: dashed ? 0.3 : 0.42
     })
   );
   cone.position.copy(curve.getPoint(0.56));
   cone.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), curve.getTangent(0.56).normalize());
+  cone.userData = { ...actorsMeta, isFlowSegment: true };
   targetGroup.add(cone);
 
   return curve;
@@ -205,8 +216,9 @@ export function rebuildFloorFlowRoute({ floorFlowGroup, steps17, flowStages, per
   if (steps17.length > 0) {
     const p1 = personById.get(steps17[0].actor);
     if (p1) {
-      const b1 = makeFloorStepBadge(String(steps17[0].num), '#F2A541');
+      const b1 = makeFloorStepBadge(String(steps17[0].num), '#42A9F2');
       b1.position.set(p1.deskPos[0] + 0.95, 0.042, p1.deskPos[1] + 0.95);
+      b1.userData = { ...b1.userData, fromActor: steps17[0].actor, toActor: steps17[0].actor, isFlowSegment: true };
       floorFlowGroup.add(b1);
     }
   }
@@ -216,25 +228,29 @@ export function rebuildFloorFlowRoute({ floorFlowGroup, steps17, flowStages, per
     const toStage = flowStages[sIdx + 1];
 
     if (toStage.steps.length > 1) {
-      const anchorFrom = personById.get(fromStage.steps[0].actor);
+      const fromActorId = fromStage.steps[0].actor;
+      const anchorFrom = personById.get(fromActorId);
       if (!anchorFrom) continue;
       toStage.steps.forEach((toStep, bi) => {
         const pTo = personById.get(toStep.actor);
         if (!pTo) return;
         const side = (bi - (toStage.steps.length - 1) / 2) * 0.35;
+        const meta = { fromActor: fromActorId, toActor: toStep.actor };
         const curve = addFloorArrowSegment(
           floorFlowGroup,
           { x: anchorFrom.deskPos[0], z: anchorFrom.deskPos[1] },
           { x: pTo.deskPos[0], z: pTo.deskPos[1] },
-          '#F2A541',
+          '#42A9F2',
           0.036,
           false,
-          side
+          side,
+          meta
         );
         if (curve) {
           const pt = curve.getPoint(0.76);
-          const badge = makeFloorStepBadge(String(toStep.num), '#F2A541');
+          const badge = makeFloorStepBadge(String(toStep.num), '#42A9F2');
           badge.position.set(pt.x, 0.042, pt.z);
+          badge.userData = { ...badge.userData, ...meta, isFlowSegment: true };
           floorFlowGroup.add(badge);
         }
       });
@@ -250,20 +266,23 @@ export function rebuildFloorFlowRoute({ floorFlowGroup, steps17, flowStages, per
           floorFlowGroup,
           { x: pFrom.deskPos[0], z: pFrom.deskPos[1] },
           { x: pTo.deskPos[0], z: pTo.deskPos[1] },
-          '#F2A541',
+          '#42A9F2',
           0.036,
           false,
-          side
+          side,
+          { fromActor: fromStep.actor, toActor: toStep.actor }
         );
       });
-      const anchorFrom = personById.get(fromStage.steps[Math.floor(fromStage.steps.length / 2)].actor);
+      const anchorActor = fromStage.steps[Math.floor(fromStage.steps.length / 2)].actor;
+      const anchorFrom = personById.get(anchorActor);
       if (anchorFrom) {
         const bPt = new THREE.Vector3(anchorFrom.deskPos[0], 0.042, anchorFrom.deskPos[1]).lerp(
           new THREE.Vector3(pTo.deskPos[0], 0.042, pTo.deskPos[1]),
           0.76
         );
-        const badge = makeFloorStepBadge(String(toStep.num), '#F2A541');
+        const badge = makeFloorStepBadge(String(toStep.num), '#42A9F2');
         badge.position.copy(bPt);
+        badge.userData = { ...badge.userData, fromActor: anchorActor, toActor: toStep.actor, isFlowSegment: true };
         floorFlowGroup.add(badge);
       }
     } else {
@@ -273,7 +292,8 @@ export function rebuildFloorFlowRoute({ floorFlowGroup, steps17, flowStages, per
       const pTo = personById.get(toStep.actor);
       if (!pFrom || !pTo) continue;
       const curveSide = toStep.num % 2 === 0 ? 0.55 : -0.55;
-      const segColor = toStep.tipo === 'aprobacion' ? '#E8C26A' : '#F2A541';
+      const segColor = toStep.tipo === 'aprobacion' ? '#D9A441' : '#42A9F2';
+      const meta = { fromActor: fromStep.actor, toActor: toStep.actor };
       const curve = addFloorArrowSegment(
         floorFlowGroup,
         { x: pFrom.deskPos[0], z: pFrom.deskPos[1] },
@@ -281,62 +301,18 @@ export function rebuildFloorFlowRoute({ floorFlowGroup, steps17, flowStages, per
         segColor,
         0.036,
         false,
-        curveSide
+        curveSide,
+        meta
       );
       if (curve) {
         const pt = curve.getPoint(0.75);
         const badge = makeFloorStepBadge(String(toStep.num), segColor);
         badge.position.set(pt.x, 0.042, pt.z);
+        badge.userData = { ...badge.userData, ...meta, isFlowSegment: true };
         floorFlowGroup.add(badge);
       }
     }
   }
-
-  const waveMeta = {
-    'ola-1': { text: 'Ola 1 · pasos 7 a 10', color: '#4ECDC4' },
-    'ola-2': { text: 'Ola 2 · pasos 11 y 12', color: '#6A93E6' },
-    revisar: { text: 'Revisión · pasos 14 y 15', color: '#D97AB8' }
-  };
-
-  flowStages.forEach((st) => {
-    if (!st.parallelGroup || st.steps.length < 2) return;
-    const meta = waveMeta[st.parallelGroup] || {
-      text: `${st.parallelGroup} · pasos ${st.steps[0].num} a ${st.steps[st.steps.length - 1].num}`,
-      color: '#F2A541'
-    };
-    let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
-    st.steps.forEach((s) => {
-      const p = personById.get(s.actor);
-      if (!p) return;
-      minX = Math.min(minX, p.deskPos[0]);
-      maxX = Math.max(maxX, p.deskPos[0]);
-      minZ = Math.min(minZ, p.deskPos[1]);
-      maxZ = Math.max(maxZ, p.deskPos[1]);
-    });
-    if (!Number.isFinite(minX)) return;
-    minX -= 1.35;
-    maxX += 1.35;
-    minZ -= 1.15;
-    maxZ += 1.35;
-
-    const framePts = [
-      new THREE.Vector3(minX, 0.032, minZ),
-      new THREE.Vector3(maxX, 0.032, minZ),
-      new THREE.Vector3(maxX, 0.032, maxZ),
-      new THREE.Vector3(minX, 0.032, maxZ)
-    ];
-    const frameGeo = new THREE.BufferGeometry().setFromPoints(framePts);
-    const frameMat = new THREE.LineBasicMaterial({
-      color: new THREE.Color(meta.color),
-      transparent: true,
-      opacity: 0.72
-    });
-    floorFlowGroup.add(new THREE.LineLoop(frameGeo, frameMat));
-
-    const plaque = makeFloorWaveTag(meta.text, meta.color);
-    plaque.position.set((minX + maxX) * 0.5, 0.046, minZ - 0.34);
-    floorFlowGroup.add(plaque);
-  });
 
   const drawnReturnPairs = new Set();
   steps17.forEach((st) => {
@@ -356,10 +332,11 @@ export function rebuildFloorFlowRoute({ floorFlowGroup, steps17, flowStages, per
         floorFlowGroup,
         { x: pFrom.deskPos[0], z: pFrom.deskPos[1] },
         { x: pTo.deskPos[0], z: pTo.deskPos[1] },
-        ret.cuando === 'rechaza' ? '#E8C26A' : '#C25B9A',
+        '#8FA3C4',
         0.04,
         true,
-        (ri % 2 === 0 ? 1 : -1) * 0.85
+        (ri % 2 === 0 ? 1 : -1) * 0.85,
+        { fromActor: pFrom.id, toActor: pTo.id }
       );
     });
   });
@@ -419,7 +396,7 @@ export function computePersonStatesSnapshot({
         stepNum: apStep?.num || null,
         label: `decidiendo · paso ${apStep?.num || ''}`
       });
-    } else if (isApprovalGate && p.id === 'lider-ai-engineering') {
+    } else if (isApprovalGate && (p.isLeader || p.id === 'lider-ai-engineering' || p.id.startsWith('lider-'))) {
       const apStep = curSteps.find((s) => s.tipo === 'aprobacion') || curSteps[0];
       byId.set(p.id, {
         status: 'waiting_juanse',
