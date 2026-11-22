@@ -20,11 +20,6 @@ export class CampusTopBarVariants {
     this.app = app;
     this.navParam = new URLSearchParams(window.location.search).get('nav'); // '1' | '2' | null
     this.activeMenu = null; // 'campus' | 'departamentos' | 'dashboards' | 'ver' | null
-    this.model2Selection = {
-      category: 'campus',
-      index: 0,
-      item: null
-    };
 
     // Estructura de las 6 zonas del campus
     this.campusZones = [
@@ -111,11 +106,11 @@ export class CampusTopBarVariants {
   }
 
   get isEnabled() {
-    return this.navParam === '1' || this.navParam === '2';
+    return this.app.currentConceptId === 'concept4' || this.navParam === '1' || this.navParam === '2';
   }
 
   get model() {
-    return this.navParam === '2' ? 2 : 1;
+    return 1;
   }
 
   init() {
@@ -173,10 +168,6 @@ export class CampusTopBarVariants {
       navTabs.className = 'flex items-center gap-1.5 shrink-0 bg-white/5 border border-white/10 rounded-xl p-1';
 
       navTabs.innerHTML = `
-        <div class="flex items-center gap-0.5 bg-black/40 border border-white/10 rounded-lg p-0.5 font-mono text-[10px] mr-1">
-          <a href="?concept=concept4&nav=1" class="px-2 py-0.5 rounded transition no-underline ${this.navParam === '1' ? 'bg-amber-500/35 text-amber-300 font-bold border border-amber-400/40' : 'text-slate-400 hover:text-white'}" title="Activar Modelo 1: Menús Grandes">Modelo 1</a>
-          <a href="?concept=concept4&nav=2" class="px-2 py-0.5 rounded transition no-underline ${this.navParam === '2' ? 'bg-sky-500/35 text-sky-300 font-bold border border-sky-400/40' : 'text-slate-400 hover:text-white'}" title="Activar Modelo 2: Lista y Vista Previa">Modelo 2</a>
-        </div>
         <button id="navtab-campus" type="button" class="nav-main-tab px-3 py-1.5 rounded-lg text-xs font-medium text-slate-200 hover:text-white hover:bg-white/10 transition flex items-center gap-1.5 cursor-pointer">
           <span>Campus</span>
           <span class="text-[10px] text-slate-400">▾</span>
@@ -371,31 +362,26 @@ export class CampusTopBarVariants {
     if (!container) return;
 
     container.classList.remove('hidden');
-
-    if (this.model === 1) {
-      this.renderModel1(container, menuKey);
-    } else {
-      this.renderModel2(container, menuKey);
-    }
+    this.renderMenu(container, menuKey);
   }
 
   // =========================================================================
-  // 4. MODELO 1: «BARRA CON MENÚS GRANDES»
+  // 4. MENÚS FLOTANTES DEFINITIVOS (MODELO 1 · MENÚS GRANDES)
   // =========================================================================
 
-  renderModel1(container, menuKey) {
+  renderMenu(container, menuKey) {
     if (menuKey === 'campus') {
-      this.renderModel1Campus(container);
+      this.renderMenuCampus(container);
     } else if (menuKey === 'departamentos') {
-      this.renderModel1Departamentos(container);
+      this.renderMenuDepartamentos(container);
     } else if (menuKey === 'dashboards') {
-      this.renderModel1Dashboards(container);
+      this.renderMenuDashboards(container);
     } else if (menuKey === 'ver') {
-      this.renderModel1Ver(container);
+      this.renderMenuVer(container);
     }
   }
 
-  renderModel1Campus(container) {
+  renderMenuCampus(container) {
     container.innerHTML = `
       <div class="p-4 bg-[#090d18]/95 backdrop-blur-xl">
         <div class="flex items-center justify-between pb-3 mb-3 border-b border-white/10">
@@ -449,7 +435,7 @@ export class CampusTopBarVariants {
     });
   }
 
-  renderModel1Departamentos(container) {
+  renderMenuDepartamentos(container) {
     const depts = [...TORRE_DEPARTMENTS_META_4].reverse(); // De arriba abajo (P140 -> P1)
 
     container.innerHTML = `
@@ -508,7 +494,7 @@ export class CampusTopBarVariants {
     });
   }
 
-  renderModel1Dashboards(container) {
+  renderMenuDashboards(container) {
     container.innerHTML = `
       <div class="p-4 bg-[#090d18]/95 backdrop-blur-xl">
         <div class="flex items-center justify-between pb-3 mb-3 border-b border-white/10">
@@ -570,7 +556,7 @@ export class CampusTopBarVariants {
     });
   }
 
-  renderModel1Ver(container) {
+  renderMenuVer(container) {
     const curAtm = this.app.currentAtmosphere || 'noon';
 
     container.innerHTML = `
@@ -648,16 +634,16 @@ export class CampusTopBarVariants {
       btn.addEventListener('click', () => {
         const atm = btn.getAttribute('data-ver-atm');
         this.app.applyAtmospherePreset(atm);
-        this.renderModel1Ver(container);
+        this.renderMenuVer(container);
       });
     });
     document.getElementById('btn-ver-xray')?.addEventListener('click', () => {
       document.getElementById('btn-toggle-xray')?.click();
-      this.renderModel1Ver(container);
+      this.renderMenuVer(container);
     });
     document.getElementById('btn-ver-labels')?.addEventListener('click', () => {
       document.getElementById('btn-toggle-labels')?.click();
-      this.renderModel1Ver(container);
+      this.renderMenuVer(container);
     });
     document.getElementById('btn-ver-cinematic')?.addEventListener('click', () => {
       this.closeMenu();
@@ -674,347 +660,7 @@ export class CampusTopBarVariants {
   }
 
   // =========================================================================
-  // 5. MODELO 2: «BARRA CON LISTA Y VISTA PREVIA» (MASTER-DETAIL)
-  // =========================================================================
-
-  renderModel2(container, menuKey) {
-    if (menuKey === 'ver') {
-      // El menú Ver mantiene su formato compacto
-      this.renderModel1Ver(container);
-      return;
-    }
-
-    this.model2Selection.category = menuKey;
-    this.model2Selection.index = 0;
-
-    container.innerHTML = `
-      <div class="flex flex-col md:flex-row h-[70vh] max-h-[600px] bg-[#090d18]/95 backdrop-blur-xl">
-        <!-- Columna Izquierda: Buscador + Lista compacta -->
-        <div class="w-full md:w-[360px] flex flex-col border-b md:border-b-0 md:border-r border-white/10 bg-black/25">
-          <div class="p-3 border-b border-white/10">
-            <div class="relative">
-              <input
-                id="model2-search-input"
-                type="text"
-                placeholder="Filtrar ${menuKey} en vivo..."
-                class="w-full px-3 py-1.5 pl-8 rounded-xl bg-white/5 border border-white/15 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-amber-400 transition"
-              />
-              <span class="absolute left-2.5 top-2 text-slate-400 text-xs">🔍</span>
-            </div>
-          </div>
-          <div id="model2-items-list" class="flex-1 overflow-y-auto p-2 flex flex-col gap-1">
-            <!-- Rellenado dinámicamente -->
-          </div>
-        </div>
-
-        <!-- Columna Derecha: Vista Previa y Confirmación -->
-        <div id="model2-preview-pane" class="flex-1 flex flex-col justify-between p-5 overflow-y-auto">
-          <!-- Rellenado dinámicamente según lo seleccionado -->
-        </div>
-      </div>
-    `;
-
-    const searchInput = document.getElementById('model2-search-input');
-    searchInput?.focus();
-
-    const updateList = (filterText = '') => {
-      this.populateModel2List(filterText);
-    };
-
-    searchInput?.addEventListener('input', (e) => {
-      updateList(e.target.value);
-    });
-
-    // Flechas de navegación y Enter
-    searchInput?.addEventListener('keydown', (e) => {
-      const items = this.getModel2FilteredItems(searchInput.value);
-      if (e.key === 'ArrowDown') {
-        e.preventDefault();
-        this.model2Selection.index = Math.min(items.length - 1, this.model2Selection.index + 1);
-        this.refreshModel2Selection(items);
-      } else if (e.key === 'ArrowUp') {
-        e.preventDefault();
-        this.model2Selection.index = Math.max(0, this.model2Selection.index - 1);
-        this.refreshModel2Selection(items);
-      } else if (e.key === 'Enter') {
-        e.preventDefault();
-        const sel = items[this.model2Selection.index];
-        if (sel) this.confirmModel2Travel(sel);
-      }
-    });
-
-    updateList('');
-  }
-
-  getModel2FilteredItems(filterText = '') {
-    const q = filterText.toLowerCase().trim();
-    const cat = this.model2Selection.category;
-
-    if (cat === 'campus') {
-      const all = [];
-      this.campusZones.forEach((z) => {
-        z.items.forEach((it) => all.push({ ...it, zoneTitle: z.title, zoneColor: z.color }));
-      });
-      if (!q) return all;
-      return all.filter((it) => it.name.toLowerCase().includes(q) || it.sub.toLowerCase().includes(q) || it.zoneTitle.toLowerCase().includes(q));
-    } else if (cat === 'departamentos') {
-      const all = [...TORRE_DEPARTMENTS_META_4].reverse();
-      if (!q) return all;
-      return all.filter((d) => d.nombre.toLowerCase().includes(q) || d.pisos.toLowerCase().includes(q));
-    } else if (cat === 'dashboards') {
-      if (!q) return DASHBOARDS_LISTA;
-      return DASHBOARDS_LISTA.filter((d) => d.name.toLowerCase().includes(q) || d.summary.toLowerCase().includes(q) || String(d.number) === q);
-    }
-    return [];
-  }
-
-  populateModel2List(filterText = '') {
-    const listEl = document.getElementById('model2-items-list');
-    if (!listEl) return;
-    const items = this.getModel2FilteredItems(filterText);
-    listEl.innerHTML = '';
-
-    if (items.length === 0) {
-      listEl.innerHTML = `<div class="p-4 text-center text-xs text-slate-400">Sin resultados</div>`;
-      this.renderModel2Preview(null);
-      return;
-    }
-
-    if (this.model2Selection.index >= items.length) {
-      this.model2Selection.index = 0;
-    }
-
-    items.forEach((item, idx) => {
-      const isSelected = idx === this.model2Selection.index;
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = `w-full text-left p-2 rounded-xl transition flex items-center justify-between gap-2 border cursor-pointer ${
-        isSelected
-          ? 'bg-amber-500/20 border-amber-400/50 text-white shadow-lg'
-          : 'bg-white/[0.02] border-transparent hover:bg-white/10 text-slate-300 hover:text-white'
-      }`;
-
-      if (this.model2Selection.category === 'campus') {
-        btn.innerHTML = `
-          <div class="min-w-0">
-            <div class="text-xs font-semibold truncate ${isSelected ? 'text-amber-300' : 'text-white'}">${item.name}</div>
-            <div class="text-[10px] text-slate-400 truncate">${item.zoneTitle} · ${item.sub}</div>
-          </div>
-          <span class="w-2 h-2 rounded-full shrink-0" style="background-color: ${item.zoneColor}"></span>
-        `;
-      } else if (this.model2Selection.category === 'departamentos') {
-        const officeMeta = this.office3DMap[item.id];
-        btn.innerHTML = `
-          <div class="min-w-0">
-            <div class="text-xs font-semibold truncate ${isSelected ? 'text-amber-300' : 'text-white'}">${item.nombre}</div>
-            <div class="text-[10px] text-slate-400 truncate">${item.pisos} · ${Math.round(item.yBottom)}m</div>
-          </div>
-          ${officeMeta ? `<span class="px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-300 text-[9px] font-mono font-bold shrink-0">3D</span>` : ''}
-        `;
-      } else if (this.model2Selection.category === 'dashboards') {
-        btn.innerHTML = `
-          <div class="min-w-0">
-            <div class="text-xs font-semibold truncate ${isSelected ? 'text-amber-300' : 'text-white'}">${item.name}</div>
-            <div class="text-[10px] text-slate-400 truncate">#${item.number} · ${item.destText}</div>
-          </div>
-          <span class="font-mono text-[10px] text-amber-400 font-bold">#${item.number}</span>
-        `;
-      }
-
-      btn.addEventListener('click', () => {
-        this.model2Selection.index = idx;
-        this.refreshModel2Selection(items);
-      });
-
-      listEl.appendChild(btn);
-    });
-
-    this.renderModel2Preview(items[this.model2Selection.index]);
-  }
-
-  refreshModel2Selection(items) {
-    const listEl = document.getElementById('model2-items-list');
-    if (!listEl) return;
-    const buttons = listEl.querySelectorAll('button');
-    buttons.forEach((b, idx) => {
-      const isSelected = idx === this.model2Selection.index;
-      b.className = `w-full text-left p-2 rounded-xl transition flex items-center justify-between gap-2 border cursor-pointer ${
-        isSelected
-          ? 'bg-amber-500/20 border-amber-400/50 text-white shadow-lg'
-          : 'bg-white/[0.02] border-transparent hover:bg-white/10 text-slate-300 hover:text-white'
-      }`;
-    });
-    this.renderModel2Preview(items[this.model2Selection.index]);
-  }
-
-  renderModel2Preview(item) {
-    const pane = document.getElementById('model2-preview-pane');
-    if (!pane) return;
-
-    if (!item) {
-      pane.innerHTML = `<div class="text-slate-400 text-xs">Selecciona un elemento de la lista.</div>`;
-      return;
-    }
-
-    const cat = this.model2Selection.category;
-
-    if (cat === 'campus') {
-      const cx = item.x !== undefined ? Math.round(item.x) : 0;
-      const cz = item.z !== undefined ? Math.round(item.z) : 0;
-
-      // Minimapa visual en SVG
-      const mapW = 320;
-      const mapH = 180;
-      const scale = 0.11;
-      const oX = mapW * 0.5;
-      const oY = mapH * 0.45;
-      const dotX = oX + cx * scale;
-      const dotY = oY + cz * scale;
-
-      pane.innerHTML = `
-        <div class="flex flex-col gap-3">
-          <div class="flex items-center justify-between">
-            <span class="px-2 py-0.5 rounded-md bg-white/10 text-xs font-mono font-bold" style="color: ${item.zoneColor}">
-              Zona: ${item.zoneTitle}
-            </span>
-            <span class="font-mono text-xs text-slate-400">Coord: (${cx}, ${cz})</span>
-          </div>
-
-          <h3 class="font-title text-xl font-bold text-white tracking-wide">${item.name}</h3>
-          <p class="text-xs text-slate-300 leading-relaxed">${item.sub}</p>
-
-          <!-- Minimapa interactivo de vista previa -->
-          <div class="relative w-full h-44 rounded-xl bg-black/60 border border-white/10 overflow-hidden flex items-center justify-center">
-            <svg viewBox="0 0 ${mapW} ${mapH}" class="w-full h-full">
-              <!-- Ejes de referencia -->
-              <line x1="${oX}" y1="0" x2="${oX}" y2="${mapH}" stroke="rgba(255,255,255,0.08)" stroke-width="1" />
-              <line x1="0" y1="${oY}" x2="${mapW}" y2="${oY}" stroke="rgba(255,255,255,0.08)" stroke-width="1" />
-              <!-- Torre Central -->
-              <circle cx="${oX}" cy="${oY}" r="12" fill="rgba(242,107,33,0.2)" stroke="#f26b21" stroke-width="1.2" />
-              <text x="${oX}" y="${oY + 3.5}" text-anchor="middle" font-size="7" fill="#f26b21" font-weight="bold">TORRE</text>
-              <!-- Punto Destino Pulsante -->
-              <circle cx="${dotX}" cy="${dotY}" r="14" fill="${item.zoneColor}" fill-opacity="0.25" class="animate-ping" />
-              <circle cx="${dotX}" cy="${dotY}" r="6" fill="${item.zoneColor}" stroke="#ffffff" stroke-width="1.5" />
-            </svg>
-            <div class="absolute bottom-2 left-2 px-2 py-0.5 rounded bg-black/70 font-mono text-[9px] text-slate-400">
-              Ubicación en campus
-            </div>
-          </div>
-        </div>
-
-        <div class="pt-4 border-t border-white/10 flex items-center justify-between">
-          <span class="text-xs text-slate-400 font-mono">Presiona Enter o haz clic para viajar</span>
-          <button id="btn-model2-confirm" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-black font-bold text-xs tracking-wide shadow-xl transition flex items-center gap-2 cursor-pointer">
-            <span>Ir a ${item.name}</span>
-            <span>↵</span>
-          </button>
-        </div>
-      `;
-    } else if (cat === 'departamentos') {
-      const officeMeta = this.office3DMap[item.id];
-      const floorSpan = item.pEnd - item.pStart + 1;
-      const pctBottom = ((item.yBottom / 590) * 100).toFixed(1);
-      const pctHeight = ((item.height / 590) * 100).toFixed(1);
-
-      pane.innerHTML = `
-        <div class="flex flex-col gap-3">
-          <div class="flex items-center justify-between">
-            <span class="px-2.5 py-0.5 rounded-md font-mono text-xs font-bold" style="background-color: ${item.color}25; color: ${item.color}; border: 1px solid ${item.color}60">
-              ${item.pisos}
-            </span>
-            <span class="font-mono text-xs text-slate-400">Altura: ${Math.round(item.yBottom)}m a ${Math.round(item.yTop)}m</span>
-          </div>
-
-          <h3 class="font-title text-xl font-bold text-white tracking-wide">${item.nombre}</h3>
-          <p class="text-xs text-slate-300">Rango vertical de ${floorSpan} pisos en la Torre DevMinus (770 m).</p>
-
-          <!-- Silueta SVG de la Torre DevMinus destacando el bloque -->
-          <div class="relative w-full h-44 rounded-xl bg-black/60 border border-white/10 p-3 flex items-center justify-center gap-6">
-            <div class="relative w-16 h-36 bg-slate-900 border border-white/20 rounded-t-sm overflow-hidden flex flex-col justify-end">
-              <!-- Aguja superior -->
-              <div class="absolute -top-6 left-1/2 -translate-x-1/2 w-0.5 h-6 bg-amber-400"></div>
-              <!-- Piso destacado -->
-              <div
-                class="absolute left-0 right-0 border-y border-white"
-                style="bottom: ${pctBottom}%; height: ${Math.max(6, pctHeight * 1.5)}%; background-color: ${item.color}; box-shadow: 0 0 12px ${item.color}"
-              ></div>
-            </div>
-
-            <div class="flex flex-col gap-1 text-xs">
-              <div class="font-mono text-amber-300 font-bold">${item.pisos}</div>
-              <div class="text-white font-semibold">${item.nombre}</div>
-              <div class="text-slate-400 font-mono text-[11px]">${floorSpan} plantas de oficinas</div>
-              ${
-                officeMeta
-                  ? `<div class="mt-2 inline-flex items-center gap-1.5 px-2 py-1 rounded bg-amber-500/20 border border-amber-400/40 text-amber-300 font-mono text-[10px] font-bold">★ Oficina 3D Interactiva Disponible</div>`
-                  : `<div class="mt-2 text-slate-500 font-mono text-[10px]">Pisos de torre exterior</div>`
-              }
-            </div>
-          </div>
-        </div>
-
-        <div class="pt-4 border-t border-white/10 flex items-center justify-between">
-          <span class="text-xs text-slate-400 font-mono">Presiona Enter o haz clic para viajar</span>
-          <button id="btn-model2-confirm" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-sky-600 hover:from-sky-400 hover:to-sky-500 text-black font-bold text-xs tracking-wide shadow-xl transition flex items-center gap-2 cursor-pointer">
-            <span>Ir al ${item.pisos}</span>
-            <span>↵</span>
-          </button>
-        </div>
-      `;
-    } else if (cat === 'dashboards') {
-      pane.innerHTML = `
-        <div class="flex flex-col gap-3">
-          <div class="flex items-center justify-between">
-            <span class="px-2.5 py-0.5 rounded-md bg-amber-500/20 text-amber-300 border border-amber-400/40 font-mono text-xs font-bold">
-              Dashboard N.º ${item.number}
-            </span>
-            <span class="px-2 py-0.5 rounded bg-white/10 font-mono text-xs text-amber-400">${item.tag}</span>
-          </div>
-
-          <h3 class="font-title text-xl font-bold text-white tracking-wide">${item.name}</h3>
-
-          <div class="p-3 rounded-xl bg-black/40 border border-white/10 flex flex-col gap-2">
-            <div>
-              <div class="font-mono text-[10px] uppercase font-bold text-sky-400 mb-0.5">¿Qué responde este dashboard?</div>
-              <div class="text-xs text-slate-200 leading-relaxed font-sans">${item.whatItAnswers}</div>
-            </div>
-            <div class="pt-2 border-t border-white/5">
-              <div class="font-mono text-[10px] uppercase font-bold text-slate-400 mb-0.5">¿Dónde se abre?</div>
-              <div class="text-xs text-amber-200 font-mono">${item.destText}</div>
-            </div>
-          </div>
-
-          <p class="text-xs text-slate-400 leading-relaxed">${item.summary}</p>
-        </div>
-
-        <div class="pt-4 border-t border-white/10 flex items-center justify-between">
-          <span class="text-xs text-slate-400 font-mono">Presiona Enter para abrir</span>
-          <button id="btn-model2-confirm" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-cyan-600 hover:from-cyan-400 hover:to-cyan-500 text-black font-bold text-xs tracking-wide shadow-xl transition flex items-center gap-2 cursor-pointer">
-            <span>Abrir ${item.name}</span>
-            <span>↵</span>
-          </button>
-        </div>
-      `;
-    }
-
-    document.getElementById('btn-model2-confirm')?.addEventListener('click', () => {
-      this.confirmModel2Travel(item);
-    });
-  }
-
-  confirmModel2Travel(item) {
-    const cat = this.model2Selection.category;
-    if (cat === 'campus') {
-      this.executeTravel({ type: item.type, id: item.id, phaseKey: item.phaseKey });
-    } else if (cat === 'departamentos') {
-      this.executeTravel({ type: 'department', deptId: item.id });
-    } else if (cat === 'dashboards') {
-      this.executeDashboard(item);
-    }
-  }
-
-  // =========================================================================
-  // 6. EJECUCIÓN DE VIAJES Y DISPARO DE PANELES
+  // 5. EJECUCIÓN DE VIAJES Y DISPARO DE PANELES
   // =========================================================================
 
   executeTravel({ type, id, phaseKey, deptId }) {
