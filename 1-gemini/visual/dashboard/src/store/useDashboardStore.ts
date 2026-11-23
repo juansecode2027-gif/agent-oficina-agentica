@@ -76,6 +76,7 @@ const getInitialState = () => {
       modo: 'oscuro' as ModoColor,
       departamento: null,
       agente: null,
+      sidebarOpen: false,
     };
   }
 
@@ -117,7 +118,18 @@ const getInitialState = () => {
     root.classList.add('light');
   }
 
-  return { route: routeParam, alcance, repo, theme, modo, departamento, agente };
+  // Estado del menú lateral: Por defecto false (plegado/cerrado sobre la izquierda del todo)
+  let sidebarOpen = false;
+  try {
+    const savedSidebar = localStorage.getItem('dashboard_sidebar_abierto');
+    if (savedSidebar !== null) {
+      sidebarOpen = savedSidebar === 'true';
+    }
+  } catch {
+    // Ignorar error de localStorage
+  }
+
+  return { route: routeParam, alcance, repo, theme, modo, departamento, agente, sidebarOpen };
 };
 
 const initial = getInitialState();
@@ -131,7 +143,7 @@ export const useDashboardStore = create<DashboardState>((set, get) => ({
   modo: initial.modo,
   departamento: initial.departamento,
   agente: initial.agente,
-  sidebarOpen: true,
+  sidebarOpen: initial.sidebarOpen,
   searchOpen: false,
   searchQuery: '',
   alcancesMeta: null,
@@ -198,8 +210,19 @@ export const useDashboardStore = create<DashboardState>((set, get) => ({
     syncUrl({ modo: next });
     set({ modo: next });
   },
-  toggleSidebar: () => set((state) => ({ sidebarOpen: !state.sidebarOpen })),
-  setSidebarOpen: (sidebarOpen) => set({ sidebarOpen }),
+  toggleSidebar: () => set((state) => {
+    const next = !state.sidebarOpen;
+    try {
+      localStorage.setItem('dashboard_sidebar_abierto', String(next));
+    } catch {}
+    return { sidebarOpen: next };
+  }),
+  setSidebarOpen: (sidebarOpen) => {
+    try {
+      localStorage.setItem('dashboard_sidebar_abierto', String(sidebarOpen));
+    } catch {}
+    set({ sidebarOpen });
+  },
   setSearchOpen: (searchOpen) => set({ searchOpen }),
   setSearchQuery: (searchQuery) => set({ searchQuery }),
 

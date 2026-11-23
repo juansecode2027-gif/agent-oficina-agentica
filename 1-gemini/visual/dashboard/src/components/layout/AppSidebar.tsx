@@ -39,8 +39,62 @@ export const AppSidebar: React.FC = () => {
     toggleSidebar,
   } = useDashboardStore();
 
-  const [formsOpen, setFormsOpen] = useState(true);
-  const [accountOpen, setAccountOpen] = useState(true);
+  const isFormsRoute = activeRoute.startsWith('forms');
+
+  // Grupos desplegables: por defecto cerrados (false), a menos que se guarde en localStorage
+  // o que la página activa pertenezca al grupo (ej: forms/basic abre forms)
+  const [formsOpen, setFormsOpen] = useState<boolean>(() => {
+    if (isFormsRoute) return true;
+    try {
+      const saved = localStorage.getItem('dashboard_sidebar_grupos');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (typeof parsed.forms === 'boolean') return parsed.forms;
+      }
+    } catch {}
+    return false;
+  });
+
+  const [accountOpen, setAccountOpen] = useState<boolean>(() => {
+    try {
+      const saved = localStorage.getItem('dashboard_sidebar_grupos');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (typeof parsed.account === 'boolean') return parsed.account;
+      }
+    } catch {}
+    return false;
+  });
+
+  const saveGrupos = (formsVal: boolean, accountVal: boolean) => {
+    try {
+      localStorage.setItem(
+        'dashboard_sidebar_grupos',
+        JSON.stringify({ forms: formsVal, account: accountVal })
+      );
+    } catch {}
+  };
+
+  // Abrir Forms automáticamente si se entra por ruta directa
+  useEffect(() => {
+    if (isFormsRoute && !formsOpen) {
+      setFormsOpen(true);
+      saveGrupos(true, accountOpen);
+    }
+  }, [activeRoute, isFormsRoute]);
+
+  // Atajo de teclado global Ctrl+B / Cmd+B para alternar barra lateral
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && (e.key === 'b' || e.key === 'B')) {
+        e.preventDefault();
+        toggleSidebar();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [toggleSidebar]);
+
   const [alcanceDropdownOpen, setAlcanceDropdownOpen] = useState(false);
   const [counts, setCounts] = useState<{ agentes: number; depts: number } | null>(null);
 
@@ -118,36 +172,24 @@ export const AppSidebar: React.FC = () => {
       >
         {/* 1. Selector Superior de Alcance (Oficina AI / Proyectos) + Botón para esconder/mostrar */}
         <div className="p-2 border-b border-sidebar-border relative">
-          <div className="flex items-center gap-1.5">
-            {/* Botón principal del selector */}
-            <button
-              onClick={() => setAlcanceDropdownOpen(!alcanceDropdownOpen)}
-              className={cn(
-                'flex-1 h-12 flex items-center gap-2 px-2 rounded-md transition-colors cursor-pointer text-left hover:bg-sidebar-accent focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-sidebar-ring min-w-0',
-                !sidebarOpen && 'justify-center px-0'
-              )}
-              title={
-                sidebarOpen
-                  ? undefined
-                  : alcance === 'oficina-ai'
-                  ? oficinaSubtitulo
-                    ? `Oficina AI (${oficinaSubtitulo})`
-                    : 'Oficina AI'
-                  : 'Proyectos'
-              }
-              aria-expanded={alcanceDropdownOpen}
-              aria-label="Selector de alcance"
-            >
-              {/* Cuadrado naranja con ícono */}
-              <div className="w-8 h-8 rounded-lg bg-action text-white flex items-center justify-center shrink-0 shadow-xs">
-                {alcance === 'oficina-ai' ? (
-                  <Building2 className="w-4 h-4 text-white" />
-                ) : (
-                  <FolderGit2 className="w-4 h-4 text-white" />
-                )}
-              </div>
+          {sidebarOpen ? (
+            <div className="flex items-center gap-1.5">
+              {/* Botón principal del selector */}
+              <button
+                onClick={() => setAlcanceDropdownOpen(!alcanceDropdownOpen)}
+                className="flex-1 h-12 flex items-center gap-2 px-2 rounded-md transition-colors cursor-pointer text-left hover:bg-sidebar-accent focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-sidebar-ring min-w-0"
+                aria-expanded={alcanceDropdownOpen}
+                aria-label="Selector de alcance"
+              >
+                {/* Cuadrado naranja con ícono */}
+                <div className="w-8 h-8 rounded-lg bg-action text-white flex items-center justify-center shrink-0 shadow-xs">
+                  {alcance === 'oficina-ai' ? (
+                    <Building2 className="w-4 h-4 text-white" />
+                  ) : (
+                    <FolderGit2 className="w-4 h-4 text-white" />
+                  )}
+                </div>
 
-              {sidebarOpen && (
                 <div className="flex-1 min-w-0">
                   <div className="text-sm font-semibold text-sidebar-foreground truncate leading-tight">
                     {alcance === 'oficina-ai' ? 'Oficina AI' : 'Proyectos'}
@@ -164,34 +206,55 @@ export const AppSidebar: React.FC = () => {
                     </div>
                   )}
                 </div>
-              )}
 
-              {sidebarOpen && (
                 <ChevronsUpDown className="w-4 h-4 text-sidebar-foreground/70 shrink-0 ml-1" />
-              )}
-            </button>
+              </button>
 
-            {/* Botón para esconder o volver a poner el panel lateral */}
-            {sidebarOpen ? (
+              {/* Botón para esconder el panel lateral (plegar a la izquierda) */}
               <button
                 onClick={toggleSidebar}
                 className="p-2 rounded-md hover:bg-sidebar-accent text-sidebar-foreground/70 hover:text-sidebar-foreground transition-colors cursor-pointer shrink-0"
-                title="Esconder panel lateral (Ctrl+B)"
-                aria-label="Esconder panel lateral"
+                title="Plegar barra lateral (Ctrl+B)"
+                aria-label="Plegar barra lateral"
               >
                 <PanelLeftClose className="w-4 h-4" />
               </button>
-            ) : (
+            </div>
+          ) : (
+            /* Modo PLEGADO sobre la izquierda del todo */
+            <div className="flex flex-col items-center gap-2">
+              {/* Botón de despliegue sobre la izquierda del todo */}
               <button
                 onClick={toggleSidebar}
-                className="w-full h-8 mt-1 flex items-center justify-center rounded-md hover:bg-sidebar-accent text-sidebar-foreground/70 hover:text-sidebar-foreground transition-colors cursor-pointer"
-                title="Mostrar panel lateral"
-                aria-label="Mostrar panel lateral"
+                className="w-8 h-8 rounded-md flex items-center justify-center hover:bg-sidebar-accent text-action hover:text-action transition-colors cursor-pointer"
+                title="Desplegar barra lateral hacia la derecha (Ctrl+B)"
+                aria-label="Desplegar barra lateral hacia la derecha"
               >
                 <PanelLeftOpen className="w-4 h-4" />
               </button>
-            )}
-          </div>
+
+              {/* Selector de alcance colapsado en icono */}
+              <button
+                onClick={() => setAlcanceDropdownOpen(!alcanceDropdownOpen)}
+                className="w-8 h-8 rounded-lg bg-action text-white flex items-center justify-center shadow-xs cursor-pointer hover:opacity-90 transition-opacity"
+                title={
+                  alcance === 'oficina-ai'
+                    ? oficinaSubtitulo
+                      ? `Oficina AI (${oficinaSubtitulo})`
+                      : 'Oficina AI'
+                    : 'Proyectos'
+                }
+                aria-expanded={alcanceDropdownOpen}
+                aria-label="Selector de alcance"
+              >
+                {alcance === 'oficina-ai' ? (
+                  <Building2 className="w-4 h-4 text-white" />
+                ) : (
+                  <FolderGit2 className="w-4 h-4 text-white" />
+                )}
+              </button>
+            </div>
+          )}
 
           {/* Menú desplegable para cambiar entre Oficina AI y Proyectos */}
           {alcanceDropdownOpen && sidebarOpen && (
@@ -402,7 +465,11 @@ export const AppSidebar: React.FC = () => {
               {/* Forms (Desplegable) */}
               <div>
                 <button
-                  onClick={() => setFormsOpen(!formsOpen)}
+                  onClick={() => {
+                    const next = !formsOpen;
+                    setFormsOpen(next);
+                    saveGrupos(next, accountOpen);
+                  }}
                   className={cn(navItemClass(activeRoute.startsWith('forms')), 'justify-between')}
                   title="Forms"
                 >
@@ -488,7 +555,11 @@ export const AppSidebar: React.FC = () => {
               {/* Account (Desplegable) */}
               <div>
                 <button
-                  onClick={() => setAccountOpen(!accountOpen)}
+                  onClick={() => {
+                    const next = !accountOpen;
+                    setAccountOpen(next);
+                    saveGrupos(formsOpen, next);
+                  }}
                   className={cn(navItemClass(false), 'justify-between')}
                   title="Account"
                 >

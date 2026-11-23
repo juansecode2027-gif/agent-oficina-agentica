@@ -70,7 +70,7 @@ export const AppHeader: React.FC = () => {
         <button
           onClick={toggleSidebar}
           className="p-1.5 rounded-lg text-text-muted hover:text-text hover:bg-surface-2 transition cursor-pointer"
-          title="Alternar barra lateral"
+          title="Alternar barra lateral (Ctrl+B)"
           aria-label="Alternar barra lateral"
         >
           <PanelLeft className="w-4 h-4" />
