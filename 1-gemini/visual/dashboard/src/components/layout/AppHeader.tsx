@@ -65,18 +65,19 @@ export const AppHeader: React.FC = () => {
 
   return (
     <header className="h-14 border-b border-border flex items-center justify-between px-4 sm:px-6 sticky top-0 z-20 backdrop-blur-md bg-surface/90 transition-colors">
-      {/* Izquierda: Sidebar toggle, enlace a 3D Office y Migas de Pan */}
+      {/* Izquierda: Botón móvil (en escritorio el control único vive en AppSidebar), enlace a 3D Office y Migas de Pan */}
       <div className="flex items-center gap-3">
+        {/* En móvil (< md) abre el cajón flotante; en escritorio el botón único está sobre la izquierda en AppSidebar */}
         <button
           onClick={toggleSidebar}
-          className="p-1.5 rounded-lg text-text-muted hover:text-text hover:bg-surface-2 transition cursor-pointer"
+          className="md:hidden p-1.5 rounded-lg text-text-muted hover:text-text hover:bg-surface-2 transition cursor-pointer"
           title="Alternar barra lateral (Ctrl+B)"
           aria-label="Alternar barra lateral"
         >
           <PanelLeft className="w-4 h-4" />
         </button>
 
-        <div className="h-4 w-px bg-border hidden sm:block" />
+        <div className="h-4 w-px bg-border md:hidden" />
 
         {/* Retorno a la Oficina 3D */}
         <a
