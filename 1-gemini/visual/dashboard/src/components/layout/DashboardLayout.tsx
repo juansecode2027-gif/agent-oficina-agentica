@@ -11,6 +11,7 @@ import { LlmopsPage } from '../../pages/LlmopsPage';
 import { EvalsPage } from '../../pages/EvalsPage';
 import { CostosPage } from '../../pages/CostosPage';
 import { EnterprisePage } from '../../pages/EnterprisePage';
+import { CicdPage } from '../../pages/CicdPage';
 import { WorkspacesPage } from '../../pages/WorkspacesPage';
 import { ProductPage } from '../../pages/ProductPage';
 import { UsersPage } from '../../pages/UsersPage';
@@ -64,6 +65,8 @@ export const DashboardLayout: React.FC = () => {
         return <CostosPage />;
       case 'enterprise':
         return <EnterprisePage />;
+      case 'cicd':
+        return <CicdPage />;
       case 'workspaces':
         return <WorkspacesPage />;
       case 'product':
