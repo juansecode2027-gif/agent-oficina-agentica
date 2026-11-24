@@ -46,7 +46,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Pruebas del repositorio (solo biblioteca estándar)
+      # Las pruebas del RAG necesitan numpy; sentence_transformers y torch son
+      # opcionales (las pruebas usan un embebedor falso).
+      - name: Instalar numpy
+        run: python -m pip install numpy
+      - name: Pruebas del repositorio
         run: |
           set -e
           for d in \
