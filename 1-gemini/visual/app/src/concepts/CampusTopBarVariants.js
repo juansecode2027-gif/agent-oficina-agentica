@@ -14,6 +14,7 @@
 import * as THREE from 'three';
 import { DASHBOARDS_LISTA } from './dashboards_lista.js';
 import { TORRE_DEPARTMENTS_META_4 } from './concept4_data.js';
+import { CampusAtlasLateral } from './CampusAtlasLateral.js';
 
 export class CampusTopBarVariants {
   constructor(app) {
@@ -109,16 +110,71 @@ export class CampusTopBarVariants {
     return this.app.currentConceptId === 'concept4' || this.navParam === '1' || this.navParam === '2';
   }
 
+  get isAtlasActive() {
+    return (
+      this.isEnabled &&
+      this.navParam !== '1' &&
+      this.navParam !== '2' &&
+      !this.app.conceptConfig?.isDepartmentOffice
+    );
+  }
+
   get model() {
-    return 1;
+    return this.isAtlasActive ? 'atlas' : 1;
   }
 
   init() {
     if (!this.isEnabled) return;
+    this.createSecondaryCicdStrip();
+
+    if (this.isAtlasActive) {
+      this.atlas = new CampusAtlasLateral(this.app, this);
+      this.atlas.init();
+      return;
+    }
+
     this.setupTopBarDOM();
     this.createFloatingMenuContainer();
-    this.createSecondaryCicdStrip();
     this.bindGlobalShortcuts();
+  }
+
+  onNavRecorded(entry) {
+    this.atlas?.onNavRecorded?.(entry);
+  }
+
+  onConceptLoaded(conceptId) {
+    if (this.atlas) {
+      if (conceptId === 'concept4' && !this.app.conceptConfig?.isDepartmentOffice) {
+        this.atlas.setupMinimalTopBar();
+        this.atlas.setupVerticalRail();
+        const lbl = document.getElementById('mobile-sectors-label');
+        const cnt = document.getElementById('mobile-sectors-count');
+        if (lbl) lbl.textContent = 'Navegar';
+        if (cnt) cnt.textContent = '';
+      } else {
+        this.atlas.closeExplorer(false);
+      }
+    }
+  }
+
+  onFavoritesChanged() {
+    this.atlas?.onFavoritesChanged?.();
+  }
+
+  onBreadcrumbClick(label, idx, entry) {
+    if (this.atlas) {
+      this.atlas.onBreadcrumbClick(label, idx, entry);
+    } else if (idx === 0) {
+      this.app.navigation?.goHome();
+    }
+  }
+
+  executeDashboardByNumber(num) {
+    const dash = DASHBOARDS_LISTA.find((d) => Number(d.number) === Number(num));
+    if (dash) {
+      this.atlas?.closeExplorer?.(false);
+      this.executeDashboard(dash);
+    }
   }
 
   // =========================================================================

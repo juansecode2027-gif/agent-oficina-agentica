@@ -888,6 +888,7 @@ class DubaiMegafactoryApp {
       this.buildMinimapPoints();
     }
     this.syncOfficeCommandHUD();
+    this.topBarVariants?.onConceptLoaded?.(conceptId);
 
     if (isInitialLoad) {
       this.camera.position.copy(this.conceptConfig.initialCamera);
@@ -2100,13 +2101,16 @@ class DubaiMegafactoryApp {
     });
 
     document.getElementById('sector-rail-wrapper')?.addEventListener('click', () => {
+      if (this.topBarVariants?.isAtlasActive) return;
       this.setSectorDrawerOpen(true);
     });
     document.getElementById('btn-expand-rail')?.addEventListener('click', (e) => {
+      if (this.topBarVariants?.isAtlasActive) return;
       e.stopPropagation();
       this.setSectorDrawerOpen(true);
     });
     document.getElementById('btn-mobile-sectors')?.addEventListener('click', (e) => {
+      if (this.topBarVariants?.isAtlasActive) return;
       e.stopPropagation();
       this.setSectorDrawerOpen(!this.isSectorDrawerOpen);
     });
@@ -2534,6 +2538,7 @@ class DubaiMegafactoryApp {
         const next = curr === null ? 'building' : curr === 'building' ? 'completed' : null;
         this.builder?.setDeliverableStatusOverride?.(next);
         this.syncOfficeCommandHUD();
+    this.topBarVariants?.onConceptLoaded?.(conceptId);
       });
 
       const openTableroBtn = document.getElementById('btn-open-tablero');
@@ -2564,6 +2569,7 @@ class DubaiMegafactoryApp {
         if (!val) return;
         this.builder?.injectCreatorInstruction?.(val);
         this.syncOfficeCommandHUD();
+    this.topBarVariants?.onConceptLoaded?.(conceptId);
         inputEl.value = '';
       };
       sendBtn?.addEventListener('click', (e) => {
@@ -2601,6 +2607,7 @@ class DubaiMegafactoryApp {
     if (!this.builder || typeof this.builder.setScreenMode !== 'function') return;
     this.builder.setScreenMode(modeId);
     this.syncOfficeCommandHUD();
+    this.topBarVariants?.onConceptLoaded?.(conceptId);
   }
 
   applyOfficeCameraPreset(preset) {

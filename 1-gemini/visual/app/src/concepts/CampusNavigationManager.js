@@ -544,6 +544,7 @@ export class CampusNavigationManager {
     this.updateNavButtonsUI();
     this.updateBreadcrumbs(entry);
     this.syncURLState(entry);
+    this.app.topBarVariants?.onNavRecorded?.(entry);
   }
 
   goBack() {
@@ -602,6 +603,7 @@ export class CampusNavigationManager {
       }
       this.updateBreadcrumbs(entry);
       this.syncURLState(entry);
+      this.app.topBarVariants?.onNavRecorded?.(entry);
     } finally {
       this.isHistoryNavigating = false;
     }
@@ -668,13 +670,74 @@ export class CampusNavigationManager {
     }
     this.saveFavorites();
     this.updateFavoriteStarUI();
+    this.app.topBarVariants?.onFavoritesChanged?.();
+  }
+
+  isPlaceFavorite(id) {
+    return this.favorites.some((f) => f.id === id && f.type !== 'dashboard');
+  }
+
+  isDashboardFavorite(dashboardNum) {
+    return this.favorites.some(
+      (f) => f.type === 'dashboard' && Number(f.dashboardNum) === Number(dashboardNum)
+    );
+  }
+
+  togglePlaceFavorite(placeEntry) {
+    if (!placeEntry || !placeEntry.id) return;
+    const existingIdx = this.favorites.findIndex(
+      (f) => f.id === placeEntry.id && f.type !== 'dashboard'
+    );
+    if (existingIdx >= 0) {
+      this.favorites.splice(existingIdx, 1);
+    } else {
+      if (this.favorites.length >= 9) {
+        this.favorites.shift();
+      }
+      this.favorites.push({
+        ...placeEntry,
+        favKind: 'place'
+      });
+    }
+    this.saveFavorites();
+    this.updateFavoriteStarUI();
+    this.app.topBarVariants?.onFavoritesChanged?.();
+  }
+
+  toggleDashboardFavorite(dash) {
+    if (!dash || dash.number === undefined) return;
+    const existingIdx = this.favorites.findIndex(
+      (f) => f.type === 'dashboard' && Number(f.dashboardNum) === Number(dash.number)
+    );
+    if (existingIdx >= 0) {
+      this.favorites.splice(existingIdx, 1);
+    } else {
+      if (this.favorites.length >= 9) {
+        this.favorites.shift();
+      }
+      this.favorites.push({
+        type: 'dashboard',
+        favKind: 'dashboard',
+        id: `dashboard-${dash.number}`,
+        dashboardNum: dash.number,
+        label: `${dash.number} · ${dash.name}`,
+        crumbs: ['Dashboards', `${dash.number} · ${dash.name}`]
+      });
+    }
+    this.saveFavorites();
+    this.updateFavoriteStarUI();
+    this.app.topBarVariants?.onFavoritesChanged?.();
   }
 
   flyToFavorite(num1to9) {
     const idx = num1to9 - 1;
     if (idx >= 0 && idx < this.favorites.length) {
       const fav = this.favorites[idx];
-      this.applyNavEntry(fav);
+      if (fav.type === 'dashboard' && fav.dashboardNum !== undefined) {
+        this.app.topBarVariants?.executeDashboardByNumber?.(fav.dashboardNum);
+      } else {
+        this.applyNavEntry(fav);
+      }
     }
   }
 
@@ -705,11 +768,33 @@ export class CampusNavigationManager {
       .map((c, i) => {
         const isLast = i === crumbs.length - 1;
         return `
-          <span class="${isLast ? 'text-amber-300 font-semibold' : 'hover:text-white cursor-pointer underline underline-offset-2'}">${c}</span>
+          <button
+            type="button"
+            data-crumb-idx="${i}"
+            data-crumb-label="${c}"
+            class="${
+              isLast
+                ? 'text-amber-300 font-semibold cursor-pointer hover:underline underline-offset-2'
+                : 'text-slate-300 hover:text-amber-300 cursor-pointer underline underline-offset-2 transition'
+            }"
+          >${c}</button>
           ${!isLast ? '<span class="text-slate-500">›</span>' : ''}
         `;
       })
       .join('');
+
+    trail.querySelectorAll('[data-crumb-label]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const label = btn.getAttribute('data-crumb-label');
+        const idx = parseInt(btn.getAttribute('data-crumb-idx'), 10);
+        if (this.app.topBarVariants?.onBreadcrumbClick) {
+          this.app.topBarVariants.onBreadcrumbClick(label, idx, entry);
+        } else if (idx === 0) {
+          this.goHome();
+        }
+      });
+    });
 
     this.updateFavoriteStarUI();
   }

@@ -1,0 +1,2187 @@
+/**
+ * ============================================================================
+ * DEVMINUS · ATLAS LATERAL (NAVEGACIÓN POR DEFECTO DEL CAMPUS CONCEPTO 4)
+ * ============================================================================
+ * Implementa el modelo «Atlas lateral» adaptado al branding oficial de DevMinus:
+ * 1. Barra superior mínima (#hud-top-bar): Marca DM · DEVMINUS, Volver/Inicio/Adelante,
+ *    migas clicables «Estás en: Zona › Lugar», estrella de favorito y botón «Buscar · Ctrl K».
+ * 2. Riel vertical fusionado en #sector-rail-wrapper: 5 secciones (Campus [6 zonas],
+ *    Torre [13], Dashboards [14], Favoritos, separador, Escena) con acento ámbar y atajos Alt+1..Alt+5.
+ * 3. Explorador de 3 columnas en #sector-drawer (Categorías → Lista → Vista previa):
+ *    - Ancho máx. ~940 px, márgenes que nunca tapan el minimapa ni el botón del helicóptero.
+ *    - Responsive: 3 columnas (>=1100 px), 2 columnas con pestañas (768–1099 px),
+ *      hoja inferior móvil (<768 px) desde el botón «☰ Navegar».
+ *    - Mejoras UX: «Recientes» (últimos 5 lugares), sugerencia contextual «Ver su dashboard (n)»,
+ *      navegación con flechas ↑/↓, Enter, doble clic y Escape con retorno de foco al riel.
+ */
+
+import * as THREE from 'three';
+import { DASHBOARDS_LISTA } from './dashboards_lista.js';
+import { TORRE_DEPARTMENTS_META_4, PIPELINE_STAGES_4 } from './concept4_data.js';
+
+export class CampusAtlasLateral {
+  constructor(app, topBarController) {
+    this.app = app;
+    this.controller = topBarController;
+    this.campusZones = topBarController.campusZones;
+    this.office3DMap = topBarController.office3DMap;
+
+    // Estado recordado del explorador
+    this.isOpen = false;
+    this.activeSection = 'campus'; // 'campus' | 'torre' | 'dashboards' | 'favoritos' | 'escena'
+    this.activeCategory = {
+      campus: 'sede',
+      torre: 'all',
+      dashboards: 'todos',
+      favoritos: 'todos',
+      escena: 'todo'
+    };
+    this.selectedId = {
+      campus: 'rascacielos-corporativo',
+      torre: 'ai-engineering',
+      dashboards: 12,
+      favoritos: 0,
+      escena: 'luz'
+    };
+    this.dashboardFilter = '';
+
+    // Mapa contextual: lugar -> número de dashboard asociado
+    this.placeDashboardMap = {
+      'hangar-archivador': 9,
+      'linea-cicd-campus': 12,
+      'cicd-phase-A': 12,
+      'cicd-phase-B': 12,
+      'cicd-phase-C': 12,
+      'cicd-phase-D': 12,
+      'cicd-phase-E': 12,
+      'cicd-phase-T': 12,
+      'hangar-memoria': 13,
+      'hangar-evals': 13,
+      'rascacielos-corporativo': 8,
+      'ai-engineering': 8,
+      'hangar-operaciones': 10
+    };
+
+    // Todos los puntos del campus para el minimapa de vista previa
+    this.allCampusPoints = [];
+    this.campusZones.forEach((zone) => {
+      zone.items.forEach((item) => {
+        const st = PIPELINE_STAGES_4.find((s) => s.id === item.id);
+        const code =
+          st?.codeNumber ||
+          (item.phaseKey ? `F${item.phaseKey}` : item.id === 'entrada-devminus' ? 'EN' : 'DM');
+        this.allCampusPoints.push({
+          ...item,
+          zoneId: zone.id,
+          zoneTitle: zone.title,
+          zoneColor: zone.color,
+          code
+        });
+      });
+    });
+  }
+
+  init() {
+    this.injectAtlasStyles();
+    this.setupMinimalTopBar();
+    this.setupVerticalRail();
+    this.setupMobileNavButton();
+    this.setupExplorerContainer();
+    this.bindKeyboardShortcuts();
+    this.syncInitialBreadcrumbs();
+  }
+
+  injectAtlasStyles() {
+    if (document.getElementById('atlas-lateral-styles')) return;
+    const style = document.createElement('style');
+    style.id = 'atlas-lateral-styles';
+    style.textContent = `
+      #sector-drawer.atlas-explorer {
+        transition: opacity 170ms cubic-bezier(0.16, 1, 0.3, 1), transform 170ms cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #sector-drawer.atlas-explorer {
+          transition: none !important;
+        }
+      }
+      /* >= 1100px: 3 columnas a la derecha del riel, sin tapar minimapa (220px der) ni helicóptero (abajo centro) */
+      @media (min-width: 1100px) {
+        #sector-drawer.atlas-explorer {
+          top: 64px;
+          left: 86px;
+          bottom: 70px;
+          width: min(940px, calc(100vw - 330px));
+          max-width: calc(100vw - 330px);
+        }
+        .atlas-col-categories {
+          width: 200px;
+          display: flex;
+          flex-direction: column;
+        }
+        .atlas-tabs-categories-compact {
+          display: none;
+        }
+        .atlas-col-preview {
+          width: 295px;
+        }
+      }
+      /* 768px a 1099px: 2 columnas (lista + vista previa), categorías como pestañas arriba de la lista */
+      @media (min-width: 768px) and (max-width: 1099px) {
+        #sector-drawer.atlas-explorer {
+          top: 64px;
+          left: 86px;
+          bottom: 70px;
+          width: min(760px, calc(100vw - 315px));
+          max-width: calc(100vw - 315px);
+        }
+        .atlas-col-categories {
+          display: none;
+        }
+        .atlas-tabs-categories-compact {
+          display: flex;
+        }
+        .atlas-col-preview {
+          width: 255px;
+        }
+      }
+      /* < 768px (Móvil): Hoja inferior con las 5 secciones arriba y columnas apiladas */
+      @media (max-width: 767px) {
+        #sector-drawer.atlas-explorer {
+          top: 64px;
+          left: 8px;
+          right: 8px;
+          bottom: 8px;
+          width: auto;
+          max-width: none;
+          z-index: 45;
+        }
+        .atlas-col-categories {
+          display: none;
+        }
+        .atlas-tabs-categories-compact {
+          display: flex;
+        }
+        .atlas-body-grid {
+          flex-direction: column;
+          overflow-y: auto;
+        }
+        .atlas-col-list {
+          flex: none;
+          max-height: 46vh;
+        }
+        .atlas-col-preview {
+          width: 100%;
+          border-left: none !important;
+          border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+      }
+    `;
+    document.head.appendChild(style);
+  }
+
+  // =========================================================================
+  // 1. BARRA SUPERIOR MÍNIMA (#hud-top-bar)
+  // =========================================================================
+
+  setupMinimalTopBar() {
+    const topBar = document.getElementById('hud-top-bar');
+    if (!topBar) return;
+
+    // Hacer clicable la marca DM · DEVMINUS para ir a la vista general
+    const brandBox = topBar.querySelector('.font-title.text-xs.font-bold');
+    if (brandBox) {
+      brandBox.classList.add('cursor-pointer', 'hover:bg-white/10', 'transition');
+      brandBox.setAttribute('role', 'button');
+      brandBox.setAttribute('tabindex', '0');
+      brandBox.setAttribute('aria-label', 'Ir a la vista general del campus');
+      brandBox.title = 'Ir a la vista general (Tecla H o 0)';
+      brandBox.addEventListener('click', () => {
+        this.closeExplorer();
+        this.app.navigation?.goHome();
+      });
+    }
+
+    // Mostrar siempre las migas de pan en la barra superior
+    const crumbsBar = document.getElementById('breadcrumbs-bar');
+    if (crumbsBar) {
+      crumbsBar.className =
+        'flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-white/5 border border-white/10 text-xs text-slate-300 font-mono max-w-[380px] sm:max-w-[460px] overflow-hidden whitespace-nowrap';
+    }
+
+    // Mover y estilizar el botón de búsqueda a la derecha como «Buscar · Ctrl K»
+    const searchBtn = document.getElementById('btn-quick-search-top');
+    if (searchBtn) {
+      searchBtn.className =
+        'ml-auto px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/15 border border-white/15 text-xs font-medium text-slate-200 hover:text-white transition flex items-center gap-2 cursor-pointer shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400';
+      searchBtn.setAttribute('aria-label', 'Buscar en el campus (Ctrl+K)');
+      searchBtn.innerHTML = `
+        <svg class="w-3.5 h-3.5 text-amber-300 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <span>Buscar</span>
+        <kbd class="px-1.5 py-0.5 rounded bg-black/40 border border-white/15 font-mono text-[10px] text-slate-300">Ctrl K</kbd>
+      `;
+      topBar.appendChild(searchBtn);
+    }
+
+    // Ocultar de la barra superior todo lo que pasa al riel o a Escena
+    const toHideIds = [
+      'btn-open-tablero-top',
+      'views-dropdown-container',
+      'more-dropdown-container',
+      'cicd-controls-bar',
+      'topbar-nav-tabs',
+      'navtab-ver'
+    ];
+    toHideIds.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.classList.add('hidden');
+    });
+
+    const timePresetContainer = topBar.querySelector('.lg\\:inline-flex');
+    if (timePresetContainer) {
+      timePresetContainer.classList.remove('lg:inline-flex');
+      timePresetContainer.classList.add('hidden');
+    }
+
+    const utilityContainer = topBar.querySelector('.xl\\:flex');
+    if (utilityContainer) {
+      utilityContainer.classList.remove('xl:flex');
+      utilityContainer.classList.add('hidden');
+    }
+  }
+
+  // =========================================================================
+  // 2. RIEL VERTICAL FUSIONADO EN #sector-rail-wrapper
+  // =========================================================================
+
+  setupVerticalRail() {
+    const rail = document.getElementById('sector-rail-wrapper');
+    if (!rail) return;
+
+    rail.className =
+      'hidden md:flex fixed top-16 left-3 bottom-3 w-[68px] z-30 rounded-2xl hud-glass shadow-2xl flex-col items-center py-2.5 px-1.5 gap-1.5 pointer-events-auto select-none';
+    rail.removeAttribute('title');
+
+    this.renderVerticalRailButtons();
+  }
+
+  renderVerticalRailButtons() {
+    const rail = document.getElementById('sector-rail-wrapper');
+    if (!rail) return;
+
+    const favCount = this.app.navigation?.favorites?.length || 0;
+
+    const sections = [
+      {
+        id: 'campus',
+        label: 'Campus',
+        badge: '6 zonas',
+        shortcut: 'Alt+1',
+        icon: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6h-5v6H4a1 1 0 0 1-1-1v-9.5z"/></svg>`
+      },
+      {
+        id: 'torre',
+        label: 'Torre',
+        badge: '13',
+        shortcut: 'Alt+2',
+        icon: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="6" y="2" width="12" height="20" rx="1.5"/><line x1="9" y1="6" x2="15" y2="6"/><line x1="9" y1="10" x2="15" y2="10"/><line x1="9" y1="14" x2="15" y2="14"/><line x1="10" y1="18" x2="14" y2="18"/></svg>`
+      },
+      {
+        id: 'dashboards',
+        label: 'Dashboards',
+        badge: '14',
+        shortcut: 'Alt+3',
+        icon: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></svg>`
+      },
+      {
+        id: 'favoritos',
+        label: 'Favoritos',
+        badge: favCount > 0 ? String(favCount) : '',
+        shortcut: 'Alt+4',
+        icon: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><polygon points="12 2.5 14.9 8.4 21.4 9.3 16.7 13.9 17.8 20.4 12 17.3 6.2 20.4 7.3 13.9 2.6 9.3 9.1 8.4 12 2.5"/></svg>`
+      },
+      { separator: true },
+      {
+        id: 'escena',
+        label: 'Escena',
+        badge: '',
+        shortcut: 'Alt+5',
+        icon: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M4.93 4.93l1.77 1.77M17.3 17.3l1.77 1.77M2 12h2.5M19.5 12H22M4.93 19.07l1.77-1.77M17.3 6.7l1.77-1.77"/></svg>`
+      }
+    ];
+
+    rail.innerHTML = sections
+      .map((s) => {
+        if (s.separator) {
+          return `<div class="w-9 h-px bg-white/15 my-1 shrink-0" role="separator"></div>`;
+        }
+        const isActive = this.isOpen && this.activeSection === s.id;
+        return `
+          <button
+            type="button"
+            id="atlas-rail-btn-${s.id}"
+            data-atlas-section="${s.id}"
+            aria-label="${s.label}${s.badge ? ` (${s.badge})` : ''} · ${s.shortcut}"
+            aria-expanded="${isActive ? 'true' : 'false'}"
+            title="${s.label} (${s.shortcut})"
+            class="w-full py-2 px-1 rounded-xl border transition flex flex-col items-center justify-center gap-0.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
+              isActive
+                ? 'bg-amber-500/25 text-amber-200 border-amber-400/70 shadow-lg'
+                : 'bg-white/[0.03] hover:bg-white/10 text-slate-300 hover:text-white border-transparent'
+            }"
+          >
+            <span class="${isActive ? 'text-amber-300' : 'text-slate-300'}">${s.icon}</span>
+            <span class="text-[10px] font-semibold leading-tight tracking-tight truncate max-w-full">${s.label}</span>
+            ${
+              s.badge
+                ? `<span class="font-mono text-[9px] leading-none px-1 py-0.5 rounded ${
+                    isActive
+                      ? 'bg-amber-400/25 text-amber-200 font-bold'
+                      : 'text-slate-400'
+                  }">${s.badge}</span>`
+                : ''
+            }
+          </button>
+        `;
+      })
+      .join('');
+
+    rail.querySelectorAll('[data-atlas-section]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const sec = btn.getAttribute('data-atlas-section');
+        this.toggleSection(sec);
+      });
+    });
+  }
+
+  setupMobileNavButton() {
+    const mobileBtn = document.getElementById('btn-mobile-sectors');
+    const lbl = document.getElementById('mobile-sectors-label');
+    const cnt = document.getElementById('mobile-sectors-count');
+    if (lbl) lbl.textContent = 'Navegar';
+    if (cnt) cnt.textContent = '';
+    if (mobileBtn) {
+      mobileBtn.setAttribute('aria-label', 'Abrir navegador Atlas del campus');
+      mobileBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (this.isOpen) {
+          this.closeExplorer();
+        } else {
+          this.openSection(this.activeSection || 'campus');
+        }
+      });
+    }
+  }
+
+  // =========================================================================
+  // 3. EXPLORADOR DE TRES COLUMNAS (#sector-drawer)
+  // =========================================================================
+
+  setupExplorerContainer() {
+    const drawer = document.getElementById('sector-drawer');
+    if (!drawer) return;
+
+    drawer.className =
+      'atlas-explorer hidden fixed z-30 rounded-2xl hud-glass-strong shadow-2xl border border-white/15 overflow-hidden flex-col pointer-events-auto';
+    drawer.setAttribute('role', 'dialog');
+    drawer.setAttribute('aria-modal', 'false');
+    drawer.setAttribute('aria-label', 'Explorador Atlas del Campus DevMinus');
+
+    // Clic fuera del explorador y del riel lo cierra
+    document.addEventListener('click', (e) => {
+      if (!this.isOpen) return;
+      const rail = document.getElementById('sector-rail-wrapper');
+      const mobileBtn = document.getElementById('btn-mobile-sectors');
+      const crumbs = document.getElementById('breadcrumbs-bar');
+      if (
+        !drawer.contains(e.target) &&
+        !rail?.contains(e.target) &&
+        !mobileBtn?.contains(e.target) &&
+        !crumbs?.contains(e.target)
+      ) {
+        this.closeExplorer(false);
+      }
+    });
+  }
+
+  toggleSection(sectionId) {
+    if (this.isOpen && this.activeSection === sectionId) {
+      this.closeExplorer(true);
+    } else {
+      this.openSection(sectionId);
+    }
+  }
+
+  openSection(sectionId, categoryId = null, itemId = null) {
+    this.activeSection = sectionId;
+    if (categoryId !== null) {
+      this.activeCategory[sectionId] = categoryId;
+    }
+    if (itemId !== null) {
+      this.selectedId[sectionId] = itemId;
+    }
+    this.isOpen = true;
+    this.app.isSectorDrawerOpen = true;
+
+    const drawer = document.getElementById('sector-drawer');
+    if (drawer) {
+      drawer.classList.remove('hidden');
+      drawer.classList.add('flex');
+      this.renderExplorer();
+    }
+    this.renderVerticalRailButtons();
+  }
+
+  closeExplorer(returnFocusToRail = false) {
+    if (!this.isOpen) return;
+    this.isOpen = false;
+    this.app.isSectorDrawerOpen = false;
+
+    const drawer = document.getElementById('sector-drawer');
+    if (drawer) {
+      drawer.classList.add('hidden');
+      drawer.classList.remove('flex');
+    }
+    this.renderVerticalRailButtons();
+
+    if (returnFocusToRail) {
+      const railBtn = document.getElementById(`atlas-rail-btn-${this.activeSection}`);
+      railBtn?.focus();
+    }
+  }
+
+  // =========================================================================
+  // 4. RENDERIZADO DE LAS 5 SECCIONES DEL EXPLORADOR
+  // =========================================================================
+
+  renderExplorer() {
+    const drawer = document.getElementById('sector-drawer');
+    if (!drawer || !this.isOpen) return;
+
+    const mobileSectionsBar = this.buildMobileSectionsBarHTML();
+
+    let bodyHTML = '';
+    if (this.activeSection === 'campus') {
+      bodyHTML = this.buildCampusSectionHTML();
+    } else if (this.activeSection === 'torre') {
+      bodyHTML = this.buildTorreSectionHTML();
+    } else if (this.activeSection === 'dashboards') {
+      bodyHTML = this.buildDashboardsSectionHTML();
+    } else if (this.activeSection === 'favoritos') {
+      bodyHTML = this.buildFavoritosSectionHTML();
+    } else if (this.activeSection === 'escena') {
+      bodyHTML = this.buildEscenaSectionHTML();
+    }
+
+    drawer.innerHTML = `
+      ${mobileSectionsBar}
+      <div class="atlas-body-grid flex-1 flex min-h-0 overflow-hidden">
+        ${bodyHTML}
+      </div>
+    `;
+
+    this.bindExplorerEvents(drawer);
+  }
+
+  buildMobileSectionsBarHTML() {
+    const tabs = [
+      { id: 'campus', label: 'Campus' },
+      { id: 'torre', label: 'Torre' },
+      { id: 'dashboards', label: 'Dashboards' },
+      { id: 'favoritos', label: 'Favoritos' },
+      { id: 'escena', label: 'Escena' }
+    ];
+
+    return `
+      <div class="md:hidden flex items-center justify-between gap-1 px-2.5 py-2 border-b border-white/10 bg-black/40 shrink-0">
+        <div class="flex items-center gap-1 overflow-x-auto">
+          ${tabs
+            .map((t) => {
+              const active = this.activeSection === t.id;
+              return `
+                <button
+                  type="button"
+                  data-atlas-mobile-tab="${t.id}"
+                  class="px-2.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition cursor-pointer ${
+                    active
+                      ? 'bg-amber-500/25 text-amber-200 border border-amber-400/60'
+                      : 'text-slate-300 hover:bg-white/10'
+                  }"
+                >${t.label}</button>
+              `;
+            })
+            .join('')}
+        </div>
+        <button
+          type="button"
+          data-atlas-close="true"
+          aria-label="Cerrar explorador"
+          class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 flex items-center justify-center text-xs text-slate-300 hover:text-white shrink-0 cursor-pointer"
+        >✕</button>
+      </div>
+    `;
+  }
+
+  buildRecientesStripHTML() {
+    const history = this.app.navigation?.history || [];
+    const seen = new Set();
+    const recent = [];
+    for (let i = history.length - 1; i >= 0; i--) {
+      const h = history[i];
+      if (!h || !h.id || h.id === 'general' || h.type === 'overview') continue;
+      if (seen.has(h.id)) continue;
+      seen.add(h.id);
+      recent.push(h);
+      if (recent.length >= 5) break;
+    }
+
+    if (recent.length === 0) return '';
+
+    return `
+      <div class="mb-2.5 pb-2 border-b border-white/10">
+        <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400 mb-1.5 flex items-center justify-between">
+          <span>Recientes (${recent.length})</span>
+          <span class="text-slate-500">Volver con 1 clic</span>
+        </div>
+        <div class="flex flex-wrap gap-1.5">
+          ${recent
+            .map(
+              (r, idx) => `
+              <button
+                type="button"
+                data-atlas-recent-idx="${idx}"
+                data-atlas-recent-id="${r.id}"
+                class="px-2 py-1 rounded-lg bg-white/5 hover:bg-amber-500/20 border border-white/10 hover:border-amber-400/50 text-[11px] text-slate-200 hover:text-amber-200 transition truncate max-w-[180px] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+                title="Volver a ${r.label}"
+              >↺ ${r.label}</button>
+            `
+            )
+            .join('')}
+        </div>
+      </div>
+    `;
+  }
+
+  // -------------------------------------------------------------------------
+  // SECCIÓN 1: CAMPUS (6 zonas → lugares → minimapa SVG + coordenadas + Ir aquí)
+  // -------------------------------------------------------------------------
+  buildCampusSectionHTML() {
+    const curZoneId = this.activeCategory.campus || 'sede';
+    const zone = this.campusZones.find((z) => z.id === curZoneId) || this.campusZones[0];
+
+    let selectedItem = zone.items.find((it) => it.id === this.selectedId.campus);
+    if (!selectedItem) {
+      selectedItem = zone.items[0];
+      this.selectedId.campus = selectedItem.id;
+    }
+
+    const stageMeta = PIPELINE_STAGES_4.find((s) => s.id === selectedItem.id);
+    const isFav = this.app.navigation?.isPlaceFavorite(selectedItem.id);
+    const assocDashNum = this.placeDashboardMap[selectedItem.id];
+
+    // Columna A: 6 zonas
+    const colA = `
+      <div class="atlas-col-categories p-3.5 border-r border-white/10 bg-black/20 shrink-0 justify-between">
+        <div>
+          <div class="pb-2.5 mb-2.5 border-b border-white/10">
+            <h2 class="font-title text-sm font-bold text-white tracking-wide">Campus</h2>
+            <p class="text-[11px] text-slate-400 mt-0.5">6 zonas operativas</p>
+          </div>
+          <div class="space-y-1">
+            ${this.campusZones
+              .map((z) => {
+                const active = z.id === zone.id;
+                return `
+                  <button
+                    type="button"
+                    data-atlas-cat="${z.id}"
+                    class="w-full text-left px-2.5 py-2 rounded-xl border transition flex items-center justify-between gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
+                      active
+                        ? 'bg-amber-500/20 text-amber-200 border-amber-400/60 font-semibold'
+                        : 'bg-transparent hover:bg-white/5 text-slate-300 border-transparent'
+                    }"
+                  >
+                    <span class="flex items-center gap-2 truncate text-xs">
+                      <i class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${z.color}"></i>
+                      <span class="truncate">${z.title}</span>
+                    </span>
+                    <span class="font-mono text-[11px] ${active ? 'text-amber-300 font-bold' : 'text-slate-500'}">${z.items.length}</span>
+                  </button>
+                `;
+              })
+              .join('')}
+          </div>
+        </div>
+        <div class="pt-2 border-t border-white/10 text-[10px] font-mono text-slate-500">
+          ↑/↓ recorrer · Enter volar
+        </div>
+      </div>
+    `;
+
+    // Pestañas compactas para pantallas medianas y móviles
+    const compactTabs = `
+      <div class="atlas-tabs-categories-compact items-center gap-1 pb-2.5 mb-2.5 border-b border-white/10 overflow-x-auto shrink-0">
+        ${this.campusZones
+          .map((z) => {
+            const active = z.id === zone.id;
+            return `
+              <button
+                type="button"
+                data-atlas-cat="${z.id}"
+                class="px-2.5 py-1 rounded-lg border text-xs whitespace-nowrap transition flex items-center gap-1.5 cursor-pointer ${
+                  active
+                    ? 'bg-amber-500/20 text-amber-200 border-amber-400/60 font-semibold'
+                    : 'bg-white/5 text-slate-300 border-white/10'
+                }"
+              >
+                <i class="w-2 h-2 rounded-full" style="background:${z.color}"></i>
+                <span>${z.title}</span>
+                <span class="font-mono text-[10px] opacity-75">${z.items.length}</span>
+              </button>
+            `;
+          })
+          .join('')}
+      </div>
+    `;
+
+    // Columna B: Lista de lugares de la zona
+    const colB = `
+      <div class="atlas-col-list flex-1 min-w-0 p-3.5 overflow-y-auto flex flex-col">
+        ${compactTabs}
+        ${this.buildRecientesStripHTML()}
+        <div class="flex items-center justify-between mb-2">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full" style="background:${zone.color}"></span>
+            <span class="font-title text-xs font-bold uppercase tracking-wider text-white">${zone.title}</span>
+          </div>
+          <span class="font-mono text-[11px] text-slate-400">${zone.items.length} lugares</span>
+        </div>
+        <div class="space-y-1.5 flex-1">
+          ${zone.items
+            .map((item) => {
+              const isSel = item.id === selectedItem.id;
+              const st = PIPELINE_STAGES_4.find((s) => s.id === item.id);
+              const code =
+                st?.codeNumber ||
+                (item.phaseKey ? `F${item.phaseKey}` : item.id === 'entrada-devminus' ? 'EN' : 'DM');
+              const itemFav = this.app.navigation?.isPlaceFavorite(item.id);
+              return `
+                <div
+                  data-atlas-item="${item.id}"
+                  tabindex="0"
+                  role="option"
+                  aria-selected="${isSel ? 'true' : 'false'}"
+                  class="p-2.5 rounded-xl border transition flex items-center justify-between gap-2.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
+                    isSel
+                      ? 'bg-amber-500/20 border-amber-400/70 text-white shadow-md'
+                      : 'bg-white/[0.03] hover:bg-white/[0.08] border-white/10 text-slate-200'
+                  }"
+                >
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="w-7 h-7 rounded-lg font-mono text-[11px] font-bold text-white flex items-center justify-center shrink-0" style="background:${zone.color}">${code}</span>
+                    <div class="min-w-0">
+                      <div class="text-xs font-bold truncate ${isSel ? 'text-amber-200' : 'text-white'}">${item.name}</div>
+                      <div class="text-[11px] text-slate-400 truncate">${item.sub}</div>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <span class="hidden sm:inline font-mono text-[10px] text-slate-400">x ${Math.round(item.x)} · z ${Math.round(item.z)}</span>
+                    <button
+                      type="button"
+                      data-atlas-fav-place="${item.id}"
+                      aria-label="Marcar ${item.name} como favorito"
+                      title="Guardar en Favoritos"
+                      class="w-7 h-7 rounded-lg hover:bg-white/10 flex items-center justify-center text-sm transition cursor-pointer ${
+                        itemFav ? 'text-amber-400' : 'text-slate-500 hover:text-amber-300'
+                      }"
+                    >${itemFav ? '★' : '☆'}</button>
+                  </div>
+                </div>
+              `;
+            })
+            .join('')}
+        </div>
+      </div>
+    `;
+
+    // Columna C: Vista previa con minimapa SVG del campus, coordenadas y botón «Ir aquí»
+    const colC = `
+      <div class="atlas-col-preview p-3.5 border-l border-white/10 bg-black/25 shrink-0 flex flex-col justify-between gap-3">
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="font-mono text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded" style="background:${zone.color}33; color:${zone.color}; border:1px solid ${zone.color}66">
+              ${zone.title}
+            </span>
+            <button
+              type="button"
+              data-atlas-close="true"
+              aria-label="Cerrar explorador (Esc)"
+              title="Cerrar (Esc)"
+              class="hidden md:flex w-7 h-7 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 items-center justify-center text-xs text-slate-300 hover:text-white transition cursor-pointer"
+            >✕</button>
+          </div>
+
+          <h3 class="font-title text-sm font-bold text-white leading-snug mt-1.5">${selectedItem.name}</h3>
+          <p class="text-xs text-slate-300 mt-1 leading-relaxed">${stageMeta?.subtitle || selectedItem.sub}</p>
+
+          <!-- Minimapa SVG del campus con todos los puntos tenues y el elegido resaltado con anillo -->
+          <div class="mt-3 rounded-xl bg-[#070b14] border border-white/10 p-2 relative overflow-hidden">
+            ${this.buildCampusPreviewMinimapSVG(selectedItem)}
+            <div class="mt-1.5 flex items-center justify-between text-[10px] font-mono text-slate-400">
+              <span>Zona: <strong class="text-slate-200">${zone.title}</strong></span>
+              <span class="text-amber-300 font-semibold">x ${Math.round(selectedItem.x)} · z ${Math.round(selectedItem.z)}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-2 pt-2 border-t border-white/10">
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              id="atlas-primary-action-btn"
+              data-atlas-execute="campus"
+              class="flex-1 py-2 px-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition flex items-center justify-center gap-1.5 cursor-pointer shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            >
+              <span>Ir aquí</span>
+              <span class="font-mono">↵</span>
+            </button>
+            <button
+              type="button"
+              data-atlas-fav-place="${selectedItem.id}"
+              aria-label="Alternar favorito de ${selectedItem.name}"
+              class="px-2.5 py-2 rounded-xl bg-white/5 hover:bg-white/15 border border-white/15 text-xs font-medium transition cursor-pointer ${
+                isFav ? 'text-amber-300 border-amber-400/50' : 'text-slate-300'
+              }"
+            >
+              ${isFav ? '★ Favorito' : '☆ Favorito'}
+            </button>
+          </div>
+          ${
+            assocDashNum !== undefined
+              ? `
+              <button
+                type="button"
+                data-atlas-open-dash="${assocDashNum}"
+                class="w-full py-1.5 px-3 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/40 text-sky-200 text-xs font-semibold transition flex items-center justify-between cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+              >
+                <span>Ver su dashboard (${assocDashNum})</span>
+                <span class="font-mono">↗</span>
+              </button>
+            `
+              : ''
+          }
+        </div>
+      </div>
+    `;
+
+    return colA + colB + colC;
+  }
+
+  buildCampusPreviewMinimapSVG(selectedItem) {
+    // Mapeo de coordenadas de mundo (X: -1000..1200, Z: -450..880) a SVG (240 x 145)
+    const mapX = (x) => Math.round(112 + x * 0.088);
+    const mapZ = (z) => Math.round(52 + z * 0.095);
+
+    const selSvgX = mapX(selectedItem.x);
+    const selSvgY = mapZ(selectedItem.z);
+
+    const dotsHTML = this.allCampusPoints
+      .map((pt) => {
+        const cx = mapX(pt.x);
+        const cy = mapZ(pt.z);
+        const isSel = pt.id === selectedItem.id;
+        if (isSel) return '';
+        return `<circle cx="${cx}" cy="${cy}" r="3" fill="${pt.zoneColor}" fill-opacity="0.45" />`;
+      })
+      .join('');
+
+    return `
+      <svg viewBox="0 0 240 148" class="w-full h-32 block" role="img" aria-label="Posición de ${selectedItem.name} en el campus">
+        <!-- Mar al oeste -->
+        <rect x="0" y="0" width="24" height="148" fill="#0ea5e9" fill-opacity="0.14" />
+        <!-- Ejes guía tenues -->
+        <line x1="112" y1="0" x2="112" y2="148" stroke="rgba(255,255,255,0.07)" stroke-dasharray="3 3" />
+        <line x1="0" y1="52" x2="240" y2="52" stroke="rgba(255,255,255,0.07)" stroke-dasharray="3 3" />
+        <!-- Todos los lugares del campus -->
+        ${dotsHTML}
+        <!-- Anillo de realce ámbar del lugar seleccionado -->
+        <circle cx="${selSvgX}" cy="${selSvgY}" r="11" fill="rgba(245, 158, 11, 0.18)" stroke="#fbbf24" stroke-width="1.6" />
+        <circle cx="${selSvgX}" cy="${selSvgY}" r="4.5" fill="#fbbf24" stroke="#090d18" stroke-width="1.2" />
+      </svg>
+    `;
+  }
+
+  // -------------------------------------------------------------------------
+  // SECCIÓN 2: TORRE (Silueta vertical a escala → 13 grupos → Ir al piso / Entrar)
+  // -------------------------------------------------------------------------
+  buildTorreSectionHTML() {
+    const depts = [...TORRE_DEPARTMENTS_META_4].reverse(); // De arriba hacia abajo (P140 -> P1)
+    let selectedDept = depts.find((d) => d.id === this.selectedId.torre);
+    if (!selectedDept) {
+      selectedDept = depts.find((d) => d.id === 'ai-engineering') || depts[0];
+      this.selectedId.torre = selectedDept.id;
+    }
+
+    const officeMeta = this.office3DMap[selectedDept.id];
+    const numFloors = selectedDept.pEnd - selectedDept.pStart + 1;
+    const isFav = this.app.navigation?.isPlaceFavorite(selectedDept.id);
+    const assocDashNum = this.placeDashboardMap[selectedDept.id];
+
+    // Columna A: Silueta vertical de la Torre con los 13 tramos a escala de pisos
+    const colA = `
+      <div class="atlas-col-categories p-3.5 border-r border-white/10 bg-black/20 shrink-0 justify-between">
+        <div class="pb-2 mb-2 border-b border-white/10">
+          <h2 class="font-title text-sm font-bold text-white tracking-wide">Torre DevMinus</h2>
+          <p class="text-[11px] text-slate-400 mt-0.5">140 pisos · 13 tramos a escala</p>
+        </div>
+
+        <div class="flex-1 flex flex-col justify-center py-1 min-h-0">
+          <!-- Aguja arquitectónica superior (590m -> 770m) -->
+          <div class="flex flex-col items-center mb-1">
+            <div class="w-0.5 h-3 bg-amber-400/70"></div>
+            <div class="w-4 h-1.5 rounded-t bg-slate-500/60"></div>
+          </div>
+          <!-- Barra vertical de 13 tramos proporcionales al número de pisos -->
+          <div class="flex-1 w-full max-w-[148px] mx-auto rounded-xl border border-white/15 bg-[#070b14] p-1 flex flex-col gap-0.5 overflow-hidden">
+            ${depts
+              .map((d) => {
+                const floors = d.pEnd - d.pStart + 1;
+                const isSel = d.id === selectedDept.id;
+                return `
+                  <button
+                    type="button"
+                    data-atlas-torre-item="${d.id}"
+                    style="flex: ${Math.max(floors, 5)} 1 0%; background: ${
+                      isSel ? d.color : `${d.color}38`
+                    }; border-color: ${isSel ? '#fbbf24' : 'transparent'}"
+                    title="${d.pisos} · ${d.nombre} (${floors} pisos)"
+                    aria-label="${d.pisos} ${d.nombre}"
+                    class="w-full rounded px-1.5 flex items-center justify-between text-[9px] font-mono transition border cursor-pointer ${
+                      isSel
+                        ? 'text-slate-950 font-bold shadow-md ring-1 ring-amber-300'
+                        : 'text-slate-200 hover:brightness-125'
+                    }"
+                  >
+                    <span class="truncate">${d.pisos}</span>
+                    <span>${floors}p</span>
+                  </button>
+                `;
+              })
+              .join('')}
+          </div>
+        </div>
+
+        <div class="pt-2 border-t border-white/10 text-[10px] font-mono text-slate-500 text-center">
+          Cuerpo 590 m · Aguja 770 m
+        </div>
+      </div>
+    `;
+
+    // Columna B: Lista de los 13 grupos de pisos de arriba hacia abajo
+    const colB = `
+      <div class="atlas-col-list flex-1 min-w-0 p-3.5 overflow-y-auto flex flex-col">
+        ${this.buildRecientesStripHTML()}
+        <div class="flex items-center justify-between mb-2">
+          <span class="font-title text-xs font-bold uppercase tracking-wider text-white">13 Departamentos (P140 → P1)</span>
+          <span class="font-mono text-[11px] text-amber-300">5 con Oficina 3D</span>
+        </div>
+        <div class="space-y-1.5 flex-1">
+          ${depts
+            .map((d) => {
+              const isSel = d.id === selectedDept.id;
+              const hasOffice = Boolean(this.office3DMap[d.id]);
+              const floors = d.pEnd - d.pStart + 1;
+              return `
+                <div
+                  data-atlas-torre-item="${d.id}"
+                  tabindex="0"
+                  role="option"
+                  aria-selected="${isSel ? 'true' : 'false'}"
+                  class="p-2.5 rounded-xl border transition flex items-center justify-between gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
+                    isSel
+                      ? 'bg-amber-500/20 border-amber-400/70 text-white shadow-md'
+                      : 'bg-white/[0.03] hover:bg-white/[0.08] border-white/10 text-slate-200'
+                  }"
+                >
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="px-2 py-1 rounded-lg font-mono text-[11px] font-bold text-slate-950 shrink-0" style="background:${d.color}">
+                      ${d.pisos}
+                    </span>
+                    <div class="min-w-0">
+                      <div class="text-xs font-bold truncate ${isSel ? 'text-amber-200' : 'text-white'}">
+                        ${d.nombre}
+                      </div>
+                      <div class="text-[11px] text-slate-400 font-mono">
+                        ${floors} pisos · ${Math.round(d.yBottom)}–${Math.round(d.yTop)} m
+                      </div>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    ${
+                      hasOffice
+                        ? `<span class="px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-300 border border-amber-400/40 font-mono text-[10px] font-bold">oficina 3D</span>`
+                        : `<span class="font-mono text-[10px] text-slate-500">torre</span>`
+                    }
+                  </div>
+                </div>
+              `;
+            })
+            .join('')}
+        </div>
+      </div>
+    `;
+
+    // Columna C: Vista previa del departamento de la torre
+    const colC = `
+      <div class="atlas-col-preview p-3.5 border-l border-white/10 bg-black/25 shrink-0 flex flex-col justify-between gap-3">
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="font-mono text-xs font-bold px-2 py-0.5 rounded text-slate-950" style="background:${selectedDept.color}">
+              ${selectedDept.pisos}
+            </span>
+            <button
+              type="button"
+              data-atlas-close="true"
+              aria-label="Cerrar explorador (Esc)"
+              class="hidden md:flex w-7 h-7 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 items-center justify-center text-xs text-slate-300 hover:text-white transition cursor-pointer"
+            >✕</button>
+          </div>
+
+          <h3 class="font-title text-sm font-bold text-white leading-snug mt-2">${selectedDept.nombre}</h3>
+
+          <dl class="mt-3 space-y-2 text-xs border-t border-white/10 pt-3 font-mono">
+            <div class="flex items-center justify-between">
+              <dt class="text-slate-400">Rango de pisos</dt>
+              <dd class="text-white font-bold">${selectedDept.pisos}</dd>
+            </div>
+            <div class="flex items-center justify-between">
+              <dt class="text-slate-400">Cantidad</dt>
+              <dd class="text-white">${numFloors} pisos</dd>
+            </div>
+            <div class="flex items-center justify-between">
+              <dt class="text-slate-400">Cota vertical</dt>
+              <dd class="text-amber-300">${Math.round(selectedDept.yBottom)}–${Math.round(selectedDept.yTop)} m</dd>
+            </div>
+            <div class="flex items-center justify-between">
+              <dt class="text-slate-400">Oficina 3D</dt>
+              <dd class="${officeMeta ? 'text-amber-300 font-bold' : 'text-slate-500'}">
+                ${officeMeta ? 'Disponible (recorrible)' : 'Solo exterior'}
+              </dd>
+            </div>
+          </dl>
+        </div>
+
+        <div class="space-y-2 pt-2 border-t border-white/10">
+          <div class="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              id="atlas-primary-action-btn"
+              data-atlas-execute="torre-fly"
+              class="py-2 px-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-semibold text-xs transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+            >
+              Ir al piso
+            </button>
+            <button
+              type="button"
+              data-atlas-execute="torre-enter"
+              ${officeMeta ? '' : 'disabled'}
+              class="py-2 px-3 rounded-xl font-bold text-xs transition flex items-center justify-center gap-1 ${
+                officeMeta
+                  ? 'bg-amber-500 hover:bg-amber-400 text-slate-950 cursor-pointer shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white'
+                  : 'bg-white/5 text-slate-500 border border-white/5 cursor-not-allowed opacity-50'
+              }"
+            >
+              <span>Entrar</span>
+              <span>↗</span>
+            </button>
+          </div>
+          <button
+            type="button"
+            data-atlas-fav-torre="${selectedDept.id}"
+            class="w-full py-1.5 px-3 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 text-xs font-medium transition cursor-pointer ${
+              isFav ? 'text-amber-300 border-amber-400/50' : 'text-slate-300'
+            }"
+          >
+            ${isFav ? '★ En Favoritos' : '☆ Guardar piso en Favoritos'}
+          </button>
+          ${
+            assocDashNum !== undefined
+              ? `
+              <button
+                type="button"
+                data-atlas-open-dash="${assocDashNum}"
+                class="w-full py-1.5 px-3 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/40 text-sky-200 text-xs font-semibold transition flex items-center justify-between cursor-pointer"
+              >
+                <span>Ver su dashboard (${assocDashNum})</span>
+                <span class="font-mono">↗</span>
+              </button>
+            `
+              : ''
+          }
+        </div>
+      </div>
+    `;
+
+    return colA + colB + colC;
+  }
+
+  // -------------------------------------------------------------------------
+  // SECCIÓN 3: DASHBOARDS (0 a 13 en orden, sin familias, galería + vista previa)
+  // -------------------------------------------------------------------------
+  buildDashboardsSectionHTML() {
+    const curCat = this.activeCategory.dashboards || 'todos';
+    const favDashboards = DASHBOARDS_LISTA.filter((d) =>
+      this.app.navigation?.isDashboardFavorite(d.number)
+    );
+
+    const q = (this.dashboardFilter || '').trim().toLowerCase();
+    let list = curCat === 'favoritos' ? favDashboards : DASHBOARDS_LISTA;
+    if (q) {
+      list = list.filter(
+        (d) =>
+          String(d.number).includes(q) ||
+          d.name.toLowerCase().includes(q) ||
+          d.summary.toLowerCase().includes(q)
+      );
+    }
+
+    let selectedDash = DASHBOARDS_LISTA.find(
+      (d) => Number(d.number) === Number(this.selectedId.dashboards)
+    );
+    if (!selectedDash) {
+      selectedDash = list[0] || DASHBOARDS_LISTA[0];
+      this.selectedId.dashboards = selectedDash.number;
+    }
+
+    const isWeb = selectedDash.type === 'external_dashboard';
+    const isFav = this.app.navigation?.isDashboardFavorite(selectedDash.number);
+
+    // Columna A: Categorías «Todos (14)» y «Favoritos»
+    const colA = `
+      <div class="atlas-col-categories p-3.5 border-r border-white/10 bg-black/20 shrink-0 justify-between">
+        <div>
+          <div class="pb-2.5 mb-2.5 border-b border-white/10">
+            <h2 class="font-title text-sm font-bold text-white tracking-wide">Dashboards</h2>
+            <p class="text-[11px] text-slate-400 mt-0.5">Del 0 al 13, cada uno por su nombre</p>
+          </div>
+          <div class="space-y-1">
+            <button
+              type="button"
+              data-atlas-dash-cat="todos"
+              class="w-full text-left px-2.5 py-2 rounded-xl border transition flex items-center justify-between text-xs cursor-pointer ${
+                curCat === 'todos'
+                  ? 'bg-amber-500/20 text-amber-200 border-amber-400/60 font-semibold'
+                  : 'text-slate-300 hover:bg-white/5 border-transparent'
+              }"
+            >
+              <span>Todos</span>
+              <span class="font-mono text-[11px]">${DASHBOARDS_LISTA.length}</span>
+            </button>
+            <button
+              type="button"
+              data-atlas-dash-cat="favoritos"
+              class="w-full text-left px-2.5 py-2 rounded-xl border transition flex items-center justify-between text-xs cursor-pointer ${
+                curCat === 'favoritos'
+                  ? 'bg-amber-500/20 text-amber-200 border-amber-400/60 font-semibold'
+                  : 'text-slate-300 hover:bg-white/5 border-transparent'
+              }"
+            >
+              <span>Favoritos</span>
+              <span class="font-mono text-[11px]">${favDashboards.length}</span>
+            </button>
+          </div>
+        </div>
+        <div class="pt-2 border-t border-white/10 text-[10px] font-mono text-slate-500">
+          0–7 y 12: Web · 8–11 y 13: 3D
+        </div>
+      </div>
+    `;
+
+    // Columna B: Filtro + Galería de tarjetas del 0 al 13 en orden
+    const colB = `
+      <div class="atlas-col-list flex-1 min-w-0 p-3.5 overflow-y-auto flex flex-col">
+        <div class="atlas-tabs-categories-compact items-center gap-1.5 pb-2 mb-2 border-b border-white/10">
+          <button
+            type="button"
+            data-atlas-dash-cat="todos"
+            class="px-2.5 py-1 rounded-lg border text-xs cursor-pointer ${
+              curCat === 'todos'
+                ? 'bg-amber-500/20 text-amber-200 border-amber-400/60 font-semibold'
+                : 'bg-white/5 text-slate-300 border-white/10'
+            }"
+          >Todos (${DASHBOARDS_LISTA.length})</button>
+          <button
+            type="button"
+            data-atlas-dash-cat="favoritos"
+            class="px-2.5 py-1 rounded-lg border text-xs cursor-pointer ${
+              curCat === 'favoritos'
+                ? 'bg-amber-500/20 text-amber-200 border-amber-400/60 font-semibold'
+                : 'bg-white/5 text-slate-300 border-white/10'
+            }"
+          >Favoritos (${favDashboards.length})</button>
+        </div>
+
+        <div class="relative mb-3 shrink-0">
+          <input
+            id="atlas-dashboard-filter"
+            type="text"
+            value="${this.dashboardFilter}"
+            placeholder="Filtrar por nombre o número..."
+            aria-label="Filtrar dashboards por nombre o número"
+            class="w-full px-3 py-1.5 rounded-xl bg-white/5 border border-white/15 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-amber-400/70"
+          />
+        </div>
+
+        ${
+          list.length === 0
+            ? `<div class="py-10 text-center text-xs text-slate-400">No hay dashboards que coincidan con el filtro.</div>`
+            : `
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+              ${list
+                .map((d) => {
+                  const isSel = Number(d.number) === Number(selectedDash.number);
+                  const dFav = this.app.navigation?.isDashboardFavorite(d.number);
+                  const envTag = d.type === 'external_dashboard' ? 'WEB' : 'ESCENA 3D';
+                  return `
+                    <div
+                      data-atlas-dash-card="${d.number}"
+                      tabindex="0"
+                      role="option"
+                      aria-selected="${isSel ? 'true' : 'false'}"
+                      class="p-3 rounded-xl border transition flex flex-col justify-between gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
+                        isSel
+                          ? 'bg-amber-500/20 border-amber-400/80 shadow-lg'
+                          : 'bg-white/[0.03] hover:bg-white/[0.08] border-white/10'
+                      }"
+                    >
+                      <div>
+                        <div class="font-title text-lg font-bold leading-none ${
+                          isSel ? 'text-amber-300' : 'text-amber-400/90'
+                        }">${d.number}</div>
+                        <div class="text-xs font-bold text-white mt-1.5 leading-snug">${d.name}</div>
+                      </div>
+                      <div class="pt-2 border-t border-white/5 flex items-center justify-between gap-1">
+                        <span class="font-mono text-[9px] uppercase tracking-wider text-slate-400">${envTag} · ${d.tag.toUpperCase()}</span>
+                        <button
+                          type="button"
+                          data-atlas-fav-dash="${d.number}"
+                          aria-label="Marcar dashboard ${d.number} ${d.name} como favorito"
+                          title="Guardar en Favoritos"
+                          class="text-sm leading-none transition cursor-pointer ${
+                            dFav ? 'text-amber-400' : 'text-slate-500 hover:text-amber-300'
+                          }"
+                        >${dFav ? '★' : '☆'}</button>
+                      </div>
+                    </div>
+                  `;
+                })
+                .join('')}
+            </div>
+          `
+        }
+      </div>
+    `;
+
+    // Columna C: Vista previa del dashboard seleccionado
+    const colC = `
+      <div class="atlas-col-preview p-3.5 border-l border-white/10 bg-black/25 shrink-0 flex flex-col justify-between gap-3">
+        <div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-mono text-[10px] font-bold uppercase tracking-wider text-amber-300">
+              DASHBOARD ${selectedDash.number}
+            </span>
+            <button
+              type="button"
+              data-atlas-close="true"
+              aria-label="Cerrar explorador (Esc)"
+              class="hidden md:flex w-7 h-7 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 items-center justify-center text-xs text-slate-300 hover:text-white transition cursor-pointer"
+            >✕</button>
+          </div>
+
+          <h3 class="font-title text-base font-bold text-white mt-1">${selectedDash.name}</h3>
+          <p class="text-xs text-amber-200/90 font-medium mt-1.5 leading-relaxed">${selectedDash.whatItAnswers}</p>
+          <p class="text-[11px] text-slate-400 mt-1.5 leading-relaxed">${selectedDash.summary}</p>
+
+          <dl class="mt-3 pt-3 border-t border-white/10 space-y-1.5 text-xs font-mono">
+            <div class="flex items-center justify-between gap-2">
+              <dt class="text-slate-400">Se abre en</dt>
+              <dd class="text-white text-right">${isWeb ? 'Pestaña nueva (Web)' : 'Escena 3D'}</dd>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <dt class="text-slate-400">Destino</dt>
+              <dd class="text-sky-300 truncate max-w-[165px]" title="${selectedDash.destText}">${selectedDash.destText}</dd>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <dt class="text-slate-400">Datos</dt>
+              <dd class="text-amber-300 font-semibold">Datos de ejemplo</dd>
+            </div>
+          </dl>
+        </div>
+
+        <div class="space-y-2 pt-2 border-t border-white/10">
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              id="atlas-primary-action-btn"
+              data-atlas-execute="dashboard-open"
+              class="flex-1 py-2 px-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition flex items-center justify-center gap-1.5 cursor-pointer shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            >
+              <span>Abrir</span>
+              <span>↗</span>
+            </button>
+            <button
+              type="button"
+              data-atlas-fav-dash="${selectedDash.number}"
+              aria-label="Alternar favorito de dashboard ${selectedDash.number}"
+              class="px-2.5 py-2 rounded-xl bg-white/5 hover:bg-white/15 border border-white/15 text-xs font-medium transition cursor-pointer ${
+                isFav ? 'text-amber-300 border-amber-400/50' : 'text-slate-300'
+              }"
+            >
+              ${isFav ? '★' : '☆'}
+            </button>
+          </div>
+          ${
+            selectedDash.secondaryAction
+              ? `
+              <button
+                type="button"
+                data-atlas-execute="dashboard-secondary"
+                class="w-full py-1.5 px-3 rounded-xl bg-white/5 hover:bg-white/15 border border-white/15 text-amber-300 text-xs font-semibold transition cursor-pointer"
+              >
+                ${selectedDash.secondaryLabel || 'Ver en la escena 3D'}
+              </button>
+            `
+              : ''
+          }
+        </div>
+      </div>
+    `;
+
+    return colA + colB + colC;
+  }
+
+  // -------------------------------------------------------------------------
+  // SECCIÓN 4: FAVORITOS (Lugares + Dashboards en 'devminus_favorites_v1', teclas 1–9)
+  // -------------------------------------------------------------------------
+  buildFavoritosSectionHTML() {
+    const allFavs = this.app.navigation?.favorites || [];
+    const curCat = this.activeCategory.favoritos || 'todos';
+
+    const filteredFavs = allFavs
+      .map((f, globalIdx) => ({ ...f, slotNum: globalIdx + 1 }))
+      .filter((f) => {
+        if (curCat === 'lugares') return f.type !== 'dashboard';
+        if (curCat === 'dashboards') return f.type === 'dashboard';
+        return true;
+      });
+
+    const placeFavCount = allFavs.filter((f) => f.type !== 'dashboard').length;
+    const dashFavCount = allFavs.filter((f) => f.type === 'dashboard').length;
+
+    let selSlot = Number(this.selectedId.favoritos) || (filteredFavs[0]?.slotNum ?? 0);
+    let selectedFav = filteredFavs.find((f) => f.slotNum === selSlot) || filteredFavs[0] || null;
+    if (selectedFav) {
+      this.selectedId.favoritos = selectedFav.slotNum;
+    }
+
+    const colA = `
+      <div class="atlas-col-categories p-3.5 border-r border-white/10 bg-black/20 shrink-0 justify-between">
+        <div>
+          <div class="pb-2.5 mb-2.5 border-b border-white/10">
+            <h2 class="font-title text-sm font-bold text-white tracking-wide">Favoritos</h2>
+            <p class="text-[11px] text-slate-400 mt-0.5">Accesos rápidos (teclas 1 a 9)</p>
+          </div>
+          <div class="space-y-1">
+            <button
+              type="button"
+              data-atlas-fav-cat="todos"
+              class="w-full text-left px-2.5 py-2 rounded-xl border text-xs flex items-center justify-between cursor-pointer ${
+                curCat === 'todos'
+                  ? 'bg-amber-500/20 text-amber-200 border-amber-400/60 font-semibold'
+                  : 'text-slate-300 hover:bg-white/5 border-transparent'
+              }"
+            >
+              <span>Todos</span>
+              <span class="font-mono">${allFavs.length}</span>
+            </button>
+            <button
+              type="button"
+              data-atlas-fav-cat="lugares"
+              class="w-full text-left px-2.5 py-2 rounded-xl border text-xs flex items-center justify-between cursor-pointer ${
+                curCat === 'lugares'
+                  ? 'bg-amber-500/20 text-amber-200 border-amber-400/60 font-semibold'
+                  : 'text-slate-300 hover:bg-white/5 border-transparent'
+              }"
+            >
+              <span>Lugares</span>
+              <span class="font-mono">${placeFavCount}</span>
+            </button>
+            <button
+              type="button"
+              data-atlas-fav-cat="dashboards"
+              class="w-full text-left px-2.5 py-2 rounded-xl border text-xs flex items-center justify-between cursor-pointer ${
+                curCat === 'dashboards'
+                  ? 'bg-amber-500/20 text-amber-200 border-amber-400/60 font-semibold'
+                  : 'text-slate-300 hover:bg-white/5 border-transparent'
+              }"
+            >
+              <span>Dashboards</span>
+              <span class="font-mono">${dashFavCount}</span>
+            </button>
+          </div>
+        </div>
+        <div class="pt-2 border-t border-white/10 text-[10px] font-mono text-slate-500">
+          Teclas 1–9 abren directo
+        </div>
+      </div>
+    `;
+
+    const colB = `
+      <div class="atlas-col-list flex-1 min-w-0 p-3.5 overflow-y-auto flex flex-col">
+        ${
+          filteredFavs.length === 0
+            ? `
+            <div class="flex-1 flex flex-col items-center justify-center text-center p-6">
+              <div class="w-10 h-10 rounded-2xl bg-amber-500/15 border border-amber-400/30 text-amber-300 flex items-center justify-center text-lg mb-2">★</div>
+              <div class="text-sm font-bold text-white">Marca con ★ un lugar o un dashboard</div>
+              <p class="text-xs text-slate-400 mt-1 max-w-xs">
+                Puedes fijar hasta 9 favoritos entre lugares del campus, pisos de la torre y dashboards para abrirlos con las teclas 1 a 9.
+              </p>
+            </div>
+          `
+            : `
+            <div class="space-y-1.5">
+              ${filteredFavs
+                .map((fav) => {
+                  const isSel = selectedFav && selectedFav.slotNum === fav.slotNum;
+                  const isDash = fav.type === 'dashboard';
+                  return `
+                    <div
+                      data-atlas-fav-slot="${fav.slotNum}"
+                      tabindex="0"
+                      role="option"
+                      aria-selected="${isSel ? 'true' : 'false'}"
+                      class="p-2.5 rounded-xl border transition flex items-center justify-between gap-2.5 cursor-pointer ${
+                        isSel
+                          ? 'bg-amber-500/20 border-amber-400/70 text-white shadow-md'
+                          : 'bg-white/[0.03] hover:bg-white/[0.08] border-white/10 text-slate-200'
+                      }"
+                    >
+                      <div class="flex items-center gap-2.5 min-w-0">
+                        <span class="w-6 h-6 rounded-lg bg-amber-500/25 border border-amber-400/50 font-mono text-xs font-bold text-amber-300 flex items-center justify-center shrink-0">
+                          ${fav.slotNum}
+                        </span>
+                        <div class="min-w-0">
+                          <div class="text-xs font-bold truncate">${fav.label}</div>
+                          <div class="text-[10px] font-mono text-slate-400 uppercase">
+                            ${isDash ? `Dashboard N.º ${fav.dashboardNum}` : 'Lugar del campus'}
+                          </div>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        data-atlas-remove-fav="${fav.slotNum - 1}"
+                        title="Quitar de Favoritos"
+                        aria-label="Quitar ${fav.label} de Favoritos"
+                        class="text-amber-400 hover:text-slate-300 text-sm px-1.5 cursor-pointer"
+                      >★</button>
+                    </div>
+                  `;
+                })
+                .join('')}
+            </div>
+          `
+        }
+      </div>
+    `;
+
+    const colC = `
+      <div class="atlas-col-preview p-3.5 border-l border-white/10 bg-black/25 shrink-0 flex flex-col justify-between gap-3">
+        <div>
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-[10px] font-bold uppercase tracking-wider text-amber-300">
+              ${selectedFav ? `ATAJO TECLA ${selectedFav.slotNum}` : 'SIN SELECCIÓN'}
+            </span>
+            <button
+              type="button"
+              data-atlas-close="true"
+              aria-label="Cerrar explorador (Esc)"
+              class="hidden md:flex w-7 h-7 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 items-center justify-center text-xs text-slate-300 hover:text-white transition cursor-pointer"
+            >✕</button>
+          </div>
+          ${
+            selectedFav
+              ? `
+              <h3 class="font-title text-sm font-bold text-white mt-2">${selectedFav.label}</h3>
+              <p class="text-xs text-slate-300 mt-1">
+                ${
+                  selectedFav.type === 'dashboard'
+                    ? 'Dashboard marcado en favoritos. Pulsa Abrir o su número en el teclado.'
+                    : 'Lugar guardado en favoritos. Pulsa Ir aquí o su tecla rápida.'
+                }
+              </p>
+            `
+              : `<p class="text-xs text-slate-400 mt-3">Selecciona una estrella ★ en Campus, Torre o Dashboards.</p>`
+          }
+        </div>
+        ${
+          selectedFav
+            ? `
+            <div class="pt-2 border-t border-white/10">
+              <button
+                type="button"
+                id="atlas-primary-action-btn"
+                data-atlas-execute="favorite-open"
+                class="w-full py-2 px-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition cursor-pointer shadow-lg"
+              >
+                ${selectedFav.type === 'dashboard' ? 'Abrir dashboard ↗' : 'Ir aquí ↵'}
+              </button>
+            </div>
+          `
+            : ''
+        }
+      </div>
+    `;
+
+    return colA + colB + colC;
+  }
+
+  // -------------------------------------------------------------------------
+  // SECCIÓN 5: ESCENA (Luz, Capas X-Ray/Letreros/Cinemático y Acciones Captura/Atajos)
+  // -------------------------------------------------------------------------
+  buildEscenaSectionHTML() {
+    const curAtm = this.app.currentAtmosphere || 'noon';
+    const xrayOn = Boolean(this.app.globalXRayMode);
+    const labelsOn = Boolean(this.app.showLabels);
+
+    const colA = `
+      <div class="atlas-col-categories p-3.5 border-r border-white/10 bg-black/20 shrink-0 justify-between">
+        <div>
+          <div class="pb-2.5 mb-2.5 border-b border-white/10">
+            <h2 class="font-title text-sm font-bold text-white tracking-wide">Escena 3D</h2>
+            <p class="text-[11px] text-slate-400 mt-0.5">Luz, capas y utilidades</p>
+          </div>
+          <div class="space-y-1 text-xs">
+            <div class="px-2.5 py-2 rounded-xl bg-amber-500/20 text-amber-200 border border-amber-400/60 font-semibold">
+              Controles de escena
+            </div>
+          </div>
+        </div>
+        <div class="pt-2 border-t border-white/10 text-[10px] font-mono text-slate-500">
+          Tecla H: Cinemático · ?: Atajos
+        </div>
+      </div>
+    `;
+
+    const colB = `
+      <div class="atlas-col-list flex-1 min-w-0 p-3.5 overflow-y-auto space-y-4">
+        <!-- 1. Luz del cielo -->
+        <div>
+          <div class="text-[11px] font-mono uppercase tracking-wider text-slate-400 mb-2">
+            Luz (Atmósfera del campus)
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <button
+              type="button"
+              data-atlas-atm="noon"
+              class="p-2.5 rounded-xl border text-xs font-semibold transition cursor-pointer ${
+                curAtm === 'noon'
+                  ? 'bg-amber-500/25 text-amber-200 border-amber-400/70 shadow-md'
+                  : 'bg-white/5 text-slate-300 border-white/10 hover:bg-white/10'
+              }"
+            >Mediodía</button>
+            <button
+              type="button"
+              data-atlas-atm="sunset"
+              class="p-2.5 rounded-xl border text-xs font-semibold transition cursor-pointer ${
+                curAtm === 'sunset'
+                  ? 'bg-amber-500/25 text-amber-200 border-amber-400/70 shadow-md'
+                  : 'bg-white/5 text-slate-300 border-white/10 hover:bg-white/10'
+              }"
+            >Atardecer dorado</button>
+            <button
+              type="button"
+              data-atlas-atm="night"
+              class="p-2.5 rounded-xl border text-xs font-semibold transition cursor-pointer ${
+                curAtm === 'night'
+                  ? 'bg-amber-500/25 text-amber-200 border-amber-400/70 shadow-md'
+                  : 'bg-white/5 text-slate-300 border-white/10 hover:bg-white/10'
+              }"
+            >Noche</button>
+          </div>
+        </div>
+
+        <!-- 2. Capas (Interruptores) -->
+        <div>
+          <div class="text-[11px] font-mono uppercase tracking-wider text-slate-400 mb-2">
+            Capas de visualización
+          </div>
+          <div class="space-y-1.5">
+            <button
+              type="button"
+              id="atlas-toggle-xray"
+              class="w-full p-2.5 rounded-xl bg-white/[0.04] hover:bg-white/10 border border-white/10 flex items-center justify-between text-xs text-white transition cursor-pointer"
+            >
+              <span>Techos retráctiles (X-Ray)</span>
+              <span class="px-2 py-0.5 rounded font-mono text-[10px] font-bold ${
+                xrayOn
+                  ? 'bg-amber-500/25 text-amber-300 border border-amber-400/50'
+                  : 'bg-white/5 text-slate-400'
+              }">${xrayOn ? 'ACTIVO' : 'APAGADO'}</span>
+            </button>
+
+            <button
+              type="button"
+              id="atlas-toggle-labels"
+              class="w-full p-2.5 rounded-xl bg-white/[0.04] hover:bg-white/10 border border-white/10 flex items-center justify-between text-xs text-white transition cursor-pointer"
+            >
+              <span>Letreros visibles (Etiquetas 3D)</span>
+              <span class="px-2 py-0.5 rounded font-mono text-[10px] font-bold ${
+                labelsOn
+                  ? 'bg-amber-500/25 text-amber-300 border border-amber-400/50'
+                  : 'bg-white/5 text-slate-400'
+              }">${labelsOn ? 'ACTIVO' : 'OCULTO'}</span>
+            </button>
+
+            <button
+              type="button"
+              id="atlas-toggle-cinematic"
+              class="w-full p-2.5 rounded-xl bg-white/[0.04] hover:bg-white/10 border border-white/10 flex items-center justify-between text-xs text-white transition cursor-pointer"
+            >
+              <span>Modo cinemático (Ocultar interfaz)</span>
+              <span class="font-mono text-[10px] text-slate-400">Tecla H</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 3. Acciones -->
+        <div>
+          <div class="text-[11px] font-mono uppercase tracking-wider text-slate-400 mb-2">
+            Acciones
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              id="atlas-btn-screenshot"
+              class="p-2.5 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 text-xs font-semibold text-white transition cursor-pointer"
+            >Captura HD (PNG)</button>
+            <button
+              type="button"
+              id="atlas-btn-shortcuts"
+              class="p-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-xs font-semibold text-amber-200 transition cursor-pointer"
+            >Atajos de teclado (?)</button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    const colC = `
+      <div class="atlas-col-preview p-3.5 border-l border-white/10 bg-black/25 shrink-0 flex flex-col justify-between gap-3">
+        <div>
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-[10px] font-bold uppercase tracking-wider text-amber-300">ESTADO DE ESCENA</span>
+            <button
+              type="button"
+              data-atlas-close="true"
+              aria-label="Cerrar explorador (Esc)"
+              class="hidden md:flex w-7 h-7 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 items-center justify-center text-xs text-slate-300 hover:text-white transition cursor-pointer"
+            >✕</button>
+          </div>
+          <h3 class="font-title text-sm font-bold text-white mt-2">Configuración Visual</h3>
+          <dl class="mt-3 space-y-2 text-xs font-mono border-t border-white/10 pt-3">
+            <div class="flex items-center justify-between">
+              <dt class="text-slate-400">Luz activa</dt>
+              <dd class="text-amber-300 font-bold">${
+                curAtm === 'noon' ? 'Mediodía' : curAtm === 'sunset' ? 'Atardecer dorado' : 'Noche'
+              }</dd>
+            </div>
+            <div class="flex items-center justify-between">
+              <dt class="text-slate-400">Techos X-Ray</dt>
+              <dd class="text-white">${xrayOn ? 'Abiertos' : 'Cerrados'}</dd>
+            </div>
+            <div class="flex items-center justify-between">
+              <dt class="text-slate-400">Letreros 3D</dt>
+              <dd class="text-white">${labelsOn ? 'Visibles' : 'Ocultos'}</dd>
+            </div>
+          </dl>
+
+          <div class="mt-4 pt-3 border-t border-white/10">
+            <div class="text-[10px] font-mono uppercase text-slate-400 mb-1.5">Versiones anteriores</div>
+            <div class="flex items-center gap-1.5">
+              <a href="?concept=concept1" class="px-2 py-1 rounded bg-white/5 hover:bg-white/10 text-[11px] font-mono text-slate-300 no-underline">C1</a>
+              <a href="?concept=concept2" class="px-2 py-1 rounded bg-white/5 hover:bg-white/10 text-[11px] font-mono text-slate-300 no-underline">C2</a>
+              <a href="?concept=concept3" class="px-2 py-1 rounded bg-white/5 hover:bg-white/10 text-[11px] font-mono text-slate-300 no-underline">C3</a>
+              <a href="?concept=concept4&nav=1" class="px-2 py-1 rounded bg-white/5 hover:bg-white/10 text-[11px] font-mono text-amber-300 no-underline ml-auto" title="Comparar con Modelo 1">Barra M1</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    return colA + colB + colC;
+  }
+
+  // =========================================================================
+  // 5. EVENTOS DEL EXPLORADOR, ACCIONES Y TECLADO
+  // =========================================================================
+
+  bindExplorerEvents(drawer) {
+    // Cerrar
+    drawer.querySelectorAll('[data-atlas-close]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        this.closeExplorer(true);
+      });
+    });
+
+    // Pestañas móviles de sección
+    drawer.querySelectorAll('[data-atlas-mobile-tab]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const sec = btn.getAttribute('data-atlas-mobile-tab');
+        this.openSection(sec);
+      });
+    });
+
+    // Recientes (1 clic para volar)
+    drawer.querySelectorAll('[data-atlas-recent-id]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const id = btn.getAttribute('data-atlas-recent-id');
+        const entry = (this.app.navigation?.history || []).find((h) => h && h.id === id);
+        if (entry) {
+          this.closeExplorer(false);
+          this.app.navigation?.applyNavEntry(entry);
+        }
+      });
+    });
+
+    // --- CAMPUS ---
+    drawer.querySelectorAll('[data-atlas-cat]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const catId = btn.getAttribute('data-atlas-cat');
+        this.activeCategory.campus = catId;
+        const zone = this.campusZones.find((z) => z.id === catId);
+        if (zone && zone.items.length > 0) {
+          this.selectedId.campus = zone.items[0].id;
+        }
+        this.renderExplorer();
+      });
+    });
+
+    drawer.querySelectorAll('[data-atlas-item]').forEach((row) => {
+      row.addEventListener('click', (e) => {
+        if (e.target.closest('[data-atlas-fav-place]')) return;
+        e.stopPropagation();
+        const itemId = row.getAttribute('data-atlas-item');
+        this.selectedId.campus = itemId;
+        this.renderExplorer();
+      });
+      row.addEventListener('dblclick', (e) => {
+        if (e.target.closest('[data-atlas-fav-place]')) return;
+        e.stopPropagation();
+        const itemId = row.getAttribute('data-atlas-item');
+        this.selectedId.campus = itemId;
+        this.executeCurrentSelection();
+      });
+    });
+
+    drawer.querySelectorAll('[data-atlas-fav-place]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const placeId = btn.getAttribute('data-atlas-fav-place');
+        const pt = this.allCampusPoints.find((p) => p.id === placeId);
+        if (pt) {
+          this.app.navigation?.togglePlaceFavorite({
+            type: pt.type === 'cicd_phase' ? 'cicd-phase' : 'edificio',
+            id: pt.id,
+            phaseKey: pt.phaseKey,
+            label: pt.name,
+            crumbs: [pt.zoneTitle, pt.name],
+            ir: pt.id
+          });
+          this.renderExplorer();
+        }
+      });
+    });
+
+    // --- TORRE ---
+    drawer.querySelectorAll('[data-atlas-torre-item]').forEach((el) => {
+      el.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const deptId = el.getAttribute('data-atlas-torre-item');
+        this.selectedId.torre = deptId;
+        this.renderExplorer();
+      });
+      el.addEventListener('dblclick', (e) => {
+        e.stopPropagation();
+        const deptId = el.getAttribute('data-atlas-torre-item');
+        this.selectedId.torre = deptId;
+        this.executeTorreFly(deptId);
+      });
+    });
+
+    drawer.querySelectorAll('[data-atlas-fav-torre]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const deptId = btn.getAttribute('data-atlas-fav-torre');
+        const dept = TORRE_DEPARTMENTS_META_4.find((d) => d.id === deptId);
+        if (dept) {
+          this.app.navigation?.togglePlaceFavorite({
+            type: 'torre-dept',
+            id: dept.id,
+            label: `${dept.pisos} · ${dept.nombre}`,
+            crumbs: ['Torre', `${dept.pisos} · ${dept.nombre}`],
+            ir: `torre-${dept.id}`
+          });
+          this.renderExplorer();
+        }
+      });
+    });
+
+    // --- DASHBOARDS ---
+    drawer.querySelectorAll('[data-atlas-dash-cat]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        this.activeCategory.dashboards = btn.getAttribute('data-atlas-dash-cat');
+        this.renderExplorer();
+      });
+    });
+
+    const dashFilterInput = drawer.querySelector('#atlas-dashboard-filter');
+    if (dashFilterInput) {
+      dashFilterInput.addEventListener('input', (e) => {
+        this.dashboardFilter = e.target.value;
+        const pos = e.target.selectionStart;
+        this.renderExplorer();
+        const nextInput = document.getElementById('atlas-dashboard-filter');
+        if (nextInput) {
+          nextInput.focus();
+          try {
+            nextInput.setSelectionRange(pos, pos);
+          } catch {}
+        }
+      });
+    }
+
+    drawer.querySelectorAll('[data-atlas-dash-card]').forEach((card) => {
+      card.addEventListener('click', (e) => {
+        if (e.target.closest('[data-atlas-fav-dash]')) return;
+        e.stopPropagation();
+        this.selectedId.dashboards = parseInt(card.getAttribute('data-atlas-dash-card'), 10);
+        this.renderExplorer();
+      });
+      card.addEventListener('dblclick', (e) => {
+        if (e.target.closest('[data-atlas-fav-dash]')) return;
+        e.stopPropagation();
+        this.selectedId.dashboards = parseInt(card.getAttribute('data-atlas-dash-card'), 10);
+        this.executeDashboardByNumber(this.selectedId.dashboards);
+      });
+    });
+
+    drawer.querySelectorAll('[data-atlas-fav-dash]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const num = parseInt(btn.getAttribute('data-atlas-fav-dash'), 10);
+        const dash = DASHBOARDS_LISTA.find((d) => d.number === num);
+        if (dash) {
+          this.app.navigation?.toggleDashboardFavorite(dash);
+          this.renderExplorer();
+        }
+      });
+    });
+
+    // Botón sugerencia contextual «Ver su dashboard (n)»
+    drawer.querySelectorAll('[data-atlas-open-dash]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const num = parseInt(btn.getAttribute('data-atlas-open-dash'), 10);
+        this.executeDashboardByNumber(num);
+      });
+    });
+
+    // --- FAVORITOS ---
+    drawer.querySelectorAll('[data-atlas-fav-cat]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        this.activeCategory.favoritos = btn.getAttribute('data-atlas-fav-cat');
+        this.renderExplorer();
+      });
+    });
+
+    drawer.querySelectorAll('[data-atlas-fav-slot]').forEach((row) => {
+      row.addEventListener('click', (e) => {
+        if (e.target.closest('[data-atlas-remove-fav]')) return;
+        e.stopPropagation();
+        this.selectedId.favoritos = parseInt(row.getAttribute('data-atlas-fav-slot'), 10);
+        this.renderExplorer();
+      });
+      row.addEventListener('dblclick', (e) => {
+        if (e.target.closest('[data-atlas-remove-fav]')) return;
+        e.stopPropagation();
+        const slot = parseInt(row.getAttribute('data-atlas-fav-slot'), 10);
+        this.selectedId.favoritos = slot;
+        this.closeExplorer(false);
+        this.app.navigation?.flyToFavorite(slot);
+      });
+    });
+
+    drawer.querySelectorAll('[data-atlas-remove-fav]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const idx = parseInt(btn.getAttribute('data-atlas-remove-fav'), 10);
+        if (this.app.navigation && idx >= 0 && idx < this.app.navigation.favorites.length) {
+          this.app.navigation.favorites.splice(idx, 1);
+          this.app.navigation.saveFavorites();
+          this.app.navigation.updateFavoriteStarUI();
+          this.onFavoritesChanged();
+        }
+      });
+    });
+
+    // --- ESCENA ---
+    drawer.querySelectorAll('[data-atlas-atm]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const atm = btn.getAttribute('data-atlas-atm');
+        this.app.applyAtmospherePreset(atm);
+        this.renderExplorer();
+      });
+    });
+
+    drawer.querySelector('#atlas-toggle-xray')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      this.app.toggleGlobalXRay();
+      this.renderExplorer();
+    });
+
+    drawer.querySelector('#atlas-toggle-labels')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      this.app.toggleFloatingLabels();
+      this.renderExplorer();
+    });
+
+    drawer.querySelector('#atlas-toggle-cinematic')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      this.closeExplorer(false);
+      this.app.setPresentationMode(true);
+    });
+
+    drawer.querySelector('#atlas-btn-screenshot')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      this.closeExplorer(false);
+      this.app.takeScreenshot();
+    });
+
+    drawer.querySelector('#atlas-btn-shortcuts')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      this.closeExplorer(false);
+      this.app.navigation?.toggleShortcutsModal();
+    });
+
+    // --- BOTONES DE ACCIÓN EN VISTA PREVIA ---
+    drawer.querySelectorAll('[data-atlas-execute]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const cmd = btn.getAttribute('data-atlas-execute');
+        if (cmd === 'campus') {
+          this.executeCurrentSelection();
+        } else if (cmd === 'torre-fly') {
+          this.executeTorreFly(this.selectedId.torre);
+        } else if (cmd === 'torre-enter') {
+          this.executeTorreEnter(this.selectedId.torre);
+        } else if (cmd === 'dashboard-open') {
+          this.executeDashboardByNumber(this.selectedId.dashboards);
+        } else if (cmd === 'dashboard-secondary') {
+          const dash = DASHBOARDS_LISTA.find(
+            (d) => Number(d.number) === Number(this.selectedId.dashboards)
+          );
+          if (dash && dash.secondaryAction) {
+            this.closeExplorer(false);
+            this.controller.executeDashboard({
+              ...dash,
+              type: '3d_screen',
+              action: dash.secondaryAction
+            });
+          }
+        } else if (cmd === 'favorite-open') {
+          const slot = Number(this.selectedId.favoritos);
+          if (slot >= 1) {
+            this.closeExplorer(false);
+            this.app.navigation?.flyToFavorite(slot);
+          }
+        }
+      });
+    });
+  }
+
+  // =========================================================================
+  // 6. EJECUCIÓN DE VUELOS, OFICINAS Y DASHBOARDS
+  // =========================================================================
+
+  executeCurrentSelection() {
+    if (this.activeSection === 'campus') {
+      const zone =
+        this.campusZones.find((z) => z.id === this.activeCategory.campus) ||
+        this.campusZones[0];
+      const item =
+        zone.items.find((it) => it.id === this.selectedId.campus) || zone.items[0];
+      if (!item) return;
+
+      this.closeExplorer(false);
+
+      if (item.type === 'cicd_phase' && item.phaseKey) {
+        this.app.navigation?.selectCicdPhase(item.phaseKey, true);
+        this.app.navigation?.recordNav({
+          type: 'cicd-phase',
+          id: item.id,
+          phaseKey: item.phaseKey,
+          label: item.name,
+          crumbs: [zone.title, item.name],
+          ir: 'linea-cicd-campus',
+          fase: item.phaseKey
+        });
+      } else if (item.id === 'linea-cicd-campus') {
+        this.app.navigation?.flyToCicdGeneral();
+        this.app.navigation?.recordNav({
+          type: 'cicd-line',
+          id: item.id,
+          label: item.name,
+          crumbs: [zone.title, item.name],
+          ir: item.id
+        });
+      } else if (item.id === 'entrada-devminus') {
+        const camPos = new THREE.Vector3(0, 75, 960);
+        const lookAt = new THREE.Vector3(0, 22, 785);
+        this.app.flyToView(camPos, lookAt, false);
+        this.app.navigation?.recordNav({
+          type: 'edificio',
+          id: item.id,
+          label: item.name,
+          crumbs: [zone.title, item.name],
+          ir: item.id
+        });
+      } else {
+        this.app.selectStage(item.id, false);
+        // Asegurar que las migas usen exactamente el nombre de la zona y del lugar en campusZones
+        this.app.navigation?.recordNav({
+          type: 'edificio',
+          id: item.id,
+          label: item.name,
+          crumbs: [zone.title, item.name],
+          ir: item.id
+        });
+      }
+    } else if (this.activeSection === 'torre') {
+      this.executeTorreFly(this.selectedId.torre);
+    } else if (this.activeSection === 'dashboards') {
+      this.executeDashboardByNumber(this.selectedId.dashboards);
+    } else if (this.activeSection === 'favoritos') {
+      const slot = Number(this.selectedId.favoritos);
+      if (slot >= 1) {
+        this.closeExplorer(false);
+        this.app.navigation?.flyToFavorite(slot);
+      }
+    }
+  }
+
+  executeTorreFly(deptId) {
+    const dept = TORRE_DEPARTMENTS_META_4.find((d) => d.id === deptId);
+    if (!dept) return;
+    this.closeExplorer(false);
+    this.app.navigation?.flyToTowerDepartment(dept.id);
+    this.app.navigation?.recordNav({
+      type: 'torre-dept',
+      id: dept.id,
+      label: `${dept.pisos} · ${dept.nombre}`,
+      crumbs: ['Torre', `${dept.pisos} · ${dept.nombre}`],
+      ir: `torre-${dept.id}`
+    });
+  }
+
+  executeTorreEnter(deptId) {
+    const officeMeta = this.office3DMap[deptId];
+    if (!officeMeta) return;
+    this.closeExplorer(false);
+    const conceptId = officeMeta.concept.split('&')[0];
+    if (this.app.loadConcept && conceptId) {
+      this.app.closeContextCard?.();
+      this.app.loadConcept(conceptId, false);
+      this.app.navigation?.recordNav({
+        type: 'oficina',
+        id: conceptId,
+        conceptId,
+        label: `Oficina 3D · ${officeMeta.name}`,
+        crumbs: ['Torre', `Oficina 3D · ${officeMeta.name}`]
+      });
+    }
+  }
+
+  executeDashboardByNumber(num) {
+    const dash = DASHBOARDS_LISTA.find((d) => Number(d.number) === Number(num));
+    if (!dash) return;
+    this.closeExplorer(false);
+    this.controller.executeDashboard(dash);
+  }
+
+  // =========================================================================
+  // 7. ATAJOS DE TECLADO (Alt+1..Alt+5, Esc, Flechas ↑/↓, Enter) Y MIGAS
+  // =========================================================================
+
+  bindKeyboardShortcuts() {
+    window.addEventListener('keydown', (e) => {
+      const isInput =
+        e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA');
+
+      // Alt+1 a Alt+5 abren cada una de las 5 secciones del Atlas
+      if (e.altKey && !e.ctrlKey && !e.metaKey) {
+        const map = {
+          '1': 'campus',
+          '2': 'torre',
+          '3': 'dashboards',
+          '4': 'favoritos',
+          '5': 'escena'
+        };
+        if (map[e.key]) {
+          e.preventDefault();
+          this.openSection(map[e.key]);
+          return;
+        }
+      }
+
+      if (!this.isOpen) return;
+
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        this.closeExplorer(true);
+        return;
+      }
+
+      if (isInput) return;
+
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        const dir = e.key === 'ArrowDown' ? 1 : -1;
+        this.stepListSelection(dir);
+        return;
+      }
+
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        this.executeCurrentSelection();
+      }
+    });
+  }
+
+  stepListSelection(delta) {
+    if (this.activeSection === 'campus') {
+      const zone =
+        this.campusZones.find((z) => z.id === this.activeCategory.campus) ||
+        this.campusZones[0];
+      const idx = zone.items.findIndex((it) => it.id === this.selectedId.campus);
+      const nextIdx = (idx + delta + zone.items.length) % zone.items.length;
+      this.selectedId.campus = zone.items[nextIdx].id;
+      this.renderExplorer();
+    } else if (this.activeSection === 'torre') {
+      const depts = [...TORRE_DEPARTMENTS_META_4].reverse();
+      const idx = depts.findIndex((d) => d.id === this.selectedId.torre);
+      const nextIdx = (idx + delta + depts.length) % depts.length;
+      this.selectedId.torre = depts[nextIdx].id;
+      this.renderExplorer();
+    } else if (this.activeSection === 'dashboards') {
+      const list = DASHBOARDS_LISTA;
+      const idx = list.findIndex(
+        (d) => Number(d.number) === Number(this.selectedId.dashboards)
+      );
+      const nextIdx = (idx + delta + list.length) % list.length;
+      this.selectedId.dashboards = list[nextIdx].number;
+      this.renderExplorer();
+    } else if (this.activeSection === 'favoritos') {
+      const favs = this.app.navigation?.favorites || [];
+      if (favs.length === 0) return;
+      const curSlot = Number(this.selectedId.favoritos) || 1;
+      const nextSlot = ((curSlot - 1 + delta + favs.length) % favs.length) + 1;
+      this.selectedId.favoritos = nextSlot;
+      this.renderExplorer();
+    }
+  }
+
+  syncInitialBreadcrumbs() {
+    const nav = this.app.navigation;
+    if (!nav) return;
+    const current = nav.history[nav.historyIndex];
+    if (current) {
+      this.onNavRecorded(current);
+    }
+  }
+
+  onNavRecorded(entry) {
+    if (!entry) return;
+    // Recordar sección y selección cuando se navega o se usa «← Volver»
+    const pt = this.allCampusPoints.find((p) => p.id === entry.id);
+    if (pt) {
+      this.activeSection = 'campus';
+      this.activeCategory.campus = pt.zoneId;
+      this.selectedId.campus = pt.id;
+      // Normalizar migas a «Zona › Lugar»
+      if (
+        !entry.crumbs ||
+        entry.crumbs.length !== 2 ||
+        entry.crumbs[0] !== pt.zoneTitle ||
+        entry.crumbs[1] !== pt.name
+      ) {
+        entry.crumbs = [pt.zoneTitle, pt.name];
+        this.app.navigation?.updateBreadcrumbs(entry);
+      }
+    } else if (entry.type === 'torre-dept' && entry.id) {
+      this.activeSection = 'torre';
+      this.selectedId.torre = entry.id;
+    }
+  }
+
+  onFavoritesChanged() {
+    this.renderVerticalRailButtons();
+    if (this.isOpen) {
+      this.renderExplorer();
+    }
+  }
+
+  onBreadcrumbClick(label, idx, entry) {
+    // Clic en una miga: la zona abre el explorador en esa zona
+    const matchedZone = this.campusZones.find(
+      (z) => z.title.toLowerCase() === label.toLowerCase()
+    );
+    if (matchedZone) {
+      const itemInZone = matchedZone.items.find((it) => it.id === entry?.id);
+      this.openSection(
+        'campus',
+        matchedZone.id,
+        itemInZone ? itemInZone.id : matchedZone.items[0]?.id
+      );
+      return;
+    }
+
+    if (label.toLowerCase().includes('torre')) {
+      this.openSection('torre', null, entry?.id || 'ai-engineering');
+      return;
+    }
+
+    if (label.toLowerCase() === 'campus') {
+      this.openSection('campus');
+      return;
+    }
+
+    // Si hicieron clic en el nombre del lugar final, abrir el explorador con ese lugar seleccionado
+    const matchedPoint = this.allCampusPoints.find(
+      (p) => p.name.toLowerCase() === label.toLowerCase() || p.id === entry?.id
+    );
+    if (matchedPoint) {
+      this.openSection('campus', matchedPoint.zoneId, matchedPoint.id);
+    }
+  }
+}
