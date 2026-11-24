@@ -20,6 +20,7 @@ import {
   CodeXml,
   Shapes,
   Crown,
+  GitBranch,
   X,
 } from 'lucide-react';
 import { useDashboardStore, RouteId } from '../../store/useDashboardStore';
@@ -62,6 +63,7 @@ export const CommandPalette: React.FC = () => {
     { id: 'evals', title: '5 · Evals', subtitle: 'Calidad histórica, rúbricas de evaluación y experimentos', icon: Award },
     { id: 'costos', title: '6 · Costos', subtitle: 'Inversión por agente, escenarios de modelo y repos', icon: DollarSign },
     { id: 'enterprise', title: '7 · Claude Enterprise', subtitle: 'Simulación de costos por asiento y tokens API', icon: Building2 },
+    { id: 'cicd', title: '12 · Pipeline CI/CD', subtitle: 'Tablero de 22 indicadores LLMOps por fase (A a T), historial y prioridades', icon: GitBranch },
 
     // Páginas Demo Shadcn
     { id: 'workspaces', title: 'Workspaces', subtitle: 'Espacios de trabajo y proyectos', icon: FolderKanban },

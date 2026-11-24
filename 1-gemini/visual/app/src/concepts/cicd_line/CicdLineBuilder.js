@@ -892,12 +892,113 @@ export class CicdLineBuilder {
       metalness: 0.1
     });
 
+    const screenUserData = {
+      isCicdFinalScreen: true,
+      dashboardUrl: 'http://localhost:5174/?route=cicd'
+    };
+
     const screenGeo = new THREE.BoxGeometry(90, 50, 1.8);
     const screenMesh = new THREE.Mesh(screenGeo, screenMat);
     // Centro a Y = 37 m (base a Y = 12 m, tope a Y = 62 m)
     screenMesh.position.set(0, 37, 605);
     screenMesh.castShadow = true;
+    screenMesh.userData = screenUserData;
     this.root.add(screenMesh);
+
+    this.finalScreenMesh = screenMesh;
+    this.finalScreenMat = screenMat;
+    this.stationMeshes.push(screenMesh);
+
+    // Marco perimetral luminoso (realce de borde externo, fuera del área de 90 × 50 m para no tapar contenido)
+    this.finalScreenBorderMat = new THREE.MeshStandardMaterial({
+      color: 0x00d2ff,
+      emissive: 0x00d2ff,
+      emissiveIntensity: 0.45,
+      roughness: 0.2,
+      metalness: 0.4,
+      transparent: true,
+      opacity: 0.65
+    });
+
+    this.finalScreenBorderGroup = new THREE.Group();
+    this.finalScreenBorderGroup.position.set(0, 37, 605);
+    const borderThickness = 0.7;
+    const borderDepth = 2.05;
+
+    const topBar = new THREE.Mesh(
+      new THREE.BoxGeometry(90 + borderThickness * 2, borderThickness, borderDepth),
+      this.finalScreenBorderMat
+    );
+    topBar.position.set(0, 25 + borderThickness / 2, 0);
+
+    const bottomBar = new THREE.Mesh(
+      new THREE.BoxGeometry(90 + borderThickness * 2, borderThickness, borderDepth),
+      this.finalScreenBorderMat
+    );
+    bottomBar.position.set(0, -25 - borderThickness / 2, 0);
+
+    const leftBar = new THREE.Mesh(
+      new THREE.BoxGeometry(borderThickness, 50, borderDepth),
+      this.finalScreenBorderMat
+    );
+    leftBar.position.set(-45 - borderThickness / 2, 0, 0);
+
+    const rightBar = new THREE.Mesh(
+      new THREE.BoxGeometry(borderThickness, 50, borderDepth),
+      this.finalScreenBorderMat
+    );
+    rightBar.position.set(45 + borderThickness / 2, 0, 0);
+
+    [topBar, bottomBar, leftBar, rightBar].forEach((bar) => {
+      bar.userData = screenUserData;
+      this.finalScreenBorderGroup.add(bar);
+      this.stationMeshes.push(bar);
+    });
+    this.root.add(this.finalScreenBorderGroup);
+
+    // Etiqueta pequeña «Clic para abrir el dashboard» bajo el borde inferior (Y = 9.2 m, fuera de la pantalla)
+    const badgeCanvas = document.createElement('canvas');
+    badgeCanvas.width = 768;
+    badgeCanvas.height = 112;
+    const bCtx = badgeCanvas.getContext('2d');
+    if (bCtx) {
+      bCtx.fillStyle = 'rgba(9, 14, 24, 0.92)';
+      bCtx.beginPath();
+      bCtx.roundRect(6, 6, 756, 100, 26);
+      bCtx.fill();
+      bCtx.lineWidth = 4;
+      bCtx.strokeStyle = '#00d2ff';
+      bCtx.stroke();
+
+      bCtx.fillStyle = '#38bdf8';
+      bCtx.font = '800 34px Figtree, "IBM Plex Sans", sans-serif';
+      bCtx.textAlign = 'center';
+      bCtx.textBaseline = 'middle';
+      bCtx.fillText('↗ Clic para abrir el dashboard', 384, 56);
+    }
+    const badgeTex = new THREE.CanvasTexture(badgeCanvas);
+    badgeTex.colorSpace = THREE.SRGBColorSpace || 'srgb';
+    this.finalScreenBadgeMat = new THREE.MeshStandardMaterial({
+      map: badgeTex,
+      emissive: 0xffffff,
+      emissiveMap: badgeTex,
+      emissiveIntensity: 0.65,
+      transparent: true,
+      roughness: 0.2
+    });
+    const badgeMesh = new THREE.Mesh(new THREE.PlaneGeometry(21, 3.1), this.finalScreenBadgeMat);
+    // La pantalla es de pie mirando hacia -Z y +Z; ponemos la etiqueta en ambas caras bajo la base (Y = 9.3 m < 12 m)
+    const badgeBack = new THREE.Mesh(new THREE.PlaneGeometry(21, 3.1), this.finalScreenBadgeMat);
+    badgeBack.rotation.y = Math.PI;
+    badgeBack.position.set(0, 0, -2.0);
+    badgeMesh.add(badgeBack);
+
+    badgeMesh.position.set(0, 9.3, 606.0);
+    badgeMesh.userData = screenUserData;
+    badgeBack.userData = screenUserData;
+    this.finalScreenClickBadge = badgeMesh;
+    this.root.add(badgeMesh);
+    this.stationMeshes.push(badgeMesh, badgeBack);
 
     // Cuatro pilares monolíticos de soporte estructural
     const standGeo = new THREE.BoxGeometry(3.5, 12, 4.0);
@@ -917,6 +1018,27 @@ export class CicdLineBuilder {
     );
     headerSprite.position.set(0, 68, 605);
     this.root.add(headerSprite);
+  }
+
+  setFinalScreenHovered(isHovered) {
+    if (this.isFinalScreenHovered === isHovered) return;
+    this.isFinalScreenHovered = isHovered;
+
+    if (this.finalScreenBorderMat) {
+      this.finalScreenBorderMat.color.setHex(isHovered ? 0x38bdf8 : 0x00d2ff);
+      this.finalScreenBorderMat.emissive.setHex(isHovered ? 0x00f0ff : 0x00d2ff);
+      this.finalScreenBorderMat.emissiveIntensity = isHovered ? 2.4 : 0.45;
+      this.finalScreenBorderMat.opacity = isHovered ? 0.98 : 0.65;
+    }
+    if (this.finalScreenMat) {
+      this.finalScreenMat.emissiveIntensity = isHovered ? 0.74 : 0.55;
+    }
+    if (this.finalScreenBadgeMat) {
+      this.finalScreenBadgeMat.emissiveIntensity = isHovered ? 1.15 : 0.65;
+    }
+    if (this.finalScreenClickBadge) {
+      this.finalScreenClickBadge.scale.setScalar(isHovered ? 1.07 : 1.0);
+    }
   }
 
   buildCampusTreeLine() {

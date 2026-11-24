@@ -10,6 +10,7 @@ export type RouteId =
   | 'evals'
   | 'costos'
   | 'enterprise'
+  | 'cicd'
   | 'overview'
   | 'workspaces'
   | 'product'
