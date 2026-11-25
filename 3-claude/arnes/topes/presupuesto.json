@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "usd_mes": 1000,
+  "usd_mes": 2000,
   "umbral_alerta": 0.8,
   "moneda": "USD equivalente de API (el plan local no se cobra por token)",
   "fijado_por": "Juanse",

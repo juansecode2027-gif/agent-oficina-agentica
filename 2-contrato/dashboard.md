@@ -414,7 +414,7 @@ Se lee de `3-claude/departamentos/<id>/rubricas/` (filas de criterios con su có
 
 ### 16.4 Presupuesto y alertas (dentro de `costos`)
 
-Configuración: **`3-claude/arnes/topes/presupuesto.json`**. La fija Juanse; cambiarla es un commit. Hoy: **1.000 USD al mes**, alerta al 80 %.
+Configuración: **`3-claude/arnes/topes/presupuesto.json`**. La fija Juanse; cambiarla es un commit. Hoy: **2.000 USD al mes**, alerta al 80 %.
 
 Bloque nuevo `presupuesto` en `costos.json`:
 - `usd_mes`, `umbral_alerta` (fracción), `mes` (AAAA-MM).
@@ -437,11 +437,11 @@ Bloque nuevo `presupuesto` en `costos.json`:
 | `uso` desde el umbral, o proyección por encima del presupuesto | alerta | `frenar-grandes` · «Abre una sesión nueva por tema y pausa los encargos grandes» |
 | `uso` de 1 o más | error | `presupuesto-agotado` · «Se pasó el presupuesto del mes: decide si lo subes o paras» |
 
-Indicador nuevo en `costos`, al final de los de hoy: `presupuesto` (fracción usada, con el detalle «de 1.000 USD»).
+Indicador nuevo en `costos`, al final de los de hoy: `presupuesto` (fracción usada, con el detalle «de 2.000 USD»).
 
 El presupuesto mensual **reemplaza la propuesta** de §10 (`limite.tipo: presupuesto-diario`, `es_propuesta: true`): desde ahora el límite diario y semanal de Inicio sale de `usd_mes` y deja de ser propuesta.
 
-**Ojo:** son dólares **equivalentes de API**, para comparar. El plan de Claude Code no se cobra por token: llegar a 1.000 no genera una factura, pero dice que la oficina gastó lo que costaría ese uso por API.
+**Ojo:** son dólares **equivalentes de API**, para comparar. El plan de Claude Code no se cobra por token: llegar a 2.000 no genera una factura, pero dice que la oficina gastó lo que costaría ese uso por API.
 
 ### 16.5 Clasificación de cada dashboard (qué clase es y qué optimiza)
 

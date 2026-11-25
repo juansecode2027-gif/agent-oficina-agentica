@@ -53,11 +53,11 @@
   {
    "id": "presupuesto",
    "etiqueta": "Presupuesto del mes",
-   "valor": 0.825,
+   "valor": 0.413,
    "unidad": "%",
    "formato": "porcentaje",
-   "estado": "alerta",
-   "detalle": "de 1.000 USD"
+   "estado": "ok",
+   "detalle": "de 2.000 USD"
   }
  ],
  "bloques": {
@@ -189,17 +189,17 @@
   ],
   "nota": "Costos estimados por Claude Code con el plan de Juanse: sirven para comparar, no para facturar.",
   "presupuesto": {
-   "usd_mes": 1000,
+   "usd_mes": 2000,
    "umbral_alerta": 0.8,
    "mes": "2026-11",
    "gastado_mes": 825.17,
-   "uso": 0.825,
+   "uso": 0.413,
    "proyeccion_mes": 1031.46,
-   "diario_sugerido": 33.33,
+   "diario_sugerido": 66.67,
    "corridas_cerca_tope": [],
-   "estado": "alerta",
-   "accion": "frenar-grandes",
-   "accion_texto": "Abre una sesión nueva por tema y pausa los encargos grandes",
+   "estado": "ok",
+   "accion": null,
+   "accion_texto": null,
    "fuentes": [
     {
      "id": "construccion",
