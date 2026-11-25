@@ -207,6 +207,24 @@ export const LoopsPage: React.FC = () => {
   };
 
   const { loops = [], grafo = null, corridas = [] } = data?.bloques || {};
+  const [highlightTrayectoria, setHighlightTrayectoria] = useState(false);
+
+  useEffect(() => {
+    if (loading || !data) return;
+    if (typeof window === 'undefined') return;
+    const enfoque = (new URLSearchParams(window.location.search).get('enfoque') || '').toLowerCase();
+    if (enfoque === 'trayectoria') {
+      const targetEl = document.getElementById('loops-corridas-block');
+      if (targetEl) {
+        setHighlightTrayectoria(true);
+        setTimeout(() => {
+          targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 120);
+        const timer = setTimeout(() => setHighlightTrayectoria(false), 3200);
+        return () => clearTimeout(timer);
+      }
+    }
+  }, [loading, data]);
 
   const loopStatusClass = (estado: LoopMeta['estado']) => {
     const norm = estado?.toLowerCase();
@@ -595,7 +613,13 @@ export const LoopsPage: React.FC = () => {
           </div>
 
           {/* 7. Historial de Corridas Recientes */}
-          <div>
+          <div
+            id="loops-corridas-block"
+            className={cn(
+              'rounded-xl transition-all duration-500',
+              highlightTrayectoria && 'ring-2 ring-emerald-500 p-3 bg-emerald-500/5'
+            )}
+          >
             <div className="flex items-center justify-between mb-3">
               <h3 className="text-xs font-bold uppercase tracking-wider text-text-muted">
                 Historial de Corridas Recientes ({corridas.length})

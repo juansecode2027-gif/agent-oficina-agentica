@@ -75,6 +75,7 @@ export const ArnesPage: React.FC = () => {
   const { alcance, repo, setActiveRoute } = useDashboardStore();
   const [data, setData] = useState<SectionPayload<BloquesArnes> | null>(null);
   const [loading, setLoading] = useState(true);
+  const [highlightPermisos, setHighlightPermisos] = useState(false);
 
   useEffect(() => {
     let isMounted = true;
@@ -91,6 +92,23 @@ export const ArnesPage: React.FC = () => {
       isMounted = false;
     };
   }, [alcance, repo]);
+
+  useEffect(() => {
+    if (loading || !data) return;
+    if (typeof window === 'undefined') return;
+    const enfoque = (new URLSearchParams(window.location.search).get('enfoque') || '').toLowerCase();
+    if (enfoque === 'permisos') {
+      const targetEl = document.getElementById('arnes-permisos-block');
+      if (targetEl) {
+        setHighlightPermisos(true);
+        setTimeout(() => {
+          targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 120);
+        const timer = setTimeout(() => setHighlightPermisos(false), 3200);
+        return () => clearTimeout(timer);
+      }
+    }
+  }, [loading, data]);
 
   if (loading) {
     return (
@@ -116,7 +134,7 @@ export const ArnesPage: React.FC = () => {
     );
   }
 
-  const { topes, memoria, permisos = [], checklist = [] } = data.bloques || {};
+  const { topes, memoria, permisos = [], guardia, checklist = [] } = data.bloques || {};
 
   const checklistClass = (estado: ChecklistItem['estado']) => {
     switch (estado) {
@@ -313,7 +331,55 @@ export const ArnesPage: React.FC = () => {
         </div>
       )}
 
-      {/* 3. Checklist A1-A8 y S1-S5 */}
+      {/* 3. Permisos por Agente y Guardia (Govern · Permisos) */}
+      <div
+        id="arnes-permisos-block"
+        className={cn(
+          'rounded-xl transition-all duration-500',
+          highlightPermisos && 'ring-2 ring-purple-500 p-3 bg-purple-500/5'
+        )}
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h3 className="text-xs font-bold uppercase tracking-wider text-text-muted flex items-center gap-1.5">
+            <Lock className="w-3.5 h-3.5 text-purple-500" />
+            <span>Permisos Mínimos por Agente y Guardia</span>
+          </h3>
+          {guardia && (
+            <div className="flex items-center gap-3 text-xs font-mono">
+              <span className="px-2 py-0.5 rounded bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/30">
+                Acciones negadas: <strong>{guardia.negados}</strong>
+              </span>
+              <span className="px-2 py-0.5 rounded bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/30">
+                Cambios deshechos: <strong>{guardia.deshechos}</strong>
+              </span>
+            </div>
+          )}
+        </div>
+        {permisos.length === 0 ? (
+          <div className="p-4 rounded-xl border border-border bg-surface text-xs text-text-muted">
+            Sin desglose de permisos por agente en este alcance.
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            {permisos.map((p) => (
+              <div
+                key={p.agente}
+                className="p-3.5 rounded-xl border border-border bg-surface flex items-center justify-between gap-2 shadow-xs"
+              >
+                <div>
+                  <div className="text-xs font-bold font-mono text-text">{p.agente}</div>
+                  <div className="text-[11px] text-text-muted mt-0.5">
+                    {p.herramientas} herramientas · {p.rutas} rutas
+                  </div>
+                </div>
+                <Shield className="w-4 h-4 text-purple-500 shrink-0" />
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* 4. Checklist A1-A8 y S1-S5 */}
       <div>
         <h3 className="text-xs font-bold uppercase tracking-wider text-text-muted mb-3">
           Checklist de Especificación y Seguridad (A1–A8 y S1–S5)

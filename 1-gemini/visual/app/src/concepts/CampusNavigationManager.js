@@ -677,10 +677,15 @@ export class CampusNavigationManager {
     return this.favorites.some((f) => f.id === id && f.type !== 'dashboard');
   }
 
-  isDashboardFavorite(dashboardNum) {
-    return this.favorites.some(
-      (f) => f.type === 'dashboard' && Number(f.dashboardNum) === Number(dashboardNum)
-    );
+  isDashboardFavorite(dashboardNum, enfoqueId = null) {
+    const normEnf = enfoqueId ? String(enfoqueId).toLowerCase() : null;
+    return this.favorites.some((f) => {
+      if (f.type !== 'dashboard' || Number(f.dashboardNum) !== Number(dashboardNum)) {
+        return false;
+      }
+      const fEnf = f.enfoqueId ? String(f.enfoqueId).toLowerCase() : null;
+      return fEnf === normEnf;
+    });
   }
 
   togglePlaceFavorite(placeEntry) {
@@ -706,22 +711,39 @@ export class CampusNavigationManager {
 
   toggleDashboardFavorite(dash) {
     if (!dash || dash.number === undefined) return;
-    const existingIdx = this.favorites.findIndex(
-      (f) => f.type === 'dashboard' && Number(f.dashboardNum) === Number(dash.number)
-    );
+    const normEnf = dash.enfoqueId ? String(dash.enfoqueId).toLowerCase() : null;
+    const existingIdx = this.favorites.findIndex((f) => {
+      if (f.type !== 'dashboard' || Number(f.dashboardNum) !== Number(dash.number)) {
+        return false;
+      }
+      const fEnf = f.enfoqueId ? String(f.enfoqueId).toLowerCase() : null;
+      return fEnf === normEnf;
+    });
+
     if (existingIdx >= 0) {
       this.favorites.splice(existingIdx, 1);
     } else {
       if (this.favorites.length >= 9) {
         this.favorites.shift();
       }
+      const label = dash.enfoque
+        ? `${dash.number} · ${dash.name} · ${dash.enfoque}`
+        : `${dash.number} · ${dash.name}`;
+      const favId = normEnf
+        ? `dashboard-${dash.number}:${normEnf}`
+        : `dashboard-${dash.number}`;
+
       this.favorites.push({
         type: 'dashboard',
         favKind: 'dashboard',
-        id: `dashboard-${dash.number}`,
+        id: favId,
         dashboardNum: dash.number,
-        label: `${dash.number} · ${dash.name}`,
-        crumbs: ['Dashboards', `${dash.number} · ${dash.name}`]
+        enfoque: dash.enfoque || null,
+        enfoqueId: normEnf,
+        fase: dash.fase || null,
+        targetUrl: dash.targetUrl || dash.url || null,
+        label,
+        crumbs: ['Dashboards', label]
       });
     }
     this.saveFavorites();
@@ -734,7 +756,11 @@ export class CampusNavigationManager {
     if (idx >= 0 && idx < this.favorites.length) {
       const fav = this.favorites[idx];
       if (fav.type === 'dashboard' && fav.dashboardNum !== undefined) {
-        this.app.topBarVariants?.executeDashboardByNumber?.(fav.dashboardNum);
+        if (this.app.topBarVariants?.atlas?.executeDashboardFavorite) {
+          this.app.topBarVariants.atlas.executeDashboardFavorite(fav);
+        } else {
+          this.app.topBarVariants?.executeDashboardByNumber?.(fav.dashboardNum, fav.enfoqueId);
+        }
       } else {
         this.applyNavEntry(fav);
       }

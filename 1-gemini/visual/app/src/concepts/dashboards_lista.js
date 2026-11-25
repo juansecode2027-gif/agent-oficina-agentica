@@ -64,8 +64,8 @@ export const DASHBOARDS_LISTA = [
     type: 'external_dashboard',
     route: 'llmops',
     url: 'http://localhost:5174/?route=llmops',
-    summary: 'Consumo de tokens, tasa de acierto en cache, latencias TTFT y cuotas de proveedores (Anthropic, OpenAI, Google).',
-    whatItAnswers: '¿Qué volumen de tokens se consume y qué proveedor ofrece mejor latencia?',
+    summary: 'Modelos y router de cada agente, tokens, latencia por paso y trazas',
+    whatItAnswers: '¿Qué modelos se usan, cómo se enrutan y cómo se observan?',
     tag: 'Ejemplo'
   },
   {
@@ -100,8 +100,8 @@ export const DASHBOARDS_LISTA = [
     type: 'external_dashboard',
     route: 'enterprise',
     url: 'http://localhost:5174/?route=enterprise',
-    summary: 'Métricas de nivel empresarial, auditoría de accesos, gobernanza y cumplimiento regulatorio.',
-    whatItAnswers: '¿Cumplen los flujos las políticas corporativas y SLAs acordados?',
+    summary: 'Simulación: cuánto costaría la oficina si cada agente tuviera un asiento de Claude Enterprise',
+    whatItAnswers: '¿Cuánto costaría la oficina con asientos de Claude Enterprise?',
     tag: 'Ejemplo'
   },
   {
@@ -172,5 +172,27 @@ export const DASHBOARDS_LISTA = [
     summary: 'Tríos de monitores dedicados dentro de los hangares de Memoria y Evals con telemetría en vivo.',
     whatItAnswers: '¿Cómo responde la memoria semántica y qué porcentaje de tests unitarios aprueban?',
     tag: 'Ejemplo'
+  },
+  {
+    number: 14,
+    id: 'dashboard-versiones-aprobadas',
+    name: 'Versiones aprobadas',
+    destText: 'Por crear · Gobernanza de versiones',
+    type: 'external_dashboard',
+    porCrear: true,
+    summary: 'Versión vigente de fichas, rúbricas, prompts y grafos, y cómo revertir a una versión anterior.',
+    whatItAnswers: '¿Qué versión está vigente en cada pieza del agente y cómo revertimos si algo falla?',
+    tag: 'Por crear'
+  },
+  {
+    number: 15,
+    id: 'dashboard-trazas-alertas',
+    name: 'Trazas y alertas',
+    destText: 'Por crear · Trazas de corridas',
+    type: 'external_dashboard',
+    porCrear: true,
+    summary: 'Trazas encendidas desde la primera corrida, errores, avisos y promoción de trazas fallidas a casos de examen.',
+    whatItAnswers: '¿Qué ocurrió paso a paso en cada corrida y qué fallos deben convertirse en casos de prueba?',
+    tag: 'Por crear'
   }
 ];

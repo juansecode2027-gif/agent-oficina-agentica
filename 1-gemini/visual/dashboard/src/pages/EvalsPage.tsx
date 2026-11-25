@@ -52,10 +52,41 @@ interface BloquesEvals {
   };
 }
 
+type EvalsEnfoqueTab = 'examen' | 'puerta' | 'en-uso-real';
+
+const EVALS_TABS: Array<{
+  id: EvalsEnfoqueTab;
+  label: string;
+  fase: string;
+  color: string;
+}> = [
+  { id: 'examen', label: 'Examen', fase: 'Test · Probar', color: '#34d399' },
+  { id: 'puerta', label: 'Puerta', fase: 'Deploy · Publicar', color: '#f5b942' },
+  { id: 'en-uso-real', label: 'En uso real', fase: 'Monitor · Vigilar', color: '#f472b6' },
+];
+
+function getInitialEvalsEnfoque(): EvalsEnfoqueTab {
+  if (typeof window === 'undefined') return 'examen';
+  const raw = (new URLSearchParams(window.location.search).get('enfoque') || '').toLowerCase();
+  if (raw === 'puerta') return 'puerta';
+  if (raw === 'en-uso-real') return 'en-uso-real';
+  return 'examen';
+}
+
 export const EvalsPage: React.FC = () => {
   const { alcance, repo, setActiveRoute } = useDashboardStore();
   const [data, setData] = useState<SectionPayload<BloquesEvals> | null>(null);
   const [loading, setLoading] = useState(true);
+  const [activeTab, setActiveTab] = useState<EvalsEnfoqueTab>(getInitialEvalsEnfoque);
+
+  const handleSelectTab = (tabId: EvalsEnfoqueTab) => {
+    setActiveTab(tabId);
+    if (typeof window !== 'undefined') {
+      const url = new URL(window.location.href);
+      url.searchParams.set('enfoque', tabId);
+      window.history.replaceState({}, '', url.toString());
+    }
+  };
 
   useEffect(() => {
     let isMounted = true;
@@ -127,6 +158,70 @@ export const EvalsPage: React.FC = () => {
       {/* Fila de navegación rápida entre secciones */}
       <SectionPillsNav />
 
+      {/* Pestañas de enfoque por fase del ciclo ADLC (Examen · Puerta · En uso real) */}
+      <div
+        role="tablist"
+        aria-label="Enfoque de Evals por fase del ciclo ADLC"
+        className="flex flex-wrap items-center gap-2 p-1.5 rounded-xl border border-border bg-surface-2/70"
+      >
+        {EVALS_TABS.map((tab) => {
+          const isActive = activeTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              role="tab"
+              id={`evals-tab-${tab.id}`}
+              aria-selected={isActive}
+              aria-controls={`evals-panel-${tab.id}`}
+              onClick={() => handleSelectTab(tab.id)}
+              className={cn(
+                'px-3.5 py-2 rounded-lg text-xs font-semibold transition flex items-center gap-2 cursor-pointer',
+                isActive
+                  ? 'bg-surface text-text shadow-xs border border-border'
+                  : 'text-text-muted hover:text-text hover:bg-surface/50 border border-transparent'
+              )}
+            >
+              <span
+                className="w-2 h-2 rounded-full shrink-0"
+                style={{ backgroundColor: tab.color }}
+              />
+              <span>{tab.label}</span>
+              <span className="font-mono text-[10px] text-text-faint">{tab.fase}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      {activeTab === 'puerta' ? (
+        <div
+          id="evals-panel-puerta"
+          role="tabpanel"
+          aria-labelledby="evals-tab-puerta"
+        >
+          <EmptyState
+            titulo="Aún sin datos: se enciende con la puerta de calidad"
+            mensaje="En Deploy · Publicar, esta pestaña comparará cada versión candidata contra la línea base y bloqueará la publicación si baja la calidad."
+          />
+        </div>
+      ) : activeTab === 'en-uso-real' ? (
+        <div
+          id="evals-panel-en-uso-real"
+          role="tabpanel"
+          aria-labelledby="evals-tab-en-uso-real"
+        >
+          <EmptyState
+            titulo="Aún sin datos: se enciende con la primera corrida real"
+            mensaje="En Monitor · Vigilar, esta pestaña evaluará una muestra de corridas reales para detectar si la calidad baja con el tiempo."
+          />
+        </div>
+      ) : (
+        <div
+          id="evals-panel-examen"
+          role="tabpanel"
+          aria-labelledby="evals-tab-examen"
+          className="space-y-8"
+        >
       {/* 1. Evolución de la Calidad por Corrida */}
       <div>
         <h3 className="text-xs font-bold uppercase tracking-wider text-text-muted mb-3">
@@ -284,6 +379,8 @@ export const EvalsPage: React.FC = () => {
           ))}
         </div>
       </div>
+      </div>
+      )}
     </div>
   );
 };

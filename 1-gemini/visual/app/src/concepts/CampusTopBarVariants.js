@@ -752,9 +752,13 @@ export class CampusTopBarVariants {
 
   executeDashboard(dash) {
     this.closeMenu();
+    if (!dash || dash.porCrear || dash.isPorCrear) return;
 
     if (dash.type === 'external_dashboard') {
-      window.open(dash.url, '_blank', 'noopener');
+      const urlToOpen = dash.targetUrl || dash.url;
+      if (urlToOpen) {
+        window.open(urlToOpen, '_blank', 'noopener');
+      }
     } else if (dash.action === 'openPanelAgentes') {
       this.app.panelAgentesModal?.open();
     } else if (dash.action === 'openArchivadorModal') {
