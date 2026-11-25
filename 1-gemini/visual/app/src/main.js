@@ -888,6 +888,7 @@ class DubaiMegafactoryApp {
       this.buildMinimapPoints();
     }
     this.syncOfficeCommandHUD();
+    this.topBarVariants?.onConceptLoaded?.(conceptId);
 
     if (isInitialLoad) {
       this.camera.position.copy(this.conceptConfig.initialCamera);
@@ -1822,16 +1823,19 @@ class DubaiMegafactoryApp {
 
     this.canvas.addEventListener(
       'touchstart',
-      () => {
+      (e) => {
         this.cancelAutonomousCamera();
+        if (e.touches && e.touches.length > 0) {
+          pointerDownPos = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+        }
       },
       { passive: true }
     );
 
     this.canvas.addEventListener('pointerup', (e) => {
-      if (e.button !== 0) return;
+      if (e.button !== 0 && e.pointerType === 'mouse') return;
       const moveDist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
-      if (moveDist > 6) return;
+      if (moveDist >= 5) return;
 
       this.mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
       this.mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
@@ -1842,6 +1846,14 @@ class DubaiMegafactoryApp {
 
       if (intersects.length > 0) {
         const hitObj = intersects[0].object;
+        if (hitObj.userData?.isCicdFinalScreen || hitObj.parent?.userData?.isCicdFinalScreen) {
+          const url =
+            hitObj.userData?.dashboardUrl ||
+            hitObj.parent?.userData?.dashboardUrl ||
+            'http://localhost:5174/?route=cicd';
+          window.open(url, '_blank', 'noopener');
+          return;
+        }
         const cicdData = hitObj.userData?.stationData || hitObj.parent?.userData?.stationData;
         if (hitObj.userData?.isCicdStation || hitObj.parent?.userData?.isCicdStation) {
           this.openCicdStationModal(cicdData);
@@ -1885,19 +1897,53 @@ class DubaiMegafactoryApp {
       'pointermove',
       (e) => {
         const tooltip = document.getElementById('office-hover-tooltip');
-        if (!this.conceptConfig?.isDepartmentOffice || this.cinematicMode) {
+        if (this.cinematicMode) {
           tooltip?.classList.add('hidden');
           return;
         }
+
         const now = performance.now();
         if (now - lastHoverCheck < 45) {
-          if (tooltip && !tooltip.classList.contains('hidden')) {
-            tooltip.style.left = `${Math.min(window.innerWidth - 260, e.clientX + 14)}px`;
-            tooltip.style.top = `${Math.max(64, e.clientY - 18)}px`;
+          if (tooltip && !tooltip.classList.contains('hidden') && this.conceptConfig?.isDepartmentOffice) {
+            tooltip.style.left = `${Math.min(window.innerWidth - 260, e.clientX + 16)}px`;
+            tooltip.style.top = `${Math.max(64, e.clientY - 28)}px`;
           }
           return;
         }
         lastHoverCheck = now;
+
+        // Hover sobre la pantalla monumental final de la línea 05 · CI/CD (90 × 50 m)
+        const cicdInstance =
+          this.builder?.cicdLine || (this.builder?.finalScreenMesh ? this.builder : null);
+        if (!this.conceptConfig?.isDepartmentOffice) {
+          if (cicdInstance?.finalScreenMesh) {
+            this.mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
+            this.mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
+            this.raycaster.setFromCamera(this.mouse, this.camera);
+            const screenTargets = [
+              cicdInstance.finalScreenMesh,
+              cicdInstance.finalScreenBorderGroup,
+              cicdInstance.finalScreenClickBadge
+            ].filter(Boolean);
+            const hits = this.raycaster.intersectObjects(screenTargets, true);
+            if (hits.length > 0) {
+              this.canvas.style.cursor = 'pointer';
+              cicdInstance.setFinalScreenHovered?.(true);
+              if (tooltip) {
+                tooltip.innerHTML = `<span class="text-cyan-300 font-semibold">Clic para abrir el dashboard</span> <span class="text-amber-300 font-mono">↗</span>`;
+                // Colocar en la parte superior central (bajo la barra superior), fuera de la pantalla 3D para no tapar su contenido
+                tooltip.style.left = `${Math.round(window.innerWidth / 2 - 110)}px`;
+                tooltip.style.top = `64px`;
+                tooltip.classList.remove('hidden');
+              }
+              return;
+            }
+            cicdInstance.setFinalScreenHovered?.(false);
+          }
+          this.canvas.style.cursor = '';
+          tooltip?.classList.add('hidden');
+          return;
+        }
 
         this.mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
         this.mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
@@ -2055,13 +2101,16 @@ class DubaiMegafactoryApp {
     });
 
     document.getElementById('sector-rail-wrapper')?.addEventListener('click', () => {
+      if (this.topBarVariants?.isAtlasActive) return;
       this.setSectorDrawerOpen(true);
     });
     document.getElementById('btn-expand-rail')?.addEventListener('click', (e) => {
+      if (this.topBarVariants?.isAtlasActive) return;
       e.stopPropagation();
       this.setSectorDrawerOpen(true);
     });
     document.getElementById('btn-mobile-sectors')?.addEventListener('click', (e) => {
+      if (this.topBarVariants?.isAtlasActive) return;
       e.stopPropagation();
       this.setSectorDrawerOpen(!this.isSectorDrawerOpen);
     });
@@ -2489,6 +2538,7 @@ class DubaiMegafactoryApp {
         const next = curr === null ? 'building' : curr === 'building' ? 'completed' : null;
         this.builder?.setDeliverableStatusOverride?.(next);
         this.syncOfficeCommandHUD();
+    this.topBarVariants?.onConceptLoaded?.(conceptId);
       });
 
       const openTableroBtn = document.getElementById('btn-open-tablero');
@@ -2519,6 +2569,7 @@ class DubaiMegafactoryApp {
         if (!val) return;
         this.builder?.injectCreatorInstruction?.(val);
         this.syncOfficeCommandHUD();
+    this.topBarVariants?.onConceptLoaded?.(conceptId);
         inputEl.value = '';
       };
       sendBtn?.addEventListener('click', (e) => {
@@ -2556,6 +2607,7 @@ class DubaiMegafactoryApp {
     if (!this.builder || typeof this.builder.setScreenMode !== 'function') return;
     this.builder.setScreenMode(modeId);
     this.syncOfficeCommandHUD();
+    this.topBarVariants?.onConceptLoaded?.(conceptId);
   }
 
   applyOfficeCameraPreset(preset) {
@@ -2947,6 +2999,20 @@ class DubaiMegafactoryApp {
     const candidates = [];
 
     this.floatingLabels.forEach((item) => {
+      // Si la cámara está frente a la pantalla monumental de 90 × 50 m de CI/CD, ocultar la etiqueta trasera de la línea para que no tape la pantalla
+      if (
+        item.stageId === 'linea-cicd-campus' &&
+        this.camera.position.z > 605 &&
+        Math.abs(this.camera.position.x - 540) < 180 &&
+        this.camera.position.y < 120
+      ) {
+        if (item.isVisible) {
+          item.element.style.display = 'none';
+          item.isVisible = false;
+        }
+        return;
+      }
+
       const isSelected = Boolean(this.selectedStage && this.selectedStage.id === item.stageId);
       const isAlwaysPriority = isSelected || item.isTower;
 

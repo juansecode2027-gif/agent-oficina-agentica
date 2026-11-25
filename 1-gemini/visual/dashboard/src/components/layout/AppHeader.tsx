@@ -37,6 +37,7 @@ export const AppHeader: React.FC = () => {
     evals: '5 · Evals',
     costos: '6 · Costos',
     enterprise: '7 · Claude Enterprise',
+    cicd: '12 · Pipeline CI/CD',
     workspaces: 'Workspaces',
     product: 'Product',
     users: 'Users',

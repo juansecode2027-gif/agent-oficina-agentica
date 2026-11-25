@@ -20,6 +20,7 @@ import {
   Check,
   PanelLeftClose,
   PanelLeftOpen,
+  GitBranch,
 } from 'lucide-react';
 import { useDashboardStore } from '../../store/useDashboardStore';
 import { cn } from '../../lib/utils';
@@ -451,6 +452,25 @@ export const AppSidebar: React.FC = () => {
                   </button>
                 </div>
               )}
+
+              {/* Botón 12 · Pipeline CI/CD */}
+              <div className="pt-1">
+                <button
+                  onClick={() => setActiveRoute('cicd')}
+                  className={navItemClass(activeRoute === 'cicd')}
+                  title="12 · Pipeline CI/CD"
+                >
+                  <GitBranch className="w-4 h-4 shrink-0 text-cyan-500" />
+                  {sidebarOpen && (
+                    <div className="flex items-center justify-between flex-1 min-w-0">
+                      <span className="truncate">12 · Pipeline CI/CD</span>
+                      <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-600 dark:text-cyan-300 border border-cyan-500/30 shrink-0 ml-1">
+                        12
+                      </span>
+                    </div>
+                  )}
+                </button>
+              </div>
             </nav>
           </div>
 

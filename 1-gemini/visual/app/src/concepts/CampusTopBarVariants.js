@@ -14,6 +14,7 @@
 import * as THREE from 'three';
 import { DASHBOARDS_LISTA } from './dashboards_lista.js';
 import { TORRE_DEPARTMENTS_META_4 } from './concept4_data.js';
+import { CampusAtlasLateral } from './CampusAtlasLateral.js';
 
 export class CampusTopBarVariants {
   constructor(app) {
@@ -109,16 +110,71 @@ export class CampusTopBarVariants {
     return this.app.currentConceptId === 'concept4' || this.navParam === '1' || this.navParam === '2';
   }
 
+  get isAtlasActive() {
+    return (
+      this.isEnabled &&
+      this.navParam !== '1' &&
+      this.navParam !== '2' &&
+      !this.app.conceptConfig?.isDepartmentOffice
+    );
+  }
+
   get model() {
-    return 1;
+    return this.isAtlasActive ? 'atlas' : 1;
   }
 
   init() {
     if (!this.isEnabled) return;
+    this.createSecondaryCicdStrip();
+
+    if (this.isAtlasActive) {
+      this.atlas = new CampusAtlasLateral(this.app, this);
+      this.atlas.init();
+      return;
+    }
+
     this.setupTopBarDOM();
     this.createFloatingMenuContainer();
-    this.createSecondaryCicdStrip();
     this.bindGlobalShortcuts();
+  }
+
+  onNavRecorded(entry) {
+    this.atlas?.onNavRecorded?.(entry);
+  }
+
+  onConceptLoaded(conceptId) {
+    if (this.atlas) {
+      if (conceptId === 'concept4' && !this.app.conceptConfig?.isDepartmentOffice) {
+        this.atlas.setupMinimalTopBar();
+        this.atlas.setupVerticalRail();
+        const lbl = document.getElementById('mobile-sectors-label');
+        const cnt = document.getElementById('mobile-sectors-count');
+        if (lbl) lbl.textContent = 'Navegar';
+        if (cnt) cnt.textContent = '';
+      } else {
+        this.atlas.closeExplorer(false);
+      }
+    }
+  }
+
+  onFavoritesChanged() {
+    this.atlas?.onFavoritesChanged?.();
+  }
+
+  onBreadcrumbClick(label, idx, entry) {
+    if (this.atlas) {
+      this.atlas.onBreadcrumbClick(label, idx, entry);
+    } else if (idx === 0) {
+      this.app.navigation?.goHome();
+    }
+  }
+
+  executeDashboardByNumber(num) {
+    const dash = DASHBOARDS_LISTA.find((d) => Number(d.number) === Number(num));
+    if (dash) {
+      this.atlas?.closeExplorer?.(false);
+      this.executeDashboard(dash);
+    }
   }
 
   // =========================================================================
@@ -536,9 +592,16 @@ export class CampusTopBarVariants {
                   ${d.summary}
                 </div>
               </div>
-              <div class="pt-1.5 border-t border-white/5 flex items-center justify-between text-[10px] font-mono text-sky-300">
+              <div class="pt-1.5 border-t border-white/5 flex items-center justify-between gap-1.5 text-[10px] font-mono text-sky-300">
                 <span class="truncate">${d.destText}</span>
-                <span>↗</span>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  ${
+                    d.secondaryAction
+                      ? `<button type="button" data-dashboard-secondary="${d.number}" class="px-1.5 py-0.5 rounded bg-amber-500/15 hover:bg-amber-500/30 text-amber-300 border border-amber-400/40 text-[9px] font-bold font-mono transition cursor-pointer" title="Volar a la pantalla monumental de 90 × 50 m en la escena 3D">${d.secondaryLabel || 'Ver en la escena 3D'}</button>`
+                      : ''
+                  }
+                  <span>↗</span>
+                </div>
               </div>
             </div>
           `
@@ -547,8 +610,20 @@ export class CampusTopBarVariants {
       </div>
     `;
 
+    container.querySelectorAll('[data-dashboard-secondary]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const num = parseInt(btn.getAttribute('data-dashboard-secondary'), 10);
+        const dash = DASHBOARDS_LISTA.find((d) => d.number === num);
+        if (dash && dash.secondaryAction) {
+          this.executeDashboard({ ...dash, type: '3d_screen', action: dash.secondaryAction });
+        }
+      });
+    });
+
     container.querySelectorAll('[data-dashboard-num]').forEach((card) => {
-      card.addEventListener('click', () => {
+      card.addEventListener('click', (e) => {
+        if (e.target.closest('[data-dashboard-secondary]')) return;
         const num = parseInt(card.getAttribute('data-dashboard-num'), 10);
         const dash = DASHBOARDS_LISTA.find((d) => d.number === num);
         if (dash) this.executeDashboard(dash);
@@ -679,7 +754,7 @@ export class CampusTopBarVariants {
     this.closeMenu();
 
     if (dash.type === 'external_dashboard') {
-      window.open(dash.url, '_blank');
+      window.open(dash.url, '_blank', 'noopener');
     } else if (dash.action === 'openPanelAgentes') {
       this.app.panelAgentesModal?.open();
     } else if (dash.action === 'openArchivadorModal') {
