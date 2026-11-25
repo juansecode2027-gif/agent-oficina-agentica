@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "usd_mes": 1000,
+  "umbral_alerta": 0.8,
+  "moneda": "USD equivalente de API (el plan local no se cobra por token)",
+  "fijado_por": "Juanse",
+  "fijado_el": "2026-11-24",
+  "nota": "Decisión A89. Se cambia editando este archivo con un commit. Lo usa 3-claude/memoria/dashboard.py para el bloque presupuesto de Costos y para los límites diario y semanal de Inicio."
+}

@@ -49,6 +49,15 @@
    "formato": "porcentaje",
    "estado": "ok",
    "detalle": "Tope: 720.000 tokens"
+  },
+  {
+   "id": "presupuesto",
+   "etiqueta": "Presupuesto del mes",
+   "valor": 0.004,
+   "unidad": "%",
+   "formato": "porcentaje",
+   "estado": "ok",
+   "detalle": "de 1.000 USD"
   }
  ],
  "bloques": {
@@ -178,6 +187,19 @@
     }
    }
   ],
-  "nota": "Costos estimados por Claude Code con el plan de Juanse: sirven para comparar, no para facturar."
+  "nota": "Costos estimados por Claude Code con el plan de Juanse: sirven para comparar, no para facturar.",
+  "presupuesto": {
+   "usd_mes": 1000,
+   "umbral_alerta": 0.8,
+   "mes": "2026-11",
+   "gastado_mes": 3.78,
+   "uso": 0.004,
+   "proyeccion_mes": 4.73,
+   "diario_sugerido": 33.33,
+   "corridas_cerca_tope": [],
+   "estado": "ok",
+   "accion": null,
+   "accion_texto": null
+  }
  }
 }
