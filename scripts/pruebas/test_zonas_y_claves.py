@@ -103,7 +103,7 @@ class EscanerDeClaves(unittest.TestCase):
     def test_detecta_formas_comunes(self):
         falsa = "sk-ant-api03-" + "A1b2C3d4E5" * 3
         self.assertTrue(self.hallazgo(f'x = "{falsa}"'))
-        self.assertTrue(self.hallazgo("-----BEGIN RSA PRIVATE KEY-----"))
+        self.assertTrue(self.hallazgo("-----BEGIN RSA PRIVATE KEY-----"))  # claves:ok es solo el encabezado, para probar el detector
         self.assertTrue(self.hallazgo('api_key = "' + "a1B2c3D4" * 4 + '"'))
 
     def test_no_marca_texto_normal(self):

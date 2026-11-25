@@ -54,6 +54,7 @@ PATRONES = [
 HUELLAS_DE_PRUEBA = {
     "63c90ab800e5dbc1",  # SECRETO de los tests de comprobaciones, historial y Recepción
     "82be8a4d9cdebab7",  # llave falsa del test de troceo del RAG
+    "6acf4b4dc3ad570d",  # relleno «live-sample…» de la plantilla de formularios de Gemini; aprobado por Juanse el 2026-11-24
 }
 
 EXTENSIONES_BINARIAS = {
