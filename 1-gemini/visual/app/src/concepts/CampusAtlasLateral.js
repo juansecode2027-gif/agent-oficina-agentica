@@ -386,6 +386,8 @@ export class CampusAtlasLateral {
   }
 
   setupMobileNavButton() {
+    if (this._mobileNavBound) return;
+    this._mobileNavBound = true;
     const mobileBtn = document.getElementById('btn-mobile-sectors');
     const lbl = document.getElementById('mobile-sectors-label');
     const cnt = document.getElementById('mobile-sectors-count');
@@ -419,6 +421,8 @@ export class CampusAtlasLateral {
     drawer.setAttribute('aria-label', 'Explorador Atlas del Campus DevMinus');
 
     // Clic fuera del explorador y del riel lo cierra
+    if (this._outsideClickBound) return;
+    this._outsideClickBound = true;
     document.addEventListener('click', (e) => {
       if (!this.isOpen) return;
       const rail = document.getElementById('sector-rail-wrapper');
@@ -2711,6 +2715,8 @@ export class CampusAtlasLateral {
   // =========================================================================
 
   bindKeyboardShortcuts() {
+    if (this._shortcutsBound) return;
+    this._shortcutsBound = true;
     window.addEventListener('keydown', (e) => {
       const isInput =
         e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA');

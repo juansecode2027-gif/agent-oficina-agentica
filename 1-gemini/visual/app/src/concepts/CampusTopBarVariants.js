@@ -124,18 +124,97 @@ export class CampusTopBarVariants {
   }
 
   init() {
-    if (!this.isEnabled) return;
     this.createSecondaryCicdStrip();
 
     if (this.isAtlasActive) {
-      this.atlas = new CampusAtlasLateral(this.app, this);
-      this.atlas.init();
+      this.applyAtlasUI();
       return;
     }
 
-    this.setupTopBarDOM();
-    this.createFloatingMenuContainer();
-    this.bindGlobalShortcuts();
+    if (this.isEnabled && (this.navParam === '1' || this.navParam === '2')) {
+      this.setupTopBarDOM();
+      this.createFloatingMenuContainer();
+      this.bindGlobalShortcuts();
+    }
+  }
+
+  /**
+   * Aplica de forma idempotente la interfaz del Atlas Lateral en Campus (concept4)
+   */
+  applyAtlasUI() {
+    if (!this.atlas) {
+      this.atlas = new CampusAtlasLateral(this.app, this);
+    }
+    this.atlas.init();
+
+    // Asegurar que elementos antiguos queden ocultos
+    const oldMenuContainer = document.getElementById('topbar-floating-menu-container');
+    if (oldMenuContainer) oldMenuContainer.classList.add('hidden');
+
+    const strip = document.getElementById('cicd-secondary-floating-bar');
+    if (strip) {
+      strip.classList.add('hidden');
+      strip.classList.remove('flex');
+    }
+  }
+
+  /**
+   * Restaura la interfaz propia cuando se entra a una oficina 3D
+   */
+  restoreOfficeUI() {
+    if (this.atlas) {
+      this.atlas.closeExplorer(false);
+    }
+
+    // Ocultar riel y drawer del atlas
+    const rail = document.getElementById('sector-rail-wrapper');
+    if (rail) {
+      rail.classList.add('hidden');
+      rail.classList.remove('md:flex');
+      rail.innerHTML = '';
+    }
+
+    const drawer = document.getElementById('sector-drawer');
+    if (drawer) {
+      drawer.classList.add('hidden');
+      drawer.classList.remove('flex');
+    }
+
+    // Ocultar franja secundaria de CI/CD
+    const strip = document.getElementById('cicd-secondary-floating-bar');
+    if (strip) {
+      strip.classList.add('hidden');
+      strip.classList.remove('flex');
+    }
+
+    const topBar = document.getElementById('hud-top-bar');
+    if (topBar) {
+      // Restaurar controles visibles en oficinas
+      const viewsDropdown = document.getElementById('views-dropdown-container');
+      if (viewsDropdown) viewsDropdown.classList.remove('hidden');
+
+      const btnOpenTablero = document.getElementById('btn-open-tablero-top');
+      if (btnOpenTablero) btnOpenTablero.classList.remove('hidden');
+
+      const timePresetContainer = topBar.querySelector('.lg\\:inline-flex');
+      if (timePresetContainer) timePresetContainer.classList.remove('hidden');
+
+      const utilityContainer = topBar.querySelector('.xl\\:flex');
+      if (utilityContainer) utilityContainer.classList.remove('hidden');
+
+      // Botón buscar compacto tradicional si existía
+      const searchBtn = document.getElementById('btn-quick-search-top');
+      if (searchBtn) {
+        searchBtn.className = 'w-9 h-9 rounded-xl bg-white/5 hover:bg-white/15 border border-white/15 text-slate-200 hover:text-white transition flex items-center justify-center shrink-0 cursor-pointer shadow-md';
+        searchBtn.setAttribute('aria-label', 'Buscar (Ctrl+K)');
+        searchBtn.innerHTML = `
+          <svg class="w-4 h-4 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        `;
+      }
+    }
   }
 
   onNavRecorded(entry) {
@@ -143,17 +222,13 @@ export class CampusTopBarVariants {
   }
 
   onConceptLoaded(conceptId) {
-    if (this.atlas) {
-      if (conceptId === 'concept4' && !this.app.conceptConfig?.isDepartmentOffice) {
-        this.atlas.setupMinimalTopBar();
-        this.atlas.setupVerticalRail();
-        const lbl = document.getElementById('mobile-sectors-label');
-        const cnt = document.getElementById('mobile-sectors-count');
-        if (lbl) lbl.textContent = 'Navegar';
-        if (cnt) cnt.textContent = '';
-      } else {
-        this.atlas.closeExplorer(false);
-      }
+    const isOffice = Boolean(this.app.conceptConfig?.isDepartmentOffice);
+    if (this.isAtlasActive) {
+      this.applyAtlasUI();
+    } else if (isOffice) {
+      this.restoreOfficeUI();
+    } else if (this.atlas) {
+      this.atlas.closeExplorer(false);
     }
   }
 
@@ -369,10 +444,11 @@ export class CampusTopBarVariants {
   }
 
   onStageChanged(stageId) {
-    if (!this.isEnabled) return;
     const strip = document.getElementById('cicd-secondary-floating-bar');
     if (!strip) return;
-    const isCicd = stageId === 'linea-cicd-campus' || this.app.currentConceptId === 'linea-cicd';
+    const isCicd =
+      (this.app.currentConceptId === 'concept4' && stageId === 'linea-cicd-campus') ||
+      this.app.currentConceptId === 'linea-cicd';
     strip.classList.toggle('hidden', !isCicd);
     strip.classList.toggle('flex', isCicd);
   }

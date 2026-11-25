@@ -568,12 +568,12 @@ export class CampusNavigationManager {
     this.isHistoryNavigating = true;
 
     try {
-      if (entry.type === 'overview') {
+      if (entry.type === 'overview' || entry.type === 'home') {
         if (this.app.currentConceptId !== 'concept4') {
           this.app.loadConcept('concept4');
         }
         this.app.resetOverview();
-      } else if (entry.type === 'edificio') {
+      } else if (entry.type === 'edificio' || entry.type === 'stage') {
         if (this.app.currentConceptId !== 'concept4') {
           this.app.loadConcept('concept4');
         }
