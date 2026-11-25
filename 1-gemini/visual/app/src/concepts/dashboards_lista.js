@@ -194,5 +194,38 @@ export const DASHBOARDS_LISTA = [
     summary: 'Trazas encendidas desde la primera corrida, errores, avisos y promoción de trazas fallidas a casos de examen.',
     whatItAnswers: '¿Qué ocurrió paso a paso en cada corrida y qué fallos deben convertirse en casos de prueba?',
     tag: 'Por crear'
+  },
+  {
+    number: 16,
+    id: 'dashboard-avance-construccion',
+    name: 'Avance de construcción',
+    destText: 'Por crear · Construcción por departamento',
+    type: 'external_dashboard',
+    porCrear: true,
+    summary: 'Los 7 puntos de cada departamento · El siguiente paso y su modelo.',
+    whatItAnswers: '¿Qué falta construir en cada departamento y cuál es el siguiente paso con su modelo?',
+    tag: 'Por crear'
+  },
+  {
+    number: 17,
+    id: 'dashboard-calidad-contra-costo',
+    name: 'Calidad contra costo',
+    destText: 'Por crear · Frontera calidad vs. tokens',
+    type: 'external_dashboard',
+    porCrear: true,
+    summary: 'La opción más barata que pasa el umbral · Nota y tokens de cada versión.',
+    whatItAnswers: '¿Cuál es la configuración más económica que supera el umbral mínimo de calidad?',
+    tag: 'Por crear'
+  },
+  {
+    number: 18,
+    id: 'dashboard-eficiencia-agentes',
+    name: 'Eficiencia de agentes',
+    destText: 'Por crear · Tokens por trabajo aprobado',
+    type: 'external_dashboard',
+    porCrear: true,
+    summary: 'Tokens por trabajo aprobado · Agentes que más rehacen y más cuestan.',
+    whatItAnswers: '¿Cuántos tokens cuesta cada trabajo aprobado y qué agentes rehacen más?',
+    tag: 'Por crear'
   }
 ];

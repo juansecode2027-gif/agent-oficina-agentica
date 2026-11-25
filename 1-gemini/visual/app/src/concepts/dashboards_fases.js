@@ -152,6 +152,17 @@ export const DASHBOARDS_POR_FASE = [
       'Qué paso falló al construir'
     ]
   },
+  {
+    fase: 'build',
+    numero: 16,
+    tipo: 'nuevo',
+    enfoque: null,
+    enfoqueId: null,
+    queMirar: [
+      'Los 7 puntos de cada departamento',
+      'El siguiente paso y su modelo'
+    ]
+  },
 
   // 3. TEST · PROBAR
   {
@@ -185,6 +196,17 @@ export const DASHBOARDS_POR_FASE = [
     enfoqueId: 'trayectoria',
     queMirar: [
       'Pasos, orden y vueltas de cada corrida de prueba'
+    ]
+  },
+  {
+    fase: 'test',
+    numero: 17,
+    tipo: 'nuevo',
+    enfoque: null,
+    enfoqueId: null,
+    queMirar: [
+      'La opción más barata que pasa el umbral',
+      'Nota y tokens de cada versión'
     ]
   },
 
@@ -277,6 +299,17 @@ export const DASHBOARDS_POR_FASE = [
       '¿Está bajando con el tiempo?'
     ]
   },
+  {
+    fase: 'monitor',
+    numero: 18,
+    tipo: 'nuevo',
+    enfoque: null,
+    enfoqueId: null,
+    queMirar: [
+      'Tokens por trabajo aprobado',
+      'Agentes que más rehacen y más cuestan'
+    ]
+  },
 
   // 6. GOVERN · GOBERNAR (TRANSVERSAL)
   {
@@ -330,6 +363,169 @@ export const ESTADO_FASE_ETIQUETA = {
   pendiente: 'AÚN SIN DATOS'
 };
 
+export const CLASIFICACION_DASHBOARDS = {
+  0: {
+    claseHoy: 'mixto',
+    clasePrevista: 'mixto',
+    optimiza: ['proceso'],
+    previsto: []
+  },
+  1: {
+    claseHoy: 'informativo',
+    clasePrevista: 'mixto',
+    optimiza: ['tokens', 'agentes'],
+    previsto: ['Contexto y prompts', 'Carga por agente']
+  },
+  2: {
+    claseHoy: 'informativo',
+    clasePrevista: 'mixto',
+    optimiza: ['proceso'],
+    previsto: ['Pasos sin revisor', 'Pasos sobrantes']
+  },
+  3: {
+    claseHoy: 'informativo',
+    clasePrevista: 'mixto',
+    optimiza: ['agentes'],
+    previsto: ['Seguridad']
+  },
+  4: {
+    claseHoy: 'mixto',
+    clasePrevista: 'mixto',
+    optimiza: ['tokens'],
+    previsto: ['Desperdicio']
+  },
+  5: {
+    claseHoy: 'accionable',
+    clasePrevista: 'accionable',
+    optimiza: ['agentes', 'proceso', 'tokens'],
+    previsto: ['Cobertura del examen', 'Fallas por agente', 'Impacto de costo']
+  },
+  6: {
+    claseHoy: 'informativo',
+    clasePrevista: 'mixto',
+    optimiza: ['tokens'],
+    previsto: ['Presupuesto y alertas']
+  },
+  7: {
+    claseHoy: 'informativo',
+    clasePrevista: 'informativo',
+    optimiza: [],
+    previsto: []
+  },
+  8: {
+    claseHoy: 'informativo',
+    clasePrevista: 'informativo',
+    optimiza: [],
+    previsto: []
+  },
+  9: {
+    claseHoy: 'informativo',
+    clasePrevista: 'informativo',
+    optimiza: [],
+    previsto: []
+  },
+  10: {
+    claseHoy: 'accionable',
+    clasePrevista: 'accionable',
+    optimiza: ['proceso'],
+    previsto: ['Aprobaciones lentas']
+  },
+  11: {
+    claseHoy: 'informativo',
+    clasePrevista: 'informativo',
+    optimiza: [],
+    previsto: []
+  },
+  12: {
+    claseHoy: 'accionable',
+    clasePrevista: 'accionable',
+    optimiza: ['proceso'],
+    previsto: ['Tiempo hasta publicar']
+  },
+  13: {
+    claseHoy: 'informativo',
+    clasePrevista: 'informativo',
+    optimiza: [],
+    previsto: []
+  },
+  14: {
+    claseHoy: 'informativo',
+    clasePrevista: 'mixto',
+    optimiza: ['agentes'],
+    previsto: ['Versiones sin probar']
+  },
+  15: {
+    claseHoy: 'accionable',
+    clasePrevista: 'accionable',
+    optimiza: ['proceso'],
+    previsto: ['Cuellos de botella']
+  },
+  16: {
+    claseHoy: 'accionable',
+    clasePrevista: 'accionable',
+    optimiza: ['proceso'],
+    previsto: []
+  },
+  17: {
+    claseHoy: 'accionable',
+    clasePrevista: 'accionable',
+    optimiza: ['tokens'],
+    previsto: []
+  },
+  18: {
+    claseHoy: 'accionable',
+    clasePrevista: 'accionable',
+    optimiza: ['agentes', 'tokens'],
+    previsto: []
+  }
+};
+
+export const CLASE_DASHBOARD_META = {
+  accionable: {
+    id: 'accionable',
+    label: 'ACCIONABLE',
+    nombre: 'Accionable',
+    frase: 'Cada cifra tiene un límite y una acción'
+  },
+  mixto: {
+    id: 'mixto',
+    label: 'MIXTO',
+    nombre: 'Mixto',
+    frase: 'Una parte propone acciones y otra solo describe'
+  },
+  informativo: {
+    id: 'informativo',
+    label: 'INFORMATIVO',
+    nombre: 'Informativo',
+    frase: 'Describe; no propone qué hacer'
+  }
+};
+
+export const OPTIMIZA_META = {
+  agentes: { id: 'agentes', icon: '👥', label: 'Agentes', fullLabel: 'Agentes' },
+  proceso: { id: 'proceso', icon: '⚙️', label: 'Proceso', fullLabel: 'Proceso' },
+  tokens: { id: 'tokens', icon: '💰', label: 'Tokens', fullLabel: 'Tokens y gasto' }
+};
+
+export function getClasificacionDashboard(numero, isPorCrear = false) {
+  const raw = CLASIFICACION_DASHBOARDS[Number(numero)] || {
+    claseHoy: 'informativo',
+    clasePrevista: 'informativo',
+    optimiza: [],
+    previsto: []
+  };
+  const claseMostrada = isPorCrear ? raw.clasePrevista : raw.claseHoy;
+  const optimizaMostrado = claseMostrada === 'informativo' ? [] : raw.optimiza;
+  const optimizaHoy = raw.claseHoy === 'informativo' ? [] : raw.optimiza;
+
+  return {
+    ...raw,
+    claseMostrada,
+    optimizaMostrado,
+    optimizaHoy
+  };
+}
+
 export function normalizeEnfoqueId(enfoque) {
   if (!enfoque) return '';
   return String(enfoque)
@@ -362,6 +558,7 @@ export function enrichFaseCard(entry) {
   const enfoqueId = entry.enfoqueId || normalizeEnfoqueId(entry.enfoque) || null;
   const cardKey = buildDashboardCardKey(entry.numero, enfoqueId);
   const isPorCrear = Boolean(base?.porCrear || entry.tipo === 'nuevo');
+  const clasificacion = getClasificacionDashboard(entry.numero, isPorCrear);
 
   let targetUrl = base?.url || null;
   if (targetUrl && enfoqueId && base?.type === 'external_dashboard' && !isPorCrear) {
@@ -376,7 +573,10 @@ export function enrichFaseCard(entry) {
     cardKey,
     isPorCrear,
     targetUrl,
-    faseMeta
+    faseMeta,
+    clasificacion,
+    claseMostrada: clasificacion.claseMostrada,
+    optimizaMostrado: clasificacion.optimizaMostrado
   };
 }
 

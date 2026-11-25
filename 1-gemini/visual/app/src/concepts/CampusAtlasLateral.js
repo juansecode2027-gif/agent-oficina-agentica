@@ -21,6 +21,10 @@ import {
   FASES_ADLC,
   DASHBOARDS_POR_FASE,
   ESTADO_FASE_ETIQUETA,
+  CLASIFICACION_DASHBOARDS,
+  CLASE_DASHBOARD_META,
+  OPTIMIZA_META,
+  getClasificacionDashboard,
   normalizeEnfoqueId,
   buildDashboardCardKey,
   getDefaultDashboardFaseId,
@@ -57,6 +61,8 @@ export class CampusAtlasLateral {
       escena: 'luz'
     };
     this.dashboardFilter = '';
+    this.dashboardClaseFilter = 'todas'; // 'todas' | 'accionable' | 'mixto' | 'informativo'
+    this.dashboardOptimizaFilter = 'todo'; // 'todo' | 'agentes' | 'proceso' | 'tokens'
 
     // Mapa contextual: lugar -> número de dashboard asociado
     this.placeDashboardMap = {
@@ -1119,6 +1125,143 @@ export class CampusAtlasLateral {
     return getTarjetasPorFase(curCat);
   }
 
+  filterDashboardsCards(rawCards) {
+    const q = (this.dashboardFilter || '').trim().toLowerCase();
+    const claseF = this.dashboardClaseFilter || 'todas';
+    const optF = this.dashboardOptimizaFilter || 'todo';
+
+    return rawCards.filter((c) => {
+      if (q) {
+        const matchText =
+          String(c.number).includes(q) ||
+          (c.name && c.name.toLowerCase().includes(q)) ||
+          (c.enfoque && c.enfoque.toLowerCase().includes(q)) ||
+          (c.summary && c.summary.toLowerCase().includes(q));
+        if (!matchText) return false;
+      }
+
+      const claseMostrada = c.claseMostrada || c.clasificacion?.claseMostrada || 'informativo';
+      const optimizaMostrado = c.optimizaMostrado || c.clasificacion?.optimizaMostrado || [];
+
+      if (claseF !== 'todas' && claseMostrada !== claseF) {
+        return false;
+      }
+
+      if (optF !== 'todo') {
+        if (claseMostrada === 'informativo') return false;
+        if (!optimizaMostrado.includes(optF)) return false;
+      }
+
+      return true;
+    });
+  }
+
+  renderClaseBadgeHTML(claseId) {
+    if (claseId === 'accionable') {
+      return `<span data-atlas-card-clase="accionable" class="inline-flex items-center px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/50 font-mono text-[9px] font-bold uppercase tracking-wider">ACCIONABLE</span>`;
+    }
+    if (claseId === 'mixto') {
+      return `<span data-atlas-card-clase="mixto" class="inline-flex items-center px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-300 border border-amber-400/60 font-mono text-[9px] font-bold uppercase tracking-wider">MIXTO</span>`;
+    }
+    return `<span data-atlas-card-clase="informativo" class="inline-flex items-center px-1.5 py-0.5 rounded bg-white/[0.04] text-slate-300 border border-slate-500/50 font-mono text-[9px] font-bold uppercase tracking-wider">INFORMATIVO</span>`;
+  }
+
+  renderOptimizaChipsHTML(claseMostrada, optimizaList) {
+    if (claseMostrada === 'informativo' || !Array.isArray(optimizaList) || optimizaList.length === 0) {
+      return `<span data-atlas-card-optimiza="solo-informa" class="font-mono text-[9.5px] text-slate-400">Solo informa</span>`;
+    }
+    return optimizaList
+      .map((optId) => {
+        const meta = OPTIMIZA_META[optId];
+        if (!meta) return '';
+        return `<span data-atlas-card-optimiza="${meta.id}" class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-white/[0.06] border border-white/10 font-mono text-[9px] text-slate-200 whitespace-nowrap">${meta.icon} ${meta.label}</span>`;
+      })
+      .join('');
+  }
+
+  formatOptimizaListText(optimizaList) {
+    if (!Array.isArray(optimizaList) || optimizaList.length === 0) {
+      return 'Solo informa';
+    }
+    const labels = optimizaList
+      .map((id) => OPTIMIZA_META[id]?.label || id)
+      .filter(Boolean);
+    if (labels.length === 1) return labels[0];
+    if (labels.length === 2) return `${labels[0]} y ${labels[1]}`;
+    return `${labels.slice(0, -1).join(', ')} y ${labels[labels.length - 1]}`;
+  }
+
+  renderPreviewClaseOptimizaBlockHTML(sel) {
+    const clasif = sel.clasificacion || getClasificacionDashboard(sel.number, sel.isPorCrear);
+    const claseMostrada = sel.claseMostrada || clasif.claseMostrada;
+    const claseMostradaMeta = CLASE_DASHBOARD_META[claseMostrada] || CLASE_DASHBOARD_META.informativo;
+    const claseHoyMeta = CLASE_DASHBOARD_META[clasif.claseHoy] || CLASE_DASHBOARD_META.informativo;
+    const clasePrevistaMeta = CLASE_DASHBOARD_META[clasif.clasePrevista] || CLASE_DASHBOARD_META.informativo;
+
+    const optimizaHoy = clasif.claseHoy === 'informativo' ? [] : clasif.optimiza;
+    const optimizaPrevisto = clasif.clasePrevista === 'informativo' ? [] : clasif.optimiza;
+    const hasPrevistoDiff =
+      clasif.clasePrevista !== clasif.claseHoy ||
+      (Array.isArray(clasif.previsto) && clasif.previsto.length > 0);
+
+    return `
+      <div id="atlas-preview-clase-optimizacion" class="mt-3 pt-2.5 border-t border-white/10 space-y-2">
+        <div class="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-400">
+          CLASE Y OPTIMIZACIÓN
+        </div>
+
+        <div class="space-y-1.5 text-[11px] font-mono">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-slate-400">${sel.isPorCrear ? 'Clase prevista' : 'Clase de hoy'}</span>
+            <span>${this.renderClaseBadgeHTML(sel.isPorCrear ? clasif.clasePrevista : clasif.claseHoy)}</span>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-slate-400">${sel.isPorCrear ? 'Optimiza' : 'Qué optimiza hoy'}</span>
+            <div class="flex flex-wrap justify-end gap-1">
+              ${this.renderOptimizaChipsHTML(
+                sel.isPorCrear ? clasif.clasePrevista : clasif.claseHoy,
+                sel.isPorCrear ? optimizaPrevisto : optimizaHoy
+              )}
+            </div>
+          </div>
+        </div>
+
+        <p class="text-[11px] text-slate-300 italic leading-snug bg-white/[0.03] border border-white/10 rounded-lg px-2.5 py-1.5">
+          «${claseMostradaMeta.frase}»
+        </p>
+
+        ${
+          hasPrevistoDiff
+            ? `
+            <div class="p-2.5 rounded-xl bg-amber-500/10 border border-amber-400/30 space-y-1.5">
+              <div class="text-[11px] text-amber-200 leading-snug">
+                Cuando se agreguen sus pestañas: <strong class="text-white">${clasePrevistaMeta.nombre}</strong> · optimiza <strong class="text-amber-300">${this.formatOptimizaListText(optimizaPrevisto)}</strong>
+              </div>
+              ${
+                Array.isArray(clasif.previsto) && clasif.previsto.length > 0
+                  ? `
+                  <div class="pt-1 border-t border-amber-400/20">
+                    <div class="font-mono text-[9px] uppercase tracking-wider text-amber-300/80 mb-1">Pestañas previstas</div>
+                    <div class="flex flex-wrap gap-1">
+                      ${clasif.previsto
+                        .map(
+                          (p) =>
+                            `<span class="px-1.5 py-0.5 rounded bg-black/40 border border-amber-400/30 font-mono text-[10px] text-amber-100">${p}</span>`
+                        )
+                        .join('')}
+                    </div>
+                  </div>
+                `
+                  : ''
+              }
+            </div>
+          `
+            : ''
+        }
+      </div>
+    `;
+  }
+
   renderDashboardCardHTML(card, selectedCardKey, phasePending = false) {
     const isSel = card.cardKey === selectedCardKey;
     const dFav = this.app.navigation?.isDashboardFavorite(card.number, card.enfoqueId);
@@ -1135,23 +1278,28 @@ export class CampusAtlasLateral {
       ? `border-style: dashed; border-top: 3px solid ${faseColor};`
       : `border-top: 3px solid ${faseColor};`;
 
+    const claseMostrada = card.claseMostrada || 'informativo';
+    const optimizaMostrado = card.optimizaMostrado || [];
+
     return `
       <div
         data-atlas-dash-card="${card.cardKey}"
         data-atlas-dash-num="${card.number}"
         data-atlas-dash-enfoque="${card.enfoqueId || ''}"
+        data-atlas-dash-clase="${claseMostrada}"
+        data-atlas-dash-optimiza="${optimizaMostrado.join(',')}"
         tabindex="0"
         role="option"
         aria-selected="${isSel ? 'true' : 'false'}"
         aria-current="${isSel ? 'true' : 'false'}"
         style="${borderStyle}"
-        class="p-3 rounded-xl border transition flex flex-col justify-between gap-2 min-h-[116px] relative cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${stripeClass} ${pendingOpacityClass} ${
+        class="h-full p-3 rounded-xl border transition flex flex-col justify-between gap-2 min-h-[150px] relative cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${stripeClass} ${pendingOpacityClass} ${
           isSel
             ? 'bg-amber-500/20 border-amber-400/80 shadow-lg'
             : 'bg-white/[0.03] hover:bg-white/[0.08] border-white/10'
         }"
       >
-        <div>
+        <div class="flex flex-col gap-1.5">
           <div class="flex items-start justify-between gap-1">
             <div class="flex items-baseline gap-1 min-w-0">
               <span class="font-title text-lg font-bold leading-none shrink-0 ${
@@ -1171,7 +1319,17 @@ export class CampusAtlasLateral {
                   : ''
             }
           </div>
-          <div class="text-xs font-bold text-white mt-1.5 leading-snug line-clamp-2">${card.name}</div>
+          <div class="text-xs font-bold text-white leading-snug line-clamp-2 min-h-[32px]">${card.name}</div>
+
+          <!-- Fila 1 en mono: Chip de clase -->
+          <div class="flex items-center gap-1 pt-0.5">
+            ${this.renderClaseBadgeHTML(claseMostrada)}
+          </div>
+
+          <!-- Fila 2 en mono: Chips Optimiza o «Solo informa» -->
+          <div class="flex flex-wrap items-center gap-1 min-h-[20px]">
+            ${this.renderOptimizaChipsHTML(claseMostrada, optimizaMostrado)}
+          </div>
         </div>
         <div class="pt-2 border-t border-white/5 flex items-center justify-between gap-1">
           <span class="font-mono text-[9px] uppercase tracking-wider ${
@@ -1202,15 +1360,7 @@ export class CampusAtlasLateral {
 
     const rawCards = this.getActiveDashboardsCategoryCards(curCat);
     const q = (this.dashboardFilter || '').trim().toLowerCase();
-    const filteredCards = q
-      ? rawCards.filter(
-          (c) =>
-            String(c.number).includes(q) ||
-            (c.name && c.name.toLowerCase().includes(q)) ||
-            (c.enfoque && c.enfoque.toLowerCase().includes(q)) ||
-            (c.summary && c.summary.toLowerCase().includes(q))
-        )
-      : rawCards;
+    const filteredCards = this.filterDashboardsCards(rawCards);
 
     // Resolver tarjeta seleccionada
     const wantedKey = String(this.selectedId.dashboards ?? '');
@@ -1303,7 +1453,7 @@ export class CampusAtlasLateral {
             >
               <div>
                 <div class="font-semibold">Todos por número</div>
-                <div class="font-mono text-[9px] uppercase text-slate-500">SIN AGRUPAR · 0 AL 15</div>
+                <div class="font-mono text-[9px] uppercase text-slate-500">SIN AGRUPAR · 0 AL ${todosCount - 1}</div>
               </div>
               <span class="font-mono text-[11px]">${todosCount}</span>
             </button>
@@ -1399,8 +1549,8 @@ export class CampusAtlasLateral {
       centerHeaderHTML = `
         <div class="mb-2.5 pb-2 border-b border-white/10 flex items-baseline justify-between gap-2">
           <div>
-            <h3 class="font-title text-sm font-bold text-white">Todos por número (0 al 15)</h3>
-            <p class="text-[11px] text-slate-400">Cada dashboard una sola vez en su casa principal, ordenado del 0 al 15 sin agrupar.</p>
+            <h3 class="font-title text-sm font-bold text-white">Todos por número (0 al ${todosCount - 1})</h3>
+            <p class="text-[11px] text-slate-400">Cada dashboard una sola vez en su casa principal, ordenado del 0 al ${todosCount - 1} sin agrupar.</p>
           </div>
           <span class="font-mono text-xs text-amber-300 font-bold">${todosCount} dashboards</span>
         </div>
@@ -1418,14 +1568,18 @@ export class CampusAtlasLateral {
     }
 
     // Cuerpo de tarjetas en Columna B
+    const hasActiveFilters =
+      Boolean(q) ||
+      this.dashboardClaseFilter !== 'todas' ||
+      this.dashboardOptimizaFilter !== 'todo';
     let centerCardsHTML = '';
     if (filteredCards.length === 0) {
       centerCardsHTML = `
         <div class="py-10 text-center text-xs text-slate-400">
           ${
-            curCat === 'favoritos' && !q
+            curCat === 'favoritos' && !hasActiveFilters
               ? 'Aún no tienes dashboards marcados con ★. Pulsa la estrella en cualquier tarjeta para fijarla aquí.'
-              : 'No hay dashboards que coincidan con el filtro en esta vista.'
+              : 'Ningún dashboard de esta fase cumple el filtro'
           }
         </div>
       `;
@@ -1494,15 +1648,45 @@ export class CampusAtlasLateral {
         ${compactTabs}
         ${centerHeaderHTML}
 
-        <div class="relative mb-3 shrink-0">
-          <input
-            id="atlas-dashboard-filter"
-            type="text"
-            value="${this.dashboardFilter}"
-            placeholder="Filtrar por nombre, número o enfoque..."
-            aria-label="Filtrar dashboards por nombre, número o enfoque"
-            class="w-full px-3 py-1.5 rounded-xl bg-white/5 border border-white/15 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-amber-400/70"
-          />
+        <div class="mb-3 shrink-0 flex flex-wrap items-center gap-2">
+          <div class="relative flex-1 min-w-[165px]">
+            <input
+              id="atlas-dashboard-filter"
+              type="text"
+              value="${this.dashboardFilter}"
+              placeholder="Filtrar por nombre, número o enfoque..."
+              aria-label="Filtrar dashboards por nombre, número o enfoque"
+              class="w-full px-3 py-1.5 rounded-xl bg-white/5 border border-white/15 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-amber-400/70"
+            />
+          </div>
+
+          <label class="flex items-center gap-1.5 text-[10px] font-mono text-slate-300 bg-white/5 border border-white/15 rounded-xl px-2 py-1">
+            <span class="text-slate-400 uppercase">Clase</span>
+            <select
+              id="atlas-dashboard-clase-filter"
+              aria-label="Filtrar por clase de dashboard"
+              class="bg-transparent text-white font-semibold focus:outline-none cursor-pointer"
+            >
+              <option value="todas" class="bg-slate-900" ${this.dashboardClaseFilter === 'todas' ? 'selected' : ''}>Todas</option>
+              <option value="accionable" class="bg-slate-900" ${this.dashboardClaseFilter === 'accionable' ? 'selected' : ''}>Accionable</option>
+              <option value="mixto" class="bg-slate-900" ${this.dashboardClaseFilter === 'mixto' ? 'selected' : ''}>Mixto</option>
+              <option value="informativo" class="bg-slate-900" ${this.dashboardClaseFilter === 'informativo' ? 'selected' : ''}>Informativo</option>
+            </select>
+          </label>
+
+          <label class="flex items-center gap-1.5 text-[10px] font-mono text-slate-300 bg-white/5 border border-white/15 rounded-xl px-2 py-1">
+            <span class="text-slate-400 uppercase">Optimiza</span>
+            <select
+              id="atlas-dashboard-optimiza-filter"
+              aria-label="Filtrar por qué optimiza el dashboard"
+              class="bg-transparent text-white font-semibold focus:outline-none cursor-pointer"
+            >
+              <option value="todo" class="bg-slate-900" ${this.dashboardOptimizaFilter === 'todo' ? 'selected' : ''}>Todo</option>
+              <option value="agentes" class="bg-slate-900" ${this.dashboardOptimizaFilter === 'agentes' ? 'selected' : ''}>Agentes</option>
+              <option value="proceso" class="bg-slate-900" ${this.dashboardOptimizaFilter === 'proceso' ? 'selected' : ''}>Proceso</option>
+              <option value="tokens" class="bg-slate-900" ${this.dashboardOptimizaFilter === 'tokens' ? 'selected' : ''}>Tokens</option>
+            </select>
+          </label>
         </div>
 
         ${centerCardsHTML}
@@ -1580,6 +1764,8 @@ export class CampusAtlasLateral {
               ${queMirarItems.map((item) => `<li>${item}</li>`).join('')}
             </ul>
           </div>
+
+          ${this.renderPreviewClaseOptimizaBlockHTML(sel)}
 
           ${
             otrasApariciones.length > 0
@@ -2182,6 +2368,22 @@ export class CampusAtlasLateral {
       });
     }
 
+    const dashClaseSelect = drawer.querySelector('#atlas-dashboard-clase-filter');
+    if (dashClaseSelect) {
+      dashClaseSelect.addEventListener('change', (e) => {
+        this.dashboardClaseFilter = e.target.value || 'todas';
+        this.renderExplorer();
+      });
+    }
+
+    const dashOptimizaSelect = drawer.querySelector('#atlas-dashboard-optimiza-filter');
+    if (dashOptimizaSelect) {
+      dashOptimizaSelect.addEventListener('change', (e) => {
+        this.dashboardOptimizaFilter = e.target.value || 'todo';
+        this.renderExplorer();
+      });
+    }
+
     drawer.querySelectorAll('[data-atlas-dash-card]').forEach((card) => {
       card.addEventListener('click', (e) => {
         if (e.target.closest('[data-atlas-fav-dash]')) return;
@@ -2593,15 +2795,7 @@ export class CampusAtlasLateral {
 
       const curCat = this.activeCategory.dashboards || getDefaultDashboardFaseId();
       const rawCards = this.getActiveDashboardsCategoryCards(curCat);
-      const q = (this.dashboardFilter || '').trim().toLowerCase();
-      const list = q
-        ? rawCards.filter(
-            (c) =>
-              String(c.number).includes(q) ||
-              (c.name && c.name.toLowerCase().includes(q)) ||
-              (c.enfoque && c.enfoque.toLowerCase().includes(q))
-          )
-        : rawCards;
+      const list = this.filterDashboardsCards(rawCards);
       if (list.length === 0) return;
       const idx = Math.max(
         0,
