@@ -418,7 +418,15 @@ Configuración: **`3-claude/arnes/topes/presupuesto.json`**. La fija Juanse; cam
 
 Bloque nuevo `presupuesto` en `costos.json`:
 - `usd_mes`, `umbral_alerta` (fracción), `mes` (AAAA-MM).
-- `gastado_mes`: suma del mes en dólares equivalentes de API (regla 1 de §10). Si no hubo corridas en el mes es **0 real**, con el detalle «sin corridas este mes».
+- `gastado_mes`: suma de las dos fuentes del proyecto en dólares equivalentes de API.
+- `fuentes[]`: `id`, `nombre`, `usd`, `tokens`, `cuenta_en_presupuesto`:
+  - `construccion` («Sesiones de Claude Code en este proyecto»): **cuenta**. Es lo que gasta Juanse construyendo la oficina.
+  - `fabrica` («Corridas de los agentes»): **cuenta**. Si no hubo corridas en el mes es **0 real**, con el detalle «sin corridas este mes».
+  - `equipo` («Todo Claude Code en este computador»): **no cuenta**; se muestra aparte como referencia.
+- `por_modelo[]` (`modelo`, `llamadas`, `usd`) y `por_concepto[]` (`concepto`: `entrada`, `salida`, `lectura-cache`, `escritura-cache`; `usd`).
+- Una corrida de la fábrica que además quede registrada como sesión de Claude Code se cuenta **una sola vez**, en `fabrica`.
+
+**Cómo se miden las sesiones:** Claude Code guarda en el computador (`~/.claude*/projects/<proyecto>/**/*.jsonl`) el uso de cada respuesta. Se suman **solo los contadores** (nunca el texto), una vez por respuesta, y se multiplican por el precio de API del modelo (`enterprise.json`, `precios_api_usd_por_millon`). La escritura de caché cuesta 1,25 veces la entrada (5 minutos) o 2 veces (1 hora). No incluye el chat de claude.ai ni otros computadores. Prototipo: `3-claude/arnes/topes/consumo_claude_code.py`.
 - `uso` (fracción del presupuesto), `proyeccion_mes` (lo gastado ÷ días transcurridos × días del mes; `null` sin corridas), `diario_sugerido` (`usd_mes` ÷ días del mes).
 - `corridas_cerca_tope[]`: corridas del mes con 80 % o más del tope de 720.000 tokens (`corrida`, `tokens`, `uso_tope`).
 - `estado`, `accion`, `accion_texto`.
@@ -426,7 +434,7 @@ Bloque nuevo `presupuesto` en `costos.json`:
 | Condición | estado | accion |
 |---|---|---|
 | `uso` menor que el umbral y proyección dentro del presupuesto | ok | — |
-| `uso` desde el umbral, o proyección por encima del presupuesto | alerta | `frenar-grandes` · «Pausa los encargos grandes y revisa el agente más caro» |
+| `uso` desde el umbral, o proyección por encima del presupuesto | alerta | `frenar-grandes` · «Abre una sesión nueva por tema y pausa los encargos grandes» |
 | `uso` de 1 o más | error | `presupuesto-agotado` · «Se pasó el presupuesto del mes: decide si lo subes o paras» |
 
 Indicador nuevo en `costos`, al final de los de hoy: `presupuesto` (fracción usada, con el detalle «de 1.000 USD»).
@@ -434,3 +442,29 @@ Indicador nuevo en `costos`, al final de los de hoy: `presupuesto` (fracción us
 El presupuesto mensual **reemplaza la propuesta** de §10 (`limite.tipo: presupuesto-diario`, `es_propuesta: true`): desde ahora el límite diario y semanal de Inicio sale de `usd_mes` y deja de ser propuesta.
 
 **Ojo:** son dólares **equivalentes de API**, para comparar. El plan de Claude Code no se cobra por token: llegar a 1.000 no genera una factura, pero dice que la oficina gastó lo que costaría ese uso por API.
+
+### 16.5 Clasificación de cada dashboard (qué clase es y qué optimiza)
+
+Cada dashboard, y cada pestaña que se agregue, se muestra con su **clase** (`informativo`, `mixto`, `accionable`) y **qué optimiza** (`agentes`, `proceso`, `tokens`; ninguna si es informativo). `hoy` es lo que ya hace; `previsto` es lo que será cuando existan sus pestañas de A89. **Todo dashboard o pestaña nueva se agrega con estos dos datos.** La etiqueta pasa de `hoy` a `previsto` cuando su pestaña se construya.
+
+| N.º | Dashboard | Clase hoy | Clase prevista | Optimiza (previsto) | Pestañas o piezas previstas |
+|---|---|---|---|---|---|
+| 0 | Inicio | mixto | mixto | proceso | — |
+| 1 | Agentes | informativo | mixto | tokens, agentes | Contexto y prompts · Carga por agente |
+| 2 | Loops | informativo | mixto | proceso | Pasos sin revisor · Pasos sobrantes |
+| 3 | Arnés | informativo | mixto | agentes | Seguridad |
+| 4 | LLM / LLMOps | mixto | mixto | tokens | Desperdicio |
+| 5 | Evals | accionable | accionable | agentes, proceso, tokens | Cobertura del examen · Fallas por agente · Impacto de costo |
+| 6 | Costos | informativo | mixto | tokens | Presupuesto y alertas |
+| 7 | Claude Enterprise | informativo | informativo | — | — |
+| 8 | Panel de agentes | informativo | informativo | — | — |
+| 9 | Archivador general | informativo | informativo | — | — |
+| 10 | Bandeja de decisiones | accionable | accionable | proceso | Aprobaciones lentas |
+| 11 | Tablero de proyectos | informativo | informativo | — | — |
+| 12 | Pipeline CI/CD | accionable | accionable | proceso | Tiempo hasta publicar |
+| 13 | Monitores de Memoria y Evals | informativo | informativo | — | — |
+| 14 | Versiones aprobadas (por crear) | informativo | mixto | agentes | Versiones sin probar |
+| 15 | Trazas y alertas (por crear) | accionable | accionable | proceso | Cuellos de botella |
+| 16 | Avance de construcción (por crear) | accionable | accionable | proceso | — |
+| 17 | Calidad contra costo (por crear) | accionable | accionable | tokens | — |
+| 18 | Eficiencia de agentes (por crear) | accionable | accionable | agentes, tokens | — |

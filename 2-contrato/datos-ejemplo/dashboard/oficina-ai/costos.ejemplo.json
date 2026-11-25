@@ -53,10 +53,10 @@
   {
    "id": "presupuesto",
    "etiqueta": "Presupuesto del mes",
-   "valor": 0.004,
+   "valor": 0.825,
    "unidad": "%",
    "formato": "porcentaje",
-   "estado": "ok",
+   "estado": "alerta",
    "detalle": "de 1.000 USD"
   }
  ],
@@ -192,14 +192,77 @@
    "usd_mes": 1000,
    "umbral_alerta": 0.8,
    "mes": "2026-11",
-   "gastado_mes": 3.78,
-   "uso": 0.004,
-   "proyeccion_mes": 4.73,
+   "gastado_mes": 825.17,
+   "uso": 0.825,
+   "proyeccion_mes": 1031.46,
    "diario_sugerido": 33.33,
    "corridas_cerca_tope": [],
-   "estado": "ok",
-   "accion": null,
-   "accion_texto": null
+   "estado": "alerta",
+   "accion": "frenar-grandes",
+   "accion_texto": "Abre una sesión nueva por tema y pausa los encargos grandes",
+   "fuentes": [
+    {
+     "id": "construccion",
+     "nombre": "Sesiones de Claude Code en este proyecto",
+     "usd": 825.17,
+     "tokens": 1819440000,
+     "cuenta_en_presupuesto": true
+    },
+    {
+     "id": "fabrica",
+     "nombre": "Corridas de los agentes",
+     "usd": 0,
+     "tokens": 0,
+     "cuenta_en_presupuesto": true
+    },
+    {
+     "id": "equipo",
+     "nombre": "Todo Claude Code en este computador",
+     "usd": 915.17,
+     "tokens": null,
+     "cuenta_en_presupuesto": false
+    }
+   ],
+   "por_modelo": [
+    {
+     "modelo": "opus",
+     "llamadas": 1044,
+     "usd": 440.58
+    },
+    {
+     "modelo": "sonnet",
+     "llamadas": 2633,
+     "usd": 371.42
+    },
+    {
+     "modelo": "fable",
+     "llamadas": 1,
+     "usd": 13.16
+    },
+    {
+     "modelo": "haiku",
+     "llamadas": 3,
+     "usd": 0.0
+    }
+   ],
+   "por_concepto": [
+    {
+     "concepto": "escritura-cache",
+     "usd": 523.96
+    },
+    {
+     "concepto": "lectura-cache",
+     "usd": 214.07
+    },
+    {
+     "concepto": "salida",
+     "usd": 87.12
+    },
+    {
+     "concepto": "entrada",
+     "usd": 0.02
+    }
+   ]
   }
  }
 }
