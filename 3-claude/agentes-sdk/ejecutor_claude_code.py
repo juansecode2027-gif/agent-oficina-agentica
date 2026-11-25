@@ -43,6 +43,35 @@ from permisos import coincide, puede_editar, ve, ve_documentos_de  # noqa: E402
 MAX_SISTEMA = 24_000
 IGNORADOS = ["**/__pycache__/**", "**/*.pyc", "**/node_modules/**"]
 QUITAR_DEL_ENTORNO = ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "CLAUDECODE", "CLAUDE_CODE_ENTRYPOINT", "CLAUDE_CODE_SSE_PORT")
+# P42 (punto S6 del arnés): Claude Code recibe SOLO estas variables, no todo el entorno de la sesión.
+# Así no le llegan llaves de otros servicios que Juanse tenga en su sesión. Lo que haga falta de más se
+# pasa con `entorno_extra` (nombre por nombre, a la vista). QUITAR_DEL_ENTORNO gana siempre.
+ENTORNO_PERMITIDO = frozenset({
+    # sistema y rutas (Windows)
+    "PATH", "PATHEXT", "SYSTEMROOT", "SYSTEMDRIVE", "WINDIR", "COMSPEC", "OS",
+    "PROGRAMFILES", "PROGRAMFILES(X86)", "PROGRAMW6432", "PROGRAMDATA",
+    "COMMONPROGRAMFILES", "COMMONPROGRAMFILES(X86)", "COMMONPROGRAMW6432",
+    "PROCESSOR_ARCHITECTURE", "NUMBER_OF_PROCESSORS",
+    # usuario, carpetas y temporales (dónde están las credenciales de Claude Code)
+    "USERPROFILE", "HOMEDRIVE", "HOMEPATH", "APPDATA", "LOCALAPPDATA", "USERNAME", "COMPUTERNAME",
+    "TEMP", "TMP", "HOME", "USER", "LOGNAME", "SHELL", "TMPDIR",
+    # idioma y terminal
+    "LANG", "LANGUAGE", "TERM", "PYTHONIOENCODING", "PYTHONUTF8",
+    # red de la empresa (proxy y certificados), si existen
+    "HTTP_PROXY", "HTTPS_PROXY", "NO_PROXY", "NODE_EXTRA_CA_CERTS", "SSL_CERT_FILE", "REQUESTS_CA_BUNDLE",
+    # Claude Code: qué cuenta usa y dónde está Git Bash en Windows
+    "CLAUDE_CONFIG_DIR", "CLAUDE_CODE_GIT_BASH_PATH",
+})
+PREFIJOS_PERMITIDOS = ("LC_", "XDG_")
+
+
+def entorno_minimo(origen: dict[str, str] | None = None, extra: tuple[str, ...] | list[str] = ()) -> dict[str, str]:
+    """El entorno que recibe Claude Code: solo lo permitido, nunca lo de QUITAR_DEL_ENTORNO (P42)."""
+    origen = os.environ if origen is None else origen
+    permitidas = ENTORNO_PERMITIDO | {e.upper() for e in extra}
+    quitar = {q.upper() for q in QUITAR_DEL_ENTORNO}
+    return {k: v for k, v in origen.items()
+            if k.upper() not in quitar and (k.upper() in permitidas or k.upper().startswith(PREFIJOS_PERMITIDOS))}
 ESQUEMA_RESULTADO = {
     "type": "object",
     "properties": {
@@ -192,7 +221,8 @@ class EjecutorClaudeCode:
     def __init__(self, *, claude_exe: str, piso: str, perfiles: dict[str, Perfil], permisos: dict, catalogo: dict[str, dict],
                  copia: Copia, docs: Path, encargo: str, grafo: dict, raiz_claude: Path = RAIZ_CLAUDE,
                  python: str = sys.executable, timeout: int = 1200, runner=subprocess.run,
-                 contar_cache_lectura: bool = False, setting_sources: str = "", max_turnos: int = 30, enfoque: str | None = None, pruebas=None):
+                 contar_cache_lectura: bool = False, setting_sources: str = "", max_turnos: int = 30, enfoque: str | None = None, pruebas=None,
+                 entorno_extra: tuple[str, ...] = ()):
         faltan = set(perfiles) - set(permisos.get("agentes", {}))
         if faltan:  # sin permisos escritos no se corre: es la regla, no un descuido
             raise EjecutorFallo(f"faltan permisos por rol para: {sorted(faltan)}")
@@ -200,6 +230,7 @@ class EjecutorClaudeCode:
         self.copia, self.docs, self.encargo, self.grafo = copia, Path(docs), encargo, grafo
         self.raiz_claude, self.python, self.timeout, self.runner = raiz_claude, python, timeout, runner
         self.contar_cache_lectura, self.setting_sources = contar_cache_lectura, setting_sources
+        self.entorno_extra = tuple(entorno_extra)  # P42: variables de más, una por una
         self.max_turnos = max_turnos  # tope de vueltas de ReAct por paso (concepto 13); la prueba de humo usó 5
         self._lock = threading.Lock()
         self._historial: list[dict] = []
@@ -370,7 +401,7 @@ class EjecutorClaudeCode:
                 "--add-dir", self.docs.as_posix(),
                 "--json-schema", json.dumps(ESQUEMA_RESULTADO), "--no-session-persistence",
                 "--disable-slash-commands", "--strict-mcp-config"]
-        env = {k: v for k, v in os.environ.items() if k not in QUITAR_DEL_ENTORNO}
+        env = entorno_minimo(extra=self.entorno_extra)  # P42: solo lo permitido
         cwd = self.copia.ruta if ve(self.permisos, perfil.id)["copia"] else docs_agente   # A82: quien no ve la copia no arranca dentro de ella
         return Orden(argv, entrada, env, cwd, registro, docs_agente, rubrica, automaticos)
 
