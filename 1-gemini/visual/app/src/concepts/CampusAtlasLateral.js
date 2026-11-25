@@ -127,6 +127,18 @@ export class CampusAtlasLateral {
           transparent 14px
         );
       }
+      /* Pista hover / select en tarjetas de dashboard */
+      .atlas-dash-card-normal .atlas-dash-card-hint {
+        display: none;
+      }
+      .atlas-dash-card-normal:hover .atlas-dash-card-env,
+      .atlas-dash-card-normal[aria-selected="true"] .atlas-dash-card-env {
+        display: none;
+      }
+      .atlas-dash-card-normal:hover .atlas-dash-card-hint,
+      .atlas-dash-card-normal[aria-selected="true"] .atlas-dash-card-hint {
+        display: inline;
+      }
       @media (prefers-reduced-motion: reduce) {
         #sector-drawer.atlas-explorer {
           transition: none !important;
@@ -1266,6 +1278,43 @@ export class CampusAtlasLateral {
     `;
   }
 
+  renderDashboardsFirstTimeBannerHTML() {
+    if (this.hasDismissedDashboardsHint()) return '';
+    return `
+      <div id="atlas-dashboards-first-hint" class="mb-3 px-3 py-1.5 rounded-xl bg-amber-500/10 border border-amber-400/30 flex items-center justify-between gap-2 text-xs text-amber-200">
+        <div class="flex items-center gap-2">
+          <span class="text-amber-300">💡</span>
+          <span class="font-medium text-slate-200">Clic para ver el detalle · doble clic para abrir</span>
+        </div>
+        <button
+          type="button"
+          id="atlas-dismiss-dashboards-hint"
+          aria-label="Cerrar aviso de cómo abrir dashboards"
+          title="No volver a mostrar"
+          class="w-5 h-5 rounded-md hover:bg-white/10 text-slate-400 hover:text-white flex items-center justify-center font-mono text-[11px] transition cursor-pointer"
+        >✕</button>
+      </div>
+    `;
+  }
+
+  hasDismissedDashboardsHint() {
+    try {
+      return localStorage.getItem('devminus_atlas_dash_hint_dismissed') === '1';
+    } catch (_e) {
+      return false;
+    }
+  }
+
+  dismissDashboardsHint() {
+    try {
+      localStorage.setItem('devminus_atlas_dash_hint_dismissed', '1');
+    } catch (_e) {}
+    const banner = document.getElementById('atlas-dashboards-first-hint');
+    if (banner) {
+      banner.remove();
+    }
+  }
+
   renderDashboardCardHTML(card, selectedCardKey, phasePending = false) {
     const isSel = card.cardKey === selectedCardKey;
     const dFav = this.app.navigation?.isDashboardFavorite(card.number, card.enfoqueId);
@@ -1284,6 +1333,11 @@ export class CampusAtlasLateral {
 
     const claseMostrada = card.claseMostrada || 'informativo';
     const optimizaMostrado = card.optimizaMostrado || [];
+    const cardKindClass = isNuevo ? 'atlas-dash-card-por-crear' : 'atlas-dash-card-normal';
+
+    const cardTitle = isNuevo
+      ? `Dashboard ${card.number} · ${card.name} (Por crear)`
+      : 'Clic: ver detalle · Doble clic o Enter: abrir';
 
     return `
       <div
@@ -1296,8 +1350,9 @@ export class CampusAtlasLateral {
         role="option"
         aria-selected="${isSel ? 'true' : 'false'}"
         aria-current="${isSel ? 'true' : 'false'}"
+        title="${cardTitle}"
         style="${borderStyle}"
-        class="h-full p-3 rounded-xl border transition flex flex-col justify-between gap-2 min-h-[150px] relative cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${stripeClass} ${pendingOpacityClass} ${
+        class="h-full p-3 rounded-xl border transition flex flex-col justify-between gap-2 min-h-[150px] relative cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${cardKindClass} ${stripeClass} ${pendingOpacityClass} ${
           isSel
             ? 'bg-amber-500/20 border-amber-400/80 shadow-lg'
             : 'bg-white/[0.03] hover:bg-white/[0.08] border-white/10'
@@ -1336,18 +1391,40 @@ export class CampusAtlasLateral {
           </div>
         </div>
         <div class="pt-2 border-t border-white/5 flex items-center justify-between gap-1">
-          <span class="font-mono text-[9px] uppercase tracking-wider ${
-            isNuevo ? 'text-amber-300/90 font-semibold' : 'text-slate-400'
-          }">${envTag}</span>
-          <button
-            type="button"
-            data-atlas-fav-dash="${card.cardKey}"
-            aria-label="Marcar dashboard ${card.number} ${card.name}${card.enfoque ? ' ' + card.enfoque : ''} como favorito"
-            title="Guardar en Favoritos"
-            class="text-sm leading-none transition cursor-pointer ${
-              dFav ? 'text-amber-400' : 'text-slate-500 hover:text-amber-300'
-            }"
-          >${dFav ? '★' : '☆'}</button>
+          <div class="min-w-0 flex-1 truncate font-mono text-[9px] uppercase tracking-wider">
+            ${
+              isNuevo
+                ? `<span class="text-amber-300/90 font-semibold">POR CREAR</span>`
+                : `
+                  <span class="atlas-dash-card-env text-slate-400">${envTag}</span>
+                  <span class="atlas-dash-card-hint text-amber-300 font-bold">DOBLE CLIC PARA ABRIR ↗</span>
+                `
+            }
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            ${
+              isSel && !isNuevo
+                ? `
+                <button
+                  type="button"
+                  data-atlas-card-direct-open="${card.cardKey}"
+                  aria-label="Abrir dashboard ${card.number} ${card.name}"
+                  title="Abrir dashboard"
+                  class="w-5 h-5 rounded-md bg-amber-400/20 hover:bg-amber-400/35 border border-amber-400/60 text-amber-300 hover:text-white flex items-center justify-center font-mono text-[11px] leading-none transition cursor-pointer"
+                >↗</button>
+              `
+                : ''
+            }
+            <button
+              type="button"
+              data-atlas-fav-dash="${card.cardKey}"
+              aria-label="Marcar dashboard ${card.number} ${card.name}${card.enfoque ? ' ' + card.enfoque : ''} como favorito"
+              title="Guardar en Favoritos"
+              class="text-sm leading-none transition cursor-pointer ${
+                dFav ? 'text-amber-400' : 'text-slate-500 hover:text-amber-300'
+              }"
+            >${dFav ? '★' : '☆'}</button>
+          </div>
         </div>
       </div>
     `;
@@ -1651,6 +1728,8 @@ export class CampusAtlasLateral {
       <div class="atlas-col-list flex-1 min-w-0 p-3.5 overflow-y-auto flex flex-col">
         ${compactTabs}
         ${centerHeaderHTML}
+
+        ${this.renderDashboardsFirstTimeBannerHTML()}
 
         <div class="mb-3 shrink-0 flex flex-wrap items-center gap-2">
           <div class="relative flex-1 min-w-[165px]">
@@ -2388,18 +2467,47 @@ export class CampusAtlasLateral {
       });
     }
 
+    const dismissHintBtn = drawer.querySelector('#atlas-dismiss-dashboards-hint');
+    if (dismissHintBtn) {
+      dismissHintBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        this.dismissDashboardsHint();
+      });
+    }
+
+    drawer.querySelectorAll('[data-atlas-card-direct-open]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const cardKey = btn.getAttribute('data-atlas-card-direct-open');
+        if (cardKey) {
+          this.selectedId.dashboards = cardKey;
+          this.executeSelectedDashboardCard();
+        }
+      });
+    });
+
     drawer.querySelectorAll('[data-atlas-dash-card]').forEach((card) => {
       card.addEventListener('click', (e) => {
-        if (e.target.closest('[data-atlas-fav-dash]')) return;
+        if (e.target.closest('[data-atlas-fav-dash]') || e.target.closest('[data-atlas-card-direct-open]')) return;
         e.stopPropagation();
         this.selectedId.dashboards = card.getAttribute('data-atlas-dash-card');
         this.renderExplorer();
       });
       card.addEventListener('dblclick', (e) => {
-        if (e.target.closest('[data-atlas-fav-dash]')) return;
+        if (e.target.closest('[data-atlas-fav-dash]') || e.target.closest('[data-atlas-card-direct-open]')) return;
         e.stopPropagation();
+        this.dismissDashboardsHint();
         this.selectedId.dashboards = card.getAttribute('data-atlas-dash-card');
         this.executeSelectedDashboardCard();
+      });
+      card.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          e.stopPropagation();
+          this.dismissDashboardsHint();
+          this.selectedId.dashboards = card.getAttribute('data-atlas-dash-card');
+          this.executeSelectedDashboardCard();
+        }
       });
     });
 
