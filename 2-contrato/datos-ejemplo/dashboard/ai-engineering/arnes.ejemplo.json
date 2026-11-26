@@ -1,0 +1,412 @@
+{
+ "version": 1,
+ "ejemplo": true,
+ "generado": "2026-11-26T00:00:00-05:00",
+ "ruta": "arnes",
+ "numero": 3,
+ "alcance": {
+  "id": "ai-engineering",
+  "tipo": "departamento",
+  "nombre": "AI Engineering y LLMOps",
+  "departamento": "ai-engineering"
+ },
+ "titulo": "Arnés",
+ "pregunta": "¿Qué topes y permisos protegen a los 12 agentes?",
+ "fase": "build",
+ "clase": "mixto",
+ "estado_datos": "parcial",
+ "kpis": [
+  {
+   "id": "puntos-completos",
+   "etiqueta": "Puntos completos",
+   "valor": null,
+   "detalle": "de 13 del checklist",
+   "origen": "generador"
+  },
+  {
+   "id": "acierto-del-rag",
+   "etiqueta": "Acierto del RAG",
+   "valor": "0,812",
+   "detalle": "k = 8",
+   "origen": "real"
+  },
+  {
+   "id": "permisos-negados-ultima-corrida",
+   "etiqueta": "Permisos negados (última corrida)",
+   "valor": null,
+   "detalle": null,
+   "origen": "corridas"
+  },
+  {
+   "id": "cambios-deshechos-fuera-de-ruta",
+   "etiqueta": "Cambios deshechos fuera de ruta",
+   "valor": null,
+   "detalle": null,
+   "origen": "corridas"
+  }
+ ],
+ "bloques": [
+  {
+   "id": "topes",
+   "titulo": "Topes",
+   "tipo": "kv",
+   "origen": "real",
+   "ancho": "medio",
+   "contenido": {
+    "filas": [
+     {
+      "clave": "Por llamada",
+      "valor": "40.000 tokens"
+     },
+     {
+      "clave": "Por corrida",
+      "valor": "720.000 tokens"
+     },
+     {
+      "clave": "Vueltas máximas",
+      "valor": "3"
+     }
+    ]
+   },
+   "como_se_construye": {
+    "a_mano": [
+     {
+      "pieza": "gen",
+      "nombre": "Generador dashboard.py (archivos → JSON del contrato)",
+      "talla": "M",
+      "existe": false
+     }
+    ],
+    "con_framework": []
+   }
+  },
+  {
+   "id": "permisos-por-agente",
+   "titulo": "Permisos por agente",
+   "tipo": "barras",
+   "origen": "real",
+   "ancho": "medio",
+   "contenido": {
+    "filas": [
+     {
+      "etiqueta": "Líder AI Engineering y LLMOps",
+      "valor": "6 herram.",
+      "porcentaje": 60
+     },
+     {
+      "etiqueta": "Analista de IA",
+      "valor": "5 herram.",
+      "porcentaje": 50
+     },
+     {
+      "etiqueta": "Ingeniero de trazas y mejora",
+      "valor": "7 herram.",
+      "porcentaje": 70
+     },
+     {
+      "etiqueta": "Ingeniero de orquestación",
+      "valor": "8 herram.",
+      "porcentaje": 80
+     },
+     {
+      "etiqueta": "Evaluador de IA",
+      "valor": "10 herram.",
+      "porcentaje": 100
+     },
+     {
+      "etiqueta": "Arquitecto de agentes y orquestación",
+      "valor": "6 herram.",
+      "porcentaje": 60
+     },
+     {
+      "etiqueta": "Ingeniero de modelo y costo",
+      "valor": "7 herram.",
+      "porcentaje": 70
+     },
+     {
+      "etiqueta": "Ingeniero de memoria y RAG",
+      "valor": "8 herram.",
+      "porcentaje": 80
+     },
+     {
+      "etiqueta": "Ingeniero de arnés",
+      "valor": "7 herram.",
+      "porcentaje": 70
+     },
+     {
+      "etiqueta": "Ingeniero de herramientas y permisos",
+      "valor": "7 herram.",
+      "porcentaje": 70
+     },
+     {
+      "etiqueta": "Revisor de seguridad y costos de IA",
+      "valor": "7 herram.",
+      "porcentaje": 70
+     },
+     {
+      "etiqueta": "Ingeniero de prompts",
+      "valor": "7 herram.",
+      "porcentaje": 70
+     }
+    ]
+   },
+   "como_se_construye": {
+    "a_mano": [
+     {
+      "pieza": "gen",
+      "nombre": "Generador dashboard.py (archivos → JSON del contrato)",
+      "talla": "M",
+      "existe": false
+     }
+    ],
+    "con_framework": []
+   }
+  },
+  {
+   "id": "guardia-negados-y-deshechos",
+   "titulo": "Guardia: negados y deshechos",
+   "tipo": "vacio",
+   "origen": "corridas",
+   "ancho": "medio",
+   "contenido": {
+    "que_mostrara": "Acciones que la guardia frenó en cada corrida."
+   },
+   "como_se_construye": {
+    "a_mano": [
+     {
+      "pieza": "gen",
+      "nombre": "Generador dashboard.py (archivos → JSON del contrato)",
+      "talla": "M",
+      "existe": false
+     },
+     {
+      "pieza": "traz",
+      "nombre": "Trazas por paso: tokens, tiempo, modelo (trazas.py)",
+      "talla": "M",
+      "existe": true
+     },
+     {
+      "pieza": "run",
+      "nombre": "Primeras corridas reales del ejecutor (línea base)",
+      "talla": "M",
+      "existe": false
+     }
+    ],
+    "con_framework": []
+   }
+  },
+  {
+   "id": "memoria-episodica-semantica-procedimental",
+   "titulo": "Memoria episódica · semántica · procedimental",
+   "tipo": "kv",
+   "origen": "real",
+   "ancho": "medio",
+   "contenido": {
+    "filas": [
+     {
+      "clave": "Episódica",
+      "valor": "0 corridas"
+     },
+     {
+      "clave": "Semántica (RAG)",
+      "valor": "0,812 de acierto"
+     },
+     {
+      "clave": "Procedimental",
+      "valor": "registro.py, 0 aprobadas"
+     }
+    ]
+   },
+   "como_se_construye": {
+    "a_mano": [
+     {
+      "pieza": "gen",
+      "nombre": "Generador dashboard.py (archivos → JSON del contrato)",
+      "talla": "M",
+      "existe": false
+     }
+    ],
+    "con_framework": []
+   }
+  },
+  {
+   "id": "practicas-de-este-dashboard-seguridad-y-diseno",
+   "titulo": "Prácticas de este dashboard: Seguridad y Diseño",
+   "tipo": "familias",
+   "origen": "real",
+   "ancho": "completo",
+   "contenido": {
+    "familias": [
+     "Seguridad",
+     "Diseño"
+    ],
+    "practicas": [
+     {
+      "n": 1,
+      "nombre": "Define la tarea antes que el modelo",
+      "familia": "Diseño",
+      "prioridad": "Obligatoria",
+      "estado": "cumple",
+      "langfuse_ayuda": false
+     },
+     {
+      "n": 2,
+      "nombre": "Empieza simple (cadena antes que agente)",
+      "familia": "Diseño",
+      "prioridad": "Recomendada",
+      "estado": "cumple",
+      "langfuse_ayuda": false
+     },
+     {
+      "n": 3,
+      "nombre": "Separa la lógica del prompt",
+      "familia": "Diseño",
+      "prioridad": "Obligatoria",
+      "estado": "cumple",
+      "langfuse_ayuda": false
+     },
+     {
+      "n": 4,
+      "nombre": "Diseña con estado explícito",
+      "familia": "Diseño",
+      "prioridad": "Recomendada",
+      "estado": "cumple",
+      "langfuse_ayuda": false
+     },
+     {
+      "n": 5,
+      "nombre": "Pide salidas estructuradas",
+      "familia": "Diseño",
+      "prioridad": "Obligatoria",
+      "estado": "cumple",
+      "langfuse_ayuda": false
+     },
+     {
+      "n": 6,
+      "nombre": "Que cada pieza haga una sola cosa",
+      "familia": "Diseño",
+      "prioridad": "Recomendada",
+      "estado": "cumple",
+      "langfuse_ayuda": false
+     },
+     {
+      "n": 7,
+      "nombre": "Abstrae al proveedor",
+      "familia": "Diseño",
+      "prioridad": "Según el proyecto",
+      "estado": "no-aplica",
+      "langfuse_ayuda": false
+     },
+     {
+      "n": 42,
+      "nombre": "Defiéndete del prompt injection",
+      "familia": "Seguridad",
+      "prioridad": "Obligatoria",
+      "estado": "parcial",
+      "langfuse_ayuda": false
+     },
+     {
+      "n": 43,
+      "nombre": "Mínimo privilegio en herramientas",
+      "familia": "Seguridad",
+      "prioridad": "Obligatoria",
+      "estado": "cumple",
+      "langfuse_ayuda": false
+     },
+     {
+      "n": 44,
+      "nombre": "Humano en el bucle para acciones sensibles (human-in-the-loop)",
+      "familia": "Seguridad",
+      "prioridad": "Obligatoria",
+      "estado": "cumple",
+      "langfuse_ayuda": false
+     },
+     {
+      "n": 45,
+      "nombre": "Filtra entrada y salida (input/output guardrails)",
+      "familia": "Seguridad",
+      "prioridad": "Recomendada",
+      "estado": "parcial",
+      "langfuse_ayuda": false
+     },
+     {
+      "n": 46,
+      "nombre": "Protege datos sensibles en las trazas (masking / redaction)",
+      "familia": "Seguridad",
+      "prioridad": "Obligatoria",
+      "estado": "parcial",
+      "langfuse_ayuda": true
+     },
+     {
+      "n": 47,
+      "nombre": "Gestiona bien los secretos",
+      "familia": "Seguridad",
+      "prioridad": "Obligatoria",
+      "estado": "cumple",
+      "langfuse_ayuda": false
+     },
+     {
+      "n": 48,
+      "nombre": "Haz red teaming",
+      "familia": "Seguridad",
+      "prioridad": "Según el proyecto",
+      "estado": "falla",
+      "langfuse_ayuda": false
+     }
+    ]
+   },
+   "como_se_construye": {
+    "a_mano": [
+     {
+      "pieza": "esc",
+      "nombre": "Escáner de las 63 prácticas",
+      "talla": "M",
+      "existe": true
+     },
+     {
+      "pieza": "gen",
+      "nombre": "Generador dashboard.py (archivos → JSON del contrato)",
+      "talla": "M",
+      "existe": false
+     }
+    ],
+    "con_framework": []
+   }
+  },
+  {
+   "id": "checklist-del-arnes-13-puntos",
+   "titulo": "Checklist del arnés (13 puntos)",
+   "tipo": "lista",
+   "origen": "generador",
+   "ancho": "medio",
+   "contenido": {
+    "items": [
+     "Loop y condición de parada",
+     "Gestión del contexto",
+     "Diseño de tools",
+     "Salida estructurada",
+     "Memoria corto y largo plazo",
+     "RAG",
+     "Control de alucinaciones",
+     "Streaming y tiempos",
+     "Permisos mínimos",
+     "Guardrails y límites",
+     "Prompt injection",
+     "Confirmaciones y sandboxing",
+     "Auditoría"
+    ]
+   },
+   "como_se_construye": {
+    "a_mano": [
+     {
+      "pieza": "gen",
+      "nombre": "Generador dashboard.py (archivos → JSON del contrato)",
+      "talla": "M",
+      "existe": false
+     }
+    ],
+    "con_framework": []
+   }
+  }
+ ]
+}

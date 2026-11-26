@@ -1,0 +1,310 @@
+{
+ "version": 1,
+ "ejemplo": true,
+ "generado": "2026-11-26T00:00:00-05:00",
+ "ruta": "loops",
+ "numero": 2,
+ "alcance": {
+  "id": "ai-engineering",
+  "tipo": "departamento",
+  "nombre": "AI Engineering y LLMOps",
+  "departamento": "ai-engineering"
+ },
+ "titulo": "Loops",
+ "pregunta": "¿Cómo corre un encargo por la fábrica?",
+ "fase": "build",
+ "clase": "mixto",
+ "estado_datos": "parcial",
+ "kpis": [
+  {
+   "id": "corridas",
+   "etiqueta": "Corridas",
+   "valor": "0",
+   "detalle": null,
+   "origen": "real"
+  },
+  {
+   "id": "aprobadas",
+   "etiqueta": "Aprobadas",
+   "valor": null,
+   "detalle": null,
+   "origen": "corridas"
+  },
+  {
+   "id": "vueltas-de-correccion-media",
+   "etiqueta": "Vueltas de corrección (media)",
+   "valor": null,
+   "detalle": "máximo 3",
+   "origen": "corridas"
+  },
+  {
+   "id": "revisiones-aprobadas-al-primer-intento",
+   "etiqueta": "Revisiones aprobadas al primer intento",
+   "valor": null,
+   "detalle": null,
+   "origen": "corridas"
+  }
+ ],
+ "bloques": [
+  {
+   "id": "grafo-de-la-orquestacion-ai-engineering",
+   "titulo": "Grafo de la orquestación ai-engineering",
+   "tipo": "pasos",
+   "origen": "real",
+   "ancho": "completo",
+   "contenido": {
+    "orquestacion": "ai-engineering",
+    "vueltas_maximas": 3,
+    "pasos": [
+     {
+      "id": "escaneo",
+      "quien": "Analista de IA",
+      "grupo": null,
+      "aprobacion_juanse": false
+     },
+     {
+      "id": "preguntas",
+      "quien": "Líder",
+      "grupo": null,
+      "aprobacion_juanse": false
+     },
+     {
+      "id": "responder-preguntas",
+      "quien": "Juanse",
+      "grupo": null,
+      "aprobacion_juanse": true
+     },
+     {
+      "id": "plan",
+      "quien": "Líder",
+      "grupo": null,
+      "aprobacion_juanse": false
+     },
+     {
+      "id": "diseno",
+      "quien": "Arquitecto",
+      "grupo": null,
+      "aprobacion_juanse": false
+     },
+     {
+      "id": "linea-base",
+      "quien": "Evaluador",
+      "grupo": null,
+      "aprobacion_juanse": false
+     },
+     {
+      "id": "modelo",
+      "quien": "Modelo y costo",
+      "grupo": "ola-1",
+      "aprobacion_juanse": false
+     },
+     {
+      "id": "herramientas",
+      "quien": "Herramientas",
+      "grupo": "ola-1",
+      "aprobacion_juanse": false
+     },
+     {
+      "id": "memoria-rag",
+      "quien": "Memoria y RAG",
+      "grupo": "ola-1",
+      "aprobacion_juanse": false
+     },
+     {
+      "id": "trazas",
+      "quien": "Trazas y mejora",
+      "grupo": "ola-1",
+      "aprobacion_juanse": false
+     },
+     {
+      "id": "prompts",
+      "quien": "Prompts",
+      "grupo": "ola-2",
+      "aprobacion_juanse": false
+     },
+     {
+      "id": "arnes",
+      "quien": "Arnés",
+      "grupo": "ola-2",
+      "aprobacion_juanse": false
+     },
+     {
+      "id": "orquestacion",
+      "quien": "Orquestación",
+      "grupo": null,
+      "aprobacion_juanse": false
+     },
+     {
+      "id": "evaluacion",
+      "quien": "Evaluador",
+      "grupo": "revisar",
+      "aprobacion_juanse": false
+     },
+     {
+      "id": "seguridad-costos",
+      "quien": "Revisor",
+      "grupo": "revisar",
+      "aprobacion_juanse": false
+     },
+     {
+      "id": "resumen",
+      "quien": "Líder",
+      "grupo": null,
+      "aprobacion_juanse": false
+     },
+     {
+      "id": "aprobacion",
+      "quien": "Juanse",
+      "grupo": null,
+      "aprobacion_juanse": true
+     }
+    ]
+   },
+   "como_se_construye": {
+    "a_mano": [
+     {
+      "pieza": "gen",
+      "nombre": "Generador dashboard.py (archivos → JSON del contrato)",
+      "talla": "M",
+      "existe": false
+     }
+    ],
+    "con_framework": []
+   }
+  },
+  {
+   "id": "loops-del-piso",
+   "titulo": "Loops del piso",
+   "tipo": "kv",
+   "origen": "real",
+   "ancho": "medio",
+   "contenido": {
+    "filas": [
+     {
+      "clave": "Orquestación",
+      "valor": "ai-engineering · 17 pasos"
+     },
+     {
+      "clave": "Olas en paralelo",
+      "valor": "2 (4 + 2 agentes)"
+     },
+     {
+      "clave": "Revisores que devuelven",
+      "valor": "Evaluador · Revisor"
+     },
+     {
+      "clave": "Aprobaciones tuyas",
+      "valor": "2"
+     }
+    ]
+   },
+   "como_se_construye": {
+    "a_mano": [
+     {
+      "pieza": "gen",
+      "nombre": "Generador dashboard.py (archivos → JSON del contrato)",
+      "talla": "M",
+      "existe": false
+     }
+    ],
+    "con_framework": []
+   }
+  },
+  {
+   "id": "pasos-sin-revisor-pasos-sobrantes",
+   "titulo": "Pasos sin revisor · pasos sobrantes",
+   "tipo": "vacio",
+   "origen": "generador",
+   "ancho": "medio",
+   "contenido": {
+    "que_mostrara": "Se calcula del grafo; los sobrantes salen del router con corridas."
+   },
+   "como_se_construye": {
+    "a_mano": [
+     {
+      "pieza": "gen",
+      "nombre": "Generador dashboard.py (archivos → JSON del contrato)",
+      "talla": "M",
+      "existe": false
+     },
+     {
+      "pieza": "router",
+      "nombre": "Router en sombra",
+      "talla": "M",
+      "existe": true
+     }
+    ],
+    "con_framework": []
+   }
+  },
+  {
+   "id": "corridas",
+   "titulo": "Corridas",
+   "tipo": "vacio",
+   "origen": "corridas",
+   "ancho": "medio",
+   "contenido": {
+    "que_mostrara": "Fecha, estado, vueltas, tokens, costo, calidad y tamaño."
+   },
+   "como_se_construye": {
+    "a_mano": [
+     {
+      "pieza": "gen",
+      "nombre": "Generador dashboard.py (archivos → JSON del contrato)",
+      "talla": "M",
+      "existe": false
+     },
+     {
+      "pieza": "hist",
+      "nombre": "Historial por corrida (historial.py)",
+      "talla": "M",
+      "existe": true
+     },
+     {
+      "pieza": "run",
+      "nombre": "Primeras corridas reales del ejecutor (línea base)",
+      "talla": "M",
+      "existe": false
+     }
+    ],
+    "con_framework": []
+   }
+  },
+  {
+   "id": "trayectoria-cada-decision-por-dentro",
+   "titulo": "Trayectoria: cada decisión por dentro",
+   "tipo": "vacio",
+   "origen": "framework",
+   "ancho": "medio",
+   "contenido": {
+    "que_mostrara": "Qué herramienta llamó cada agente y con qué."
+   },
+   "como_se_construye": {
+    "a_mano": [
+     {
+      "pieza": "span",
+      "nombre": "Árbol de llamadas: id de cada paso y de su padre, argumentos de herramientas",
+      "talla": "M",
+      "existe": false
+     },
+     {
+      "pieza": "texto",
+      "nombre": "Guardar entrada y salida de cada llamada, con filtro de secretos",
+      "talla": "L",
+      "existe": false
+     }
+    ],
+    "con_framework": [
+     {
+      "pieza": "span",
+      "reemplaza": "si"
+     },
+     {
+      "pieza": "texto",
+      "reemplaza": "si"
+     }
+    ]
+   }
+  }
+ ]
+}

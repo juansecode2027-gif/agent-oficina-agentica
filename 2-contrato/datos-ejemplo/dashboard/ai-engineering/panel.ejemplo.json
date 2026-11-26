@@ -1,0 +1,319 @@
+{
+ "version": 1,
+ "ejemplo": true,
+ "generado": "2026-11-26T00:00:00-05:00",
+ "ruta": "panel",
+ "numero": 8,
+ "alcance": {
+  "id": "ai-engineering",
+  "tipo": "departamento",
+  "nombre": "AI Engineering y LLMOps",
+  "departamento": "ai-engineering"
+ },
+ "titulo": "Panel de agentes",
+ "pregunta": "¿Qué agente trabaja ahora y en qué paso?",
+ "fase": "monitor",
+ "clase": "informativo",
+ "estado_datos": "parcial",
+ "kpis": [
+  {
+   "id": "agentes-en-el-piso",
+   "etiqueta": "Agentes en el piso",
+   "valor": "12",
+   "detalle": null,
+   "origen": "real"
+  },
+  {
+   "id": "trabajando-ahora",
+   "etiqueta": "Trabajando ahora",
+   "valor": "0",
+   "detalle": null,
+   "origen": "corridas"
+  },
+  {
+   "id": "paso-en-curso",
+   "etiqueta": "Paso en curso",
+   "valor": null,
+   "detalle": null,
+   "origen": "corridas"
+  },
+  {
+   "id": "repositorios-en-cola",
+   "etiqueta": "Repositorios en cola",
+   "valor": "1",
+   "detalle": "este proyecto (objetivo 1)",
+   "origen": "real"
+  }
+ ],
+ "bloques": [
+  {
+   "id": "puestos-del-piso",
+   "titulo": "Puestos del piso",
+   "tipo": "puestos",
+   "origen": "real",
+   "ancho": "completo",
+   "contenido": {
+    "asiento_usd_mes": 20,
+    "puestos": [
+     {
+      "agente": "lider-ai-engineering",
+      "nombre": "Líder AI Engineering y LLMOps",
+      "modelo": "opus",
+      "version": "0.3.0",
+      "estado": "en-espera"
+     },
+     {
+      "agente": "analista-ia",
+      "nombre": "Analista de IA",
+      "modelo": "sonnet",
+      "version": "0.2.6",
+      "estado": "en-espera"
+     },
+     {
+      "agente": "ingeniero-trazas-mejora",
+      "nombre": "Ingeniero de trazas y mejora",
+      "modelo": "sonnet",
+      "version": "0.2.2",
+      "estado": "en-espera"
+     },
+     {
+      "agente": "ingeniero-orquestacion",
+      "nombre": "Ingeniero de orquestación",
+      "modelo": "sonnet",
+      "version": "0.2.2",
+      "estado": "en-espera"
+     },
+     {
+      "agente": "evaluador-ia",
+      "nombre": "Evaluador de IA",
+      "modelo": "sonnet",
+      "version": "0.2.2",
+      "estado": "en-espera"
+     },
+     {
+      "agente": "arquitecto-soluciones-ia",
+      "nombre": "Arquitecto de agentes y orquestación",
+      "modelo": "opus",
+      "version": "0.2.1",
+      "estado": "en-espera"
+     },
+     {
+      "agente": "ingeniero-modelo-costo",
+      "nombre": "Ingeniero de modelo y costo",
+      "modelo": "sonnet",
+      "version": "0.2.2",
+      "estado": "en-espera"
+     },
+     {
+      "agente": "ingeniero-memoria-rag",
+      "nombre": "Ingeniero de memoria y RAG",
+      "modelo": "sonnet",
+      "version": "0.2.1",
+      "estado": "en-espera"
+     },
+     {
+      "agente": "ingeniero-arnes",
+      "nombre": "Ingeniero de arnés",
+      "modelo": "sonnet",
+      "version": "0.2.1",
+      "estado": "en-espera"
+     },
+     {
+      "agente": "ingeniero-herramientas-mcp",
+      "nombre": "Ingeniero de herramientas y permisos",
+      "modelo": "sonnet",
+      "version": "0.2.1",
+      "estado": "en-espera"
+     },
+     {
+      "agente": "revisor-seguridad-costos-ia",
+      "nombre": "Revisor de seguridad y costos de IA",
+      "modelo": "opus",
+      "version": "0.2.1",
+      "estado": "en-espera"
+     },
+     {
+      "agente": "ingeniero-prompts",
+      "nombre": "Ingeniero de prompts",
+      "modelo": "sonnet",
+      "version": "0.2.1",
+      "estado": "en-espera"
+     }
+    ]
+   },
+   "como_se_construye": {
+    "a_mano": [
+     {
+      "pieza": "gen",
+      "nombre": "Generador dashboard.py (archivos → JSON del contrato)",
+      "talla": "M",
+      "existe": false
+     }
+    ],
+    "con_framework": []
+   }
+  },
+  {
+   "id": "orquestacion-con-sus-pasos",
+   "titulo": "Orquestación con sus pasos",
+   "tipo": "pasos",
+   "origen": "real",
+   "ancho": "completo",
+   "contenido": {
+    "orquestacion": "ai-engineering",
+    "vueltas_maximas": 3,
+    "pasos": [
+     {
+      "id": "escaneo",
+      "quien": "Analista de IA",
+      "grupo": null,
+      "aprobacion_juanse": false
+     },
+     {
+      "id": "preguntas",
+      "quien": "Líder",
+      "grupo": null,
+      "aprobacion_juanse": false
+     },
+     {
+      "id": "responder-preguntas",
+      "quien": "Juanse",
+      "grupo": null,
+      "aprobacion_juanse": true
+     },
+     {
+      "id": "plan",
+      "quien": "Líder",
+      "grupo": null,
+      "aprobacion_juanse": false
+     },
+     {
+      "id": "diseno",
+      "quien": "Arquitecto",
+      "grupo": null,
+      "aprobacion_juanse": false
+     },
+     {
+      "id": "linea-base",
+      "quien": "Evaluador",
+      "grupo": null,
+      "aprobacion_juanse": false
+     },
+     {
+      "id": "modelo",
+      "quien": "Modelo y costo",
+      "grupo": "ola-1",
+      "aprobacion_juanse": false
+     },
+     {
+      "id": "herramientas",
+      "quien": "Herramientas",
+      "grupo": "ola-1",
+      "aprobacion_juanse": false
+     },
+     {
+      "id": "memoria-rag",
+      "quien": "Memoria y RAG",
+      "grupo": "ola-1",
+      "aprobacion_juanse": false
+     },
+     {
+      "id": "trazas",
+      "quien": "Trazas y mejora",
+      "grupo": "ola-1",
+      "aprobacion_juanse": false
+     },
+     {
+      "id": "prompts",
+      "quien": "Prompts",
+      "grupo": "ola-2",
+      "aprobacion_juanse": false
+     },
+     {
+      "id": "arnes",
+      "quien": "Arnés",
+      "grupo": "ola-2",
+      "aprobacion_juanse": false
+     },
+     {
+      "id": "orquestacion",
+      "quien": "Orquestación",
+      "grupo": null,
+      "aprobacion_juanse": false
+     },
+     {
+      "id": "evaluacion",
+      "quien": "Evaluador",
+      "grupo": "revisar",
+      "aprobacion_juanse": false
+     },
+     {
+      "id": "seguridad-costos",
+      "quien": "Revisor",
+      "grupo": "revisar",
+      "aprobacion_juanse": false
+     },
+     {
+      "id": "resumen",
+      "quien": "Líder",
+      "grupo": null,
+      "aprobacion_juanse": false
+     },
+     {
+      "id": "aprobacion",
+      "quien": "Juanse",
+      "grupo": null,
+      "aprobacion_juanse": true
+     }
+    ]
+   },
+   "como_se_construye": {
+    "a_mano": [
+     {
+      "pieza": "gen",
+      "nombre": "Generador dashboard.py (archivos → JSON del contrato)",
+      "talla": "M",
+      "existe": false
+     }
+    ],
+    "con_framework": []
+   }
+  },
+  {
+   "id": "detalle-de-lo-que-hace-por-dentro",
+   "titulo": "Detalle de lo que hace por dentro",
+   "tipo": "vacio",
+   "origen": "framework",
+   "ancho": "medio",
+   "contenido": {
+    "que_mostrara": "Al tocar un agente, sus llamadas en vivo."
+   },
+   "como_se_construye": {
+    "a_mano": [
+     {
+      "pieza": "span",
+      "nombre": "Árbol de llamadas: id de cada paso y de su padre, argumentos de herramientas",
+      "talla": "M",
+      "existe": false
+     },
+     {
+      "pieza": "texto",
+      "nombre": "Guardar entrada y salida de cada llamada, con filtro de secretos",
+      "talla": "L",
+      "existe": false
+     }
+    ],
+    "con_framework": [
+     {
+      "pieza": "span",
+      "reemplaza": "si"
+     },
+     {
+      "pieza": "texto",
+      "reemplaza": "si"
+     }
+    ]
+   }
+  }
+ ]
+}

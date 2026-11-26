@@ -1,0 +1,263 @@
+{
+ "version": 1,
+ "ejemplo": true,
+ "generado": "2026-11-26T00:00:00-05:00",
+ "ruta": "cicd",
+ "numero": 12,
+ "alcance": {
+  "id": "ai-engineering",
+  "tipo": "departamento",
+  "nombre": "AI Engineering y LLMOps",
+  "departamento": "ai-engineering"
+ },
+ "titulo": "Pipeline CI/CD",
+ "pregunta": "¿Pasan las pruebas que tocan al piso?",
+ "fase": "deploy",
+ "clase": "accionable",
+ "estado_datos": "parcial",
+ "kpis": [
+  {
+   "id": "cumplimiento-llmops",
+   "etiqueta": "Cumplimiento LLMOps",
+   "valor": "44,5 %",
+   "detalle": "transversal",
+   "origen": "real"
+  },
+  {
+   "id": "despliegues-por-semana",
+   "etiqueta": "Despliegues por semana",
+   "valor": null,
+   "detalle": "merges a main que tocan el piso",
+   "origen": "generador"
+  },
+  {
+   "id": "latencia-p95",
+   "etiqueta": "Latencia p95",
+   "valor": null,
+   "detalle": null,
+   "origen": "corridas"
+  },
+  {
+   "id": "precision-de-evals",
+   "etiqueta": "Precisión de evals",
+   "valor": null,
+   "detalle": null,
+   "origen": "corridas"
+  }
+ ],
+ "bloques": [
+  {
+   "id": "pasos-del-pipeline",
+   "titulo": "Pasos del pipeline",
+   "tipo": "kv",
+   "origen": "real",
+   "ancho": "medio",
+   "contenido": {
+    "filas": [
+     {
+      "clave": "zonas-main",
+      "valor": "verde"
+     },
+     {
+      "clave": "claves",
+      "valor": "verde"
+     },
+     {
+      "clave": "pruebas",
+      "valor": "verde"
+     },
+     {
+      "clave": "build",
+      "valor": "verde"
+     }
+    ]
+   },
+   "como_se_construye": {
+    "a_mano": [
+     {
+      "pieza": "git",
+      "nombre": "Lector de Git y GitHub (merges, tiempos del pipeline)",
+      "talla": "S",
+      "existe": false
+     }
+    ],
+    "con_framework": []
+   }
+  },
+  {
+   "id": "pruebas-que-tocan-al-piso",
+   "titulo": "Pruebas que tocan al piso",
+   "tipo": "barras",
+   "origen": "real",
+   "ancho": "medio",
+   "contenido": {
+    "filas": [
+     {
+      "etiqueta": "Motor",
+      "valor": "387",
+      "porcentaje": 100
+     },
+     {
+      "etiqueta": "Memoria",
+      "valor": "172",
+      "porcentaje": 44.4
+     },
+     {
+      "etiqueta": "Agentes SDK",
+      "valor": "119",
+      "porcentaje": 30.7
+     },
+     {
+      "etiqueta": "RAG",
+      "valor": "18",
+      "porcentaje": 4.7
+     },
+     {
+      "etiqueta": "Topes",
+      "valor": "19",
+      "porcentaje": 4.9
+     }
+    ]
+   },
+   "como_se_construye": {
+    "a_mano": [
+     {
+      "pieza": "gen",
+      "nombre": "Generador dashboard.py (archivos → JSON del contrato)",
+      "talla": "M",
+      "existe": false
+     }
+    ],
+    "con_framework": []
+   }
+  },
+  {
+   "id": "practicas-de-este-dashboard-despliegue",
+   "titulo": "Prácticas de este dashboard: Despliegue",
+   "tipo": "familias",
+   "origen": "real",
+   "ancho": "completo",
+   "contenido": {
+    "familias": [
+     "Despliegue"
+    ],
+    "practicas": [
+     {
+      "n": 54,
+      "nombre": "Integración continua para LLM",
+      "familia": "Despliegue",
+      "prioridad": "Recomendada",
+      "estado": "parcial",
+      "langfuse_ayuda": false
+     },
+     {
+      "n": 55,
+      "nombre": "Despliegue gradual (canary / A/B testing)",
+      "familia": "Despliegue",
+      "prioridad": "Según el proyecto",
+      "estado": "no-aplica",
+      "langfuse_ayuda": false
+     },
+     {
+      "n": 56,
+      "nombre": "Separa los entornos",
+      "familia": "Despliegue",
+      "prioridad": "Obligatoria",
+      "estado": "parcial",
+      "langfuse_ayuda": false
+     },
+     {
+      "n": 57,
+      "nombre": "Versiona todo junto (reproducibility)",
+      "familia": "Despliegue",
+      "prioridad": "Recomendada",
+      "estado": "parcial",
+      "langfuse_ayuda": false
+     },
+     {
+      "n": 58,
+      "nombre": "Vigila la deriva (drift monitoring)",
+      "familia": "Despliegue",
+      "prioridad": "Según el proyecto",
+      "estado": "no-aplica",
+      "langfuse_ayuda": false
+     }
+    ]
+   },
+   "como_se_construye": {
+    "a_mano": [
+     {
+      "pieza": "esc",
+      "nombre": "Escáner de las 63 prácticas",
+      "talla": "M",
+      "existe": true
+     },
+     {
+      "pieza": "gen",
+      "nombre": "Generador dashboard.py (archivos → JSON del contrato)",
+      "talla": "M",
+      "existe": false
+     }
+    ],
+    "con_framework": []
+   }
+  },
+  {
+   "id": "tiempo-hasta-publicar",
+   "titulo": "Tiempo hasta publicar",
+   "tipo": "vacio",
+   "origen": "generador",
+   "ancho": "medio",
+   "contenido": {
+    "que_mostrara": "De la rama al merge, desde Git y GitHub."
+   },
+   "como_se_construye": {
+    "a_mano": [
+     {
+      "pieza": "git",
+      "nombre": "Lector de Git y GitHub (merges, tiempos del pipeline)",
+      "talla": "S",
+      "existe": false
+     }
+    ],
+    "con_framework": []
+   }
+  },
+  {
+   "id": "evals-en-linea-sobre-lo-publicado",
+   "titulo": "Evals en línea sobre lo publicado",
+   "tipo": "vacio",
+   "origen": "framework",
+   "ancho": "medio",
+   "contenido": {
+    "que_mostrara": "Calificar trabajo real después de publicar."
+   },
+   "como_se_construye": {
+    "a_mano": [
+     {
+      "pieza": "texto",
+      "nombre": "Guardar entrada y salida de cada llamada, con filtro de secretos",
+      "talla": "L",
+      "existe": false
+     },
+     {
+      "pieza": "anot",
+      "nombre": "Pantalla para calificar salidas y calibrar el juez",
+      "talla": "L",
+      "existe": false
+     }
+    ],
+    "con_framework": [
+     {
+      "pieza": "texto",
+      "reemplaza": "si"
+     },
+     {
+      "pieza": "anot",
+      "reemplaza": "si"
+     }
+    ]
+   }
+  }
+ ]
+}

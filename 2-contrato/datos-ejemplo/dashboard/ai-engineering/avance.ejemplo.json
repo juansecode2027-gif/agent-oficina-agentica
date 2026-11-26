@@ -1,0 +1,100 @@
+{
+ "version": 1,
+ "ejemplo": true,
+ "generado": "2026-11-26T00:00:00-05:00",
+ "ruta": "avance",
+ "numero": 16,
+ "alcance": {
+  "id": "ai-engineering",
+  "tipo": "departamento",
+  "nombre": "AI Engineering y LLMOps",
+  "departamento": "ai-engineering"
+ },
+ "titulo": "Avance",
+ "pregunta": "¿Qué le falta al piso para estar terminado?",
+ "fase": "build",
+ "clase": "accionable",
+ "estado_datos": "parcial",
+ "kpis": [
+  {
+   "id": "departamentos-terminados",
+   "etiqueta": "Departamentos terminados",
+   "valor": "0 de 1",
+   "detalle": "AI Engineering",
+   "origen": "real"
+  },
+  {
+   "id": "puntos-completos",
+   "etiqueta": "Puntos completos",
+   "valor": "14 %",
+   "detalle": "1 de 7",
+   "origen": "real"
+  },
+  {
+   "id": "siguiente",
+   "etiqueta": "Siguiente",
+   "valor": "Arnés común (A91)",
+   "detalle": "Opus",
+   "origen": "real"
+  },
+  {
+   "id": "esperan-a-juanse",
+   "etiqueta": "Esperan a Juanse",
+   "valor": "3",
+   "detalle": null,
+   "origen": "real"
+  }
+ ],
+ "bloques": [
+  {
+   "id": "los-7-puntos-de-a86",
+   "titulo": "Los 7 puntos de A86",
+   "tipo": "avance",
+   "origen": "real",
+   "ancho": "medio",
+   "contenido": {
+    "puntos": [
+     {
+      "punto": "Loops",
+      "estado": "completo"
+     },
+     {
+      "punto": "Arnés",
+      "estado": "parcial"
+     },
+     {
+      "punto": "Rúbricas",
+      "estado": "parcial"
+     },
+     {
+      "punto": "Evals",
+      "estado": "parcial"
+     },
+     {
+      "punto": "LLMOps",
+      "estado": "parcial"
+     },
+     {
+      "punto": "Trazas",
+      "estado": "falta"
+     },
+     {
+      "punto": "Dashboards",
+      "estado": "parcial"
+     }
+    ]
+   },
+   "como_se_construye": {
+    "a_mano": [
+     {
+      "pieza": "gen",
+      "nombre": "Generador dashboard.py (archivos → JSON del contrato)",
+      "talla": "M",
+      "existe": false
+     }
+    ],
+    "con_framework": []
+   }
+  }
+ ]
+}
