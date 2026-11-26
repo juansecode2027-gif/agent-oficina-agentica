@@ -1,0 +1,104 @@
+{
+ "version": 1,
+ "ejemplo": true,
+ "generado": "2026-11-26T00:00:00-05:00",
+ "ruta": "archivador",
+ "numero": 9,
+ "alcance": {
+  "id": "ai-engineering",
+  "tipo": "departamento",
+  "nombre": "AI Engineering y LLMOps",
+  "departamento": "ai-engineering"
+ },
+ "titulo": "Archivador",
+ "pregunta": "¿Dónde están los documentos del piso?",
+ "fase": "general",
+ "clase": "informativo",
+ "estado_datos": "parcial",
+ "kpis": [
+  {
+   "id": "archivos-del-piso",
+   "etiqueta": "Archivos del piso",
+   "valor": "25",
+   "detalle": "12 fichas · 7 rúbricas · 4 casos · 1 grafo · 1 orquestación",
+   "origen": "generador"
+  },
+  {
+   "id": "entregables",
+   "etiqueta": "Entregables",
+   "valor": "0",
+   "detalle": null,
+   "origen": "corridas"
+  },
+  {
+   "id": "esperan-aprobacion",
+   "etiqueta": "Esperan aprobación",
+   "valor": "20",
+   "detalle": null,
+   "origen": "real"
+  },
+  {
+   "id": "corridas",
+   "etiqueta": "Corridas",
+   "valor": "0",
+   "detalle": null,
+   "origen": "real"
+  }
+ ],
+ "bloques": [
+  {
+   "id": "arbol-por-oficina-y-orquestacion",
+   "titulo": "Árbol por oficina y orquestación",
+   "tipo": "lista",
+   "origen": "generador",
+   "ancho": "medio",
+   "contenido": {
+    "items": [
+     "agentes/ (12)",
+     "rubricas/ (7)",
+     "evals/casos/ (4)",
+     "orquestaciones/ai-engineering.md",
+     "arnes/grafo/ai-engineering.json"
+    ]
+   },
+   "como_se_construye": {
+    "a_mano": [
+     {
+      "pieza": "idx",
+      "nombre": "Indexador del Archivador",
+      "talla": "M",
+      "existe": true
+     }
+    ],
+    "con_framework": []
+   }
+  },
+  {
+   "id": "archivos-de-cada-corrida",
+   "titulo": "Archivos de cada corrida",
+   "tipo": "vacio",
+   "origen": "corridas",
+   "ancho": "medio",
+   "contenido": {
+    "que_mostrara": "Qué escribió cada agente, en qué paso y si fue devuelto."
+   },
+   "como_se_construye": {
+    "a_mano": [
+     {
+      "pieza": "idx",
+      "nombre": "Indexador del Archivador",
+      "talla": "M",
+      "existe": true
+     },
+     {
+      "pieza": "run",
+      "nombre": "Primeras corridas reales del ejecutor (línea base)",
+      "talla": "M",
+      "existe": false
+     }
+    ],
+    "con_framework": []
+   }
+  }
+ ]
+}

@@ -1,0 +1,254 @@
+{
+ "version": 1,
+ "ejemplo": true,
+ "generado": "2026-11-26T00:00:00-05:00",
+ "ruta": "costos",
+ "numero": 6,
+ "alcance": {
+  "id": "ai-engineering",
+  "tipo": "departamento",
+  "nombre": "AI Engineering y LLMOps",
+  "departamento": "ai-engineering"
+ },
+ "titulo": "Costos",
+ "pregunta": "¿Cuánto gasta AI Engineering y cuánto queda del presupuesto?",
+ "fase": "govern",
+ "clase": "mixto",
+ "estado_datos": "parcial",
+ "kpis": [
+  {
+   "id": "tokens",
+   "etiqueta": "Tokens",
+   "valor": "0",
+   "detalle": "fábrica del piso",
+   "origen": "corridas"
+  },
+  {
+   "id": "costo-estimado",
+   "etiqueta": "Costo estimado",
+   "valor": "0 USD",
+   "detalle": null,
+   "origen": "corridas"
+  },
+  {
+   "id": "costo-por-corrida",
+   "etiqueta": "Costo por corrida",
+   "valor": null,
+   "detalle": null,
+   "origen": "corridas"
+  },
+  {
+   "id": "uso-del-tope-por-trabajo",
+   "etiqueta": "Uso del tope por trabajo",
+   "valor": null,
+   "detalle": "de 720.000",
+   "origen": "corridas"
+  },
+  {
+   "id": "presupuesto",
+   "etiqueta": "Presupuesto",
+   "valor": "41 %",
+   "detalle": "825 de 2.000 USD (proyecto)",
+   "origen": "real"
+  }
+ ],
+ "bloques": [
+  {
+   "id": "presupuesto-y-alertas-16-4",
+   "titulo": "Presupuesto y alertas (§16.4)",
+   "tipo": "kv",
+   "origen": "real",
+   "ancho": "medio",
+   "contenido": {
+    "filas": [
+     {
+      "clave": "Construcción (sesiones)",
+      "valor": "825 USD · todo el proyecto"
+     },
+     {
+      "clave": "Fábrica de AI Engineering",
+      "valor": "0 USD · sin corridas"
+     },
+     {
+      "clave": "Umbral de alerta",
+      "valor": "80 %"
+     },
+     {
+      "clave": "Estado",
+      "valor": "ok"
+     }
+    ]
+   },
+   "como_se_construye": {
+    "a_mano": [
+     {
+      "pieza": "gen",
+      "nombre": "Generador dashboard.py (archivos → JSON del contrato)",
+      "talla": "M",
+      "existe": false
+     },
+     {
+      "pieza": "cons",
+      "nombre": "Contador de sesiones de Claude Code (consumo_claude_code.py)",
+      "talla": "S",
+      "existe": true
+     }
+    ],
+    "con_framework": []
+   }
+  },
+  {
+   "id": "separar-las-sesiones-que-fueron-de-ai-engineerin",
+   "titulo": "Separar las sesiones que fueron de AI Engineering",
+   "tipo": "vacio",
+   "origen": "generador",
+   "ancho": "medio",
+   "contenido": {
+    "que_mostrara": "Hoy el contador suma todo el proyecto; habría que etiquetar sesiones por piso."
+   },
+   "como_se_construye": {
+    "a_mano": [
+     {
+      "pieza": "cons",
+      "nombre": "Contador de sesiones de Claude Code (consumo_claude_code.py)",
+      "talla": "S",
+      "existe": true
+     }
+    ],
+    "con_framework": []
+   }
+  },
+  {
+   "id": "por-agente-por-loop-por-modelo",
+   "titulo": "Por agente · por loop · por modelo",
+   "tipo": "vacio",
+   "origen": "corridas",
+   "ancho": "medio",
+   "contenido": {
+    "que_mostrara": "Tres tablas con tokens y USD."
+   },
+   "como_se_construye": {
+    "a_mano": [
+     {
+      "pieza": "gen",
+      "nombre": "Generador dashboard.py (archivos → JSON del contrato)",
+      "talla": "M",
+      "existe": false
+     },
+     {
+      "pieza": "hist",
+      "nombre": "Historial por corrida (historial.py)",
+      "talla": "M",
+      "existe": true
+     },
+     {
+      "pieza": "run",
+      "nombre": "Primeras corridas reales del ejecutor (línea base)",
+      "talla": "M",
+      "existe": false
+     }
+    ],
+    "con_framework": []
+   }
+  },
+  {
+   "id": "serie-en-el-tiempo",
+   "titulo": "Serie en el tiempo",
+   "tipo": "vacio",
+   "origen": "corridas",
+   "ancho": "medio",
+   "contenido": {
+    "que_mostrara": "Tokens y USD por día."
+   },
+   "como_se_construye": {
+    "a_mano": [
+     {
+      "pieza": "gen",
+      "nombre": "Generador dashboard.py (archivos → JSON del contrato)",
+      "talla": "M",
+      "existe": false
+     },
+     {
+      "pieza": "hist",
+      "nombre": "Historial por corrida (historial.py)",
+      "talla": "M",
+      "existe": true
+     },
+     {
+      "pieza": "run",
+      "nombre": "Primeras corridas reales del ejecutor (línea base)",
+      "talla": "M",
+      "existe": false
+     }
+    ],
+    "con_framework": []
+   }
+  },
+  {
+   "id": "escenarios-de-modelo",
+   "titulo": "Escenarios de modelo",
+   "tipo": "kv",
+   "origen": "generador",
+   "ancho": "medio",
+   "contenido": {
+    "filas": [
+     {
+      "clave": "Opus 5.5",
+      "valor": "4 / 20 USD por millón (entrada / salida)"
+     },
+     {
+      "clave": "Sonnet 5.5",
+      "valor": "2 / 10 USD por millón"
+     }
+    ]
+   },
+   "como_se_construye": {
+    "a_mano": [
+     {
+      "pieza": "gen",
+      "nombre": "Generador dashboard.py (archivos → JSON del contrato)",
+      "talla": "M",
+      "existe": false
+     }
+    ],
+    "con_framework": []
+   }
+  },
+  {
+   "id": "costo-de-cada-llamada",
+   "titulo": "Costo de cada llamada",
+   "tipo": "vacio",
+   "origen": "framework",
+   "ancho": "medio",
+   "contenido": {
+    "que_mostrara": "Precio exacto por llamada."
+   },
+   "como_se_construye": {
+    "a_mano": [
+     {
+      "pieza": "span",
+      "nombre": "Árbol de llamadas: id de cada paso y de su padre, argumentos de herramientas",
+      "talla": "M",
+      "existe": false
+     },
+     {
+      "pieza": "llam",
+      "nombre": "Costo y latencia de cada llamada",
+      "talla": "S",
+      "existe": false
+     }
+    ],
+    "con_framework": [
+     {
+      "pieza": "span",
+      "reemplaza": "si"
+     },
+     {
+      "pieza": "llam",
+      "reemplaza": "si"
+     }
+    ]
+   }
+  }
+ ]
+}

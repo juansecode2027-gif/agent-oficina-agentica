@@ -1,0 +1,983 @@
+{
+ "version_catalogo": "1.0.0",
+ "origen": "Artefacto «Dashboard de buenas prácticas LLMOps» (sin sus datos de ejemplo)",
+ "familias": [
+  {
+   "nombre": "Diseño y arquitectura",
+   "corto": "Diseño",
+   "practicas": 7
+  },
+  {
+   "nombre": "Prompts",
+   "corto": "Prompts",
+   "practicas": 6
+  },
+  {
+   "nombre": "Evaluación (evals)",
+   "corto": "Evaluación",
+   "practicas": 9
+  },
+  {
+   "nombre": "Observabilidad y trazabilidad",
+   "corto": "Observabilidad",
+   "practicas": 6
+  },
+  {
+   "nombre": "Costos y rendimiento",
+   "corto": "Costos",
+   "practicas": 7
+  },
+  {
+   "nombre": "Confiabilidad",
+   "corto": "Confiabilidad",
+   "practicas": 6
+  },
+  {
+   "nombre": "Seguridad y guardrails",
+   "corto": "Seguridad",
+   "practicas": 7
+  },
+  {
+   "nombre": "RAG (recuperación de documentos)",
+   "corto": "RAG",
+   "practicas": 5
+  },
+  {
+   "nombre": "Despliegue y ciclo de vida (CI/CD)",
+   "corto": "Despliegue",
+   "practicas": 5
+  },
+  {
+   "nombre": "Equipo y proceso",
+   "corto": "Equipo",
+   "practicas": 5
+  }
+ ],
+ "prioridades": [
+  {
+   "codigo": "O",
+   "nombre": "Obligatoria",
+   "peso": 3
+  },
+  {
+   "codigo": "R",
+   "nombre": "Recomendada",
+   "peso": 2
+  },
+  {
+   "codigo": "S",
+   "nombre": "Según el proyecto",
+   "peso": 1
+  }
+ ],
+ "estados": [
+  "cumple",
+  "falla",
+  "advertencia",
+  "excepcion",
+  "pendiente",
+  "no-aplica"
+ ],
+ "reglas": {
+  "aplica": {
+   "practicas_49_a_53": "solo si el perfil tiene rag",
+   "practica_44": "solo si el perfil ejecuta acciones",
+   "segun_el_proyecto": "solo las que el proyecto activa",
+   "resto": "siempre"
+  },
+  "estado": [
+   "no aplica → no-aplica",
+   "con excepción vigente → excepcion",
+   "excepción vencida → falla si es obligatoria, advertencia si no",
+   "confirmación manual vigente → cumple",
+   "no cumple → falla si es obligatoria, advertencia si no",
+   "manual sin confirmar hace más de 7 días → pendiente",
+   "en otro caso → cumple"
+  ],
+  "frescura_dias": {
+   "al_dia": "7 o menos",
+   "atrasado": "8 a 14",
+   "vencido": "más de 14"
+  },
+  "score": "suma de pesos de las prácticas que cumplen con dato no vencido ÷ suma de pesos de las que aplican y no están en excepción",
+  "semaforo": {
+   "rojo": "alguna obligatoria en falla o escaneo vencido",
+   "amarillo": "advertencias, pendientes, excepciones que vencen en 7 días o menos, o escaneo atrasado",
+   "verde": "el resto"
+  },
+  "vigencia_confirmacion_manual_dias": 7
+ },
+ "plantillas": {
+  "proyecto": {
+   "id": "",
+   "nombre": "",
+   "responsable": "",
+   "perfil": {
+    "rag": false,
+    "acciones": false,
+    "publico": false,
+    "datos_personales": false
+   },
+   "practicas_activas_segun_proyecto": [],
+   "ultimo_escaneo": "AAAA-MM-DD",
+   "disparador": "pull-request | semanal",
+   "commit": "",
+   "version_politica": ""
+  },
+  "excepcion": {
+   "practica": 0,
+   "razon": "",
+   "responsable": "",
+   "vence": "AAAA-MM-DD"
+  }
+ },
+ "practicas": [
+  {
+   "n": 1,
+   "nombre": "Define la tarea antes que el modelo",
+   "familia": "Diseño y arquitectura",
+   "prioridad": "Obligatoria",
+   "verificacion": "Código",
+   "evidencia": "Archivo y línea (regla P<n>)",
+   "por_que": "Sin una definición de éxito no puedes evaluar ni saber si el sistema funciona.",
+   "donde_se_guarda": [
+    "Documentación del equipo",
+    "LangSmith / Langfuse"
+   ],
+   "como": "Ficha del proyecto con entradas, salidas y criterio de éxito; ese criterio se vuelve el dataset y los evaluadores."
+  },
+  {
+   "n": 2,
+   "nombre": "Empieza simple (cadena antes que agente)",
+   "familia": "Diseño y arquitectura",
+   "prioridad": "Recomendada",
+   "verificacion": "Manual",
+   "evidencia": "Enlace adjunto",
+   "por_que": "Los agentes son más caros, lentos e impredecibles; empezar simple reduce errores. Hay casos que sí exigen agente.",
+   "donde_se_guarda": [
+    "Código (repositorio)"
+   ],
+   "como": "Es una decisión de arquitectura: queda en la estructura del código."
+  },
+  {
+   "n": 3,
+   "nombre": "Separa la lógica del prompt",
+   "familia": "Diseño y arquitectura",
+   "prioridad": "Obligatoria",
+   "verificacion": "Código",
+   "evidencia": "Archivo y línea (regla P<n>)",
+   "por_que": "Sin esto no puedes versionar, evaluar ni ajustar el prompt sin volver a desplegar el código.",
+   "donde_se_guarda": [
+    "Prompt registry"
+   ],
+   "como": "LangSmith Hub o Langfuse Prompts; como mínimo, archivos .txt/.yaml separados en el repositorio."
+  },
+  {
+   "n": 4,
+   "nombre": "Diseña con estado explícito",
+   "familia": "Diseño y arquitectura",
+   "prioridad": "Recomendada",
+   "verificacion": "Código",
+   "evidencia": "Archivo y línea (regla P<n>)",
+   "por_que": "Evita que los datos se pierdan o mezclen entre pasos. Imprescindible en flujos largos; irrelevante en una llamada única.",
+   "donde_se_guarda": [
+    "Grafo de LangGraph"
+   ],
+   "como": "La clase State (TypedDict o Pydantic) del grafo."
+  },
+  {
+   "n": 5,
+   "nombre": "Pide salidas estructuradas",
+   "familia": "Diseño y arquitectura",
+   "prioridad": "Obligatoria",
+   "verificacion": "Código",
+   "evidencia": "Archivo y línea (regla P<n>)",
+   "por_que": "El texto libre rompe la integración con otros sistemas; un JSON validado es lo que permite automatizar.",
+   "donde_se_guarda": [
+    "Código (repositorio)"
+   ],
+   "como": "Esquemas Pydantic usados con with_structured_output."
+  },
+  {
+   "n": 6,
+   "nombre": "Que cada pieza haga una sola cosa",
+   "familia": "Diseño y arquitectura",
+   "prioridad": "Recomendada",
+   "verificacion": "Manual",
+   "evidencia": "Enlace adjunto",
+   "por_que": "Facilita probar y depurar; en sistemas pequeños una pieza puede hacer varias cosas sin problema.",
+   "donde_se_guarda": [
+    "Código (repositorio)",
+    "Grafo de LangGraph"
+   ],
+   "como": "Cada responsabilidad es un nodo o una función distinta."
+  },
+  {
+   "n": 7,
+   "nombre": "Abstrae al proveedor",
+   "familia": "Diseño y arquitectura",
+   "prioridad": "Según el proyecto",
+   "verificacion": "Código",
+   "evidencia": "Archivo y línea (regla P<n>)",
+   "por_que": "Solo vale la pena si prevés cambiar de proveedor o usar varios; si no, es complejidad extra.",
+   "donde_se_guarda": [
+    "Código (repositorio)"
+   ],
+   "como": "Configuración del modelo (init_chat_model) leída de un archivo de config o variable de entorno."
+  },
+  {
+   "n": 8,
+   "nombre": "Versiona cada prompt",
+   "familia": "Prompts",
+   "prioridad": "Obligatoria",
+   "verificacion": "Plataforma",
+   "evidencia": "Prompt registry",
+   "por_que": "Si algo empeora necesitas saber qué cambió y volver atrás rápido.",
+   "donde_se_guarda": [
+    "Prompt registry"
+   ],
+   "como": "El historial de versiones del prompt en LangSmith Hub o Langfuse Prompts (o el historial de git si son archivos)."
+  },
+  {
+   "n": 9,
+   "nombre": "Etiqueta los entornos",
+   "familia": "Prompts",
+   "prioridad": "Recomendada",
+   "verificacion": "Plataforma",
+   "evidencia": "Prompt registry",
+   "por_que": "Protege producción de cambios sin probar; con un solo desarrollador puede bastar un versionado simple.",
+   "donde_se_guarda": [
+    "Prompt registry"
+   ],
+   "como": "Las etiquetas production/staging del prompt registry; el código pide la etiqueta, no una versión fija."
+  },
+  {
+   "n": 10,
+   "nombre": "Usa plantillas con variables",
+   "familia": "Prompts",
+   "prioridad": "Recomendada",
+   "verificacion": "Plataforma",
+   "evidencia": "Prompt registry",
+   "por_que": "Evita errores de concatenación y permite probar el mismo prompt con datos distintos.",
+   "donde_se_guarda": [
+    "Prompt registry"
+   ],
+   "como": "La plantilla con sus variables vive en el registry; el código solo pasa los valores."
+  },
+  {
+   "n": 11,
+   "nombre": "Da ejemplos dentro del prompt (few-shot)",
+   "familia": "Prompts",
+   "prioridad": "Recomendada",
+   "verificacion": "Manual",
+   "evidencia": "Enlace adjunto",
+   "por_que": "Es la forma más barata de mejorar formato y precisión; no hace falta si el modelo ya acierta.",
+   "donde_se_guarda": [
+    "Prompt registry"
+   ],
+   "como": "Dentro del mismo prompt (o en un dataset de ejemplos que el prompt consulta)."
+  },
+  {
+   "n": 12,
+   "nombre": "Separa instrucciones de datos",
+   "familia": "Prompts",
+   "prioridad": "Recomendada",
+   "verificacion": "Plataforma",
+   "evidencia": "Prompt registry",
+   "por_que": "Es la primera barrera contra el prompt injection y la confusión de datos con órdenes, y cuesta casi nada.",
+   "donde_se_guarda": [
+    "Prompt registry"
+   ],
+   "como": "Dentro del prompt (etiquetas delimitadoras)."
+  },
+  {
+   "n": 13,
+   "nombre": "Documenta el porqué de cada regla",
+   "familia": "Prompts",
+   "prioridad": "Recomendada",
+   "verificacion": "Manual",
+   "evidencia": "Enlace adjunto",
+   "por_que": "Mejora la obediencia del modelo y el mantenimiento, pero no bloquea el funcionamiento.",
+   "donde_se_guarda": [
+    "Prompt registry",
+    "Documentación del equipo"
+   ],
+   "como": "Comentarios o la descripción de la versión en el registry, y decisiones de fondo en la documentación."
+  },
+  {
+   "n": 14,
+   "nombre": "Arma un dataset de evaluación (golden dataset)",
+   "familia": "Evaluación (evals)",
+   "prioridad": "Obligatoria",
+   "verificacion": "Plataforma",
+   "evidencia": "Experiment / dataset",
+   "por_que": "Es la única forma objetiva de saber si un cambio mejora o empeora el sistema. Bastan 20 o 30 casos para empezar.",
+   "donde_se_guarda": [
+    "LangSmith / Langfuse"
+   ],
+   "como": "Datasets de LangSmith o Langfuse."
+  },
+  {
+   "n": 15,
+   "nombre": "Incluye casos difíciles (edge cases)",
+   "familia": "Evaluación (evals)",
+   "prioridad": "Recomendada",
+   "verificacion": "Plataforma",
+   "evidencia": "Experiment / dataset",
+   "por_que": "Los errores graves están en los casos raros; un dataset solo de casos fáciles da falsa confianza.",
+   "donde_se_guarda": [
+    "LangSmith / Langfuse"
+   ],
+   "como": "El mismo dataset, idealmente marcado con una etiqueta edge_case."
+  },
+  {
+   "n": 16,
+   "nombre": "Combina tipos de evaluador",
+   "familia": "Evaluación (evals)",
+   "prioridad": "Recomendada",
+   "verificacion": "Plataforma",
+   "evidencia": "Experiment / dataset",
+   "por_que": "Cada evaluador detecta lo que otro no ve; al inicio pueden bastar heurísticos y revisión humana.",
+   "donde_se_guarda": [
+    "LangSmith / Langfuse",
+    "Código (repositorio)"
+   ],
+   "como": "Los evaluadores heurísticos son funciones en código; el juez es un prompt; la revisión humana usa annotation queues."
+  },
+  {
+   "n": 17,
+   "nombre": "Usa rúbricas concretas",
+   "familia": "Evaluación (evals)",
+   "prioridad": "Recomendada",
+   "verificacion": "Manual",
+   "evidencia": "Enlace adjunto",
+   "por_que": "Las preguntas vagas dan notas inconsistentes; las binarias son repetibles.",
+   "donde_se_guarda": [
+    "LangSmith / Langfuse",
+    "Prompt registry"
+   ],
+   "como": "La rúbrica es el prompt del juez, guardado y versionado como cualquier prompt."
+  },
+  {
+   "n": 18,
+   "nombre": "Calibra al juez",
+   "familia": "Evaluación (evals)",
+   "prioridad": "Según el proyecto",
+   "verificacion": "Plataforma",
+   "evidencia": "Experiment / dataset",
+   "por_que": "Solo aplica si usas LLM-as-a-judge.",
+   "donde_se_guarda": [
+    "LangSmith / Langfuse"
+   ],
+   "como": "Comparación entre annotation queues (notas humanas) y las notas del juez."
+  },
+  {
+   "n": 19,
+   "nombre": "Evalúa offline y online",
+   "familia": "Evaluación (evals)",
+   "prioridad": "Según el proyecto",
+   "verificacion": "Plataforma",
+   "evidencia": "Experiment / dataset",
+   "por_que": "La parte offline ya la cubren la 14 y la 20; la online solo tiene sentido con tráfico real suficiente.",
+   "donde_se_guarda": [
+    "LangSmith / Langfuse"
+   ],
+   "como": "Offline: Experiments. Online: evaluadores automáticos configurados sobre las trazas de producción."
+  },
+  {
+   "n": 20,
+   "nombre": "Pruebas de regresión en cada cambio (regression testing)",
+   "familia": "Evaluación (evals)",
+   "prioridad": "Obligatoria",
+   "verificacion": "Plataforma",
+   "evidencia": "Experiment / dataset",
+   "por_que": "Los LLM son impredecibles: arreglar un caso suele romper otro sin que lo notes.",
+   "donde_se_guarda": [
+    "LangSmith / Langfuse",
+    "Pipeline CI/CD"
+   ],
+   "como": "Cada corrida queda como un Experiment comparable con el anterior."
+  },
+  {
+   "n": 21,
+   "nombre": "Evalúa la trayectoria de los agentes (trajectory evaluation)",
+   "familia": "Evaluación (evals)",
+   "prioridad": "Según el proyecto",
+   "verificacion": "Plataforma",
+   "evidencia": "Experiment / dataset",
+   "por_que": "Solo con agentes que usan herramientas; en una cadena fija no hay trayectoria que evaluar.",
+   "donde_se_guarda": [
+    "LangSmith / Langfuse"
+   ],
+   "como": "Evaluadores que leen el árbol de la traza (herramientas llamadas y orden)."
+  },
+  {
+   "n": 22,
+   "nombre": "Haz crecer el dataset con producción (data flywheel)",
+   "familia": "Evaluación (evals)",
+   "prioridad": "Recomendada",
+   "verificacion": "Plataforma",
+   "evidencia": "Experiment / dataset",
+   "por_que": "Mantiene el dataset al día con los problemas reales; requiere tener tráfico.",
+   "donde_se_guarda": [
+    "LangSmith / Langfuse"
+   ],
+   "como": "Desde una traza se añade el caso al dataset con un clic («Add to dataset»)."
+  },
+  {
+   "n": 23,
+   "nombre": "Traza todo (tracing)",
+   "familia": "Observabilidad y trazabilidad",
+   "prioridad": "Obligatoria",
+   "verificacion": "Plataforma",
+   "evidencia": "Traza en la plataforma",
+   "por_que": "Sin trazas no puedes depurar ni explicar por qué el sistema hizo algo.",
+   "donde_se_guarda": [
+    "LangSmith / Langfuse"
+   ],
+   "como": "Sección Traces; se activa con variables de entorno (LANGSMITH_TRACING o las keys de Langfuse)."
+  },
+  {
+   "n": 24,
+   "nombre": "Usa trazas anidadas (spans)",
+   "familia": "Observabilidad y trazabilidad",
+   "prioridad": "Recomendada",
+   "verificacion": "Plataforma",
+   "evidencia": "Traza en la plataforma",
+   "por_que": "Necesario para ubicar el fallo en flujos de varios pasos; en una sola llamada aporta poco.",
+   "donde_se_guarda": [
+    "LangSmith / Langfuse"
+   ],
+   "como": "Se generan solas con el callback o el decorador; se ven como árbol en la traza."
+  },
+  {
+   "n": 25,
+   "nombre": "Agrega metadatos",
+   "familia": "Observabilidad y trazabilidad",
+   "prioridad": "Recomendada",
+   "verificacion": "Plataforma",
+   "evidencia": "Traza en la plataforma",
+   "por_que": "Permite filtrar por usuario o versión cuando algo falla, y agregarlo cuesta muy poco.",
+   "donde_se_guarda": [
+    "Código (repositorio)",
+    "LangSmith / Langfuse"
+   ],
+   "como": "Se pasan en el código (config={'metadata': ...}) y se filtran en la plataforma."
+  },
+  {
+   "n": 26,
+   "nombre": "Agrupa por sesión (sessions / threads)",
+   "familia": "Observabilidad y trazabilidad",
+   "prioridad": "Recomendada",
+   "verificacion": "Plataforma",
+   "evidencia": "Traza en la plataforma",
+   "por_que": "En conversaciones de varios turnos, sin la sesión completa no entiendes el contexto del error.",
+   "donde_se_guarda": [
+    "Código (repositorio)",
+    "LangSmith / Langfuse"
+   ],
+   "como": "El thread_id/session_id se pasa en el código; la plataforma agrupa por él."
+  },
+  {
+   "n": 27,
+   "nombre": "Captura feedback del usuario (user feedback scores)",
+   "familia": "Observabilidad y trazabilidad",
+   "prioridad": "Según el proyecto",
+   "verificacion": "Plataforma",
+   "evidencia": "Traza en la plataforma",
+   "por_que": "Útil si hay un usuario final que califique o una señal de negocio medible; no siempre existe.",
+   "donde_se_guarda": [
+    "Código (repositorio)",
+    "LangSmith / Langfuse"
+   ],
+   "como": "El frontend o el backend captura la señal y la envía como score/feedback a la traza."
+  },
+  {
+   "n": 28,
+   "nombre": "Arma un dashboard de métricas clave",
+   "familia": "Observabilidad y trazabilidad",
+   "prioridad": "Recomendada",
+   "verificacion": "Manual",
+   "evidencia": "Enlace adjunto",
+   "por_que": "Te avisa de los problemas antes que el usuario; en un piloto puede bastar con revisar trazas.",
+   "donde_se_guarda": [
+    "LangSmith / Langfuse"
+   ],
+   "como": "Dashboards de LangSmith o Langfuse (o Grafana si quieres algo propio)."
+  },
+  {
+   "n": 29,
+   "nombre": "Usa el modelo más barato que pase tus evals",
+   "familia": "Costos y rendimiento",
+   "prioridad": "Recomendada",
+   "verificacion": "Manual",
+   "evidencia": "Enlace adjunto",
+   "por_que": "El costo crece con el uso; elegir el modelo justo evita pagar de más desde el primer día.",
+   "donde_se_guarda": [
+    "Código (repositorio)",
+    "LangSmith / Langfuse"
+   ],
+   "como": "El modelo elegido queda en la config; la evidencia para elegirlo, en los Experiments."
+  },
+  {
+   "n": 30,
+   "nombre": "Enruta por dificultad (model routing)",
+   "familia": "Costos y rendimiento",
+   "prioridad": "Según el proyecto",
+   "verificacion": "Código",
+   "evidencia": "Archivo y línea (regla P<n>)",
+   "por_que": "Es una optimización que solo compensa con volumen alto o costos que ya duelen.",
+   "donde_se_guarda": [
+    "Grafo de LangGraph"
+   ],
+   "como": "Un nodo enrutador con aristas condicionales (add_conditional_edges)."
+  },
+  {
+   "n": 31,
+   "nombre": "Cachea",
+   "familia": "Costos y rendimiento",
+   "prioridad": "Según el proyecto",
+   "verificacion": "Código",
+   "evidencia": "Archivo y línea (regla P<n>)",
+   "por_que": "Solo aporta si hay preguntas repetidas o prompts largos y fijos.",
+   "donde_se_guarda": [
+    "Infraestructura / proveedor"
+   ],
+   "como": "Redis u otra caché para la caché semántica; el prompt caching lo hace el proveedor."
+  },
+  {
+   "n": 32,
+   "nombre": "Controla el contexto (context window management)",
+   "familia": "Costos y rendimiento",
+   "prioridad": "Recomendada",
+   "verificacion": "Código",
+   "evidencia": "Archivo y línea (regla P<n>)",
+   "por_que": "Los historiales largos encarecen y empeoran las respuestas en conversaciones extensas.",
+   "donde_se_guarda": [
+    "Grafo de LangGraph",
+    "Código (repositorio)"
+   ],
+   "como": "El checkpointer de LangGraph guarda el historial; el recorte o resumen es un paso en código."
+  },
+  {
+   "n": 33,
+   "nombre": "Pon presupuestos y alertas",
+   "familia": "Costos y rendimiento",
+   "prioridad": "Recomendada",
+   "verificacion": "Manual",
+   "evidencia": "Enlace adjunto",
+   "por_que": "Un bucle o un abuso puede generar una factura enorme en pocas horas.",
+   "donde_se_guarda": [
+    "Infraestructura / proveedor",
+    "LangSmith / Langfuse"
+   ],
+   "como": "Límites de gasto en la consola del proveedor; alertas de costo en la plataforma."
+  },
+  {
+   "n": 34,
+   "nombre": "Usa streaming",
+   "familia": "Costos y rendimiento",
+   "prioridad": "Según el proyecto",
+   "verificacion": "Código",
+   "evidencia": "Archivo y línea (regla P<n>)",
+   "por_que": "Solo en interfaces de chat con un usuario esperando; en procesos de fondo no aplica.",
+   "donde_se_guarda": [
+    "Código (repositorio)"
+   ],
+   "como": "Backend (.stream()/astream) y frontend que pinta los fragmentos."
+  },
+  {
+   "n": 35,
+   "nombre": "Procesa en lote lo no urgente (batch API)",
+   "familia": "Costos y rendimiento",
+   "prioridad": "Según el proyecto",
+   "verificacion": "Código",
+   "evidencia": "Archivo y línea (regla P<n>)",
+   "por_que": "Solo para tareas masivas que no son urgentes.",
+   "donde_se_guarda": [
+    "Código (repositorio)",
+    "Infraestructura / proveedor"
+   ],
+   "como": "Un script o tarea programada que usa la Batch API del proveedor."
+  },
+  {
+   "n": 36,
+   "nombre": "Reintentos con espera creciente (retries + exponential backoff)",
+   "familia": "Confiabilidad",
+   "prioridad": "Obligatoria",
+   "verificacion": "Código",
+   "evidencia": "Archivo y línea (regla P<n>)",
+   "por_que": "Las APIs de LLM fallan y tocan rate limits con frecuencia; sin reintentos el sistema se cae.",
+   "donde_se_guarda": [
+    "Código (repositorio)"
+   ],
+   "como": "Parámetros del cliente del modelo (max_retries) o .with_retry()."
+  },
+  {
+   "n": 37,
+   "nombre": "Ten un modelo de respaldo (fallbacks)",
+   "familia": "Confiabilidad",
+   "prioridad": "Recomendada",
+   "verificacion": "Código",
+   "evidencia": "Archivo y línea (regla P<n>)",
+   "por_que": "Protege de caídas del proveedor; pasa a crítica si el servicio no puede detenerse.",
+   "donde_se_guarda": [
+    "Código (repositorio)"
+   ],
+   "como": ".with_fallbacks([...]) en la definición del modelo."
+  },
+  {
+   "n": 38,
+   "nombre": "Pon timeouts y máximo de pasos",
+   "familia": "Confiabilidad",
+   "prioridad": "Obligatoria",
+   "verificacion": "Código",
+   "evidencia": "Archivo y línea (regla P<n>)",
+   "por_que": "Un agente en bucle quema dinero y deja al usuario esperando indefinidamente.",
+   "donde_se_guarda": [
+    "Grafo de LangGraph",
+    "Código (repositorio)"
+   ],
+   "como": "recursion_limit del grafo y timeout del cliente del modelo."
+  },
+  {
+   "n": 39,
+   "nombre": "Valida la salida y repárala (output parsing + retry)",
+   "familia": "Confiabilidad",
+   "prioridad": "Recomendada",
+   "verificacion": "Código",
+   "evidencia": "Archivo y línea (regla P<n>)",
+   "por_que": "Reduce los fallos de formato sin intervención humana; complementa la 5.",
+   "donde_se_guarda": [
+    "Código (repositorio)"
+   ],
+   "como": "El parser de salida o un nodo de reparación en el grafo."
+  },
+  {
+   "n": 40,
+   "nombre": "Fija la versión del modelo (model pinning)",
+   "familia": "Confiabilidad",
+   "prioridad": "Obligatoria",
+   "verificacion": "Código",
+   "evidencia": "Archivo y línea (regla P<n>)",
+   "por_que": "Si el proveedor actualiza el modelo, tu sistema cambia de comportamiento sin que hayas tocado nada.",
+   "donde_se_guarda": [
+    "Variables de entorno / secret manager",
+    "Código (repositorio)"
+   ],
+   "como": "Nombre exacto con fecha en una variable de entorno o archivo de config."
+  },
+  {
+   "n": 41,
+   "nombre": "Degrada con gracia (graceful degradation)",
+   "familia": "Confiabilidad",
+   "prioridad": "Recomendada",
+   "verificacion": "Código",
+   "evidencia": "Archivo y línea (regla P<n>)",
+   "por_que": "El usuario nunca debe quedarse sin respuesta; muy importante cuando hay usuarios finales.",
+   "donde_se_guarda": [
+    "Código (repositorio)",
+    "Grafo de LangGraph"
+   ],
+   "como": "Bloque de manejo de errores o un nodo de escalamiento a humano."
+  },
+  {
+   "n": 42,
+   "nombre": "Defiéndete del prompt injection",
+   "familia": "Seguridad y guardrails",
+   "prioridad": "Obligatoria",
+   "verificacion": "Mixta",
+   "evidencia": "Regla + confirmación",
+   "por_que": "Cualquier texto externo puede traer órdenes maliciosas; es el ataque más común contra sistemas con LLM.",
+   "donde_se_guarda": [
+    "Prompt registry",
+    "Código (repositorio)"
+   ],
+   "como": "Delimitadores en el prompt y validaciones en el código antes de ejecutar herramientas."
+  },
+  {
+   "n": 43,
+   "nombre": "Mínimo privilegio en herramientas",
+   "familia": "Seguridad y guardrails",
+   "prioridad": "Obligatoria",
+   "verificacion": "Manual",
+   "evidencia": "Enlace adjunto",
+   "por_que": "Limita el daño máximo si el agente se equivoca o lo manipulan.",
+   "donde_se_guarda": [
+    "Código (repositorio)",
+    "Infraestructura / proveedor"
+   ],
+   "como": "Definición de las herramientas en el código y un usuario de API con permisos limitados en el sistema destino."
+  },
+  {
+   "n": 44,
+   "nombre": "Humano en el bucle para acciones sensibles (human-in-the-loop)",
+   "familia": "Seguridad y guardrails",
+   "prioridad": "Obligatoria",
+   "verificacion": "Código",
+   "evidencia": "Archivo y línea (regla P<n>)",
+   "por_que": "Obligatoria si el agente ejecuta acciones: una alucinación al cobrar, borrar o enviar no tiene vuelta atrás.",
+   "donde_se_guarda": [
+    "Grafo de LangGraph"
+   ],
+   "como": "interrupt() en el nodo sensible + un checkpointer que guarda el estado mientras espera aprobación."
+  },
+  {
+   "n": 45,
+   "nombre": "Filtra entrada y salida (input/output guardrails)",
+   "familia": "Seguridad y guardrails",
+   "prioridad": "Recomendada",
+   "verificacion": "Código",
+   "evidencia": "Archivo y línea (regla P<n>)",
+   "por_que": "Protege datos y reputación; pasa a obligatoria si el sistema es público o maneja datos personales.",
+   "donde_se_guarda": [
+    "Código (repositorio)"
+   ],
+   "como": "Nodos o funciones de guardrail antes y después del modelo (o una librería como Guardrails AI)."
+  },
+  {
+   "n": 46,
+   "nombre": "Protege datos sensibles en las trazas (masking / redaction)",
+   "familia": "Seguridad y guardrails",
+   "prioridad": "Obligatoria",
+   "verificacion": "Código",
+   "evidencia": "Archivo y línea (regla P<n>)",
+   "por_que": "Las trazas guardan conversaciones completas; sin enmascarar expones datos personales e incumples la protección de datos (según la normativa que aplique).",
+   "donde_se_guarda": [
+    "Código (repositorio)",
+    "LangSmith / Langfuse"
+   ],
+   "como": "Función de enmascarado que corre antes de enviar la traza (Langfuse y LangSmith permiten configurarla)."
+  },
+  {
+   "n": 47,
+   "nombre": "Gestiona bien los secretos",
+   "familia": "Seguridad y guardrails",
+   "prioridad": "Obligatoria",
+   "verificacion": "Código",
+   "evidencia": "Archivo y línea (regla P<n>)",
+   "por_que": "Una API key filtrada en un repositorio se usa en minutos y genera costos o fuga de datos.",
+   "donde_se_guarda": [
+    "Variables de entorno / secret manager"
+   ],
+   "como": "Archivo .env fuera del repositorio (en .gitignore) o un secret manager en la nube."
+  },
+  {
+   "n": 48,
+   "nombre": "Haz red teaming",
+   "familia": "Seguridad y guardrails",
+   "prioridad": "Según el proyecto",
+   "verificacion": "Plataforma",
+   "evidencia": "Consulta a la plataforma",
+   "por_que": "Pasa a obligatoria si el agente es público o toca datos sensibles; en herramientas internas bastan pruebas básicas.",
+   "donde_se_guarda": [
+    "LangSmith / Langfuse",
+    "Documentación del equipo"
+   ],
+   "como": "Un dataset de ataques en la plataforma y un informe de hallazgos."
+  },
+  {
+   "n": 49,
+   "nombre": "Evalúa la recuperación por separado de la generación",
+   "familia": "RAG (recuperación de documentos)",
+   "prioridad": "Según el proyecto",
+   "verificacion": "Plataforma",
+   "evidencia": "Evaluador de RAG",
+   "por_que": "Solo con RAG, y ahí es obligatoria: sin separarlas no sabes si el fallo está en la búsqueda o en la redacción.",
+   "donde_se_guarda": [
+    "LangSmith / Langfuse"
+   ],
+   "como": "Evaluadores de recuperación (recall, precision) separados de los de respuesta."
+  },
+  {
+   "n": 50,
+   "nombre": "Cuida el chunking",
+   "familia": "RAG (recuperación de documentos)",
+   "prioridad": "Según el proyecto",
+   "verificacion": "Manual",
+   "evidencia": "Enlace adjunto",
+   "por_que": "Solo con RAG: el chunking es lo que más afecta la calidad de la búsqueda.",
+   "donde_se_guarda": [
+    "Código (repositorio)"
+   ],
+   "como": "El pipeline de ingesta (text splitter) en el código."
+  },
+  {
+   "n": 51,
+   "nombre": "Mide la fidelidad (faithfulness / groundedness)",
+   "familia": "RAG (recuperación de documentos)",
+   "prioridad": "Según el proyecto",
+   "verificacion": "Plataforma",
+   "evidencia": "Evaluador de RAG",
+   "por_que": "Solo con RAG, y ahí es obligatoria: una alucinación con apariencia de fuente es el error más peligroso.",
+   "donde_se_guarda": [
+    "LangSmith / Langfuse"
+   ],
+   "como": "Evaluadores de faithfulness en la plataforma."
+  },
+  {
+   "n": 52,
+   "nombre": "Mantén el índice actualizado",
+   "familia": "RAG (recuperación de documentos)",
+   "prioridad": "Según el proyecto",
+   "verificacion": "Manual",
+   "evidencia": "Enlace adjunto",
+   "por_que": "Solo con RAG: un índice viejo responde con información desactualizada.",
+   "donde_se_guarda": [
+    "Base vectorial",
+    "Código (repositorio)"
+   ],
+   "como": "La base vectorial (pgvector en Supabase, Pinecone…) y el script de reindexado."
+  },
+  {
+   "n": 53,
+   "nombre": "Cita las fuentes en la respuesta",
+   "familia": "RAG (recuperación de documentos)",
+   "prioridad": "Según el proyecto",
+   "verificacion": "Manual",
+   "evidencia": "Enlace adjunto",
+   "por_que": "Solo con RAG: permite verificar la respuesta; importante en temas legales o técnicos.",
+   "donde_se_guarda": [
+    "Prompt registry",
+    "Código (repositorio)"
+   ],
+   "como": "La instrucción va en el prompt; los metadatos de la fuente, en el código de recuperación."
+  },
+  {
+   "n": 54,
+   "nombre": "Integración continua para LLM",
+   "familia": "Despliegue y ciclo de vida (CI/CD)",
+   "prioridad": "Recomendada",
+   "verificacion": "Código",
+   "evidencia": "Archivo y línea (regla P<n>)",
+   "por_que": "Automatiza la regresión (20) para que no dependa de acordarse; con un solo desarrollador se puede correr a mano.",
+   "donde_se_guarda": [
+    "Pipeline CI/CD"
+   ],
+   "como": "Un workflow de GitHub Actions (u otro CI) que corre los evals en cada pull request."
+  },
+  {
+   "n": 55,
+   "nombre": "Despliegue gradual (canary / A/B testing)",
+   "familia": "Despliegue y ciclo de vida (CI/CD)",
+   "prioridad": "Según el proyecto",
+   "verificacion": "Código",
+   "evidencia": "Archivo y línea (regla P<n>)",
+   "por_que": "Requiere tráfico alto para que la comparación entre versiones sea significativa.",
+   "donde_se_guarda": [
+    "Prompt registry",
+    "Infraestructura / proveedor"
+   ],
+   "como": "Etiquetas de prompt más una regla de reparto de tráfico en el backend."
+  },
+  {
+   "n": 56,
+   "nombre": "Separa los entornos",
+   "familia": "Despliegue y ciclo de vida (CI/CD)",
+   "prioridad": "Obligatoria",
+   "verificacion": "Plataforma",
+   "evidencia": "Consulta a la plataforma",
+   "por_que": "Probar en producción con datos reales de usuarios es un riesgo directo.",
+   "donde_se_guarda": [
+    "Variables de entorno / secret manager",
+    "LangSmith / Langfuse"
+   ],
+   "como": "Un .env por entorno y un proyecto separado por entorno en LangSmith o Langfuse."
+  },
+  {
+   "n": 57,
+   "nombre": "Versiona todo junto (reproducibility)",
+   "familia": "Despliegue y ciclo de vida (CI/CD)",
+   "prioridad": "Recomendada",
+   "verificacion": "Código",
+   "evidencia": "Archivo y línea (regla P<n>)",
+   "por_que": "Necesario para auditar y reproducir errores; crítico cuando hay obligaciones contractuales.",
+   "donde_se_guarda": [
+    "Código (repositorio)",
+    "Prompt registry",
+    "LangSmith / Langfuse"
+   ],
+   "como": "Git para el código, el registry para los prompts y la plataforma para datasets y experiments, enlazados por número de versión."
+  },
+  {
+   "n": 58,
+   "nombre": "Vigila la deriva (drift monitoring)",
+   "familia": "Despliegue y ciclo de vida (CI/CD)",
+   "prioridad": "Según el proyecto",
+   "verificacion": "Plataforma",
+   "evidencia": "Consulta a la plataforma",
+   "por_que": "Solo tiene sentido con tráfico continuo durante meses.",
+   "donde_se_guarda": [
+    "LangSmith / Langfuse"
+   ],
+   "como": "Dashboards y análisis de temas sobre las trazas."
+  },
+  {
+   "n": 59,
+   "nombre": "Revisa trazas reales cada semana (error analysis)",
+   "familia": "Equipo y proceso",
+   "prioridad": "Obligatoria",
+   "verificacion": "Plataforma",
+   "evidencia": "Consulta a la plataforma",
+   "por_que": "Ahí aparecen los errores que ningún eval anticipó.",
+   "donde_se_guarda": [
+    "Rutina del equipo"
+   ],
+   "como": "Es un hábito semanal que se hace dentro de la plataforma, no algo que se guarde."
+  },
+  {
+   "n": 60,
+   "nombre": "Clasifica los errores por tipo",
+   "familia": "Equipo y proceso",
+   "prioridad": "Recomendada",
+   "verificacion": "Manual",
+   "evidencia": "Enlace adjunto",
+   "por_que": "Ordena la mejora atacando primero lo más frecuente.",
+   "donde_se_guarda": [
+    "Documentación del equipo",
+    "LangSmith / Langfuse"
+   ],
+   "como": "Una hoja de errores o etiquetas (tags) sobre las trazas."
+  },
+  {
+   "n": 61,
+   "nombre": "Documenta las decisiones",
+   "familia": "Equipo y proceso",
+   "prioridad": "Según el proyecto",
+   "verificacion": "Código",
+   "evidencia": "Archivo y línea (regla P<n>)",
+   "por_que": "Depende del tamaño del equipo; vital cuando hay varias personas o el proyecto dura mucho.",
+   "donde_se_guarda": [
+    "Documentación del equipo"
+   ],
+   "como": "Notion, un doc o archivos de decisión (ADR) en el repositorio."
+  },
+  {
+   "n": 62,
+   "nombre": "Define dueños",
+   "familia": "Equipo y proceso",
+   "prioridad": "Según el proyecto",
+   "verificacion": "Código",
+   "evidencia": "Archivo y línea (regla P<n>)",
+   "por_que": "En un equipo de dos los dueños son implícitos; se vuelve necesario cuando el equipo crece.",
+   "donde_se_guarda": [
+    "Documentación del equipo"
+   ],
+   "como": "Tabla de responsables en la documentación del proyecto."
+  },
+  {
+   "n": 63,
+   "nombre": "Mide el impacto de negocio, no solo métricas técnicas",
+   "familia": "Equipo y proceso",
+   "prioridad": "Recomendada",
+   "verificacion": "Plataforma",
+   "evidencia": "Consulta a la plataforma",
+   "por_que": "El valor se mide en resultados de negocio; sin esta métrica es difícil justificar el proyecto.",
+   "donde_se_guarda": [
+    "LangSmith / Langfuse",
+    "Documentación del equipo"
+   ],
+   "como": "Scores de negocio en la plataforma y el reporte periódico a los interesados."
+  }
+ ]
+}

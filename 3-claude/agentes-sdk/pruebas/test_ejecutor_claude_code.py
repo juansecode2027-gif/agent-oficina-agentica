@@ -161,6 +161,28 @@ class Armado(Base):
         self.assertEqual(len(tamanos), 12)
         self.assertLess(max(tamanos.values()), 30_000, tamanos)  # el límite de Windows es ~32.000
 
+    def test_p42_claude_code_recibe_solo_el_entorno_permitido(self):
+        falso = ClaudeCodeFalso()
+        sesion = {"CLAUDE_CONFIG_DIR": "C:/u/.claude", "LC_ALL": "es_CO.UTF-8",
+                  "COINMARKETCAP_API_KEY": "llave-de-otro-servicio", "GITHUB_TOKEN": "ghp-falso",
+                  "ANTHROPIC_API_KEY": "sk-secreta", "DEVMINUS_EXTRA": "si"}
+        with mock.patch.dict(os.environ, sesion):  # sin vaciar: git y la copia necesitan el PATH real
+            self.ejecutor(falso).ejecutar(self.perfiles["analista-ia"], self.paso("escaneo"), 1)
+        env = falso.llamadas[0][1]["env"]
+        self.assertTrue({k.upper() for k in env} >= {"PATH", "CLAUDE_CONFIG_DIR", "LC_ALL"})
+        self.assertLess(len(env), len(os.environ))  # no es todo el entorno de la sesión
+        for no_va in ("COINMARKETCAP_API_KEY", "GITHUB_TOKEN", "ANTHROPIC_API_KEY", "DEVMINUS_EXTRA"):
+            self.assertNotIn(no_va, env)
+
+    def test_p42_lo_extra_se_pide_por_nombre_y_la_lista_negra_gana(self):
+        sesion = {"PATH": "/bin", "DEVMINUS_EXTRA": "si", "ANTHROPIC_API_KEY": "sk-secreta"}
+        env = ecc.entorno_minimo(sesion, extra=("devminus_extra", "ANTHROPIC_API_KEY"))
+        self.assertEqual(env, {"PATH": "/bin", "DEVMINUS_EXTRA": "si"})  # sin mayúsculas exactas también vale
+
+    def test_p42_en_windows_el_nombre_no_distingue_mayusculas(self):
+        env = ecc.entorno_minimo({"Path": "C:/w", "SystemRoot": "C:/Windows", "anthropic_api_key": "sk"})
+        self.assertEqual(env, {"Path": "C:/w", "SystemRoot": "C:/Windows"})
+
     def test_sin_permisos_escritos_no_corre(self):
         with self.assertRaises(EjecutorFallo):
             ecc.EjecutorClaudeCode(claude_exe="x", piso="frontend-ux", perfiles=self.perfiles, permisos=cargar_permisos("frontend-ux"),

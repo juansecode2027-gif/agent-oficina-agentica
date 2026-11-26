@@ -1,0 +1,214 @@
+{
+ "version": 1,
+ "ejemplo": true,
+ "generado": "2026-11-26T00:00:00-05:00",
+ "ruta": "memoria",
+ "numero": 13,
+ "alcance": {
+  "id": "ai-engineering",
+  "tipo": "departamento",
+  "nombre": "AI Engineering y LLMOps",
+  "departamento": "ai-engineering"
+ },
+ "titulo": "Memoria y Evals",
+ "pregunta": "¿Cómo responde el RAG del piso?",
+ "fase": "test",
+ "clase": "informativo",
+ "estado_datos": "parcial",
+ "kpis": [
+  {
+   "id": "acierto-de-recuperacion",
+   "etiqueta": "Acierto de recuperación",
+   "valor": "0,812",
+   "detalle": "k = 8",
+   "origen": "real"
+  },
+  {
+   "id": "meta",
+   "etiqueta": "Meta",
+   "valor": "0,80",
+   "detalle": null,
+   "origen": "real"
+  },
+  {
+   "id": "preguntas-que-fallan",
+   "etiqueta": "Preguntas que fallan",
+   "valor": null,
+   "detalle": "de la última eval",
+   "origen": "generador"
+  },
+  {
+   "id": "corridas-en-memoria-episodica",
+   "etiqueta": "Corridas en memoria episódica",
+   "valor": "0",
+   "detalle": null,
+   "origen": "real"
+  }
+ ],
+ "bloques": [
+  {
+   "id": "monitor-del-rag",
+   "titulo": "Monitor del RAG",
+   "tipo": "kv",
+   "origen": "real",
+   "ancho": "medio",
+   "contenido": {
+    "filas": [
+     {
+      "clave": "Índice",
+      "valor": "biblioteca-oficina, mixto"
+     },
+     {
+      "clave": "Acierto",
+      "valor": "0,812"
+     },
+     {
+      "clave": "Últimos resultados",
+      "valor": "2026-11-13"
+     }
+    ]
+   },
+   "como_se_construye": {
+    "a_mano": [
+     {
+      "pieza": "gen",
+      "nombre": "Generador dashboard.py (archivos → JSON del contrato)",
+      "talla": "M",
+      "existe": false
+     }
+    ],
+    "con_framework": []
+   }
+  },
+  {
+   "id": "practicas-de-este-dashboard-rag",
+   "titulo": "Prácticas de este dashboard: RAG",
+   "tipo": "familias",
+   "origen": "real",
+   "ancho": "completo",
+   "contenido": {
+    "familias": [
+     "RAG"
+    ],
+    "practicas": [
+     {
+      "n": 49,
+      "nombre": "Evalúa la recuperación por separado de la generación",
+      "familia": "RAG",
+      "prioridad": "Según el proyecto",
+      "estado": "cumple",
+      "langfuse_ayuda": false
+     },
+     {
+      "n": 50,
+      "nombre": "Cuida el chunking",
+      "familia": "RAG",
+      "prioridad": "Según el proyecto",
+      "estado": "cumple",
+      "langfuse_ayuda": false
+     },
+     {
+      "n": 51,
+      "nombre": "Mide la fidelidad (faithfulness / groundedness)",
+      "familia": "RAG",
+      "prioridad": "Según el proyecto",
+      "estado": "falla",
+      "langfuse_ayuda": false
+     },
+     {
+      "n": 52,
+      "nombre": "Mantén el índice actualizado",
+      "familia": "RAG",
+      "prioridad": "Según el proyecto",
+      "estado": "cumple",
+      "langfuse_ayuda": false
+     },
+     {
+      "n": 53,
+      "nombre": "Cita las fuentes en la respuesta",
+      "familia": "RAG",
+      "prioridad": "Según el proyecto",
+      "estado": "cumple",
+      "langfuse_ayuda": false
+     }
+    ]
+   },
+   "como_se_construye": {
+    "a_mano": [
+     {
+      "pieza": "esc",
+      "nombre": "Escáner de las 63 prácticas",
+      "talla": "M",
+      "existe": true
+     },
+     {
+      "pieza": "gen",
+      "nombre": "Generador dashboard.py (archivos → JSON del contrato)",
+      "talla": "M",
+      "existe": false
+     }
+    ],
+    "con_framework": []
+   }
+  },
+  {
+   "id": "busquedas-con-citas-por-corrida",
+   "titulo": "Búsquedas con citas por corrida",
+   "tipo": "vacio",
+   "origen": "corridas",
+   "ancho": "medio",
+   "contenido": {
+    "que_mostrara": "Qué citó cada agente y con qué puntaje."
+   },
+   "como_se_construye": {
+    "a_mano": [
+     {
+      "pieza": "gen",
+      "nombre": "Generador dashboard.py (archivos → JSON del contrato)",
+      "talla": "M",
+      "existe": false
+     },
+     {
+      "pieza": "traz",
+      "nombre": "Trazas por paso: tokens, tiempo, modelo (trazas.py)",
+      "talla": "M",
+      "existe": true
+     },
+     {
+      "pieza": "run",
+      "nombre": "Primeras corridas reales del ejecutor (línea base)",
+      "talla": "M",
+      "existe": false
+     }
+    ],
+    "con_framework": []
+   }
+  },
+  {
+   "id": "fragmentos-y-texto-recuperado",
+   "titulo": "Fragmentos y texto recuperado",
+   "tipo": "vacio",
+   "origen": "framework",
+   "ancho": "medio",
+   "contenido": {
+    "que_mostrara": "El texto exacto que llegó al agente."
+   },
+   "como_se_construye": {
+    "a_mano": [
+     {
+      "pieza": "texto",
+      "nombre": "Guardar entrada y salida de cada llamada, con filtro de secretos",
+      "talla": "L",
+      "existe": false
+     }
+    ],
+    "con_framework": [
+     {
+      "pieza": "texto",
+      "reemplaza": "si"
+     }
+    ]
+   }
+  }
+ ]
+}

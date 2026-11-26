@@ -1,0 +1,204 @@
+{
+ "version": 1,
+ "ejemplo": true,
+ "generado": "2026-11-26T00:00:00-05:00",
+ "ruta": "decisiones",
+ "numero": 10,
+ "alcance": {
+  "id": "ai-engineering",
+  "tipo": "departamento",
+  "nombre": "AI Engineering y LLMOps",
+  "departamento": "ai-engineering"
+ },
+ "titulo": "Decisiones",
+ "pregunta": "¿Qué del piso espera mi aprobación?",
+ "fase": "govern",
+ "clase": "accionable",
+ "estado_datos": "parcial",
+ "kpis": [
+  {
+   "id": "pendientes",
+   "etiqueta": "Pendientes",
+   "valor": "3",
+   "detalle": null,
+   "origen": "real"
+  },
+  {
+   "id": "bloquean-el-trabajo",
+   "etiqueta": "Bloquean el trabajo",
+   "valor": "1",
+   "detalle": "A91 antes de corridas reales",
+   "origen": "real"
+  },
+  {
+   "id": "avisos",
+   "etiqueta": "Avisos",
+   "valor": null,
+   "detalle": null,
+   "origen": "corridas"
+  },
+  {
+   "id": "resueltas",
+   "etiqueta": "Resueltas",
+   "valor": null,
+   "detalle": null,
+   "origen": "generador"
+  }
+ ],
+ "bloques": [
+  {
+   "id": "pendientes",
+   "titulo": "Pendientes",
+   "tipo": "lista",
+   "origen": "real",
+   "ancho": "medio",
+   "contenido": {
+    "items": [
+     "A91: aprobar la política de versiones",
+     "Práctica 40: versión exacta de modelo",
+     "Plan del laboratorio: a) Langfuse b) nube c) contenido d) 5 corridas"
+    ]
+   },
+   "como_se_construye": {
+    "a_mano": [
+     {
+      "pieza": "gen",
+      "nombre": "Generador dashboard.py (archivos → JSON del contrato)",
+      "talla": "M",
+      "existe": false
+     }
+    ],
+    "con_framework": []
+   }
+  },
+  {
+   "id": "historial-de-decisiones-del-piso",
+   "titulo": "Historial de decisiones del piso",
+   "tipo": "lista",
+   "origen": "generador",
+   "ancho": "medio",
+   "contenido": {
+    "items": [
+     "A86 · por departamento de punta a punta",
+     "A90 · cada departamento en su función",
+     "A91 · política de versiones (sin revisar)"
+    ]
+   },
+   "como_se_construye": {
+    "a_mano": [
+     {
+      "pieza": "gen",
+      "nombre": "Generador dashboard.py (archivos → JSON del contrato)",
+      "talla": "M",
+      "existe": false
+     }
+    ],
+    "con_framework": []
+   }
+  },
+  {
+   "id": "practicas-de-este-dashboard-equipo-y-proceso",
+   "titulo": "Prácticas de este dashboard: Equipo y proceso",
+   "tipo": "familias",
+   "origen": "real",
+   "ancho": "completo",
+   "contenido": {
+    "familias": [
+     "Equipo"
+    ],
+    "practicas": [
+     {
+      "n": 59,
+      "nombre": "Revisa trazas reales cada semana (error analysis)",
+      "familia": "Equipo",
+      "prioridad": "Obligatoria",
+      "estado": "falla",
+      "langfuse_ayuda": true
+     },
+     {
+      "n": 60,
+      "nombre": "Clasifica los errores por tipo",
+      "familia": "Equipo",
+      "prioridad": "Recomendada",
+      "estado": "falla",
+      "langfuse_ayuda": true
+     },
+     {
+      "n": 61,
+      "nombre": "Documenta las decisiones",
+      "familia": "Equipo",
+      "prioridad": "Según el proyecto",
+      "estado": "cumple",
+      "langfuse_ayuda": false
+     },
+     {
+      "n": 62,
+      "nombre": "Define dueños",
+      "familia": "Equipo",
+      "prioridad": "Según el proyecto",
+      "estado": "cumple",
+      "langfuse_ayuda": false
+     },
+     {
+      "n": 63,
+      "nombre": "Mide el impacto de negocio, no solo métricas técnicas",
+      "familia": "Equipo",
+      "prioridad": "Recomendada",
+      "estado": "falla",
+      "langfuse_ayuda": false
+     }
+    ]
+   },
+   "como_se_construye": {
+    "a_mano": [
+     {
+      "pieza": "esc",
+      "nombre": "Escáner de las 63 prácticas",
+      "talla": "M",
+      "existe": true
+     },
+     {
+      "pieza": "gen",
+      "nombre": "Generador dashboard.py (archivos → JSON del contrato)",
+      "talla": "M",
+      "existe": false
+     }
+    ],
+    "con_framework": []
+   }
+  },
+  {
+   "id": "aprobaciones-lentas",
+   "titulo": "Aprobaciones lentas",
+   "tipo": "vacio",
+   "origen": "corridas",
+   "ancho": "medio",
+   "contenido": {
+    "que_mostrara": "Cuánto espera cada aprobación de corrida."
+   },
+   "como_se_construye": {
+    "a_mano": [
+     {
+      "pieza": "gen",
+      "nombre": "Generador dashboard.py (archivos → JSON del contrato)",
+      "talla": "M",
+      "existe": false
+     },
+     {
+      "pieza": "hist",
+      "nombre": "Historial por corrida (historial.py)",
+      "talla": "M",
+      "existe": true
+     },
+     {
+      "pieza": "run",
+      "nombre": "Primeras corridas reales del ejecutor (línea base)",
+      "talla": "M",
+      "existe": false
+     }
+    ],
+    "con_framework": []
+   }
+  }
+ ]
+}

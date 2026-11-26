@@ -1,0 +1,119 @@
+{
+ "version": 1,
+ "ejemplo": true,
+ "generado": "2026-11-26T00:00:00-05:00",
+ "ruta": "calidad",
+ "numero": 17,
+ "alcance": {
+  "id": "ai-engineering",
+  "tipo": "departamento",
+  "nombre": "AI Engineering y LLMOps",
+  "departamento": "ai-engineering"
+ },
+ "titulo": "Calidad contra costo",
+ "pregunta": "¿Cuál es el modelo más barato que pasa el examen?",
+ "fase": "test",
+ "clase": "accionable",
+ "estado_datos": "parcial",
+ "kpis": [
+  {
+   "id": "modelo-mas-barato-que-aprueba",
+   "etiqueta": "Modelo más barato que aprueba",
+   "valor": null,
+   "detalle": null,
+   "origen": "corridas"
+  },
+  {
+   "id": "nota-de-la-version-vigente",
+   "etiqueta": "Nota de la versión vigente",
+   "valor": null,
+   "detalle": null,
+   "origen": "corridas"
+  },
+  {
+   "id": "ahorro-posible",
+   "etiqueta": "Ahorro posible",
+   "valor": null,
+   "detalle": null,
+   "origen": "corridas"
+  },
+  {
+   "id": "opciones-probadas",
+   "etiqueta": "Opciones probadas",
+   "valor": "0",
+   "detalle": null,
+   "origen": "real"
+  }
+ ],
+ "bloques": [
+  {
+   "id": "nota-contra-tokens-por-version-y-modelo",
+   "titulo": "Nota contra tokens por versión y modelo",
+   "tipo": "vacio",
+   "origen": "corridas",
+   "ancho": "medio",
+   "contenido": {
+    "que_mostrara": "Cada punto es una opción probada con el examen."
+   },
+   "como_se_construye": {
+    "a_mano": [
+     {
+      "pieza": "gen",
+      "nombre": "Generador dashboard.py (archivos → JSON del contrato)",
+      "talla": "M",
+      "existe": false
+     },
+     {
+      "pieza": "hist",
+      "nombre": "Historial por corrida (historial.py)",
+      "talla": "M",
+      "existe": true
+     },
+     {
+      "pieza": "run",
+      "nombre": "Primeras corridas reales del ejecutor (línea base)",
+      "talla": "M",
+      "existe": false
+     }
+    ],
+    "con_framework": []
+   }
+  },
+  {
+   "id": "comparar-respuestas-lado-a-lado",
+   "titulo": "Comparar respuestas lado a lado",
+   "tipo": "vacio",
+   "origen": "framework",
+   "ancho": "medio",
+   "contenido": {
+    "que_mostrara": "Leer las dos respuestas antes de decidir."
+   },
+   "como_se_construye": {
+    "a_mano": [
+     {
+      "pieza": "texto",
+      "nombre": "Guardar entrada y salida de cada llamada, con filtro de secretos",
+      "talla": "L",
+      "existe": false
+     },
+     {
+      "pieza": "comp",
+      "nombre": "Comparar respuestas y experimentos lado a lado",
+      "talla": "M",
+      "existe": false
+     }
+    ],
+    "con_framework": [
+     {
+      "pieza": "texto",
+      "reemplaza": "si"
+     },
+     {
+      "pieza": "comp",
+      "reemplaza": "si"
+     }
+    ]
+   }
+  }
+ ]
+}

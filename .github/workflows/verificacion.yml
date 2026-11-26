@@ -1,0 +1,89 @@
+name: verificacion
+
+# Pipeline mínimo de verificación (nivel «mínimo» de la guía de CI/CD, §13).
+# Corre en cada pull request y también al subir directo a main, que es el hueco
+# que dejaba zonas.yml (solo corre en pull request).
+# Sin GitHub Pro no puede impedir un merge: solo avisa en rojo.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verificacion-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Subida directa a main: no hay rama que mirar, se revisa commit por commit
+  # por su prefijo [gemini] / [claude]. En un pull request ya lo hace zonas.yml.
+  zonas-main:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verificar zonas commit por commit
+        env:
+          ANTES: ${{ github.event.before }}
+          DESPUES: ${{ github.sha }}
+        run: python3 scripts/verificar-zonas.py --commits "${ANTES}..${DESPUES}"
+
+  claves:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Buscar claves en los archivos
+        run: python3 scripts/buscar-claves.py
+
+  pruebas:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # Las pruebas del RAG necesitan numpy; sentence_transformers y torch son
+      # opcionales (las pruebas usan un embebedor falso).
+      - name: Instalar numpy
+        run: python -m pip install numpy
+      - name: Pruebas del repositorio
+        run: |
+          set -e
+          for d in \
+            scripts/pruebas \
+            3-claude/agentes-sdk/pruebas \
+            3-claude/arnes/motor/pruebas \
+            3-claude/arnes/pruebas \
+            3-claude/arnes/topes/pruebas \
+            3-claude/evals/repos-de-prueba/pruebas \
+            3-claude/memoria/pruebas \
+            3-claude/rag/pruebas
+          do
+            echo "::group::$d"
+            python -I -m unittest discover -s "$d"
+            echo "::endgroup::"
+          done
+
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [app, dashboard]
+    defaults:
+      run:
+        working-directory: 1-gemini/visual/${{ matrix.app }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: 1-gemini/visual/${{ matrix.app }}/package-lock.json
+      - run: npm ci
+      - name: Compilar (${{ matrix.app }})
+        run: npm run build

@@ -1,0 +1,401 @@
+{
+ "version": 1,
+ "ejemplo": true,
+ "generado": "2026-11-26T00:00:00-05:00",
+ "ruta": "agentes",
+ "numero": 1,
+ "alcance": {
+  "id": "ai-engineering",
+  "tipo": "departamento",
+  "nombre": "AI Engineering y LLMOps",
+  "departamento": "ai-engineering"
+ },
+ "titulo": "Agentes",
+ "pregunta": "¿Quién hace qué en el piso, con qué modelo y cuánto contexto paga?",
+ "fase": "build",
+ "clase": "mixto",
+ "estado_datos": "parcial",
+ "kpis": [
+  {
+   "id": "agentes",
+   "etiqueta": "Agentes",
+   "valor": "12",
+   "detalle": "3 Opus · 9 Sonnet",
+   "origen": "real"
+  },
+  {
+   "id": "gasto-en-opus",
+   "etiqueta": "Gasto en Opus",
+   "valor": null,
+   "detalle": "% de tokens en Opus",
+   "origen": "corridas"
+  },
+  {
+   "id": "el-router-bajaria-de-modelo",
+   "etiqueta": "El router bajaría de modelo",
+   "valor": null,
+   "detalle": "Necesita el experimento E01",
+   "origen": "corridas"
+  },
+  {
+   "id": "el-que-mas-devuelve",
+   "etiqueta": "El que más devuelve",
+   "valor": null,
+   "detalle": "Devoluciones de revisores",
+   "origen": "corridas"
+  },
+  {
+   "id": "fichas-aprobadas",
+   "etiqueta": "Fichas aprobadas",
+   "valor": "0",
+   "detalle": "de 12",
+   "origen": "real"
+  }
+ ],
+ "bloques": [
+  {
+   "id": "agentes-del-piso",
+   "titulo": "Agentes del piso",
+   "tipo": "tabla",
+   "origen": "real",
+   "ancho": "completo",
+   "contenido": {
+    "columnas": [
+     "Agente",
+     "Modelo",
+     "Versión",
+     "Herram."
+    ],
+    "filas": [
+     [
+      "Líder AI Engineering y LLMOps",
+      "opus",
+      "0.3.0",
+      6
+     ],
+     [
+      "Analista de IA",
+      "sonnet",
+      "0.2.6",
+      5
+     ],
+     [
+      "Ingeniero de trazas y mejora",
+      "sonnet",
+      "0.2.2",
+      7
+     ],
+     [
+      "Ingeniero de orquestación",
+      "sonnet",
+      "0.2.2",
+      8
+     ],
+     [
+      "Evaluador de IA",
+      "sonnet",
+      "0.2.2",
+      10
+     ],
+     [
+      "Arquitecto de agentes y orquestación",
+      "opus",
+      "0.2.1",
+      6
+     ],
+     [
+      "Ingeniero de modelo y costo",
+      "sonnet",
+      "0.2.2",
+      7
+     ],
+     [
+      "Ingeniero de memoria y RAG",
+      "sonnet",
+      "0.2.1",
+      8
+     ],
+     [
+      "Ingeniero de arnés",
+      "sonnet",
+      "0.2.1",
+      7
+     ],
+     [
+      "Ingeniero de herramientas y permisos",
+      "sonnet",
+      "0.2.1",
+      7
+     ],
+     [
+      "Revisor de seguridad y costos de IA",
+      "opus",
+      "0.2.1",
+      7
+     ],
+     [
+      "Ingeniero de prompts",
+      "sonnet",
+      "0.2.1",
+      7
+     ]
+    ]
+   },
+   "como_se_construye": {
+    "a_mano": [
+     {
+      "pieza": "gen",
+      "nombre": "Generador dashboard.py (archivos → JSON del contrato)",
+      "talla": "M",
+      "existe": false
+     }
+    ],
+    "con_framework": []
+   }
+  },
+  {
+   "id": "contexto-y-prompts-16-2",
+   "titulo": "Contexto y prompts (§16.2)",
+   "tipo": "barras",
+   "origen": "real",
+   "ancho": "medio",
+   "contenido": {
+    "filas": [
+     {
+      "etiqueta": "Líder AI Engineering y LLMOps",
+      "valor": "11.1k · 46 %",
+      "porcentaje": 46.2
+     },
+     {
+      "etiqueta": "Analista de IA",
+      "valor": "10.2k · 43 %",
+      "porcentaje": 42.5
+     },
+     {
+      "etiqueta": "Ingeniero de trazas y mejora",
+      "valor": "9.6k · 40 %",
+      "porcentaje": 39.8
+     },
+     {
+      "etiqueta": "Ingeniero de orquestación",
+      "valor": "9.4k · 39 %",
+      "porcentaje": 39.1
+     },
+     {
+      "etiqueta": "Evaluador de IA",
+      "valor": "9.3k · 39 %",
+      "porcentaje": 38.7
+     },
+     {
+      "etiqueta": "Arquitecto de agentes y orquestación",
+      "valor": "9.2k · 38 %",
+      "porcentaje": 38.1
+     },
+     {
+      "etiqueta": "Ingeniero de modelo y costo",
+      "valor": "8.9k · 37 %",
+      "porcentaje": 37
+     },
+     {
+      "etiqueta": "Ingeniero de memoria y RAG",
+      "valor": "8.6k · 36 %",
+      "porcentaje": 36
+     },
+     {
+      "etiqueta": "Ingeniero de arnés",
+      "valor": "8.5k · 35 %",
+      "porcentaje": 35.3
+     },
+     {
+      "etiqueta": "Ingeniero de herramientas y permisos",
+      "valor": "8.4k · 35 %",
+      "porcentaje": 35.2
+     },
+     {
+      "etiqueta": "Revisor de seguridad y costos de IA",
+      "valor": "8.4k · 35 %",
+      "porcentaje": 35
+     },
+     {
+      "etiqueta": "Ingeniero de prompts",
+      "valor": "8.3k · 35 %",
+      "porcentaje": 34.8
+     }
+    ]
+   },
+   "como_se_construye": {
+    "a_mano": [
+     {
+      "pieza": "gen",
+      "nombre": "Generador dashboard.py (archivos → JSON del contrato)",
+      "talla": "M",
+      "existe": false
+     }
+    ],
+    "con_framework": []
+   }
+  },
+  {
+   "id": "filtros-opus-sin-probar-sin-corridas-ficha-pesad",
+   "titulo": "Filtros: Opus sin probar · Sin corridas · Ficha pesada",
+   "tipo": "kv",
+   "origen": "real",
+   "ancho": "medio",
+   "contenido": {
+    "filas": [
+     {
+      "clave": "Opus sin probar",
+      "valor": "3"
+     },
+     {
+      "clave": "Sin corridas",
+      "valor": "12"
+     },
+     {
+      "clave": "Ficha pesada (≥ 60 %)",
+      "valor": "0"
+     }
+    ]
+   },
+   "como_se_construye": {
+    "a_mano": [
+     {
+      "pieza": "gen",
+      "nombre": "Generador dashboard.py (archivos → JSON del contrato)",
+      "talla": "M",
+      "existe": false
+     }
+    ],
+    "con_framework": []
+   }
+  },
+  {
+   "id": "filtros-mas-caros-con-errores-cerca-del-tope",
+   "titulo": "Filtros: Más caros · Con errores · Cerca del tope",
+   "tipo": "vacio",
+   "origen": "corridas",
+   "ancho": "medio",
+   "contenido": {
+    "que_mostrara": "Se llenan con el gasto y los errores de cada agente."
+   },
+   "como_se_construye": {
+    "a_mano": [
+     {
+      "pieza": "gen",
+      "nombre": "Generador dashboard.py (archivos → JSON del contrato)",
+      "talla": "M",
+      "existe": false
+     },
+     {
+      "pieza": "hist",
+      "nombre": "Historial por corrida (historial.py)",
+      "talla": "M",
+      "existe": true
+     },
+     {
+      "pieza": "run",
+      "nombre": "Primeras corridas reales del ejecutor (línea base)",
+      "talla": "M",
+      "existe": false
+     }
+    ],
+    "con_framework": []
+   }
+  },
+  {
+   "id": "herramientas-que-nunca-usa",
+   "titulo": "Herramientas que nunca usa",
+   "tipo": "vacio",
+   "origen": "corridas",
+   "ancho": "medio",
+   "contenido": {
+    "que_mostrara": "Lista por agente tras 3 corridas."
+   },
+   "como_se_construye": {
+    "a_mano": [
+     {
+      "pieza": "gen",
+      "nombre": "Generador dashboard.py (archivos → JSON del contrato)",
+      "talla": "M",
+      "existe": false
+     },
+     {
+      "pieza": "traz",
+      "nombre": "Trazas por paso: tokens, tiempo, modelo (trazas.py)",
+      "talla": "M",
+      "existe": true
+     },
+     {
+      "pieza": "run",
+      "nombre": "Primeras corridas reales del ejecutor (línea base)",
+      "talla": "M",
+      "existe": false
+     }
+    ],
+    "con_framework": []
+   }
+  },
+  {
+   "id": "vistas-para-decidir",
+   "titulo": "Vistas para decidir",
+   "tipo": "lista",
+   "origen": "real",
+   "ancho": "medio",
+   "contenido": {
+    "items": [
+     "Optimizar el gasto",
+     "Corregir la calidad",
+     "Reducir el costo del modelo",
+     "Revisar la arquitectura"
+    ]
+   },
+   "como_se_construye": {
+    "a_mano": [
+     {
+      "pieza": "gen",
+      "nombre": "Generador dashboard.py (archivos → JSON del contrato)",
+      "talla": "M",
+      "existe": false
+     }
+    ],
+    "con_framework": []
+   }
+  },
+  {
+   "id": "costo-de-cada-llamada-por-agente",
+   "titulo": "Costo de cada llamada por agente",
+   "tipo": "vacio",
+   "origen": "framework",
+   "ancho": "medio",
+   "contenido": {
+    "que_mostrara": "Precio por llamada y por modelo."
+   },
+   "como_se_construye": {
+    "a_mano": [
+     {
+      "pieza": "span",
+      "nombre": "Árbol de llamadas: id de cada paso y de su padre, argumentos de herramientas",
+      "talla": "M",
+      "existe": false
+     },
+     {
+      "pieza": "llam",
+      "nombre": "Costo y latencia de cada llamada",
+      "talla": "S",
+      "existe": false
+     }
+    ],
+    "con_framework": [
+     {
+      "pieza": "span",
+      "reemplaza": "si"
+     },
+     {
+      "pieza": "llam",
+      "reemplaza": "si"
+     }
+    ]
+   }
+  }
+ ]
+}
