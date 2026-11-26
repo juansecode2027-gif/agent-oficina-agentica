@@ -5,8 +5,11 @@
  * Implementa el modelo «Atlas lateral» adaptado al branding oficial de DevMinus:
  * 1. Barra superior mínima (#hud-top-bar): Marca DM · DEVMINUS, Volver/Inicio/Adelante,
  *    migas clicables «Estás en: Zona › Lugar», estrella de favorito y botón «Buscar · Ctrl K».
- * 2. Riel vertical fusionado en #sector-rail-wrapper: 5 secciones (Campus [6 zonas],
- *    Torre [13], Dashboards [14], Favoritos, separador, Escena) con acento ámbar y atajos Alt+1..Alt+5.
+ * 2. Riel vertical fusionado en #sector-rail-wrapper agrupado en 3 bloques:
+ *    - NAVEGAR: Campus [6 zonas] (Alt+1), Torre [13] (Alt+2), Favoritos (Alt+4).
+ *    - DASHBOARDS: General [19] (Alt+3), AI Eng [20] con franja violeta #a855f7 (Alt+6).
+ *    - (Sin título): Escena (Alt+5).
+ *    Con vidrio hud-glass, acento ámbar, 68 px de ancho y scroll vertical interno si la pantalla es baja.
  * 3. Explorador de 3 columnas en #sector-drawer (Categorías → Lista → Vista previa):
  *    - Ancho máx. ~940 px, márgenes que nunca tapan el minimapa ni el botón del helicóptero.
  *    - Responsive: 3 columnas (>=1100 px), 2 columnas con pestañas (768–1099 px),
@@ -34,6 +37,14 @@ import {
   getTodosDashboardsUnicos,
   getOtrasAparicionesDashboard
 } from './dashboards_fases.js';
+import {
+  AI_ENG_DEPARTAMENTO_ID,
+  AI_ENG_ACCENT_COLOR,
+  AI_ENG_HEADER_META,
+  DASHBOARDS_AI_ENG,
+  getTarjetasAiEngPorFase,
+  getTodosDashboardsAiEng
+} from './dashboards_ai_engineering.js';
 import { TORRE_DEPARTMENTS_META_4, PIPELINE_STAGES_4 } from './concept4_data.js';
 
 export class CampusAtlasLateral {
@@ -45,11 +56,12 @@ export class CampusAtlasLateral {
 
     // Estado recordado del explorador
     this.isOpen = false;
-    this.activeSection = 'campus'; // 'campus' | 'torre' | 'dashboards' | 'favoritos' | 'escena'
+    this.activeSection = 'campus'; // 'campus' | 'torre' | 'dashboards' | 'ai-eng' | 'favoritos' | 'escena'
     this.activeCategory = {
       campus: 'sede',
       torre: 'all',
       dashboards: null,
+      'ai-eng': null,
       favoritos: 'todos',
       escena: 'todo'
     };
@@ -57,12 +69,16 @@ export class CampusAtlasLateral {
       campus: 'rascacielos-corporativo',
       torre: 'ai-engineering',
       dashboards: '13',
+      'ai-eng': '5',
       favoritos: 0,
       escena: 'luz'
     };
     this.dashboardFilter = '';
     this.dashboardClaseFilter = 'todas'; // 'todas' | 'accionable' | 'mixto' | 'informativo'
     this.dashboardOptimizaFilter = 'todo'; // 'todo' | 'agentes' | 'proceso' | 'tokens'
+    this.aiEngFilter = '';
+    this.aiEngClaseFilter = 'todas';
+    this.aiEngOptimizaFilter = 'todo';
 
     // Mapa contextual: lugar -> número de dashboard asociado
     this.placeDashboardMap = {
@@ -117,6 +133,13 @@ export class CampusAtlasLateral {
     style.textContent = `
       #sector-drawer.atlas-explorer {
         transition: opacity 170ms cubic-bezier(0.16, 1, 0.3, 1), transform 170ms cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      #sector-rail-wrapper {
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+      }
+      #sector-rail-wrapper::-webkit-scrollbar {
+        display: none;
       }
       .atlas-card-enfoque-stripe {
         background-image: repeating-linear-gradient(
@@ -301,7 +324,7 @@ export class CampusAtlasLateral {
     if (!rail) return;
 
     rail.className =
-      'hidden md:flex fixed top-16 left-3 bottom-3 w-[68px] z-30 rounded-2xl hud-glass shadow-2xl flex-col items-center py-2.5 px-1.5 gap-1.5 pointer-events-auto select-none';
+      'hidden md:flex fixed top-16 left-3 bottom-3 w-[68px] z-30 rounded-2xl hud-glass shadow-2xl flex-col items-center py-2.5 px-1.5 gap-1 pointer-events-auto select-none overflow-y-auto overflow-x-hidden';
     rail.removeAttribute('title');
 
     this.renderVerticalRailButtons();
@@ -313,7 +336,8 @@ export class CampusAtlasLateral {
 
     const favCount = this.app.navigation?.favorites?.length || 0;
 
-    const sections = [
+    const items = [
+      { sectionTitle: 'NAVEGAR' },
       {
         id: 'campus',
         label: 'Campus',
@@ -329,18 +353,30 @@ export class CampusAtlasLateral {
         icon: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="6" y="2" width="12" height="20" rx="1.5"/><line x1="9" y1="6" x2="15" y2="6"/><line x1="9" y1="10" x2="15" y2="10"/><line x1="9" y1="14" x2="15" y2="14"/><line x1="10" y1="18" x2="14" y2="18"/></svg>`
       },
       {
-        id: 'dashboards',
-        label: 'Dashboards',
-        badge: String(DASHBOARDS_LISTA.length),
-        shortcut: 'Alt+3',
-        icon: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></svg>`
-      },
-      {
         id: 'favoritos',
         label: 'Favoritos',
         badge: favCount > 0 ? String(favCount) : '',
         shortcut: 'Alt+4',
         icon: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><polygon points="12 2.5 14.9 8.4 21.4 9.3 16.7 13.9 17.8 20.4 12 17.3 6.2 20.4 7.3 13.9 2.6 9.3 9.1 8.4 12 2.5"/></svg>`
+      },
+      { separator: true },
+      { sectionTitle: 'DASHBOARDS' },
+      {
+        id: 'dashboards',
+        label: 'General',
+        ariaTitle: 'Dashboards General',
+        badge: String(DASHBOARDS_LISTA.length),
+        shortcut: 'Alt+3',
+        icon: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></svg>`
+      },
+      {
+        id: 'ai-eng',
+        label: 'AI Eng',
+        ariaTitle: 'Dashboards AI Engineering',
+        badge: String(DASHBOARDS_AI_ENG.length),
+        shortcut: 'Alt+6',
+        accentLeftColor: AI_ENG_ACCENT_COLOR,
+        icon: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5" rx="0.8"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg>`
       },
       { separator: true },
       {
@@ -352,28 +388,37 @@ export class CampusAtlasLateral {
       }
     ];
 
-    rail.innerHTML = sections
+    rail.innerHTML = items
       .map((s) => {
         if (s.separator) {
           return `<div class="w-9 h-px bg-white/15 my-1 shrink-0" role="separator"></div>`;
         }
+        if (s.sectionTitle) {
+          return `<div data-atlas-rail-group="${s.sectionTitle}" class="w-full text-center font-mono text-[8.5px] font-semibold uppercase tracking-[0.06em] text-slate-500 pt-0.5 pb-0.5 leading-none shrink-0 select-none">${s.sectionTitle}</div>`;
+        }
         const isActive = this.isOpen && this.activeSection === s.id;
+        const fullTitle = s.ariaTitle || s.label;
         return `
           <button
             type="button"
             id="atlas-rail-btn-${s.id}"
             data-atlas-section="${s.id}"
-            aria-label="${s.label}${s.badge ? ` (${s.badge})` : ''} · ${s.shortcut}"
+            aria-label="${fullTitle}${s.badge ? ` (${s.badge})` : ''} · ${s.shortcut}"
             aria-expanded="${isActive ? 'true' : 'false'}"
-            title="${s.label} (${s.shortcut})"
-            class="w-full py-2 px-1 rounded-xl border transition flex flex-col items-center justify-center gap-0.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
+            title="${fullTitle} (${s.shortcut})"
+            class="w-full py-2 px-1 rounded-xl border transition flex flex-col items-center justify-center gap-0.5 cursor-pointer shrink-0 relative overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
               isActive
                 ? 'bg-amber-500/25 text-amber-200 border-amber-400/70 shadow-lg'
                 : 'bg-white/[0.03] hover:bg-white/10 text-slate-300 hover:text-white border-transparent'
             }"
           >
+            ${
+              s.accentLeftColor
+                ? `<span data-atlas-rail-accent="${s.id}" aria-hidden="true" class="absolute left-0 top-1.5 bottom-1.5 w-[2px] rounded-r-full" style="background:${s.accentLeftColor}"></span>`
+                : ''
+            }
             <span class="${isActive ? 'text-amber-300' : 'text-slate-300'}">${s.icon}</span>
-            <span class="text-[10px] font-semibold leading-tight tracking-tight truncate max-w-full">${s.label}</span>
+            <span class="text-[10px] font-semibold leading-tight tracking-tight whitespace-nowrap">${s.label}</span>
             ${
               s.badge
                 ? `<span class="font-mono text-[9px] leading-none px-1 py-0.5 rounded ${
@@ -459,12 +504,16 @@ export class CampusAtlasLateral {
     }
   }
 
+  isDashSection(sec = this.activeSection) {
+    return sec === 'dashboards' || sec === 'ai-eng';
+  }
+
   openSection(sectionId, categoryId = null, itemId = null) {
     this.activeSection = sectionId;
     if (categoryId !== null) {
       this.activeCategory[sectionId] = categoryId;
-    } else if (sectionId === 'dashboards' && !this.activeCategory.dashboards) {
-      this.activeCategory.dashboards = getDefaultDashboardFaseId();
+    } else if (this.isDashSection(sectionId) && !this.activeCategory[sectionId]) {
+      this.activeCategory[sectionId] = getDefaultDashboardFaseId();
     }
     if (itemId !== null) {
       this.selectedId[sectionId] = itemId;
@@ -480,24 +529,26 @@ export class CampusAtlasLateral {
     }
     this.renderVerticalRailButtons();
 
-    if (sectionId === 'dashboards') {
-      this.syncDashboardsBreadcrumbs();
+    if (this.isDashSection(sectionId)) {
+      this.syncDashboardsBreadcrumbs(sectionId);
     }
   }
 
-  syncDashboardsBreadcrumbs() {
-    const curCat = this.activeCategory.dashboards || getDefaultDashboardFaseId();
+  syncDashboardsBreadcrumbs(sec = this.activeSection) {
+    const mode = sec === 'ai-eng' ? 'ai-eng' : 'dashboards';
+    const curCat = this.activeCategory[mode] || getDefaultDashboardFaseId();
     const faseMeta = FASES_ADLC.find((f) => f.id === curCat);
     const catLabel = faseMeta
       ? faseMeta.nombre
       : curCat === 'todos'
         ? 'Todos por número'
         : 'Favoritos';
+    const rootCrumb = mode === 'ai-eng' ? 'Dashboards · AI Eng' : 'Dashboards';
     this.app.navigation?.updateBreadcrumbs({
       type: 'dashboards-explorer',
-      id: `dashboards-${curCat}`,
+      id: `${mode}-${curCat}`,
       label: catLabel,
-      crumbs: ['Dashboards', catLabel]
+      crumbs: [rootCrumb, catLabel]
     });
   }
 
@@ -520,7 +571,7 @@ export class CampusAtlasLateral {
   }
 
   // =========================================================================
-  // 4. RENDERIZADO DE LAS 5 SECCIONES DEL EXPLORADOR
+  // 4. RENDERIZADO DE LAS SECCIONES DEL EXPLORADOR
   // =========================================================================
 
   renderExplorer() {
@@ -535,7 +586,9 @@ export class CampusAtlasLateral {
     } else if (this.activeSection === 'torre') {
       bodyHTML = this.buildTorreSectionHTML();
     } else if (this.activeSection === 'dashboards') {
-      bodyHTML = this.buildDashboardsSectionHTML();
+      bodyHTML = this.buildDashboardsSectionHTML('dashboards');
+    } else if (this.activeSection === 'ai-eng') {
+      bodyHTML = this.buildDashboardsSectionHTML('ai-eng');
     } else if (this.activeSection === 'favoritos') {
       bodyHTML = this.buildFavoritosSectionHTML();
     } else if (this.activeSection === 'escena') {
@@ -556,8 +609,9 @@ export class CampusAtlasLateral {
     const tabs = [
       { id: 'campus', label: 'Campus' },
       { id: 'torre', label: 'Torre' },
-      { id: 'dashboards', label: 'Dashboards' },
       { id: 'favoritos', label: 'Favoritos' },
+      { id: 'dashboards', label: 'General' },
+      { id: 'ai-eng', label: 'AI Eng' },
       { id: 'escena', label: 'Escena' }
     ];
 
@@ -1097,10 +1151,20 @@ export class CampusAtlasLateral {
   // -------------------------------------------------------------------------
   // SECCIÓN 3: DASHBOARDS POR FASES DEL CICLO DEL AGENTE (ADLC)
   // -------------------------------------------------------------------------
-  getFavoritosDashboardCards() {
-    const allFavs = (this.app.navigation?.favorites || []).filter(
-      (f) => f && f.type === 'dashboard' && f.dashboardNum !== undefined
-    );
+  getFavoritosDashboardCards(mode = 'dashboards') {
+    const isAiEng = mode === 'ai-eng';
+    const allFavs = (this.app.navigation?.favorites || []).filter((f) => {
+      if (!f || f.type !== 'dashboard' || f.dashboardNum === undefined) return false;
+      const fDept = f.departamento ? String(f.departamento).toLowerCase() : null;
+      return isAiEng ? fDept === AI_ENG_DEPARTAMENTO_ID : !fDept;
+    });
+
+    if (isAiEng) {
+      return allFavs
+        .map((fav) => DASHBOARDS_AI_ENG.find((c) => Number(c.number) === Number(fav.dashboardNum)) || null)
+        .filter(Boolean);
+    }
+
     return allFavs
       .map((fav) => {
         const num = Number(fav.dashboardNum);
@@ -1131,20 +1195,37 @@ export class CampusAtlasLateral {
       .filter(Boolean);
   }
 
-  getActiveDashboardsCategoryCards(curCat) {
+  getActiveDashboardsCategoryCards(curCat, mode = 'dashboards') {
+    const isAiEng = mode === 'ai-eng';
     if (curCat === 'todos') {
-      return getTodosDashboardsUnicos();
+      return isAiEng ? getTodosDashboardsAiEng() : getTodosDashboardsUnicos();
     }
     if (curCat === 'favoritos') {
-      return this.getFavoritosDashboardCards();
+      return this.getFavoritosDashboardCards(mode);
     }
-    return getTarjetasPorFase(curCat);
+    return isAiEng ? getTarjetasAiEngPorFase(curCat) : getTarjetasPorFase(curCat);
   }
 
-  filterDashboardsCards(rawCards) {
-    const q = (this.dashboardFilter || '').trim().toLowerCase();
-    const claseF = this.dashboardClaseFilter || 'todas';
-    const optF = this.dashboardOptimizaFilter || 'todo';
+  getDashFilterState(mode = 'dashboards') {
+    if (mode === 'ai-eng') {
+      return {
+        q: this.aiEngFilter || '',
+        clase: this.aiEngClaseFilter || 'todas',
+        optimiza: this.aiEngOptimizaFilter || 'todo'
+      };
+    }
+    return {
+      q: this.dashboardFilter || '',
+      clase: this.dashboardClaseFilter || 'todas',
+      optimiza: this.dashboardOptimizaFilter || 'todo'
+    };
+  }
+
+  filterDashboardsCards(rawCards, mode = 'dashboards') {
+    const state = this.getDashFilterState(mode);
+    const q = state.q.trim().toLowerCase();
+    const claseF = state.clase;
+    const optF = state.optimiza;
 
     return rawCards.filter((c) => {
       if (q) {
@@ -1152,6 +1233,7 @@ export class CampusAtlasLateral {
           String(c.number).includes(q) ||
           (c.name && c.name.toLowerCase().includes(q)) ||
           (c.enfoque && c.enfoque.toLowerCase().includes(q)) ||
+          (c.preguntaPiso && c.preguntaPiso.toLowerCase().includes(q)) ||
           (c.summary && c.summary.toLowerCase().includes(q));
         if (!matchText) return false;
       }
@@ -1317,10 +1399,15 @@ export class CampusAtlasLateral {
 
   renderDashboardCardHTML(card, selectedCardKey, phasePending = false) {
     const isSel = card.cardKey === selectedCardKey;
-    const dFav = this.app.navigation?.isDashboardFavorite(card.number, card.enfoqueId);
+    const dFav = this.app.navigation?.isDashboardFavorite(
+      card.number,
+      card.enfoqueId,
+      card.departamento || null
+    );
     const faseColor = card.faseMeta?.color || '#f59e0b';
     const isEnfoque = card.tipo === 'enfoque';
     const isNuevo = card.tipo === 'nuevo' || card.isPorCrear;
+    const isPiso = Boolean(card.isPisoCard);
     const envTag = isNuevo
       ? 'POR CREAR'
       : `${card.type === 'external_dashboard' ? 'WEB' : 'ESCENA 3D'} · ${String(card.tag || 'Ejemplo').toUpperCase()}`;
@@ -1344,6 +1431,7 @@ export class CampusAtlasLateral {
         data-atlas-dash-card="${card.cardKey}"
         data-atlas-dash-num="${card.number}"
         data-atlas-dash-enfoque="${card.enfoqueId || ''}"
+        data-atlas-dash-dept="${card.departamento || ''}"
         data-atlas-dash-clase="${claseMostrada}"
         data-atlas-dash-optimiza="${optimizaMostrado.join(',')}"
         tabindex="0"
@@ -1367,18 +1455,32 @@ export class CampusAtlasLateral {
               ${
                 card.enfoque
                   ? `<span class="font-mono text-[9.5px] font-bold leading-tight truncate" style="color:${faseColor}">${card.enfoque}</span>`
-                  : ''
+                  : isPiso && card.faseMeta
+                    ? `<span class="font-mono text-[9px] font-semibold leading-tight truncate" style="color:${faseColor}">${card.faseMeta.corto}</span>`
+                    : ''
               }
             </div>
-            ${
-              isNuevo
-                ? `<span class="px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 font-mono text-[8px] font-extrabold uppercase tracking-wider shrink-0">NUEVO</span>`
-                : isEnfoque
-                  ? `<span class="px-1 py-0.5 rounded bg-black/40 font-mono text-[8px] font-bold uppercase tracking-wider shrink-0" style="color:${faseColor}; border:1px solid ${faseColor}88">ENFOQUE</span>`
+            <div class="flex items-center gap-1 shrink-0">
+              ${
+                isPiso
+                  ? `<span data-atlas-piso-badge="true" class="px-1.5 py-0.5 rounded bg-[#a855f7]/20 text-[#d8b4fe] border border-[#a855f7]/50 font-mono text-[8px] font-bold uppercase tracking-wider shrink-0">PISO</span>`
                   : ''
-            }
+              }
+              ${
+                isNuevo
+                  ? `<span class="px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 font-mono text-[8px] font-extrabold uppercase tracking-wider shrink-0">NUEVO</span>`
+                  : isEnfoque
+                    ? `<span class="px-1 py-0.5 rounded bg-black/40 font-mono text-[8px] font-bold uppercase tracking-wider shrink-0" style="color:${faseColor}; border:1px solid ${faseColor}88">ENFOQUE</span>`
+                    : ''
+              }
+            </div>
           </div>
-          <div class="text-xs font-bold text-white leading-snug line-clamp-2 min-h-[32px]">${card.name}</div>
+          <div class="text-xs font-bold text-white leading-snug line-clamp-2 min-h-[30px]">${card.name}</div>
+          ${
+            isPiso && card.preguntaPiso
+              ? `<p class="text-[11px] text-slate-300/95 leading-snug line-clamp-2">${card.preguntaPiso}</p>`
+              : ''
+          }
 
           <!-- Fila 1 en mono: Chip de clase -->
           <div class="flex items-center gap-1 pt-0.5">
@@ -1418,7 +1520,7 @@ export class CampusAtlasLateral {
             <button
               type="button"
               data-atlas-fav-dash="${card.cardKey}"
-              aria-label="Marcar dashboard ${card.number} ${card.name}${card.enfoque ? ' ' + card.enfoque : ''} como favorito"
+              aria-label="Marcar dashboard ${card.number} ${card.name}${card.enfoque ? ' ' + card.enfoque : ''}${isPiso ? ' AI Engineering' : ''} como favorito"
               title="Guardar en Favoritos"
               class="text-sm leading-none transition cursor-pointer ${
                 dFav ? 'text-amber-400' : 'text-slate-500 hover:text-amber-300'
@@ -1430,21 +1532,25 @@ export class CampusAtlasLateral {
     `;
   }
 
-  buildDashboardsSectionHTML() {
-    if (!this.activeCategory.dashboards) {
-      this.activeCategory.dashboards = getDefaultDashboardFaseId();
+  buildDashboardsSectionHTML(mode = 'dashboards') {
+    const isAiEng = mode === 'ai-eng';
+    if (!this.activeCategory[mode]) {
+      this.activeCategory[mode] = getDefaultDashboardFaseId();
     }
-    const curCat = this.activeCategory.dashboards;
+    const curCat = this.activeCategory[mode];
     const curFaseMeta = FASES_ADLC.find((f) => f.id === curCat) || null;
     const isPhaseView = Boolean(curFaseMeta);
     const phasePending = curFaseMeta?.estado === 'pendiente';
 
-    const rawCards = this.getActiveDashboardsCategoryCards(curCat);
-    const q = (this.dashboardFilter || '').trim().toLowerCase();
-    const filteredCards = this.filterDashboardsCards(rawCards);
+    const rawCards = this.getActiveDashboardsCategoryCards(curCat, mode);
+    const filterState = this.getDashFilterState(mode);
+    const q = filterState.q.trim().toLowerCase();
+    const filteredCards = this.filterDashboardsCards(rawCards, mode);
+
+    const allTodosCards = isAiEng ? getTodosDashboardsAiEng() : getTodosDashboardsUnicos();
 
     // Resolver tarjeta seleccionada
-    const wantedKey = String(this.selectedId.dashboards ?? '');
+    const wantedKey = String(this.selectedId[mode] ?? '');
     let selectedCard =
       filteredCards.find((c) => c.cardKey === wantedKey) ||
       filteredCards.find((c) => String(c.number) === wantedKey) ||
@@ -1452,21 +1558,24 @@ export class CampusAtlasLateral {
       rawCards.find((c) => String(c.number) === wantedKey) ||
       filteredCards[0] ||
       rawCards[0] ||
-      getTodosDashboardsUnicos()[0];
+      allTodosCards[0];
 
     if (selectedCard) {
-      this.selectedId.dashboards = selectedCard.cardKey;
+      this.selectedId[mode] = selectedCard.cardKey;
     }
 
-    const todosCount = getTodosDashboardsUnicos().length;
-    const favCardsCount = this.getFavoritosDashboardCards().length;
+    const todosCount = allTodosCards.length;
+    const favCardsCount = this.getFavoritosDashboardCards(mode).length;
 
     const cicloFases = FASES_ADLC.filter((f) => !f.esTransversal);
     const governFase = FASES_ADLC.find((f) => f.esTransversal);
 
+    const countForFase = (faseId) =>
+      isAiEng ? getTarjetasAiEngPorFase(faseId).length : getTarjetasPorFase(faseId).length;
+
     const renderPhaseNavBtn = (fase) => {
       const isAct = curCat === fase.id;
-      const count = getTarjetasPorFase(fase.id).length;
+      const count = countForFase(fase.id);
       const estadoLabel = ESTADO_FASE_ETIQUETA[fase.estado] || fase.estado.toUpperCase();
       const isPend = fase.estado === 'pendiente';
       return `
@@ -1509,8 +1618,20 @@ export class CampusAtlasLateral {
       <div class="atlas-col-categories p-3 border-r border-white/10 bg-black/20 shrink-0 justify-between overflow-y-auto">
         <div>
           <div class="pb-2 mb-2 border-b border-white/10">
-            <h2 class="font-title text-sm font-bold text-white tracking-wide">Dashboards</h2>
-            <p class="text-[10px] text-slate-400 mt-0.5 leading-snug">Ordenados por fase del ciclo del agente (ADLC)</p>
+            ${
+              isAiEng
+                ? `
+                <div class="flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full shrink-0" style="background:${AI_ENG_ACCENT_COLOR}"></span>
+                  <h2 class="font-title text-xs font-bold text-white tracking-wide truncate">AI Engineering</h2>
+                </div>
+                <p class="text-[10px] text-slate-400 mt-0.5 leading-snug">20 dashboards de este piso por fase (ADLC)</p>
+              `
+                : `
+                <h2 class="font-title text-sm font-bold text-white tracking-wide">Dashboards</h2>
+                <p class="text-[10px] text-slate-400 mt-0.5 leading-snug">Ordenados por fase del ciclo del agente (ADLC)</p>
+              `
+            }
           </div>
 
           <div class="space-y-0.5" role="listbox" aria-label="Fases del ciclo ADLC">
@@ -1566,7 +1687,7 @@ export class CampusAtlasLateral {
       <div class="atlas-tabs-categories-compact items-center gap-1 pb-2 mb-2 border-b border-white/10 overflow-x-auto shrink-0">
         ${FASES_ADLC.map((f) => {
           const active = curCat === f.id;
-          const cnt = getTarjetasPorFase(f.id).length;
+          const cnt = countForFase(f.id);
           return `
             <button
               type="button"
@@ -1607,6 +1728,23 @@ export class CampusAtlasLateral {
       </div>
     `;
 
+    // Encabezado superior propio del piso cuando estamos en AI Engineering
+    const aiEngScopeBannerHTML = isAiEng
+      ? `
+        <div id="atlas-ai-eng-scope-header" class="mb-2.5 px-3 py-2 rounded-xl bg-[#a855f7]/10 border border-[#a855f7]/35 border-l-4 shrink-0" style="border-left-color:${AI_ENG_ACCENT_COLOR}">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <h2 class="font-title text-xs sm:text-sm font-bold text-white tracking-wide">
+              ${AI_ENG_HEADER_META.titulo}
+            </h2>
+            <span class="px-1.5 py-0.5 rounded bg-[#a855f7]/25 text-[#e9d5ff] border border-[#a855f7]/50 font-mono text-[9px] font-bold uppercase tracking-wider shrink-0">PISO</span>
+          </div>
+          <p class="text-[11px] text-slate-300 mt-0.5 leading-snug">
+            ${AI_ENG_HEADER_META.subtitulo}
+          </p>
+        </div>
+      `
+      : '';
+
     // Encabezado de la fase o categoría en la columna central
     let centerHeaderHTML = '';
     if (curFaseMeta) {
@@ -1631,7 +1769,11 @@ export class CampusAtlasLateral {
         <div class="mb-2.5 pb-2 border-b border-white/10 flex items-baseline justify-between gap-2">
           <div>
             <h3 class="font-title text-sm font-bold text-white">Todos por número (0 al ${todosCount - 1})</h3>
-            <p class="text-[11px] text-slate-400">Cada dashboard una sola vez en su casa principal, ordenado del 0 al ${todosCount - 1} sin agrupar.</p>
+            <p class="text-[11px] text-slate-400">${
+              isAiEng
+                ? `Los ${todosCount} dashboards del piso AI Engineering ordenados del 0 al ${todosCount - 1}.`
+                : `Cada dashboard una sola vez en su casa principal, ordenado del 0 al ${todosCount - 1} sin agrupar.`
+            }</p>
           </div>
           <span class="font-mono text-xs text-amber-300 font-bold">${todosCount} dashboards</span>
         </div>
@@ -1640,8 +1782,14 @@ export class CampusAtlasLateral {
       centerHeaderHTML = `
         <div class="mb-2.5 pb-2 border-b border-white/10 flex items-baseline justify-between gap-2">
           <div>
-            <h3 class="font-title text-sm font-bold text-amber-300">Dashboards favoritos</h3>
-            <p class="text-[11px] text-slate-400">Tus tarjetas fijadas con ★ (distingue número y enfoque).</p>
+            <h3 class="font-title text-sm font-bold text-amber-300">${
+              isAiEng ? 'Dashboards favoritos · AI Eng' : 'Dashboards favoritos'
+            }</h3>
+            <p class="text-[11px] text-slate-400">${
+              isAiEng
+                ? 'Tus tarjetas de AI Engineering fijadas con ★.'
+                : 'Tus tarjetas fijadas con ★ (distingue número y enfoque).'
+            }</p>
           </div>
           <span class="font-mono text-xs text-amber-300 font-bold">${favCardsCount} guardados</span>
         </div>
@@ -1651,8 +1799,8 @@ export class CampusAtlasLateral {
     // Cuerpo de tarjetas en Columna B
     const hasActiveFilters =
       Boolean(q) ||
-      this.dashboardClaseFilter !== 'todas' ||
-      this.dashboardOptimizaFilter !== 'todo';
+      filterState.clase !== 'todas' ||
+      filterState.optimiza !== 'todo';
     let centerCardsHTML = '';
     if (filteredCards.length === 0) {
       centerCardsHTML = `
@@ -1671,6 +1819,7 @@ export class CampusAtlasLateral {
       const enfoqueCards = filteredCards
         .filter((c) => c.tipo === 'enfoque' || c.tipo === 'nuevo')
         .sort((a, b) => a.number - b.number);
+      const secondGroupLabel = isAiEng ? 'POR CREAR EN ESTA FASE' : 'CON EL ENFOQUE DE ESTA FASE';
 
       centerCardsHTML = `
         <div class="space-y-4">
@@ -1699,7 +1848,7 @@ export class CampusAtlasLateral {
               <div>
                 <div class="flex items-center gap-1.5 mb-2 font-mono text-[10px] uppercase tracking-wider text-slate-300 font-semibold">
                   <span class="w-2 h-2 rounded-xs opacity-70" style="background:${curFaseMeta.color}"></span>
-                  <span>CON EL ENFOQUE DE ESTA FASE</span>
+                  <span>${secondGroupLabel}</span>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
                   ${enfoqueCards
@@ -1727,6 +1876,7 @@ export class CampusAtlasLateral {
     const colB = `
       <div class="atlas-col-list flex-1 min-w-0 p-3.5 overflow-y-auto flex flex-col">
         ${compactTabs}
+        ${aiEngScopeBannerHTML}
         ${centerHeaderHTML}
 
         ${this.renderDashboardsFirstTimeBannerHTML()}
@@ -1736,9 +1886,13 @@ export class CampusAtlasLateral {
             <input
               id="atlas-dashboard-filter"
               type="text"
-              value="${this.dashboardFilter}"
-              placeholder="Filtrar por nombre, número o enfoque..."
-              aria-label="Filtrar dashboards por nombre, número o enfoque"
+              value="${filterState.q}"
+              placeholder="${
+                isAiEng
+                  ? 'Filtrar por nombre, número o pregunta...'
+                  : 'Filtrar por nombre, número o enfoque...'
+              }"
+              aria-label="Filtrar dashboards"
               class="w-full px-3 py-1.5 rounded-xl bg-white/5 border border-white/15 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-amber-400/70"
             />
           </div>
@@ -1750,10 +1904,10 @@ export class CampusAtlasLateral {
               aria-label="Filtrar por clase de dashboard"
               class="bg-transparent text-white font-semibold focus:outline-none cursor-pointer"
             >
-              <option value="todas" class="bg-slate-900" ${this.dashboardClaseFilter === 'todas' ? 'selected' : ''}>Todas</option>
-              <option value="accionable" class="bg-slate-900" ${this.dashboardClaseFilter === 'accionable' ? 'selected' : ''}>Accionable</option>
-              <option value="mixto" class="bg-slate-900" ${this.dashboardClaseFilter === 'mixto' ? 'selected' : ''}>Mixto</option>
-              <option value="informativo" class="bg-slate-900" ${this.dashboardClaseFilter === 'informativo' ? 'selected' : ''}>Informativo</option>
+              <option value="todas" class="bg-slate-900" ${filterState.clase === 'todas' ? 'selected' : ''}>Todas</option>
+              <option value="accionable" class="bg-slate-900" ${filterState.clase === 'accionable' ? 'selected' : ''}>Accionable</option>
+              <option value="mixto" class="bg-slate-900" ${filterState.clase === 'mixto' ? 'selected' : ''}>Mixto</option>
+              <option value="informativo" class="bg-slate-900" ${filterState.clase === 'informativo' ? 'selected' : ''}>Informativo</option>
             </select>
           </label>
 
@@ -1764,10 +1918,10 @@ export class CampusAtlasLateral {
               aria-label="Filtrar por qué optimiza el dashboard"
               class="bg-transparent text-white font-semibold focus:outline-none cursor-pointer"
             >
-              <option value="todo" class="bg-slate-900" ${this.dashboardOptimizaFilter === 'todo' ? 'selected' : ''}>Todo</option>
-              <option value="agentes" class="bg-slate-900" ${this.dashboardOptimizaFilter === 'agentes' ? 'selected' : ''}>Agentes</option>
-              <option value="proceso" class="bg-slate-900" ${this.dashboardOptimizaFilter === 'proceso' ? 'selected' : ''}>Proceso</option>
-              <option value="tokens" class="bg-slate-900" ${this.dashboardOptimizaFilter === 'tokens' ? 'selected' : ''}>Tokens</option>
+              <option value="todo" class="bg-slate-900" ${filterState.optimiza === 'todo' ? 'selected' : ''}>Todo</option>
+              <option value="agentes" class="bg-slate-900" ${filterState.optimiza === 'agentes' ? 'selected' : ''}>Agentes</option>
+              <option value="proceso" class="bg-slate-900" ${filterState.optimiza === 'proceso' ? 'selected' : ''}>Proceso</option>
+              <option value="tokens" class="bg-slate-900" ${filterState.optimiza === 'tokens' ? 'selected' : ''}>Tokens</option>
             </select>
           </label>
         </div>
@@ -1779,7 +1933,11 @@ export class CampusAtlasLateral {
     // Columna C (Derecha · Vista previa)
     const sel = selectedCard;
     const isWeb = sel.type === 'external_dashboard';
-    const isFav = this.app.navigation?.isDashboardFavorite(sel.number, sel.enfoqueId);
+    const isFav = this.app.navigation?.isDashboardFavorite(
+      sel.number,
+      sel.enfoqueId,
+      sel.departamento || null
+    );
     const selFaseMeta = sel.faseMeta || curFaseMeta || FASES_ADLC[0];
     const selPhasePending = selFaseMeta?.estado === 'pendiente';
     const tipoTexto =
@@ -1787,17 +1945,19 @@ export class CampusAtlasLateral {
         ? 'Nuevo, por crear'
         : sel.tipo === 'enfoque'
           ? 'Enfoque de esta fase'
-          : 'Casa principal';
+          : isAiEng
+            ? 'Piso · AI Engineering'
+            : 'Casa principal';
     const seAbreEnTexto = sel.isPorCrear
       ? 'Por crear'
-      : `${isWeb ? 'Pestaña nueva (web)' : 'Escena 3D'}${sel.enfoque ? ` · pestaña ${sel.enfoque}` : ''}`;
+      : isAiEng
+        ? `${isWeb ? 'Pestaña nueva (web)' : 'Escena 3D'} · departamento=ai-engineering`
+        : `${isWeb ? 'Pestaña nueva (web)' : 'Escena 3D'}${sel.enfoque ? ` · pestaña ${sel.enfoque}` : ''}`;
     const datosTexto = selPhasePending ? 'Aún sin datos' : 'De ejemplo';
 
-    const otrasApariciones = getOtrasAparicionesDashboard(
-      sel.number,
-      sel.fase,
-      sel.enfoqueId
-    );
+    const otrasApariciones = isAiEng
+      ? []
+      : getOtrasAparicionesDashboard(sel.number, sel.fase, sel.enfoqueId);
     const queMirarItems = Array.isArray(sel.queMirar) && sel.queMirar.length > 0
       ? sel.queMirar
       : [sel.summary];
@@ -1806,9 +1966,16 @@ export class CampusAtlasLateral {
       <div class="atlas-col-preview p-3.5 border-l border-white/10 bg-black/25 shrink-0 flex flex-col justify-between gap-3 overflow-y-auto">
         <div>
           <div class="flex items-center justify-between gap-2">
-            <span class="font-mono text-[10px] font-bold uppercase tracking-wider text-amber-300">
-              DASHBOARD ${sel.number}${sel.enfoque ? ` · ${sel.enfoque.toUpperCase()}` : ''}
-            </span>
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span class="font-mono text-[10px] font-bold uppercase tracking-wider text-amber-300 truncate">
+                DASHBOARD ${sel.number}${sel.enfoque ? ` · ${sel.enfoque.toUpperCase()}` : ''}
+              </span>
+              ${
+                isAiEng
+                  ? `<span class="px-1.5 py-0.5 rounded bg-[#a855f7]/20 text-[#d8b4fe] border border-[#a855f7]/50 font-mono text-[8px] font-bold uppercase tracking-wider shrink-0">PISO</span>`
+                  : ''
+              }
+            </div>
             <button
               type="button"
               data-atlas-close="true"
@@ -2420,17 +2587,19 @@ export class CampusAtlasLateral {
       });
     });
 
-    // --- DASHBOARDS ---
+    // --- DASHBOARDS (General y AI Engineering) ---
+    const dashMode = this.activeSection === 'ai-eng' ? 'ai-eng' : 'dashboards';
+
     drawer.querySelectorAll('[data-atlas-dash-cat]').forEach((btn) => {
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
         const nextCat = btn.getAttribute('data-atlas-dash-cat');
-        this.activeCategory.dashboards = nextCat;
-        const nextCards = this.getActiveDashboardsCategoryCards(nextCat);
+        this.activeCategory[dashMode] = nextCat;
+        const nextCards = this.getActiveDashboardsCategoryCards(nextCat, dashMode);
         if (nextCards.length > 0) {
-          this.selectedId.dashboards = nextCards[0].cardKey;
+          this.selectedId[dashMode] = nextCards[0].cardKey;
         }
-        this.syncDashboardsBreadcrumbs();
+        this.syncDashboardsBreadcrumbs(dashMode);
         this.renderExplorer();
       });
     });
@@ -2438,7 +2607,11 @@ export class CampusAtlasLateral {
     const dashFilterInput = drawer.querySelector('#atlas-dashboard-filter');
     if (dashFilterInput) {
       dashFilterInput.addEventListener('input', (e) => {
-        this.dashboardFilter = e.target.value;
+        if (dashMode === 'ai-eng') {
+          this.aiEngFilter = e.target.value;
+        } else {
+          this.dashboardFilter = e.target.value;
+        }
         const pos = e.target.selectionStart;
         this.renderExplorer();
         const nextInput = document.getElementById('atlas-dashboard-filter');
@@ -2454,7 +2627,12 @@ export class CampusAtlasLateral {
     const dashClaseSelect = drawer.querySelector('#atlas-dashboard-clase-filter');
     if (dashClaseSelect) {
       dashClaseSelect.addEventListener('change', (e) => {
-        this.dashboardClaseFilter = e.target.value || 'todas';
+        const val = e.target.value || 'todas';
+        if (dashMode === 'ai-eng') {
+          this.aiEngClaseFilter = val;
+        } else {
+          this.dashboardClaseFilter = val;
+        }
         this.renderExplorer();
       });
     }
@@ -2462,7 +2640,12 @@ export class CampusAtlasLateral {
     const dashOptimizaSelect = drawer.querySelector('#atlas-dashboard-optimiza-filter');
     if (dashOptimizaSelect) {
       dashOptimizaSelect.addEventListener('change', (e) => {
-        this.dashboardOptimizaFilter = e.target.value || 'todo';
+        const val = e.target.value || 'todo';
+        if (dashMode === 'ai-eng') {
+          this.aiEngOptimizaFilter = val;
+        } else {
+          this.dashboardOptimizaFilter = val;
+        }
         this.renderExplorer();
       });
     }
@@ -2480,8 +2663,8 @@ export class CampusAtlasLateral {
         e.stopPropagation();
         const cardKey = btn.getAttribute('data-atlas-card-direct-open');
         if (cardKey) {
-          this.selectedId.dashboards = cardKey;
-          this.executeSelectedDashboardCard();
+          this.selectedId[dashMode] = cardKey;
+          this.executeSelectedDashboardCard(dashMode);
         }
       });
     });
@@ -2490,23 +2673,23 @@ export class CampusAtlasLateral {
       card.addEventListener('click', (e) => {
         if (e.target.closest('[data-atlas-fav-dash]') || e.target.closest('[data-atlas-card-direct-open]')) return;
         e.stopPropagation();
-        this.selectedId.dashboards = card.getAttribute('data-atlas-dash-card');
+        this.selectedId[dashMode] = card.getAttribute('data-atlas-dash-card');
         this.renderExplorer();
       });
       card.addEventListener('dblclick', (e) => {
         if (e.target.closest('[data-atlas-fav-dash]') || e.target.closest('[data-atlas-card-direct-open]')) return;
         e.stopPropagation();
         this.dismissDashboardsHint();
-        this.selectedId.dashboards = card.getAttribute('data-atlas-dash-card');
-        this.executeSelectedDashboardCard();
+        this.selectedId[dashMode] = card.getAttribute('data-atlas-dash-card');
+        this.executeSelectedDashboardCard(dashMode);
       });
       card.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') {
           e.preventDefault();
           e.stopPropagation();
           this.dismissDashboardsHint();
-          this.selectedId.dashboards = card.getAttribute('data-atlas-dash-card');
-          this.executeSelectedDashboardCard();
+          this.selectedId[dashMode] = card.getAttribute('data-atlas-dash-card');
+          this.executeSelectedDashboardCard(dashMode);
         }
       });
     });
@@ -2515,7 +2698,7 @@ export class CampusAtlasLateral {
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
         const cardKey = btn.getAttribute('data-atlas-fav-dash');
-        const card = this.resolveDashboardCardByKey(cardKey);
+        const card = this.resolveDashboardCardByKey(cardKey, dashMode);
         if (card) {
           this.app.navigation?.toggleDashboardFavorite(card);
           this.renderExplorer();
@@ -2529,11 +2712,11 @@ export class CampusAtlasLateral {
         const targetFase = chip.getAttribute('data-atlas-jump-fase');
         const targetCardKey = chip.getAttribute('data-atlas-jump-card');
         if (targetFase) {
-          this.activeCategory.dashboards = targetFase;
+          this.activeCategory[dashMode] = targetFase;
           if (targetCardKey) {
-            this.selectedId.dashboards = targetCardKey;
+            this.selectedId[dashMode] = targetCardKey;
           }
-          this.syncDashboardsBreadcrumbs();
+          this.syncDashboardsBreadcrumbs(dashMode);
           this.renderExplorer();
         }
       });
@@ -2641,11 +2824,12 @@ export class CampusAtlasLateral {
         } else if (cmd === 'dashboard-open') {
           this.executeSelectedDashboardCard();
         } else if (cmd === 'dashboard-secondary') {
-          const selCard = this.resolveDashboardCardByKey(this.selectedId.dashboards);
+          const curDashMode = this.activeSection === 'ai-eng' ? 'ai-eng' : 'dashboards';
+          const selCard = this.resolveDashboardCardByKey(this.selectedId[curDashMode], curDashMode);
           const dash =
             selCard ||
             DASHBOARDS_LISTA.find(
-              (d) => Number(d.number) === Number(this.selectedId.dashboards)
+              (d) => Number(d.number) === Number(this.selectedId[curDashMode])
             );
           if (dash && dash.secondaryAction) {
             this.closeExplorer(false);
@@ -2725,8 +2909,8 @@ export class CampusAtlasLateral {
       }
     } else if (this.activeSection === 'torre') {
       this.executeTorreFly(this.selectedId.torre);
-    } else if (this.activeSection === 'dashboards') {
-      this.executeSelectedDashboardCard();
+    } else if (this.isDashSection()) {
+      this.executeSelectedDashboardCard(this.activeSection);
     } else if (this.activeSection === 'favoritos') {
       const slot = Number(this.selectedId.favoritos);
       if (slot >= 1) {
@@ -2768,10 +2952,19 @@ export class CampusAtlasLateral {
     }
   }
 
-  resolveDashboardCardByKey(cardKeyOrNum) {
+  resolveDashboardCardByKey(cardKeyOrNum, mode = 'dashboards') {
     const keyStr = String(cardKeyOrNum ?? '');
+    if (mode === 'ai-eng') {
+      const numAi = parseInt(keyStr.split(':')[0], 10);
+      return (
+        DASHBOARDS_AI_ENG.find((c) => c.cardKey === keyStr) ||
+        DASHBOARDS_AI_ENG.find((c) => Number(c.number) === numAi) ||
+        null
+      );
+    }
+
     const curCat = this.activeCategory.dashboards || getDefaultDashboardFaseId();
-    const curCards = this.getActiveDashboardsCategoryCards(curCat);
+    const curCards = this.getActiveDashboardsCategoryCards(curCat, 'dashboards');
     const inCur =
       curCards.find((c) => c.cardKey === keyStr) ||
       curCards.find((c) => String(c.number) === keyStr);
@@ -2794,8 +2987,14 @@ export class CampusAtlasLateral {
     });
   }
 
-  executeSelectedDashboardCard() {
-    const card = this.resolveDashboardCardByKey(this.selectedId.dashboards);
+  executeSelectedDashboardCard(mode = null) {
+    const dashMode =
+      mode === 'ai-eng' || mode === 'dashboards'
+        ? mode
+        : this.activeSection === 'ai-eng'
+          ? 'ai-eng'
+          : 'dashboards';
+    const card = this.resolveDashboardCardByKey(this.selectedId[dashMode], dashMode);
     if (!card || card.isPorCrear || card.porCrear) return;
     this.closeExplorer(false);
     this.controller.executeDashboard(card);
@@ -2803,23 +3002,26 @@ export class CampusAtlasLateral {
 
   executeDashboardFavorite(fav) {
     if (!fav || fav.dashboardNum === undefined) return;
+    const isAiEngFav =
+      fav.departamento && String(fav.departamento).toLowerCase() === AI_ENG_DEPARTAMENTO_ID;
     const key = fav.enfoqueId ? `${fav.dashboardNum}:${fav.enfoqueId}` : String(fav.dashboardNum);
-    const card = this.resolveDashboardCardByKey(key);
+    const card = this.resolveDashboardCardByKey(key, isAiEngFav ? 'ai-eng' : 'dashboards');
     if (!card || card.isPorCrear || card.porCrear) return;
     this.closeExplorer(false);
     this.controller.executeDashboard(card);
   }
 
-  executeDashboardByNumber(num, enfoqueId = null) {
+  executeDashboardByNumber(num, enfoqueId = null, departamento = null) {
     const key = enfoqueId ? `${num}:${enfoqueId}` : String(num);
-    const card = this.resolveDashboardCardByKey(key);
+    const mode = departamento === AI_ENG_DEPARTAMENTO_ID ? 'ai-eng' : 'dashboards';
+    const card = this.resolveDashboardCardByKey(key, mode);
     if (!card || card.isPorCrear || card.porCrear) return;
     this.closeExplorer(false);
     this.controller.executeDashboard(card);
   }
 
   // =========================================================================
-  // 7. ATAJOS DE TECLADO (Alt+1..Alt+5, Esc, Flechas ↑/↓, Enter) Y MIGAS
+  // 7. ATAJOS DE TECLADO (Alt+1..Alt+6, Esc, Flechas ↑/↓, Enter) Y MIGAS
   // =========================================================================
 
   bindKeyboardShortcuts() {
@@ -2829,14 +3031,15 @@ export class CampusAtlasLateral {
       const isInput =
         e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA');
 
-      // Alt+1 a Alt+5 abren cada una de las 5 secciones del Atlas
+      // Alt+1 a Alt+6 abren cada botón del Atlas conservando los atajos por botón
       if (e.altKey && !e.ctrlKey && !e.metaKey) {
         const map = {
           '1': 'campus',
           '2': 'torre',
           '3': 'dashboards',
           '4': 'favoritos',
-          '5': 'escena'
+          '5': 'escena',
+          '6': 'ai-eng'
         };
         if (map[e.key]) {
           e.preventDefault();
@@ -2885,20 +3088,21 @@ export class CampusAtlasLateral {
       const nextIdx = (idx + delta + depts.length) % depts.length;
       this.selectedId.torre = depts[nextIdx].id;
       this.renderExplorer();
-    } else if (this.activeSection === 'dashboards') {
+    } else if (this.isDashSection()) {
+      const dashMode = this.activeSection === 'ai-eng' ? 'ai-eng' : 'dashboards';
       const activeEl = document.activeElement;
       const isCatFocused = activeEl && activeEl.hasAttribute('data-atlas-dash-cat');
       if (isCatFocused) {
         const catOrder = [...FASES_ADLC.map((f) => f.id), 'todos', 'favoritos'];
-        const curCat = this.activeCategory.dashboards || getDefaultDashboardFaseId();
+        const curCat = this.activeCategory[dashMode] || getDefaultDashboardFaseId();
         const cIdx = Math.max(0, catOrder.indexOf(curCat));
         const nextCat = catOrder[(cIdx + delta + catOrder.length) % catOrder.length];
-        this.activeCategory.dashboards = nextCat;
-        const nextCards = this.getActiveDashboardsCategoryCards(nextCat);
+        this.activeCategory[dashMode] = nextCat;
+        const nextCards = this.getActiveDashboardsCategoryCards(nextCat, dashMode);
         if (nextCards.length > 0) {
-          this.selectedId.dashboards = nextCards[0].cardKey;
+          this.selectedId[dashMode] = nextCards[0].cardKey;
         }
-        this.syncDashboardsBreadcrumbs();
+        this.syncDashboardsBreadcrumbs(dashMode);
         this.renderExplorer();
         const nextBtn = document.querySelector(
           `.atlas-col-categories [data-atlas-dash-cat="${nextCat}"]`
@@ -2907,19 +3111,19 @@ export class CampusAtlasLateral {
         return;
       }
 
-      const curCat = this.activeCategory.dashboards || getDefaultDashboardFaseId();
-      const rawCards = this.getActiveDashboardsCategoryCards(curCat);
-      const list = this.filterDashboardsCards(rawCards);
+      const curCat = this.activeCategory[dashMode] || getDefaultDashboardFaseId();
+      const rawCards = this.getActiveDashboardsCategoryCards(curCat, dashMode);
+      const list = this.filterDashboardsCards(rawCards, dashMode);
       if (list.length === 0) return;
       const idx = Math.max(
         0,
-        list.findIndex((d) => d.cardKey === String(this.selectedId.dashboards))
+        list.findIndex((d) => d.cardKey === String(this.selectedId[dashMode]))
       );
       const nextIdx = (idx + delta + list.length) % list.length;
-      this.selectedId.dashboards = list[nextIdx].cardKey;
+      this.selectedId[dashMode] = list[nextIdx].cardKey;
       this.renderExplorer();
       const nextCardEl = document.querySelector(
-        `[data-atlas-dash-card="${this.selectedId.dashboards}"]`
+        `[data-atlas-dash-card="${this.selectedId[dashMode]}"]`
       );
       nextCardEl?.focus();
     } else if (this.activeSection === 'favoritos') {
@@ -2987,20 +3191,28 @@ export class CampusAtlasLateral {
       return;
     }
 
+    if (label.toLowerCase() === 'dashboards · ai eng') {
+      this.openSection('ai-eng');
+      return;
+    }
+
     if (label.toLowerCase() === 'dashboards') {
       this.openSection('dashboards');
       return;
     }
 
+    const isAiEngCrumb = Boolean(entry?.id && String(entry.id).startsWith('ai-eng-'));
+    const targetDashSec = isAiEngCrumb ? 'ai-eng' : 'dashboards';
+
     const matchedFase = FASES_ADLC.find(
       (f) => f.nombre.toLowerCase() === label.toLowerCase() || f.corto.toLowerCase() === label.toLowerCase()
     );
     if (matchedFase) {
-      this.openSection('dashboards', matchedFase.id);
+      this.openSection(targetDashSec, matchedFase.id);
       return;
     }
     if (label.toLowerCase() === 'todos por número') {
-      this.openSection('dashboards', 'todos');
+      this.openSection(targetDashSec, 'todos');
       return;
     }
 

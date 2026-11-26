@@ -835,7 +835,20 @@ export class CampusTopBarVariants {
       if (urlToOpen) {
         window.open(urlToOpen, '_blank', 'noopener');
       }
-    } else if (dash.action === 'openPanelAgentes') {
+      return;
+    }
+
+    try {
+      const locUrl = new URL(window.location.href);
+      if (dash.departamento) {
+        locUrl.searchParams.set('departamento', dash.departamento);
+      } else {
+        locUrl.searchParams.delete('departamento');
+      }
+      window.history.replaceState({}, '', locUrl.toString());
+    } catch (_e) {}
+
+    if (dash.action === 'openPanelAgentes') {
       this.app.panelAgentesModal?.open();
     } else if (dash.action === 'openArchivadorModal') {
       this.app.openArchivadorModal?.();

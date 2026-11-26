@@ -677,14 +677,16 @@ export class CampusNavigationManager {
     return this.favorites.some((f) => f.id === id && f.type !== 'dashboard');
   }
 
-  isDashboardFavorite(dashboardNum, enfoqueId = null) {
+  isDashboardFavorite(dashboardNum, enfoqueId = null, departamento = null) {
     const normEnf = enfoqueId ? String(enfoqueId).toLowerCase() : null;
+    const normDept = departamento ? String(departamento).toLowerCase() : null;
     return this.favorites.some((f) => {
       if (f.type !== 'dashboard' || Number(f.dashboardNum) !== Number(dashboardNum)) {
         return false;
       }
       const fEnf = f.enfoqueId ? String(f.enfoqueId).toLowerCase() : null;
-      return fEnf === normEnf;
+      const fDept = f.departamento ? String(f.departamento).toLowerCase() : null;
+      return fEnf === normEnf && fDept === normDept;
     });
   }
 
@@ -712,12 +714,14 @@ export class CampusNavigationManager {
   toggleDashboardFavorite(dash) {
     if (!dash || dash.number === undefined) return;
     const normEnf = dash.enfoqueId ? String(dash.enfoqueId).toLowerCase() : null;
+    const normDept = dash.departamento ? String(dash.departamento).toLowerCase() : null;
     const existingIdx = this.favorites.findIndex((f) => {
       if (f.type !== 'dashboard' || Number(f.dashboardNum) !== Number(dash.number)) {
         return false;
       }
       const fEnf = f.enfoqueId ? String(f.enfoqueId).toLowerCase() : null;
-      return fEnf === normEnf;
+      const fDept = f.departamento ? String(f.departamento).toLowerCase() : null;
+      return fEnf === normEnf && fDept === normDept;
     });
 
     if (existingIdx >= 0) {
@@ -726,12 +730,14 @@ export class CampusNavigationManager {
       if (this.favorites.length >= 9) {
         this.favorites.shift();
       }
+      const deptSuffix = normDept === 'ai-engineering' ? ' · AI Eng' : '';
       const label = dash.enfoque
-        ? `${dash.number} · ${dash.name} · ${dash.enfoque}`
-        : `${dash.number} · ${dash.name}`;
-      const favId = normEnf
+        ? `${dash.number} · ${dash.name} · ${dash.enfoque}${deptSuffix}`
+        : `${dash.number} · ${dash.name}${deptSuffix}`;
+      const baseFavId = normEnf
         ? `dashboard-${dash.number}:${normEnf}`
         : `dashboard-${dash.number}`;
+      const favId = normDept ? `${baseFavId}:${normDept}` : baseFavId;
 
       this.favorites.push({
         type: 'dashboard',
@@ -740,10 +746,11 @@ export class CampusNavigationManager {
         dashboardNum: dash.number,
         enfoque: dash.enfoque || null,
         enfoqueId: normEnf,
+        departamento: normDept,
         fase: dash.fase || null,
         targetUrl: dash.targetUrl || dash.url || null,
         label,
-        crumbs: ['Dashboards', label]
+        crumbs: [normDept === 'ai-engineering' ? 'Dashboards · AI Eng' : 'Dashboards', label]
       });
     }
     this.saveFavorites();
