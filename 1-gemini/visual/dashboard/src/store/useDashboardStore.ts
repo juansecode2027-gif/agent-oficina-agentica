@@ -1,5 +1,10 @@
 import { create } from 'zustand';
-import { AlcancesData, fetchAlcances } from '../lib/DashboardDataSource';
+import {
+  AlcancesData,
+  AiEngIndiceData,
+  fetchAlcances,
+  fetchAiEngIndice,
+} from '../lib/DashboardDataSource';
 
 export type RouteId =
   | 'inicio'
@@ -10,7 +15,19 @@ export type RouteId =
   | 'evals'
   | 'costos'
   | 'enterprise'
+  | 'panel'
+  | 'archivador'
+  | 'decisiones'
+  | 'tablero'
   | 'cicd'
+  | 'memoria'
+  | 'versiones'
+  | 'trazas'
+  | 'avance'
+  | 'calidad'
+  | 'eficiencia'
+  | 'practicas'
+  | 'esfuerzo'
   | 'overview'
   | 'workspaces'
   | 'product'
@@ -28,6 +45,7 @@ export type RouteId =
 
 export type AlcanceId = 'oficina-ai' | 'proyectos';
 export type ModoColor = 'oscuro' | 'claro';
+export type FrameworkMode = 'sin-framework' | 'con-langfuse';
 
 export interface NavTarget {
   route: RouteId | string;
@@ -44,11 +62,14 @@ export interface DashboardState {
   modo: ModoColor;
   departamento: string | null;
   agente: string | null;
+  frameworkMode: FrameworkMode;
   sidebarOpen: boolean;
   searchOpen: boolean;
   searchQuery: string;
   alcancesMeta: AlcancesData | null;
   loadingAlcances: boolean;
+  aiEngIndice: AiEngIndiceData | null;
+  loadingAiEngIndice: boolean;
 
   setActiveRoute: (route: RouteId) => void;
   setAlcance: (alcance: AlcanceId) => void;
@@ -57,6 +78,8 @@ export interface DashboardState {
   setModo: (modo: ModoColor) => void;
   setDepartamento: (departamento: string | null) => void;
   setAgente: (agente: string | null) => void;
+  setFrameworkMode: (mode: FrameworkMode) => void;
+  exitDepartamentoMode: () => void;
   navigateTo: (target: string | NavTarget) => void;
   toggleModo: () => void;
   toggleSidebar: () => void;
@@ -64,7 +87,34 @@ export interface DashboardState {
   setSearchOpen: (open: boolean) => void;
   setSearchQuery: (query: string) => void;
   loadAlcances: () => Promise<void>;
+  loadAiEngIndice: () => Promise<void>;
 }
+
+const GENERAL_VALID_ROUTES = new Set<string>([
+  'inicio',
+  'agentes',
+  'loops',
+  'arnes',
+  'llmops',
+  'evals',
+  'costos',
+  'enterprise',
+  'cicd',
+  'overview',
+  'workspaces',
+  'product',
+  'users',
+  'kanban',
+  'chat',
+  'ai-chat',
+  'forms/basic',
+  'forms/multi-step',
+  'forms/sheet',
+  'forms/advanced',
+  'react-query',
+  'icons',
+  'pro',
+]);
 
 // Helper para leer parámetros iniciales desde la URL, localStorage o preferencias del SO
 const getInitialState = () => {
@@ -77,6 +127,7 @@ const getInitialState = () => {
       modo: 'oscuro' as ModoColor,
       departamento: null,
       agente: null,
+      frameworkMode: 'sin-framework' as FrameworkMode,
       sidebarOpen: false,
     };
   }
@@ -90,6 +141,19 @@ const getInitialState = () => {
   const theme = params.get('theme') || 'astro-vista';
   const departamento = params.get('departamento') || null;
   const agente = params.get('agente') || null;
+
+  let frameworkMode: FrameworkMode = 'sin-framework';
+  const fwParam = params.get('framework');
+  if (fwParam === 'con-langfuse' || fwParam === 'sin-framework') {
+    frameworkMode = fwParam;
+  } else {
+    try {
+      const savedFw = localStorage.getItem('dashboard_ai_eng_framework');
+      if (savedFw === 'con-langfuse' || savedFw === 'sin-framework') {
+        frameworkMode = savedFw;
+      }
+    } catch {}
+  }
 
   // Modo: 1. URL (?modo=), 2. localStorage, 3. Preferencia del sistema
   let modo: ModoColor = 'oscuro';
@@ -119,18 +183,28 @@ const getInitialState = () => {
     root.classList.add('light');
   }
 
-  // Estado del menú lateral: Por defecto false (plegado/cerrado sobre la izquierda del todo)
-  let sidebarOpen = false;
+  // Estado del menú lateral: En modo ai-engineering en escritorio (>= 768px) inicia abierto para ver las fases; en general sigue su preferencia
+  let sidebarOpen = departamento === 'ai-engineering' && window.innerWidth >= 768 ? true : false;
   try {
     const savedSidebar = localStorage.getItem('dashboard_sidebar_abierto');
-    if (savedSidebar !== null) {
+    if (savedSidebar !== null && departamento !== 'ai-engineering') {
       sidebarOpen = savedSidebar === 'true';
     }
   } catch {
     // Ignorar error de localStorage
   }
 
-  return { route: routeParam, alcance, repo, theme, modo, departamento, agente, sidebarOpen };
+  return {
+    route: routeParam,
+    alcance,
+    repo,
+    theme,
+    modo,
+    departamento,
+    agente,
+    frameworkMode,
+    sidebarOpen,
+  };
 };
 
 const initial = getInitialState();
@@ -144,11 +218,14 @@ export const useDashboardStore = create<DashboardState>((set, get) => ({
   modo: initial.modo,
   departamento: initial.departamento,
   agente: initial.agente,
+  frameworkMode: initial.frameworkMode,
   sidebarOpen: initial.sidebarOpen,
   searchOpen: false,
   searchQuery: '',
   alcancesMeta: null,
   loadingAlcances: false,
+  aiEngIndice: null,
+  loadingAiEngIndice: false,
 
   setActiveRoute: (route) => {
     const canonicalRoute = route === 'overview' ? 'inicio' : route;
@@ -182,6 +259,25 @@ export const useDashboardStore = create<DashboardState>((set, get) => ({
   setAgente: (agente) => {
     syncUrl({ agente: agente || undefined });
     set({ agente });
+  },
+  setFrameworkMode: (frameworkMode) => {
+    try {
+      localStorage.setItem('dashboard_ai_eng_framework', frameworkMode);
+    } catch {}
+    set({ frameworkMode });
+  },
+  exitDepartamentoMode: () => {
+    const currentRoute = get().activeRoute;
+    const nextRoute: RouteId = GENERAL_VALID_ROUTES.has(currentRoute) ? currentRoute : 'inicio';
+    if (typeof window !== 'undefined') {
+      const url = new URL(window.location.href);
+      url.searchParams.set('route', nextRoute);
+      url.searchParams.delete('departamento');
+      url.searchParams.delete('dep');
+      url.searchParams.delete('framework');
+      window.history.pushState({}, '', url.toString());
+    }
+    set({ activeRoute: nextRoute, departamento: null });
   },
   navigateTo: (target) => {
     if (typeof target === 'string') {
@@ -231,6 +327,12 @@ export const useDashboardStore = create<DashboardState>((set, get) => ({
     set({ loadingAlcances: true });
     const data = await fetchAlcances();
     set({ alcancesMeta: data, loadingAlcances: false });
+  },
+  loadAiEngIndice: async () => {
+    if (get().aiEngIndice || get().loadingAiEngIndice) return;
+    set({ loadingAiEngIndice: true });
+    const data = await fetchAiEngIndice();
+    set({ aiEngIndice: data, loadingAiEngIndice: false });
   },
 }));
 

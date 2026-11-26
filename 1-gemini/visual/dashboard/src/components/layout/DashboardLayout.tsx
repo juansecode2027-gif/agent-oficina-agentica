@@ -25,11 +25,14 @@ import { FormsAdvancedPage } from '../../pages/FormsAdvancedPage';
 import { ReactQueryPage } from '../../pages/ReactQueryPage';
 import { IconsPage } from '../../pages/IconsPage';
 import { ProPage } from '../../pages/ProPage';
+import { AiEngDashboardPage } from '../../pages/AiEngDashboardPage';
+import { AiEngEsfuerzoPage } from '../../pages/AiEngEsfuerzoPage';
 import { ErrorBoundary } from '../common/ErrorBoundary';
 import { cn } from '../../lib/utils';
 
 export const DashboardLayout: React.FC = () => {
-  const { activeRoute, theme, modo, loadAlcances } = useDashboardStore();
+  const { activeRoute, theme, modo, departamento, loadAlcances } = useDashboardStore();
+  const isAiEngMode = departamento === 'ai-engineering';
 
   useEffect(() => {
     loadAlcances();
@@ -47,6 +50,13 @@ export const DashboardLayout: React.FC = () => {
   }, [modo]);
 
   const renderActivePage = () => {
+    if (isAiEngMode) {
+      if (activeRoute === 'esfuerzo') {
+        return <AiEngEsfuerzoPage />;
+      }
+      return <AiEngDashboardPage routeId={activeRoute} />;
+    }
+
     switch (activeRoute) {
       case 'inicio':
       case 'overview':
@@ -116,7 +126,7 @@ export const DashboardLayout: React.FC = () => {
         <AppHeader />
 
         <main className="flex-1 p-6 overflow-y-auto max-w-7xl w-full mx-auto">
-          <ErrorBoundary key={activeRoute}>
+          <ErrorBoundary key={`${departamento || 'general'}:${activeRoute}`}>
             {renderActivePage()}
           </ErrorBoundary>
         </main>

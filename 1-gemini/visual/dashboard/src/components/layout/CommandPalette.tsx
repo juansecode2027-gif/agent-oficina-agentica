@@ -35,7 +35,11 @@ export const CommandPalette: React.FC = () => {
     setAlcance,
     setRepo,
     alcancesMeta,
+    departamento,
+    aiEngIndice,
   } = useDashboardStore();
+
+  const isAiEngMode = departamento === 'ai-engineering';
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -53,7 +57,22 @@ export const CommandPalette: React.FC = () => {
 
   if (!searchOpen) return null;
 
-  const routes: { id: RouteId; title: string; subtitle: string; icon: React.ComponentType<{ className?: string }> }[] = [
+  const baseRoutes: { id: RouteId; title: string; subtitle: string; icon: React.ComponentType<{ className?: string }> }[] = isAiEngMode
+    ? [
+        ...(aiEngIndice?.dashboards || []).map((d) => ({
+          id: d.ruta as RouteId,
+          title: d.numero === 0 ? d.titulo : `${d.numero} · ${d.titulo}`,
+          subtitle: `AI Engineering · Fase ${d.fase} · ${d.clase}`,
+          icon: Cpu,
+        })),
+        {
+          id: 'esfuerzo' as RouteId,
+          title: 'Σ · Esfuerzo: sin y con framework',
+          subtitle: 'Comparación de piezas por construir a mano vs. Con Langfuse',
+          icon: Sparkles,
+        },
+      ]
+    : [
     // Secciones del Contrato
     { id: 'inicio', title: 'Inicio · Panel de Control', subtitle: 'Franja de accesos y Tablero Overview', icon: LayoutDashboard },
     { id: 'agentes', title: '1 · Agentes', subtitle: 'Catálogo de 12 agentes, shadow router y fichas', icon: Bot },
@@ -81,7 +100,7 @@ export const CommandPalette: React.FC = () => {
     { id: 'pro', title: 'Pro Subscription', subtitle: 'Planes e infraestructura premium', icon: Crown },
   ];
 
-  const filteredRoutes = routes.filter(
+  const filteredRoutes = baseRoutes.filter(
     (s) =>
       s.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
       s.subtitle.toLowerCase().includes(searchQuery.toLowerCase())

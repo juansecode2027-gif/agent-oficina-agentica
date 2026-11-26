@@ -34,6 +34,125 @@ export interface AlcancesData {
   alcances: AlcanceMeta[];
 }
 
+export type OrigenDato = 'real' | 'generador' | 'corridas' | 'framework';
+export type FaseAdlc = 'general' | 'build' | 'test' | 'deploy' | 'monitor' | 'govern';
+export type ClaseDashboard = 'informativo' | 'mixto' | 'accionable';
+
+export interface AiEngDashboardIndexItem {
+  numero: number;
+  ruta: string;
+  titulo: string;
+  fase: FaseAdlc;
+  clase: ClaseDashboard;
+}
+
+export interface AiEngIndiceData {
+  version: number;
+  ejemplo: boolean;
+  departamento: string;
+  dashboards: AiEngDashboardIndexItem[];
+  fuente?: 'real' | 'ejemplo';
+}
+
+export interface AiEngKpi {
+  id: string;
+  etiqueta: string;
+  valor: string | number | null;
+  detalle: string | null;
+  origen: OrigenDato;
+}
+
+export interface ComoSeConstruyePiezaMano {
+  pieza: string;
+  nombre: string;
+  talla: 'S' | 'M' | 'L' | string;
+  existe: boolean;
+}
+
+export interface ComoSeConstruyePiezaFramework {
+  pieza: string;
+  reemplaza: 'si' | 'parcial' | string;
+}
+
+export interface AiEngBloque {
+  id: string;
+  titulo: string;
+  tipo:
+    | 'tabla'
+    | 'barras'
+    | 'kv'
+    | 'lista'
+    | 'texto'
+    | 'vacio'
+    | 'pasos'
+    | 'puestos'
+    | 'avance'
+    | 'practicas'
+    | 'familias';
+  origen: OrigenDato;
+  ancho: 'medio' | 'completo';
+  contenido: any;
+  como_se_construye?: {
+    a_mano: ComoSeConstruyePiezaMano[];
+    con_framework: ComoSeConstruyePiezaFramework[];
+  };
+}
+
+export interface AiEngDashboardPayload {
+  version: number;
+  ejemplo: boolean;
+  generado: string;
+  ruta: string;
+  numero: number;
+  alcance: {
+    id: string;
+    tipo: string;
+    nombre: string;
+    departamento: string;
+  };
+  titulo: string;
+  pregunta: string;
+  fase: FaseAdlc;
+  clase: ClaseDashboard;
+  estado_datos: 'real' | 'parcial' | 'sin-datos';
+  kpis: AiEngKpi[];
+  bloques: AiEngBloque[];
+  fuente?: 'real' | 'ejemplo';
+}
+
+export interface AiEngEsfuerzoPayload {
+  version: number;
+  ejemplo: boolean;
+  ruta: string;
+  titulo: string;
+  puntos_por_talla: Record<string, number>;
+  sin_framework: {
+    puntos: number;
+    piezas_por_construir: {
+      pieza: string;
+      nombre: string;
+      talla: string;
+      lo_da_el_framework: boolean | 'parcial';
+    }[];
+  };
+  con_framework: {
+    puntos: number;
+    reemplaza: string[];
+    en_parte: string[];
+    piezas_propias: {
+      pieza: string;
+      nombre: string;
+      talla: string;
+    }[];
+  };
+  base_comun_puntos: number;
+  ya_existen: {
+    pieza: string;
+    nombre: string;
+  }[];
+  fuente?: 'real' | 'ejemplo';
+}
+
 export interface KPI {
   id: string;
   etiqueta: string;
@@ -189,7 +308,7 @@ export async function fetchSectionData<T = any>(
   }
 
   // 3. Intento: Ejemplo de oficina-ai para esa ruta
-  if (folder !== 'oficina-ai') {
+  if (folder !== 'oficina-ai' && folder !== 'ai-engineering') {
     const fallbackData = await fetchStrictJson<SectionPayload<T>>(
       `/__dashboard/ejemplo/oficina-ai/${rutaId}.json`
     );
@@ -199,6 +318,50 @@ export async function fetchSectionData<T = any>(
   }
 
   return null;
+}
+
+/**
+ * Carga un archivo del alcance `ai-engineering` siguiendo la cascada:
+ * 1. Real (`3-claude/memoria/feed/dashboard/ai-engineering/<file>.json`)
+ * 2. Ejemplo (`2-contrato/datos-ejemplo/dashboard/ai-engineering/<file>.ejemplo.json`)
+ */
+async function fetchAiEngFile<T extends { version: number }>(
+  fileBaseName: string
+): Promise<(T & { fuente: 'real' | 'ejemplo' }) | null> {
+  const forceEjemplo =
+    typeof window !== 'undefined' &&
+    (new URLSearchParams(window.location.search).get('fuente') === 'ejemplo' ||
+      new URLSearchParams(window.location.search).get('ejemplo') === 'true');
+
+  if (!forceEjemplo) {
+    const realData = await fetchStrictJson<T>(
+      `/__dashboard/real/ai-engineering/${fileBaseName}.json`
+    );
+    if (realData) {
+      return { ...realData, fuente: 'real' };
+    }
+  }
+
+  const ejemploData = await fetchStrictJson<T>(
+    `/__dashboard/ejemplo/ai-engineering/${fileBaseName}.json`
+  );
+  if (ejemploData) {
+    return { ...ejemploData, fuente: 'ejemplo' };
+  }
+
+  return null;
+}
+
+export async function fetchAiEngIndice(): Promise<AiEngIndiceData | null> {
+  return fetchAiEngFile<AiEngIndiceData>('indice');
+}
+
+export async function fetchAiEngDashboard(rutaId: string): Promise<AiEngDashboardPayload | null> {
+  return fetchAiEngFile<AiEngDashboardPayload>(rutaId);
+}
+
+export async function fetchAiEngEsfuerzo(): Promise<AiEngEsfuerzoPayload | null> {
+  return fetchAiEngFile<AiEngEsfuerzoPayload>('esfuerzo');
 }
 
 /**

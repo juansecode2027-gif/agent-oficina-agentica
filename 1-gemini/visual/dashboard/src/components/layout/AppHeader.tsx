@@ -23,9 +23,11 @@ export const AppHeader: React.FC = () => {
     setSearchOpen,
     departamento,
     setDepartamento,
+    exitDepartamentoMode,
   } = useDashboardStore();
 
   const isDark = modo === 'oscuro';
+  const isAiEngMode = departamento === 'ai-engineering';
 
   const routeNames: Record<RouteId, string> = {
     inicio: 'Inicio',
@@ -37,7 +39,19 @@ export const AppHeader: React.FC = () => {
     evals: '5 · Evals',
     costos: '6 · Costos',
     enterprise: '7 · Claude Enterprise',
+    panel: '8 · Panel de agentes',
+    archivador: '9 · Archivador',
+    decisiones: '10 · Decisiones',
+    tablero: '11 · Tablero',
     cicd: '12 · Pipeline CI/CD',
+    memoria: '13 · Memoria y Evals',
+    versiones: '14 · Versiones',
+    trazas: '15 · Trazas y alertas',
+    avance: '16 · Avance',
+    calidad: '17 · Calidad contra costo',
+    eficiencia: '18 · Eficiencia',
+    practicas: '19 · Buenas prácticas',
+    esfuerzo: 'Σ · Esfuerzo',
     workspaces: 'Workspaces',
     product: 'Product',
     users: 'Users',
@@ -71,7 +85,7 @@ export const AppHeader: React.FC = () => {
         {/* En móvil (< md) abre el cajón flotante; en escritorio el botón único está sobre la izquierda en AppSidebar */}
         <button
           onClick={toggleSidebar}
-          className="md:hidden p-1.5 rounded-lg text-text-muted hover:text-text hover:bg-surface-2 transition cursor-pointer"
+          className="md:hidden w-10 h-10 flex items-center justify-center rounded-lg text-text-muted hover:text-text hover:bg-surface-2 transition cursor-pointer"
           title="Alternar barra lateral (Ctrl+B)"
           aria-label="Alternar barra lateral"
         >
@@ -91,41 +105,64 @@ export const AppHeader: React.FC = () => {
         </a>
 
         {/* Migas de pan navegables */}
-        <nav aria-label="Migas de pan" className="flex items-center gap-1.5 text-xs">
-          <button
-            onClick={() => setAlcance('oficina-ai')}
-            className="text-text-muted hover:text-text font-medium transition cursor-pointer"
-          >
-            {alcance === 'oficina-ai' ? 'Oficina AI' : 'Proyectos'}
-          </button>
+        {isAiEngMode ? (
+          <nav aria-label="Migas de pan" className="flex items-center gap-1.5 text-xs min-w-0">
+            <button
+              onClick={exitDepartamentoMode}
+              className="text-text-muted hover:text-text font-medium transition cursor-pointer hidden sm:inline"
+              title="Volver al dashboard general"
+            >
+              Oficina AI
+            </button>
+            <ChevronRight className="w-3.5 h-3.5 text-text-faint shrink-0 hidden sm:inline" />
+            <button
+              onClick={() => setActiveRoute('inicio')}
+              className="text-text-muted hover:text-text font-medium transition cursor-pointer truncate max-w-[140px] sm:max-w-none"
+            >
+              AI Engineering
+            </button>
+            <ChevronRight className="w-3.5 h-3.5 text-text-faint shrink-0" />
+            <span className="text-text font-semibold truncate">
+              {routeNames[activeRoute] || activeRoute}
+            </span>
+          </nav>
+        ) : (
+          <nav aria-label="Migas de pan" className="flex items-center gap-1.5 text-xs">
+            <button
+              onClick={() => setAlcance('oficina-ai')}
+              className="text-text-muted hover:text-text font-medium transition cursor-pointer"
+            >
+              {alcance === 'oficina-ai' ? 'Oficina AI' : 'Proyectos'}
+            </button>
 
-          <ChevronRight className="w-3.5 h-3.5 text-text-faint shrink-0" />
+            <ChevronRight className="w-3.5 h-3.5 text-text-faint shrink-0" />
 
-          <button
-            onClick={() => {
-              if ((activeRoute === 'agentes' || activeRoute === 'loops') && departamento) {
-                setDepartamento(null);
-              }
-            }}
-            className={cn(
-              'transition cursor-pointer',
-              departamento
-                ? 'text-text-muted hover:text-text font-medium'
-                : 'text-text font-bold'
+            <button
+              onClick={() => {
+                if ((activeRoute === 'agentes' || activeRoute === 'loops') && departamento) {
+                  setDepartamento(null);
+                }
+              }}
+              className={cn(
+                'transition cursor-pointer',
+                departamento
+                  ? 'text-text-muted hover:text-text font-medium'
+                  : 'text-text font-bold'
+              )}
+            >
+              {routeNames[activeRoute] || activeRoute}
+            </button>
+
+            {(activeRoute === 'agentes' || activeRoute === 'loops') && departamento && (
+              <>
+                <ChevronRight className="w-3.5 h-3.5 text-text-faint shrink-0" />
+                <span className="text-text font-bold">
+                  {deptNames[departamento] || departamento}
+                </span>
+              </>
             )}
-          >
-            {routeNames[activeRoute] || activeRoute}
-          </button>
-
-          {(activeRoute === 'agentes' || activeRoute === 'loops') && departamento && (
-            <>
-              <ChevronRight className="w-3.5 h-3.5 text-text-faint shrink-0" />
-              <span className="text-text font-bold">
-                {deptNames[departamento] || departamento}
-              </span>
-            </>
-          )}
-        </nav>
+          </nav>
+        )}
       </div>
 
       {/* Derecha: Búsqueda ⌘K, Modo Oscuro/Claro, Campana con Decisiones, Menú Usuario */}

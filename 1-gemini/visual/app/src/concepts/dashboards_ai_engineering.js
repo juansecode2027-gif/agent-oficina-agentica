@@ -33,83 +33,103 @@ export const AI_ENG_HEADER_META = {
 const PREGUNTAS_PISO_AI_ENG = [
   {
     numero: 0,
+    ruta: 'inicio',
     pregunta: '¿Cómo va AI Engineering hoy y qué espera mi decisión?'
   },
   {
     numero: 1,
+    ruta: 'agentes',
     pregunta: '¿Quién hace qué en el piso, con qué modelo y cuánto contexto paga?'
   },
   {
     numero: 2,
+    ruta: 'loops',
     pregunta: '¿Cómo corre un encargo por la fábrica?'
   },
   {
     numero: 3,
+    ruta: 'arnes',
     pregunta: '¿Qué topes y permisos protegen a los 12 agentes?'
   },
   {
     numero: 4,
+    ruta: 'llmops',
     pregunta: '¿Qué modelo usa cada paso y dónde se van los tokens?'
   },
   {
     numero: 5,
+    ruta: 'evals',
     pregunta: '¿El piso pasa su examen y no empeora con cada cambio?'
   },
   {
     numero: 6,
+    ruta: 'costos',
     pregunta: '¿Cuánto gasta AI Engineering y cuánto queda del presupuesto?'
   },
   {
     numero: 7,
+    ruta: 'enterprise',
     pregunta: '¿Cuánto costarían los 12 agentes con asientos de Enterprise?'
   },
   {
     numero: 8,
+    ruta: 'panel',
     pregunta: '¿Qué agente trabaja ahora y en qué paso?'
   },
   {
     numero: 9,
+    ruta: 'archivador',
     pregunta: '¿Dónde están los documentos del piso?'
   },
   {
     numero: 10,
+    ruta: 'decisiones',
     pregunta: '¿Qué del piso espera mi aprobación?'
   },
   {
     numero: 11,
+    ruta: 'tablero',
     pregunta: '¿En qué fase va el plan de AI Engineering?'
   },
   {
     numero: 12,
+    ruta: 'cicd',
     pregunta: '¿Pasan las pruebas que tocan al piso?'
   },
   {
     numero: 13,
+    ruta: 'memoria',
     pregunta: '¿Cómo responde el RAG del piso?'
   },
   {
     numero: 14,
+    ruta: 'versiones',
     pregunta: '¿Qué versión de cada pieza del piso está vigente?'
   },
   {
     numero: 15,
+    ruta: 'trazas',
     fasePreferida: 'monitor',
     pregunta: '¿Qué falló en el piso y cuándo se disparó el gasto?'
   },
   {
     numero: 16,
+    ruta: 'avance',
     pregunta: '¿Qué le falta al piso para estar terminado?'
   },
   {
     numero: 17,
+    ruta: 'calidad',
     pregunta: '¿Cuál es el modelo más barato que pasa el examen?'
   },
   {
     numero: 18,
+    ruta: 'eficiencia',
     pregunta: '¿Qué agente gasta más por trabajo aprobado?'
   },
   {
     numero: 19,
+    ruta: 'practicas',
     fallbackName: 'Buenas prácticas',
     fallbackFase: 'govern',
     pregunta: '¿Cuántas de las 63 prácticas cumple el piso?'
@@ -150,15 +170,13 @@ export function buildAiEngDashboardCard(item) {
   const faseId = faseEntry?.fase || item.fallbackFase || 'general';
   const faseMeta = FASES_ADLC.find((f) => f.id === faseId) || FASES_ADLC[0];
 
-  const isPorCrear = base ? Boolean(base.porCrear) : true;
-  const tipo = isPorCrear ? 'nuevo' : 'casa';
-  const clasificacion = getClasificacionDashboard(num, isPorCrear);
+  const isPorCrear = false;
+  const tipo = 'casa';
+  const clasificacion = getClasificacionDashboard(num, false);
 
-  const baseUrl = base?.url || null;
-  const targetUrl =
-    baseUrl && !isPorCrear
-      ? appendDepartamentoParam(baseUrl, AI_ENG_DEPARTAMENTO_ID)
-      : null;
+  const baseUrl =
+    base?.url || `http://localhost:5174/?route=${encodeURIComponent(item.ruta)}`;
+  const targetUrl = appendDepartamentoParam(baseUrl, AI_ENG_DEPARTAMENTO_ID);
 
   const name = base?.name || item.fallbackName || `Dashboard ${num}`;
   const summary = base?.summary || item.pregunta;
@@ -172,15 +190,17 @@ export function buildAiEngDashboardCard(item) {
       number: num,
       id: `dashboard-ai-eng-${num}`,
       name,
-      destText: 'Por crear · AI Engineering',
-      type: 'external_dashboard',
-      porCrear: true,
-      summary,
-      tag: 'Por crear'
+      summary
     }),
     number: num,
     numero: num,
     name,
+    type: 'external_dashboard',
+    route: item.ruta,
+    url: targetUrl,
+    destText: `Dashboard piso · route=${item.ruta}&departamento=ai-engineering`,
+    porCrear: false,
+    tag: 'Ejemplo',
     fase: faseId,
     faseMeta,
     tipo,

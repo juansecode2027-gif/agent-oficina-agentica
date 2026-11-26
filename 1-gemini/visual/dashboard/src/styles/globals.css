@@ -24,6 +24,11 @@
   --color-state-error: var(--state-error);
   --color-state-inactivo: var(--state-inactivo);
 
+  --color-origen-real: var(--origen-real);
+  --color-origen-generador: var(--origen-generador);
+  --color-origen-corridas: var(--origen-corridas);
+  --color-origen-framework: var(--origen-framework);
+
   --color-sel: var(--sel);
   --color-sel-t: var(--sel-t);
 
@@ -87,6 +92,12 @@
     --state-alerta: #a16207;
     --state-error: #dc2626;
     --state-inactivo: #1e40af;
+
+    /* Orígenes del piso (desaturados, contraste AA sobre --surface) */
+    --origen-real: #3a6b4c;
+    --origen-generador: #855814;
+    --origen-corridas: #475d73;
+    --origen-framework: #70489e;
 
     /* Selección */
     --sel: #171717;
@@ -155,6 +166,12 @@
     --state-alerta: #eab308;
     --state-error: #ef4444;
     --state-inactivo: #1e3a8a;
+
+    /* Orígenes del piso (desaturados, contraste AA sobre --surface) */
+    --origen-real: #7bbd93;
+    --origen-generador: #d8a359;
+    --origen-corridas: #8ba3bc;
+    --origen-framework: #b898e3;
 
     /* Selección */
     --sel: #ededed;

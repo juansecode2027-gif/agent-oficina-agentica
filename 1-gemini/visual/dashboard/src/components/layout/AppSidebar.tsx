@@ -21,10 +21,17 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   GitBranch,
+  ArrowLeft,
+  Cpu,
 } from 'lucide-react';
-import { useDashboardStore } from '../../store/useDashboardStore';
+import { useDashboardStore, RouteId } from '../../store/useDashboardStore';
 import { cn } from '../../lib/utils';
 import { fetchSectionData } from '../../lib/DashboardDataSource';
+import {
+  AI_ENG_FASES_ORDEN,
+  AI_ENG_FALLBACK_INDICE,
+  AI_ENG_VIOLET,
+} from '../../lib/aiEngConstants';
 
 export const AppSidebar: React.FC = () => {
   const {
@@ -38,7 +45,19 @@ export const AppSidebar: React.FC = () => {
     sidebarOpen,
     setSidebarOpen,
     toggleSidebar,
+    departamento,
+    exitDepartamentoMode,
+    aiEngIndice,
+    loadAiEngIndice,
   } = useDashboardStore();
+
+  const isAiEngMode = departamento === 'ai-engineering';
+
+  useEffect(() => {
+    if (isAiEngMode) {
+      loadAiEngIndice();
+    }
+  }, [isAiEngMode, loadAiEngIndice]);
 
   const isFormsRoute = activeRoute.startsWith('forms');
 
@@ -163,14 +182,196 @@ export const AppSidebar: React.FC = () => {
 
       <aside
         className={cn(
-          'flex flex-col transition-all duration-200 motion-reduce:transition-none select-none shrink-0 bg-sidebar border-r border-sidebar-border h-screen sticky top-0 font-sans z-40',
-          // En escritorio: 16rem (256px) abierto, 3rem (48px) plegado
-          'hidden md:flex',
-          sidebarOpen ? 'w-64' : 'w-12',
-          // En móvil: cuando está abierto se proyecta como cajón flotante
-          sidebarOpen && 'flex fixed inset-y-0 left-0 w-64 shadow-2xl'
+          'flex flex-col transition-all duration-200 motion-reduce:transition-none select-none shrink-0 bg-sidebar border-r border-sidebar-border h-screen font-sans z-40',
+          // En escritorio (>= md): sticky en el flujo normal (256px abierto, 48px plegado)
+          'hidden md:flex md:sticky md:top-0',
+          sidebarOpen ? 'md:w-64' : 'md:w-12',
+          // Solo en móvil (< md): cuando está abierto se proyecta como cajón flotante
+          sidebarOpen && 'max-md:flex max-md:fixed max-md:inset-y-0 max-md:left-0 max-md:w-64 max-md:shadow-2xl'
         )}
       >
+        {isAiEngMode ? (
+          <>
+            {/* 1. Tarjeta fija superior «AI Engineering y LLMOps · 12 agentes» con línea violeta de 2 px */}
+            <div className="border-b border-sidebar-border relative">
+              <div
+                className="h-[2px] w-full"
+                style={{ backgroundColor: AI_ENG_VIOLET }}
+                aria-hidden="true"
+              />
+              <div className="p-2.5">
+                {sidebarOpen ? (
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-1.5">
+                        <span
+                          className="text-[10px] font-mono font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded border"
+                          style={{
+                            color: AI_ENG_VIOLET,
+                            borderColor: `${AI_ENG_VIOLET}55`,
+                          }}
+                        >
+                          PISO
+                        </span>
+                        <span className="text-xs font-mono text-text-muted">12 agentes</span>
+                      </div>
+                      <div className="text-sm font-semibold text-sidebar-foreground truncate mt-1 leading-tight">
+                        AI Engineering y LLMOps
+                      </div>
+                    </div>
+
+                    <button
+                      onClick={toggleSidebar}
+                      className="w-10 h-10 rounded-md flex items-center justify-center hover:bg-sidebar-accent text-sidebar-foreground/70 hover:text-sidebar-foreground transition-colors cursor-pointer shrink-0"
+                      title="Plegar barra lateral (Ctrl+B)"
+                      aria-label="Plegar barra lateral"
+                    >
+                      <PanelLeftClose className="w-4 h-4" />
+                    </button>
+                  </div>
+                ) : (
+                  <div className="flex flex-col items-center gap-2">
+                    <button
+                      onClick={toggleSidebar}
+                      className="w-10 h-10 rounded-md flex items-center justify-center hover:bg-sidebar-accent text-action transition-colors cursor-pointer"
+                      title="Desplegar barra lateral (Ctrl+B)"
+                      aria-label="Desplegar barra lateral"
+                    >
+                      <PanelLeftOpen className="w-4 h-4" />
+                    </button>
+                    <div
+                      className="w-8 h-8 rounded-lg bg-surface-2 border border-border flex items-center justify-center"
+                      title="AI Engineering y LLMOps · 12 agentes"
+                    >
+                      <Cpu className="w-4 h-4 text-text" />
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* 2. Los 20 dashboards agrupados por fase ADLC */}
+            <div className="flex-1 overflow-y-auto px-2 py-3 space-y-4">
+              {AI_ENG_FASES_ORDEN.map((fase) => {
+                const itemsList = (aiEngIndice?.dashboards || AI_ENG_FALLBACK_INDICE).filter(
+                  (d) => d.fase === fase.id
+                );
+                if (itemsList.length === 0) return null;
+
+                return (
+                  <div key={fase.id} className="space-y-1">
+                    {sidebarOpen ? (
+                      <div className="px-2 pb-0.5 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-text-muted select-none">
+                        <span
+                          className="w-2 h-2 rounded-full shrink-0"
+                          style={{ backgroundColor: fase.colorVar }}
+                        />
+                        <span className="truncate">{fase.nombre}</span>
+                      </div>
+                    ) : (
+                      <div className="flex justify-center py-1" title={fase.nombre}>
+                        <span
+                          className="w-2 h-2 rounded-full"
+                          style={{ backgroundColor: fase.colorVar }}
+                        />
+                      </div>
+                    )}
+
+                    <nav className="space-y-0.5" aria-label={`Dashboards en fase ${fase.nombre}`}>
+                      {itemsList.map((item) => {
+                        const isActive =
+                          activeRoute === item.ruta ||
+                          (item.ruta === 'inicio' && activeRoute === 'overview');
+
+                        return (
+                          <button
+                            key={item.ruta}
+                            onClick={() => {
+                              setActiveRoute(item.ruta as RouteId);
+                              if (typeof window !== 'undefined' && window.innerWidth < 768) {
+                                setSidebarOpen(false);
+                              }
+                            }}
+                            title={`${item.numero} · ${item.titulo}`}
+                            className={cn(
+                              'w-full min-h-[40px] flex items-center gap-2.5 px-2.5 rounded-lg text-xs transition-colors cursor-pointer text-left focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-sidebar-ring',
+                              isActive
+                                ? 'bg-[#F26B21] text-white font-semibold'
+                                : 'text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
+                              !sidebarOpen && 'justify-center px-0'
+                            )}
+                          >
+                            <span
+                              className={cn(
+                                'font-mono tabular-nums text-[11px] shrink-0',
+                                sidebarOpen ? 'w-5 text-right' : 'text-center',
+                                isActive ? 'text-white font-semibold' : 'text-text-muted'
+                              )}
+                            >
+                              {item.numero}
+                            </span>
+                            {sidebarOpen && <span className="truncate flex-1">{item.titulo}</span>}
+                          </button>
+                        );
+                      })}
+                    </nav>
+                  </div>
+                );
+              })}
+
+              {/* 3. Botón separado «Σ Esfuerzo: sin y con framework» */}
+              <div className="pt-2 border-t border-sidebar-border">
+                <button
+                  onClick={() => {
+                    setActiveRoute('esfuerzo');
+                    if (typeof window !== 'undefined' && window.innerWidth < 768) {
+                      setSidebarOpen(false);
+                    }
+                  }}
+                  title="Σ Esfuerzo: sin y con framework"
+                  className={cn(
+                    'w-full min-h-[40px] flex items-center gap-2.5 px-2.5 rounded-lg text-xs transition-colors cursor-pointer text-left focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-sidebar-ring',
+                    activeRoute === 'esfuerzo'
+                      ? 'bg-[#F26B21] text-white font-semibold'
+                      : 'text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
+                    !sidebarOpen && 'justify-center px-0'
+                  )}
+                >
+                  <span
+                    className={cn(
+                      'font-mono font-bold text-xs shrink-0',
+                      sidebarOpen ? 'w-5 text-right' : 'text-center',
+                      activeRoute === 'esfuerzo' ? 'text-white' : 'text-text-muted'
+                    )}
+                  >
+                    Σ
+                  </span>
+                  {sidebarOpen && (
+                    <span className="truncate flex-1 font-medium">
+                      Esfuerzo: sin y con framework
+                    </span>
+                  )}
+                </button>
+              </div>
+            </div>
+
+            {/* 4. Enlace inferior «← Volver al general» */}
+            <div className="p-2 border-t border-sidebar-border mt-auto">
+              <button
+                onClick={exitDepartamentoMode}
+                title="Volver al dashboard general"
+                className={cn(
+                  'w-full min-h-[40px] flex items-center gap-2 px-2.5 rounded-lg text-xs font-medium text-text-muted hover:text-text hover:bg-sidebar-accent transition-colors cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-sidebar-ring',
+                  !sidebarOpen && 'justify-center px-0'
+                )}
+              >
+                <ArrowLeft className="w-4 h-4 shrink-0" />
+                {sidebarOpen && <span>Volver al general</span>}
+              </button>
+            </div>
+          </>
+        ) : (
+          <>
         {/* 1. Selector Superior de Alcance (Oficina AI / Proyectos) + Botón para esconder/mostrar */}
         <div className="p-2 border-b border-sidebar-border relative">
           {sidebarOpen ? (
@@ -652,6 +853,8 @@ export const AppSidebar: React.FC = () => {
             )}
           </div>
         </div>
+          </>
+        )}
       </aside>
     </>
   );
