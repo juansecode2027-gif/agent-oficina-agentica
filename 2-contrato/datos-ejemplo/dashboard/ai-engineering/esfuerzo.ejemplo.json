@@ -1,0 +1,149 @@
+{
+ "version": 1,
+ "ejemplo": true,
+ "ruta": "esfuerzo",
+ "titulo": "Esfuerzo: sin y con framework",
+ "puntos_por_talla": {
+  "S": 1,
+  "M": 3,
+  "L": 8
+ },
+ "sin_framework": {
+  "puntos": 39,
+  "piezas_por_construir": [
+   {
+    "pieza": "gen",
+    "nombre": "Generador dashboard.py (archivos → JSON del contrato)",
+    "talla": "M",
+    "lo_da_el_framework": false
+   },
+   {
+    "pieza": "run",
+    "nombre": "Primeras corridas reales del ejecutor (línea base)",
+    "talla": "M",
+    "lo_da_el_framework": false
+   },
+   {
+    "pieza": "span",
+    "nombre": "Árbol de llamadas: id de cada paso y de su padre, argumentos de herramientas",
+    "talla": "M",
+    "lo_da_el_framework": true
+   },
+   {
+    "pieza": "texto",
+    "nombre": "Guardar entrada y salida de cada llamada, con filtro de secretos",
+    "talla": "L",
+    "lo_da_el_framework": true
+   },
+   {
+    "pieza": "llam",
+    "nombre": "Costo y latencia de cada llamada",
+    "talla": "S",
+    "lo_da_el_framework": true
+   },
+   {
+    "pieza": "anot",
+    "nombre": "Pantalla para calificar salidas y calibrar el juez",
+    "talla": "L",
+    "lo_da_el_framework": true
+   },
+   {
+    "pieza": "comp",
+    "nombre": "Comparar respuestas y experimentos lado a lado",
+    "talla": "M",
+    "lo_da_el_framework": true
+   },
+   {
+    "pieza": "git",
+    "nombre": "Lector de Git y GitHub (merges, tiempos del pipeline)",
+    "talla": "S",
+    "lo_da_el_framework": false
+   },
+   {
+    "pieza": "vers",
+    "nombre": "Registro de versiones y aprobaciones (A91 sobre registro.py)",
+    "talla": "M",
+    "lo_da_el_framework": false
+   },
+   {
+    "pieza": "busc",
+    "nombre": "Buscador de trazas",
+    "talla": "M",
+    "lo_da_el_framework": true
+   },
+   {
+    "pieza": "alert",
+    "nombre": "Alertas automáticas (reglas y aviso)",
+    "talla": "M",
+    "lo_da_el_framework": "parcial"
+   }
+  ]
+ },
+ "con_framework": {
+  "puntos": 20,
+  "reemplaza": [
+   "span",
+   "texto",
+   "llam",
+   "anot",
+   "comp",
+   "busc"
+  ],
+  "en_parte": [
+   "alert"
+  ],
+  "piezas_propias": [
+   {
+    "pieza": "sdk",
+    "nombre": "Instrumentar el ejecutor con el SDK de Langfuse",
+    "talla": "M"
+   },
+   {
+    "pieza": "doble",
+    "nombre": "Escribir a los dos lados y leer de vuelta su API para el dashboard general",
+    "talla": "M"
+   },
+   {
+    "pieza": "cuenta",
+    "nombre": "Cuenta en la nube gratis, llaves fuera del repo, retención",
+    "talla": "S"
+   },
+   {
+    "pieza": "mask",
+    "nombre": "Enmascarar secretos antes de enviar contenido",
+    "talla": "S"
+   }
+  ]
+ },
+ "base_comun_puntos": 10,
+ "ya_existen": [
+  {
+   "pieza": "hist",
+   "nombre": "Historial por corrida (historial.py)"
+  },
+  {
+   "pieza": "traz",
+   "nombre": "Trazas por paso: tokens, tiempo, modelo (trazas.py)"
+  },
+  {
+   "pieza": "router",
+   "nombre": "Router en sombra"
+  },
+  {
+   "pieza": "esc",
+   "nombre": "Escáner de las 63 prácticas"
+  },
+  {
+   "pieza": "cons",
+   "nombre": "Contador de sesiones de Claude Code (consumo_claude_code.py)"
+  },
+  {
+   "pieza": "enter",
+   "nombre": "Simulador de asientos Enterprise"
+  },
+  {
+   "pieza": "idx",
+   "nombre": "Indexador del Archivador"
+  }
+ ]
+}

@@ -1,0 +1,686 @@
+{
+ "version": 1,
+ "ejemplo": true,
+ "generado": "2026-11-26T00:00:00-05:00",
+ "ruta": "practicas",
+ "numero": 19,
+ "alcance": {
+  "id": "ai-engineering",
+  "tipo": "departamento",
+  "nombre": "AI Engineering y LLMOps",
+  "departamento": "ai-engineering"
+ },
+ "titulo": "Buenas prácticas",
+ "pregunta": "¿Cuántas de las 63 prácticas cumple el piso?",
+ "fase": "govern",
+ "clase": "accionable",
+ "estado_datos": "parcial",
+ "kpis": [
+  {
+   "id": "cumplimiento-ponderado",
+   "etiqueta": "Cumplimiento ponderado",
+   "valor": "44,5 %",
+   "detalle": "medido sobre el proyecto",
+   "origen": "real"
+  },
+  {
+   "id": "obligatorias-en-falla",
+   "etiqueta": "Obligatorias en falla",
+   "valor": "2",
+   "detalle": "40 y 59",
+   "origen": "real"
+  },
+  {
+   "id": "parciales",
+   "etiqueta": "Parciales",
+   "valor": "20",
+   "detalle": null,
+   "origen": "real"
+  },
+  {
+   "id": "no-aplican-hoy",
+   "etiqueta": "No aplican hoy",
+   "valor": "5",
+   "detalle": null,
+   "origen": "real"
+  }
+ ],
+ "bloques": [
+  {
+   "id": "resumen-de-las-63",
+   "titulo": "Resumen de las 63",
+   "tipo": "practicas",
+   "origen": "real",
+   "ancho": "medio",
+   "contenido": {
+    "resumen": {
+     "cumple": 26,
+     "parcial": 20,
+     "falla": 12,
+     "no-aplica": 5
+    },
+    "cumplimiento_ponderado": 0.445,
+    "medido_sobre": "proyecto"
+   },
+   "como_se_construye": {
+    "a_mano": [
+     {
+      "pieza": "esc",
+      "nombre": "Escáner de las 63 prácticas",
+      "talla": "M",
+      "existe": true
+     },
+     {
+      "pieza": "gen",
+      "nombre": "Generador dashboard.py (archivos → JSON del contrato)",
+      "talla": "M",
+      "existe": false
+     }
+    ],
+    "con_framework": []
+   }
+  },
+  {
+   "id": "las-63-practicas-por-familia",
+   "titulo": "Las 63 prácticas por familia",
+   "tipo": "familias",
+   "origen": "real",
+   "ancho": "completo",
+   "contenido": {
+    "familias": [
+     "Diseño",
+     "Prompts",
+     "Evaluación",
+     "Observabilidad",
+     "Costos",
+     "Confiabilidad",
+     "Seguridad",
+     "RAG",
+     "Despliegue",
+     "Equipo"
+    ],
+    "practicas": [
+     {
+      "n": 1,
+      "nombre": "Define la tarea antes que el modelo",
+      "familia": "Diseño",
+      "prioridad": "Obligatoria",
+      "estado": "cumple",
+      "langfuse_ayuda": false
+     },
+     {
+      "n": 2,
+      "nombre": "Empieza simple (cadena antes que agente)",
+      "familia": "Diseño",
+      "prioridad": "Recomendada",
+      "estado": "cumple",
+      "langfuse_ayuda": false
+     },
+     {
+      "n": 3,
+      "nombre": "Separa la lógica del prompt",
+      "familia": "Diseño",
+      "prioridad": "Obligatoria",
+      "estado": "cumple",
+      "langfuse_ayuda": false
+     },
+     {
+      "n": 4,
+      "nombre": "Diseña con estado explícito",
+      "familia": "Diseño",
+      "prioridad": "Recomendada",
+      "estado": "cumple",
+      "langfuse_ayuda": false
+     },
+     {
+      "n": 5,
+      "nombre": "Pide salidas estructuradas",
+      "familia": "Diseño",
+      "prioridad": "Obligatoria",
+      "estado": "cumple",
+      "langfuse_ayuda": false
+     },
+     {
+      "n": 6,
+      "nombre": "Que cada pieza haga una sola cosa",
+      "familia": "Diseño",
+      "prioridad": "Recomendada",
+      "estado": "cumple",
+      "langfuse_ayuda": false
+     },
+     {
+      "n": 7,
+      "nombre": "Abstrae al proveedor",
+      "familia": "Diseño",
+      "prioridad": "Según el proyecto",
+      "estado": "no-aplica",
+      "langfuse_ayuda": false
+     },
+     {
+      "n": 8,
+      "nombre": "Versiona cada prompt",
+      "familia": "Prompts",
+      "prioridad": "Obligatoria",
+      "estado": "parcial",
+      "langfuse_ayuda": true
+     },
+     {
+      "n": 9,
+      "nombre": "Etiqueta los entornos",
+      "familia": "Prompts",
+      "prioridad": "Recomendada",
+      "estado": "parcial",
+      "langfuse_ayuda": false
+     },
+     {
+      "n": 10,
+      "nombre": "Usa plantillas con variables",
+      "familia": "Prompts",
+      "prioridad": "Recomendada",
+      "estado": "cumple",
+      "langfuse_ayuda": false
+     },
+     {
+      "n": 11,
+      "nombre": "Da ejemplos dentro del prompt (few-shot)",
+      "familia": "Prompts",
+      "prioridad": "Recomendada",
+      "estado": "falla",
+      "langfuse_ayuda": false
+     },
+     {
+      "n": 12,
+      "nombre": "Separa instrucciones de datos",
+      "familia": "Prompts",
+      "prioridad": "Recomendada",
+      "estado": "parcial",
+      "langfuse_ayuda": false
+     },
+     {
+      "n": 13,
+      "nombre": "Documenta el porqué de cada regla",
+      "familia": "Prompts",
+      "prioridad": "Recomendada",
+      "estado": "cumple",
+      "langfuse_ayuda": false
+     },
+     {
+      "n": 14,
+      "nombre": "Arma un dataset de evaluación (golden dataset)",
+      "familia": "Evaluación",
+      "prioridad": "Obligatoria",
+      "estado": "parcial",
+      "langfuse_ayuda": false
+     },
+     {
+      "n": 15,
+      "nombre": "Incluye casos difíciles (edge cases)",
+      "familia": "Evaluación",
+      "prioridad": "Recomendada",
+      "estado": "falla",
+      "langfuse_ayuda": false
+     },
+     {
+      "n": 16,
+      "nombre": "Combina tipos de evaluador",
+      "familia": "Evaluación",
+      "prioridad": "Recomendada",
+      "estado": "cumple",
+      "langfuse_ayuda": false
+     },
+     {
+      "n": 17,
+      "nombre": "Usa rúbricas concretas",
+      "familia": "Evaluación",
+      "prioridad": "Recomendada",
+      "estado": "cumple",
+      "langfuse_ayuda": false
+     },
+     {
+      "n": 18,
+      "nombre": "Calibra al juez",
+      "familia": "Evaluación",
+      "prioridad": "Según el proyecto",
+      "estado": "falla",
+      "langfuse_ayuda": true
+     },
+     {
+      "n": 19,
+      "nombre": "Evalúa offline y online",
+      "familia": "Evaluación",
+      "prioridad": "Según el proyecto",
+      "estado": "parcial",
+      "langfuse_ayuda": true
+     },
+     {
+      "n": 20,
+      "nombre": "Pruebas de regresión en cada cambio (regression testing)",
+      "familia": "Evaluación",
+      "prioridad": "Obligatoria",
+      "estado": "parcial",
+      "langfuse_ayuda": false
+     },
+     {
+      "n": 21,
+      "nombre": "Evalúa la trayectoria de los agentes (trajectory evaluation)",
+      "familia": "Evaluación",
+      "prioridad": "Según el proyecto",
+      "estado": "falla",
+      "langfuse_ayuda": true
+     },
+     {
+      "n": 22,
+      "nombre": "Haz crecer el dataset con producción (data flywheel)",
+      "familia": "Evaluación",
+      "prioridad": "Recomendada",
+      "estado": "falla",
+      "langfuse_ayuda": true
+     },
+     {
+      "n": 23,
+      "nombre": "Traza todo (tracing)",
+      "familia": "Observabilidad",
+      "prioridad": "Obligatoria",
+      "estado": "cumple",
+      "langfuse_ayuda": false
+     },
+     {
+      "n": 24,
+      "nombre": "Usa trazas anidadas (spans)",
+      "familia": "Observabilidad",
+      "prioridad": "Recomendada",
+      "estado": "parcial",
+      "langfuse_ayuda": true
+     },
+     {
+      "n": 25,
+      "nombre": "Agrega metadatos",
+      "familia": "Observabilidad",
+      "prioridad": "Recomendada",
+      "estado": "cumple",
+      "langfuse_ayuda": false
+     },
+     {
+      "n": 26,
+      "nombre": "Agrupa por sesión (sessions / threads)",
+      "familia": "Observabilidad",
+      "prioridad": "Recomendada",
+      "estado": "cumple",
+      "langfuse_ayuda": false
+     },
+     {
+      "n": 27,
+      "nombre": "Captura feedback del usuario (user feedback scores)",
+      "familia": "Observabilidad",
+      "prioridad": "Según el proyecto",
+      "estado": "parcial",
+      "langfuse_ayuda": true
+     },
+     {
+      "n": 28,
+      "nombre": "Arma un dashboard de métricas clave",
+      "familia": "Observabilidad",
+      "prioridad": "Recomendada",
+      "estado": "parcial",
+      "langfuse_ayuda": true
+     },
+     {
+      "n": 29,
+      "nombre": "Usa el modelo más barato que pase tus evals",
+      "familia": "Costos",
+      "prioridad": "Recomendada",
+      "estado": "parcial",
+      "langfuse_ayuda": false
+     },
+     {
+      "n": 30,
+      "nombre": "Enruta por dificultad (model routing)",
+      "familia": "Costos",
+      "prioridad": "Según el proyecto",
+      "estado": "parcial",
+      "langfuse_ayuda": false
+     },
+     {
+      "n": 31,
+      "nombre": "Cachea",
+      "familia": "Costos",
+      "prioridad": "Según el proyecto",
+      "estado": "cumple",
+      "langfuse_ayuda": false
+     },
+     {
+      "n": 32,
+      "nombre": "Controla el contexto (context window management)",
+      "familia": "Costos",
+      "prioridad": "Recomendada",
+      "estado": "cumple",
+      "langfuse_ayuda": false
+     },
+     {
+      "n": 33,
+      "nombre": "Pon presupuestos y alertas",
+      "familia": "Costos",
+      "prioridad": "Recomendada",
+      "estado": "parcial",
+      "langfuse_ayuda": false
+     },
+     {
+      "n": 34,
+      "nombre": "Usa streaming",
+      "familia": "Costos",
+      "prioridad": "Según el proyecto",
+      "estado": "no-aplica",
+      "langfuse_ayuda": false
+     },
+     {
+      "n": 35,
+      "nombre": "Procesa en lote lo no urgente (batch API)",
+      "familia": "Costos",
+      "prioridad": "Según el proyecto",
+      "estado": "no-aplica",
+      "langfuse_ayuda": false
+     },
+     {
+      "n": 36,
+      "nombre": "Reintentos con espera creciente (retries + exponential backoff)",
+      "familia": "Confiabilidad",
+      "prioridad": "Obligatoria",
+      "estado": "parcial",
+      "langfuse_ayuda": false
+     },
+     {
+      "n": 37,
+      "nombre": "Ten un modelo de respaldo (fallbacks)",
+      "familia": "Confiabilidad",
+      "prioridad": "Recomendada",
+      "estado": "falla",
+      "langfuse_ayuda": false
+     },
+     {
+      "n": 38,
+      "nombre": "Pon timeouts y máximo de pasos",
+      "familia": "Confiabilidad",
+      "prioridad": "Obligatoria",
+      "estado": "cumple",
+      "langfuse_ayuda": false
+     },
+     {
+      "n": 39,
+      "nombre": "Valida la salida y repárala (output parsing + retry)",
+      "familia": "Confiabilidad",
+      "prioridad": "Recomendada",
+      "estado": "cumple",
+      "langfuse_ayuda": false
+     },
+     {
+      "n": 40,
+      "nombre": "Fija la versión del modelo (model pinning)",
+      "familia": "Confiabilidad",
+      "prioridad": "Obligatoria",
+      "estado": "falla",
+      "langfuse_ayuda": false
+     },
+     {
+      "n": 41,
+      "nombre": "Degrada con gracia (graceful degradation)",
+      "familia": "Confiabilidad",
+      "prioridad": "Recomendada",
+      "estado": "parcial",
+      "langfuse_ayuda": false
+     },
+     {
+      "n": 42,
+      "nombre": "Defiéndete del prompt injection",
+      "familia": "Seguridad",
+      "prioridad": "Obligatoria",
+      "estado": "parcial",
+      "langfuse_ayuda": false
+     },
+     {
+      "n": 43,
+      "nombre": "Mínimo privilegio en herramientas",
+      "familia": "Seguridad",
+      "prioridad": "Obligatoria",
+      "estado": "cumple",
+      "langfuse_ayuda": false
+     },
+     {
+      "n": 44,
+      "nombre": "Humano en el bucle para acciones sensibles (human-in-the-loop)",
+      "familia": "Seguridad",
+      "prioridad": "Obligatoria",
+      "estado": "cumple",
+      "langfuse_ayuda": false
+     },
+     {
+      "n": 45,
+      "nombre": "Filtra entrada y salida (input/output guardrails)",
+      "familia": "Seguridad",
+      "prioridad": "Recomendada",
+      "estado": "parcial",
+      "langfuse_ayuda": false
+     },
+     {
+      "n": 46,
+      "nombre": "Protege datos sensibles en las trazas (masking / redaction)",
+      "familia": "Seguridad",
+      "prioridad": "Obligatoria",
+      "estado": "parcial",
+      "langfuse_ayuda": true
+     },
+     {
+      "n": 47,
+      "nombre": "Gestiona bien los secretos",
+      "familia": "Seguridad",
+      "prioridad": "Obligatoria",
+      "estado": "cumple",
+      "langfuse_ayuda": false
+     },
+     {
+      "n": 48,
+      "nombre": "Haz red teaming",
+      "familia": "Seguridad",
+      "prioridad": "Según el proyecto",
+      "estado": "falla",
+      "langfuse_ayuda": false
+     },
+     {
+      "n": 49,
+      "nombre": "Evalúa la recuperación por separado de la generación",
+      "familia": "RAG",
+      "prioridad": "Según el proyecto",
+      "estado": "cumple",
+      "langfuse_ayuda": false
+     },
+     {
+      "n": 50,
+      "nombre": "Cuida el chunking",
+      "familia": "RAG",
+      "prioridad": "Según el proyecto",
+      "estado": "cumple",
+      "langfuse_ayuda": false
+     },
+     {
+      "n": 51,
+      "nombre": "Mide la fidelidad (faithfulness / groundedness)",
+      "familia": "RAG",
+      "prioridad": "Según el proyecto",
+      "estado": "falla",
+      "langfuse_ayuda": false
+     },
+     {
+      "n": 52,
+      "nombre": "Mantén el índice actualizado",
+      "familia": "RAG",
+      "prioridad": "Según el proyecto",
+      "estado": "cumple",
+      "langfuse_ayuda": false
+     },
+     {
+      "n": 53,
+      "nombre": "Cita las fuentes en la respuesta",
+      "familia": "RAG",
+      "prioridad": "Según el proyecto",
+      "estado": "cumple",
+      "langfuse_ayuda": false
+     },
+     {
+      "n": 54,
+      "nombre": "Integración continua para LLM",
+      "familia": "Despliegue",
+      "prioridad": "Recomendada",
+      "estado": "parcial",
+      "langfuse_ayuda": false
+     },
+     {
+      "n": 55,
+      "nombre": "Despliegue gradual (canary / A/B testing)",
+      "familia": "Despliegue",
+      "prioridad": "Según el proyecto",
+      "estado": "no-aplica",
+      "langfuse_ayuda": false
+     },
+     {
+      "n": 56,
+      "nombre": "Separa los entornos",
+      "familia": "Despliegue",
+      "prioridad": "Obligatoria",
+      "estado": "parcial",
+      "langfuse_ayuda": false
+     },
+     {
+      "n": 57,
+      "nombre": "Versiona todo junto (reproducibility)",
+      "familia": "Despliegue",
+      "prioridad": "Recomendada",
+      "estado": "parcial",
+      "langfuse_ayuda": false
+     },
+     {
+      "n": 58,
+      "nombre": "Vigila la deriva (drift monitoring)",
+      "familia": "Despliegue",
+      "prioridad": "Según el proyecto",
+      "estado": "no-aplica",
+      "langfuse_ayuda": false
+     },
+     {
+      "n": 59,
+      "nombre": "Revisa trazas reales cada semana (error analysis)",
+      "familia": "Equipo",
+      "prioridad": "Obligatoria",
+      "estado": "falla",
+      "langfuse_ayuda": true
+     },
+     {
+      "n": 60,
+      "nombre": "Clasifica los errores por tipo",
+      "familia": "Equipo",
+      "prioridad": "Recomendada",
+      "estado": "falla",
+      "langfuse_ayuda": true
+     },
+     {
+      "n": 61,
+      "nombre": "Documenta las decisiones",
+      "familia": "Equipo",
+      "prioridad": "Según el proyecto",
+      "estado": "cumple",
+      "langfuse_ayuda": false
+     },
+     {
+      "n": 62,
+      "nombre": "Define dueños",
+      "familia": "Equipo",
+      "prioridad": "Según el proyecto",
+      "estado": "cumple",
+      "langfuse_ayuda": false
+     },
+     {
+      "n": 63,
+      "nombre": "Mide el impacto de negocio, no solo métricas técnicas",
+      "familia": "Equipo",
+      "prioridad": "Recomendada",
+      "estado": "falla",
+      "langfuse_ayuda": false
+     }
+    ]
+   },
+   "como_se_construye": {
+    "a_mano": [
+     {
+      "pieza": "esc",
+      "nombre": "Escáner de las 63 prácticas",
+      "talla": "M",
+      "existe": true
+     },
+     {
+      "pieza": "gen",
+      "nombre": "Generador dashboard.py (archivos → JSON del contrato)",
+      "talla": "M",
+      "existe": false
+     }
+    ],
+    "con_framework": []
+   }
+  },
+  {
+   "id": "que-resolver-primero",
+   "titulo": "Qué resolver primero",
+   "tipo": "lista",
+   "origen": "real",
+   "ancho": "medio",
+   "contenido": {
+    "items": [
+     "40 · versión exacta de modelo (junto con A91)",
+     "59 · obligatoria en falla",
+     "Los parciales de observabilidad cuando haya corridas"
+    ]
+   },
+   "como_se_construye": {
+    "a_mano": [
+     {
+      "pieza": "esc",
+      "nombre": "Escáner de las 63 prácticas",
+      "talla": "M",
+      "existe": true
+     },
+     {
+      "pieza": "gen",
+      "nombre": "Generador dashboard.py (archivos → JSON del contrato)",
+      "talla": "M",
+      "existe": false
+     }
+    ],
+    "con_framework": []
+   }
+  },
+  {
+   "id": "escaner-en-cada-cambio",
+   "titulo": "Escáner en cada cambio",
+   "tipo": "vacio",
+   "origen": "generador",
+   "ancho": "medio",
+   "contenido": {
+    "que_mostrara": "Correr el escáner en el pipeline."
+   },
+   "como_se_construye": {
+    "a_mano": [
+     {
+      "pieza": "esc",
+      "nombre": "Escáner de las 63 prácticas",
+      "talla": "M",
+      "existe": true
+     },
+     {
+      "pieza": "git",
+      "nombre": "Lector de Git y GitHub (merges, tiempos del pipeline)",
+      "talla": "S",
+      "existe": false
+     }
+    ],
+    "con_framework": []
+   }
+  }
+ ]
+}

@@ -1,0 +1,560 @@
+{
+ "version": 1,
+ "ejemplo": true,
+ "generado": "2026-11-26T00:00:00-05:00",
+ "ruta": "llmops",
+ "numero": 4,
+ "alcance": {
+  "id": "ai-engineering",
+  "tipo": "departamento",
+  "nombre": "AI Engineering y LLMOps",
+  "departamento": "ai-engineering"
+ },
+ "titulo": "LLM / LLMOps",
+ "pregunta": "¿Qué modelo usa cada paso y dónde se van los tokens?",
+ "fase": "monitor",
+ "clase": "mixto",
+ "estado_datos": "parcial",
+ "kpis": [
+  {
+   "id": "router",
+   "etiqueta": "Router",
+   "valor": "sombra",
+   "detalle": "decide y anota, no cambia nada",
+   "origen": "real"
+  },
+  {
+   "id": "ahorro-posible-del-router",
+   "etiqueta": "Ahorro posible del router",
+   "valor": null,
+   "detalle": null,
+   "origen": "corridas"
+  },
+  {
+   "id": "tiempo-por-paso-mediana",
+   "etiqueta": "Tiempo por paso (mediana)",
+   "valor": null,
+   "detalle": null,
+   "origen": "corridas"
+  },
+  {
+   "id": "eventos-en-trazas",
+   "etiqueta": "Eventos en trazas",
+   "valor": null,
+   "detalle": "trazas encendidas (A37)",
+   "origen": "corridas"
+  }
+ ],
+ "bloques": [
+  {
+   "id": "modelo-por-agente-ficha",
+   "titulo": "Modelo por agente: ficha",
+   "tipo": "tabla",
+   "origen": "real",
+   "ancho": "completo",
+   "contenido": {
+    "columnas": [
+     "Agente",
+     "Ficha",
+     "Router"
+    ],
+    "filas": [
+     [
+      "Líder AI Engineering y LLMOps",
+      "opus",
+      "—"
+     ],
+     [
+      "Analista de IA",
+      "sonnet",
+      "—"
+     ],
+     [
+      "Ingeniero de trazas y mejora",
+      "sonnet",
+      "—"
+     ],
+     [
+      "Ingeniero de orquestación",
+      "sonnet",
+      "—"
+     ],
+     [
+      "Evaluador de IA",
+      "sonnet",
+      "—"
+     ],
+     [
+      "Arquitecto de agentes y orquestación",
+      "opus",
+      "—"
+     ],
+     [
+      "Ingeniero de modelo y costo",
+      "sonnet",
+      "—"
+     ],
+     [
+      "Ingeniero de memoria y RAG",
+      "sonnet",
+      "—"
+     ],
+     [
+      "Ingeniero de arnés",
+      "sonnet",
+      "—"
+     ],
+     [
+      "Ingeniero de herramientas y permisos",
+      "sonnet",
+      "—"
+     ],
+     [
+      "Revisor de seguridad y costos de IA",
+      "opus",
+      "—"
+     ],
+     [
+      "Ingeniero de prompts",
+      "sonnet",
+      "—"
+     ]
+    ]
+   },
+   "como_se_construye": {
+    "a_mano": [
+     {
+      "pieza": "gen",
+      "nombre": "Generador dashboard.py (archivos → JSON del contrato)",
+      "talla": "M",
+      "existe": false
+     }
+    ],
+    "con_framework": []
+   }
+  },
+  {
+   "id": "router-pasos-que-sobran-y-su-costo",
+   "titulo": "Router: pasos que sobran y su costo",
+   "tipo": "vacio",
+   "origen": "corridas",
+   "ancho": "medio",
+   "contenido": {
+    "que_mostrara": "Reglas 0.1.0. Pasos que sobraban, sus tokens y su costo."
+   },
+   "como_se_construye": {
+    "a_mano": [
+     {
+      "pieza": "gen",
+      "nombre": "Generador dashboard.py (archivos → JSON del contrato)",
+      "talla": "M",
+      "existe": false
+     },
+     {
+      "pieza": "router",
+      "nombre": "Router en sombra",
+      "talla": "M",
+      "existe": true
+     },
+     {
+      "pieza": "run",
+      "nombre": "Primeras corridas reales del ejecutor (línea base)",
+      "talla": "M",
+      "existe": false
+     }
+    ],
+    "con_framework": []
+   }
+  },
+  {
+   "id": "latencia-por-paso-mediana-y-p95",
+   "titulo": "Latencia por paso (mediana y p95)",
+   "tipo": "vacio",
+   "origen": "corridas",
+   "ancho": "medio",
+   "contenido": {
+    "que_mostrara": "Por paso, desde las trazas propias."
+   },
+   "como_se_construye": {
+    "a_mano": [
+     {
+      "pieza": "gen",
+      "nombre": "Generador dashboard.py (archivos → JSON del contrato)",
+      "talla": "M",
+      "existe": false
+     },
+     {
+      "pieza": "traz",
+      "nombre": "Trazas por paso: tokens, tiempo, modelo (trazas.py)",
+      "talla": "M",
+      "existe": true
+     },
+     {
+      "pieza": "run",
+      "nombre": "Primeras corridas reales del ejecutor (línea base)",
+      "talla": "M",
+      "existe": false
+     }
+    ],
+    "con_framework": []
+   }
+  },
+  {
+   "id": "latencia-y-tokens-por-llamada",
+   "titulo": "Latencia y tokens por llamada",
+   "tipo": "vacio",
+   "origen": "framework",
+   "ancho": "medio",
+   "contenido": {
+    "que_mostrara": "Cada llamada al modelo por separado."
+   },
+   "como_se_construye": {
+    "a_mano": [
+     {
+      "pieza": "span",
+      "nombre": "Árbol de llamadas: id de cada paso y de su padre, argumentos de herramientas",
+      "talla": "M",
+      "existe": false
+     },
+     {
+      "pieza": "llam",
+      "nombre": "Costo y latencia de cada llamada",
+      "talla": "S",
+      "existe": false
+     }
+    ],
+    "con_framework": [
+     {
+      "pieza": "span",
+      "reemplaza": "si"
+     },
+     {
+      "pieza": "llam",
+      "reemplaza": "si"
+     }
+    ]
+   }
+  },
+  {
+   "id": "aciertos-de-cache-por-llamada",
+   "titulo": "Aciertos de caché por llamada",
+   "tipo": "vacio",
+   "origen": "framework",
+   "ancho": "medio",
+   "contenido": {
+    "que_mostrara": "Lectura y escritura de caché por llamada."
+   },
+   "como_se_construye": {
+    "a_mano": [
+     {
+      "pieza": "span",
+      "nombre": "Árbol de llamadas: id de cada paso y de su padre, argumentos de herramientas",
+      "talla": "M",
+      "existe": false
+     },
+     {
+      "pieza": "llam",
+      "nombre": "Costo y latencia de cada llamada",
+      "talla": "S",
+      "existe": false
+     }
+    ],
+    "con_framework": [
+     {
+      "pieza": "span",
+      "reemplaza": "si"
+     },
+     {
+      "pieza": "llam",
+      "reemplaza": "si"
+     }
+    ]
+   }
+  },
+  {
+   "id": "versionado",
+   "titulo": "Versionado",
+   "tipo": "kv",
+   "origen": "real",
+   "ancho": "medio",
+   "contenido": {
+    "filas": [
+     {
+      "clave": "Fichas",
+      "valor": "12"
+     },
+     {
+      "clave": "Rúbricas",
+      "valor": "7"
+     },
+     {
+      "clave": "Grafos",
+      "valor": "1"
+     },
+     {
+      "clave": "Aprobadas",
+      "valor": "0"
+     }
+    ]
+   },
+   "como_se_construye": {
+    "a_mano": [
+     {
+      "pieza": "gen",
+      "nombre": "Generador dashboard.py (archivos → JSON del contrato)",
+      "talla": "M",
+      "existe": false
+     }
+    ],
+    "con_framework": []
+   }
+  },
+  {
+   "id": "checklist-llmops-m1-m2-m3-l1-l4-l5-l6",
+   "titulo": "Checklist LLMOps (M1, M2, M3, L1, L4, L5, L6)",
+   "tipo": "lista",
+   "origen": "generador",
+   "ancho": "medio",
+   "contenido": {
+    "items": [
+     "M1 Elección y enrutamiento de modelos",
+     "M2 Prompts por rol",
+     "M3 Determinismo",
+     "L1 Observabilidad",
+     "L4 Costo y latencia",
+     "L5 Monitoreo y feedback",
+     "L6 Versionado"
+    ]
+   },
+   "como_se_construye": {
+    "a_mano": [
+     {
+      "pieza": "gen",
+      "nombre": "Generador dashboard.py (archivos → JSON del contrato)",
+      "talla": "M",
+      "existe": false
+     }
+    ],
+    "con_framework": []
+   }
+  },
+  {
+   "id": "practicas-de-este-dashboard-observabilidad-costo",
+   "titulo": "Prácticas de este dashboard: Observabilidad, Costos y Confiabilidad",
+   "tipo": "familias",
+   "origen": "real",
+   "ancho": "completo",
+   "contenido": {
+    "familias": [
+     "Observabilidad",
+     "Costos",
+     "Confiabilidad"
+    ],
+    "practicas": [
+     {
+      "n": 23,
+      "nombre": "Traza todo (tracing)",
+      "familia": "Observabilidad",
+      "prioridad": "Obligatoria",
+      "estado": "cumple",
+      "langfuse_ayuda": false
+     },
+     {
+      "n": 24,
+      "nombre": "Usa trazas anidadas (spans)",
+      "familia": "Observabilidad",
+      "prioridad": "Recomendada",
+      "estado": "parcial",
+      "langfuse_ayuda": true
+     },
+     {
+      "n": 25,
+      "nombre": "Agrega metadatos",
+      "familia": "Observabilidad",
+      "prioridad": "Recomendada",
+      "estado": "cumple",
+      "langfuse_ayuda": false
+     },
+     {
+      "n": 26,
+      "nombre": "Agrupa por sesión (sessions / threads)",
+      "familia": "Observabilidad",
+      "prioridad": "Recomendada",
+      "estado": "cumple",
+      "langfuse_ayuda": false
+     },
+     {
+      "n": 27,
+      "nombre": "Captura feedback del usuario (user feedback scores)",
+      "familia": "Observabilidad",
+      "prioridad": "Según el proyecto",
+      "estado": "parcial",
+      "langfuse_ayuda": true
+     },
+     {
+      "n": 28,
+      "nombre": "Arma un dashboard de métricas clave",
+      "familia": "Observabilidad",
+      "prioridad": "Recomendada",
+      "estado": "parcial",
+      "langfuse_ayuda": true
+     },
+     {
+      "n": 29,
+      "nombre": "Usa el modelo más barato que pase tus evals",
+      "familia": "Costos",
+      "prioridad": "Recomendada",
+      "estado": "parcial",
+      "langfuse_ayuda": false
+     },
+     {
+      "n": 30,
+      "nombre": "Enruta por dificultad (model routing)",
+      "familia": "Costos",
+      "prioridad": "Según el proyecto",
+      "estado": "parcial",
+      "langfuse_ayuda": false
+     },
+     {
+      "n": 31,
+      "nombre": "Cachea",
+      "familia": "Costos",
+      "prioridad": "Según el proyecto",
+      "estado": "cumple",
+      "langfuse_ayuda": false
+     },
+     {
+      "n": 32,
+      "nombre": "Controla el contexto (context window management)",
+      "familia": "Costos",
+      "prioridad": "Recomendada",
+      "estado": "cumple",
+      "langfuse_ayuda": false
+     },
+     {
+      "n": 33,
+      "nombre": "Pon presupuestos y alertas",
+      "familia": "Costos",
+      "prioridad": "Recomendada",
+      "estado": "parcial",
+      "langfuse_ayuda": false
+     },
+     {
+      "n": 34,
+      "nombre": "Usa streaming",
+      "familia": "Costos",
+      "prioridad": "Según el proyecto",
+      "estado": "no-aplica",
+      "langfuse_ayuda": false
+     },
+     {
+      "n": 35,
+      "nombre": "Procesa en lote lo no urgente (batch API)",
+      "familia": "Costos",
+      "prioridad": "Según el proyecto",
+      "estado": "no-aplica",
+      "langfuse_ayuda": false
+     },
+     {
+      "n": 36,
+      "nombre": "Reintentos con espera creciente (retries + exponential backoff)",
+      "familia": "Confiabilidad",
+      "prioridad": "Obligatoria",
+      "estado": "parcial",
+      "langfuse_ayuda": false
+     },
+     {
+      "n": 37,
+      "nombre": "Ten un modelo de respaldo (fallbacks)",
+      "familia": "Confiabilidad",
+      "prioridad": "Recomendada",
+      "estado": "falla",
+      "langfuse_ayuda": false
+     },
+     {
+      "n": 38,
+      "nombre": "Pon timeouts y máximo de pasos",
+      "familia": "Confiabilidad",
+      "prioridad": "Obligatoria",
+      "estado": "cumple",
+      "langfuse_ayuda": false
+     },
+     {
+      "n": 39,
+      "nombre": "Valida la salida y repárala (output parsing + retry)",
+      "familia": "Confiabilidad",
+      "prioridad": "Recomendada",
+      "estado": "cumple",
+      "langfuse_ayuda": false
+     },
+     {
+      "n": 40,
+      "nombre": "Fija la versión del modelo (model pinning)",
+      "familia": "Confiabilidad",
+      "prioridad": "Obligatoria",
+      "estado": "falla",
+      "langfuse_ayuda": false
+     },
+     {
+      "n": 41,
+      "nombre": "Degrada con gracia (graceful degradation)",
+      "familia": "Confiabilidad",
+      "prioridad": "Recomendada",
+      "estado": "parcial",
+      "langfuse_ayuda": false
+     }
+    ]
+   },
+   "como_se_construye": {
+    "a_mano": [
+     {
+      "pieza": "esc",
+      "nombre": "Escáner de las 63 prácticas",
+      "talla": "M",
+      "existe": true
+     },
+     {
+      "pieza": "gen",
+      "nombre": "Generador dashboard.py (archivos → JSON del contrato)",
+      "talla": "M",
+      "existe": false
+     }
+    ],
+    "con_framework": []
+   }
+  },
+  {
+   "id": "desperdicio-pestana-a89",
+   "titulo": "Desperdicio (pestaña A89)",
+   "tipo": "vacio",
+   "origen": "corridas",
+   "ancho": "medio",
+   "contenido": {
+    "que_mostrara": "Tokens que no aportaron: reintentos, contexto repetido."
+   },
+   "como_se_construye": {
+    "a_mano": [
+     {
+      "pieza": "gen",
+      "nombre": "Generador dashboard.py (archivos → JSON del contrato)",
+      "talla": "M",
+      "existe": false
+     },
+     {
+      "pieza": "traz",
+      "nombre": "Trazas por paso: tokens, tiempo, modelo (trazas.py)",
+      "talla": "M",
+      "existe": true
+     },
+     {
+      "pieza": "run",
+      "nombre": "Primeras corridas reales del ejecutor (línea base)",
+      "talla": "M",
+      "existe": false
+     }
+    ],
+    "con_framework": []
+   }
+  }
+ ]
+}

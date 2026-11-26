@@ -1,0 +1,149 @@
+{
+ "version": 1,
+ "ejemplo": true,
+ "generado": "2026-11-26T00:00:00-05:00",
+ "ruta": "tablero",
+ "numero": 11,
+ "alcance": {
+  "id": "ai-engineering",
+  "tipo": "departamento",
+  "nombre": "AI Engineering y LLMOps",
+  "departamento": "ai-engineering"
+ },
+ "titulo": "Tablero",
+ "pregunta": "¿En qué fase va el plan de AI Engineering?",
+ "fase": "general",
+ "clase": "informativo",
+ "estado_datos": "parcial",
+ "kpis": [
+  {
+   "id": "plan-a86",
+   "etiqueta": "Plan A86",
+   "valor": "fase 1 de 6",
+   "detalle": null,
+   "origen": "real"
+  },
+  {
+   "id": "agentes-de-la-fabrica",
+   "etiqueta": "Agentes de la fábrica",
+   "valor": "12",
+   "detalle": null,
+   "origen": "real"
+  },
+  {
+   "id": "tokens-de-corridas-reales",
+   "etiqueta": "Tokens de corridas reales",
+   "valor": "0",
+   "detalle": null,
+   "origen": "real"
+  },
+  {
+   "id": "rubricas",
+   "etiqueta": "Rúbricas",
+   "valor": "7",
+   "detalle": null,
+   "origen": "real"
+  }
+ ],
+ "bloques": [
+  {
+   "id": "fabrica-resumen",
+   "titulo": "Fábrica: resumen",
+   "tipo": "kv",
+   "origen": "real",
+   "ancho": "medio",
+   "contenido": {
+    "filas": [
+     {
+      "clave": "Tope por trabajo",
+      "valor": "720.000"
+     },
+     {
+      "clave": "Tope por llamada",
+      "valor": "40.000"
+     },
+     {
+      "clave": "RAG",
+      "valor": "0,812 (meta 0,80)"
+     },
+     {
+      "clave": "Checklist del arnés",
+      "valor": "por medir"
+     }
+    ]
+   },
+   "como_se_construye": {
+    "a_mano": [
+     {
+      "pieza": "gen",
+      "nombre": "Generador dashboard.py (archivos → JSON del contrato)",
+      "talla": "M",
+      "existe": false
+     }
+    ],
+    "con_framework": []
+   }
+  },
+  {
+   "id": "repositorio-en-trabajo",
+   "titulo": "Repositorio en trabajo",
+   "tipo": "kv",
+   "origen": "real",
+   "ancho": "medio",
+   "contenido": {
+    "filas": [
+     {
+      "clave": "Repositorio",
+      "valor": "este proyecto"
+     },
+     {
+      "clave": "Objetivo",
+      "valor": "1 · mejorar la oficina"
+     },
+     {
+      "clave": "Estado",
+      "valor": "en cola"
+     }
+    ]
+   },
+   "como_se_construye": {
+    "a_mano": [
+     {
+      "pieza": "gen",
+      "nombre": "Generador dashboard.py (archivos → JSON del contrato)",
+      "talla": "M",
+      "existe": false
+     }
+    ],
+    "con_framework": []
+   }
+  },
+  {
+   "id": "antes-y-despues-por-repositorio",
+   "titulo": "Antes y después por repositorio",
+   "tipo": "vacio",
+   "origen": "corridas",
+   "ancho": "medio",
+   "contenido": {
+    "que_mostrara": "Cambios propuestos y aprobados."
+   },
+   "como_se_construye": {
+    "a_mano": [
+     {
+      "pieza": "gen",
+      "nombre": "Generador dashboard.py (archivos → JSON del contrato)",
+      "talla": "M",
+      "existe": false
+     },
+     {
+      "pieza": "run",
+      "nombre": "Primeras corridas reales del ejecutor (línea base)",
+      "talla": "M",
+      "existe": false
+     }
+    ],
+    "con_framework": []
+   }
+  }
+ ]
+}

@@ -1,0 +1,293 @@
+{
+ "version": 1,
+ "ejemplo": true,
+ "generado": "2026-11-26T00:00:00-05:00",
+ "ruta": "inicio",
+ "numero": 0,
+ "alcance": {
+  "id": "ai-engineering",
+  "tipo": "departamento",
+  "nombre": "AI Engineering y LLMOps",
+  "departamento": "ai-engineering"
+ },
+ "titulo": "Inicio",
+ "pregunta": "¿Cómo va AI Engineering hoy y qué espera mi decisión?",
+ "fase": "general",
+ "clase": "mixto",
+ "estado_datos": "parcial",
+ "kpis": [
+  {
+   "id": "esperan-tu-decision",
+   "etiqueta": "Esperan tu decisión",
+   "valor": "3",
+   "detalle": "A91 · práctica 40 · plan a–d",
+   "origen": "real"
+  },
+  {
+   "id": "fichas-y-rubricas-sin-aprobar",
+   "etiqueta": "Fichas y rúbricas sin aprobar",
+   "valor": "20",
+   "detalle": "12 fichas · 7 rúbricas · 1 grafo",
+   "origen": "real"
+  },
+  {
+   "id": "alertas-activas",
+   "etiqueta": "Alertas activas",
+   "valor": "2",
+   "detalle": "Prácticas obligatorias 40 y 59",
+   "origen": "real"
+  },
+  {
+   "id": "gasto-de-hoy",
+   "etiqueta": "Gasto de hoy",
+   "valor": null,
+   "detalle": "Sin corridas de la fábrica",
+   "origen": "corridas"
+  }
+ ],
+ "bloques": [
+  {
+   "id": "accesos-a-las-secciones",
+   "titulo": "Accesos a las secciones",
+   "tipo": "tabla",
+   "origen": "real",
+   "ancho": "completo",
+   "contenido": {
+    "columnas": [
+     "Sección",
+     "Cifra",
+     "Nota"
+    ],
+    "filas": [
+     [
+      "1 · Agentes",
+      "12 agentes",
+      "3 Opus · 9 Sonnet"
+     ],
+     [
+      "2 · Loops",
+      "0 corridas",
+      "17 pasos listos"
+     ],
+     [
+      "3 · Arnés",
+      "40k / 720k",
+      "topes por llamada y corrida"
+     ],
+     [
+      "4 · LLM / LLMOps",
+      "sombra",
+      "router sin datos aún"
+     ],
+     [
+      "5 · Evals",
+      "50 %",
+      "cobertura del examen"
+     ],
+     [
+      "6 · Costos",
+      "0 USD",
+      "fábrica del piso"
+     ],
+     [
+      "7 · Claude Enterprise",
+      "400 USD",
+      "20 asientos mínimos"
+     ]
+    ]
+   },
+   "como_se_construye": {
+    "a_mano": [
+     {
+      "pieza": "gen",
+      "nombre": "Generador dashboard.py (archivos → JSON del contrato)",
+      "talla": "M",
+      "existe": false
+     }
+    ],
+    "con_framework": []
+   }
+  },
+  {
+   "id": "saludo",
+   "titulo": "Saludo",
+   "tipo": "texto",
+   "origen": "real",
+   "ancho": "medio",
+   "contenido": {
+    "texto": "Hola, Juanse. AI Engineering tiene 3 cosas esperando. La más antigua: la revisión de A91."
+   },
+   "como_se_construye": {
+    "a_mano": [
+     {
+      "pieza": "gen",
+      "nombre": "Generador dashboard.py (archivos → JSON del contrato)",
+      "talla": "M",
+      "existe": false
+     }
+    ],
+    "con_framework": []
+   }
+  },
+  {
+   "id": "bandeja-de-decisiones-del-piso",
+   "titulo": "Bandeja de decisiones del piso",
+   "tipo": "lista",
+   "origen": "real",
+   "ancho": "medio",
+   "contenido": {
+    "items": [
+     "Revisar la política de versiones (A91, construida sin commit)",
+     "Fijar versión exacta de modelo en las 12 fichas (práctica 40)",
+     "Decidir a–d del plan: Langfuse, nube, contenido, 5 corridas"
+    ]
+   },
+   "como_se_construye": {
+    "a_mano": [
+     {
+      "pieza": "gen",
+      "nombre": "Generador dashboard.py (archivos → JSON del contrato)",
+      "talla": "M",
+      "existe": false
+     }
+    ],
+    "con_framework": []
+   }
+  },
+  {
+   "id": "balance-de-gasto-en-tokens-y-dolares",
+   "titulo": "Balance de gasto en tokens y dólares",
+   "tipo": "vacio",
+   "origen": "corridas",
+   "ancho": "medio",
+   "contenido": {
+    "que_mostrara": "Día / semana / mes de las corridas del piso. Hoy 0: la fábrica no ha corrido."
+   },
+   "como_se_construye": {
+    "a_mano": [
+     {
+      "pieza": "gen",
+      "nombre": "Generador dashboard.py (archivos → JSON del contrato)",
+      "talla": "M",
+      "existe": false
+     },
+     {
+      "pieza": "hist",
+      "nombre": "Historial por corrida (historial.py)",
+      "talla": "M",
+      "existe": true
+     },
+     {
+      "pieza": "run",
+      "nombre": "Primeras corridas reales del ejecutor (línea base)",
+      "talla": "M",
+      "existe": false
+     }
+    ],
+    "con_framework": []
+   }
+  },
+  {
+   "id": "actividad-reciente",
+   "titulo": "Actividad reciente",
+   "tipo": "vacio",
+   "origen": "corridas",
+   "ancho": "medio",
+   "contenido": {
+    "que_mostrara": "Quién hizo qué, en qué paso y cuántos tokens."
+   },
+   "como_se_construye": {
+    "a_mano": [
+     {
+      "pieza": "gen",
+      "nombre": "Generador dashboard.py (archivos → JSON del contrato)",
+      "talla": "M",
+      "existe": false
+     },
+     {
+      "pieza": "traz",
+      "nombre": "Trazas por paso: tokens, tiempo, modelo (trazas.py)",
+      "talla": "M",
+      "existe": true
+     },
+     {
+      "pieza": "run",
+      "nombre": "Primeras corridas reales del ejecutor (línea base)",
+      "talla": "M",
+      "existe": false
+     }
+    ],
+    "con_framework": []
+   }
+  },
+  {
+   "id": "detalle-de-cada-llamada-en-la-actividad",
+   "titulo": "Detalle de cada llamada en la actividad",
+   "tipo": "vacio",
+   "origen": "framework",
+   "ancho": "medio",
+   "contenido": {
+    "que_mostrara": "Abrir una actividad y ver el árbol de llamadas con su texto."
+   },
+   "como_se_construye": {
+    "a_mano": [
+     {
+      "pieza": "span",
+      "nombre": "Árbol de llamadas: id de cada paso y de su padre, argumentos de herramientas",
+      "talla": "M",
+      "existe": false
+     },
+     {
+      "pieza": "texto",
+      "nombre": "Guardar entrada y salida de cada llamada, con filtro de secretos",
+      "talla": "L",
+      "existe": false
+     }
+    ],
+    "con_framework": [
+     {
+      "pieza": "span",
+      "reemplaza": "si"
+     },
+     {
+      "pieza": "texto",
+      "reemplaza": "si"
+     }
+    ]
+   }
+  },
+  {
+   "id": "tokens-por-corrida-frente-al-tope",
+   "titulo": "Tokens por corrida frente al tope",
+   "tipo": "vacio",
+   "origen": "corridas",
+   "ancho": "medio",
+   "contenido": {
+    "que_mostrara": "Barras por corrida contra 720.000 tokens."
+   },
+   "como_se_construye": {
+    "a_mano": [
+     {
+      "pieza": "gen",
+      "nombre": "Generador dashboard.py (archivos → JSON del contrato)",
+      "talla": "M",
+      "existe": false
+     },
+     {
+      "pieza": "hist",
+      "nombre": "Historial por corrida (historial.py)",
+      "talla": "M",
+      "existe": true
+     },
+     {
+      "pieza": "run",
+      "nombre": "Primeras corridas reales del ejecutor (línea base)",
+      "talla": "M",
+      "existe": false
+     }
+    ],
+    "con_framework": []
+   }
+  }
+ ]
+}

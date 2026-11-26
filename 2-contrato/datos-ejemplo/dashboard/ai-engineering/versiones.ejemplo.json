@@ -1,0 +1,298 @@
+{
+ "version": 1,
+ "ejemplo": true,
+ "generado": "2026-11-26T00:00:00-05:00",
+ "ruta": "versiones",
+ "numero": 14,
+ "alcance": {
+  "id": "ai-engineering",
+  "tipo": "departamento",
+  "nombre": "AI Engineering y LLMOps",
+  "departamento": "ai-engineering"
+ },
+ "titulo": "Versiones",
+ "pregunta": "¿Qué versión de cada pieza del piso está vigente?",
+ "fase": "deploy",
+ "clase": "informativo",
+ "estado_datos": "parcial",
+ "kpis": [
+  {
+   "id": "piezas-versionadas",
+   "etiqueta": "Piezas versionadas",
+   "valor": "20",
+   "detalle": null,
+   "origen": "real"
+  },
+  {
+   "id": "aprobadas",
+   "etiqueta": "Aprobadas",
+   "valor": "0",
+   "detalle": null,
+   "origen": "real"
+  },
+  {
+   "id": "sin-probar",
+   "etiqueta": "Sin probar",
+   "valor": "20",
+   "detalle": null,
+   "origen": "generador"
+  },
+  {
+   "id": "usada-en-la-ultima-corrida",
+   "etiqueta": "Usada en la última corrida",
+   "valor": null,
+   "detalle": null,
+   "origen": "corridas"
+  }
+ ],
+ "bloques": [
+  {
+   "id": "fichas-y-rubricas-con-su-version",
+   "titulo": "Fichas y rúbricas con su versión",
+   "tipo": "tabla",
+   "origen": "real",
+   "ancho": "completo",
+   "contenido": {
+    "columnas": [
+     "Pieza",
+     "Versión",
+     "Estado"
+    ],
+    "filas": [
+     [
+      "Líder AI Engineering y LLMOps",
+      "0.3.0",
+      "sin aprobar"
+     ],
+     [
+      "Analista de IA",
+      "0.2.6",
+      "sin aprobar"
+     ],
+     [
+      "Ingeniero de trazas y mejora",
+      "0.2.2",
+      "sin aprobar"
+     ],
+     [
+      "Ingeniero de orquestación",
+      "0.2.2",
+      "sin aprobar"
+     ],
+     [
+      "Evaluador de IA",
+      "0.2.2",
+      "sin aprobar"
+     ],
+     [
+      "Arquitecto de agentes y orquestación",
+      "0.2.1",
+      "sin aprobar"
+     ],
+     [
+      "Ingeniero de modelo y costo",
+      "0.2.2",
+      "sin aprobar"
+     ],
+     [
+      "Ingeniero de memoria y RAG",
+      "0.2.1",
+      "sin aprobar"
+     ],
+     [
+      "Ingeniero de arnés",
+      "0.2.1",
+      "sin aprobar"
+     ],
+     [
+      "Ingeniero de herramientas y permisos",
+      "0.2.1",
+      "sin aprobar"
+     ],
+     [
+      "Revisor de seguridad y costos de IA",
+      "0.2.1",
+      "sin aprobar"
+     ],
+     [
+      "Ingeniero de prompts",
+      "0.2.1",
+      "sin aprobar"
+     ],
+     [
+      "Rúbrica: Calidad y seguridad",
+      "2.1.0",
+      "sin aprobar"
+     ],
+     [
+      "Rúbrica: Cumplir el objetivo",
+      "2.1.0",
+      "sin aprobar"
+     ],
+     [
+      "Rúbrica: Procesos",
+      "2.1.1",
+      "sin aprobar"
+     ],
+     [
+      "Rúbrica: Tokens y procesos",
+      "2.1.1",
+      "sin aprobar"
+     ],
+     [
+      "Rúbrica: Gasto de tokens",
+      "2.1.0",
+      "sin aprobar"
+     ],
+     [
+      "Rúbrica: Calidad frente a la línea base",
+      "1.1.0",
+      "sin aprobar"
+     ],
+     [
+      "Rúbrica: Seguridad, permisos y costos",
+      "1.0.1",
+      "sin aprobar"
+     ]
+    ]
+   },
+   "como_se_construye": {
+    "a_mano": [
+     {
+      "pieza": "gen",
+      "nombre": "Generador dashboard.py (archivos → JSON del contrato)",
+      "talla": "M",
+      "existe": false
+     },
+     {
+      "pieza": "vers",
+      "nombre": "Registro de versiones y aprobaciones (A91 sobre registro.py)",
+      "talla": "M",
+      "existe": false
+     }
+    ],
+    "con_framework": []
+   }
+  },
+  {
+   "id": "practicas-de-este-dashboard-prompts",
+   "titulo": "Prácticas de este dashboard: Prompts",
+   "tipo": "familias",
+   "origen": "real",
+   "ancho": "completo",
+   "contenido": {
+    "familias": [
+     "Prompts"
+    ],
+    "practicas": [
+     {
+      "n": 8,
+      "nombre": "Versiona cada prompt",
+      "familia": "Prompts",
+      "prioridad": "Obligatoria",
+      "estado": "parcial",
+      "langfuse_ayuda": true
+     },
+     {
+      "n": 9,
+      "nombre": "Etiqueta los entornos",
+      "familia": "Prompts",
+      "prioridad": "Recomendada",
+      "estado": "parcial",
+      "langfuse_ayuda": false
+     },
+     {
+      "n": 10,
+      "nombre": "Usa plantillas con variables",
+      "familia": "Prompts",
+      "prioridad": "Recomendada",
+      "estado": "cumple",
+      "langfuse_ayuda": false
+     },
+     {
+      "n": 11,
+      "nombre": "Da ejemplos dentro del prompt (few-shot)",
+      "familia": "Prompts",
+      "prioridad": "Recomendada",
+      "estado": "falla",
+      "langfuse_ayuda": false
+     },
+     {
+      "n": 12,
+      "nombre": "Separa instrucciones de datos",
+      "familia": "Prompts",
+      "prioridad": "Recomendada",
+      "estado": "parcial",
+      "langfuse_ayuda": false
+     },
+     {
+      "n": 13,
+      "nombre": "Documenta el porqué de cada regla",
+      "familia": "Prompts",
+      "prioridad": "Recomendada",
+      "estado": "cumple",
+      "langfuse_ayuda": false
+     }
+    ]
+   },
+   "como_se_construye": {
+    "a_mano": [
+     {
+      "pieza": "esc",
+      "nombre": "Escáner de las 63 prácticas",
+      "talla": "M",
+      "existe": true
+     },
+     {
+      "pieza": "gen",
+      "nombre": "Generador dashboard.py (archivos → JSON del contrato)",
+      "talla": "M",
+      "existe": false
+     }
+    ],
+    "con_framework": []
+   }
+  },
+  {
+   "id": "version-usada-en-cada-corrida",
+   "titulo": "Versión usada en cada corrida",
+   "tipo": "vacio",
+   "origen": "corridas",
+   "ancho": "medio",
+   "contenido": {
+    "que_mostrara": "Para volver atrás si una versión empeora."
+   },
+   "como_se_construye": {
+    "a_mano": [
+     {
+      "pieza": "vers",
+      "nombre": "Registro de versiones y aprobaciones (A91 sobre registro.py)",
+      "talla": "M",
+      "existe": false
+     },
+     {
+      "pieza": "run",
+      "nombre": "Primeras corridas reales del ejecutor (línea base)",
+      "talla": "M",
+      "existe": false
+     }
+    ],
+    "con_framework": []
+   }
+  },
+  {
+   "id": "versiones-de-prompt-en-el-framework",
+   "titulo": "Versiones de prompt en el framework",
+   "tipo": "vacio",
+   "origen": "framework",
+   "ancho": "medio",
+   "contenido": {
+    "que_mostrara": "Langfuse guarda versiones de prompt; aquí ya las da registro.py."
+   },
+   "como_se_construye": {
+    "a_mano": [],
+    "con_framework": []
+   }
+  }
+ ]
+}

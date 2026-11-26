@@ -1,0 +1,145 @@
+{
+ "version": 1,
+ "ejemplo": true,
+ "generado": "2026-11-26T00:00:00-05:00",
+ "ruta": "trazas",
+ "numero": 15,
+ "alcance": {
+  "id": "ai-engineering",
+  "tipo": "departamento",
+  "nombre": "AI Engineering y LLMOps",
+  "departamento": "ai-engineering"
+ },
+ "titulo": "Trazas y alertas",
+ "pregunta": "¿Qué falló en el piso y cuándo se disparó el gasto?",
+ "fase": "monitor",
+ "clase": "accionable",
+ "estado_datos": "parcial",
+ "kpis": [
+  {
+   "id": "corridas-sobre-el-tope",
+   "etiqueta": "Corridas sobre el tope",
+   "valor": null,
+   "detalle": null,
+   "origen": "corridas"
+  },
+  {
+   "id": "pasos-fallidos",
+   "etiqueta": "Pasos fallidos",
+   "valor": null,
+   "detalle": null,
+   "origen": "corridas"
+  },
+  {
+   "id": "cuello-de-botella",
+   "etiqueta": "Cuello de botella",
+   "valor": null,
+   "detalle": null,
+   "origen": "corridas"
+  },
+  {
+   "id": "alertas-abiertas",
+   "etiqueta": "Alertas abiertas",
+   "valor": null,
+   "detalle": null,
+   "origen": "framework"
+  }
+ ],
+ "bloques": [
+  {
+   "id": "corridas-y-pasos-con-problema",
+   "titulo": "Corridas y pasos con problema",
+   "tipo": "vacio",
+   "origen": "corridas",
+   "ancho": "medio",
+   "contenido": {
+    "que_mostrara": "Desde las trazas propias: tokens, tiempo, estado."
+   },
+   "como_se_construye": {
+    "a_mano": [
+     {
+      "pieza": "gen",
+      "nombre": "Generador dashboard.py (archivos → JSON del contrato)",
+      "talla": "M",
+      "existe": false
+     },
+     {
+      "pieza": "traz",
+      "nombre": "Trazas por paso: tokens, tiempo, modelo (trazas.py)",
+      "talla": "M",
+      "existe": true
+     },
+     {
+      "pieza": "run",
+      "nombre": "Primeras corridas reales del ejecutor (línea base)",
+      "talla": "M",
+      "existe": false
+     }
+    ],
+    "con_framework": []
+   }
+  },
+  {
+   "id": "arbol-de-cada-traza-y-buscador",
+   "titulo": "Árbol de cada traza y buscador",
+   "tipo": "vacio",
+   "origen": "framework",
+   "ancho": "medio",
+   "contenido": {
+    "que_mostrara": "Abrir una corrida y ver cada llamada anidada."
+   },
+   "como_se_construye": {
+    "a_mano": [
+     {
+      "pieza": "span",
+      "nombre": "Árbol de llamadas: id de cada paso y de su padre, argumentos de herramientas",
+      "talla": "M",
+      "existe": false
+     },
+     {
+      "pieza": "busc",
+      "nombre": "Buscador de trazas",
+      "talla": "M",
+      "existe": false
+     }
+    ],
+    "con_framework": [
+     {
+      "pieza": "span",
+      "reemplaza": "si"
+     },
+     {
+      "pieza": "busc",
+      "reemplaza": "si"
+     }
+    ]
+   }
+  },
+  {
+   "id": "alertas-automaticas",
+   "titulo": "Alertas automáticas",
+   "tipo": "vacio",
+   "origen": "framework",
+   "ancho": "medio",
+   "contenido": {
+    "que_mostrara": "Aviso cuando el gasto o los errores pasan un límite."
+   },
+   "como_se_construye": {
+    "a_mano": [
+     {
+      "pieza": "alert",
+      "nombre": "Alertas automáticas (reglas y aviso)",
+      "talla": "M",
+      "existe": false
+     }
+    ],
+    "con_framework": [
+     {
+      "pieza": "alert",
+      "reemplaza": "parcial"
+     }
+    ]
+   }
+  }
+ ]
+}

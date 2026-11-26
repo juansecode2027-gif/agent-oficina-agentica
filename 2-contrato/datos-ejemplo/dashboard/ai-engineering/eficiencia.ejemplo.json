@@ -1,0 +1,119 @@
+{
+ "version": 1,
+ "ejemplo": true,
+ "generado": "2026-11-26T00:00:00-05:00",
+ "ruta": "eficiencia",
+ "numero": 18,
+ "alcance": {
+  "id": "ai-engineering",
+  "tipo": "departamento",
+  "nombre": "AI Engineering y LLMOps",
+  "departamento": "ai-engineering"
+ },
+ "titulo": "Eficiencia",
+ "pregunta": "¿Qué agente gasta más por trabajo aprobado?",
+ "fase": "monitor",
+ "clase": "accionable",
+ "estado_datos": "parcial",
+ "kpis": [
+  {
+   "id": "tokens-por-trabajo-aprobado",
+   "etiqueta": "Tokens por trabajo aprobado",
+   "valor": null,
+   "detalle": null,
+   "origen": "corridas"
+  },
+  {
+   "id": "el-que-mas-gasta",
+   "etiqueta": "El que más gasta",
+   "valor": null,
+   "detalle": null,
+   "origen": "corridas"
+  },
+  {
+   "id": "devoluciones",
+   "etiqueta": "Devoluciones",
+   "valor": null,
+   "detalle": null,
+   "origen": "corridas"
+  },
+  {
+   "id": "herramienta-mas-cara",
+   "etiqueta": "Herramienta más cara",
+   "valor": null,
+   "detalle": null,
+   "origen": "framework"
+  }
+ ],
+ "bloques": [
+  {
+   "id": "gasto-por-agente-y-por-trabajo-aprobado",
+   "titulo": "Gasto por agente y por trabajo aprobado",
+   "tipo": "vacio",
+   "origen": "corridas",
+   "ancho": "medio",
+   "contenido": {
+    "que_mostrara": "Barras por agente."
+   },
+   "como_se_construye": {
+    "a_mano": [
+     {
+      "pieza": "gen",
+      "nombre": "Generador dashboard.py (archivos → JSON del contrato)",
+      "talla": "M",
+      "existe": false
+     },
+     {
+      "pieza": "hist",
+      "nombre": "Historial por corrida (historial.py)",
+      "talla": "M",
+      "existe": true
+     },
+     {
+      "pieza": "run",
+      "nombre": "Primeras corridas reales del ejecutor (línea base)",
+      "talla": "M",
+      "existe": false
+     }
+    ],
+    "con_framework": []
+   }
+  },
+  {
+   "id": "gasto-por-herramienta",
+   "titulo": "Gasto por herramienta",
+   "tipo": "vacio",
+   "origen": "framework",
+   "ancho": "medio",
+   "contenido": {
+    "que_mostrara": "Cuánto costó cada herramienta que usó cada agente."
+   },
+   "como_se_construye": {
+    "a_mano": [
+     {
+      "pieza": "span",
+      "nombre": "Árbol de llamadas: id de cada paso y de su padre, argumentos de herramientas",
+      "talla": "M",
+      "existe": false
+     },
+     {
+      "pieza": "llam",
+      "nombre": "Costo y latencia de cada llamada",
+      "talla": "S",
+      "existe": false
+     }
+    ],
+    "con_framework": [
+     {
+      "pieza": "span",
+      "reemplaza": "si"
+     },
+     {
+      "pieza": "llam",
+      "reemplaza": "si"
+     }
+    ]
+   }
+  }
+ ]
+}

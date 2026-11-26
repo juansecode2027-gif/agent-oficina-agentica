@@ -1,0 +1,235 @@
+{
+ "version": 1,
+ "ejemplo": true,
+ "generado": "2026-11-26T00:00:00-05:00",
+ "ruta": "enterprise",
+ "numero": 7,
+ "alcance": {
+  "id": "ai-engineering",
+  "tipo": "departamento",
+  "nombre": "AI Engineering y LLMOps",
+  "departamento": "ai-engineering"
+ },
+ "titulo": "Claude Enterprise",
+ "pregunta": "¿Cuánto costarían los 12 agentes con asientos de Enterprise?",
+ "fase": "govern",
+ "clase": "informativo",
+ "estado_datos": "parcial",
+ "kpis": [
+  {
+   "id": "costo-del-mes-con-enterprise",
+   "etiqueta": "Costo del mes con Enterprise",
+   "valor": "400 USD",
+   "detalle": "20 asientos mínimos × 20 USD",
+   "origen": "real"
+  },
+  {
+   "id": "parte-que-son-asientos",
+   "etiqueta": "Parte que son asientos",
+   "valor": "100 %",
+   "detalle": "sin uso de API todavía",
+   "origen": "real"
+  },
+  {
+   "id": "vacantes-ociosas",
+   "etiqueta": "Vacantes ociosas",
+   "valor": "8",
+   "detalle": "20 asientos − 12 agentes",
+   "origen": "real"
+  },
+  {
+   "id": "costo-por-vacante-usada",
+   "etiqueta": "Costo por vacante usada",
+   "valor": "33,33 USD",
+   "detalle": null,
+   "origen": "real"
+  },
+  {
+   "id": "proyeccion-al-cierre-del-mes",
+   "etiqueta": "Proyección al cierre del mes",
+   "valor": null,
+   "detalle": null,
+   "origen": "corridas"
+  }
+ ],
+ "bloques": [
+  {
+   "id": "pestana-unica-ai-engineering-y-llmops",
+   "titulo": "Pestaña única: AI Engineering y LLMOps",
+   "tipo": "kv",
+   "origen": "real",
+   "ancho": "medio",
+   "contenido": {
+    "filas": [
+     {
+      "clave": "Asientos",
+      "valor": "12 agentes, 20 cobrados por mínimo"
+     },
+     {
+      "clave": "Asientos al año",
+      "valor": "4.800 USD"
+     },
+     {
+      "clave": "Facturación",
+      "valor": "anual"
+     },
+     {
+      "clave": "Supuesto",
+      "valor": "cada agente es una persona con su asiento"
+     }
+    ]
+   },
+   "como_se_construye": {
+    "a_mano": [
+     {
+      "pieza": "enter",
+      "nombre": "Simulador de asientos Enterprise",
+      "talla": "S",
+      "existe": true
+     }
+    ],
+    "con_framework": []
+   }
+  },
+  {
+   "id": "agentes-en-sus-puestos-de-trabajo",
+   "titulo": "Agentes en sus puestos de trabajo",
+   "tipo": "puestos",
+   "origen": "real",
+   "ancho": "completo",
+   "contenido": {
+    "asiento_usd_mes": 20,
+    "puestos": [
+     {
+      "agente": "lider-ai-engineering",
+      "nombre": "Líder AI Engineering y LLMOps",
+      "modelo": "opus",
+      "version": "0.3.0",
+      "estado": "en-espera"
+     },
+     {
+      "agente": "analista-ia",
+      "nombre": "Analista de IA",
+      "modelo": "sonnet",
+      "version": "0.2.6",
+      "estado": "en-espera"
+     },
+     {
+      "agente": "ingeniero-trazas-mejora",
+      "nombre": "Ingeniero de trazas y mejora",
+      "modelo": "sonnet",
+      "version": "0.2.2",
+      "estado": "en-espera"
+     },
+     {
+      "agente": "ingeniero-orquestacion",
+      "nombre": "Ingeniero de orquestación",
+      "modelo": "sonnet",
+      "version": "0.2.2",
+      "estado": "en-espera"
+     },
+     {
+      "agente": "evaluador-ia",
+      "nombre": "Evaluador de IA",
+      "modelo": "sonnet",
+      "version": "0.2.2",
+      "estado": "en-espera"
+     },
+     {
+      "agente": "arquitecto-soluciones-ia",
+      "nombre": "Arquitecto de agentes y orquestación",
+      "modelo": "opus",
+      "version": "0.2.1",
+      "estado": "en-espera"
+     },
+     {
+      "agente": "ingeniero-modelo-costo",
+      "nombre": "Ingeniero de modelo y costo",
+      "modelo": "sonnet",
+      "version": "0.2.2",
+      "estado": "en-espera"
+     },
+     {
+      "agente": "ingeniero-memoria-rag",
+      "nombre": "Ingeniero de memoria y RAG",
+      "modelo": "sonnet",
+      "version": "0.2.1",
+      "estado": "en-espera"
+     },
+     {
+      "agente": "ingeniero-arnes",
+      "nombre": "Ingeniero de arnés",
+      "modelo": "sonnet",
+      "version": "0.2.1",
+      "estado": "en-espera"
+     },
+     {
+      "agente": "ingeniero-herramientas-mcp",
+      "nombre": "Ingeniero de herramientas y permisos",
+      "modelo": "sonnet",
+      "version": "0.2.1",
+      "estado": "en-espera"
+     },
+     {
+      "agente": "revisor-seguridad-costos-ia",
+      "nombre": "Revisor de seguridad y costos de IA",
+      "modelo": "opus",
+      "version": "0.2.1",
+      "estado": "en-espera"
+     },
+     {
+      "agente": "ingeniero-prompts",
+      "nombre": "Ingeniero de prompts",
+      "modelo": "sonnet",
+      "version": "0.2.1",
+      "estado": "en-espera"
+     }
+    ]
+   },
+   "como_se_construye": {
+    "a_mano": [
+     {
+      "pieza": "enter",
+      "nombre": "Simulador de asientos Enterprise",
+      "talla": "S",
+      "existe": true
+     }
+    ],
+    "con_framework": []
+   }
+  },
+  {
+   "id": "dia-semana-mes-uso-de-api",
+   "titulo": "Día · semana · mes (uso de API)",
+   "tipo": "vacio",
+   "origen": "corridas",
+   "ancho": "medio",
+   "contenido": {
+    "que_mostrara": "Uso por periodo y contra el tope propuesto."
+   },
+   "como_se_construye": {
+    "a_mano": [
+     {
+      "pieza": "gen",
+      "nombre": "Generador dashboard.py (archivos → JSON del contrato)",
+      "talla": "M",
+      "existe": false
+     },
+     {
+      "pieza": "hist",
+      "nombre": "Historial por corrida (historial.py)",
+      "talla": "M",
+      "existe": true
+     },
+     {
+      "pieza": "run",
+      "nombre": "Primeras corridas reales del ejecutor (línea base)",
+      "talla": "M",
+      "existe": false
+     }
+    ],
+    "con_framework": []
+   }
+  }
+ ]
+}

@@ -1,0 +1,441 @@
+{
+ "version": 1,
+ "ejemplo": true,
+ "generado": "2026-11-26T00:00:00-05:00",
+ "ruta": "evals",
+ "numero": 5,
+ "alcance": {
+  "id": "ai-engineering",
+  "tipo": "departamento",
+  "nombre": "AI Engineering y LLMOps",
+  "departamento": "ai-engineering"
+ },
+ "titulo": "Evals",
+ "pregunta": "¿El piso pasa su examen y no empeora con cada cambio?",
+ "fase": "test",
+ "clase": "accionable",
+ "estado_datos": "parcial",
+ "kpis": [
+  {
+   "id": "costo-por-tarea-completada-con-calidad",
+   "etiqueta": "Costo por tarea completada con calidad",
+   "valor": null,
+   "detalle": null,
+   "origen": "corridas"
+  },
+  {
+   "id": "calidad-media",
+   "etiqueta": "Calidad media",
+   "valor": null,
+   "detalle": null,
+   "origen": "corridas"
+  },
+  {
+   "id": "acierto-del-rag",
+   "etiqueta": "Acierto del RAG",
+   "valor": "0,812",
+   "detalle": null,
+   "origen": "real"
+  },
+  {
+   "id": "experimentos-hechos",
+   "etiqueta": "Experimentos hechos",
+   "valor": "1",
+   "detalle": "RAG mixto",
+   "origen": "real"
+  }
+ ],
+ "bloques": [
+  {
+   "id": "rubricas-del-piso",
+   "titulo": "Rúbricas del piso",
+   "tipo": "tabla",
+   "origen": "real",
+   "ancho": "completo",
+   "contenido": {
+    "columnas": [
+     "Rúbrica",
+     "Versión",
+     "Criterios"
+    ],
+    "filas": [
+     [
+      "Calidad y seguridad",
+      "2.1.0",
+      13
+     ],
+     [
+      "Cumplir el objetivo",
+      "2.1.0",
+      13
+     ],
+     [
+      "Procesos",
+      "2.1.1",
+      13
+     ],
+     [
+      "Tokens y procesos",
+      "2.1.1",
+      15
+     ],
+     [
+      "Gasto de tokens",
+      "2.1.0",
+      13
+     ],
+     [
+      "Calidad frente a la línea base",
+      "1.1.0",
+      9
+     ],
+     [
+      "Seguridad, permisos y costos",
+      "1.0.1",
+      11
+     ]
+    ]
+   },
+   "como_se_construye": {
+    "a_mano": [
+     {
+      "pieza": "gen",
+      "nombre": "Generador dashboard.py (archivos → JSON del contrato)",
+      "talla": "M",
+      "existe": false
+     }
+    ],
+    "con_framework": []
+   }
+  },
+  {
+   "id": "cobertura-del-examen-16-3",
+   "titulo": "Cobertura del examen (§16.3)",
+   "tipo": "kv",
+   "origen": "real",
+   "ancho": "medio",
+   "contenido": {
+    "filas": [
+     {
+      "clave": "Casos",
+      "valor": "4 (ai01 a ai04)"
+     },
+     {
+      "clave": "Cobertura",
+      "valor": "50 %"
+     },
+     {
+      "clave": "Juez calibrado",
+      "valor": "no"
+     },
+     {
+      "clave": "Acción",
+      "valor": "Escribir un caso por criterio sin cubrir"
+     }
+    ]
+   },
+   "como_se_construye": {
+    "a_mano": [
+     {
+      "pieza": "gen",
+      "nombre": "Generador dashboard.py (archivos → JSON del contrato)",
+      "talla": "M",
+      "existe": false
+     }
+    ],
+    "con_framework": []
+   }
+  },
+  {
+   "id": "experimentos",
+   "titulo": "Experimentos",
+   "tipo": "tabla",
+   "origen": "real",
+   "ancho": "completo",
+   "contenido": {
+    "columnas": [
+     "Experimento",
+     "Estado"
+    ],
+    "filas": [
+     [
+      "RAG: texto contra mixta",
+      "hecho · 0,812"
+     ],
+     [
+      "Modelo por rol (E01)",
+      "pendiente"
+     ],
+     [
+      "Versión de la ficha",
+      "pendiente"
+     ],
+     [
+      "Contexto",
+      "pendiente"
+     ],
+     [
+      "Caché",
+      "pendiente"
+     ],
+     [
+      "Flujo",
+      "pendiente"
+     ]
+    ]
+   },
+   "como_se_construye": {
+    "a_mano": [
+     {
+      "pieza": "gen",
+      "nombre": "Generador dashboard.py (archivos → JSON del contrato)",
+      "talla": "M",
+      "existe": false
+     }
+    ],
+    "con_framework": []
+   }
+  },
+  {
+   "id": "calidad-por-corrida-y-linea-base",
+   "titulo": "Calidad por corrida y línea base",
+   "tipo": "vacio",
+   "origen": "corridas",
+   "ancho": "medio",
+   "contenido": {
+    "que_mostrara": "Nota por criterio en cada corrida."
+   },
+   "como_se_construye": {
+    "a_mano": [
+     {
+      "pieza": "gen",
+      "nombre": "Generador dashboard.py (archivos → JSON del contrato)",
+      "talla": "M",
+      "existe": false
+     },
+     {
+      "pieza": "hist",
+      "nombre": "Historial por corrida (historial.py)",
+      "talla": "M",
+      "existe": true
+     },
+     {
+      "pieza": "run",
+      "nombre": "Primeras corridas reales del ejecutor (línea base)",
+      "talla": "M",
+      "existe": false
+     }
+    ],
+    "con_framework": []
+   }
+  },
+  {
+   "id": "puerta-version-nueva-contra-vigente",
+   "titulo": "Puerta: versión nueva contra vigente",
+   "tipo": "vacio",
+   "origen": "corridas",
+   "ancho": "medio",
+   "contenido": {
+    "que_mostrara": "Comparador de regresión (A67) con las corridas."
+   },
+   "como_se_construye": {
+    "a_mano": [
+     {
+      "pieza": "gen",
+      "nombre": "Generador dashboard.py (archivos → JSON del contrato)",
+      "talla": "M",
+      "existe": false
+     },
+     {
+      "pieza": "hist",
+      "nombre": "Historial por corrida (historial.py)",
+      "talla": "M",
+      "existe": true
+     },
+     {
+      "pieza": "run",
+      "nombre": "Primeras corridas reales del ejecutor (línea base)",
+      "talla": "M",
+      "existe": false
+     }
+    ],
+    "con_framework": []
+   }
+  },
+  {
+   "id": "practicas-de-este-dashboard-evaluacion",
+   "titulo": "Prácticas de este dashboard: Evaluación",
+   "tipo": "familias",
+   "origen": "real",
+   "ancho": "completo",
+   "contenido": {
+    "familias": [
+     "Evaluación"
+    ],
+    "practicas": [
+     {
+      "n": 14,
+      "nombre": "Arma un dataset de evaluación (golden dataset)",
+      "familia": "Evaluación",
+      "prioridad": "Obligatoria",
+      "estado": "parcial",
+      "langfuse_ayuda": false
+     },
+     {
+      "n": 15,
+      "nombre": "Incluye casos difíciles (edge cases)",
+      "familia": "Evaluación",
+      "prioridad": "Recomendada",
+      "estado": "falla",
+      "langfuse_ayuda": false
+     },
+     {
+      "n": 16,
+      "nombre": "Combina tipos de evaluador",
+      "familia": "Evaluación",
+      "prioridad": "Recomendada",
+      "estado": "cumple",
+      "langfuse_ayuda": false
+     },
+     {
+      "n": 17,
+      "nombre": "Usa rúbricas concretas",
+      "familia": "Evaluación",
+      "prioridad": "Recomendada",
+      "estado": "cumple",
+      "langfuse_ayuda": false
+     },
+     {
+      "n": 18,
+      "nombre": "Calibra al juez",
+      "familia": "Evaluación",
+      "prioridad": "Según el proyecto",
+      "estado": "falla",
+      "langfuse_ayuda": true
+     },
+     {
+      "n": 19,
+      "nombre": "Evalúa offline y online",
+      "familia": "Evaluación",
+      "prioridad": "Según el proyecto",
+      "estado": "parcial",
+      "langfuse_ayuda": true
+     },
+     {
+      "n": 20,
+      "nombre": "Pruebas de regresión en cada cambio (regression testing)",
+      "familia": "Evaluación",
+      "prioridad": "Obligatoria",
+      "estado": "parcial",
+      "langfuse_ayuda": false
+     },
+     {
+      "n": 21,
+      "nombre": "Evalúa la trayectoria de los agentes (trajectory evaluation)",
+      "familia": "Evaluación",
+      "prioridad": "Según el proyecto",
+      "estado": "falla",
+      "langfuse_ayuda": true
+     },
+     {
+      "n": 22,
+      "nombre": "Haz crecer el dataset con producción (data flywheel)",
+      "familia": "Evaluación",
+      "prioridad": "Recomendada",
+      "estado": "falla",
+      "langfuse_ayuda": true
+     }
+    ]
+   },
+   "como_se_construye": {
+    "a_mano": [
+     {
+      "pieza": "esc",
+      "nombre": "Escáner de las 63 prácticas",
+      "talla": "M",
+      "existe": true
+     },
+     {
+      "pieza": "gen",
+      "nombre": "Generador dashboard.py (archivos → JSON del contrato)",
+      "talla": "M",
+      "existe": false
+     }
+    ],
+    "con_framework": []
+   }
+  },
+  {
+   "id": "calificar-trabajo-real-en-pantalla",
+   "titulo": "Calificar trabajo real en pantalla",
+   "tipo": "vacio",
+   "origen": "framework",
+   "ancho": "medio",
+   "contenido": {
+    "que_mostrara": "Anotar salidas para calibrar el juez."
+   },
+   "como_se_construye": {
+    "a_mano": [
+     {
+      "pieza": "texto",
+      "nombre": "Guardar entrada y salida de cada llamada, con filtro de secretos",
+      "talla": "L",
+      "existe": false
+     },
+     {
+      "pieza": "anot",
+      "nombre": "Pantalla para calificar salidas y calibrar el juez",
+      "talla": "L",
+      "existe": false
+     }
+    ],
+    "con_framework": [
+     {
+      "pieza": "texto",
+      "reemplaza": "si"
+     },
+     {
+      "pieza": "anot",
+      "reemplaza": "si"
+     }
+    ]
+   }
+  },
+  {
+   "id": "datasets-y-experimentos-lado-a-lado",
+   "titulo": "Datasets y experimentos lado a lado",
+   "tipo": "vacio",
+   "origen": "framework",
+   "ancho": "medio",
+   "contenido": {
+    "que_mostrara": "Misma pregunta, dos versiones, respuestas juntas."
+   },
+   "como_se_construye": {
+    "a_mano": [
+     {
+      "pieza": "texto",
+      "nombre": "Guardar entrada y salida de cada llamada, con filtro de secretos",
+      "talla": "L",
+      "existe": false
+     },
+     {
+      "pieza": "comp",
+      "nombre": "Comparar respuestas y experimentos lado a lado",
+      "talla": "M",
+      "existe": false
+     }
+    ],
+    "con_framework": [
+     {
+      "pieza": "texto",
+      "reemplaza": "si"
+     },
+     {
+      "pieza": "comp",
+      "reemplaza": "si"
+     }
+    ]
+   }
+  }
+ ]
+}
