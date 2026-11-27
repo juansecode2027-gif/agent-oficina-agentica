@@ -7,6 +7,7 @@ import {
   Bell,
   Building2,
   ChevronRight,
+  Compass,
 } from 'lucide-react';
 import { useDashboardStore, RouteId } from '../../store/useDashboardStore';
 import { cn } from '../../lib/utils';
@@ -95,10 +96,20 @@ export const AppHeader: React.FC = () => {
 
         <div className="h-4 w-px bg-border md:hidden" />
 
+        {/* Retorno al Campus 3D (Vista General) */}
+        <a
+          href="http://localhost:5173/?concept=concept4&ir=general"
+          className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium text-text-muted hover:text-text hover:bg-surface-2 border border-border transition cursor-pointer"
+          title="Ver Campus 3D (Vista General: Sovereign Cyber-Foundry)"
+        >
+          <Compass className="w-3.5 h-3.5 text-action shrink-0" />
+          <span>Campus 3D</span>
+        </a>
+
         {/* Retorno a la Oficina 3D */}
         <a
           href="http://localhost:5173/?concept=oficina-ai"
-          className="hidden lg:flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium text-text-muted hover:text-text hover:bg-surface-2 border border-border transition cursor-pointer"
+          className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium text-text-muted hover:text-text hover:bg-surface-2 border border-border transition cursor-pointer"
           title="Regresar a la Oficina 3D interactiva"
         >
           <Building2 className="w-3.5 h-3.5 text-action shrink-0" />
