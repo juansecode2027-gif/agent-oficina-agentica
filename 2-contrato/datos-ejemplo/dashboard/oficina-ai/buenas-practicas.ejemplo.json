@@ -77,7 +77,7 @@
   "fuente": {
    "catalogo": {
     "version": "1.0.0",
-    "fuente": "Documentación/Documentación LLM y LLMOps/"
+    "fuente": "Documentación/LLMOPS - AGENTOPS - MLOPS/LLMOps/Documentación/"
    },
    "nota": "Hoy solo AI Engineering está medido, con una clasificación manual del 2026-11-25 (no de un escáner). Los demás departamentos se suman cuando se midan."
   },
@@ -154,7 +154,8 @@
       "Definir con números qué cuenta como bien hecho (criterio de éxito)",
       "Convertir ese criterio en casos de prueba con su respuesta esperada (dataset de evaluación)"
      ]
-    }
+    },
+    "agentops": null
    },
    {
     "n": 2,
@@ -173,7 +174,8 @@
       "Si lo son, encadenarlos en orden fijo (cadena o pipeline)",
       "Usar un agente solo cuando el camino cambia según el caso (agente autónomo)"
      ]
-    }
+    },
+    "agentops": null
    },
    {
     "n": 3,
@@ -192,7 +194,8 @@
       "Que el programa lea ese archivo al arrancar (carga desde configuración)",
       "Guardar el archivo en el control de versiones (repositorio o registro de prompts)"
      ]
-    }
+    },
+    "agentops": null
    },
    {
     "n": 4,
@@ -211,7 +214,8 @@
       "Darle a cada dato un nombre y un tipo fijo (esquema tipado)",
       "Que cada paso lea y escriba solo en esa ficha común (estado compartido)"
      ]
-    }
+    },
+    "agentops": null
    },
    {
     "n": 5,
@@ -230,7 +234,8 @@
       "Pedirle al modelo que responda en esa forma (salida estructurada)",
       "Comprobar la respuesta contra la forma antes de usarla (validación)"
      ]
-    }
+    },
+    "agentops": null
    },
    {
     "n": 6,
@@ -249,7 +254,8 @@
       "Hacer una pieza por tarea: clasificar, buscar, redactar (responsabilidad única)",
       "Probar cada pieza por separado (prueba unitaria)"
      ]
-    }
+    },
+    "agentops": null
    },
    {
     "n": 7,
@@ -268,7 +274,8 @@
       "Llamar al modelo a través de una capa común (adaptador o interfaz)",
       "Comprobar que cambiar de proveedor sea cambiar solo esa configuración (model-agnostic)"
      ]
-    }
+    },
+    "agentops": null
    },
    {
     "n": 8,
@@ -287,7 +294,8 @@
       "Darle a cada versión un número (versión semántica)",
       "Tener a mano cómo volver a la anterior (reversión o rollback)"
      ]
-    }
+    },
+    "agentops": null
    },
    {
     "n": 9,
@@ -306,7 +314,8 @@
       "Marcar qué versión está en cada uno (etiquetas)",
       "Pasar una versión a uso real solo si aprobó el examen (promoción con evaluación)"
      ]
-    }
+    },
+    "agentops": null
    },
    {
     "n": 10,
@@ -325,7 +334,8 @@
       "Rellenar los huecos con los datos de cada caso (renderizado)",
       "No pegar textos a mano (evitar concatenación)"
      ]
-    }
+    },
+    "agentops": null
    },
    {
     "n": 11,
@@ -344,7 +354,8 @@
       "Ponerlos dentro del prompt como entrada y respuesta (few-shot)",
       "Quitar los que no mejoren el resultado en el examen (validación con evals)"
      ]
-    }
+    },
+    "agentops": null
    },
    {
     "n": 12,
@@ -363,7 +374,8 @@
       "Decirle al modelo que lo de adentro es información, no órdenes (separación instrucción-dato)",
       "Revisar que ningún dato externo quede suelto en las instrucciones"
      ]
-    }
+    },
+    "agentops": null
    },
    {
     "n": 13,
@@ -382,7 +394,8 @@
       "Guardar las decisiones grandes aparte (registro de decisiones)",
       "Revisar el porqué antes de quitar una regla"
      ]
-    }
+    },
+    "agentops": null
    },
    {
     "n": 14,
@@ -401,7 +414,8 @@
       "Escribir la respuesta correcta de cada uno (golden dataset)",
       "Correr el sistema contra ellos y calcular el porcentaje de acierto (métrica)"
      ]
-    }
+    },
+    "agentops": null
    },
    {
     "n": 15,
@@ -420,7 +434,8 @@
       "Agregarlos al examen con una marca propia (etiqueta edge case)",
       "Medir su acierto por separado"
      ]
-    }
+    },
+    "agentops": null
    },
    {
     "n": 16,
@@ -439,7 +454,8 @@
       "Usar otro modelo para juzgar calidad (modelo como juez)",
       "Hacer que una persona revise una muestra (revisión humana)"
      ]
-    }
+    },
+    "agentops": null
    },
    {
     "n": 17,
@@ -458,7 +474,8 @@
       "Escribirlas en una lista fija (rúbrica)",
       "Usar la misma rúbrica en todas las corridas (repetibilidad)"
      ]
-    }
+    },
+    "agentops": null
    },
    {
     "n": 18,
@@ -477,7 +494,8 @@
       "Que el juez califique la misma muestra (modelo como juez)",
       "Comparar cuánto coinciden y ajustar el juez (calibración o concordancia)"
      ]
-    }
+    },
+    "agentops": null
    },
    {
     "n": 19,
@@ -496,7 +514,8 @@
       "Después de publicar, calificar una muestra del uso real (evaluación online)",
       "Comparar los dos resultados"
      ]
-    }
+    },
+    "agentops": null
    },
    {
     "n": 20,
@@ -515,7 +534,8 @@
       "En cada cambio, repetir el examen (prueba de regresión)",
       "Frenar el cambio si baja el resultado (umbral de regresión)"
      ]
-    }
+    },
+    "agentops": null
    },
    {
     "n": 21,
@@ -534,6 +554,14 @@
       "Definir el camino esperado o los pasos prohibidos (referencia de trayectoria)",
       "Calificar el camino además del resultado (evaluación de trayectoria)"
      ]
+    },
+    "agentops": {
+     "tipo": "igual",
+     "agentops": [
+      8
+     ],
+     "relacionadas": [],
+     "etiqueta": "También en AgentOps · N° 8"
     }
    },
    {
@@ -553,7 +581,8 @@
       "Pasarlos al examen con su respuesta correcta (ampliar dataset)",
       "Repetir esto cada cierto tiempo (ciclo de mejora o data flywheel)"
      ]
-    }
+    },
+    "agentops": null
    },
    {
     "n": 23,
@@ -572,6 +601,14 @@
       "Guardar el registro en un lugar consultable (almacén de trazas)",
       "Dejarlo encendido siempre (observabilidad)"
      ]
+    },
+    "agentops": {
+     "tipo": "igual",
+     "agentops": [
+      1
+     ],
+     "relacionadas": [],
+     "etiqueta": "También en AgentOps · N° 1"
     }
    },
    {
@@ -591,7 +628,8 @@
       "Que cada paso sepa cuál es su paso padre (jerarquía)",
       "Ver el trabajo como un árbol para ubicar el fallo"
      ]
-    }
+    },
+    "agentops": null
    },
    {
     "n": 25,
@@ -610,6 +648,14 @@
       "Agregarlas a cada traza al crearla",
       "Filtrar por ellas cuando algo falle"
      ]
+    },
+    "agentops": {
+     "tipo": "igual",
+     "agentops": [
+      2
+     ],
+     "relacionadas": [],
+     "etiqueta": "También en AgentOps · N° 2"
     }
    },
    {
@@ -629,7 +675,8 @@
       "Ponerlo en todas sus trazas (correlación)",
       "Ver la sesión completa en orden"
      ]
-    }
+    },
+    "agentops": null
    },
    {
     "n": 27,
@@ -648,7 +695,8 @@
       "Guardar la calificación junto a su traza (puntaje o score)",
       "Revisar los peor calificados primero"
      ]
-    }
+    },
+    "agentops": null
    },
    {
     "n": 28,
@@ -667,7 +715,8 @@
       "Mostrarlos en una pantalla con su evolución (dashboard)",
       "Ponerle a cada uno un límite y qué hacer si se pasa (umbral)"
      ]
-    }
+    },
+    "agentops": null
    },
    {
     "n": 29,
@@ -686,7 +735,8 @@
       "Anotar acierto y costo de cada uno (calidad contra costo)",
       "Elegir el más barato que pasa el umbral"
      ]
-    }
+    },
+    "agentops": null
    },
    {
     "n": 30,
@@ -705,7 +755,8 @@
       "Mandar lo fácil a un modelo barato y lo difícil a uno potente (router)",
       "Medir que la calidad no baje (validación con evals)"
      ]
-    }
+    },
+    "agentops": null
    },
    {
     "n": 31,
@@ -724,7 +775,8 @@
       "Guardar y reutilizar ese resultado (caché)",
       "Medir cuánto se ahorra (tasa de aciertos de caché)"
      ]
-    }
+    },
+    "agentops": null
    },
    {
     "n": 32,
@@ -743,7 +795,8 @@
       "Recortar o resumir lo que no hace falta (gestión de contexto)",
       "Poner un máximo por llamada (tope de tokens)"
      ]
-    }
+    },
+    "agentops": null
    },
    {
     "n": 33,
@@ -762,6 +815,14 @@
       "Medir el gasto mientras ocurre (monitoreo de costo)",
       "Avisar o frenar al llegar al límite (alerta y tope)"
      ]
+    },
+    "agentops": {
+     "tipo": "relacionada",
+     "agentops": [
+      12
+     ],
+     "relacionadas": [],
+     "etiqueta": "Relacionada con AgentOps · N° 12"
     }
    },
    {
@@ -781,7 +842,8 @@
       "Mostrar cada parte apenas llega (renderizado progresivo)",
       "Usarlo solo donde una persona espera en pantalla"
      ]
-    }
+    },
+    "agentops": null
    },
    {
     "n": 35,
@@ -800,7 +862,8 @@
       "Enviarlos juntos en un solo pedido (procesamiento por lotes)",
       "Recoger los resultados cuando estén listos"
      ]
-    }
+    },
+    "agentops": null
    },
    {
     "n": 36,
@@ -819,7 +882,8 @@
       "Volver a intentar esperando cada vez un poco más (backoff exponencial)",
       "Poner un máximo de intentos (límite de reintentos)"
      ]
-    }
+    },
+    "agentops": null
    },
    {
     "n": 37,
@@ -838,7 +902,8 @@
       "Si el principal falla, pasar al alterno automáticamente (fallback)",
       "Comprobar que el alterno también aprueba el examen"
      ]
-    }
+    },
+    "agentops": null
    },
    {
     "n": 38,
@@ -857,6 +922,14 @@
       "Poner un número máximo de pasos o vueltas (límite de recursión)",
       "Al llegar al límite, detener y avisar"
      ]
+    },
+    "agentops": {
+     "tipo": "igual",
+     "agentops": [
+      11
+     ],
+     "relacionadas": [],
+     "etiqueta": "También en AgentOps · N° 11"
     }
    },
    {
@@ -876,7 +949,8 @@
       "Si no cumple, pedir que se corrija o repararla (reintento con reparación)",
       "Poner un máximo de intentos"
      ]
-    }
+    },
+    "agentops": null
    },
    {
     "n": 40,
@@ -895,6 +969,14 @@
       "Guardarlo en la configuración, no «el último» (pinning)",
       "Cambiarlo solo a propósito y después de pasar el examen"
      ]
+    },
+    "agentops": {
+     "tipo": "igual",
+     "agentops": [
+      3
+     ],
+     "relacionadas": [],
+     "etiqueta": "También en AgentOps · N° 3"
     }
    },
    {
@@ -914,7 +996,8 @@
       "Si no se puede resolver, pasar a una persona (escalamiento)",
       "Explicar siempre qué pasó (mensaje de error claro)"
      ]
-    }
+    },
+    "agentops": null
    },
    {
     "n": 42,
@@ -933,6 +1016,14 @@
       "Revisar lo que el modelo quiere ejecutar antes de hacerlo (validación de acciones)",
       "Limitar lo que puede hacer cada herramienta (permisos)"
      ]
+    },
+    "agentops": {
+     "tipo": "relacionada",
+     "agentops": [
+      10
+     ],
+     "relacionadas": [],
+     "etiqueta": "Relacionada con AgentOps · N° 10"
     }
    },
    {
@@ -952,6 +1043,16 @@
       "Darle solo esos permisos (mínimo privilegio)",
       "Bloquear todo lo demás por defecto (denegar por defecto)"
      ]
+    },
+    "agentops": {
+     "tipo": "igual",
+     "agentops": [
+      4
+     ],
+     "relacionadas": [
+      7
+     ],
+     "etiqueta": "También en AgentOps · N° 4"
     }
    },
    {
@@ -971,6 +1072,16 @@
       "Antes de ejecutarlas, pausar y pedir aprobación (human-in-the-loop)",
       "Guardar quién aprobó y cuándo (registro de aprobación)"
      ]
+    },
+    "agentops": {
+     "tipo": "igual",
+     "agentops": [
+      6
+     ],
+     "relacionadas": [
+      5
+     ],
+     "etiqueta": "También en AgentOps · N° 6"
     }
    },
    {
@@ -990,7 +1101,8 @@
       "Revisar lo que sale antes de entregarlo (filtro de salida)",
       "Bloquear o corregir lo indebido (guardrails)"
      ]
-    }
+    },
+    "agentops": null
    },
    {
     "n": 46,
@@ -1009,7 +1121,8 @@
       "Taparlos antes de guardar la traza (enmascarado)",
       "Comprobar con una prueba que no quedan visibles"
      ]
-    }
+    },
+    "agentops": null
    },
    {
     "n": 47,
@@ -1028,6 +1141,14 @@
       "Guardarlas en variables de entorno o en un gestor de secretos",
       "Revisar automáticamente que ninguna se suba (escáner de claves)"
      ]
+    },
+    "agentops": {
+     "tipo": "relacionada",
+     "agentops": [
+      7
+     ],
+     "relacionadas": [],
+     "etiqueta": "Relacionada con AgentOps · N° 7"
     }
    },
    {
@@ -1047,6 +1168,14 @@
       "Correrlos como un examen más (red teaming)",
       "Arreglar lo que falle y dejar el caso en el examen"
      ]
+    },
+    "agentops": {
+     "tipo": "relacionada",
+     "agentops": [
+      10
+     ],
+     "relacionadas": [],
+     "etiqueta": "Relacionada con AgentOps · N° 10"
     }
    },
    {
@@ -1066,7 +1195,8 @@
       "Medir aparte si la respuesta está bien redactada (calidad de generación)",
       "Ver cuál de las dos falla antes de arreglar"
      ]
-    }
+    },
+    "agentops": null
    },
    {
     "n": 50,
@@ -1085,7 +1215,8 @@
       "Dejar un poco de texto repetido entre trozos (solapamiento)",
       "Elegir la configuración con mejor resultado de búsqueda"
      ]
-    }
+    },
+    "agentops": null
    },
    {
     "n": 51,
@@ -1104,7 +1235,8 @@
       "Comprobar que cada afirmación está en esos documentos (fidelidad)",
       "Marcar como falla lo que no tenga respaldo"
      ]
-    }
+    },
+    "agentops": null
    },
    {
     "n": 52,
@@ -1123,7 +1255,8 @@
       "Volver a indexarlos (reindexado)",
       "Programarlo para que pase solo cada cierto tiempo"
      ]
-    }
+    },
+    "agentops": null
    },
    {
     "n": 53,
@@ -1142,7 +1275,8 @@
       "Pedirle al modelo que cite la fuente en la respuesta (citas)",
       "Comprobar que la cita existe"
      ]
-    }
+    },
+    "agentops": null
    },
    {
     "n": 54,
@@ -1161,7 +1295,8 @@
       "Frenar el cambio si no pasa (puerta de calidad)",
       "Mostrar el resultado en el mismo cambio"
      ]
-    }
+    },
+    "agentops": null
    },
    {
     "n": 55,
@@ -1180,7 +1315,8 @@
       "Comparar sus resultados con la versión actual (prueba A/B)",
       "Ampliarla o revertirla según los números"
      ]
-    }
+    },
+    "agentops": null
    },
    {
     "n": 56,
@@ -1199,7 +1335,8 @@
       "Usar datos de prueba en el ensayo",
       "Impedir que el ensayo toque datos reales (aislamiento)"
      ]
-    }
+    },
+    "agentops": null
    },
    {
     "n": 57,
@@ -1218,6 +1355,14 @@
       "Guardar qué versiones produjeron cada resultado (trazabilidad)",
       "Poder reconstruir esa combinación (reproducibilidad)"
      ]
+    },
+    "agentops": {
+     "tipo": "relacionada",
+     "agentops": [
+      14
+     ],
+     "relacionadas": [],
+     "etiqueta": "Relacionada con AgentOps · N° 14"
     }
    },
    {
@@ -1237,7 +1382,8 @@
       "Medir con el tiempo la calidad (tendencia)",
       "Avisar cuando se aleje de lo normal (alerta de deriva)"
      ]
-    }
+    },
+    "agentops": null
    },
    {
     "n": 59,
@@ -1256,6 +1402,14 @@
       "Leer sus trazas y anotar qué salió mal (análisis de errores)",
       "Convertir cada hallazgo en una tarea o un caso de prueba"
      ]
+    },
+    "agentops": {
+     "tipo": "igual",
+     "agentops": [
+      16
+     ],
+     "relacionadas": [],
+     "etiqueta": "También en AgentOps · N° 16"
     }
    },
    {
@@ -1275,7 +1429,8 @@
       "Contar cuántos hay de cada tipo (frecuencia)",
       "Atacar primero los más frecuentes o costosos (priorización)"
      ]
-    }
+    },
+    "agentops": null
    },
    {
     "n": 61,
@@ -1294,7 +1449,8 @@
       "Guardarlas en un lugar común",
       "Consultarlas antes de cambiar algo decidido"
      ]
-    }
+    },
+    "agentops": null
    },
    {
     "n": 62,
@@ -1313,7 +1469,8 @@
       "Asignar una persona responsable a cada una (dueño)",
       "Publicar la lista donde todos la vean"
      ]
-    }
+    },
+    "agentops": null
    },
    {
     "n": 63,
@@ -1332,7 +1489,8 @@
       "Medirla antes y después (línea base)",
       "Reportarla junto a las métricas técnicas"
      ]
-    }
+    },
+    "agentops": null
    }
   ],
   "departamentos": [
