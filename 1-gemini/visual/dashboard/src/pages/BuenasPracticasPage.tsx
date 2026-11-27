@@ -7,7 +7,6 @@ import {
   Info,
   FolderGit2,
   ShieldAlert,
-  Calendar,
   FileText,
   X,
 } from 'lucide-react';
@@ -23,7 +22,7 @@ import { getDepartmentDotColor } from '../lib/accents';
 import { cn } from '../lib/utils';
 
 /* -------------------------------------------------------------------------- */
-/* Tipos del Contrato 19 · Buenas prácticas LLMOps                            */
+/* Tipos del Contrato 19 · Buenas prácticas LLMOps (con campos ampliados)     */
 /* -------------------------------------------------------------------------- */
 
 export type EstadoPractica =
@@ -50,6 +49,11 @@ export interface FamiliaCatalogoMeta {
   corto: string;
 }
 
+export interface FrescuraInfo {
+  id: string;
+  etiqueta: string;
+}
+
 export interface DepartamentoPracticaRow {
   id: string;
   nombre: string;
@@ -60,10 +64,7 @@ export interface DepartamentoPracticaRow {
   fecha: string | null;
   via: string | null;
   dias: number | null;
-  frescura: {
-    id: string;
-    etiqueta: string;
-  } | null;
+  frescura: FrescuraInfo | null;
   resumen: {
     cumple: number;
     parcial: number;
@@ -83,6 +84,13 @@ export interface DepartamentoPracticaRow {
   excepciones_activas: number | null;
   excepciones_por_vencer: number | null;
   pendientes: number | null;
+  // Campos nuevos del complemento
+  responsable?: string | null;
+  perfil?: string[] | null;
+  commit?: string | null;
+  version_politica?: string | null;
+  advertencias?: number | null;
+  variacion_puntos?: number | null;
   ruta?: {
     route: string;
     departamento: string;
@@ -96,11 +104,21 @@ export interface EvaluacionPracticaItem {
   como_se_comprueba: string | null;
   detalle: string | null;
   excepcion: {
+    n?: number;
+    razon?: string;
     motivo?: string;
+    responsable?: string;
     aprobada_por?: string;
     vence?: string;
+    quedan_dias?: number;
     dias_restantes?: number;
+    por_vencer?: boolean;
   } | null;
+  // Campos nuevos del complemento
+  fecha_revision?: string | null;
+  frescura?: FrescuraInfo | null;
+  evidencia?: string | null;
+  ultimo_cambio?: string | null;
 }
 
 export interface EvaluacionFamiliaConteo {
@@ -124,14 +142,17 @@ export interface QueResolverPrimeroItem {
 
 export interface ExcepcionRegistroItem {
   departamento?: string;
-  practica: number;
+  n?: number;
+  practica?: number;
   nombre?: string;
-  motivo: string;
+  razon?: string;
+  motivo?: string;
+  responsable?: string;
   aprobada_por?: string;
-  fecha_inicio?: string;
   vence: string;
+  quedan_dias?: number;
   dias_restantes?: number;
-  estado?: string;
+  por_vencer?: boolean;
 }
 
 export interface EvaluacionDepartamento {
@@ -139,6 +160,12 @@ export interface EvaluacionDepartamento {
   via: string;
   nota: string;
   origen: string;
+  commit?: string | null;
+  version_politica?: string | null;
+  responsable?: string | null;
+  perfil?: string[] | null;
+  advertencias?: number | null;
+  variacion_puntos?: number | null;
   historial: {
     fecha: string;
     cumplimiento: number;
@@ -153,7 +180,7 @@ export interface AlertaPracticaItem {
   orden: number;
   tipo: string;
   departamento: string;
-  practica: number;
+  practica: number | null;
   titulo: string;
   detalle: string;
 }
@@ -241,8 +268,7 @@ const ESTADO_PRACTICA_META: Record<
   'no-aplica': {
     symbol: '—',
     label: 'No aplica',
-    badgeClass:
-      'bg-surface-2 text-text-muted border-border',
+    badgeClass: 'bg-surface-2 text-text-muted border-border',
     dotColor: '#737373',
   },
 };
@@ -282,14 +308,14 @@ export const GlobalEstadoBadge: React.FC<{
       return (
         <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/35 whitespace-nowrap">
           <span aria-hidden="true">◐</span>
-          <span>{etiqueta || 'En atención'}</span>
+          <span>{etiqueta || 'En amarillo'}</span>
         </span>
       );
     case 'verde':
       return (
         <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/35 whitespace-nowrap">
           <span aria-hidden="true">✓</span>
-          <span>{etiqueta || 'Al día'}</span>
+          <span>{etiqueta || 'En verde'}</span>
         </span>
       );
     case 'sin-datos':
@@ -303,6 +329,69 @@ export const GlobalEstadoBadge: React.FC<{
   }
 };
 
+export const FrescuraBadge: React.FC<{
+  frescura: FrescuraInfo | null | undefined;
+  isNoAplica?: boolean;
+}> = ({ frescura, isNoAplica }) => {
+  if (isNoAplica) {
+    return (
+      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-surface-2 text-text-muted border border-border whitespace-nowrap">
+        —
+      </span>
+    );
+  }
+  if (!frescura) {
+    return (
+      <span className="text-text-muted font-mono text-[11px] whitespace-nowrap">
+        sin datos todavía
+      </span>
+    );
+  }
+  const cls =
+    frescura.id === 'al-dia'
+      ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30'
+      : frescura.id === 'atrasado'
+      ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30'
+      : 'bg-red-500/15 text-red-700 dark:text-red-300 border-red-500/30';
+
+  const sym =
+    frescura.id === 'al-dia' ? '✓' : frescura.id === 'atrasado' ? '◐' : '✕';
+
+  return (
+    <span
+      className={cn(
+        'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold border whitespace-nowrap',
+        cls
+      )}
+    >
+      <span aria-hidden="true">{sym}</span>
+      <span>{frescura.etiqueta}</span>
+    </span>
+  );
+};
+
+export const PrioridadBadge: React.FC<{ prioridad: string }> = ({ prioridad }) => {
+  if (prioridad === 'Obligatoria') {
+    return (
+      <span className="inline-block px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-text text-surface border border-text whitespace-nowrap">
+        Obligatoria
+      </span>
+    );
+  }
+  if (prioridad === 'Recomendada') {
+    return (
+      <span className="inline-block px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-surface text-text border border-border whitespace-nowrap">
+        Recomendada
+      </span>
+    );
+  }
+  return (
+    <span className="inline-block px-2.5 py-0.5 rounded-md text-[11px] font-medium bg-surface text-text-muted border border-dashed border-border whitespace-nowrap">
+      {prioridad}
+    </span>
+  );
+};
+
 function formatCumplimientoPct(val: number | null | undefined): string {
   if (val === null || val === undefined) return 'sin datos todavía';
   const pct = val <= 1 && val > 0 ? val * 100 : val;
@@ -310,6 +399,44 @@ function formatCumplimientoPct(val: number | null | undefined): string {
     minimumFractionDigits: 1,
     maximumFractionDigits: 1,
   }).format(pct)} %`;
+}
+
+function formatVariacionPuntos(variacion: number | null | undefined): {
+  text: string;
+  colorClass: string;
+} {
+  if (variacion === null || variacion === undefined) {
+    return {
+      text: 'una sola medición',
+      colorClass: 'text-text-muted',
+    };
+  }
+  const formatted = new Intl.NumberFormat('es-CO', {
+    minimumFractionDigits: Number.isInteger(variacion) ? 0 : 1,
+    maximumFractionDigits: 1,
+  }).format(Math.abs(variacion));
+
+  if (variacion > 0) {
+    return {
+      text: `▲ +${formatted} pts`,
+      colorClass: 'text-emerald-700 dark:text-emerald-300',
+    };
+  }
+  if (variacion < 0) {
+    return {
+      text: `▼ −${formatted} pts`,
+      colorClass: 'text-red-700 dark:text-red-300',
+    };
+  }
+  return {
+    text: `= 0 pts`,
+    colorClass: 'text-text-muted',
+  };
+}
+
+function capitalizeText(s: string | null | undefined): string {
+  if (!s) return '—';
+  return s.charAt(0).toUpperCase() + s.slice(1);
 }
 
 const PRIORIDAD_RANK: Record<string, number> = {
@@ -416,7 +543,6 @@ export const BuenasPracticasPage: React.FC = () => {
   );
   const [loading, setLoading] = useState<boolean>(true);
 
-  // Leer parámetros iniciales de URL: tab, enfoque, departamento
   const initialUrlState = useMemo(() => {
     if (typeof window === 'undefined') {
       return {
@@ -472,7 +598,7 @@ export const BuenasPracticasPage: React.FC = () => {
   const [prioridadFilter, setPrioridadFilter] = useState<string>(
     initialUrlState.enfoque === 'puerta' ? 'Obligatoria' : 'todas'
   );
-  const [compruebaFilter, setCompruebaFilter] = useState<string>('todos');
+  const [compruebaFilter, setCompruebaFilter] = useState<string>('todas');
   const [soloProblemas, setSoloProblemas] = useState<boolean>(
     initialUrlState.enfoque === 'puerta'
   );
@@ -480,9 +606,10 @@ export const BuenasPracticasPage: React.FC = () => {
   const [collapsedFamilies, setCollapsedFamilies] = useState<
     Record<string, boolean>
   >({});
-  const [selectedPracticaNum, setSelectedPracticaNum] = useState<number>(40);
+  const [selectedPracticaNum, setSelectedPracticaNum] = useState<number | null>(
+    40
+  );
 
-  // Cargar datos con cascada real -> ejemplo
   useEffect(() => {
     let mounted = true;
     setLoading(true);
@@ -499,7 +626,6 @@ export const BuenasPracticasPage: React.FC = () => {
     };
   }, []);
 
-  // Reaccionar si cambia la URL externamente (ej. al abrir con ?enfoque=puerta o ?enfoque=vigilar)
   useEffect(() => {
     const syncFromLocation = () => {
       const sp = new URLSearchParams(window.location.search);
@@ -589,7 +715,8 @@ export const BuenasPracticasPage: React.FC = () => {
           const q = deptSearch.trim().toLowerCase();
           if (
             !d.nombre.toLowerCase().includes(q) &&
-            !d.id.toLowerCase().includes(q)
+            !d.id.toLowerCase().includes(q) &&
+            !(d.responsable || '').toLowerCase().includes(q)
           ) {
             return false;
           }
@@ -599,7 +726,8 @@ export const BuenasPracticasPage: React.FC = () => {
       .sort((a, b) => {
         const oa = ESTADO_GLOBAL_ORDER[a.estado_global] ?? 99;
         const ob = ESTADO_GLOBAL_ORDER[b.estado_global] ?? 99;
-        return oa - ob;
+        if (oa !== ob) return oa - ob;
+        return (a.cumplimiento ?? 1) - (b.cumplimiento ?? 1);
       });
   }, [data, deptEstadoFilter, deptFrescuraFilter, deptSearch]);
 
@@ -624,6 +752,26 @@ export const BuenasPracticasPage: React.FC = () => {
     if (!activeEvaluacion) return [];
     return (activeEvaluacion.practicas || []).map((evP) => {
       const cat = catalogoMap.get(Number(evP.n));
+      const isNa = evP.estado === 'no-aplica';
+      const fechaRevision =
+        evP.fecha_revision !== undefined
+          ? evP.fecha_revision
+          : isNa
+          ? null
+          : activeEvaluacion.fecha;
+      const frescura =
+        evP.frescura !== undefined
+          ? evP.frescura
+          : isNa
+          ? null
+          : activeDeptMeta?.frescura || null;
+      const evidencia =
+        evP.evidencia !== undefined
+          ? evP.evidencia
+          : evP.estado === 'cumple' || evP.estado === 'parcial'
+          ? evP.detalle
+          : null;
+
       return {
         ...evP,
         nombre: cat?.nombre || `Práctica ${evP.n}`,
@@ -631,9 +779,13 @@ export const BuenasPracticasPage: React.FC = () => {
         corto: cat?.corto || cat?.familia || 'General',
         prioridad: cat?.prioridad || 'Recomendada',
         por_que: cat?.por_que || '',
+        fecha_revision: fechaRevision,
+        frescura,
+        evidencia,
+        ultimo_cambio: evP.ultimo_cambio ?? null,
       };
     });
-  }, [activeEvaluacion, catalogoMap]);
+  }, [activeEvaluacion, activeDeptMeta, catalogoMap]);
 
   // Conteos por los 6 estados para las tarjetas filtro de Detalle
   const conteosEstadoDetalle = useMemo(() => {
@@ -653,13 +805,17 @@ export const BuenasPracticasPage: React.FC = () => {
     return counts;
   }, [mergedPracticas]);
 
-  // Opciones únicas de `como_se_comprueba`
-  const opcionesComprueba = useMemo(() => {
+  // Opciones para los chips de Verificación (como_se_comprueba)
+  const opcionesVerificacionChips = useMemo(() => {
     const set = new Set<string>();
     mergedPracticas.forEach((p) => {
       if (p.como_se_comprueba) set.add(p.como_se_comprueba);
     });
-    return Array.from(set);
+    const list = Array.from(set);
+    if (list.length === 0) {
+      return ['código', 'plataforma propia', 'manual'];
+    }
+    return list;
   }, [mergedPracticas]);
 
   // Prácticas filtradas en la pestaña Detalle
@@ -681,8 +837,8 @@ export const BuenasPracticasPage: React.FC = () => {
       if (prioridadFilter !== 'todas' && p.prioridad !== prioridadFilter) {
         return false;
       }
-      if (compruebaFilter !== 'todos') {
-        if ((p.como_se_comprueba || 'sin-definir') !== compruebaFilter) {
+      if (compruebaFilter !== 'todas') {
+        if ((p.como_se_comprueba || '') !== compruebaFilter) {
           return false;
         }
       }
@@ -690,7 +846,8 @@ export const BuenasPracticasPage: React.FC = () => {
         if (
           p.estado !== 'falla' &&
           p.estado !== 'parcial' &&
-          p.estado !== 'pendiente'
+          p.estado !== 'pendiente' &&
+          p.estado !== 'excepcion'
         ) {
           return false;
         }
@@ -701,7 +858,7 @@ export const BuenasPracticasPage: React.FC = () => {
         const matchText =
           p.nombre.toLowerCase().includes(q) ||
           (p.detalle || '').toLowerCase().includes(q) ||
-          p.familia.toLowerCase().includes(q);
+          (p.evidencia || '').toLowerCase().includes(q);
         if (!matchNum && !matchText) return false;
       }
       return true;
@@ -718,20 +875,18 @@ export const BuenasPracticasPage: React.FC = () => {
 
   // Práctica seleccionada para el panel lateral de detalle
   const selectedPracticaDetail = useMemo(() => {
+    if (selectedPracticaNum === null) return null;
     return (
       mergedPracticas.find((p) => p.n === selectedPracticaNum) ||
       filteredPracticas[0] ||
-      mergedPracticas[0] ||
       null
     );
   }, [mergedPracticas, filteredPracticas, selectedPracticaNum]);
 
-  // Saltar a una práctica al hacer clic en un chip de «Qué resolver primero»
   const handleJumpToPractica = (num: number) => {
     setSelectedPracticaNum(num);
     const target = mergedPracticas.find((p) => p.n === num);
     if (target) {
-      // Asegurar que la familia esté desplegada y no oculta por filtros
       setCollapsedFamilies((prev) => ({ ...prev, [target.familia]: false }));
       if (
         practicaEstadoFilter !== 'todos' &&
@@ -772,7 +927,6 @@ export const BuenasPracticasPage: React.FC = () => {
     );
   }
 
-  // Regla estricta: version !== 1 -> aviso y no se dibuja
   if (invalidVersion !== null) {
     return (
       <div className="p-6 rounded-xl border border-amber-500/40 bg-amber-500/10 text-amber-800 dark:text-amber-200 space-y-2">
@@ -809,7 +963,6 @@ export const BuenasPracticasPage: React.FC = () => {
     repositorios,
   } = data.bloques;
 
-  // Título según enfoque activo
   const displayTitle =
     enfoque === 'puerta'
       ? 'Puerta: lo que frena publicar'
@@ -817,14 +970,33 @@ export const BuenasPracticasPage: React.FC = () => {
       ? 'Vigilar: qué se salió de la regla'
       : data.titulo;
 
-  // Excepciones combinadas y ordenadas por vencimiento
   const sortedExcepciones = [...excepciones].sort((a, b) =>
     String(a.vence || '').localeCompare(String(b.vence || ''))
   );
 
+  // Chip reusable (réplica de .chip de la referencia adaptada a los tokens del tema)
+  const chipClass = (isActive: boolean) =>
+    cn(
+      'min-h-[34px] px-3 py-1 rounded-full border text-xs font-medium transition-colors cursor-pointer whitespace-nowrap select-none',
+      isActive
+        ? 'bg-action border-action text-white font-semibold'
+        : 'bg-surface border-border text-text hover:bg-surface-2 hover:border-text-muted'
+    );
+
+  // Calcular advertencias para un departamento si no viene precalculado
+  const getDeptAdvertencias = (dept: DepartamentoPracticaRow): number | null => {
+    if (dept.advertencias !== undefined && dept.advertencias !== null) {
+      return dept.advertencias;
+    }
+    if (dept.estado !== 'medido' || !dept.resumen) return null;
+    const oblFalla = dept.obligatorias?.falla ?? dept.obligatorias_en_falla.length;
+    const noOblFalla = Math.max(0, (dept.resumen.falla || 0) - oblFalla);
+    return (dept.resumen.parcial || 0) + noOblFalla;
+  };
+
   return (
     <div className="space-y-6 pb-10">
-      {/* 1. Encabezado Oficial (sin KPIs adentro, los 6 KPIs van en la vista Departamentos) */}
+      {/* 1. Encabezado Oficial */}
       <SectionHeader
         routeId="buenas-practicas"
         numero={19}
@@ -835,7 +1007,7 @@ export const BuenasPracticasPage: React.FC = () => {
         kpis={[]}
       />
 
-      {/* Nota obligatoria de bloques.fuente.nota (siempre visible) */}
+      {/* Nota obligatoria de bloques.fuente.nota */}
       {fuente?.nota && (
         <div className="p-3.5 rounded-xl border border-border bg-surface-2/60 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
           <div className="flex items-start sm:items-center gap-2.5 text-text">
@@ -844,13 +1016,13 @@ export const BuenasPracticasPage: React.FC = () => {
           </div>
           {fuente.catalogo && (
             <span className="font-mono text-[11px] text-text-muted shrink-0">
-              Catálogo v{fuente.catalogo.version} · Corte {data.hoy}
+              Catálogo v{fuente.catalogo.version} · Hoy: {data.hoy}
             </span>
           )}
         </div>
       )}
 
-      {/* Aviso de enfoque si está activo (&enfoque=puerta o &enfoque=vigilar) */}
+      {/* Aviso de enfoque si está activo */}
       {enfoque && (
         <div className="px-3.5 py-2.5 rounded-xl border border-action/40 bg-action/10 flex flex-wrap items-center justify-between gap-2 text-xs">
           <div className="flex items-center gap-2 text-text">
@@ -874,7 +1046,7 @@ export const BuenasPracticasPage: React.FC = () => {
         </div>
       )}
 
-      {/* Barra de las 3 Pestañas: 1. Departamentos · 2. Detalle · 3. Excepciones */}
+      {/* Barra de las 3 Pestañas: Departamentos · Detalle · Excepciones */}
       <div
         role="tablist"
         aria-label="Vistas de Buenas prácticas LLMOps"
@@ -886,13 +1058,13 @@ export const BuenasPracticasPage: React.FC = () => {
           aria-selected={activeTab === 'departamentos'}
           onClick={() => handleSelectTab('departamentos')}
           className={cn(
-            'min-h-[40px] px-4 py-2 text-xs sm:text-sm font-medium border-b-2 transition-colors cursor-pointer flex items-center gap-2',
+            'min-h-[42px] px-4 py-2 text-xs sm:text-sm font-medium border-b-2 transition-colors cursor-pointer flex items-center gap-2',
             activeTab === 'departamentos'
               ? 'border-action text-text font-semibold'
               : 'border-transparent text-text-muted hover:text-text'
           )}
         >
-          <span>1. Departamentos</span>
+          <span>Departamentos</span>
           <span className="px-1.5 py-0.5 rounded-full text-[11px] font-mono bg-surface-2 border border-border text-text-muted">
             {departamentos.length}
           </span>
@@ -904,13 +1076,13 @@ export const BuenasPracticasPage: React.FC = () => {
           aria-selected={activeTab === 'detalle'}
           onClick={() => handleSelectTab('detalle')}
           className={cn(
-            'min-h-[40px] px-4 py-2 text-xs sm:text-sm font-medium border-b-2 transition-colors cursor-pointer flex items-center gap-2',
+            'min-h-[42px] px-4 py-2 text-xs sm:text-sm font-medium border-b-2 transition-colors cursor-pointer flex items-center gap-2',
             activeTab === 'detalle'
               ? 'border-action text-text font-semibold'
               : 'border-transparent text-text-muted hover:text-text'
           )}
         >
-          <span>2. Detalle</span>
+          <span>Detalle</span>
           <span className="px-1.5 py-0.5 rounded-full text-[11px] font-mono bg-surface-2 border border-border text-text-muted">
             {activeDeptMeta?.nombre || 'AI Engineering'}
           </span>
@@ -922,13 +1094,13 @@ export const BuenasPracticasPage: React.FC = () => {
           aria-selected={activeTab === 'excepciones'}
           onClick={() => handleSelectTab('excepciones')}
           className={cn(
-            'min-h-[40px] px-4 py-2 text-xs sm:text-sm font-medium border-b-2 transition-colors cursor-pointer flex items-center gap-2',
+            'min-h-[42px] px-4 py-2 text-xs sm:text-sm font-medium border-b-2 transition-colors cursor-pointer flex items-center gap-2',
             activeTab === 'excepciones'
               ? 'border-action text-text font-semibold'
               : 'border-transparent text-text-muted hover:text-text'
           )}
         >
-          <span>3. Excepciones</span>
+          <span>Excepciones</span>
           <span className="px-1.5 py-0.5 rounded-full text-[11px] font-mono bg-surface-2 border border-border text-text-muted">
             {sortedExcepciones.length}
           </span>
@@ -936,17 +1108,16 @@ export const BuenasPracticasPage: React.FC = () => {
       </div>
 
       {/* ================================================================== */}
-      {/* PESTAÑA 1: DEPARTAMENTOS (Vista portafolio)                        */}
+      {/* PESTAÑA 1: DEPARTAMENTOS (Vista portafolio de la referencia)       */}
       {/* ================================================================== */}
       {activeTab === 'departamentos' && (
         <div className="space-y-6">
-          {/* Si &enfoque=vigilar está activo, las alertas van arriba */}
           {enfoque === 'vigilar' && (
             <AlertasActivasPanel
               alertas={alertas}
               onOpenAlert={(deptId, pracNum) => {
                 handleSelectTab('detalle', deptId);
-                setTimeout(() => handleJumpToPractica(pracNum), 80);
+                if (pracNum) setTimeout(() => handleJumpToPractica(pracNum), 80);
               }}
             />
           )}
@@ -981,16 +1152,16 @@ export const BuenasPracticasPage: React.FC = () => {
               return (
                 <div
                   key={kpi.id}
-                  className="p-4 rounded-xl border border-border bg-surface flex flex-col justify-between gap-3"
+                  className="p-4 rounded-xl border border-border bg-surface flex flex-col justify-between gap-2.5"
                 >
                   <div>
                     <div className="flex items-start justify-between gap-1.5">
-                      <span className="text-xs font-medium text-text-muted leading-snug">
+                      <span className="text-xs font-semibold text-text-muted leading-snug">
                         {kpi.etiqueta}
                       </span>
                       {stateBadge}
                     </div>
-                    <div className="mt-2 font-mono text-2xl font-bold text-text tabular-nums">
+                    <div className="mt-2 font-mono text-2xl sm:text-3xl font-bold text-text tabular-nums">
                       {valFormatted}
                     </div>
                   </div>
@@ -1002,7 +1173,7 @@ export const BuenasPracticasPage: React.FC = () => {
             })}
           </div>
 
-          {/* Tabla de los 8 departamentos + Alertas activas al lado */}
+          {/* Tabla de Departamentos (13 columnas exactas) + Alertas activas al lado */}
           <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
             <div
               className={cn(
@@ -1010,86 +1181,103 @@ export const BuenasPracticasPage: React.FC = () => {
                 enfoque === 'vigilar' ? 'xl:col-span-12' : 'xl:col-span-8'
               )}
             >
-              {/* Controles y filtros de la tabla de departamentos */}
+              {/* Encabezado de la tarjeta Departamentos con buscador y chips como en la referencia */}
               <div className="p-4 border-b border-border space-y-3">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div>
-                    <h2 className="text-sm font-semibold text-text">
-                      Cumplimiento por departamento ({sortedFilteredDepartamentos.length} de{' '}
-                      {departamentos.length})
-                    </h2>
-                    <p className="text-xs text-text-muted mt-0.5">
-                      Ordenados por prioridad: rojo, amarillo, verde y sin datos. Haz clic en un departamento para abrir su detalle.
-                    </p>
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <h2 className="text-base font-bold text-text">
+                    Departamentos ({sortedFilteredDepartamentos.length} de{' '}
+                    {departamentos.length})
+                  </h2>
+
+                  <div className="flex items-center gap-2 flex-1 sm:flex-initial justify-end min-w-[220px]">
+                    <span className="text-xs font-semibold text-text-muted">
+                      Buscar
+                    </span>
+                    <div className="relative flex-1 sm:w-64">
+                      <Search className="w-3.5 h-3.5 text-text-faint absolute left-3 top-1/2 -translate-y-1/2" />
+                      <input
+                        type="search"
+                        value={deptSearch}
+                        onChange={(e) => setDeptSearch(e.target.value)}
+                        placeholder="Departamento o responsable"
+                        aria-label="Buscar departamento"
+                        className="w-full h-9 pl-8 pr-3 rounded-lg bg-surface-2 border border-border text-xs text-text placeholder:text-text-faint focus:outline-hidden focus:ring-2 focus:ring-action"
+                      />
+                    </div>
                   </div>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2">
-                  {/* Buscador */}
-                  <div className="relative flex-1 min-w-[180px]">
-                    <Search className="w-3.5 h-3.5 text-text-faint absolute left-3 top-1/2 -translate-y-1/2" />
-                    <input
-                      type="text"
-                      value={deptSearch}
-                      onChange={(e) => setDeptSearch(e.target.value)}
-                      placeholder="Buscar departamento..."
-                      aria-label="Buscar departamento"
-                      className="w-full h-9 pl-8 pr-3 rounded-lg bg-surface-2 border border-border text-xs text-text placeholder:text-text-faint focus:outline-hidden focus:ring-1 focus:ring-action"
-                    />
-                  </div>
+                {/* Chips Estado global */}
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="text-xs font-semibold text-text-muted min-w-[88px]">
+                    Estado global
+                  </span>
+                  {[
+                    { id: 'todos', label: 'Todos' },
+                    { id: 'rojo', label: 'En rojo' },
+                    { id: 'amarillo', label: 'En amarillo' },
+                    { id: 'verde', label: 'En verde' },
+                    { id: 'sin-datos', label: 'Sin datos todavía' },
+                  ].map((c) => (
+                    <button
+                      key={c.id}
+                      type="button"
+                      aria-pressed={deptEstadoFilter === c.id}
+                      onClick={() => setDeptEstadoFilter(c.id)}
+                      className={chipClass(deptEstadoFilter === c.id)}
+                    >
+                      {c.label}
+                    </button>
+                  ))}
+                </div>
 
-                  {/* Filtro por estado global */}
-                  <select
-                    aria-label="Filtrar por estado global"
-                    value={deptEstadoFilter}
-                    onChange={(e) => setDeptEstadoFilter(e.target.value)}
-                    className="h-9 px-2.5 rounded-lg bg-surface-2 border border-border text-xs text-text focus:outline-hidden focus:ring-1 focus:ring-action"
-                  >
-                    <option value="todos">Estado global: Todos</option>
-                    <option value="rojo">✕ En rojo</option>
-                    <option value="amarillo">◐ Amarillo</option>
-                    <option value="verde">✓ Verde</option>
-                    <option value="sin-datos">— Sin datos todavía</option>
-                  </select>
-
-                  {/* Filtro por frescura */}
-                  <select
-                    aria-label="Filtrar por frescura"
-                    value={deptFrescuraFilter}
-                    onChange={(e) => setDeptFrescuraFilter(e.target.value)}
-                    className="h-9 px-2.5 rounded-lg bg-surface-2 border border-border text-xs text-text focus:outline-hidden focus:ring-1 focus:ring-action"
-                  >
-                    <option value="todas">Frescura: Todas</option>
-                    <option value="al-dia">Al día (≤ {umbrales.frescura_dias.al_dia} d)</option>
-                    <option value="atrasado">Atrasado (≤ {umbrales.frescura_dias.atrasado} d)</option>
-                    <option value="vencido">Vencido (&gt; {umbrales.frescura_dias.atrasado} d)</option>
-                    <option value="sin-datos">Sin datos todavía</option>
-                  </select>
+                {/* Chips Frescura */}
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="text-xs font-semibold text-text-muted min-w-[88px]">
+                    Frescura
+                  </span>
+                  {[
+                    { id: 'todas', label: 'Todas' },
+                    { id: 'al-dia', label: 'Al día' },
+                    { id: 'atrasado', label: 'Atrasado' },
+                    { id: 'vencido', label: 'Vencido' },
+                    { id: 'sin-datos', label: 'Sin datos todavía' },
+                  ].map((c) => (
+                    <button
+                      key={c.id}
+                      type="button"
+                      aria-pressed={deptFrescuraFilter === c.id}
+                      onClick={() => setDeptFrescuraFilter(c.id)}
+                      className={chipClass(deptFrescuraFilter === c.id)}
+                    >
+                      {c.label}
+                    </button>
+                  ))}
                 </div>
               </div>
 
-              {/* Tabla desplazable horizontalmente en móvil (390 px) */}
+              {/* Tabla de 13 columnas en orden estricto */}
               <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs min-w-[820px]">
-                  <thead className="bg-surface-2 text-text-muted border-b border-border">
+                <table className="w-full text-left text-xs min-w-[1620px] border-collapse">
+                  <thead className="bg-surface-2 text-text-muted border-b border-border text-[11px] uppercase tracking-wider">
                     <tr>
-                      <th className="px-3.5 py-3 font-semibold">Departamento</th>
-                      <th className="px-3.5 py-3 font-semibold">Estado global</th>
-                      <th className="px-3.5 py-3 font-semibold min-w-[155px]">
-                        Cumplimiento
+                      <th className="px-3.5 py-3 font-bold">Departamento</th>
+                      <th className="px-3.5 py-3 font-bold">Responsable</th>
+                      <th className="px-3.5 py-3 font-bold">Perfil</th>
+                      <th className="px-3.5 py-3 font-bold">Estado global</th>
+                      <th className="px-3.5 py-3 font-bold min-w-[210px]">
+                        Score
                       </th>
-                      <th className="px-3.5 py-3 font-semibold">
-                        Obligatorias en falla
+                      <th className="px-3.5 py-3 font-bold">Oblig. en falla</th>
+                      <th className="px-3.5 py-3 font-bold">Advertencias</th>
+                      <th className="px-3.5 py-3 font-bold">Excepciones</th>
+                      <th className="px-3.5 py-3 font-bold">Pendientes</th>
+                      <th className="px-3.5 py-3 font-bold">Último escaneo</th>
+                      <th className="px-3.5 py-3 font-bold">Frescura</th>
+                      <th className="px-3.5 py-3 font-bold">Commit</th>
+                      <th className="px-3.5 py-3 font-bold">
+                        Versión de política
                       </th>
-                      <th className="px-3.5 py-3 font-semibold">Parciales</th>
-                      <th className="px-3.5 py-3 font-semibold">
-                        Excepciones (act. / vencer)
-                      </th>
-                      <th className="px-3.5 py-3 font-semibold">Pendientes</th>
-                      <th className="px-3.5 py-3 font-semibold">
-                        Última revisión
-                      </th>
-                      <th className="px-3.5 py-3 font-semibold">Frescura</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border">
@@ -1101,6 +1289,18 @@ export const BuenasPracticasPage: React.FC = () => {
                         dept.cumplimiento !== undefined
                           ? Math.round(dept.cumplimiento * 1000) / 10
                           : null;
+                      const deltaInfo = formatVariacionPuntos(
+                        dept.variacion_puntos
+                      );
+                      const advCount = getDeptAdvertencias(dept);
+                      const perfilTags = Array.isArray(dept.perfil)
+                        ? dept.perfil
+                        : [];
+                      const policyVersion =
+                        dept.version_politica ??
+                        (isMedido && fuente?.catalogo?.version
+                          ? `catálogo ${fuente.catalogo.version}`
+                          : null);
 
                       return (
                         <tr
@@ -1113,7 +1313,8 @@ export const BuenasPracticasPage: React.FC = () => {
                               : 'hover:bg-surface-2/40 text-text-muted'
                           )}
                         >
-                          <td className="px-3.5 py-3.5 font-medium text-text">
+                          {/* 1. Departamento */}
+                          <td className="px-3.5 py-3.5 font-semibold text-text">
                             <div className="flex items-center gap-2">
                               <span
                                 className="w-2.5 h-2.5 rounded-full shrink-0"
@@ -1123,10 +1324,46 @@ export const BuenasPracticasPage: React.FC = () => {
                                     : '#737373',
                                 }}
                               />
-                              <span>{dept.nombre}</span>
+                              <span className="text-action hover:underline">
+                                {dept.nombre}
+                              </span>
                             </div>
                           </td>
 
+                          {/* 2. Responsable */}
+                          <td className="px-3.5 py-3.5">
+                            {dept.responsable ? (
+                              <span className="text-text font-medium">
+                                {dept.responsable}
+                              </span>
+                            ) : (
+                              <span className="text-text-muted">
+                                sin datos todavía
+                              </span>
+                            )}
+                          </td>
+
+                          {/* 3. Perfil (etiquetas) */}
+                          <td className="px-3.5 py-3.5">
+                            {perfilTags.length > 0 ? (
+                              <div className="flex flex-wrap gap-1">
+                                {perfilTags.map((tag, idx) => (
+                                  <span
+                                    key={idx}
+                                    className="inline-block px-2 py-0.5 rounded text-[11px] font-semibold bg-surface-2 text-text border border-border"
+                                  >
+                                    {tag}
+                                  </span>
+                                ))}
+                              </div>
+                            ) : (
+                              <span className="text-text-muted">
+                                sin datos todavía
+                              </span>
+                            )}
+                          </td>
+
+                          {/* 4. Estado global */}
                           <td className="px-3.5 py-3.5">
                             <GlobalEstadoBadge
                               estadoGlobal={dept.estado_global}
@@ -1134,23 +1371,17 @@ export const BuenasPracticasPage: React.FC = () => {
                             />
                           </td>
 
+                          {/* 5. Score (cumplimiento, barra y variacion_puntos; null = «una sola medición») */}
                           <td className="px-3.5 py-3.5">
                             {pctNum !== null ? (
-                              <div className="space-y-1.5">
-                                <div className="flex items-center justify-between font-mono text-xs font-semibold text-text">
-                                  <span>
-                                    {formatCumplimientoPct(dept.cumplimiento)}
-                                  </span>
-                                  {dept.resumen && (
-                                    <span className="text-[10px] font-normal text-text-muted">
-                                      {dept.resumen.cumple}✓ · {dept.resumen.parcial}◐ · {dept.resumen.falla}✕
-                                    </span>
-                                  )}
-                                </div>
-                                <div className="w-full h-2 rounded-full bg-surface-2 overflow-hidden">
-                                  <div
+                              <div className="flex items-center gap-2.5">
+                                <b className="font-mono text-sm font-bold text-text whitespace-nowrap">
+                                  {formatCumplimientoPct(dept.cumplimiento)}
+                                </b>
+                                <span className="w-16 h-1.5 rounded-full bg-surface-2 overflow-hidden shrink-0 inline-block">
+                                  <i
                                     className={cn(
-                                      'h-full rounded-full',
+                                      'block h-full rounded-full',
                                       dept.estado_global === 'rojo'
                                         ? 'bg-red-500'
                                         : dept.estado_global === 'amarillo'
@@ -1158,10 +1389,21 @@ export const BuenasPracticasPage: React.FC = () => {
                                         : 'bg-emerald-500'
                                     )}
                                     style={{
-                                      width: `${Math.min(100, Math.max(0, pctNum))}%`,
+                                      width: `${Math.min(
+                                        100,
+                                        Math.max(0, pctNum)
+                                      )}%`,
                                     }}
                                   />
-                                </div>
+                                </span>
+                                <span
+                                  className={cn(
+                                    'text-[11px] font-mono font-medium whitespace-nowrap',
+                                    deltaInfo.colorClass
+                                  )}
+                                >
+                                  {deltaInfo.text}
+                                </span>
                               </div>
                             ) : (
                               <span className="text-text-muted font-mono text-[11px]">
@@ -1170,6 +1412,7 @@ export const BuenasPracticasPage: React.FC = () => {
                             )}
                           </td>
 
+                          {/* 6. Oblig. en falla */}
                           <td className="px-3.5 py-3.5 font-mono">
                             {!isMedido ? (
                               <span className="text-text-muted text-[11px]">
@@ -1178,28 +1421,25 @@ export const BuenasPracticasPage: React.FC = () => {
                             ) : dept.obligatorias_en_falla &&
                               dept.obligatorias_en_falla.length > 0 ? (
                               <div className="flex flex-wrap items-center gap-1">
-                                <span className="font-bold text-red-600 dark:text-red-400 mr-1">
-                                  ✕ {dept.obligatorias_en_falla.length}:
+                                <span className="font-bold text-red-600 dark:text-red-400">
+                                  {dept.obligatorias_en_falla.length}
                                 </span>
-                                {dept.obligatorias_en_falla.map((n) => (
-                                  <span
-                                    key={n}
-                                    className="px-1.5 py-0.5 rounded text-[11px] font-mono font-bold bg-red-500/15 text-red-700 dark:text-red-300 border border-red-500/30"
-                                  >
-                                    #{n}
-                                  </span>
-                                ))}
+                                <span className="text-text-muted text-[11px]">
+                                  ({dept.obligatorias_en_falla.join(', ')})
+                                </span>
                               </div>
                             ) : (
-                              <span className="text-text-muted">0</span>
+                              <span className="text-emerald-700 dark:text-emerald-300 font-bold">
+                                0
+                              </span>
                             )}
                           </td>
 
+                          {/* 7. Advertencias */}
                           <td className="px-3.5 py-3.5 font-mono">
-                            {dept.resumen?.parcial !== null &&
-                            dept.resumen?.parcial !== undefined ? (
-                              <span className="text-amber-700 dark:text-amber-300 font-semibold">
-                                ◐ {dept.resumen.parcial}
+                            {advCount !== null ? (
+                              <span className="text-text font-semibold">
+                                {advCount}
                               </span>
                             ) : (
                               <span className="text-text-muted text-[11px]">
@@ -1208,12 +1448,15 @@ export const BuenasPracticasPage: React.FC = () => {
                             )}
                           </td>
 
+                          {/* 8. Excepciones (activas y por vencer) */}
                           <td className="px-3.5 py-3.5 font-mono">
                             {dept.excepciones_activas !== null &&
                             dept.excepciones_activas !== undefined ? (
-                              <span>
-                                {dept.excepciones_activas} act. /{' '}
-                                {dept.excepciones_por_vencer ?? 0} por vencer
+                              <span className="whitespace-nowrap">
+                                {dept.excepciones_activas} activas
+                                {dept.excepciones_por_vencer
+                                  ? ` · ${dept.excepciones_por_vencer} por vencer`
+                                  : ` · 0 por vencer`}
                               </span>
                             ) : (
                               <span className="text-text-muted text-[11px]">
@@ -1222,6 +1465,7 @@ export const BuenasPracticasPage: React.FC = () => {
                             )}
                           </td>
 
+                          {/* 9. Pendientes */}
                           <td className="px-3.5 py-3.5 font-mono">
                             {dept.pendientes !== null &&
                             dept.pendientes !== undefined ? (
@@ -1233,15 +1477,14 @@ export const BuenasPracticasPage: React.FC = () => {
                             )}
                           </td>
 
+                          {/* 10. Último escaneo (fecha y vía) */}
                           <td className="px-3.5 py-3.5 font-mono">
                             {dept.fecha ? (
-                              <div>
-                                <div className="text-text">{dept.fecha}</div>
-                                {dept.via && (
-                                  <div className="text-[10px] text-text-muted">
-                                    vía {dept.via}
-                                  </div>
-                                )}
+                              <div className="flex flex-col leading-tight">
+                                <span className="text-text">{dept.fecha}</span>
+                                <span className="text-[11px] text-text-muted">
+                                  {dept.via || '—'}
+                                </span>
                               </div>
                             ) : (
                               <span className="text-text-muted text-[11px]">
@@ -1250,22 +1493,28 @@ export const BuenasPracticasPage: React.FC = () => {
                             )}
                           </td>
 
+                          {/* 11. Frescura */}
                           <td className="px-3.5 py-3.5">
-                            {dept.frescura ? (
-                              <span
-                                className={cn(
-                                  'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-mono border',
-                                  dept.frescura.id === 'al-dia'
-                                    ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30'
-                                    : dept.frescura.id === 'atrasado'
-                                    ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30'
-                                    : 'bg-red-500/15 text-red-700 dark:text-red-300 border-red-500/30'
-                                )}
-                              >
-                                {dept.frescura.etiqueta}
+                            <FrescuraBadge frescura={dept.frescura} />
+                          </td>
+
+                          {/* 12. Commit */}
+                          <td className="px-3.5 py-3.5 font-mono">
+                            {dept.commit ? (
+                              <span className="text-text">{dept.commit}</span>
+                            ) : (
+                              <span className="text-text-muted">—</span>
+                            )}
+                          </td>
+
+                          {/* 13. Versión de política */}
+                          <td className="px-3.5 py-3.5 font-mono text-[11px]">
+                            {policyVersion ? (
+                              <span className="text-text-muted">
+                                {policyVersion}
                               </span>
                             ) : (
-                              <span className="text-text-muted font-mono text-[11px]">
+                              <span className="text-text-muted">
                                 sin datos todavía
                               </span>
                             )}
@@ -1278,21 +1527,21 @@ export const BuenasPracticasPage: React.FC = () => {
               </div>
             </div>
 
-            {/* Al lado: «Alertas activas» (cuando no está arriba por enfoque=vigilar) */}
             {enfoque !== 'vigilar' && (
               <div className="xl:col-span-4">
                 <AlertasActivasPanel
                   alertas={alertas}
                   onOpenAlert={(deptId, pracNum) => {
                     handleSelectTab('detalle', deptId);
-                    setTimeout(() => handleJumpToPractica(pracNum), 80);
+                    if (pracNum)
+                      setTimeout(() => handleJumpToPractica(pracNum), 80);
                   }}
                 />
               </div>
             )}
           </div>
 
-          {/* Debajo: Tarjeta «Repositorios externos» con bloques.repositorios.nota en estado vacío */}
+          {/* Tarjeta «Repositorios externos» */}
           <div className="rounded-xl border border-border bg-surface p-5 space-y-3">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
@@ -1318,48 +1567,31 @@ export const BuenasPracticasPage: React.FC = () => {
       )}
 
       {/* ================================================================== */}
-      {/* PESTAÑA 2: DETALLE (Vista por departamento)                        */}
+      {/* PESTAÑA 2: DETALLE (Vista departamento de la referencia)           */}
       {/* ================================================================== */}
       {activeTab === 'detalle' && (
-        <div className="space-y-6">
-          {/* Selector de departamento */}
-          <div className="p-4 rounded-xl border border-border bg-surface flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-2">
-              <label
-                htmlFor="select-dept-buenas-practicas"
-                className="text-xs font-semibold text-text-muted"
-              >
-                Departamento:
-              </label>
-              <select
-                id="select-dept-buenas-practicas"
-                value={activeDeptMeta?.id || 'ai-engineering'}
-                onChange={(e) =>
-                  handleChangeDepartamentoInDetalle(e.target.value)
-                }
-                className="h-10 px-3 rounded-lg bg-surface-2 border border-border text-xs sm:text-sm font-semibold text-text focus:outline-hidden focus:ring-2 focus:ring-action"
-              >
-                {departamentos.map((d) => (
-                  <option key={d.id} value={d.id}>
-                    {d.nombre}{' '}
-                    {d.estado === 'medido'
-                      ? `(${formatCumplimientoPct(d.cumplimiento)})`
-                      : '— sin datos todavía'}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => handleSelectTab('departamentos')}
-              className="text-xs font-medium text-text-muted hover:text-text cursor-pointer self-start sm:self-auto"
-            >
-              ← Ver tabla de los 8 departamentos
-            </button>
+        <div className="space-y-5">
+          {/* Selector de Departamento con chips (como en la referencia) */}
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="text-xs font-semibold text-text-muted min-w-[92px]">
+              Departamento
+            </span>
+            {departamentos.map((d) => {
+              const isAct = activeDeptMeta?.id === d.id;
+              return (
+                <button
+                  key={d.id}
+                  type="button"
+                  aria-pressed={isAct}
+                  onClick={() => handleChangeDepartamentoInDetalle(d.id)}
+                  className={chipClass(isAct)}
+                >
+                  {d.nombre}
+                </button>
+              );
+            })}
           </div>
 
-          {/* Si el departamento elegido no tiene evaluación -> estado vacío honesto */}
           {!activeDeptMeta ||
           activeDeptMeta.estado !== 'medido' ||
           !activeEvaluacion ? (
@@ -1373,125 +1605,201 @@ export const BuenasPracticasPage: React.FC = () => {
             </div>
           ) : (
             <>
-              {/* Cabecera del departamento medido */}
-              <div className="p-5 rounded-xl border border-border bg-surface space-y-4">
-                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                  <div className="space-y-1.5">
-                    <div className="flex flex-wrap items-center gap-2.5">
-                      <h2 className="text-lg sm:text-xl font-bold text-text">
-                        {activeDeptMeta.nombre}
-                      </h2>
-                      <GlobalEstadoBadge
-                        estadoGlobal={activeDeptMeta.estado_global}
-                        etiqueta={activeDeptMeta.etiqueta_global}
-                      />
-                      {activeDeptMeta.frescura && (
-                        <span className="px-2.5 py-0.5 rounded-full text-xs font-mono bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
-                          {activeDeptMeta.frescura.etiqueta}
-                        </span>
-                      )}
-                    </div>
-                    <p className="text-xs text-text-muted">
-                      {activeEvaluacion.nota}
-                    </p>
-                    {activeEvaluacion.origen && (
-                      <div className="text-[11px] font-mono text-text-faint">
-                        Origen: {activeEvaluacion.origen}
-                      </div>
+              {/* Cabecera del Detalle: estado global, Score con variación, Último escaneo con vía y commit, Frescura, versión de política y barras de tendencia desde historial (hasta 8) */}
+              <div className="p-5 rounded-xl border border-border bg-surface flex flex-wrap items-center justify-between gap-6">
+                {/* Identidad del departamento, responsable y perfil */}
+                <div className="space-y-1.5 min-w-[240px] flex-1">
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <h2 className="text-xl sm:text-2xl font-bold text-text">
+                      {activeDeptMeta.nombre}
+                    </h2>
+                    <GlobalEstadoBadge
+                      estadoGlobal={activeDeptMeta.estado_global}
+                      etiqueta={activeDeptMeta.etiqueta_global}
+                    />
+                  </div>
+                  <div className="text-xs text-text-muted">
+                    Responsable:{' '}
+                    <strong className="text-text font-medium">
+                      {activeDeptMeta.responsable ||
+                        activeEvaluacion.responsable ||
+                        'sin datos todavía'}
+                    </strong>
+                    {activeEvaluacion.nota && ` · ${activeEvaluacion.nota}`}
+                  </div>
+                  <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                    {(activeDeptMeta.perfil && activeDeptMeta.perfil.length > 0
+                      ? activeDeptMeta.perfil
+                      : []
+                    ).map((tag, idx) => (
+                      <span
+                        key={idx}
+                        className="px-2 py-0.5 rounded text-[11px] font-semibold bg-surface-2 text-text border border-border"
+                      >
+                        {tag}
+                      </span>
+                    ))}
+                    {(!activeDeptMeta.perfil ||
+                      activeDeptMeta.perfil.length === 0) && (
+                      <span className="text-[11px] font-mono text-text-muted">
+                        Perfil: sin datos todavía
+                      </span>
                     )}
                   </div>
+                </div>
 
-                  {/* Métricas de cabecera: cumplimiento, última revisión y vía, tendencia */}
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 shrink-0">
-                    <div className="p-3 rounded-lg border border-border bg-surface-2/40">
-                      <div className="text-[11px] text-text-muted">
-                        Cumplimiento ponderado
-                      </div>
-                      <div className="font-mono text-xl font-bold text-text mt-0.5">
-                        {formatCumplimientoPct(activeDeptMeta.cumplimiento)}
-                      </div>
-                    </div>
-
-                    <div className="p-3 rounded-lg border border-border bg-surface-2/40">
-                      <div className="text-[11px] text-text-muted">
-                        Última revisión y vía
-                      </div>
-                      <div className="font-mono text-sm font-semibold text-text mt-1">
-                        {activeEvaluacion.fecha} · vía {activeEvaluacion.via}
-                      </div>
-                    </div>
-
-                    <div className="p-3 rounded-lg border border-border bg-surface-2/40">
-                      <div className="text-[11px] text-text-muted">
-                        Tendencia (historial)
-                      </div>
-                      <div className="font-mono text-xs font-semibold text-text mt-1">
-                        {activeEvaluacion.historial.length <= 1
-                          ? 'una sola medición'
-                          : `${activeEvaluacion.historial.length} mediciones`}
-                      </div>
-                      {activeEvaluacion.historial.length === 1 && (
-                        <div className="text-[10px] text-text-muted font-mono">
-                          {activeEvaluacion.historial[0].fecha} ({formatCumplimientoPct(activeEvaluacion.historial[0].cumplimiento)})
-                        </div>
+                {/* Tres columnas centrales: Score · Último escaneo · Frescura */}
+                <div className="flex flex-wrap items-start gap-7">
+                  {/* Score con variación */}
+                  <div className="space-y-0.5">
+                    <span className="text-xs font-semibold text-text-muted block">
+                      Score
+                    </span>
+                    <b className="font-mono text-2xl sm:text-3xl font-bold text-text block">
+                      {formatCumplimientoPct(activeDeptMeta.cumplimiento)}
+                    </b>
+                    <span
+                      className={cn(
+                        'text-xs font-mono font-semibold block',
+                        formatVariacionPuntos(
+                          activeDeptMeta.variacion_puntos ??
+                            activeEvaluacion.variacion_puntos
+                        ).colorClass
                       )}
+                    >
+                      {
+                        formatVariacionPuntos(
+                          activeDeptMeta.variacion_puntos ??
+                            activeEvaluacion.variacion_puntos
+                        ).text
+                      }
+                    </span>
+                  </div>
+
+                  {/* Último escaneo con vía y commit */}
+                  <div className="space-y-0.5">
+                    <span className="text-xs font-semibold text-text-muted block">
+                      Último escaneo
+                    </span>
+                    <b className="font-mono text-base font-bold text-text block">
+                      {activeEvaluacion.fecha}
+                    </b>
+                    <span className="text-xs text-text-muted block">
+                      {activeEvaluacion.via} · commit{' '}
+                      <span className="font-mono text-text">
+                        {activeEvaluacion.commit ||
+                          activeDeptMeta.commit ||
+                          '—'}
+                      </span>
+                    </span>
+                  </div>
+
+                  {/* Frescura y versión de política */}
+                  <div className="space-y-1.5">
+                    <span className="text-xs font-semibold text-text-muted block">
+                      Frescura
+                    </span>
+                    <div>
+                      <FrescuraBadge frescura={activeDeptMeta.frescura} />
                     </div>
+                    <span className="text-xs font-mono text-text-muted block">
+                      {activeEvaluacion.version_politica ||
+                        activeDeptMeta.version_politica ||
+                        (fuente?.catalogo?.version
+                          ? `catálogo ${fuente.catalogo.version}`
+                          : '—')}
+                    </span>
                   </div>
                 </div>
 
-                {/* 6 Tarjetas de conteo por estado que filtran la tabla */}
-                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 pt-2">
-                  {(
-                    [
-                      'falla',
-                      'parcial',
-                      'pendiente',
-                      'excepcion',
-                      'cumple',
-                      'no-aplica',
-                    ] as EstadoPractica[]
-                  ).map((estKey) => {
-                    const meta = ESTADO_PRACTICA_META[estKey];
-                    const count = conteosEstadoDetalle[estKey] ?? 0;
-                    const isSelected = practicaEstadoFilter === estKey;
-
-                    return (
-                      <button
-                        key={estKey}
-                        type="button"
-                        aria-pressed={isSelected}
-                        onClick={() =>
-                          setPracticaEstadoFilter(
-                            isSelected ? 'todos' : estKey
-                          )
-                        }
-                        className={cn(
-                          'p-3 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between gap-1.5',
-                          isSelected
-                            ? 'ring-2 ring-action border-action bg-surface-2'
-                            : 'border-border bg-surface hover:bg-surface-2/60'
-                        )}
-                      >
-                        <div className="flex items-center justify-between gap-1">
-                          <span className="text-xs font-semibold text-text">
-                            {meta.label}
-                          </span>
-                          <span
+                {/* Barras de tendencia desde historial (hasta 8) */}
+                <div className="flex-1 min-w-[230px] max-w-[340px] space-y-1.5">
+                  <div className="flex items-center justify-between text-xs font-semibold text-text-muted">
+                    <span>Tendencia del score (historial)</span>
+                    <span className="font-mono text-[11px]">
+                      {activeEvaluacion.historial.length <= 1
+                        ? 'una sola medición'
+                        : `${activeEvaluacion.historial.length} mediciones`}
+                    </span>
+                  </div>
+                  <div
+                    role="img"
+                    aria-label="Barras de tendencia del score"
+                    className="h-20 px-2.5 pt-2 pb-1 rounded-lg bg-surface-2/50 border border-border flex items-end gap-2"
+                  >
+                    {activeEvaluacion.historial.slice(-8).map((hItem, idx, arr) => {
+                      const pct =
+                        hItem.cumplimiento <= 1
+                          ? Math.round(hItem.cumplimiento * 1000) / 10
+                          : hItem.cumplimiento;
+                      const heightPct = Math.max(15, Math.min(100, pct));
+                      const isLast = idx === arr.length - 1;
+                      return (
+                        <div
+                          key={`${hItem.fecha}-${idx}`}
+                          className="flex-1 flex flex-col items-center justify-end h-full gap-1 max-w-[44px]"
+                          title={`${hItem.fecha}: ${formatCumplimientoPct(
+                            hItem.cumplimiento
+                          )}`}
+                        >
+                          <div
                             className={cn(
-                              'px-1.5 py-0.2 rounded text-[11px] font-mono font-bold border',
-                              meta.badgeClass
+                              'w-full rounded-t transition-all',
+                              isLast ? 'bg-action' : 'bg-chart-1/45'
                             )}
-                          >
-                            {meta.symbol}
+                            style={{ height: `${heightPct}%` }}
+                          />
+                          <span className="font-mono text-[9px] text-text-muted truncate">
+                            {hItem.fecha.slice(5)}
                           </span>
                         </div>
-                        <div className="font-mono text-2xl font-bold text-text tabular-nums">
-                          {count}
-                        </div>
-                      </button>
-                    );
-                  })}
+                      );
+                    })}
+                  </div>
                 </div>
+              </div>
+
+              {/* 6 Tarjetas de conteo por estado (falla, parcial, pendiente, excepción, cumple, no aplica) */}
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+                {(
+                  [
+                    'falla',
+                    'parcial',
+                    'pendiente',
+                    'excepcion',
+                    'cumple',
+                    'no-aplica',
+                  ] as EstadoPractica[]
+                ).map((estKey) => {
+                  const count = conteosEstadoDetalle[estKey] ?? 0;
+                  const isSelected = practicaEstadoFilter === estKey;
+
+                  return (
+                    <button
+                      key={estKey}
+                      type="button"
+                      aria-pressed={isSelected}
+                      onClick={() =>
+                        setPracticaEstadoFilter(
+                          isSelected ? 'todos' : estKey
+                        )
+                      }
+                      className={cn(
+                        'p-3.5 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between gap-2',
+                        isSelected
+                          ? 'ring-2 ring-action border-action bg-surface-2'
+                          : 'border-border bg-surface hover:bg-surface-2/60'
+                      )}
+                    >
+                      <div>
+                        <PracticaEstadoBadge estado={estKey} />
+                      </div>
+                      <b className="font-mono text-2xl font-bold text-text tabular-nums">
+                        {count}
+                      </b>
+                    </button>
+                  );
+                })}
               </div>
 
               {/* «Qué resolver primero», con los números como chips que llevan a la fila */}
@@ -1503,7 +1811,7 @@ export const BuenasPracticasPage: React.FC = () => {
                         Qué resolver primero en {activeDeptMeta.nombre}
                       </h3>
                       <span className="text-xs text-text-muted">
-                        Toca el chip de una práctica para ir a su fila y ver su detalle
+                        Toca un chip para saltar a su fila en la tabla y abrir su detalle
                       </span>
                     </div>
 
@@ -1511,7 +1819,7 @@ export const BuenasPracticasPage: React.FC = () => {
                       {activeEvaluacion.que_resolver_primero.map((item) => (
                         <div
                           key={item.orden}
-                          className="p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
+                          className="p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
                         >
                           <div className="flex items-start sm:items-center gap-3">
                             <span className="w-6 h-6 rounded-full bg-surface-2 border border-border font-mono font-bold text-text flex items-center justify-center shrink-0">
@@ -1564,404 +1872,543 @@ export const BuenasPracticasPage: React.FC = () => {
                   </div>
                 )}
 
-              {/* Tabla «Prácticas por familia» (10 grupos plegables) + Panel de detalle de la práctica */}
+              {/* Tabla «Prácticas por familia» + Panel de detalle a la derecha */}
               <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-                {/* Columna izquierda (8 cols): Filtros y Tabla agrupada en las 10 familias */}
+                {/* Columna Izquierda (8 cols): Filtros por chips y Tabla de 10 columnas con N° y Práctica fijos */}
                 <div className="xl:col-span-8 rounded-xl border border-border bg-surface overflow-hidden">
+                  {/* Cabecera sobre la tabla: buscador, Solo problemas, Limpiar filtros, chips de Familia, Prioridad, Verificación y Mostrando X de 63 prácticas */}
                   <div className="p-4 border-b border-border space-y-3">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div>
-                        <h3 className="text-sm font-semibold text-text">
-                          Prácticas por familia ({filteredPracticas.length} de{' '}
-                          {mergedPracticas.length})
-                        </h3>
-                        <p className="text-xs text-text-muted mt-0.5">
-                          10 familias plegables · Dentro de cada familia van las Obligatorias primero.
-                        </p>
-                      </div>
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <h3 className="text-base font-bold text-text">
+                        Prácticas por familia
+                      </h3>
 
-                      {(practicaEstadoFilter !== 'todos' ||
-                        familiaFilter !== 'todas' ||
-                        prioridadFilter !== 'todas' ||
-                        compruebaFilter !== 'todos' ||
-                        soloProblemas ||
-                        practicaSearch.trim()) && (
+                      <div className="flex flex-wrap items-center gap-2">
+                        <label className="flex items-center gap-2">
+                          <span className="text-xs font-semibold text-text-muted">
+                            Buscar
+                          </span>
+                          <div className="relative">
+                            <Search className="w-3.5 h-3.5 text-text-faint absolute left-3 top-1/2 -translate-y-1/2" />
+                            <input
+                              type="search"
+                              value={practicaSearch}
+                              onChange={(e) =>
+                                setPracticaSearch(e.target.value)
+                              }
+                              placeholder="N° o nombre"
+                              aria-label="Buscar práctica por número o nombre"
+                              className="h-9 pl-8 pr-3 rounded-lg bg-surface-2 border border-border text-xs text-text placeholder:text-text-faint focus:outline-hidden focus:ring-2 focus:ring-action w-44 sm:w-52"
+                            />
+                          </div>
+                        </label>
+
+                        <button
+                          type="button"
+                          aria-pressed={soloProblemas}
+                          onClick={() => setSoloProblemas(!soloProblemas)}
+                          className={chipClass(soloProblemas)}
+                        >
+                          Solo problemas
+                        </button>
+
                         <button
                           type="button"
                           onClick={() => {
-                            setPracticaEstadoFilter('todos');
+                            setPracticaSearch('');
                             setFamiliaFilter('todas');
                             setPrioridadFilter('todas');
-                            setCompruebaFilter('todos');
+                            setPracticaEstadoFilter('todos');
+                            setCompruebaFilter('todas');
                             setSoloProblemas(false);
-                            setPracticaSearch('');
                           }}
-                          className="text-xs font-semibold text-action hover:underline cursor-pointer"
+                          className={chipClass(false)}
                         >
                           Limpiar filtros
                         </button>
-                      )}
+                      </div>
                     </div>
 
-                    {/* Controles de filtrado */}
-                    <div className="flex flex-wrap items-center gap-2">
-                      <div className="relative flex-1 min-w-[170px]">
-                        <Search className="w-3.5 h-3.5 text-text-faint absolute left-3 top-1/2 -translate-y-1/2" />
-                        <input
-                          type="text"
-                          value={practicaSearch}
-                          onChange={(e) => setPracticaSearch(e.target.value)}
-                          placeholder="Buscar por número, nombre o detalle..."
-                          aria-label="Buscar práctica"
-                          className="w-full h-9 pl-8 pr-3 rounded-lg bg-surface-2 border border-border text-xs text-text placeholder:text-text-faint focus:outline-hidden focus:ring-1 focus:ring-action"
-                        />
-                      </div>
-
-                      {/* Filtro Familia */}
-                      <select
-                        aria-label="Filtrar por familia"
-                        value={familiaFilter}
-                        onChange={(e) => setFamiliaFilter(e.target.value)}
-                        className="h-9 px-2.5 rounded-lg bg-surface-2 border border-border text-xs text-text"
-                      >
-                        <option value="todas">Familia: Todas (10)</option>
-                        {familias.map((f) => (
-                          <option key={f.nombre} value={f.nombre}>
-                            {f.corto} ({f.nombre})
-                          </option>
-                        ))}
-                      </select>
-
-                      {/* Filtro Prioridad */}
-                      <select
-                        aria-label="Filtrar por prioridad"
-                        value={prioridadFilter}
-                        onChange={(e) => setPrioridadFilter(e.target.value)}
-                        className="h-9 px-2.5 rounded-lg bg-surface-2 border border-border text-xs text-text"
-                      >
-                        <option value="todas">Prioridad: Todas</option>
-                        <option value="Obligatoria">Obligatoria</option>
-                        <option value="Recomendada">Recomendada</option>
-                        <option value="Según el proyecto">
-                          Según el proyecto
-                        </option>
-                      </select>
-
-                      {/* Filtro Cómo se comprueba */}
-                      <select
-                        aria-label="Filtrar por cómo se comprueba"
-                        value={compruebaFilter}
-                        onChange={(e) => setCompruebaFilter(e.target.value)}
-                        className="h-9 px-2.5 rounded-lg bg-surface-2 border border-border text-xs text-text"
-                      >
-                        <option value="todos">Comprobación: Todas</option>
-                        {opcionesComprueba.map((op) => (
-                          <option key={op} value={op}>
-                            {op}
-                          </option>
-                        ))}
-                      </select>
-
-                      {/* Toggle Solo problemas */}
+                    {/* Chips de Familia */}
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="text-xs font-semibold text-text-muted min-w-[82px]">
+                        Familia
+                      </span>
                       <button
                         type="button"
-                        aria-pressed={soloProblemas}
-                        onClick={() => setSoloProblemas(!soloProblemas)}
-                        className={cn(
-                          'h-9 px-3 rounded-lg border text-xs font-medium transition cursor-pointer',
-                          soloProblemas
-                            ? 'bg-action text-white border-action font-semibold'
-                            : 'bg-surface-2 text-text-muted border-border hover:text-text'
-                        )}
+                        aria-pressed={familiaFilter === 'todas'}
+                        onClick={() => setFamiliaFilter('todas')}
+                        className={chipClass(familiaFilter === 'todas')}
                       >
-                        Solo problemas
+                        Todas
                       </button>
+                      {familias.map((f) => (
+                        <button
+                          key={f.nombre}
+                          type="button"
+                          aria-pressed={familiaFilter === f.nombre}
+                          onClick={() => setFamiliaFilter(f.nombre)}
+                          className={chipClass(familiaFilter === f.nombre)}
+                        >
+                          {f.corto}
+                        </button>
+                      ))}
+                    </div>
+
+                    {/* Chips de Prioridad */}
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="text-xs font-semibold text-text-muted min-w-[82px]">
+                        Prioridad
+                      </span>
+                      {[
+                        { id: 'todas', label: 'Todas' },
+                        { id: 'Obligatoria', label: 'Obligatoria' },
+                        { id: 'Recomendada', label: 'Recomendada' },
+                        {
+                          id: 'Según el proyecto',
+                          label: 'Según el proyecto',
+                        },
+                      ].map((c) => (
+                        <button
+                          key={c.id}
+                          type="button"
+                          aria-pressed={prioridadFilter === c.id}
+                          onClick={() => setPrioridadFilter(c.id)}
+                          className={chipClass(prioridadFilter === c.id)}
+                        >
+                          {c.label}
+                        </button>
+                      ))}
+                    </div>
+
+                    {/* Chips de Verificación (como_se_comprueba) */}
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="text-xs font-semibold text-text-muted min-w-[82px]">
+                        Verificación
+                      </span>
+                      <button
+                        type="button"
+                        aria-pressed={compruebaFilter === 'todas'}
+                        onClick={() => setCompruebaFilter('todas')}
+                        className={chipClass(compruebaFilter === 'todas')}
+                      >
+                        Todas
+                      </button>
+                      {opcionesVerificacionChips.map((ver) => (
+                        <button
+                          key={ver}
+                          type="button"
+                          aria-pressed={compruebaFilter === ver}
+                          onClick={() => setCompruebaFilter(ver)}
+                          className={chipClass(compruebaFilter === ver)}
+                        >
+                          {capitalizeText(ver)}
+                        </button>
+                      ))}
+                    </div>
+
+                    {/* Contador «Mostrando X de 63 prácticas» */}
+                    <div className="text-xs text-text-muted pt-0.5">
+                      Mostrando {filteredPracticas.length} de{' '}
+                      {mergedPracticas.length || 63} prácticas · ordenadas por
+                      familia y prioridad
                     </div>
                   </div>
 
-                  {/* Grupos plegables por cada una de las 10 familias */}
-                  <div className="divide-y divide-border">
-                    {activeEvaluacion.familias.map((famMeta) => {
-                      const famPracticas = filteredPracticas
-                        .filter(
-                          (p) =>
-                            p.familia === famMeta.nombre ||
-                            p.corto === famMeta.corto
-                        )
-                        .sort((a, b) => {
-                          const ra = PRIORIDAD_RANK[a.prioridad] ?? 9;
-                          const rb = PRIORIDAD_RANK[b.prioridad] ?? 9;
-                          if (ra !== rb) return ra - rb;
-                          return a.n - b.n;
-                        });
+                  {/* Contenedor con desplazamiento horizontal dentro de su caja y N° + Práctica fijos */}
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left text-xs min-w-[1480px] border-collapse">
+                      <thead className="bg-surface-2 text-text-muted border-b border-border text-[11px] uppercase tracking-wider">
+                        <tr>
+                          <th className="sticky left-0 z-20 bg-surface-2 w-[48px] min-w-[48px] max-w-[48px] px-3 py-2.5 font-bold text-right">
+                            N°
+                          </th>
+                          <th className="sticky left-[48px] z-20 bg-surface-2 w-[260px] min-w-[260px] max-w-[260px] px-3.5 py-2.5 font-bold border-r border-border">
+                            Práctica
+                          </th>
+                          <th className="px-3.5 py-2.5 font-bold">Prioridad</th>
+                          <th className="px-3.5 py-2.5 font-bold">
+                            Verificación
+                          </th>
+                          <th className="px-3.5 py-2.5 font-bold">Estado</th>
+                          <th className="px-3.5 py-2.5 font-bold">
+                            Último escaneo
+                          </th>
+                          <th className="px-3.5 py-2.5 font-bold">Frescura</th>
+                          <th className="px-3.5 py-2.5 font-bold min-w-[220px]">
+                            Evidencia
+                          </th>
+                          <th className="px-3.5 py-2.5 font-bold">
+                            Excepción (vence)
+                          </th>
+                          <th className="px-3.5 py-2.5 font-bold min-w-[210px]">
+                            Último cambio
+                          </th>
+                        </tr>
+                      </thead>
 
-                      if (
-                        famPracticas.length === 0 &&
-                        (familiaFilter !== 'todas' ||
-                          practicaEstadoFilter !== 'todos' ||
-                          prioridadFilter !== 'todas' ||
-                          compruebaFilter !== 'todos' ||
-                          soloProblemas ||
-                          practicaSearch.trim())
-                      ) {
-                        return null;
-                      }
+                      <tbody className="divide-y divide-border">
+                        {activeEvaluacion.familias.map((famMeta, famIdx) => {
+                          const famPracticas = filteredPracticas
+                            .filter(
+                              (p) =>
+                                p.familia === famMeta.nombre ||
+                                p.corto === famMeta.corto
+                            )
+                            .sort((a, b) => {
+                              const ra = PRIORIDAD_RANK[a.prioridad] ?? 9;
+                              const rb = PRIORIDAD_RANK[b.prioridad] ?? 9;
+                              if (ra !== rb) return ra - rb;
+                              return a.n - b.n;
+                            });
 
-                      const isCollapsed = Boolean(
-                        collapsedFamilies[famMeta.nombre]
-                      );
+                          if (
+                            famPracticas.length === 0 &&
+                            (familiaFilter !== 'todas' ||
+                              practicaEstadoFilter !== 'todos' ||
+                              prioridadFilter !== 'todas' ||
+                              compruebaFilter !== 'todas' ||
+                              soloProblemas ||
+                              practicaSearch.trim())
+                          ) {
+                            return null;
+                          }
 
-                      return (
-                        <div key={famMeta.nombre}>
-                          {/* Cabecera plegable de la familia con su conteo */}
-                          <button
-                            type="button"
-                            aria-expanded={!isCollapsed}
-                            onClick={() =>
-                              setCollapsedFamilies((prev) => ({
-                                ...prev,
-                                [famMeta.nombre]: !prev[famMeta.nombre],
-                              }))
-                            }
-                            className="w-full px-4 py-3 bg-surface-2/60 hover:bg-surface-2 flex flex-wrap items-center justify-between gap-2 text-left transition-colors cursor-pointer"
-                          >
-                            <div className="flex items-center gap-2">
-                              {isCollapsed ? (
-                                <ChevronRight className="w-4 h-4 text-text-muted shrink-0" />
-                              ) : (
-                                <ChevronDown className="w-4 h-4 text-text-muted shrink-0" />
-                              )}
-                              <span className="text-xs sm:text-sm font-bold text-text">
-                                {famMeta.corto}
-                              </span>
-                              <span className="text-xs text-text-muted hidden sm:inline">
-                                · {famMeta.nombre}
-                              </span>
-                              <span className="px-2 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-surface border border-border text-text">
-                                {famMeta.total}
-                              </span>
-                            </div>
+                          const isCollapsed = Boolean(
+                            collapsedFamilies[famMeta.nombre]
+                          );
+                          const hasFail = famMeta.falla > 0;
+                          const hasParcial = famMeta.parcial > 0;
+                          const hasPend = (famMeta.pendiente || 0) > 0;
+                          const hasExc = (famMeta.excepcion || 0) > 0;
+                          const sinProblemas =
+                            !hasFail && !hasParcial && !hasPend && !hasExc;
 
-                            <div className="flex flex-wrap items-center gap-2 font-mono text-[11px]">
-                              {famMeta.cumple > 0 && (
-                                <span className="text-emerald-700 dark:text-emerald-300">
-                                  ✓ {famMeta.cumple}
-                                </span>
-                              )}
-                              {famMeta.parcial > 0 && (
-                                <span className="text-amber-700 dark:text-amber-300">
-                                  ◐ {famMeta.parcial}
-                                </span>
-                              )}
-                              {famMeta.falla > 0 && (
-                                <span className="text-red-700 dark:text-red-300 font-semibold">
-                                  ✕ {famMeta.falla}
-                                </span>
-                              )}
-                              {famMeta['no-aplica'] > 0 && (
-                                <span className="text-text-muted">
-                                  — {famMeta['no-aplica']}
-                                </span>
-                              )}
-                            </div>
-                          </button>
+                          return (
+                            <React.Fragment key={famMeta.nombre}>
+                              {/* Encabezado de cada familia: número y nombre, cantidad de prácticas y píldoras «N en falla», «N parciales» o «Sin problemas» */}
+                              <tr className="bg-surface-2/80 border-y border-border">
+                                <td colSpan={10} className="p-0">
+                                  <div className="sticky left-0 w-fit px-3.5 py-2.5 flex flex-wrap items-center gap-2.5">
+                                    <button
+                                      type="button"
+                                      aria-expanded={!isCollapsed}
+                                      onClick={() =>
+                                        setCollapsedFamilies((prev) => ({
+                                          ...prev,
+                                          [famMeta.nombre]:
+                                            !prev[famMeta.nombre],
+                                        }))
+                                      }
+                                      className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-text hover:text-action transition-colors cursor-pointer"
+                                    >
+                                      {isCollapsed ? (
+                                        <ChevronRight className="w-4 h-4 text-text-muted shrink-0" />
+                                      ) : (
+                                        <ChevronDown className="w-4 h-4 text-text-muted shrink-0" />
+                                      )}
+                                      <span>
+                                        {famIdx + 1}. {famMeta.nombre}
+                                      </span>
+                                    </button>
 
-                          {!isCollapsed && (
-                            <div className="overflow-x-auto">
-                              <table className="w-full text-left text-xs min-w-[640px]">
-                                <thead className="bg-surface text-text-muted border-b border-border text-[11px]">
-                                  <tr>
-                                    <th className="px-3.5 py-2 w-12 text-right font-semibold">
-                                      #
-                                    </th>
-                                    <th className="px-3.5 py-2 font-semibold">
-                                      Práctica
-                                    </th>
-                                    <th className="px-3.5 py-2 font-semibold">
-                                      Prioridad
-                                    </th>
-                                    <th className="px-3.5 py-2 font-semibold">
-                                      Estado
-                                    </th>
-                                    <th className="px-3.5 py-2 font-semibold">
-                                      Cómo se comprueba
-                                    </th>
-                                    <th className="px-3.5 py-2 font-semibold">
-                                      Qué hay o qué falta
-                                    </th>
-                                  </tr>
-                                </thead>
-                                <tbody className="divide-y divide-border">
-                                  {famPracticas.map((p) => {
-                                    const isOblig =
-                                      p.prioridad === 'Obligatoria';
-                                    const isSelectedRow =
-                                      selectedPracticaDetail?.n === p.n;
-                                    return (
-                                      <tr
-                                        key={p.n}
-                                        id={`practica-row-${p.n}`}
-                                        onClick={() =>
-                                          setSelectedPracticaNum(p.n)
-                                        }
+                                    <span className="text-xs text-text-muted font-mono">
+                                      {famMeta.total} prácticas
+                                    </span>
+
+                                    {hasFail && (
+                                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-red-500/15 text-red-700 dark:text-red-300 border border-red-500/35">
+                                        <span aria-hidden="true">✕</span>
+                                        <span>{famMeta.falla} en falla</span>
+                                      </span>
+                                    )}
+
+                                    {hasParcial && (
+                                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/35">
+                                        <span aria-hidden="true">◐</span>
+                                        <span>{famMeta.parcial} parciales</span>
+                                      </span>
+                                    )}
+
+                                    {hasPend && (
+                                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-500/35">
+                                        <span aria-hidden="true">○</span>
+                                        <span>
+                                          {famMeta.pendiente} pendientes
+                                        </span>
+                                      </span>
+                                    )}
+
+                                    {hasExc && (
+                                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-purple-500/15 text-purple-700 dark:text-purple-300 border border-purple-500/35">
+                                        <span aria-hidden="true">◇</span>
+                                        <span>
+                                          {famMeta.excepcion} excepciones
+                                        </span>
+                                      </span>
+                                    )}
+
+                                    {sinProblemas && (
+                                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/35">
+                                        <span aria-hidden="true">✓</span>
+                                        <span>Sin problemas</span>
+                                      </span>
+                                    )}
+                                  </div>
+                                </td>
+                              </tr>
+
+                              {!isCollapsed &&
+                                famPracticas.map((p) => {
+                                  const isSelectedRow =
+                                    selectedPracticaDetail?.n === p.n;
+                                  const isNa = p.estado === 'no-aplica';
+                                  const stickyBg = isSelectedRow
+                                    ? 'bg-surface-2'
+                                    : 'bg-surface group-hover:bg-surface-2';
+
+                                  const excText = p.excepcion
+                                    ? `${
+                                        p.excepcion.responsable ||
+                                        p.excepcion.aprobada_por ||
+                                        ''
+                                      }${
+                                        p.excepcion.vence
+                                          ? ` · ${p.excepcion.vence}`
+                                          : ''
+                                      }`.replace(/^ · /, '')
+                                    : '—';
+
+                                  return (
+                                    <tr
+                                      key={p.n}
+                                      id={`practica-row-${p.n}`}
+                                      onClick={() => setSelectedPracticaNum(p.n)}
+                                      className={cn(
+                                        'group transition-colors cursor-pointer',
+                                        isSelectedRow
+                                          ? 'bg-surface-2'
+                                          : 'hover:bg-surface-2/60'
+                                      )}
+                                    >
+                                      {/* 1. N° (Fijo) */}
+                                      <td
                                         className={cn(
-                                          'transition-colors cursor-pointer',
-                                          isSelectedRow
-                                            ? 'bg-action/10'
-                                            : 'hover:bg-surface-2/50'
+                                          'sticky left-0 z-10 w-[48px] min-w-[48px] max-w-[48px] px-3 py-2.5 font-mono font-bold text-right text-text tabular-nums transition-colors',
+                                          stickyBg
                                         )}
                                       >
-                                        <td className="px-3.5 py-2.5 font-mono text-right text-text-muted tabular-nums">
-                                          {p.n}
-                                        </td>
-                                        <td className="px-3.5 py-2.5 text-text">
-                                          <span
-                                            className={cn(
-                                              isOblig
-                                                ? 'font-semibold'
-                                                : 'font-normal'
-                                            )}
-                                          >
-                                            {p.nombre}
-                                          </span>
-                                        </td>
-                                        <td className="px-3.5 py-2.5 whitespace-nowrap">
-                                          {isOblig ? (
-                                            <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-surface-2 border border-text/30 text-text">
-                                              Obligatoria
-                                            </span>
-                                          ) : (
-                                            <span className="text-text-muted">
-                                              {p.prioridad}
-                                            </span>
-                                          )}
-                                        </td>
-                                        <td className="px-3.5 py-2.5 whitespace-nowrap">
-                                          <PracticaEstadoBadge
-                                            estado={p.estado}
-                                          />
-                                        </td>
-                                        <td className="px-3.5 py-2.5 font-mono text-[11px] text-text-muted whitespace-nowrap">
-                                          {p.como_se_comprueba || '—'}
-                                        </td>
-                                        <td className="px-3.5 py-2.5 text-text-muted max-w-xs truncate">
-                                          {p.detalle || 'sin datos todavía'}
-                                        </td>
-                                      </tr>
-                                    );
-                                  })}
-                                </tbody>
-                              </table>
-                            </div>
-                          )}
-                        </div>
-                      );
-                    })}
+                                        {p.n}
+                                      </td>
+
+                                      {/* 2. Práctica (Fijo) */}
+                                      <td
+                                        className={cn(
+                                          'sticky left-[48px] z-10 w-[260px] min-w-[260px] max-w-[260px] px-3.5 py-2.5 border-r border-border transition-colors',
+                                          stickyBg
+                                        )}
+                                      >
+                                        <button
+                                          type="button"
+                                          onClick={(e) => {
+                                            e.stopPropagation();
+                                            setSelectedPracticaNum(p.n);
+                                          }}
+                                          className="text-left font-medium text-text hover:text-action hover:underline cursor-pointer leading-snug"
+                                        >
+                                          {p.nombre}
+                                        </button>
+                                      </td>
+
+                                      {/* 3. Prioridad */}
+                                      <td className="px-3.5 py-2.5 whitespace-nowrap">
+                                        <PrioridadBadge
+                                          prioridad={p.prioridad}
+                                        />
+                                      </td>
+
+                                      {/* 4. Verificación (como_se_comprueba) */}
+                                      <td className="px-3.5 py-2.5 text-text-muted whitespace-nowrap">
+                                        {p.como_se_comprueba
+                                          ? capitalizeText(p.como_se_comprueba)
+                                          : '—'}
+                                      </td>
+
+                                      {/* 5. Estado */}
+                                      <td className="px-3.5 py-2.5 whitespace-nowrap">
+                                        <PracticaEstadoBadge
+                                          estado={p.estado}
+                                        />
+                                      </td>
+
+                                      {/* 6. Último escaneo (fecha_revision) */}
+                                      <td className="px-3.5 py-2.5 font-mono text-text whitespace-nowrap">
+                                        {p.fecha_revision || '—'}
+                                      </td>
+
+                                      {/* 7. Frescura (frescura.etiqueta) */}
+                                      <td className="px-3.5 py-2.5 whitespace-nowrap">
+                                        <FrescuraBadge
+                                          frescura={p.frescura}
+                                          isNoAplica={isNa}
+                                        />
+                                      </td>
+
+                                      {/* 8. Evidencia (recortada; completa al pasar el cursor y en el panel) */}
+                                      <td
+                                        className="px-3.5 py-2.5 text-text-muted max-w-[230px] truncate"
+                                        title={p.evidencia || p.detalle || '—'}
+                                      >
+                                        {p.evidencia || '—'}
+                                      </td>
+
+                                      {/* 9. Excepción (vence) */}
+                                      <td className="px-3.5 py-2.5 font-mono text-text-muted whitespace-nowrap">
+                                        {excText}
+                                      </td>
+
+                                      {/* 10. Último cambio (null = «sin cambios desde la primera medición») */}
+                                      <td className="px-3.5 py-2.5 text-text-muted whitespace-nowrap">
+                                        {p.ultimo_cambio ||
+                                          'sin cambios desde la primera medición'}
+                                      </td>
+                                    </tr>
+                                  );
+                                })}
+                            </React.Fragment>
+                          );
+                        })}
+                      </tbody>
+                    </table>
                   </div>
                 </div>
 
-                {/* Columna derecha (4 cols): Panel de detalle de la práctica seleccionada */}
-                <div className="xl:col-span-4 xl:sticky xl:top-20 rounded-xl border border-border bg-surface p-5 space-y-4">
+                {/* Columna Derecha (4 cols): Panel de detalle de la práctica (sin botón de confirmación manual ni «Dónde se guarda») */}
+                <aside className="xl:col-span-4 xl:sticky xl:top-20 rounded-xl border border-border bg-surface p-5 space-y-4">
                   {selectedPracticaDetail ? (
                     <>
                       <div className="flex items-start justify-between gap-2 pb-3 border-b border-border">
-                        <div>
-                          <div className="flex items-center gap-2">
-                            <span className="font-mono text-xs font-bold px-2 py-0.5 rounded bg-surface-2 border border-border text-text">
-                              Práctica #{selectedPracticaDetail.n}
-                            </span>
-                            <span className="text-xs text-text-muted">
-                              {selectedPracticaDetail.corto}
-                            </span>
-                          </div>
-                          <h3 className="text-base font-bold text-text mt-2 leading-snug">
-                            {selectedPracticaDetail.nombre}
-                          </h3>
-                        </div>
+                        <span className="font-mono text-xs font-bold text-text">
+                          Práctica {selectedPracticaDetail.n} ·{' '}
+                          {selectedPracticaDetail.corto}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setSelectedPracticaNum(null)}
+                          className="px-2.5 py-1 rounded-full border border-border bg-surface-2 text-xs text-text-muted hover:text-text cursor-pointer"
+                          aria-label="Cerrar detalle"
+                        >
+                          Cerrar
+                        </button>
+                      </div>
+
+                      <h3 className="text-base sm:text-lg font-bold text-text leading-snug">
+                        {selectedPracticaDetail.nombre}
+                      </h3>
+
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <PrioridadBadge
+                          prioridad={selectedPracticaDetail.prioridad}
+                        />
                         <PracticaEstadoBadge
                           estado={selectedPracticaDetail.estado}
                         />
+                        <FrescuraBadge
+                          frescura={selectedPracticaDetail.frescura}
+                          isNoAplica={
+                            selectedPracticaDetail.estado === 'no-aplica'
+                          }
+                        />
                       </div>
 
-                      <dl className="space-y-3 text-xs">
-                        <div className="flex items-center justify-between py-1.5 border-b border-border/60">
-                          <dt className="text-text-muted">Familia</dt>
-                          <dd className="font-medium text-text text-right">
-                            {selectedPracticaDetail.familia}
-                          </dd>
+                      {/* Qué hay o qué falta (detalle) */}
+                      {selectedPracticaDetail.detalle && (
+                        <div
+                          className={cn(
+                            'p-3 rounded-lg border text-xs leading-relaxed',
+                            selectedPracticaDetail.estado === 'falla'
+                              ? 'bg-red-500/10 border-red-500/35 text-red-800 dark:text-red-200'
+                              : selectedPracticaDetail.estado === 'parcial'
+                              ? 'bg-amber-500/10 border-amber-500/35 text-amber-800 dark:text-amber-200'
+                              : 'bg-surface-2/60 border-border text-text'
+                          )}
+                        >
+                          <b className="font-semibold">
+                            Qué hay o qué falta:
+                          </b>{' '}
+                          {selectedPracticaDetail.detalle}
                         </div>
+                      )}
 
-                        <div className="flex items-center justify-between py-1.5 border-b border-border/60">
-                          <dt className="text-text-muted">Prioridad</dt>
-                          <dd className="font-semibold text-text">
-                            {selectedPracticaDetail.prioridad} (peso{' '}
-                            {umbrales.pesos[selectedPracticaDetail.prioridad] ??
-                              1}
-                            )
-                          </dd>
+                      {/* Excepción si la hay */}
+                      {selectedPracticaDetail.excepcion && (
+                        <div className="p-3 rounded-lg border border-purple-500/35 bg-purple-500/10 text-purple-900 dark:text-purple-200 text-xs leading-relaxed">
+                          <b>Excepción vigente:</b>{' '}
+                          {selectedPracticaDetail.excepcion.razon ||
+                            selectedPracticaDetail.excepcion.motivo ||
+                            '—'}
+                          {(selectedPracticaDetail.excepcion.responsable ||
+                            selectedPracticaDetail.excepcion.aprobada_por) &&
+                            ` · Responsable: ${
+                              selectedPracticaDetail.excepcion.responsable ||
+                              selectedPracticaDetail.excepcion.aprobada_por
+                            }`}
+                          {selectedPracticaDetail.excepcion.vence &&
+                            ` · Vence ${selectedPracticaDetail.excepcion.vence}`}
                         </div>
+                      )}
 
-                        <div className="flex items-center justify-between py-1.5 border-b border-border/60">
-                          <dt className="text-text-muted">Cómo se comprueba</dt>
-                          <dd className="font-mono text-text">
-                            {selectedPracticaDetail.como_se_comprueba ||
-                              'No aplica'}
-                          </dd>
-                        </div>
-
-                        <div className="flex items-center justify-between py-1.5 border-b border-border/60">
-                          <dt className="text-text-muted">Fecha de medición</dt>
-                          <dd className="font-mono text-text">
-                            {activeEvaluacion.fecha} ({activeEvaluacion.via})
-                          </dd>
-                        </div>
-
-                        <div className="space-y-1 pt-1">
-                          <dt className="font-semibold text-text">
-                            Por qué importa
-                          </dt>
-                          <dd className="text-text-muted leading-relaxed bg-surface-2/50 p-3 rounded-lg border border-border">
+                      <div className="space-y-3 text-xs pt-1">
+                        <div className="space-y-1">
+                          <b className="text-text block">Por qué importa</b>
+                          <p className="text-text-muted leading-relaxed">
                             {selectedPracticaDetail.por_que}
-                          </dd>
+                          </p>
                         </div>
 
-                        <div className="space-y-1 pt-1">
-                          <dt className="font-semibold text-text">
-                            Qué hay o qué falta en {activeDeptMeta.nombre}
-                          </dt>
-                          <dd className="text-text leading-relaxed bg-surface-2/50 p-3 rounded-lg border border-border">
-                            {selectedPracticaDetail.detalle ||
-                              'sin datos todavía'}
-                          </dd>
+                        <div className="space-y-1">
+                          <b className="text-text block">Verificación</b>
+                          <p className="text-text-muted leading-relaxed">
+                            {selectedPracticaDetail.como_se_comprueba
+                              ? capitalizeText(
+                                  selectedPracticaDetail.como_se_comprueba
+                                )
+                              : 'No aplica'}{' '}
+                            · último resultado{' '}
+                            <span className="font-mono text-text">
+                              {selectedPracticaDetail.fecha_revision || '—'}
+                            </span>{' '}
+                            · evidencia:{' '}
+                            <span className="text-text">
+                              {selectedPracticaDetail.evidencia || '—'}
+                            </span>
+                          </p>
                         </div>
 
-                        {selectedPracticaDetail.excepcion && (
-                          <div className="space-y-1 pt-1">
-                            <dt className="font-semibold text-purple-700 dark:text-purple-300">
-                              ◇ Excepción registrada
-                            </dt>
-                            <dd className="text-text leading-relaxed bg-purple-500/10 p-3 rounded-lg border border-purple-500/30 space-y-1">
-                              <div>
-                                <strong>Motivo:</strong>{' '}
-                                {selectedPracticaDetail.excepcion.motivo}
-                              </div>
-                              {selectedPracticaDetail.excepcion.vence && (
-                                <div className="font-mono text-[11px]">
-                                  Vence: {selectedPracticaDetail.excepcion.vence}
-                                </div>
-                              )}
-                            </dd>
-                          </div>
-                        )}
-                      </dl>
+                        <div className="space-y-1">
+                          <b className="text-text block">
+                            Último cambio de estado
+                          </b>
+                          <p className="text-text-muted">
+                            {selectedPracticaDetail.ultimo_cambio ||
+                              'sin cambios desde la primera medición'}
+                          </p>
+                        </div>
+                      </div>
                     </>
                   ) : (
-                    <EmptyState
-                      titulo="Selecciona una práctica"
-                      mensaje="Haz clic en cualquier fila de la tabla para inspeccionar por qué importa y qué falta."
-                    />
+                    <div className="space-y-2">
+                      <h3 className="text-base font-bold text-text">
+                        Detalle de la práctica
+                      </h3>
+                      <p className="text-xs text-text-muted leading-relaxed">
+                        Selecciona el nombre de una práctica en la tabla para
+                        ver por qué importa, qué hay o qué falta, su
+                        verificación y la evidencia completa.
+                      </p>
+                    </div>
                   )}
-                </div>
+                </aside>
               </div>
             </>
           )}
@@ -1972,125 +2419,134 @@ export const BuenasPracticasPage: React.FC = () => {
       {/* PESTAÑA 3: EXCEPCIONES (Registro ordenado por vencimiento)         */}
       {/* ================================================================== */}
       {activeTab === 'excepciones' && (
-        <div className="rounded-xl border border-border bg-surface p-5 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 className="text-sm font-semibold text-text">
-                Registro de excepciones ordenadas por vencimiento
-              </h2>
-              <p className="text-xs text-text-muted mt-0.5">
-                Prácticas con dispensa temporal justificada y fecha de caducidad
-                (alerta a los {umbrales.excepcion_por_vencer_dias} días o menos).
-              </p>
-            </div>
-            <span className="font-mono text-xs text-text-muted">
-              {sortedExcepciones.length} registradas
-            </span>
+        <section className="rounded-xl border border-border bg-surface overflow-hidden">
+          <div className="p-4 border-b border-border space-y-1">
+            <h2 className="text-base font-bold text-text">
+              Registro de excepciones
+            </h2>
+            <p className="text-xs text-text-muted">
+              Ordenadas por vencimiento. Al vencer, la práctica vuelve a
+              evaluarse y puede bloquear el despliegue.
+            </p>
           </div>
 
           {sortedExcepciones.length === 0 ? (
-            <EmptyState
-              titulo="Sin excepciones registradas"
-              mensaje="Hoy ningún departamento tiene excepciones activas ni por vencer. Cuando una práctica no pueda cumplirse temporalmente y Juanse apruebe una excepción con fecha de vencimiento, aparecerá aquí ordenada por proximidad de caducidad."
-              icono={<FileText className="w-5 h-5" />}
-            />
+            <div className="p-6">
+              <EmptyState
+                titulo="Sin excepciones registradas"
+                mensaje="Hoy ningún departamento tiene excepciones activas ni por vencer. Cuando una práctica tenga una excepción temporal aprobada con fecha de vencimiento, aparecerá aquí ordenada por proximidad de caducidad."
+                icono={<FileText className="w-5 h-5" />}
+              />
+            </div>
           ) : (
-            <div className="overflow-x-auto rounded-lg border border-border">
-              <table className="w-full text-left text-xs min-w-[640px]">
-                <thead className="bg-surface-2 text-text-muted border-b border-border">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs min-w-[960px]">
+                <thead className="bg-surface-2 text-text-muted border-b border-border text-[11px] uppercase tracking-wider">
                   <tr>
-                    <th className="px-3.5 py-2.5 font-semibold">Departamento</th>
-                    <th className="px-3.5 py-2.5 font-semibold">Práctica</th>
-                    <th className="px-3.5 py-2.5 font-semibold">Motivo</th>
-                    <th className="px-3.5 py-2.5 font-semibold">Vencimiento</th>
+                    <th className="px-3.5 py-2.5 font-bold">Departamento</th>
+                    <th className="px-3.5 py-2.5 font-bold">N°</th>
+                    <th className="px-3.5 py-2.5 font-bold">Práctica</th>
+                    <th className="px-3.5 py-2.5 font-bold">Prioridad</th>
+                    <th className="px-3.5 py-2.5 font-bold">Razón</th>
+                    <th className="px-3.5 py-2.5 font-bold">Responsable</th>
+                    <th className="px-3.5 py-2.5 font-bold">Vence</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">
-                  {sortedExcepciones.map((ex, idx) => (
-                    <tr key={idx}>
-                      <td className="px-3.5 py-2.5 font-medium text-text">
-                        {ex.departamento || '—'}
-                      </td>
-                      <td className="px-3.5 py-2.5 font-mono text-text">
-                        #{ex.practica} {ex.nombre || ''}
-                      </td>
-                      <td className="px-3.5 py-2.5 text-text-muted">
-                        {ex.motivo}
-                      </td>
-                      <td className="px-3.5 py-2.5 font-mono text-text">
-                        {ex.vence}
-                      </td>
-                    </tr>
-                  ))}
+                  {sortedExcepciones.map((ex, idx) => {
+                    const num = Number(ex.n ?? ex.practica ?? 0);
+                    const cat = catalogoMap.get(num);
+                    return (
+                      <tr key={idx} className="hover:bg-surface-2/50">
+                        <td className="px-3.5 py-2.5 font-semibold text-text">
+                          {ex.departamento || '—'}
+                        </td>
+                        <td className="px-3.5 py-2.5 font-mono font-bold text-text">
+                          {num || '—'}
+                        </td>
+                        <td className="px-3.5 py-2.5 text-text">
+                          {ex.nombre || cat?.nombre || '—'}
+                        </td>
+                        <td className="px-3.5 py-2.5">
+                          <PrioridadBadge
+                            prioridad={cat?.prioridad || 'Recomendada'}
+                          />
+                        </td>
+                        <td className="px-3.5 py-2.5 text-text-muted">
+                          {ex.razon || ex.motivo || '—'}
+                        </td>
+                        <td className="px-3.5 py-2.5 text-text">
+                          {ex.responsable || ex.aprobada_por || '—'}
+                        </td>
+                        <td className="px-3.5 py-2.5 font-mono text-text">
+                          {ex.vence}
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
           )}
-        </div>
+        </section>
       )}
 
       {/* ================================================================== */}
-      {/* PIE FIJO: Leyenda de estados, frescura y regla de cumplimiento     */}
+      {/* PIE FIJO: Leyenda de estados, frescura y regla de score            */}
       {/* ================================================================== */}
-      <footer className="p-5 rounded-xl border border-border bg-surface space-y-4 text-xs">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {/* 1. Leyenda de estados (color + símbolo) */}
-          <div className="space-y-2">
-            <h3 className="font-semibold text-text uppercase tracking-wider text-[11px] font-mono">
-              Leyenda de estados
-            </h3>
-            <div className="flex flex-wrap items-center gap-1.5">
-              <PracticaEstadoBadge estado="cumple" />
-              <PracticaEstadoBadge estado="parcial" />
-              <PracticaEstadoBadge estado="falla" />
-              <PracticaEstadoBadge estado="excepcion" />
-              <PracticaEstadoBadge estado="pendiente" />
-              <PracticaEstadoBadge estado="no-aplica" />
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-mono bg-surface-2 text-text-muted border border-border">
-                — sin datos todavía
-              </span>
-            </div>
+      <footer className="p-5 rounded-xl border border-border bg-surface grid grid-cols-1 md:grid-cols-3 gap-5 text-xs">
+        <div className="space-y-2">
+          <b className="text-sm font-bold text-text block">
+            Estado de cada práctica
+          </b>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <PracticaEstadoBadge estado="cumple" />
+            <PracticaEstadoBadge estado="falla" />
+            <PracticaEstadoBadge estado="parcial" />
+            <PracticaEstadoBadge estado="excepcion" />
+            <PracticaEstadoBadge estado="pendiente" />
+            <PracticaEstadoBadge estado="no-aplica" />
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-mono bg-surface-2 text-text-muted border border-border">
+              — sin datos todavía
+            </span>
           </div>
+        </div>
 
-          {/* 2. Leyenda de frescura (umbrales.frescura_dias) */}
-          <div className="space-y-2">
-            <h3 className="font-semibold text-text uppercase tracking-wider text-[11px] font-mono">
-              Frescura de la medición
-            </h3>
-            <p className="text-text-muted leading-relaxed">
-              <strong className="text-text">Al día:</strong> ≤{' '}
-              {umbrales.frescura_dias.al_dia} días ·{' '}
-              <strong className="text-text">Atrasado:</strong>{' '}
-              {umbrales.frescura_dias.al_dia + 1} a{' '}
-              {umbrales.frescura_dias.atrasado} días ·{' '}
-              <strong className="text-text">Vencido:</strong> &gt;{' '}
-              {umbrales.frescura_dias.atrasado} días. Confirmación manual cada{' '}
-              {umbrales.confirmacion_manual_dias} días; aviso de excepción a los{' '}
-              {umbrales.excepcion_por_vencer_dias} días.
-            </p>
+        <div className="space-y-2">
+          <b className="text-sm font-bold text-text block">
+            Frescura del dato (umbrales)
+          </b>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
+              ✓ Al día · {umbrales.frescura_dias.al_dia} días o menos
+            </span>
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">
+              ◐ Atrasado · {umbrales.frescura_dias.al_dia + 1} a{' '}
+              {umbrales.frescura_dias.atrasado} días
+            </span>
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-red-500/15 text-red-700 dark:text-red-300 border border-red-500/30">
+              ✕ Vencido · más de {umbrales.frescura_dias.atrasado} días
+            </span>
           </div>
+        </div>
 
-          {/* 3. Regla del cumplimiento (umbrales.pesos) */}
-          <div className="space-y-2">
-            <h3 className="font-semibold text-text uppercase tracking-wider text-[11px] font-mono">
-              Regla del cumplimiento ponderado
-            </h3>
-            <p className="text-text-muted leading-relaxed">
-              Pesos por prioridad:{' '}
-              {Object.entries(umbrales.pesos).map(([k, v], idx) => (
-                <React.Fragment key={k}>
-                  {idx > 0 && ' · '}
-                  <strong className="text-text">{k}</strong> ={' '}
-                  <span className="font-mono">{v}</span>
-                </React.Fragment>
-              ))}
-              . <code className="font-mono">cumple</code> suma 100 % del peso,{' '}
-              <code className="font-mono">parcial</code> suma 50 %,{' '}
-              <code className="font-mono">falla</code> suma 0 % y{' '}
-              <code className="font-mono">no-aplica</code> se excluye del
-              denominador.
-            </p>
-          </div>
+        <div className="space-y-2">
+          <b className="text-sm font-bold text-text block">
+            Score y estado global
+          </b>
+          <p className="text-text-muted leading-relaxed">
+            Score = promedio ponderado de las prácticas que aplican (
+            {Object.entries(umbrales.pesos).map(([k, v], idx) => (
+              <React.Fragment key={k}>
+                {idx > 0 && ', '}
+                {k.toLowerCase()} {v}
+              </React.Fragment>
+            ))}
+            ). Rojo si hay una obligatoria en falla o el dato está vencido;
+            amarillo si hay parciales, fallas no obligatorias, pendientes,
+            excepciones por vencer (≤ {umbrales.excepcion_por_vencer_dias} d) o
+            revisión atrasada. Un dato vencido no cuenta como cumplido.
+          </p>
         </div>
       </footer>
     </div>
@@ -2103,14 +2559,14 @@ export const BuenasPracticasPage: React.FC = () => {
 
 const AlertasActivasPanel: React.FC<{
   alertas: AlertaPracticaItem[];
-  onOpenAlert: (deptId: string, practicaNum: number) => void;
+  onOpenAlert: (deptId: string, practicaNum: number | null) => void;
 }> = ({ alertas, onOpenAlert }) => {
   return (
-    <div className="rounded-xl border border-border bg-surface p-4 space-y-3">
+    <aside className="rounded-xl border border-border bg-surface p-4 space-y-3">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <ShieldAlert className="w-4 h-4 text-red-600 dark:text-red-400 shrink-0" />
-          <h2 className="text-sm font-semibold text-text">Alertas activas</h2>
+          <h2 className="text-base font-bold text-text">Alertas activas</h2>
         </div>
         <span className="px-2 py-0.5 rounded-full text-xs font-mono font-bold bg-red-500/15 text-red-700 dark:text-red-300 border border-red-500/30">
           {alertas.length}
@@ -2123,30 +2579,28 @@ const AlertasActivasPanel: React.FC<{
           mensaje="No hay prácticas obligatorias en falla ni mediciones vencidas."
         />
       ) : (
-        <div className="space-y-2.5">
+        <div className="divide-y divide-border">
           {alertas.map((al, idx) => (
             <button
               key={`${al.departamento}-${al.practica}-${idx}`}
               type="button"
               onClick={() => onOpenAlert(al.departamento, al.practica)}
-              className="w-full p-3.5 rounded-xl border border-red-500/35 bg-red-500/10 hover:bg-red-500/15 text-left transition cursor-pointer space-y-1.5"
+              className="w-full py-3 first:pt-1 last:pb-1 flex items-start gap-2.5 text-left hover:opacity-90 transition cursor-pointer"
             >
-              <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 text-xs font-bold text-red-700 dark:text-red-300">
-                  <span aria-hidden="true">✕</span>
-                  <span>{al.titulo}</span>
-                </span>
-                <span className="font-mono text-[11px] font-bold px-1.5 py-0.5 rounded bg-surface border border-border text-text shrink-0">
-                  #{al.practica}
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-red-500/15 text-red-700 dark:text-red-300 border border-red-500/35 shrink-0 mt-0.5">
+                <span aria-hidden="true">✕</span>
+                <span>{capitalizeText(al.tipo)}</span>
+              </span>
+              <div className="min-w-0 flex-1 space-y-0.5 text-xs">
+                <b className="font-semibold text-text block">{al.titulo}</b>
+                <span className="text-text-muted block leading-relaxed">
+                  {al.detalle}
                 </span>
               </div>
-              <p className="text-xs text-text-muted leading-relaxed">
-                {al.detalle}
-              </p>
             </button>
           ))}
         </div>
       )}
-    </div>
+    </aside>
   );
 };
