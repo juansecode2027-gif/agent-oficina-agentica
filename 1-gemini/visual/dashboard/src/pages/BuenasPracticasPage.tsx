@@ -342,6 +342,208 @@ export const GlobalEstadoBadge: React.FC<{
   }
 };
 
+/* -------------------------------------------------------------------------- */
+/* Paleta y tema por familia (Branding oficial DevMinus)                      */
+/* -------------------------------------------------------------------------- */
+
+export interface FamiliaTheme {
+  accent: string;
+  bg: string;
+  border: string;
+  badgeBg: string;
+}
+
+export function getFamiliaTheme(
+  nombreOrIndex: string | number,
+  isDark: boolean
+): FamiliaTheme {
+  const str = String(nombreOrIndex).toLowerCase();
+
+  // 1. Diseño y arquitectura (DevMinus Chart 1 - Blue)
+  if (str.includes('diseño') || str === '0') {
+    return isDark
+      ? {
+          accent: '#7ea6e8',
+          bg: 'rgba(126, 166, 232, 0.12)',
+          border: 'rgba(126, 166, 232, 0.35)',
+          badgeBg: 'rgba(126, 166, 232, 0.22)',
+        }
+      : {
+          accent: '#2554a5',
+          bg: 'rgba(60, 99, 166, 0.08)',
+          border: 'rgba(60, 99, 166, 0.3)',
+          badgeBg: 'rgba(60, 99, 166, 0.15)',
+        };
+  }
+
+  // 2. Prompts (DevMinus Action / Chart 2 - Orange)
+  if (str.includes('prompt') || str === '1') {
+    return isDark
+      ? {
+          accent: '#f26b3a',
+          bg: 'rgba(242, 107, 58, 0.12)',
+          border: 'rgba(242, 107, 58, 0.35)',
+          badgeBg: 'rgba(242, 107, 58, 0.22)',
+        }
+      : {
+          accent: '#c94413',
+          bg: 'rgba(224, 83, 31, 0.08)',
+          border: 'rgba(224, 83, 31, 0.3)',
+          badgeBg: 'rgba(224, 83, 31, 0.15)',
+        };
+  }
+
+  // 3. Evaluación (evals) (DevMinus State Ok - Emerald/Green)
+  if (str.includes('evalua') || str === '2') {
+    return isDark
+      ? {
+          accent: '#22c55e',
+          bg: 'rgba(34, 197, 94, 0.12)',
+          border: 'rgba(34, 197, 94, 0.35)',
+          badgeBg: 'rgba(34, 197, 94, 0.22)',
+        }
+      : {
+          accent: '#15803d',
+          bg: 'rgba(22, 163, 74, 0.08)',
+          border: 'rgba(22, 163, 74, 0.3)',
+          badgeBg: 'rgba(22, 163, 74, 0.15)',
+        };
+  }
+
+  // 4. Observabilidad y trazabilidad (DevMinus Chart 5 - Rose/Pink)
+  if (str.includes('observa') || str === '3') {
+    return isDark
+      ? {
+          accent: '#e58fb0',
+          bg: 'rgba(229, 143, 176, 0.12)',
+          border: 'rgba(229, 143, 176, 0.35)',
+          badgeBg: 'rgba(229, 143, 176, 0.22)',
+        }
+      : {
+          accent: '#9d365f',
+          bg: 'rgba(176, 69, 111, 0.08)',
+          border: 'rgba(176, 69, 111, 0.3)',
+          badgeBg: 'rgba(176, 69, 111, 0.15)',
+        };
+  }
+
+  // 5. Costos y rendimiento (DevMinus Amber/Gold)
+  if (str.includes('costo') || str === '4') {
+    return isDark
+      ? {
+          accent: '#fbbf24',
+          bg: 'rgba(251, 191, 36, 0.12)',
+          border: 'rgba(251, 191, 36, 0.35)',
+          badgeBg: 'rgba(251, 191, 36, 0.22)',
+        }
+      : {
+          accent: '#b45309',
+          bg: 'rgba(217, 119, 6, 0.08)',
+          border: 'rgba(217, 119, 6, 0.3)',
+          badgeBg: 'rgba(217, 119, 6, 0.15)',
+        };
+  }
+
+  // 6. Confiabilidad (DevMinus Chart 4 - Purple)
+  if (str.includes('confia') || str === '5') {
+    return isDark
+      ? {
+          accent: '#b8a1e0',
+          bg: 'rgba(184, 161, 224, 0.12)',
+          border: 'rgba(184, 161, 224, 0.35)',
+          badgeBg: 'rgba(184, 161, 224, 0.22)',
+        }
+      : {
+          accent: '#6b4f98',
+          bg: 'rgba(122, 92, 168, 0.08)',
+          border: 'rgba(122, 92, 168, 0.3)',
+          badgeBg: 'rgba(122, 92, 168, 0.15)',
+        };
+  }
+
+  // 7. Seguridad y guardrails (DevMinus State Error - Red)
+  if (str.includes('seguridad') || str === '6') {
+    return isDark
+      ? {
+          accent: '#f87171',
+          bg: 'rgba(248, 113, 113, 0.12)',
+          border: 'rgba(248, 113, 113, 0.35)',
+          badgeBg: 'rgba(248, 113, 113, 0.22)',
+        }
+      : {
+          accent: '#b91c1c',
+          bg: 'rgba(220, 38, 38, 0.08)',
+          border: 'rgba(220, 38, 38, 0.3)',
+          badgeBg: 'rgba(220, 38, 38, 0.15)',
+        };
+  }
+
+  // 8. RAG (recuperación de documentos) (DevMinus Chart 3 - Teal)
+  if (str.includes('rag') || str === '7') {
+    return isDark
+      ? {
+          accent: '#74bdb5',
+          bg: 'rgba(116, 189, 181, 0.12)',
+          border: 'rgba(116, 189, 181, 0.35)',
+          badgeBg: 'rgba(116, 189, 181, 0.22)',
+        }
+      : {
+          accent: '#23655f',
+          bg: 'rgba(44, 123, 116, 0.08)',
+          border: 'rgba(44, 123, 116, 0.3)',
+          badgeBg: 'rgba(44, 123, 116, 0.15)',
+        };
+  }
+
+  // 9. Despliegue y ciclo de vida (CI/CD) (DevMinus Cyan)
+  if (str.includes('despliegue') || str.includes('ci/cd') || str === '8') {
+    return isDark
+      ? {
+          accent: '#38bdf8',
+          bg: 'rgba(56, 189, 248, 0.12)',
+          border: 'rgba(56, 189, 248, 0.35)',
+          badgeBg: 'rgba(56, 189, 248, 0.22)',
+        }
+      : {
+          accent: '#0369a1',
+          bg: 'rgba(2, 132, 199, 0.08)',
+          border: 'rgba(2, 132, 199, 0.3)',
+          badgeBg: 'rgba(2, 132, 199, 0.15)',
+        };
+  }
+
+  // 10. Equipo y proceso (DevMinus Indigo)
+  if (str.includes('equipo') || str === '9') {
+    return isDark
+      ? {
+          accent: '#818cf8',
+          bg: 'rgba(129, 140, 248, 0.12)',
+          border: 'rgba(129, 140, 248, 0.35)',
+          badgeBg: 'rgba(129, 140, 248, 0.22)',
+        }
+      : {
+          accent: '#4338ca',
+          bg: 'rgba(79, 70, 229, 0.08)',
+          border: 'rgba(79, 70, 229, 0.3)',
+          badgeBg: 'rgba(79, 70, 229, 0.15)',
+        };
+  }
+
+  return isDark
+    ? {
+        accent: '#a1a1a1',
+        bg: 'rgba(161, 161, 161, 0.10)',
+        border: 'rgba(161, 161, 161, 0.35)',
+        badgeBg: 'rgba(161, 161, 161, 0.18)',
+      }
+    : {
+        accent: '#525252',
+        bg: 'rgba(82, 82, 82, 0.06)',
+        border: 'rgba(82, 82, 82, 0.25)',
+        badgeBg: 'rgba(82, 82, 82, 0.12)',
+      };
+}
+
 export const FrescuraBadge: React.FC<{
   frescura: FrescuraInfo | null | undefined;
   isNoAplica?: boolean;
@@ -557,6 +759,7 @@ export const BuenasPracticasPage: React.FC = () => {
     departamento: storeDept,
     setDepartamento: setStoreDept,
   } = useDashboardStore();
+  const isDark = modo === 'oscuro';
 
   const [data, setData] = useState<SectionPayload<BloquesBuenasPracticas> | null>(
     null
@@ -2232,11 +2435,30 @@ export const BuenasPracticasPage: React.FC = () => {
                           const hasExc = (famMeta.excepcion || 0) > 0;
                           const sinProblemas =
                             !hasFail && !hasParcial && !hasPend && !hasExc;
+                          const famTheme = getFamiliaTheme(famMeta.nombre || famIdx, isDark);
 
                           return (
                             <React.Fragment key={famMeta.nombre}>
-                              {/* Encabezado de cada familia: número y nombre, cantidad de prácticas y píldoras «N en falla», «N parciales» o «Sin problemas» */}
-                              <tr className="bg-surface-2/80 border-y border-border">
+                              {/* Separador visual entre familias con espacio y línea */}
+                              {famIdx > 0 && (
+                                <tr aria-hidden="true" className="select-none pointer-events-none">
+                                  <td colSpan={10} className="p-0 border-none bg-bg/95">
+                                    <div className="h-5 flex items-center px-4">
+                                      <div className="w-full h-px bg-border/80" />
+                                    </div>
+                                  </td>
+                                </tr>
+                              )}
+
+                              {/* Encabezado de cada familia: branding por color, número y nombre, cantidad de prácticas y píldoras */}
+                              <tr
+                                className="border-y transition-colors"
+                                style={{
+                                  backgroundColor: famTheme.bg,
+                                  borderTop: `2px solid ${famTheme.accent}`,
+                                  borderBottom: `1px solid ${famTheme.border}`,
+                                }}
+                              >
                                 <td colSpan={10} className="p-0">
                                   <div className="sticky left-0 w-fit px-3.5 py-2.5 flex flex-wrap items-center gap-2.5">
                                     <button
@@ -2249,19 +2471,34 @@ export const BuenasPracticasPage: React.FC = () => {
                                             !prev[famMeta.nombre],
                                         }))
                                       }
-                                      className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-text hover:text-action transition-colors cursor-pointer"
+                                      className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold transition-opacity cursor-pointer hover:opacity-85"
                                     >
-                                      {isCollapsed ? (
-                                        <ChevronRight className="w-4 h-4 text-text-muted shrink-0" />
-                                      ) : (
-                                        <ChevronDown className="w-4 h-4 text-text-muted shrink-0" />
-                                      )}
-                                      <span>
-                                        {famIdx + 1}. {famMeta.nombre}
+                                      <span style={{ color: famTheme.accent }}>
+                                        {isCollapsed ? (
+                                          <ChevronRight className="w-4 h-4 shrink-0" />
+                                        ) : (
+                                          <ChevronDown className="w-4 h-4 shrink-0" />
+                                        )}
+                                      </span>
+                                      <span
+                                        className="px-2 py-0.5 rounded font-mono text-xs font-bold border tracking-tight"
+                                        style={{
+                                          backgroundColor: famTheme.badgeBg,
+                                          color: famTheme.accent,
+                                          borderColor: famTheme.border,
+                                        }}
+                                      >
+                                        {famIdx + 1}
+                                      </span>
+                                      <span
+                                        className="font-bold tracking-tight text-xs sm:text-sm"
+                                        style={{ color: famTheme.accent }}
+                                      >
+                                        {famMeta.nombre}
                                       </span>
                                     </button>
 
-                                    <span className="text-xs text-text-muted font-mono">
+                                    <span className="text-xs text-text-muted font-mono font-medium">
                                       {famMeta.total} prácticas
                                     </span>
 
