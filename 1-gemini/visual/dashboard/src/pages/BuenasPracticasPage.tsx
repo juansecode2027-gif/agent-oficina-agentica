@@ -43,6 +43,7 @@ export interface ExplicacionPractica {
   sencilla: string;
   si_se_cumple: string;
   si_no_se_cumple: string;
+  como_se_hace?: string[] | null;
 }
 
 export interface CatalogoPracticaItem {
@@ -448,6 +449,16 @@ function formatVariacionPuntos(variacion: number | null | undefined): {
 function capitalizeText(s: string | null | undefined): string {
   if (!s) return '—';
   return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
+function parsePasoComoSeHace(raw: string): { texto: string; tag: string | null } {
+  if (!raw || typeof raw !== 'string') return { texto: '', tag: null };
+  const trimmed = raw.trim();
+  const match = trimmed.match(/^(.*?)(?:\s*\(([^()]+)\))?\s*$/);
+  if (!match || !match[2]) {
+    return { texto: trimmed, tag: null };
+  }
+  return { texto: match[1].trim(), tag: match[2].trim() };
 }
 
 const PRIORIDAD_RANK: Record<string, number> = {
@@ -2639,6 +2650,45 @@ export const BuenasPracticasPage: React.FC = () => {
                           ) : (
                             <div className="p-3.5 rounded-lg border border-border bg-surface-2/40 text-[13px] text-text-muted">
                               sin explicación todavía
+                            </div>
+                          )}
+                        </div>
+
+                        {/* CÓMO SE HACE */}
+                        <div className="space-y-2">
+                          <span className="text-[11px] font-mono uppercase tracking-wider text-text-muted font-bold block">
+                            Cómo se hace
+                          </span>
+                          {selectedPracticaDetail.explicacion?.como_se_hace &&
+                          selectedPracticaDetail.explicacion.como_se_hace.length > 0 ? (
+                            <ol className="p-3.5 rounded-lg border border-border bg-surface-2/40 space-y-2.5">
+                              {selectedPracticaDetail.explicacion.como_se_hace.map(
+                                (rawPaso, idx) => {
+                                  const parsed = parsePasoComoSeHace(rawPaso);
+                                  return (
+                                    <li
+                                      key={idx}
+                                      className="flex flex-wrap sm:flex-nowrap items-baseline justify-between gap-2 text-[13px] sm:text-sm leading-relaxed text-text"
+                                    >
+                                      <div className="flex items-baseline gap-2.5">
+                                        <span className="font-mono font-bold text-xs text-text-muted shrink-0">
+                                          {idx + 1}.
+                                        </span>
+                                        <span>{parsed.texto}</span>
+                                      </div>
+                                      {parsed.tag && (
+                                        <span className="font-mono text-[11px] px-1.5 py-0.5 rounded bg-surface border border-border text-text-muted shrink-0 whitespace-nowrap">
+                                          {parsed.tag}
+                                        </span>
+                                      )}
+                                    </li>
+                                  );
+                                }
+                              )}
+                            </ol>
+                          ) : (
+                            <div className="p-3.5 rounded-lg border border-border bg-surface-2/40 text-[13px] text-text-muted">
+                              sin pasos todavía
                             </div>
                           )}
                         </div>
