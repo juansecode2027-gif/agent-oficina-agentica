@@ -37,9 +37,10 @@ export const CommandPalette: React.FC = () => {
     alcancesMeta,
     departamento,
     aiEngIndice,
+    activeRoute,
   } = useDashboardStore();
 
-  const isAiEngMode = departamento === 'ai-engineering';
+  const isAiEngMode = departamento === 'ai-engineering' && activeRoute !== 'buenas-practicas';
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -83,6 +84,7 @@ export const CommandPalette: React.FC = () => {
     { id: 'costos', title: '6 · Costos', subtitle: 'Inversión por agente, escenarios de modelo y repos', icon: DollarSign },
     { id: 'enterprise', title: '7 · Claude Enterprise', subtitle: 'Simulación de costos por asiento y tokens API', icon: Building2 },
     { id: 'cicd', title: '12 · Pipeline CI/CD', subtitle: 'Tablero de 22 indicadores LLMOps por fase (A a T), historial y prioridades', icon: GitBranch },
+    { id: 'buenas-practicas', title: '19 · Buenas prácticas LLMOps', subtitle: 'Cuántas de las 63 prácticas cumple cada departamento y qué falta primero', icon: Shield },
 
     // Páginas Demo Shadcn
     { id: 'workspaces', title: 'Workspaces', subtitle: 'Espacios de trabajo y proyectos', icon: FolderKanban },

@@ -174,11 +174,10 @@ export function buildAiEngDashboardCard(item) {
   const tipo = 'casa';
   const clasificacion = getClasificacionDashboard(num, false);
 
-  const baseUrl =
-    base?.url || `http://localhost:5174/?route=${encodeURIComponent(item.ruta)}`;
+  const baseUrl = `http://localhost:5174/?route=${encodeURIComponent(item.ruta)}`;
   const targetUrl = appendDepartamentoParam(baseUrl, AI_ENG_DEPARTAMENTO_ID);
 
-  const name = base?.name || item.fallbackName || `Dashboard ${num}`;
+  const name = item.fallbackName || base?.name || `Dashboard ${num}`;
   const summary = base?.summary || item.pregunta;
   const queMirar =
     Array.isArray(faseEntry?.queMirar) && faseEntry.queMirar.length > 0

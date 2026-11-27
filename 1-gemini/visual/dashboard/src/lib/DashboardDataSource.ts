@@ -168,6 +168,10 @@ export interface SectionPayload<T = any> {
   ejemplo: boolean;
   generado: string;
   ruta: string;
+  numero?: number;
+  fase?: FaseAdlc;
+  clase?: ClaseDashboard;
+  hoy?: string;
   alcance: {
     id: string;
     tipo: 'oficina' | 'proyectos';

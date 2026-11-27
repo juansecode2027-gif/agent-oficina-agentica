@@ -27,7 +27,7 @@ export const AppHeader: React.FC = () => {
   } = useDashboardStore();
 
   const isDark = modo === 'oscuro';
-  const isAiEngMode = departamento === 'ai-engineering';
+  const isAiEngMode = departamento === 'ai-engineering' && activeRoute !== 'buenas-practicas';
 
   const routeNames: Record<RouteId, string> = {
     inicio: 'Inicio',
@@ -51,6 +51,7 @@ export const AppHeader: React.FC = () => {
     calidad: '17 · Calidad contra costo',
     eficiencia: '18 · Eficiencia',
     practicas: '19 · Buenas prácticas',
+    'buenas-practicas': '19 · Buenas prácticas LLMOps',
     esfuerzo: 'Σ · Esfuerzo',
     workspaces: 'Workspaces',
     product: 'Product',
@@ -139,7 +140,12 @@ export const AppHeader: React.FC = () => {
 
             <button
               onClick={() => {
-                if ((activeRoute === 'agentes' || activeRoute === 'loops') && departamento) {
+                if (
+                  (activeRoute === 'agentes' ||
+                    activeRoute === 'loops' ||
+                    activeRoute === 'buenas-practicas') &&
+                  departamento
+                ) {
                   setDepartamento(null);
                 }
               }}
@@ -153,14 +159,17 @@ export const AppHeader: React.FC = () => {
               {routeNames[activeRoute] || activeRoute}
             </button>
 
-            {(activeRoute === 'agentes' || activeRoute === 'loops') && departamento && (
-              <>
-                <ChevronRight className="w-3.5 h-3.5 text-text-faint shrink-0" />
-                <span className="text-text font-bold">
-                  {deptNames[departamento] || departamento}
-                </span>
-              </>
-            )}
+            {(activeRoute === 'agentes' ||
+              activeRoute === 'loops' ||
+              activeRoute === 'buenas-practicas') &&
+              departamento && (
+                <>
+                  <ChevronRight className="w-3.5 h-3.5 text-text-faint shrink-0" />
+                  <span className="text-text font-bold">
+                    {deptNames[departamento] || departamento}
+                  </span>
+                </>
+              )}
           </nav>
         )}
       </div>

@@ -227,5 +227,17 @@ export const DASHBOARDS_LISTA = [
     summary: 'Tokens por trabajo aprobado · Agentes que más rehacen y más cuestan.',
     whatItAnswers: '¿Cuántos tokens cuesta cada trabajo aprobado y qué agentes rehacen más?',
     tag: 'Por crear'
+  },
+  {
+    number: 19,
+    id: 'dashboard-buenas-practicas-llmops',
+    name: 'Buenas prácticas LLMOps',
+    destText: 'Dashboard principal · route=buenas-practicas',
+    type: 'external_dashboard',
+    route: 'buenas-practicas',
+    url: 'http://localhost:5174/?alcance=oficina-ai&route=buenas-practicas',
+    summary: 'Cumplimiento de las 63 prácticas LLMOps (10 familias) por departamento, obligatorias en falla y prioridades.',
+    whatItAnswers: '¿Cuántas de las 63 prácticas cumple cada departamento y qué falta primero?',
+    tag: 'Ejemplo'
   }
 ];

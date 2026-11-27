@@ -23,6 +23,7 @@ import {
   GitBranch,
   ArrowLeft,
   Cpu,
+  ShieldCheck,
 } from 'lucide-react';
 import { useDashboardStore, RouteId } from '../../store/useDashboardStore';
 import { cn } from '../../lib/utils';
@@ -51,7 +52,7 @@ export const AppSidebar: React.FC = () => {
     loadAiEngIndice,
   } = useDashboardStore();
 
-  const isAiEngMode = departamento === 'ai-engineering';
+  const isAiEngMode = departamento === 'ai-engineering' && activeRoute !== 'buenas-practicas';
 
   useEffect(() => {
     if (isAiEngMode) {
@@ -667,6 +668,25 @@ export const AppSidebar: React.FC = () => {
                       <span className="truncate">12 · Pipeline CI/CD</span>
                       <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-600 dark:text-cyan-300 border border-cyan-500/30 shrink-0 ml-1">
                         12
+                      </span>
+                    </div>
+                  )}
+                </button>
+              </div>
+
+              {/* Botón 19 · Buenas prácticas LLMOps */}
+              <div className="pt-1">
+                <button
+                  onClick={() => setActiveRoute('buenas-practicas')}
+                  className={navItemClass(activeRoute === 'buenas-practicas')}
+                  title="19 · Buenas prácticas LLMOps"
+                >
+                  <ShieldCheck className="w-4 h-4 shrink-0 text-purple-500" />
+                  {sidebarOpen && (
+                    <div className="flex items-center justify-between flex-1 min-w-0">
+                      <span className="truncate">19 · Buenas prácticas LLMOps</span>
+                      <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-purple-500/15 text-purple-600 dark:text-purple-300 border border-purple-500/30 shrink-0 ml-1">
+                        19
                       </span>
                     </div>
                   )}

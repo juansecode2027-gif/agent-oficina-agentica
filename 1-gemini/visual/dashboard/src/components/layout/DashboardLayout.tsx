@@ -25,6 +25,7 @@ import { FormsAdvancedPage } from '../../pages/FormsAdvancedPage';
 import { ReactQueryPage } from '../../pages/ReactQueryPage';
 import { IconsPage } from '../../pages/IconsPage';
 import { ProPage } from '../../pages/ProPage';
+import { BuenasPracticasPage } from '../../pages/BuenasPracticasPage';
 import { AiEngDashboardPage } from '../../pages/AiEngDashboardPage';
 import { AiEngEsfuerzoPage } from '../../pages/AiEngEsfuerzoPage';
 import { ErrorBoundary } from '../common/ErrorBoundary';
@@ -32,7 +33,7 @@ import { cn } from '../../lib/utils';
 
 export const DashboardLayout: React.FC = () => {
   const { activeRoute, theme, modo, departamento, loadAlcances } = useDashboardStore();
-  const isAiEngMode = departamento === 'ai-engineering';
+  const isAiEngMode = departamento === 'ai-engineering' && activeRoute !== 'buenas-practicas';
 
   useEffect(() => {
     loadAlcances();
@@ -77,6 +78,8 @@ export const DashboardLayout: React.FC = () => {
         return <EnterprisePage />;
       case 'cicd':
         return <CicdPage />;
+      case 'buenas-practicas':
+        return <BuenasPracticasPage />;
       case 'workspaces':
         return <WorkspacesPage />;
       case 'product':

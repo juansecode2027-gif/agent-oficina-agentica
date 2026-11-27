@@ -27,6 +27,7 @@ export type RouteId =
   | 'calidad'
   | 'eficiencia'
   | 'practicas'
+  | 'buenas-practicas'
   | 'esfuerzo'
   | 'overview'
   | 'workspaces'
@@ -100,6 +101,7 @@ const GENERAL_VALID_ROUTES = new Set<string>([
   'costos',
   'enterprise',
   'cicd',
+  'buenas-practicas',
   'overview',
   'workspaces',
   'product',
@@ -183,11 +185,12 @@ const getInitialState = () => {
     root.classList.add('light');
   }
 
-  // Estado del menú lateral: En modo ai-engineering en escritorio (>= 768px) inicia abierto para ver las fases; en general sigue su preferencia
-  let sidebarOpen = departamento === 'ai-engineering' && window.innerWidth >= 768 ? true : false;
+  // Estado del menú lateral: En modo ai-engineering (cuando no es el dashboard general buenas-practicas) en escritorio (>= 768px) inicia abierto para ver las fases; en general sigue su preferencia
+  const isPisoAiEng = departamento === 'ai-engineering' && routeParam !== 'buenas-practicas';
+  let sidebarOpen = isPisoAiEng && window.innerWidth >= 768 ? true : false;
   try {
     const savedSidebar = localStorage.getItem('dashboard_sidebar_abierto');
-    if (savedSidebar !== null && departamento !== 'ai-engineering') {
+    if (savedSidebar !== null && !isPisoAiEng) {
       sidebarOpen = savedSidebar === 'true';
     }
   } catch {

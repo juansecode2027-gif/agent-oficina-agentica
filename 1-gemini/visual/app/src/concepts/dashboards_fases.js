@@ -254,6 +254,16 @@ export const DASHBOARDS_POR_FASE = [
       'Tu aprobación antes de aplicar un cambio'
     ]
   },
+  {
+    fase: 'deploy',
+    numero: 19,
+    tipo: 'enfoque',
+    enfoque: 'Puerta',
+    enfoqueId: 'puerta',
+    queMirar: [
+      'Obligatorias que frenan publicar'
+    ]
+  },
 
   // 5. MONITOR · VIGILAR
   {
@@ -310,6 +320,18 @@ export const DASHBOARDS_POR_FASE = [
       'Agentes que más rehacen y más cuestan'
     ]
   },
+  {
+    fase: 'monitor',
+    numero: 19,
+    tipo: 'enfoque',
+    enfoque: 'Vigilar',
+    enfoqueId: 'vigilar',
+    queMirar: [
+      'Departamentos en rojo',
+      'Revisiones atrasadas',
+      'Excepciones por vencer'
+    ]
+  },
 
   // 6. GOVERN · GOBERNAR (TRANSVERSAL)
   {
@@ -352,6 +374,18 @@ export const DASHBOARDS_POR_FASE = [
     queMirar: [
       'Permisos mínimos por herramienta',
       'Acciones negadas por la guardia'
+    ]
+  },
+  {
+    fase: 'govern',
+    numero: 19,
+    tipo: 'casa',
+    enfoque: null,
+    enfoqueId: null,
+    queMirar: [
+      'Obligatorias en falla',
+      'Cumplimiento por departamento',
+      'Qué resolver primero'
     ]
   }
 ];
@@ -477,6 +511,12 @@ export const CLASIFICACION_DASHBOARDS = {
     clasePrevista: 'accionable',
     optimiza: ['agentes', 'tokens'],
     previsto: []
+  },
+  19: {
+    claseHoy: 'accionable',
+    clasePrevista: 'accionable',
+    optimiza: ['proceso', 'agentes'],
+    previsto: ['Escáner automático en cada pull request']
   }
 };
 
