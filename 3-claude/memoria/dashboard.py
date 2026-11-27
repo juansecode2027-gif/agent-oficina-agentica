@@ -2,7 +2,8 @@ r"""Datos reales del dashboard (contrato A51: `2-contrato/dashboard.md`).
 
 Genera un JSON por alcance y sección en `3-claude/memoria/feed/dashboard/` (Git lo ignora), con el formato del contrato.
 Hoy están construidas: `alcances.json` y, para la Oficina Artificial Intelligence, **Agentes**, **Loops**, **Claude Enterprise**
-y el **19 · Buenas prácticas LLMOps** (general y su réplica `ai-engineering/practicas.json`, ver `buenas_practicas.py`).
+y el **19 · Buenas prácticas LLMOps** (general y su réplica `ai-engineering/practicas.json`, ver `buenas_practicas.py`)
+y el **20 · AgentOps** (general y AI Engineering, conectado al 19; ver `agentops.py`).
 Falta (se suma cuando existan sus datos): Inicio, Arnés, LLM/LLMOps, Evals y Costos, y el alcance Proyectos.
 
 Reglas:
@@ -29,6 +30,7 @@ sys.path.insert(0, str(RAIZ_CLAUDE / "memoria"))   # con `python -I` la carpeta 
 import registro  # noqa: E402
 import nombres  # noqa: E402
 import buenas_practicas  # noqa: E402  (dashboard 19, misma carpeta)
+import agentops  # noqa: E402  (dashboard 20, misma carpeta)
 from perfil import cargar_perfiles  # noqa: E402
 from router import Router, cargar_router  # noqa: E402
 
@@ -583,6 +585,9 @@ def publicar(salida: Path | None = None, raiz_claude: Path | None = None, histor
     fuente_bp = rc / "memoria" / "panel" / "practicas-llmops.json"   # dashboard 19: general y su réplica en AI Engineering
     if fuente_bp.exists():
         archivos.update(buenas_practicas.archivos(buenas_practicas.cargar(fuente_bp)))
+        fuente_ao = rc / "memoria" / "panel" / "practicas-agentops.json"   # dashboard 20: AgentOps, conectado al 19 (A92)
+        if fuente_ao.exists():
+            archivos.update(agentops.archivos(agentops.cargar(fuente_ao), buenas_practicas.cargar(fuente_bp)))
     rutas = []
     for rel, datos in archivos.items():
         f = salida / rel
