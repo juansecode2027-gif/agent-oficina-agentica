@@ -30,6 +30,15 @@ class Fuente(unittest.TestCase):
         for ajeno in ("langsmith", "langgraph", "1581", "slack", "constructora", "inmobiliaria"):
             self.assertNotIn(ajeno, texto, ajeno)
 
+    def test_cada_practica_trae_su_explicacion(self):
+        for p in self.f["practicas"]:
+            ex = p["explicacion"]
+            self.assertEqual(set(ex), {"tecnica", "sencilla", "si_se_cumple", "si_no_se_cumple", "como_se_hace"}, p["n"])
+            self.assertTrue(all(len(ex[k]) > 20 for k in ("tecnica", "sencilla", "si_se_cumple", "si_no_se_cumple")), p["n"])
+            self.assertTrue(2 <= len(ex["como_se_hace"]) <= 3, p["n"])
+            self.assertTrue(any("(" in paso for paso in ex["como_se_hace"]), p["n"])   # al menos un término técnico
+        self.assertEqual(BP.general(self.f, HOY)["bloques"]["catalogo"][0]["explicacion"], self.f["practicas"][0]["explicacion"])
+
     def test_cada_evaluacion_cubre_las_63(self):
         for dep, ev in self.f["evaluaciones"].items():
             self.assertEqual(sorted(map(int, ev["practicas"])), list(range(1, 64)), dep)
@@ -69,6 +78,21 @@ class General(unittest.TestCase):
     def setUp(self):
         self.f = BP.cargar()
         self.g = BP.general(self.f, HOY)
+
+    def test_todas_las_columnas_de_la_tabla(self):
+        filas = self.g["bloques"]["evaluaciones"]["ai-engineering"]["practicas"]
+        for f in filas:
+            for c in ("como_se_comprueba", "estado", "fecha_revision", "frescura", "evidencia", "excepcion", "ultimo_cambio"):
+                self.assertIn(c, f)
+            if f["estado"] == "no-aplica":
+                self.assertIsNone(f["frescura"])
+            else:
+                self.assertEqual(f["frescura"]["id"], "al-dia")
+        d = self.g["bloques"]["departamentos"]
+        self.assertEqual(d[0]["advertencias"], 30)          # 20 parciales + 10 fallas no obligatorias
+        self.assertIsNone(d[0]["variacion_puntos"])         # una sola medición
+        self.assertIsNone(d[0]["commit"])                   # la clasificación manual no tiene commit
+        self.assertEqual(set(d[0]), set(d[1]) | {"obligatorias"})
 
     def test_ocho_departamentos_y_solo_ai_engineering_medido(self):
         deps = self.g["bloques"]["departamentos"]
