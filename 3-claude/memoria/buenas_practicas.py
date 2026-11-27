@@ -276,7 +276,7 @@ def ai_engineering(fuente: dict | None = None, hoy: date | None = None, ejemplo:
         estado = "parcial"
     return {"version": VERSION, "ejemplo": ejemplo, "generado": _ahora(), "ruta": "practicas", "numero": 19,
             "alcance": {"id": "ai-engineering", "tipo": "departamento", "nombre": nombres.nombre_de("ai-engineering"), "departamento": "ai-engineering"},
-            "titulo": "Buenas prácticas", "pregunta": "¿Cuántas de las 63 prácticas cumple el piso?", "fase": "govern", "clase": "accionable",
+            "titulo": "Buenas prácticas LLMOps", "pregunta": "¿Cuántas de las 63 prácticas cumple el piso?", "fase": "govern", "clase": "accionable",
             "estado_datos": estado, "kpis": kpis, "bloques": bloques}
 
 
