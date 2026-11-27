@@ -26,6 +26,7 @@ import { ReactQueryPage } from '../../pages/ReactQueryPage';
 import { IconsPage } from '../../pages/IconsPage';
 import { ProPage } from '../../pages/ProPage';
 import { BuenasPracticasPage } from '../../pages/BuenasPracticasPage';
+import { AgentOpsPage } from '../../pages/AgentOpsPage';
 import { AiEngDashboardPage } from '../../pages/AiEngDashboardPage';
 import { AiEngEsfuerzoPage } from '../../pages/AiEngEsfuerzoPage';
 import { ErrorBoundary } from '../common/ErrorBoundary';
@@ -55,6 +56,9 @@ export const DashboardLayout: React.FC = () => {
       if (activeRoute === 'esfuerzo') {
         return <AiEngEsfuerzoPage />;
       }
+      if (activeRoute === 'agentops') {
+        return <AgentOpsPage isAiEngMode={true} />;
+      }
       return <AiEngDashboardPage routeId={activeRoute} />;
     }
 
@@ -80,6 +84,8 @@ export const DashboardLayout: React.FC = () => {
         return <CicdPage />;
       case 'buenas-practicas':
         return <BuenasPracticasPage />;
+      case 'agentops':
+        return <AgentOpsPage isAiEngMode={false} />;
       case 'workspaces':
         return <WorkspacesPage />;
       case 'product':

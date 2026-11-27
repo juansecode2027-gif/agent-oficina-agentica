@@ -23,7 +23,11 @@ import { SectionHeader } from '../components/common/SectionHeader';
 import { EmptyState } from '../components/common/EmptyState';
 import { getDepartmentDotColor } from '../lib/accents';
 import { cn } from '../lib/utils';
-import { PracticaDetallePanel } from '../components/practicas/PracticaDetallePanel';
+import {
+  PracticaDetallePanel,
+  AgentOpsReverseBadge,
+  AgentOpsVinculoInverso,
+} from '../components/practicas/PracticaDetallePanel';
 
 /* -------------------------------------------------------------------------- */
 /* Tipos del Contrato 19 · Buenas prácticas LLMOps (con campos ampliados)     */
@@ -55,6 +59,7 @@ export interface CatalogoPracticaItem {
   prioridad: 'Obligatoria' | 'Recomendada' | 'Según el proyecto' | string;
   por_que: string;
   explicacion?: ExplicacionPractica | null;
+  agentops?: AgentOpsVinculoInverso | null;
 }
 
 export interface FamiliaCatalogoMeta {
@@ -1088,6 +1093,7 @@ export const BuenasPracticasPage: React.FC = () => {
         prioridad: cat?.prioridad || 'Recomendada',
         por_que: cat?.por_que || '',
         explicacion: cat?.explicacion ?? null,
+        agentops: cat?.agentops ?? null,
         fecha_revision: fechaRevision,
         frescura,
         evidencia,
@@ -2601,16 +2607,22 @@ export const BuenasPracticasPage: React.FC = () => {
                                           stickyBg
                                         )}
                                       >
-                                        <button
-                                          type="button"
-                                          onClick={(e) => {
-                                            e.stopPropagation();
-                                            handleOpenPanel(p.n);
-                                          }}
-                                          className="text-left font-medium text-text hover:text-action hover:underline cursor-pointer leading-snug"
-                                        >
-                                          {p.nombre}
-                                        </button>
+                                        <div className="flex flex-col items-start gap-1">
+                                          <button
+                                            type="button"
+                                            onClick={(e) => {
+                                              e.stopPropagation();
+                                              handleOpenPanel(p.n);
+                                            }}
+                                            className="text-left font-medium text-text hover:text-action hover:underline cursor-pointer leading-snug"
+                                          >
+                                            {p.nombre}
+                                          </button>
+                                          <AgentOpsReverseBadge
+                                            agentops={p.agentops}
+                                            isAiEngMode={false}
+                                          />
+                                        </div>
                                       </td>
 
                                       {/* 3. Prioridad */}

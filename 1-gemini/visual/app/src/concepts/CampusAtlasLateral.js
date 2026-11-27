@@ -1625,7 +1625,7 @@ export class CampusAtlasLateral {
                   <span class="w-2 h-2 rounded-full shrink-0" style="background:${AI_ENG_ACCENT_COLOR}"></span>
                   <h2 class="font-title text-xs font-bold text-white tracking-wide truncate">AI Engineering</h2>
                 </div>
-                <p class="text-[10px] text-slate-400 mt-0.5 leading-snug">20 dashboards de este piso por fase (ADLC)</p>
+                <p class="text-[10px] text-slate-400 mt-0.5 leading-snug">${todosCount} dashboards de este piso por fase (ADLC)</p>
               `
                 : `
                 <h2 class="font-title text-sm font-bold text-white tracking-wide">Dashboards</h2>

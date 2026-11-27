@@ -8,10 +8,18 @@ import {
   Info,
 } from 'lucide-react';
 import { cn } from '../../lib/utils';
+import { useDashboardStore } from '../../store/useDashboardStore';
 
 /* -------------------------------------------------------------------------- */
 /* Tipos para la data del Panel                                               */
 /* -------------------------------------------------------------------------- */
+
+export interface AgentOpsVinculoInverso {
+  tipo: 'igual' | 'relacionada' | string;
+  agentops?: number[];
+  relacionadas?: number[];
+  etiqueta?: string;
+}
 
 export interface ExplicacionData {
   tecnica?: string;
@@ -51,6 +59,7 @@ export interface PracticaDetalleData {
   detalle?: string | null;
   excepcion?: ExcepcionData | null;
   ultimo_cambio?: string | null;
+  agentops?: AgentOpsVinculoInverso | null;
 }
 
 export interface PracticaDetallePanelProps {
@@ -197,6 +206,107 @@ export const PracticaEstadoBadge: React.FC<{ estado: string }> = ({ estado }) =>
   }
 };
 
+/**
+ * Seña inversa en el Dashboard 19 hacia el Dashboard 20 (AgentOps):
+ * - tipo «igual»: etiqueta rellena 🔗 «También en AgentOps · N° 1»
+ * - tipo «relacionada»: borde punteado ≈ «Relacionada con AgentOps · N° 12»
+ * - si «relacionadas» no está vacío, debajo y en pequeño: «Relacionada también con AgentOps · N° 5»
+ */
+export const AgentOpsReverseBadge: React.FC<{
+  agentops?: AgentOpsVinculoInverso | null;
+  isAiEngMode?: boolean;
+}> = ({ agentops, isAiEngMode = false }) => {
+  if (!agentops || !agentops.tipo) return null;
+
+  const primaryNum =
+    Array.isArray(agentops.agentops) && agentops.agentops.length > 0
+      ? agentops.agentops[0]
+      : null;
+
+  const relNums = Array.isArray(agentops.relacionadas) ? agentops.relacionadas : [];
+  const primaryLabel =
+    agentops.etiqueta ||
+    (agentops.tipo === 'igual'
+      ? `También en AgentOps · N° ${(agentops.agentops || []).join(', ')}`
+      : `Relacionada con AgentOps · N° ${(agentops.agentops || []).join(', ')}`);
+
+  const buildHref = (targetN: number | null) => {
+    if (targetN === null) return '#';
+    return isAiEngMode
+      ? `?alcance=ai-engineering&route=agentops&practica=${targetN}`
+      : `?alcance=oficina-ai&route=agentops&practica=${targetN}`;
+  };
+
+  const handleJump = (e: React.MouseEvent<HTMLAnchorElement>, targetN: number | null) => {
+    e.stopPropagation();
+    if (targetN === null) return;
+    e.preventDefault();
+    if (typeof window !== 'undefined') {
+      const url = new URL(window.location.href);
+      if (isAiEngMode) {
+        url.searchParams.set('alcance', 'ai-engineering');
+        url.searchParams.set('departamento', 'ai-engineering');
+        url.searchParams.set('route', 'agentops');
+        url.searchParams.set('practica', String(targetN));
+        window.history.pushState({}, '', url.toString());
+        useDashboardStore.setState({
+          activeRoute: 'agentops',
+          departamento: 'ai-engineering',
+        });
+      } else {
+        url.searchParams.set('alcance', 'oficina-ai');
+        url.searchParams.delete('departamento');
+        url.searchParams.set('route', 'agentops');
+        url.searchParams.set('practica', String(targetN));
+        window.history.pushState({}, '', url.toString());
+        useDashboardStore.setState({
+          activeRoute: 'agentops',
+          alcance: 'oficina-ai',
+          departamento: null,
+        });
+      }
+    }
+  };
+
+  return (
+    <div className="inline-flex flex-col items-start gap-0.5">
+      {agentops.tipo === 'igual' ? (
+        <a
+          href={buildHref(primaryNum)}
+          onClick={(e) => handleJump(e, primaryNum)}
+          title={`Abrir práctica ${primaryNum ?? ''} en el dashboard 20 · AgentOps`}
+          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-chart-5/20 text-chart-5 border border-chart-5/40 hover:bg-chart-5/30 transition cursor-pointer whitespace-nowrap"
+        >
+          <span aria-hidden="true">🔗</span>
+          <span>{primaryLabel}</span>
+        </a>
+      ) : (
+        <a
+          href={buildHref(primaryNum)}
+          onClick={(e) => handleJump(e, primaryNum)}
+          title={`Abrir práctica ${primaryNum ?? ''} en el dashboard 20 · AgentOps`}
+          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono font-medium bg-surface text-text-muted border border-dashed border-text-muted/60 hover:text-text hover:border-text transition cursor-pointer whitespace-nowrap"
+        >
+          <span aria-hidden="true" className="font-bold">
+            ≈
+          </span>
+          <span>{primaryLabel}</span>
+        </a>
+      )}
+
+      {relNums.length > 0 && (
+        <a
+          href={buildHref(relNums[0])}
+          onClick={(e) => handleJump(e, relNums[0])}
+          className="text-[10px] font-mono text-text-muted hover:text-action hover:underline pl-1 cursor-pointer whitespace-nowrap"
+        >
+          Relacionada también con AgentOps · N° {relNums.join(', ')}
+        </a>
+      )}
+    </div>
+  );
+};
+
 /* -------------------------------------------------------------------------- */
 /* Componente Principal: PracticaDetallePanel                                 */
 /* -------------------------------------------------------------------------- */
@@ -336,6 +446,10 @@ export const PracticaDetallePanel: React.FC<PracticaDetallePanelProps> = ({
               <FrescuraBadge
                 frescura={practica.frescura}
                 isNoAplica={isNoAplica}
+              />
+              <AgentOpsReverseBadge
+                agentops={practica.agentops}
+                isAiEngMode={Boolean(showGeneralLink)}
               />
               {practica.estadoNoCoincide && (
                 <span className="text-[11px] font-mono text-amber-600 dark:text-amber-400">

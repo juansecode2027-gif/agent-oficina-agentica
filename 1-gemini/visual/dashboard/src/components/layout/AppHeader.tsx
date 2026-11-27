@@ -53,6 +53,7 @@ export const AppHeader: React.FC = () => {
     eficiencia: '18 · Eficiencia',
     practicas: '19 · Buenas prácticas',
     'buenas-practicas': '19 · Buenas prácticas LLMOps',
+    agentops: '20 · AgentOps',
     esfuerzo: 'Σ · Esfuerzo',
     workspaces: 'Workspaces',
     product: 'Product',

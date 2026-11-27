@@ -75,6 +75,7 @@ export interface PracticaItemBase {
   familia?: string;
   prioridad?: string;
   estado?: string;
+  agentops?: any;
 }
 
 /**
@@ -112,5 +113,6 @@ export function enrichPracticaWithGeneral(
     evidencia: evalItem?.evidencia || null,
     excepcion: evalItem?.excepcion || null,
     ultimo_cambio: evalItem?.ultimo_cambio || null,
+    agentops: base.agentops ?? cat?.agentops ?? null,
   };
 }

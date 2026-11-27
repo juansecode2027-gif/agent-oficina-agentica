@@ -692,6 +692,25 @@ export const AppSidebar: React.FC = () => {
                   )}
                 </button>
               </div>
+
+              {/* Botón 20 · AgentOps */}
+              <div className="pt-1">
+                <button
+                  onClick={() => setActiveRoute('agentops')}
+                  className={navItemClass(activeRoute === 'agentops')}
+                  title="20 · AgentOps"
+                >
+                  <Cpu className="w-4 h-4 shrink-0 text-pink-500" />
+                  {sidebarOpen && (
+                    <div className="flex items-center justify-between flex-1 min-w-0">
+                      <span className="truncate">20 · AgentOps</span>
+                      <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-pink-500/15 text-pink-600 dark:text-pink-300 border border-pink-500/30 shrink-0 ml-1">
+                        20
+                      </span>
+                    </div>
+                  )}
+                </button>
+              </div>
             </nav>
           </div>
 

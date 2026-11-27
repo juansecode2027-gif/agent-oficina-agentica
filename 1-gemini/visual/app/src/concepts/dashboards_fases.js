@@ -332,6 +332,18 @@ export const DASHBOARDS_POR_FASE = [
       'Excepciones por vencer'
     ]
   },
+  {
+    fase: 'monitor',
+    numero: 20,
+    tipo: 'casa',
+    enfoque: null,
+    enfoqueId: null,
+    queMirar: [
+      'Obligatorias sin construir',
+      'Indicadores medidos',
+      'Compartidas con LLMOps'
+    ]
+  },
 
   // 6. GOVERN · GOBERNAR (TRANSVERSAL)
   {
@@ -517,6 +529,12 @@ export const CLASIFICACION_DASHBOARDS = {
     clasePrevista: 'accionable',
     optimiza: ['proceso', 'agentes'],
     previsto: ['Escáner automático en cada pull request']
+  },
+  20: {
+    claseHoy: 'accionable',
+    clasePrevista: 'accionable',
+    optimiza: ['agentes', 'proceso', 'tokens'],
+    previsto: ['Indicadores medidos en corridas reales']
   }
 };
 

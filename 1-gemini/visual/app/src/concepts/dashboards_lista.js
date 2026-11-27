@@ -239,5 +239,17 @@ export const DASHBOARDS_LISTA = [
     summary: 'Cumplimiento de las 63 prácticas LLMOps (10 familias) por departamento, obligatorias en falla y prioridades.',
     whatItAnswers: '¿Cuántas de las 63 prácticas cumple cada departamento y qué falta primero?',
     tag: 'Ejemplo'
+  },
+  {
+    number: 20,
+    id: 'dashboard-agentops',
+    name: 'AgentOps',
+    destText: 'Dashboard principal · route=agentops',
+    type: 'external_dashboard',
+    route: 'agentops',
+    url: 'http://localhost:5174/?alcance=oficina-ai&route=agentops',
+    summary: 'Obligatorias sin construir · Indicadores medidos · Compartidas con LLMOps.',
+    whatItAnswers: '¿Qué hace cada agente, con qué permiso, cuánto cuesta y si se puede investigar cuando falla?',
+    tag: 'Ejemplo'
   }
 ];

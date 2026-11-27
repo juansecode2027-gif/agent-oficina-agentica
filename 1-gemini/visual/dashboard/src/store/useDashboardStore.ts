@@ -28,6 +28,7 @@ export type RouteId =
   | 'eficiencia'
   | 'practicas'
   | 'buenas-practicas'
+  | 'agentops'
   | 'esfuerzo'
   | 'overview'
   | 'workspaces'
@@ -102,6 +103,7 @@ const GENERAL_VALID_ROUTES = new Set<string>([
   'enterprise',
   'cicd',
   'buenas-practicas',
+  'agentops',
   'overview',
   'workspaces',
   'product',
@@ -138,10 +140,14 @@ const getInitialState = () => {
   let routeParam = (params.get('route') as RouteId) || 'inicio';
   if (routeParam === 'overview') routeParam = 'inicio';
 
-  const alcance = (params.get('alcance') as AlcanceId) || 'oficina-ai';
+  const rawAlcance = params.get('alcance');
+  const alcance: AlcanceId =
+    rawAlcance === 'proyectos' ? 'proyectos' : 'oficina-ai';
   const repo = params.get('repo') || 'todos';
   const theme = params.get('theme') || 'astro-vista';
-  const departamento = params.get('departamento') || null;
+  const departamento =
+    params.get('departamento') ||
+    (rawAlcance === 'ai-engineering' ? 'ai-engineering' : null);
   const agente = params.get('agente') || null;
 
   let frameworkMode: FrameworkMode = 'sin-framework';
