@@ -142,6 +142,13 @@
    "titulo": "Buenas prácticas LLMOps",
    "fase": "govern",
    "clase": "accionable"
+  },
+  {
+   "numero": 20,
+   "ruta": "agentops",
+   "titulo": "AgentOps",
+   "fase": "monitor",
+   "clase": "accionable"
   }
  ]
 }

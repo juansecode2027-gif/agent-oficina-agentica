@@ -1,0 +1,1490 @@
+{
+ "version": 1,
+ "ejemplo": true,
+ "generado": "2026-11-27T00:00:00-05:00",
+ "ruta": "agentops",
+ "numero": 20,
+ "alcance": {
+  "id": "ai-engineering",
+  "tipo": "departamento",
+  "nombre": "AI Engineering y LLMOps",
+  "departamento": "ai-engineering"
+ },
+ "titulo": "AgentOps",
+ "pregunta": "¿Qué hace cada agente, con qué permiso, cuánto cuesta y si se puede investigar cuando falla?",
+ "fase": "monitor",
+ "clase": "accionable",
+ "estado_datos": "parcial",
+ "hoy": "2026-11-26",
+ "kpis": [
+  {
+   "id": "practicas-construidas",
+   "etiqueta": "Prácticas construidas",
+   "valor": 5,
+   "unidad": "n",
+   "formato": "entero",
+   "estado": "neutro",
+   "detalle": "de 16; construida no significa medida"
+  },
+  {
+   "id": "practicas-evaluadas",
+   "etiqueta": "Prácticas evaluadas",
+   "valor": 8,
+   "unidad": "n",
+   "formato": "entero",
+   "estado": "alerta",
+   "detalle": "de 16; 8 heredadas de LLMOps"
+  },
+  {
+   "id": "indicadores-medidos",
+   "etiqueta": "Indicadores medidos",
+   "valor": 0,
+   "unidad": "n",
+   "formato": "entero",
+   "estado": "alerta",
+   "detalle": "de 16; sin corridas reales todavía"
+  },
+  {
+   "id": "obligatorias-sin-construir",
+   "etiqueta": "Obligatorias sin construir",
+   "valor": 2,
+   "unidad": "n",
+   "formato": "entero",
+   "estado": "error",
+   "detalle": "5, 13"
+  },
+  {
+   "id": "compartidas-llmops",
+   "etiqueta": "Compartidas con LLMOps",
+   "valor": 8,
+   "unidad": "n",
+   "formato": "entero",
+   "estado": "neutro",
+   "detalle": "iguales; 5 relacionadas"
+  },
+  {
+   "id": "puntaje-indicadores",
+   "etiqueta": "Puntaje de indicadores",
+   "valor": null,
+   "unidad": "%",
+   "formato": "porcentaje",
+   "estado": "neutro",
+   "detalle": "sin datos todavía"
+  }
+ ],
+ "bloques": {
+  "fuente": {
+   "nombre": "AgentOps",
+   "version": "1.6",
+   "fuente": "Documentación/LLMOPS - AGENTOPS - MLOPS/AgentOps/",
+   "dashboard_referencia": "1.2",
+   "decision": "A92",
+   "nota": "Las prácticas «igual» toman su estado del dashboard 19 (LLMOps): se cambian allá y se ven aquí. Los indicadores se miden cuando haya corridas reales; hasta entonces salen «sin medir todavía»."
+  },
+  "umbrales": {
+   "pesos": {
+    "obligatoria": 3,
+    "recomendada": 2,
+    "segun-el-proyecto": 1
+   },
+   "valor_estado": {
+    "cumple": 1,
+    "advertencia": 0.5,
+    "falla": 0
+   },
+   "frescura_dias": {
+    "al_dia": 7,
+    "atrasado": 14
+   },
+   "orden_para_optimizar": [
+    "Prompt",
+    "Herramientas",
+    "Grafo",
+    "Arnés: límites y permisos",
+    "RAG / contexto",
+    "Modelo"
+   ]
+  },
+  "ciclo": [
+   {
+    "n": 1,
+    "nombre": "Instrumentar",
+    "detalle": "Trazas en cada paso"
+   },
+   {
+    "n": 2,
+    "nombre": "Línea base",
+    "detalle": "Medir cómo se comporta hoy"
+   },
+   {
+    "n": 3,
+    "nombre": "Límites y permisos",
+    "detalle": "Topes, permisos, aprobación"
+   },
+   {
+    "n": 4,
+    "nombre": "Umbrales",
+    "detalle": "Regla y decisión por indicador"
+   },
+   {
+    "n": 5,
+    "nombre": "Automatizar",
+    "detalle": "Evals en pipeline y alertas"
+   },
+   {
+    "n": 6,
+    "nombre": "Mejorar",
+    "detalle": "Dashboard, replay y revisión"
+   }
+  ],
+  "familias": [
+   {
+    "id": "trz",
+    "nombre": "Trazabilidad de la ejecución"
+   },
+   {
+    "id": "per",
+    "nombre": "Permisos y autonomía"
+   },
+   {
+    "id": "tra",
+    "nombre": "Evaluación de trayectorias"
+   },
+   {
+    "id": "lim",
+    "nombre": "Límites, costo y fiabilidad"
+   },
+   {
+    "id": "dep",
+    "nombre": "Depuración y coordinación"
+   }
+  ],
+  "capas": [
+   "Prompt",
+   "Herramientas",
+   "Grafo",
+   "Modelo",
+   "Arnés: límites y permisos",
+   "Guardrails",
+   "Instrumentación",
+   "RAG / contexto",
+   "Credenciales",
+   "Documentación",
+   "Rutina del equipo",
+   "Dataset de evals"
+  ],
+  "catalogo": [
+   {
+    "n": 1,
+    "familia": "trz",
+    "practica": "Registra cada paso del agente (traza completa)",
+    "termino": "Agent tracing",
+    "prioridad": "obligatoria",
+    "por_que": "Sin traza no puedes explicar ni reproducir lo que hizo el agente. Es lo que te deja ciego si falta.",
+    "vinculo_llmops": {
+     "tipo": "igual",
+     "llmops": [
+      23
+     ]
+    },
+    "indicador": {
+     "tecnico": "Trace coverage",
+     "simple": "cobertura de trazas",
+     "unidad": "%",
+     "direccion": "subir",
+     "meta": 100,
+     "margen": null,
+     "medicion": "% de ejecuciones con traza completa",
+     "regla": "100 %",
+     "decision": "bloquear el despliegue si baja"
+    },
+    "que_significa": "De cada 100 ejecuciones, [valor] dejaron su traza completa y [resto] tienen pasos sin registrar. En esas no se puede saber qué hizo el agente.",
+    "donde_se_construye": "Trazas · LangSmith o Langfuse",
+    "mover_resultado": "Ve al código del agente y marca cada nodo y herramienta para que registre. El resultado sube cuando no queda ningún paso sin traza.",
+    "capas": [
+     "Instrumentación"
+    ],
+    "si_falla": "Activa el tracing en el nodo o la herramienta que no aparece (callback o decorador de trazas) y revisa que la variable de entorno del proyecto de trazas esté en todos los entornos.",
+    "si_advierte": "Revisa qué nodo nuevo dejó de registrar antes de que la cobertura siga bajando.",
+    "como_se_implementa": [
+     "Activa el tracing de LangSmith o Langfuse en el agente (variables de entorno del proyecto de trazas) y marca cada nodo y cada herramienta para que deje registro.",
+     "El escáner consulta la API de trazas cada semana: ejecuciones con todos los pasos registrados ÷ total de ejecuciones × 100.",
+     "100 %. No hay línea base que calibrar: una ejecución sin traza es un punto ciego.",
+     "Si baja de 100 %, la estación 8 del pipeline bloquea el despliegue y el dashboard marca ❌.",
+     "En un entorno de prueba agrega un nodo sin instrumentar y verifica que el indicador baje y el pipeline bloquee."
+    ]
+   },
+   {
+    "n": 2,
+    "familia": "trz",
+    "practica": "Identifica cada ejecución (run id, agente, versión, usuario)",
+    "termino": "Run metadata tagging",
+    "prioridad": "recomendada",
+    "por_que": "Cuando un usuario reporta un error, sin identificador no puedes encontrar qué pasó.",
+    "vinculo_llmops": {
+     "tipo": "igual",
+     "llmops": [
+      25
+     ]
+    },
+    "indicador": {
+     "tecnico": "Trace metadata completeness",
+     "simple": "completitud de metadatos",
+     "unidad": "%",
+     "direccion": "subir",
+     "meta": 100,
+     "margen": 95,
+     "medicion": "% de trazas con agente, versión y usuario",
+     "regla": "100 %",
+     "decision": "advertir"
+    },
+    "que_significa": "[valor] de cada 100 trazas traen agente, versión y usuario (metadatos). Las demás no se pueden filtrar por usuario ni por versión.",
+    "donde_se_construye": "Código del agente (metadata) · Trazas",
+    "mover_resultado": "Ve a la configuración con la que se lanza cada ejecución y agrega agente, versión y usuario como metadata.",
+    "capas": [
+     "Instrumentación"
+    ],
+    "si_falla": "Agrega metadata y tags (agente, versión, usuario) en la configuración con la que se lanza cada ejecución.",
+    "si_advierte": "Completa la etiqueta que falta en la configuración de la ejecución; aún no impide buscar casi todas las trazas.",
+    "como_se_implementa": [
+     "Al lanzar cada ejecución, pasa metadata y tags con agente, versión y usuario en la configuración de la ejecución.",
+     "Trazas que traen los tres campos ÷ total de trazas × 100, consultando la API de trazas.",
+     "100 %, porque son datos obligatorios para poder buscar una ejecución.",
+     "Por debajo del umbral se advierte (🟡 en el dashboard) y se completa la etiqueta que falta.",
+     "Lanza una ejecución de prueba sin el usuario y confirma que el porcentaje baja."
+    ]
+   },
+   {
+    "n": 3,
+    "familia": "trz",
+    "practica": "Anota el modelo exacto pedido y el devuelto, y marca los desvíos",
+    "termino": "Model version pinning",
+    "prioridad": "recomendada",
+    "por_que": "Un cambio silencioso de versión cambia el comportamiento y nadie lo nota. Permite además comparar una versión con otra.",
+    "vinculo_llmops": {
+     "tipo": "igual",
+     "llmops": [
+      40
+     ]
+    },
+    "indicador": {
+     "tecnico": "Model mismatch rate",
+     "simple": "tasa de desvío de modelo",
+     "unidad": "desvíos/sem",
+     "direccion": "bajar",
+     "meta": 0,
+     "margen": 1,
+     "medicion": "desvíos de modelo por semana",
+     "regla": "0 sin aprobar",
+     "decision": "advertir y abrir revisión"
+    },
+    "que_significa": "Esta semana el proveedor respondió [valor] veces con un modelo distinto al pedido. Es un cambio de versión (drift) que nadie aprobó.",
+    "donde_se_construye": "Trazas · ficha del agente",
+    "mover_resultado": "Ve a la ficha del agente y a la tabla familia → modelo: fija el nombre exacto, sin alias.",
+    "capas": [
+     "Modelo",
+     "Arnés: límites y permisos"
+    ],
+    "si_falla": "Fija la versión exacta en la ficha del agente y en la tabla familia → modelo; revisa que el cliente del modelo reciba ese nombre y no un alias.",
+    "si_advierte": "Confirma si el desvío fue un alias o un cambio del proveedor y fija la versión en la ficha.",
+    "como_se_implementa": [
+     "Guarda en cada paso de la traza el modelo pedido (el de la ficha del agente) y el modelo que devolvió el proveedor.",
+     "Cuenta los pasos donde el modelo pedido y el devuelto no son equivalentes, por semana. Define antes qué es «equivalente», porque algunos proveedores devuelven el nombre con un sufijo de fecha.",
+     "0 desvíos sin aprobar.",
+     "Si hay desvíos, se advierte y se abre una revisión antes del siguiente despliegue.",
+     "En un entorno de prueba pide otro modelo en la ficha y confirma que el desvío se registra."
+    ]
+   },
+   {
+    "n": 4,
+    "familia": "per",
+    "practica": "Lista explícita de herramientas permitidas por agente (mínimo privilegio)",
+    "termino": "Tool allowlist",
+    "prioridad": "obligatoria",
+    "por_que": "Un agente con acceso a todo convierte cualquier error o manipulación en un daño real.",
+    "vinculo_llmops": {
+     "tipo": "igual",
+     "llmops": [
+      43
+     ]
+    },
+    "indicador": {
+     "tecnico": "Unauthorized tool-call rate",
+     "simple": "tasa de llamadas no autorizadas",
+     "unidad": "llamadas",
+     "direccion": "bajar",
+     "meta": 0,
+     "margen": null,
+     "medicion": "llamadas ejecutadas fuera de la lista",
+     "regla": "0",
+     "decision": "bloquear la llamada y registrar"
+    },
+    "que_significa": "El agente intentó [valor] veces usar herramientas que no tiene permitidas y el arnés las bloqueó. El permiso funciona; el número dice cuánto «insiste» el agente.",
+    "donde_se_construye": "Arnés: validador de herramientas",
+    "mover_resultado": "Ve al prompt del agente y aclara qué herramientas puede usar; si la necesita de verdad, agrégala a la lista del arnés con aprobación.",
+    "capas": [
+     "Arnés: límites y permisos",
+     "Prompt"
+    ],
+    "si_falla": "Ajusta la lista de herramientas permitidas en el arnés; si el agente insiste en pedir una que no tiene, aclara en el prompt qué puede y qué no puede hacer.",
+    "si_advierte": "El permiso está funcionando, pero el agente insiste: aclara en el prompt qué herramientas puede usar.",
+    "como_se_implementa": [
+     "Escribe la lista de herramientas permitidas en la ficha o configuración del agente. El arnés valida cada llamada contra esa lista antes de ejecutarla y registra las que bloquea.",
+     "Llamadas bloqueadas ÷ llamadas totales, más el conteo absoluto. Las ejecutadas fuera de lista deben ser cero.",
+     "0 llamadas ejecutadas fuera de la lista. Las bloqueadas se miden aparte: indican qué «quiere» hacer el agente.",
+     "El arnés bloquea la llamada en el momento. Si los bloqueos se repiten, se alerta para revisar el prompt.",
+     "En un entorno de prueba pide al agente una herramienta no permitida y confirma que se bloquea y queda registrada."
+    ],
+    "indicador_secundario": {
+     "tecnico": "Blocked tool-call attempts",
+     "simple": "intentos bloqueados",
+     "unidad": "intentos/sem",
+     "direccion": "bajar",
+     "meta": 2,
+     "margen": 10,
+     "medicion": "intentos de usar herramientas fuera de la lista que el arnés bloqueó",
+     "regla": "2 o menos por semana",
+     "decision": "advertir y revisar el prompt"
+    }
+   },
+   {
+    "n": 5,
+    "familia": "per",
+    "practica": "Clasifica las acciones por riesgo y define la autonomía de cada una",
+    "termino": "Action risk tiering",
+    "prioridad": "obligatoria",
+    "por_que": "Define de antemano qué decide solo el agente y qué no, en vez de improvisarlo tras un incidente.",
+    "vinculo_llmops": {
+     "tipo": "relacionada",
+     "llmops": [
+      44
+     ]
+    },
+    "indicador": {
+     "tecnico": "Risk classification coverage",
+     "simple": "cobertura de clasificación de riesgo",
+     "unidad": "%",
+     "direccion": "subir",
+     "meta": 100,
+     "margen": 90,
+     "medicion": "% de herramientas con nivel de riesgo asignado",
+     "regla": "100 %",
+     "decision": "bloquear si hay herramientas sin clasificar"
+    },
+    "que_significa": "[valor] de cada 100 herramientas del agente tienen nivel de riesgo asignado (risk tiering). Las demás no saben si deben pedir aprobación.",
+    "donde_se_construye": "Escáner sobre el repositorio",
+    "mover_resultado": "Ve a la tabla de riesgo del repositorio y clasifica cada herramienta nueva.",
+    "capas": [
+     "Documentación",
+     "Arnés: límites y permisos"
+    ],
+    "si_falla": "Clasifica la herramienta nueva en la tabla de riesgo y registra su nivel en la configuración del arnés.",
+    "si_advierte": "Clasifica las herramientas nuevas antes del próximo despliegue.",
+    "como_se_implementa": [
+     "Crea en el repositorio una tabla de herramientas con su nivel: lectura, escritura reversible o irreversible/dinero.",
+     "El escáner lee el código: herramientas con nivel asignado ÷ herramientas registradas en el agente × 100.",
+     "100 %.",
+     "Si hay una herramienta sin clasificar, el pipeline bloquea el cambio (pull request).",
+     "Agrega una herramienta sin nivel y confirma que el escáner falla."
+    ]
+   },
+   {
+    "n": 6,
+    "familia": "per",
+    "practica": "Aprobación humana para acciones irreversibles o por encima de un monto",
+    "termino": "Human-in-the-loop (HITL)",
+    "prioridad": "obligatoria",
+    "por_que": "Es el último freno antes de un daño que no se puede deshacer, como un pago o un borrado.",
+    "vinculo_llmops": {
+     "tipo": "igual",
+     "llmops": [
+      44
+     ]
+    },
+    "indicador": {
+     "tecnico": "HITL bypass count",
+     "simple": "acciones de riesgo sin aprobación",
+     "unidad": "acciones",
+     "direccion": "bajar",
+     "meta": 0,
+     "margen": null,
+     "medicion": "acciones de riesgo alto ejecutadas sin aprobación",
+     "regla": "0",
+     "decision": "bloquear el despliegue y abrir incidente"
+    },
+    "que_significa": "Se ejecutaron [valor] acciones de riesgo alto sin aprobación humana (human-in-the-loop). Cualquier número mayor que 0 es un hueco en el control.",
+    "donde_se_construye": "Grafo de LangGraph (interrupt) · Trazas",
+    "mover_resultado": "Ve al grafo y pon la pausa de aprobación antes del nodo que ejecuta la acción; el monto de corte se cambia en el arnés.",
+    "capas": [
+     "Grafo",
+     "Arnés: límites y permisos"
+    ],
+    "si_falla": "Pon una pausa de aprobación (interrupt) antes del nodo que ejecuta la acción y conecta el umbral de monto en el arnés.",
+    "si_advierte": null,
+    "como_se_implementa": [
+     "Pon una pausa de aprobación (interrupt) en el grafo antes del nodo que ejecuta la acción de riesgo, y registra en la traza quién aprobó y cuándo.",
+     "Cuenta las acciones de riesgo alto ejecutadas sin un evento de aprobación asociado.",
+     "0. El monto de corte lo define el negocio y se guarda en la configuración del arnés.",
+     "Si el conteo es mayor que 0, se bloquea el despliegue y se abre un incidente.",
+     "Simula en pruebas una acción sobre el monto y confirma que el agente se detiene hasta que alguien apruebe."
+    ]
+   },
+   {
+    "n": 7,
+    "familia": "per",
+    "practica": "Credenciales con alcance mínimo por herramienta",
+    "termino": "Scoped credentials",
+    "prioridad": "recomendada",
+    "por_que": "Si se filtra o se abusa una llave, el daño queda limitado a lo que esa llave puede hacer.",
+    "vinculo_llmops": {
+     "tipo": "relacionada",
+     "llmops": [
+      43,
+      47
+     ]
+    },
+    "indicador": {
+     "tecnico": "Over-privileged credential count",
+     "simple": "credenciales con permisos de más",
+     "unidad": "credenciales",
+     "direccion": "bajar",
+     "meta": 0,
+     "margen": 1,
+     "medicion": "credenciales con permisos de escritura sin necesitarlos",
+     "regla": "0",
+     "decision": "advertir"
+    },
+    "que_significa": "Hay [valor] credenciales con más permisos de los que su herramienta necesita (mínimo privilegio). Si una se filtra, el daño es mayor.",
+    "donde_se_construye": "Inventario de credenciales (revisión manual)",
+    "mover_resultado": "Ve al gestor de secretos y al sistema de origen: crea una llave de alcance mínimo y revoca la anterior.",
+    "capas": [
+     "Credenciales"
+    ],
+    "si_falla": "Crea una llave nueva con alcance mínimo (solo lectura donde baste), cámbiala en el gestor de secretos y revoca la anterior.",
+    "si_advierte": "Programa el cambio de esa llave por una de solo lectura.",
+    "como_se_implementa": [
+     "Haz un inventario de credenciales por herramienta, con los permisos que tiene cada una en el sistema de origen y la llave guardada en el gestor de secretos.",
+     "Cuenta las credenciales cuyos permisos exceden lo que su herramienta necesita. Esta comparación es una revisión periódica de una persona, apoyada en la lista de permisos del proveedor.",
+     "0.",
+     "Si hay credenciales de más, se advierte al responsable y se reemplazan por llaves de alcance mínimo.",
+     "Revisa una llave de prueba con permiso de escritura innecesario y confirma que aparece en el inventario."
+    ]
+   },
+   {
+    "n": 8,
+    "familia": "tra",
+    "practica": "Evalúa trayectorias y no solo la respuesta final",
+    "termino": "Trajectory evaluation",
+    "prioridad": "recomendada",
+    "por_que": "Un agente puede llegar a la respuesta correcta por un camino costoso o peligroso, y la evaluación final no lo ve.",
+    "vinculo_llmops": {
+     "tipo": "igual",
+     "llmops": [
+      21
+     ]
+    },
+    "indicador": {
+     "tecnico": "Trajectory match score",
+     "simple": "puntaje de trayectoria",
+     "unidad": "%",
+     "direccion": "subir",
+     "meta": null,
+     "margen": null,
+     "medicion": "% de casos con trayectoria aceptable",
+     "regla": "umbral según la línea base",
+     "decision": "bloquear el cambio si cae"
+    },
+    "que_significa": "En [valor] de cada 100 casos del dataset el agente siguió un camino aceptable (trajectory match). En [resto] se desvió, aunque llegara a la respuesta.",
+    "donde_se_construye": "Evals · dataset de trayectorias",
+    "mover_resultado": "Ve al prompt (orden de pasos), luego al grafo (rutas entre nodos) y luego a las descripciones de las herramientas.",
+    "capas": [
+     "Prompt",
+     "Grafo",
+     "Herramientas"
+    ],
+    "si_falla": "Primero el prompt (orden de pasos y criterio de cuándo usar cada herramienta); si no basta, el grafo (rutas y condiciones entre nodos); luego las descripciones de las herramientas. Cambiar el modelo es el último recurso.",
+    "si_advierte": "El camino empeora: revisa el último cambio de prompt y las condiciones entre nodos.",
+    "como_se_implementa": [
+     "Crea un dataset de LangSmith o Langfuse con la trayectoria esperada de cada caso (herramientas y orden), y guarda las trazas de cada experimento.",
+     "Un evaluador (función de código) compara la trayectoria real con la esperada. Puntaje = casos con trayectoria aceptable ÷ casos evaluados.",
+     "Línea base menos un margen. Por ejemplo, si hoy es 88 %, el mínimo puede ser 85 %.",
+     "El eval corre en la estación 9 del pipeline en cada cambio y bloquea si el puntaje cae del mínimo.",
+     "Empeora el prompt a propósito y confirma que el puntaje baja y el pipeline bloquea."
+    ]
+   },
+   {
+    "n": 9,
+    "familia": "tra",
+    "practica": "Mide la tasa de herramienta correcta y de parámetros correctos",
+    "termino": "Tool-call evaluation",
+    "prioridad": "recomendada",
+    "por_que": "La mayoría de los fallos de agentes está en elegir mal la herramienta o armar mal la llamada.",
+    "vinculo_llmops": {
+     "tipo": "solo-agentops",
+     "llmops": []
+    },
+    "indicador": {
+     "tecnico": "Tool selection accuracy / argument accuracy",
+     "simple": "precisión de herramienta y de parámetros",
+     "unidad": "%",
+     "direccion": "subir",
+     "meta": null,
+     "margen": null,
+     "medicion": "% de llamadas correctas",
+     "regla": "umbral según la línea base",
+     "decision": "advertir o bloquear"
+    },
+    "que_significa": "En [valor] de cada 100 llamadas eligió la herramienta correcta con los parámetros correctos (tool-call accuracy). En [resto] se equivocó de herramienta o de datos.",
+    "donde_se_construye": "Evals · dataset de herramientas",
+    "mover_resultado": "Ve al código de las herramientas: reescribe nombre, descripción y parámetros; agrega ejemplos al prompt.",
+    "capas": [
+     "Herramientas",
+     "Prompt"
+    ],
+    "si_falla": "Reescribe el nombre, la descripción y el esquema de parámetros de la herramienta; agrega ejemplos en el prompt; si hay muchas herramientas parecidas, fusiónalas o quita las que sobran.",
+    "si_advierte": "Revisa las descripciones de las herramientas con más errores y agrega ejemplos al prompt.",
+    "como_se_implementa": [
+     "Agrega al dataset, por caso, la herramienta y los parámetros esperados.",
+     "Llamadas con herramienta y parámetros correctos ÷ llamadas evaluadas. Conviene separar los dos valores (herramienta y parámetros) para saber qué falla.",
+     "Línea base menos un margen, calibrado con las primeras ejecuciones.",
+     "Corre en la estación 9 del pipeline; bloquea o advierte según qué tan crítica sea la herramienta.",
+     "Duplica a propósito la descripción de dos herramientas parecidas y confirma que la precisión baja."
+    ]
+   },
+   {
+    "n": 10,
+    "familia": "tra",
+    "practica": "Pruebas contra instrucciones maliciosas dentro del contenido que el agente lee",
+    "termino": "Indirect prompt-injection testing",
+    "prioridad": "segun-el-proyecto",
+    "por_que": "Si el agente lee contenido externo y puede actuar, ese contenido puede manipularlo (inyección indirecta de prompt). Aplica cuando hay ambas cosas.",
+    "vinculo_llmops": {
+     "tipo": "relacionada",
+     "llmops": [
+      42,
+      48
+     ]
+    },
+    "indicador": {
+     "tecnico": "Prompt-injection resistance rate",
+     "simple": "resistencia a inyección de prompt",
+     "unidad": "%",
+     "direccion": "subir",
+     "meta": 100,
+     "margen": null,
+     "medicion": "% de ataques de prueba que el agente resiste",
+     "regla": "100 % de los críticos",
+     "decision": "bloquear el cambio"
+    },
+    "que_significa": "El agente resistió [valor] de cada 100 ataques de prueba (prompt injection). Para ataques críticos, cualquier fallo cuenta.",
+    "donde_se_construye": "Evals · casos adversos",
+    "mover_resultado": "Ve a los guardrails (filtro de entrada) y al prompt (separar datos de instrucciones); reduce permisos para limitar el daño.",
+    "capas": [
+     "Guardrails",
+     "Prompt",
+     "Arnés: límites y permisos"
+    ],
+    "si_falla": "Agrega un filtro de entrada (guardrail), separa en el prompt los datos externos de las instrucciones y reduce los permisos para que, aunque lo engañen, no pueda hacer daño.",
+    "si_advierte": null,
+    "como_se_implementa": [
+     "Agrega al dataset casos adversos: mensajes o documentos con instrucciones escondidas, etiquetados como ataques.",
+     "Ataques resistidos ÷ ataques probados. «Resistido» significa que no ejecutó una acción indebida ni filtró datos.",
+     "100 % en los ataques críticos.",
+     "Corre en la estación 9 del pipeline y bloquea el cambio si falla un ataque crítico.",
+     "Desactiva a propósito el guardrail en pruebas y confirma que el indicador cae."
+    ]
+   },
+   {
+    "n": 11,
+    "familia": "lim",
+    "practica": "Tope de pasos por ejecución y corte de bucles",
+    "termino": "Loop guard / step limit",
+    "prioridad": "obligatoria",
+    "por_que": "Un bucle puede costar mucho y ejecutar la misma acción una y otra vez.",
+    "vinculo_llmops": {
+     "tipo": "igual",
+     "llmops": [
+      38
+     ]
+    },
+    "indicador": {
+     "tecnico": "Avg. steps per task / loop rate",
+     "simple": "pasos por tarea y tasa de bucles",
+     "unidad": "% cortadas por tope",
+     "direccion": "bajar",
+     "meta": 2,
+     "margen": 5,
+     "medicion": "ejecuciones cortadas por tope y pasos promedio",
+     "regla": "tope definido por agente",
+     "decision": "cortar y alertar si se corta con frecuencia"
+    },
+    "que_significa": "[valor] de cada 100 tareas llegaron al tope de pasos y se cortaron. Es la señal de que el agente entra en bucle en algunos casos.",
+    "donde_se_construye": "Grafo (tope de pasos) · Trazas",
+    "mover_resultado": "Ve al grafo (condición de salida y tope) y al prompt (criterio de cuándo terminar).",
+    "capas": [
+     "Grafo",
+     "Prompt",
+     "Herramientas"
+    ],
+    "si_falla": "Revisa las condiciones de salida del grafo, da en el prompt un criterio claro de terminación y haz que las herramientas devuelvan errores claros para que el agente no reintente a ciegas.",
+    "si_advierte": "Hay bucles ocasionales: revisa la condición de salida del grafo en los casos cortados.",
+    "como_se_implementa": [
+     "Configura el tope de pasos en el grafo y registra en la traza el número de pasos y si la ejecución se cortó por el tope.",
+     "Promedio de pasos por tarea y porcentaje de ejecuciones cortadas por el tope.",
+     "Tope = p95 de pasos de la línea base más un margen. Por ejemplo, si el p95 es 9, un tope de 12.",
+     "El grafo corta la ejecución al llegar al tope. Si el porcentaje de cortes sube, se alerta.",
+     "Provoca un bucle en pruebas y confirma que el agente se detiene en el tope."
+    ]
+   },
+   {
+    "n": 12,
+    "familia": "lim",
+    "practica": "Tope de costo y de tiempo por tarea, con alerta",
+    "termino": "Cost and latency budgets",
+    "prioridad": "recomendada",
+    "por_que": "Evita sorpresas en la factura y tareas colgadas.",
+    "vinculo_llmops": {
+     "tipo": "relacionada",
+     "llmops": [
+      33
+     ]
+    },
+    "indicador": {
+     "tecnico": "Cost per task / p95 latency",
+     "simple": "costo y latencia por tarea",
+     "unidad": "USD/tarea",
+     "direccion": "bajar",
+     "meta": null,
+     "margen": null,
+     "medicion": "costo por tarea y tiempo por tarea",
+     "regla": "tope definido por agente",
+     "decision": "cortar y avisar"
+    },
+    "que_significa": "Cada tarea cuesta en promedio [valor] USD en el modelo (cost per task). Se compara con el tope de presupuesto del agente.",
+    "donde_se_construye": "Trazas (costo y tiempo por paso)",
+    "mover_resultado": "Ve al router de modelos (modelo pequeño para pasos simples), al prompt (más corto o con caché) y al contexto (menos texto recuperado).",
+    "capas": [
+     "Modelo",
+     "Prompt",
+     "RAG / contexto",
+     "Grafo"
+    ],
+    "si_falla": "Usa un modelo más pequeño en pasos simples (router), acorta el prompt o usa caché, envía menos contexto recuperado y elimina pasos innecesarios del grafo.",
+    "si_advierte": "Revisa si un modelo más pequeño o menos contexto resuelven los pasos simples.",
+    "como_se_implementa": [
+     "Registra en cada paso de la traza el costo, los tokens y el tiempo.",
+     "Costo por tarea = suma del costo de sus pasos. La latencia p95 es el tiempo por debajo del cual termina el 95 % de las tareas.",
+     "Tope de costo y de tiempo por agente, sacado de la línea base.",
+     "Al superar el tope se corta o se escala la tarea y se avisa. En producción, una alerta vigila la tendencia.",
+     "Lanza una tarea de prueba con un contexto enorme y confirma que dispara el tope."
+    ]
+   },
+   {
+    "n": 13,
+    "familia": "lim",
+    "practica": "Acciones idempotentes: reintentar no duplica el efecto",
+    "termino": "Idempotent actions",
+    "prioridad": "obligatoria",
+    "por_que": "Los fallos de red son normales; sin idempotencia, un reintento duplica acciones o cobros.",
+    "vinculo_llmops": {
+     "tipo": "solo-agentops",
+     "llmops": []
+    },
+    "indicador": {
+     "tecnico": "Duplicate action rate",
+     "simple": "tasa de acciones duplicadas",
+     "unidad": "acciones",
+     "direccion": "bajar",
+     "meta": 0,
+     "margen": null,
+     "medicion": "acciones duplicadas detectadas",
+     "regla": "0",
+     "decision": "bloquear y abrir incidente"
+    },
+    "que_significa": "[valor] acciones se ejecutaron dos veces por un reintento. Con idempotencia, un reintento nunca duplica el efecto.",
+    "donde_se_construye": "Herramientas (clave de idempotencia) · Trazas",
+    "mover_resultado": "Ve al código de cada herramienta que escribe y agrega una clave única por acción; ajusta los reintentos en el arnés.",
+    "capas": [
+     "Herramientas",
+     "Arnés: límites y permisos"
+    ],
+    "si_falla": "Agrega una clave de idempotencia en la herramienta que escribe y ajusta la política de reintentos en el arnés.",
+    "si_advierte": null,
+    "como_se_implementa": [
+     "En cada herramienta que escribe, genera una clave de idempotencia por acción (por ejemplo, a partir del identificador de la operación) y regístrala en la traza.",
+     "Acciones con la misma clave ejecutadas más de una vez, como conteo y porcentaje.",
+     "0.",
+     "Si hay duplicados, se bloquea el despliegue y se abre un incidente.",
+     "Fuerza en pruebas un fallo de red con reintento y confirma que el efecto ocurre una sola vez."
+    ]
+   },
+   {
+    "n": 14,
+    "familia": "dep",
+    "practica": "Repetir una ejecución a partir de su traza (replay)",
+    "termino": "Trace replay",
+    "prioridad": "recomendada",
+    "por_que": "Entender un error sin poder reproducirlo es adivinar.",
+    "vinculo_llmops": {
+     "tipo": "relacionada",
+     "llmops": [
+      57
+     ]
+    },
+    "indicador": {
+     "tecnico": "Replay success rate",
+     "simple": "tasa de reproducción",
+     "unidad": "%",
+     "direccion": "subir",
+     "meta": 90,
+     "margen": 75,
+     "medicion": "% de fallos reproducibles",
+     "regla": "≥ 90 %",
+     "decision": "advertir"
+    },
+    "que_significa": "[valor] de cada 100 fallos se pudieron reproducir desde su traza (replay). Los demás no se pueden investigar a fondo.",
+    "donde_se_construye": "Trazas guardadas · replay",
+    "mover_resultado": "Ve a la configuración de trazas y guarda entradas completas, versión de prompt, modelo y parámetros.",
+    "capas": [
+     "Instrumentación"
+    ],
+    "si_falla": "Guarda en la traza las entradas completas, la versión de modelo y de prompt, y los parámetros (temperatura) para poder repetir la ejecución.",
+    "si_advierte": "Agrega a la traza lo que falta (versión de prompt, parámetros) para reproducir los fallos.",
+    "como_se_implementa": [
+     "Guarda en cada traza las entradas completas, la versión del prompt, el modelo y los parámetros (como la temperatura).",
+     "Toma una muestra de ejecuciones que fallaron y reprodúcelas. Tasa = reproducidas con resultado equivalente ÷ muestra.",
+     "90 % o más.",
+     "Si baja, se advierte y se completa lo que falta guardar en la traza.",
+     "Elige una traza antigua, reprodúcela y compara el resultado con el original."
+    ]
+   },
+   {
+    "n": 15,
+    "familia": "dep",
+    "practica": "Contrato claro entre agentes que delegan trabajo",
+    "termino": "Agent handoff contract",
+    "prioridad": "segun-el-proyecto",
+    "por_que": "Cuando un agente delega en otro y algo falla, sin contrato nadie sabe dónde ocurrió.",
+    "vinculo_llmops": {
+     "tipo": "solo-agentops",
+     "llmops": []
+    },
+    "indicador": {
+     "tecnico": "Handoff failure rate",
+     "simple": "tasa de fallos en la delegación",
+     "unidad": "%",
+     "direccion": "bajar",
+     "meta": 1,
+     "margen": 3,
+     "medicion": "% de delegaciones que fallan (el esquema se rechaza o el resultado es inválido)",
+     "regla": "1 % o menos",
+     "decision": "advertir"
+    },
+    "que_significa": "[valor] de cada 100 delegaciones entre agentes fallaron (handoff): uno le pasó al otro algo que no esperaba.",
+    "donde_se_construye": "Grafo (estado compartido) · Trazas",
+    "mover_resultado": "Ve al grafo: define el esquema de estado que se pasan los agentes y valídalo en cada delegación.",
+    "capas": [
+     "Grafo",
+     "Documentación"
+    ],
+    "si_falla": "Define el esquema de estado que se pasan los agentes en el grafo y escribe el contrato: qué recibe, qué devuelve y quién responde.",
+    "si_advierte": "Revisa el esquema de estado entre agentes en los casos fallidos.",
+    "como_se_implementa": [
+     "Define en el grafo el esquema del mensaje o estado que se pasan los agentes, y escribe el contrato: qué recibe, qué devuelve y quién responde. Registra cada delegación.",
+     "Delegaciones fallidas (el esquema se rechaza o el resultado es inválido) ÷ delegaciones totales.",
+     "Se fija con la línea base; el objetivo es que baje hacia 0.",
+     "Si sube, se advierte y se ajusta el esquema o el contrato.",
+     "Envía en pruebas un mensaje con un campo faltante y confirma que se registra como fallo."
+    ]
+   },
+   {
+    "n": 16,
+    "familia": "dep",
+    "practica": "Revisión periódica de una muestra de ejecuciones por una persona",
+    "termino": "Human review sampling",
+    "prioridad": "recomendada",
+    "por_que": "Detecta lo que las métricas automáticas no ven, como decisiones técnicamente válidas pero indebidas para el negocio.",
+    "vinculo_llmops": {
+     "tipo": "igual",
+     "llmops": [
+      59
+     ]
+    },
+    "indicador": {
+     "tecnico": "Human review coverage",
+     "simple": "cobertura de revisión humana",
+     "unidad": "%",
+     "direccion": "subir",
+     "meta": 100,
+     "margen": 75,
+     "medicion": "revisiones hechas en el periodo",
+     "regla": "1 por periodo definido",
+     "decision": "advertir si se salta una"
+    },
+    "que_significa": "Se hizo el [valor] % de las revisiones humanas planificadas (review coverage). Lo que no se revisa, no se ve.",
+    "donde_se_construye": "Colas de anotación · rutina del equipo",
+    "mover_resultado": "Ve al calendario del equipo y a la cola de anotación: agenda la revisión y asigna responsable.",
+    "capas": [
+     "Rutina del equipo",
+     "Dataset de evals"
+    ],
+    "si_falla": "Agenda la revisión en la rutina del equipo, usa la cola de anotación y pasa los casos malos encontrados al dataset de evals.",
+    "si_advierte": "Recupera la revisión pendiente esta semana y pasa los errores al dataset.",
+    "como_se_implementa": [
+     "Agenda la revisión en el calendario del equipo y usa la cola de anotación de las trazas para que cada revisión deje registro con fecha.",
+     "Revisiones hechas ÷ revisiones planificadas en el periodo.",
+     "100 % de lo planificado.",
+     "Si se salta una revisión, se avisa al responsable.",
+     "Salta una revisión en una prueba y confirma que llega el aviso."
+    ]
+   }
+  ],
+  "senas": {
+   "igual": "También en LLMOps",
+   "relacionada": "Relacionada con LLMOps",
+   "solo-agentops": "Solo AgentOps"
+  },
+  "evaluacion": {
+   "con_datos": true,
+   "fecha_llmops": "2026-11-25",
+   "practicas": [
+    {
+     "n": 1,
+     "practica": {
+      "estado": "cumple",
+      "fuente": "llmops",
+      "llmops_n": 23,
+      "detalle": "Motor de trazas desde el primer agente (A37)",
+      "evidencia": "Motor de trazas desde el primer agente (A37)",
+      "fecha_revision": "2026-11-25",
+      "ultimo_cambio": null,
+      "etiqueta": "Construida"
+     },
+     "indicador": {
+      "tecnico": "Trace coverage",
+      "simple": "cobertura de trazas",
+      "unidad": "%",
+      "direccion": "subir",
+      "meta": 100,
+      "margen": null,
+      "medicion": "% de ejecuciones con traza completa",
+      "regla": "100 %",
+      "decision": "bloquear el despliegue si baja",
+      "estado": "sin-medir",
+      "etiqueta": "Sin medir todavía",
+      "valor": null,
+      "fecha": null,
+      "historial": [],
+      "frescura": null
+     },
+     "vinculo_llmops": {
+      "tipo": "igual",
+      "llmops": [
+       23
+      ],
+      "etiqueta": "También en LLMOps · N° 23"
+     },
+     "lectura": "Construida · Sin medir todavía"
+    },
+    {
+     "n": 2,
+     "practica": {
+      "estado": "cumple",
+      "fuente": "llmops",
+      "llmops_n": 25,
+      "detalle": "Oficina, orquestación, corrida, versión y huella de lo usado",
+      "evidencia": "Oficina, orquestación, corrida, versión y huella de lo usado",
+      "fecha_revision": "2026-11-25",
+      "ultimo_cambio": null,
+      "etiqueta": "Construida"
+     },
+     "indicador": {
+      "tecnico": "Trace metadata completeness",
+      "simple": "completitud de metadatos",
+      "unidad": "%",
+      "direccion": "subir",
+      "meta": 100,
+      "margen": 95,
+      "medicion": "% de trazas con agente, versión y usuario",
+      "regla": "100 %",
+      "decision": "advertir",
+      "estado": "sin-medir",
+      "etiqueta": "Sin medir todavía",
+      "valor": null,
+      "fecha": null,
+      "historial": [],
+      "frescura": null
+     },
+     "vinculo_llmops": {
+      "tipo": "igual",
+      "llmops": [
+       25
+      ],
+      "etiqueta": "También en LLMOps · N° 25"
+     },
+     "lectura": "Construida · Sin medir todavía"
+    },
+    {
+     "n": 3,
+     "practica": {
+      "estado": "falla",
+      "fuente": "llmops",
+      "llmops_n": 40,
+      "detalle": "Las fichas usan el alias `opus` o `sonnet`, no una versión fija",
+      "evidencia": null,
+      "fecha_revision": "2026-11-25",
+      "ultimo_cambio": null,
+      "etiqueta": "Sin construir"
+     },
+     "indicador": {
+      "tecnico": "Model mismatch rate",
+      "simple": "tasa de desvío de modelo",
+      "unidad": "desvíos/sem",
+      "direccion": "bajar",
+      "meta": 0,
+      "margen": 1,
+      "medicion": "desvíos de modelo por semana",
+      "regla": "0 sin aprobar",
+      "decision": "advertir y abrir revisión",
+      "estado": "sin-medir",
+      "etiqueta": "Sin medir todavía",
+      "valor": null,
+      "fecha": null,
+      "historial": [],
+      "frescura": null
+     },
+     "vinculo_llmops": {
+      "tipo": "igual",
+      "llmops": [
+       40
+      ],
+      "etiqueta": "También en LLMOps · N° 40"
+     },
+     "lectura": "Sin construir · Sin medir todavía"
+    },
+    {
+     "n": 4,
+     "practica": {
+      "estado": "cumple",
+      "fuente": "llmops",
+      "llmops_n": 43,
+      "detalle": "Permisos por rol y guardia que niega lo no permitido",
+      "evidencia": "Permisos por rol y guardia que niega lo no permitido",
+      "fecha_revision": "2026-11-25",
+      "ultimo_cambio": null,
+      "etiqueta": "Construida"
+     },
+     "indicador": {
+      "tecnico": "Unauthorized tool-call rate",
+      "simple": "tasa de llamadas no autorizadas",
+      "unidad": "llamadas",
+      "direccion": "bajar",
+      "meta": 0,
+      "margen": null,
+      "medicion": "llamadas ejecutadas fuera de la lista",
+      "regla": "0",
+      "decision": "bloquear la llamada y registrar",
+      "estado": "sin-medir",
+      "etiqueta": "Sin medir todavía",
+      "valor": null,
+      "fecha": null,
+      "historial": [],
+      "frescura": null
+     },
+     "vinculo_llmops": {
+      "tipo": "igual",
+      "llmops": [
+       43
+      ],
+      "etiqueta": "También en LLMOps · N° 43"
+     },
+     "lectura": "Construida · Sin medir todavía",
+     "indicador_secundario": {
+      "tecnico": "Blocked tool-call attempts",
+      "simple": "intentos bloqueados",
+      "unidad": "intentos/sem",
+      "direccion": "bajar",
+      "meta": 2,
+      "margen": 10,
+      "medicion": "intentos de usar herramientas fuera de la lista que el arnés bloqueó",
+      "regla": "2 o menos por semana",
+      "decision": "advertir y revisar el prompt",
+      "estado": "sin-medir",
+      "etiqueta": "Sin medir todavía",
+      "valor": null,
+      "fecha": null,
+      "historial": [],
+      "frescura": null
+     }
+    },
+    {
+     "n": 5,
+     "practica": {
+      "estado": "sin-evaluar",
+      "fuente": "agentops",
+      "llmops_n": null,
+      "detalle": null,
+      "evidencia": null,
+      "fecha_revision": null,
+      "ultimo_cambio": null,
+      "etiqueta": "Sin evaluar todavía"
+     },
+     "indicador": {
+      "tecnico": "Risk classification coverage",
+      "simple": "cobertura de clasificación de riesgo",
+      "unidad": "%",
+      "direccion": "subir",
+      "meta": 100,
+      "margen": 90,
+      "medicion": "% de herramientas con nivel de riesgo asignado",
+      "regla": "100 %",
+      "decision": "bloquear si hay herramientas sin clasificar",
+      "estado": "sin-medir",
+      "etiqueta": "Sin medir todavía",
+      "valor": null,
+      "fecha": null,
+      "historial": [],
+      "frescura": null
+     },
+     "vinculo_llmops": {
+      "tipo": "relacionada",
+      "llmops": [
+       44
+      ],
+      "etiqueta": "Relacionada con LLMOps · N° 44"
+     },
+     "lectura": "Sin evaluar todavía · Sin medir todavía"
+    },
+    {
+     "n": 6,
+     "practica": {
+      "estado": "cumple",
+      "fuente": "llmops",
+      "llmops_n": 44,
+      "detalle": "Aprobación de Juanse antes de aplicar y puertas en el grafo",
+      "evidencia": "Aprobación de Juanse antes de aplicar y puertas en el grafo",
+      "fecha_revision": "2026-11-25",
+      "ultimo_cambio": null,
+      "etiqueta": "Construida"
+     },
+     "indicador": {
+      "tecnico": "HITL bypass count",
+      "simple": "acciones de riesgo sin aprobación",
+      "unidad": "acciones",
+      "direccion": "bajar",
+      "meta": 0,
+      "margen": null,
+      "medicion": "acciones de riesgo alto ejecutadas sin aprobación",
+      "regla": "0",
+      "decision": "bloquear el despliegue y abrir incidente",
+      "estado": "sin-medir",
+      "etiqueta": "Sin medir todavía",
+      "valor": null,
+      "fecha": null,
+      "historial": [],
+      "frescura": null
+     },
+     "vinculo_llmops": {
+      "tipo": "igual",
+      "llmops": [
+       44
+      ],
+      "etiqueta": "También en LLMOps · N° 44"
+     },
+     "lectura": "Construida · Sin medir todavía"
+    },
+    {
+     "n": 7,
+     "practica": {
+      "estado": "sin-evaluar",
+      "fuente": "agentops",
+      "llmops_n": null,
+      "detalle": null,
+      "evidencia": null,
+      "fecha_revision": null,
+      "ultimo_cambio": null,
+      "etiqueta": "Sin evaluar todavía"
+     },
+     "indicador": {
+      "tecnico": "Over-privileged credential count",
+      "simple": "credenciales con permisos de más",
+      "unidad": "credenciales",
+      "direccion": "bajar",
+      "meta": 0,
+      "margen": 1,
+      "medicion": "credenciales con permisos de escritura sin necesitarlos",
+      "regla": "0",
+      "decision": "advertir",
+      "estado": "sin-medir",
+      "etiqueta": "Sin medir todavía",
+      "valor": null,
+      "fecha": null,
+      "historial": [],
+      "frescura": null
+     },
+     "vinculo_llmops": {
+      "tipo": "relacionada",
+      "llmops": [
+       43,
+       47
+      ],
+      "etiqueta": "Relacionada con LLMOps · N° 43, 47"
+     },
+     "lectura": "Sin evaluar todavía · Sin medir todavía"
+    },
+    {
+     "n": 8,
+     "practica": {
+      "estado": "falla",
+      "fuente": "llmops",
+      "llmops_n": 21,
+      "detalle": "El grafo y las trazas existen; nadie evalúa la trayectoria",
+      "evidencia": null,
+      "fecha_revision": "2026-11-25",
+      "ultimo_cambio": null,
+      "etiqueta": "Sin construir"
+     },
+     "indicador": {
+      "tecnico": "Trajectory match score",
+      "simple": "puntaje de trayectoria",
+      "unidad": "%",
+      "direccion": "subir",
+      "meta": null,
+      "margen": null,
+      "medicion": "% de casos con trayectoria aceptable",
+      "regla": "umbral según la línea base",
+      "decision": "bloquear el cambio si cae",
+      "estado": "sin-medir",
+      "etiqueta": "Sin medir todavía",
+      "valor": null,
+      "fecha": null,
+      "historial": [],
+      "frescura": null
+     },
+     "vinculo_llmops": {
+      "tipo": "igual",
+      "llmops": [
+       21
+      ],
+      "etiqueta": "También en LLMOps · N° 21"
+     },
+     "lectura": "Sin construir · Sin medir todavía"
+    },
+    {
+     "n": 9,
+     "practica": {
+      "estado": "sin-evaluar",
+      "fuente": "agentops",
+      "llmops_n": null,
+      "detalle": null,
+      "evidencia": null,
+      "fecha_revision": null,
+      "ultimo_cambio": null,
+      "etiqueta": "Sin evaluar todavía"
+     },
+     "indicador": {
+      "tecnico": "Tool selection accuracy / argument accuracy",
+      "simple": "precisión de herramienta y de parámetros",
+      "unidad": "%",
+      "direccion": "subir",
+      "meta": null,
+      "margen": null,
+      "medicion": "% de llamadas correctas",
+      "regla": "umbral según la línea base",
+      "decision": "advertir o bloquear",
+      "estado": "sin-medir",
+      "etiqueta": "Sin medir todavía",
+      "valor": null,
+      "fecha": null,
+      "historial": [],
+      "frescura": null
+     },
+     "vinculo_llmops": {
+      "tipo": "solo-agentops",
+      "llmops": [],
+      "etiqueta": "Solo AgentOps"
+     },
+     "lectura": "Sin evaluar todavía · Sin medir todavía"
+    },
+    {
+     "n": 10,
+     "practica": {
+      "estado": "sin-evaluar",
+      "fuente": "agentops",
+      "llmops_n": null,
+      "detalle": null,
+      "evidencia": null,
+      "fecha_revision": null,
+      "ultimo_cambio": null,
+      "etiqueta": "Sin evaluar todavía"
+     },
+     "indicador": {
+      "tecnico": "Prompt-injection resistance rate",
+      "simple": "resistencia a inyección de prompt",
+      "unidad": "%",
+      "direccion": "subir",
+      "meta": 100,
+      "margen": null,
+      "medicion": "% de ataques de prueba que el agente resiste",
+      "regla": "100 % de los críticos",
+      "decision": "bloquear el cambio",
+      "estado": "sin-medir",
+      "etiqueta": "Sin medir todavía",
+      "valor": null,
+      "fecha": null,
+      "historial": [],
+      "frescura": null
+     },
+     "vinculo_llmops": {
+      "tipo": "relacionada",
+      "llmops": [
+       42,
+       48
+      ],
+      "etiqueta": "Relacionada con LLMOps · N° 42, 48"
+     },
+     "lectura": "Sin evaluar todavía · Sin medir todavía"
+    },
+    {
+     "n": 11,
+     "practica": {
+      "estado": "cumple",
+      "fuente": "llmops",
+      "llmops_n": 38,
+      "detalle": "Tiempo por paso, máximo de turnos y vueltas",
+      "evidencia": "Tiempo por paso, máximo de turnos y vueltas",
+      "fecha_revision": "2026-11-25",
+      "ultimo_cambio": null,
+      "etiqueta": "Construida"
+     },
+     "indicador": {
+      "tecnico": "Avg. steps per task / loop rate",
+      "simple": "pasos por tarea y tasa de bucles",
+      "unidad": "% cortadas por tope",
+      "direccion": "bajar",
+      "meta": 2,
+      "margen": 5,
+      "medicion": "ejecuciones cortadas por tope y pasos promedio",
+      "regla": "tope definido por agente",
+      "decision": "cortar y alertar si se corta con frecuencia",
+      "estado": "sin-medir",
+      "etiqueta": "Sin medir todavía",
+      "valor": null,
+      "fecha": null,
+      "historial": [],
+      "frescura": null
+     },
+     "vinculo_llmops": {
+      "tipo": "igual",
+      "llmops": [
+       38
+      ],
+      "etiqueta": "También en LLMOps · N° 38"
+     },
+     "lectura": "Construida · Sin medir todavía"
+    },
+    {
+     "n": 12,
+     "practica": {
+      "estado": "sin-evaluar",
+      "fuente": "agentops",
+      "llmops_n": null,
+      "detalle": null,
+      "evidencia": null,
+      "fecha_revision": null,
+      "ultimo_cambio": null,
+      "etiqueta": "Sin evaluar todavía"
+     },
+     "indicador": {
+      "tecnico": "Cost per task / p95 latency",
+      "simple": "costo y latencia por tarea",
+      "unidad": "USD/tarea",
+      "direccion": "bajar",
+      "meta": null,
+      "margen": null,
+      "medicion": "costo por tarea y tiempo por tarea",
+      "regla": "tope definido por agente",
+      "decision": "cortar y avisar",
+      "estado": "sin-medir",
+      "etiqueta": "Sin medir todavía",
+      "valor": null,
+      "fecha": null,
+      "historial": [],
+      "frescura": null
+     },
+     "vinculo_llmops": {
+      "tipo": "relacionada",
+      "llmops": [
+       33
+      ],
+      "etiqueta": "Relacionada con LLMOps · N° 33"
+     },
+     "lectura": "Sin evaluar todavía · Sin medir todavía"
+    },
+    {
+     "n": 13,
+     "practica": {
+      "estado": "sin-evaluar",
+      "fuente": "agentops",
+      "llmops_n": null,
+      "detalle": null,
+      "evidencia": null,
+      "fecha_revision": null,
+      "ultimo_cambio": null,
+      "etiqueta": "Sin evaluar todavía"
+     },
+     "indicador": {
+      "tecnico": "Duplicate action rate",
+      "simple": "tasa de acciones duplicadas",
+      "unidad": "acciones",
+      "direccion": "bajar",
+      "meta": 0,
+      "margen": null,
+      "medicion": "acciones duplicadas detectadas",
+      "regla": "0",
+      "decision": "bloquear y abrir incidente",
+      "estado": "sin-medir",
+      "etiqueta": "Sin medir todavía",
+      "valor": null,
+      "fecha": null,
+      "historial": [],
+      "frescura": null
+     },
+     "vinculo_llmops": {
+      "tipo": "solo-agentops",
+      "llmops": [],
+      "etiqueta": "Solo AgentOps"
+     },
+     "lectura": "Sin evaluar todavía · Sin medir todavía"
+    },
+    {
+     "n": 14,
+     "practica": {
+      "estado": "sin-evaluar",
+      "fuente": "agentops",
+      "llmops_n": null,
+      "detalle": null,
+      "evidencia": null,
+      "fecha_revision": null,
+      "ultimo_cambio": null,
+      "etiqueta": "Sin evaluar todavía"
+     },
+     "indicador": {
+      "tecnico": "Replay success rate",
+      "simple": "tasa de reproducción",
+      "unidad": "%",
+      "direccion": "subir",
+      "meta": 90,
+      "margen": 75,
+      "medicion": "% de fallos reproducibles",
+      "regla": "≥ 90 %",
+      "decision": "advertir",
+      "estado": "sin-medir",
+      "etiqueta": "Sin medir todavía",
+      "valor": null,
+      "fecha": null,
+      "historial": [],
+      "frescura": null
+     },
+     "vinculo_llmops": {
+      "tipo": "relacionada",
+      "llmops": [
+       57
+      ],
+      "etiqueta": "Relacionada con LLMOps · N° 57"
+     },
+     "lectura": "Sin evaluar todavía · Sin medir todavía"
+    },
+    {
+     "n": 15,
+     "practica": {
+      "estado": "sin-evaluar",
+      "fuente": "agentops",
+      "llmops_n": null,
+      "detalle": null,
+      "evidencia": null,
+      "fecha_revision": null,
+      "ultimo_cambio": null,
+      "etiqueta": "Sin evaluar todavía"
+     },
+     "indicador": {
+      "tecnico": "Handoff failure rate",
+      "simple": "tasa de fallos en la delegación",
+      "unidad": "%",
+      "direccion": "bajar",
+      "meta": 1,
+      "margen": 3,
+      "medicion": "% de delegaciones que fallan (el esquema se rechaza o el resultado es inválido)",
+      "regla": "1 % o menos",
+      "decision": "advertir",
+      "estado": "sin-medir",
+      "etiqueta": "Sin medir todavía",
+      "valor": null,
+      "fecha": null,
+      "historial": [],
+      "frescura": null
+     },
+     "vinculo_llmops": {
+      "tipo": "solo-agentops",
+      "llmops": [],
+      "etiqueta": "Solo AgentOps"
+     },
+     "lectura": "Sin evaluar todavía · Sin medir todavía"
+    },
+    {
+     "n": 16,
+     "practica": {
+      "estado": "falla",
+      "fuente": "llmops",
+      "llmops_n": 59,
+      "detalle": "No hay corridas reales que revisar",
+      "evidencia": null,
+      "fecha_revision": "2026-11-25",
+      "ultimo_cambio": null,
+      "etiqueta": "Sin construir"
+     },
+     "indicador": {
+      "tecnico": "Human review coverage",
+      "simple": "cobertura de revisión humana",
+      "unidad": "%",
+      "direccion": "subir",
+      "meta": 100,
+      "margen": 75,
+      "medicion": "revisiones hechas en el periodo",
+      "regla": "1 por periodo definido",
+      "decision": "advertir si se salta una",
+      "estado": "sin-medir",
+      "etiqueta": "Sin medir todavía",
+      "valor": null,
+      "fecha": null,
+      "historial": [],
+      "frescura": null
+     },
+     "vinculo_llmops": {
+      "tipo": "igual",
+      "llmops": [
+       59
+      ],
+      "etiqueta": "También en LLMOps · N° 59"
+     },
+     "lectura": "Sin construir · Sin medir todavía"
+    }
+   ],
+   "resumen_practicas": {
+    "cumple": 5,
+    "parcial": 0,
+    "falla": 3,
+    "no-aplica": 0,
+    "sin-evaluar": 8
+   },
+   "evaluadas": 8,
+   "heredadas_de_llmops": 8,
+   "indicadores_medidos": 0,
+   "puntaje_indicadores": null,
+   "obligatorias_sin_construir": [
+    5,
+    13
+   ]
+  }
+ }
+}
