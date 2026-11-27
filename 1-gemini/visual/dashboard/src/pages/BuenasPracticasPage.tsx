@@ -1,14 +1,17 @@
-import React, { useEffect, useState, useMemo } from 'react';
+import React, { useEffect, useState, useMemo, useRef } from 'react';
 import {
   Search,
   ChevronDown,
   ChevronRight,
+  ChevronLeft,
   AlertTriangle,
   Info,
   FolderGit2,
   ShieldAlert,
   FileText,
   X,
+  CheckCircle2,
+  XCircle,
 } from 'lucide-react';
 import { useDashboardStore } from '../store/useDashboardStore';
 import {
@@ -35,6 +38,13 @@ export type EstadoPractica =
 
 export type EstadoGlobalDept = 'rojo' | 'amarillo' | 'verde' | 'sin-datos';
 
+export interface ExplicacionPractica {
+  tecnica: string;
+  sencilla: string;
+  si_se_cumple: string;
+  si_no_se_cumple: string;
+}
+
 export interface CatalogoPracticaItem {
   n: number;
   nombre: string;
@@ -42,6 +52,7 @@ export interface CatalogoPracticaItem {
   corto: string;
   prioridad: 'Obligatoria' | 'Recomendada' | 'Según el proyecto' | string;
   por_que: string;
+  explicacion?: ExplicacionPractica | null;
 }
 
 export interface FamiliaCatalogoMeta {
@@ -549,6 +560,7 @@ export const BuenasPracticasPage: React.FC = () => {
         tab: 'departamentos' as ActiveTab,
         enfoque: null as EnfoqueMode,
         dept: 'ai-engineering',
+        practica: null as number | null,
       };
     }
     const sp = new URLSearchParams(window.location.search);
@@ -562,9 +574,13 @@ export const BuenasPracticasPage: React.FC = () => {
 
     const deptParam = sp.get('departamento') || storeDept || 'ai-engineering';
     const tabParam = (sp.get('tab') || '').toLowerCase();
+    const rawPractica = sp.get('practica');
+    const practica = rawPractica ? parseInt(rawPractica, 10) : null;
 
     let tab: ActiveTab = 'departamentos';
-    if (enfoque === 'puerta') {
+    if (practica !== null && !isNaN(practica)) {
+      tab = 'detalle';
+    } else if (enfoque === 'puerta') {
       tab = 'detalle';
     } else if (enfoque === 'vigilar') {
       tab = 'departamentos';
@@ -578,7 +594,12 @@ export const BuenasPracticasPage: React.FC = () => {
       tab = 'detalle';
     }
 
-    return { tab, enfoque, dept: deptParam };
+    return {
+      tab,
+      enfoque,
+      dept: deptParam,
+      practica: practica && !isNaN(practica) ? practica : null,
+    };
   }, []);
 
   const [activeTab, setActiveTab] = useState<ActiveTab>(initialUrlState.tab);
@@ -607,8 +628,13 @@ export const BuenasPracticasPage: React.FC = () => {
     Record<string, boolean>
   >({});
   const [selectedPracticaNum, setSelectedPracticaNum] = useState<number | null>(
-    40
+    initialUrlState.practica
   );
+
+  // Referencias para accesibilidad y retorno de foco
+  const panelRef = useRef<HTMLElement | null>(null);
+  const closeBtnRef = useRef<HTMLButtonElement | null>(null);
+  const lastActiveRowRef = useRef<string | null>(null);
 
   useEffect(() => {
     let mounted = true;
@@ -640,6 +666,17 @@ export const BuenasPracticasPage: React.FC = () => {
         setEnfoque('vigilar');
         setActiveTab('departamentos');
       }
+
+      const rawP = sp.get('practica');
+      if (rawP) {
+        const pNum = parseInt(rawP, 10);
+        if (!isNaN(pNum)) {
+          setSelectedPracticaNum(pNum);
+          setActiveTab('detalle');
+        }
+      } else {
+        setSelectedPracticaNum(null);
+      }
     };
     window.addEventListener('popstate', syncFromLocation);
     return () => window.removeEventListener('popstate', syncFromLocation);
@@ -661,6 +698,8 @@ export const BuenasPracticasPage: React.FC = () => {
       } else {
         url.searchParams.delete('departamento');
         setStoreDept(null);
+        url.searchParams.delete('practica');
+        setSelectedPracticaNum(null);
       }
       window.history.replaceState({}, '', url.toString());
     }
@@ -686,6 +725,60 @@ export const BuenasPracticasPage: React.FC = () => {
       window.history.replaceState({}, '', url.toString());
     }
   };
+
+  // Abrir y cerrar el panel lateral con sincronización de URL y foco
+  const handleOpenPanel = (num: number) => {
+    lastActiveRowRef.current = `practica-row-${num}`;
+    setSelectedPracticaNum(num);
+    if (typeof window !== 'undefined') {
+      const url = new URL(window.location.href);
+      url.searchParams.set('practica', String(num));
+      window.history.replaceState({}, '', url.toString());
+    }
+  };
+
+  const handleClosePanel = () => {
+    const prevNum = selectedPracticaNum;
+    const targetRowId =
+      lastActiveRowRef.current || (prevNum ? `practica-row-${prevNum}` : null);
+    setSelectedPracticaNum(null);
+    if (typeof window !== 'undefined') {
+      const url = new URL(window.location.href);
+      url.searchParams.delete('practica');
+      window.history.replaceState({}, '', url.toString());
+    }
+    if (targetRowId) {
+      setTimeout(() => {
+        const el = document.getElementById(targetRowId);
+        if (el) el.focus();
+      }, 50);
+    }
+  };
+
+  // Teclado: Escape cierra el panel lateral
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && selectedPracticaNum !== null) {
+        handleClosePanel();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [selectedPracticaNum]);
+
+  // Foco inicial al botón de cerrar o al panel al abrirse
+  useEffect(() => {
+    if (selectedPracticaNum !== null) {
+      const t = setTimeout(() => {
+        if (closeBtnRef.current) {
+          closeBtnRef.current.focus();
+        } else if (panelRef.current) {
+          panelRef.current.focus();
+        }
+      }, 50);
+      return () => clearTimeout(t);
+    }
+  }, [selectedPracticaNum]);
 
   // Mapa rápido del catálogo por número `n` (1..63)
   const catalogoMap = useMemo(() => {
@@ -779,6 +872,7 @@ export const BuenasPracticasPage: React.FC = () => {
         corto: cat?.corto || cat?.familia || 'General',
         prioridad: cat?.prioridad || 'Recomendada',
         por_que: cat?.por_que || '',
+        explicacion: cat?.explicacion ?? null,
         fecha_revision: fechaRevision,
         frescura,
         evidencia,
@@ -876,15 +970,50 @@ export const BuenasPracticasPage: React.FC = () => {
   // Práctica seleccionada para el panel lateral de detalle
   const selectedPracticaDetail = useMemo(() => {
     if (selectedPracticaNum === null) return null;
-    return (
-      mergedPracticas.find((p) => p.n === selectedPracticaNum) ||
-      filteredPracticas[0] ||
-      null
-    );
-  }, [mergedPracticas, filteredPracticas, selectedPracticaNum]);
+    return mergedPracticas.find((p) => p.n === selectedPracticaNum) || null;
+  }, [mergedPracticas, selectedPracticaNum]);
+
+  // Navegación Anterior / Siguiente entre prácticas filtradas visibles
+  const currentPracticaIndex = useMemo(() => {
+    if (selectedPracticaNum === null) return -1;
+    return filteredPracticas.findIndex((p) => p.n === selectedPracticaNum);
+  }, [filteredPracticas, selectedPracticaNum]);
+
+  const prevPractica = useMemo(() => {
+    if (currentPracticaIndex > 0) {
+      return filteredPracticas[currentPracticaIndex - 1];
+    }
+    return null;
+  }, [filteredPracticas, currentPracticaIndex]);
+
+  const nextPractica = useMemo(() => {
+    if (
+      currentPracticaIndex >= 0 &&
+      currentPracticaIndex < filteredPracticas.length - 1
+    ) {
+      return filteredPracticas[currentPracticaIndex + 1];
+    }
+    return null;
+  }, [filteredPracticas, currentPracticaIndex]);
+
+  const handleGoPrev = () => {
+    if (prevPractica) {
+      handleOpenPanel(prevPractica.n);
+      const rowEl = document.getElementById(`practica-row-${prevPractica.n}`);
+      if (rowEl) rowEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  };
+
+  const handleGoNext = () => {
+    if (nextPractica) {
+      handleOpenPanel(nextPractica.n);
+      const rowEl = document.getElementById(`practica-row-${nextPractica.n}`);
+      if (rowEl) rowEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  };
 
   const handleJumpToPractica = (num: number) => {
-    setSelectedPracticaNum(num);
+    handleOpenPanel(num);
     const target = mergedPracticas.find((p) => p.n === num);
     if (target) {
       setCollapsedFamilies((prev) => ({ ...prev, [target.familia]: false }));
@@ -1872,148 +2001,156 @@ export const BuenasPracticasPage: React.FC = () => {
                   </div>
                 )}
 
-              {/* Tabla «Prácticas por familia» + Panel de detalle a la derecha */}
-              <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-                {/* Columna Izquierda (8 cols): Filtros por chips y Tabla de 10 columnas con N° y Práctica fijos */}
-                <div className="xl:col-span-8 rounded-xl border border-border bg-surface overflow-hidden">
-                  {/* Cabecera sobre la tabla: buscador, Solo problemas, Limpiar filtros, chips de Familia, Prioridad, Verificación y Mostrando X de 63 prácticas */}
-                  <div className="p-4 border-b border-border space-y-3">
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                      <h3 className="text-base font-bold text-text">
-                        Prácticas por familia
-                      </h3>
+              {/* Tabla «Prácticas por familia» a ancho completo 12/12 */}
+              <div className="w-full rounded-xl border border-border bg-surface overflow-hidden">
+                {/* Cabecera sobre la tabla: buscador, Solo problemas, Limpiar filtros, chips de Familia, Prioridad, Verificación, contador y línea de ayuda */}
+                <div className="p-4 border-b border-border space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <h3 className="text-base font-bold text-text">
+                      Prácticas por familia
+                    </h3>
 
-                      <div className="flex flex-wrap items-center gap-2">
-                        <label className="flex items-center gap-2">
-                          <span className="text-xs font-semibold text-text-muted">
-                            Buscar
-                          </span>
-                          <div className="relative">
-                            <Search className="w-3.5 h-3.5 text-text-faint absolute left-3 top-1/2 -translate-y-1/2" />
-                            <input
-                              type="search"
-                              value={practicaSearch}
-                              onChange={(e) =>
-                                setPracticaSearch(e.target.value)
-                              }
-                              placeholder="N° o nombre"
-                              aria-label="Buscar práctica por número o nombre"
-                              className="h-9 pl-8 pr-3 rounded-lg bg-surface-2 border border-border text-xs text-text placeholder:text-text-faint focus:outline-hidden focus:ring-2 focus:ring-action w-44 sm:w-52"
-                            />
-                          </div>
-                        </label>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <label className="flex items-center gap-2">
+                        <span className="text-xs font-semibold text-text-muted">
+                          Buscar
+                        </span>
+                        <div className="relative">
+                          <Search className="w-3.5 h-3.5 text-text-faint absolute left-3 top-1/2 -translate-y-1/2" />
+                          <input
+                            type="search"
+                            value={practicaSearch}
+                            onChange={(e) =>
+                              setPracticaSearch(e.target.value)
+                            }
+                            placeholder="N° o nombre"
+                            aria-label="Buscar práctica por número o nombre"
+                            className="h-9 pl-8 pr-3 rounded-lg bg-surface-2 border border-border text-xs text-text placeholder:text-text-faint focus:outline-hidden focus:ring-2 focus:ring-action w-44 sm:w-52"
+                          />
+                        </div>
+                      </label>
 
-                        <button
-                          type="button"
-                          aria-pressed={soloProblemas}
-                          onClick={() => setSoloProblemas(!soloProblemas)}
-                          className={chipClass(soloProblemas)}
-                        >
-                          Solo problemas
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setPracticaSearch('');
-                            setFamiliaFilter('todas');
-                            setPrioridadFilter('todas');
-                            setPracticaEstadoFilter('todos');
-                            setCompruebaFilter('todas');
-                            setSoloProblemas(false);
-                          }}
-                          className={chipClass(false)}
-                        >
-                          Limpiar filtros
-                        </button>
-                      </div>
-                    </div>
-
-                    {/* Chips de Familia */}
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="text-xs font-semibold text-text-muted min-w-[82px]">
-                        Familia
-                      </span>
                       <button
                         type="button"
-                        aria-pressed={familiaFilter === 'todas'}
-                        onClick={() => setFamiliaFilter('todas')}
-                        className={chipClass(familiaFilter === 'todas')}
+                        aria-pressed={soloProblemas}
+                        onClick={() => setSoloProblemas(!soloProblemas)}
+                        className={chipClass(soloProblemas)}
                       >
-                        Todas
+                        Solo problemas
                       </button>
-                      {familias.map((f) => (
-                        <button
-                          key={f.nombre}
-                          type="button"
-                          aria-pressed={familiaFilter === f.nombre}
-                          onClick={() => setFamiliaFilter(f.nombre)}
-                          className={chipClass(familiaFilter === f.nombre)}
-                        >
-                          {f.corto}
-                        </button>
-                      ))}
-                    </div>
 
-                    {/* Chips de Prioridad */}
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="text-xs font-semibold text-text-muted min-w-[82px]">
-                        Prioridad
-                      </span>
-                      {[
-                        { id: 'todas', label: 'Todas' },
-                        { id: 'Obligatoria', label: 'Obligatoria' },
-                        { id: 'Recomendada', label: 'Recomendada' },
-                        {
-                          id: 'Según el proyecto',
-                          label: 'Según el proyecto',
-                        },
-                      ].map((c) => (
-                        <button
-                          key={c.id}
-                          type="button"
-                          aria-pressed={prioridadFilter === c.id}
-                          onClick={() => setPrioridadFilter(c.id)}
-                          className={chipClass(prioridadFilter === c.id)}
-                        >
-                          {c.label}
-                        </button>
-                      ))}
-                    </div>
-
-                    {/* Chips de Verificación (como_se_comprueba) */}
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="text-xs font-semibold text-text-muted min-w-[82px]">
-                        Verificación
-                      </span>
                       <button
                         type="button"
-                        aria-pressed={compruebaFilter === 'todas'}
-                        onClick={() => setCompruebaFilter('todas')}
-                        className={chipClass(compruebaFilter === 'todas')}
+                        onClick={() => {
+                          setPracticaSearch('');
+                          setFamiliaFilter('todas');
+                          setPrioridadFilter('todas');
+                          setPracticaEstadoFilter('todos');
+                          setCompruebaFilter('todas');
+                          setSoloProblemas(false);
+                        }}
+                        className={chipClass(false)}
                       >
-                        Todas
+                        Limpiar filtros
                       </button>
-                      {opcionesVerificacionChips.map((ver) => (
-                        <button
-                          key={ver}
-                          type="button"
-                          aria-pressed={compruebaFilter === ver}
-                          onClick={() => setCompruebaFilter(ver)}
-                          className={chipClass(compruebaFilter === ver)}
-                        >
-                          {capitalizeText(ver)}
-                        </button>
-                      ))}
                     </div>
+                  </div>
 
+                  {/* Chips de Familia */}
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="text-xs font-semibold text-text-muted min-w-[82px]">
+                      Familia
+                    </span>
+                    <button
+                      type="button"
+                      aria-pressed={familiaFilter === 'todas'}
+                      onClick={() => setFamiliaFilter('todas')}
+                      className={chipClass(familiaFilter === 'todas')}
+                    >
+                      Todas
+                    </button>
+                    {familias.map((f) => (
+                      <button
+                        key={f.nombre}
+                        type="button"
+                        aria-pressed={familiaFilter === f.nombre}
+                        onClick={() => setFamiliaFilter(f.nombre)}
+                        className={chipClass(familiaFilter === f.nombre)}
+                      >
+                        {f.corto}
+                      </button>
+                    ))}
+                  </div>
+
+                  {/* Chips de Prioridad */}
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="text-xs font-semibold text-text-muted min-w-[82px]">
+                      Prioridad
+                    </span>
+                    {[
+                      { id: 'todas', label: 'Todas' },
+                      { id: 'Obligatoria', label: 'Obligatoria' },
+                      { id: 'Recomendada', label: 'Recomendada' },
+                      {
+                        id: 'Según el proyecto',
+                        label: 'Según el proyecto',
+                      },
+                    ].map((c) => (
+                      <button
+                        key={c.id}
+                        type="button"
+                        aria-pressed={prioridadFilter === c.id}
+                        onClick={() => setPrioridadFilter(c.id)}
+                        className={chipClass(prioridadFilter === c.id)}
+                      >
+                        {c.label}
+                      </button>
+                    ))}
+                  </div>
+
+                  {/* Chips de Verificación (como_se_comprueba) */}
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="text-xs font-semibold text-text-muted min-w-[82px]">
+                      Verificación
+                    </span>
+                    <button
+                      type="button"
+                      aria-pressed={compruebaFilter === 'todas'}
+                      onClick={() => setCompruebaFilter('todas')}
+                      className={chipClass(compruebaFilter === 'todas')}
+                    >
+                      Todas
+                    </button>
+                    {opcionesVerificacionChips.map((ver) => (
+                      <button
+                        key={ver}
+                        type="button"
+                        aria-pressed={compruebaFilter === ver}
+                        onClick={() => setCompruebaFilter(ver)}
+                        className={chipClass(compruebaFilter === ver)}
+                      >
+                        {capitalizeText(ver)}
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1 border-t border-border/50 text-xs text-text-muted">
                     {/* Contador «Mostrando X de 63 prácticas» */}
-                    <div className="text-xs text-text-muted pt-0.5">
+                    <div>
                       Mostrando {filteredPracticas.length} de{' '}
                       {mergedPracticas.length || 63} prácticas · ordenadas por
                       familia y prioridad
                     </div>
+
+                    {/* Indicación de ayuda para abrir detalle */}
+                    <div className="flex items-center gap-1.5 text-text-muted font-medium">
+                      <Info className="w-3.5 h-3.5 text-action shrink-0" />
+                      <span>
+                        Haz clic en una práctica para ver qué significa y cómo afecta al proyecto
+                      </span>
+                    </div>
                   </div>
+                </div>
 
                   {/* Contenedor con desplazamiento horizontal dentro de su caja y N° + Práctica fijos */}
                   <div className="overflow-x-auto">
@@ -2183,11 +2320,18 @@ export const BuenasPracticasPage: React.FC = () => {
                                     <tr
                                       key={p.n}
                                       id={`practica-row-${p.n}`}
-                                      onClick={() => setSelectedPracticaNum(p.n)}
+                                      tabIndex={0}
+                                      onClick={() => handleOpenPanel(p.n)}
+                                      onKeyDown={(e) => {
+                                        if (e.key === 'Enter' || e.key === ' ') {
+                                          e.preventDefault();
+                                          handleOpenPanel(p.n);
+                                        }
+                                      }}
                                       className={cn(
-                                        'group transition-colors cursor-pointer',
+                                        'group transition-colors cursor-pointer outline-hidden',
                                         isSelectedRow
-                                          ? 'bg-surface-2'
+                                          ? 'bg-action/15 border-l-4 border-action font-semibold'
                                           : 'hover:bg-surface-2/60'
                                       )}
                                     >
@@ -2212,7 +2356,7 @@ export const BuenasPracticasPage: React.FC = () => {
                                           type="button"
                                           onClick={(e) => {
                                             e.stopPropagation();
-                                            setSelectedPracticaNum(p.n);
+                                            handleOpenPanel(p.n);
                                           }}
                                           className="text-left font-medium text-text hover:text-action hover:underline cursor-pointer leading-snug"
                                         >
@@ -2283,133 +2427,330 @@ export const BuenasPracticasPage: React.FC = () => {
                   </div>
                 </div>
 
-                {/* Columna Derecha (4 cols): Panel de detalle de la práctica (sin botón de confirmación manual ni «Dónde se guarda») */}
-                <aside className="xl:col-span-4 xl:sticky xl:top-20 rounded-xl border border-border bg-surface p-5 space-y-4">
-                  {selectedPracticaDetail ? (
-                    <>
-                      <div className="flex items-start justify-between gap-2 pb-3 border-b border-border">
-                        <span className="font-mono text-xs font-bold text-text">
-                          Práctica {selectedPracticaDetail.n} ·{' '}
-                          {selectedPracticaDetail.corto}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => setSelectedPracticaNum(null)}
-                          className="px-2.5 py-1 rounded-full border border-border bg-surface-2 text-xs text-text-muted hover:text-text cursor-pointer"
-                          aria-label="Cerrar detalle"
+                {/* Panel lateral deslizable desde la derecha (Drawer) */}
+                {selectedPracticaDetail && (
+                  <>
+                    {/* Backdrop / Overlay para clic fuera */}
+                    <div
+                      className="fixed inset-0 z-40 bg-black/40 backdrop-blur-xs transition-opacity"
+                      onClick={handleClosePanel}
+                      aria-hidden="true"
+                    />
+
+                    {/* Hoja / Panel lateral */}
+                    <aside
+                      id="practica-detail-panel"
+                      ref={panelRef}
+                      role="dialog"
+                      aria-modal="true"
+                      aria-labelledby="practica-panel-title"
+                      tabIndex={-1}
+                      className="fixed top-0 right-0 z-50 h-full w-full sm:w-[480px] sm:max-w-[40vw] max-w-full bg-surface border-l border-border shadow-2xl flex flex-col outline-hidden"
+                    >
+                      {/* Cabecera fija con «Práctica N · Familia», flechas, «Cerrar», título y píldoras */}
+                      <div className="shrink-0 p-4 sm:p-5 border-b border-border bg-surface-2/70 space-y-3">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-mono text-xs font-bold text-text-muted uppercase">
+                            Práctica {selectedPracticaDetail.n} ·{' '}
+                            {selectedPracticaDetail.corto}
+                          </span>
+
+                          <div className="flex items-center gap-1.5">
+                            {/* Flechas Anterior / Siguiente en prácticas visibles */}
+                            <div className="flex items-center rounded-md border border-border bg-surface overflow-hidden">
+                              <button
+                                type="button"
+                                onClick={handleGoPrev}
+                                disabled={!prevPractica}
+                                aria-label="Práctica anterior"
+                                className={cn(
+                                  'px-2 py-1 text-xs font-medium transition flex items-center gap-0.5 border-r border-border',
+                                  prevPractica
+                                    ? 'text-text hover:bg-surface-2 cursor-pointer'
+                                    : 'text-text-faint opacity-40 cursor-not-allowed'
+                                )}
+                              >
+                                <ChevronLeft className="w-3.5 h-3.5" />
+                                <span className="hidden sm:inline">Anterior</span>
+                              </button>
+
+                              <button
+                                type="button"
+                                onClick={handleGoNext}
+                                disabled={!nextPractica}
+                                aria-label="Práctica siguiente"
+                                className={cn(
+                                  'px-2 py-1 text-xs font-medium transition flex items-center gap-0.5',
+                                  nextPractica
+                                    ? 'text-text hover:bg-surface-2 cursor-pointer'
+                                    : 'text-text-faint opacity-40 cursor-not-allowed'
+                                )}
+                              >
+                                <span className="hidden sm:inline">Siguiente</span>
+                                <ChevronRight className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+
+                            {/* Botón Cerrar */}
+                            <button
+                              ref={closeBtnRef}
+                              type="button"
+                              onClick={handleClosePanel}
+                              aria-label="Cerrar detalle"
+                              className="px-2.5 py-1 rounded-md border border-border bg-surface text-xs font-medium text-text hover:bg-surface-2 transition flex items-center gap-1 cursor-pointer"
+                            >
+                              <X className="w-3.5 h-3.5" />
+                              <span>Cerrar</span>
+                            </button>
+                          </div>
+                        </div>
+
+                        <h3
+                          id="practica-panel-title"
+                          className="text-base sm:text-lg font-bold text-text leading-snug"
                         >
-                          Cerrar
-                        </button>
+                          {selectedPracticaDetail.nombre}
+                        </h3>
+
+                        <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                          <PrioridadBadge
+                            prioridad={selectedPracticaDetail.prioridad}
+                          />
+                          <PracticaEstadoBadge
+                            estado={selectedPracticaDetail.estado}
+                          />
+                          <FrescuraBadge
+                            frescura={selectedPracticaDetail.frescura}
+                            isNoAplica={
+                              selectedPracticaDetail.estado === 'no-aplica'
+                            }
+                          />
+                        </div>
                       </div>
 
-                      <h3 className="text-base sm:text-lg font-bold text-text leading-snug">
-                        {selectedPracticaDetail.nombre}
-                      </h3>
+                      {/* Contenido desplazable por dentro, en el orden exacto solicitado */}
+                      <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-6">
+                        {/* 1. QUÉ ES */}
+                        <div className="space-y-2">
+                          <span className="text-[11px] font-mono uppercase tracking-wider text-text-muted font-bold block">
+                            Qué es
+                          </span>
+                          {selectedPracticaDetail.explicacion ? (
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                              <div className="p-3.5 rounded-lg border border-border bg-surface-2/40 space-y-1.5">
+                                <span className="text-[11px] font-mono font-bold text-text-muted uppercase block">
+                                  En palabras técnicas
+                                </span>
+                                <p className="text-[13px] sm:text-sm leading-relaxed text-text">
+                                  {selectedPracticaDetail.explicacion.tecnica ||
+                                    'sin explicación todavía'}
+                                </p>
+                              </div>
+                              <div className="p-3.5 rounded-lg border border-border bg-surface-2/40 space-y-1.5">
+                                <span className="text-[11px] font-mono font-bold text-text-muted uppercase block">
+                                  En palabras sencillas
+                                </span>
+                                <p className="text-[13px] sm:text-sm leading-relaxed text-text">
+                                  {selectedPracticaDetail.explicacion.sencilla ||
+                                    'sin explicación todavía'}
+                                </p>
+                              </div>
+                            </div>
+                          ) : (
+                            <div className="p-3.5 rounded-lg border border-border bg-surface-2/40 text-[13px] text-text-muted">
+                              sin explicación todavía
+                            </div>
+                          )}
+                        </div>
 
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <PrioridadBadge
-                          prioridad={selectedPracticaDetail.prioridad}
-                        />
-                        <PracticaEstadoBadge
-                          estado={selectedPracticaDetail.estado}
-                        />
-                        <FrescuraBadge
-                          frescura={selectedPracticaDetail.frescura}
-                          isNoAplica={
-                            selectedPracticaDetail.estado === 'no-aplica'
-                          }
-                        />
-                      </div>
+                        {/* 2. CÓMO AFECTA AL PROYECTO */}
+                        <div className="space-y-2">
+                          <span className="text-[11px] font-mono uppercase tracking-wider text-text-muted font-bold block">
+                            Cómo afecta al proyecto
+                          </span>
+                          {selectedPracticaDetail.explicacion ? (
+                            <div className="space-y-3">
+                              {/* Tarjeta «Si se cumple» */}
+                              <div
+                                className={cn(
+                                  'p-3.5 rounded-lg border transition-all space-y-1.5',
+                                  selectedPracticaDetail.estado === 'cumple'
+                                    ? 'border-emerald-500 bg-emerald-500/10 ring-1 ring-emerald-500/50 shadow-xs'
+                                    : 'border-emerald-500/30 bg-emerald-500/5 opacity-85'
+                                )}
+                              >
+                                <div className="flex items-center justify-between gap-2">
+                                  <div className="flex items-center gap-1.5 font-bold text-xs text-emerald-600 dark:text-emerald-400">
+                                    <CheckCircle2 className="w-4 h-4 shrink-0" />
+                                    <span>Si se cumple</span>
+                                  </div>
+                                  {selectedPracticaDetail.estado === 'cumple' && (
+                                    <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase bg-emerald-600 text-white shadow-xs">
+                                      Esto pasa hoy
+                                    </span>
+                                  )}
+                                </div>
+                                <p className="text-[13px] sm:text-sm leading-relaxed text-text">
+                                  {selectedPracticaDetail.explicacion
+                                    .si_se_cumple || 'sin explicación todavía'}
+                                </p>
+                              </div>
 
-                      {/* Qué hay o qué falta (detalle) */}
-                      {selectedPracticaDetail.detalle && (
-                        <div
-                          className={cn(
-                            'p-3 rounded-lg border text-xs leading-relaxed',
-                            selectedPracticaDetail.estado === 'falla'
-                              ? 'bg-red-500/10 border-red-500/35 text-red-800 dark:text-red-200'
-                              : selectedPracticaDetail.estado === 'parcial'
-                              ? 'bg-amber-500/10 border-amber-500/35 text-amber-800 dark:text-amber-200'
-                              : 'bg-surface-2/60 border-border text-text'
+                              {/* Tarjeta «Si no se cumple» */}
+                              <div
+                                className={cn(
+                                  'p-3.5 rounded-lg border transition-all space-y-1.5',
+                                  selectedPracticaDetail.estado === 'falla' ||
+                                    selectedPracticaDetail.estado ===
+                                      'parcial'
+                                    ? 'border-red-500 bg-red-500/10 ring-1 ring-red-500/50 shadow-xs'
+                                    : 'border-red-500/30 bg-red-500/5 opacity-85'
+                                )}
+                              >
+                                <div className="flex items-center justify-between gap-2">
+                                  <div className="flex items-center gap-1.5 font-bold text-xs text-red-600 dark:text-red-400">
+                                    <XCircle className="w-4 h-4 shrink-0" />
+                                    <span>Si no se cumple</span>
+                                  </div>
+                                  {(selectedPracticaDetail.estado === 'falla' ||
+                                    selectedPracticaDetail.estado ===
+                                      'parcial') && (
+                                    <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase bg-red-600 text-white shadow-xs">
+                                      Esto pasa hoy
+                                    </span>
+                                  )}
+                                </div>
+                                <p className="text-[13px] sm:text-sm leading-relaxed text-text">
+                                  {selectedPracticaDetail.explicacion
+                                    .si_no_se_cumple || 'sin explicación todavía'}
+                                </p>
+                              </div>
+
+                              {/* Nota en No aplica */}
+                              {selectedPracticaDetail.estado === 'no-aplica' && (
+                                <div className="px-3.5 py-2.5 rounded-lg bg-surface-2 border border-border text-xs text-text-muted flex items-center gap-2">
+                                  <Info className="w-4 h-4 shrink-0 text-text-muted" />
+                                  <span>
+                                    No aplica hoy a este departamento
+                                  </span>
+                                </div>
+                              )}
+                            </div>
+                          ) : (
+                            <div className="p-3.5 rounded-lg border border-border bg-surface-2/40 text-[13px] text-text-muted">
+                              sin explicación todavía
+                            </div>
+                          )}
+                        </div>
+
+                        {/* 3. ESTADO EN ESTE DEPARTAMENTO */}
+                        <div className="space-y-2">
+                          <span className="text-[11px] font-mono uppercase tracking-wider text-text-muted font-bold block">
+                            Estado en este departamento
+                          </span>
+                          <div
+                            className={cn(
+                              'p-3.5 rounded-lg border space-y-2.5',
+                              selectedPracticaDetail.estado === 'falla'
+                                ? 'border-red-500/40 bg-red-500/10 text-red-950 dark:text-red-100'
+                                : selectedPracticaDetail.estado === 'parcial'
+                                ? 'border-amber-500/40 bg-amber-500/10 text-amber-950 dark:text-amber-100'
+                                : selectedPracticaDetail.estado === 'cumple'
+                                ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-950 dark:text-emerald-100'
+                                : 'border-border bg-surface-2/40 text-text'
                           )}
                         >
-                          <b className="font-semibold">
-                            Qué hay o qué falta:
-                          </b>{' '}
-                          {selectedPracticaDetail.detalle}
-                        </div>
-                      )}
-
-                      {/* Excepción si la hay */}
-                      {selectedPracticaDetail.excepcion && (
-                        <div className="p-3 rounded-lg border border-purple-500/35 bg-purple-500/10 text-purple-900 dark:text-purple-200 text-xs leading-relaxed">
-                          <b>Excepción vigente:</b>{' '}
-                          {selectedPracticaDetail.excepcion.razon ||
-                            selectedPracticaDetail.excepcion.motivo ||
-                            '—'}
-                          {(selectedPracticaDetail.excepcion.responsable ||
-                            selectedPracticaDetail.excepcion.aprobada_por) &&
-                            ` · Responsable: ${
-                              selectedPracticaDetail.excepcion.responsable ||
-                              selectedPracticaDetail.excepcion.aprobada_por
-                            }`}
-                          {selectedPracticaDetail.excepcion.vence &&
-                            ` · Vence ${selectedPracticaDetail.excepcion.vence}`}
-                        </div>
-                      )}
-
-                      <div className="space-y-3 text-xs pt-1">
-                        <div className="space-y-1">
-                          <b className="text-text block">Por qué importa</b>
-                          <p className="text-text-muted leading-relaxed">
-                            {selectedPracticaDetail.por_que}
-                          </p>
-                        </div>
-
-                        <div className="space-y-1">
-                          <b className="text-text block">Verificación</b>
-                          <p className="text-text-muted leading-relaxed">
-                            {selectedPracticaDetail.como_se_comprueba
-                              ? capitalizeText(
-                                  selectedPracticaDetail.como_se_comprueba
-                                )
-                              : 'No aplica'}{' '}
-                            · último resultado{' '}
-                            <span className="font-mono text-text">
-                              {selectedPracticaDetail.fecha_revision || '—'}
-                            </span>{' '}
-                            · evidencia:{' '}
-                            <span className="text-text">
-                              {selectedPracticaDetail.evidencia || '—'}
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-xs font-semibold uppercase font-mono tracking-wide">
+                              Qué hay o qué falta
                             </span>
+                            <PracticaEstadoBadge
+                              estado={selectedPracticaDetail.estado}
+                            />
+                          </div>
+                          <p className="text-[13px] sm:text-sm leading-relaxed font-medium">
+                            {selectedPracticaDetail.detalle || '—'}
                           </p>
-                        </div>
 
-                        <div className="space-y-1">
-                          <b className="text-text block">
-                            Último cambio de estado
-                          </b>
-                          <p className="text-text-muted">
-                            {selectedPracticaDetail.ultimo_cambio ||
-                              'sin cambios desde la primera medición'}
-                          </p>
+                          {selectedPracticaDetail.excepcion && (
+                            <div className="pt-2.5 border-t border-border/40 text-xs space-y-1">
+                              <span className="font-semibold block text-text">
+                                Excepción aprobada:{' '}
+                                {selectedPracticaDetail.excepcion.vence
+                                  ? `vence ${selectedPracticaDetail.excepcion.vence}`
+                                  : ''}
+                              </span>
+                              <p className="text-text-muted">
+                                {selectedPracticaDetail.excepcion.motivo ||
+                                  selectedPracticaDetail.excepcion.razon ||
+                                  '—'}
+                              </p>
+                            </div>
+                          )}
                         </div>
                       </div>
-                    </>
-                  ) : (
-                    <div className="space-y-2">
-                      <h3 className="text-base font-bold text-text">
-                        Detalle de la práctica
-                      </h3>
-                      <p className="text-xs text-text-muted leading-relaxed">
-                        Selecciona el nombre de una práctica en la tabla para
-                        ver por qué importa, qué hay o qué falta, su
-                        verificación y la evidencia completa.
-                      </p>
+
+                      {/* 4. POR QUÉ IMPORTA */}
+                      <div className="space-y-1.5">
+                        <span className="text-[11px] font-mono uppercase tracking-wider text-text-muted font-bold block">
+                          Por qué importa
+                        </span>
+                        <p className="text-[13px] sm:text-sm leading-relaxed text-text p-3.5 rounded-lg border border-border bg-surface-2/30">
+                          {selectedPracticaDetail.por_que || '—'}
+                        </p>
+                      </div>
+
+                      {/* 5. VERIFICACIÓN */}
+                      <div className="space-y-1.5">
+                        <span className="text-[11px] font-mono uppercase tracking-wider text-text-muted font-bold block">
+                          Verificación
+                        </span>
+                        <div className="p-3.5 rounded-lg border border-border bg-surface-2/30 text-xs sm:text-[13px] space-y-2.5 text-text">
+                          <div>
+                            <span className="font-semibold text-text-muted block text-[11px] uppercase font-mono">
+                              Cómo se comprueba
+                            </span>
+                            <span className="capitalize font-medium text-text">
+                              {selectedPracticaDetail.como_se_comprueba || '—'}
+                            </span>
+                          </div>
+                          <div>
+                            <span className="font-semibold text-text-muted block text-[11px] uppercase font-mono">
+                              Último resultado
+                            </span>
+                            <span className="font-mono text-text">
+                              {selectedPracticaDetail.fecha_revision ||
+                                activeEvaluacion?.fecha ||
+                                '—'}
+                            </span>
+                          </div>
+                          <div>
+                            <span className="font-semibold text-text-muted block text-[11px] uppercase font-mono">
+                              Evidencia completa
+                            </span>
+                            <div className="mt-1 p-2.5 rounded bg-surface border border-border font-mono text-xs leading-relaxed whitespace-pre-wrap break-words text-text">
+                              {selectedPracticaDetail.evidencia ||
+                                selectedPracticaDetail.detalle ||
+                                '—'}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* 6. ÚLTIMO CAMBIO DE ESTADO */}
+                      <div className="space-y-1.5">
+                        <span className="text-[11px] font-mono uppercase tracking-wider text-text-muted font-bold block">
+                          Último cambio de estado
+                        </span>
+                        <div className="p-3 rounded-lg border border-border bg-surface-2/30 text-xs sm:text-[13px] text-text-muted font-mono">
+                          {selectedPracticaDetail.ultimo_cambio ||
+                            'sin cambios desde la primera medición'}
+                        </div>
+                      </div>
                     </div>
-                  )}
-                </aside>
-              </div>
+                  </aside>
+                </>
+              )}
             </>
           )}
         </div>
