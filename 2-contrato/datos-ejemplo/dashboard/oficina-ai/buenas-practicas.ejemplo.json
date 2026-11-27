@@ -1,0 +1,1536 @@
+{
+ "version": 1,
+ "ejemplo": true,
+ "generado": "2026-11-26T00:00:00-05:00",
+ "ruta": "buenas-practicas",
+ "numero": 19,
+ "alcance": {
+  "id": "oficina-ai",
+  "tipo": "oficina",
+  "nombre": "Oficina Artificial Intelligence",
+  "departamento": null,
+  "repo": null
+ },
+ "titulo": "19 · Buenas prácticas LLMOps",
+ "pregunta": "¿Cuántas de las 63 prácticas cumple cada departamento y qué falta primero?",
+ "fase": "govern",
+ "clase": "accionable",
+ "estado_datos": "parcial",
+ "hoy": "2026-11-26",
+ "kpis": [
+  {
+   "id": "departamentos-medidos",
+   "etiqueta": "Departamentos medidos",
+   "valor": 1,
+   "unidad": "n",
+   "formato": "entero",
+   "estado": "neutro",
+   "detalle": "de 8; los demás, sin datos todavía"
+  },
+  {
+   "id": "cumplimiento-promedio",
+   "etiqueta": "Cumplimiento promedio",
+   "valor": 0.445,
+   "unidad": "%",
+   "formato": "porcentaje",
+   "estado": "alerta",
+   "detalle": "ponderado; excluye datos vencidos"
+  },
+  {
+   "id": "departamentos-en-rojo",
+   "etiqueta": "Departamentos en rojo",
+   "valor": 1,
+   "unidad": "n",
+   "formato": "entero",
+   "estado": "error",
+   "detalle": "obligatoria en falla o dato vencido"
+  },
+  {
+   "id": "obligatorias-en-falla",
+   "etiqueta": "Obligatorias en falla",
+   "valor": 2,
+   "unidad": "n",
+   "formato": "entero",
+   "estado": "error",
+   "detalle": "AI Engineering y LLMOps: 40, 59"
+  },
+  {
+   "id": "excepciones-por-vencer",
+   "etiqueta": "Excepciones por vencer",
+   "valor": 0,
+   "unidad": "n",
+   "formato": "entero",
+   "estado": "ok",
+   "detalle": "en 7 días o menos"
+  },
+  {
+   "id": "revision-no-al-dia",
+   "etiqueta": "Revisión no al día",
+   "valor": 0,
+   "unidad": "n",
+   "formato": "entero",
+   "estado": "ok",
+   "detalle": "última revisión hace más de 7 días"
+  }
+ ],
+ "bloques": {
+  "fuente": {
+   "catalogo": {
+    "version": "1.0.0",
+    "fuente": "Documentación/Documentación LLM y LLMOps/"
+   },
+   "nota": "Hoy solo AI Engineering está medido, con una clasificación manual del 2026-11-25 (no de un escáner). Los demás departamentos se suman cuando se midan."
+  },
+  "umbrales": {
+   "pesos": {
+    "Obligatoria": 3,
+    "Recomendada": 2,
+    "Según el proyecto": 1
+   },
+   "frescura_dias": {
+    "al_dia": 7,
+    "atrasado": 30
+   },
+   "confirmacion_manual_dias": 30,
+   "excepcion_por_vencer_dias": 7
+  },
+  "familias": [
+   {
+    "nombre": "Diseño y arquitectura",
+    "corto": "Diseño"
+   },
+   {
+    "nombre": "Prompts",
+    "corto": "Prompts"
+   },
+   {
+    "nombre": "Evaluación (evals)",
+    "corto": "Evaluación"
+   },
+   {
+    "nombre": "Observabilidad y trazabilidad",
+    "corto": "Observabilidad"
+   },
+   {
+    "nombre": "Costos y rendimiento",
+    "corto": "Costos"
+   },
+   {
+    "nombre": "Confiabilidad",
+    "corto": "Confiabilidad"
+   },
+   {
+    "nombre": "Seguridad y guardrails",
+    "corto": "Seguridad"
+   },
+   {
+    "nombre": "RAG (recuperación de documentos)",
+    "corto": "RAG"
+   },
+   {
+    "nombre": "Despliegue y ciclo de vida (CI/CD)",
+    "corto": "Despliegue"
+   },
+   {
+    "nombre": "Equipo y proceso",
+    "corto": "Equipo"
+   }
+  ],
+  "catalogo": [
+   {
+    "n": 1,
+    "nombre": "Define la tarea antes que el modelo",
+    "familia": "Diseño y arquitectura",
+    "prioridad": "Obligatoria",
+    "por_que": "Sin una definición de éxito no puedes evaluar ni saber si el sistema funciona.",
+    "corto": "Diseño"
+   },
+   {
+    "n": 2,
+    "nombre": "Empieza simple (cadena antes que agente)",
+    "familia": "Diseño y arquitectura",
+    "prioridad": "Recomendada",
+    "por_que": "Los agentes son más caros, lentos e impredecibles; empezar simple reduce errores. Hay casos que sí exigen agente.",
+    "corto": "Diseño"
+   },
+   {
+    "n": 3,
+    "nombre": "Separa la lógica del prompt",
+    "familia": "Diseño y arquitectura",
+    "prioridad": "Obligatoria",
+    "por_que": "Sin esto no puedes versionar, evaluar ni ajustar el prompt sin volver a desplegar el código.",
+    "corto": "Diseño"
+   },
+   {
+    "n": 4,
+    "nombre": "Diseña con estado explícito",
+    "familia": "Diseño y arquitectura",
+    "prioridad": "Recomendada",
+    "por_que": "Evita que los datos se pierdan o mezclen entre pasos. Imprescindible en flujos largos; irrelevante en una llamada única.",
+    "corto": "Diseño"
+   },
+   {
+    "n": 5,
+    "nombre": "Pide salidas estructuradas",
+    "familia": "Diseño y arquitectura",
+    "prioridad": "Obligatoria",
+    "por_que": "El texto libre rompe la integración con otros sistemas; un JSON validado es lo que permite automatizar.",
+    "corto": "Diseño"
+   },
+   {
+    "n": 6,
+    "nombre": "Que cada pieza haga una sola cosa",
+    "familia": "Diseño y arquitectura",
+    "prioridad": "Recomendada",
+    "por_que": "Facilita probar y depurar; en sistemas pequeños una pieza puede hacer varias cosas sin problema.",
+    "corto": "Diseño"
+   },
+   {
+    "n": 7,
+    "nombre": "Abstrae al proveedor",
+    "familia": "Diseño y arquitectura",
+    "prioridad": "Según el proyecto",
+    "por_que": "Solo vale la pena si prevés cambiar de proveedor o usar varios; si no, es complejidad extra.",
+    "corto": "Diseño"
+   },
+   {
+    "n": 8,
+    "nombre": "Versiona cada prompt",
+    "familia": "Prompts",
+    "prioridad": "Obligatoria",
+    "por_que": "Si algo empeora necesitas saber qué cambió y volver atrás rápido.",
+    "corto": "Prompts"
+   },
+   {
+    "n": 9,
+    "nombre": "Etiqueta los entornos",
+    "familia": "Prompts",
+    "prioridad": "Recomendada",
+    "por_que": "Protege producción de cambios sin probar; con un solo desarrollador puede bastar un versionado simple.",
+    "corto": "Prompts"
+   },
+   {
+    "n": 10,
+    "nombre": "Usa plantillas con variables",
+    "familia": "Prompts",
+    "prioridad": "Recomendada",
+    "por_que": "Evita errores de concatenación y permite probar el mismo prompt con datos distintos.",
+    "corto": "Prompts"
+   },
+   {
+    "n": 11,
+    "nombre": "Da ejemplos dentro del prompt (few-shot)",
+    "familia": "Prompts",
+    "prioridad": "Recomendada",
+    "por_que": "Es la forma más barata de mejorar formato y precisión; no hace falta si el modelo ya acierta.",
+    "corto": "Prompts"
+   },
+   {
+    "n": 12,
+    "nombre": "Separa instrucciones de datos",
+    "familia": "Prompts",
+    "prioridad": "Recomendada",
+    "por_que": "Es la primera barrera contra el prompt injection y la confusión de datos con órdenes, y cuesta casi nada.",
+    "corto": "Prompts"
+   },
+   {
+    "n": 13,
+    "nombre": "Documenta el porqué de cada regla",
+    "familia": "Prompts",
+    "prioridad": "Recomendada",
+    "por_que": "Mejora la obediencia del modelo y el mantenimiento, pero no bloquea el funcionamiento.",
+    "corto": "Prompts"
+   },
+   {
+    "n": 14,
+    "nombre": "Arma un dataset de evaluación (golden dataset)",
+    "familia": "Evaluación (evals)",
+    "prioridad": "Obligatoria",
+    "por_que": "Es la única forma objetiva de saber si un cambio mejora o empeora el sistema. Bastan 20 o 30 casos para empezar.",
+    "corto": "Evaluación"
+   },
+   {
+    "n": 15,
+    "nombre": "Incluye casos difíciles (edge cases)",
+    "familia": "Evaluación (evals)",
+    "prioridad": "Recomendada",
+    "por_que": "Los errores graves están en los casos raros; un dataset solo de casos fáciles da falsa confianza.",
+    "corto": "Evaluación"
+   },
+   {
+    "n": 16,
+    "nombre": "Combina tipos de evaluador",
+    "familia": "Evaluación (evals)",
+    "prioridad": "Recomendada",
+    "por_que": "Cada evaluador detecta lo que otro no ve; al inicio pueden bastar heurísticos y revisión humana.",
+    "corto": "Evaluación"
+   },
+   {
+    "n": 17,
+    "nombre": "Usa rúbricas concretas",
+    "familia": "Evaluación (evals)",
+    "prioridad": "Recomendada",
+    "por_que": "Las preguntas vagas dan notas inconsistentes; las binarias son repetibles.",
+    "corto": "Evaluación"
+   },
+   {
+    "n": 18,
+    "nombre": "Calibra al juez",
+    "familia": "Evaluación (evals)",
+    "prioridad": "Según el proyecto",
+    "por_que": "Solo aplica si usas LLM-as-a-judge.",
+    "corto": "Evaluación"
+   },
+   {
+    "n": 19,
+    "nombre": "Evalúa offline y online",
+    "familia": "Evaluación (evals)",
+    "prioridad": "Según el proyecto",
+    "por_que": "La parte offline ya la cubren la 14 y la 20; la online solo tiene sentido con tráfico real suficiente.",
+    "corto": "Evaluación"
+   },
+   {
+    "n": 20,
+    "nombre": "Pruebas de regresión en cada cambio (regression testing)",
+    "familia": "Evaluación (evals)",
+    "prioridad": "Obligatoria",
+    "por_que": "Los LLM son impredecibles: arreglar un caso suele romper otro sin que lo notes.",
+    "corto": "Evaluación"
+   },
+   {
+    "n": 21,
+    "nombre": "Evalúa la trayectoria de los agentes (trajectory evaluation)",
+    "familia": "Evaluación (evals)",
+    "prioridad": "Según el proyecto",
+    "por_que": "Solo con agentes que usan herramientas; en una cadena fija no hay trayectoria que evaluar.",
+    "corto": "Evaluación"
+   },
+   {
+    "n": 22,
+    "nombre": "Haz crecer el dataset con producción (data flywheel)",
+    "familia": "Evaluación (evals)",
+    "prioridad": "Recomendada",
+    "por_que": "Mantiene el dataset al día con los problemas reales; requiere tener tráfico.",
+    "corto": "Evaluación"
+   },
+   {
+    "n": 23,
+    "nombre": "Traza todo (tracing)",
+    "familia": "Observabilidad y trazabilidad",
+    "prioridad": "Obligatoria",
+    "por_que": "Sin trazas no puedes depurar ni explicar por qué el sistema hizo algo.",
+    "corto": "Observabilidad"
+   },
+   {
+    "n": 24,
+    "nombre": "Usa trazas anidadas (spans)",
+    "familia": "Observabilidad y trazabilidad",
+    "prioridad": "Recomendada",
+    "por_que": "Necesario para ubicar el fallo en flujos de varios pasos; en una sola llamada aporta poco.",
+    "corto": "Observabilidad"
+   },
+   {
+    "n": 25,
+    "nombre": "Agrega metadatos",
+    "familia": "Observabilidad y trazabilidad",
+    "prioridad": "Recomendada",
+    "por_que": "Permite filtrar por usuario o versión cuando algo falla, y agregarlo cuesta muy poco.",
+    "corto": "Observabilidad"
+   },
+   {
+    "n": 26,
+    "nombre": "Agrupa por sesión (sessions / threads)",
+    "familia": "Observabilidad y trazabilidad",
+    "prioridad": "Recomendada",
+    "por_que": "En conversaciones de varios turnos, sin la sesión completa no entiendes el contexto del error.",
+    "corto": "Observabilidad"
+   },
+   {
+    "n": 27,
+    "nombre": "Captura feedback del usuario (user feedback scores)",
+    "familia": "Observabilidad y trazabilidad",
+    "prioridad": "Según el proyecto",
+    "por_que": "Útil si hay un usuario final que califique o una señal de negocio medible; no siempre existe.",
+    "corto": "Observabilidad"
+   },
+   {
+    "n": 28,
+    "nombre": "Arma un dashboard de métricas clave",
+    "familia": "Observabilidad y trazabilidad",
+    "prioridad": "Recomendada",
+    "por_que": "Te avisa de los problemas antes que el usuario; en un piloto puede bastar con revisar trazas.",
+    "corto": "Observabilidad"
+   },
+   {
+    "n": 29,
+    "nombre": "Usa el modelo más barato que pase tus evals",
+    "familia": "Costos y rendimiento",
+    "prioridad": "Recomendada",
+    "por_que": "El costo crece con el uso; elegir el modelo justo evita pagar de más desde el primer día.",
+    "corto": "Costos"
+   },
+   {
+    "n": 30,
+    "nombre": "Enruta por dificultad (model routing)",
+    "familia": "Costos y rendimiento",
+    "prioridad": "Según el proyecto",
+    "por_que": "Es una optimización que solo compensa con volumen alto o costos que ya duelen.",
+    "corto": "Costos"
+   },
+   {
+    "n": 31,
+    "nombre": "Cachea",
+    "familia": "Costos y rendimiento",
+    "prioridad": "Según el proyecto",
+    "por_que": "Solo aporta si hay preguntas repetidas o prompts largos y fijos.",
+    "corto": "Costos"
+   },
+   {
+    "n": 32,
+    "nombre": "Controla el contexto (context window management)",
+    "familia": "Costos y rendimiento",
+    "prioridad": "Recomendada",
+    "por_que": "Los historiales largos encarecen y empeoran las respuestas en conversaciones extensas.",
+    "corto": "Costos"
+   },
+   {
+    "n": 33,
+    "nombre": "Pon presupuestos y alertas",
+    "familia": "Costos y rendimiento",
+    "prioridad": "Recomendada",
+    "por_que": "Un bucle o un abuso puede generar una factura enorme en pocas horas.",
+    "corto": "Costos"
+   },
+   {
+    "n": 34,
+    "nombre": "Usa streaming",
+    "familia": "Costos y rendimiento",
+    "prioridad": "Según el proyecto",
+    "por_que": "Solo en interfaces de chat con un usuario esperando; en procesos de fondo no aplica.",
+    "corto": "Costos"
+   },
+   {
+    "n": 35,
+    "nombre": "Procesa en lote lo no urgente (batch API)",
+    "familia": "Costos y rendimiento",
+    "prioridad": "Según el proyecto",
+    "por_que": "Solo para tareas masivas que no son urgentes.",
+    "corto": "Costos"
+   },
+   {
+    "n": 36,
+    "nombre": "Reintentos con espera creciente (retries + exponential backoff)",
+    "familia": "Confiabilidad",
+    "prioridad": "Obligatoria",
+    "por_que": "Las APIs de LLM fallan y tocan rate limits con frecuencia; sin reintentos el sistema se cae.",
+    "corto": "Confiabilidad"
+   },
+   {
+    "n": 37,
+    "nombre": "Ten un modelo de respaldo (fallbacks)",
+    "familia": "Confiabilidad",
+    "prioridad": "Recomendada",
+    "por_que": "Protege de caídas del proveedor; pasa a crítica si el servicio no puede detenerse.",
+    "corto": "Confiabilidad"
+   },
+   {
+    "n": 38,
+    "nombre": "Pon timeouts y máximo de pasos",
+    "familia": "Confiabilidad",
+    "prioridad": "Obligatoria",
+    "por_que": "Un agente en bucle quema dinero y deja al usuario esperando indefinidamente.",
+    "corto": "Confiabilidad"
+   },
+   {
+    "n": 39,
+    "nombre": "Valida la salida y repárala (output parsing + retry)",
+    "familia": "Confiabilidad",
+    "prioridad": "Recomendada",
+    "por_que": "Reduce los fallos de formato sin intervención humana; complementa la 5.",
+    "corto": "Confiabilidad"
+   },
+   {
+    "n": 40,
+    "nombre": "Fija la versión del modelo (model pinning)",
+    "familia": "Confiabilidad",
+    "prioridad": "Obligatoria",
+    "por_que": "Si el proveedor actualiza el modelo, tu sistema cambia de comportamiento sin que hayas tocado nada.",
+    "corto": "Confiabilidad"
+   },
+   {
+    "n": 41,
+    "nombre": "Degrada con gracia (graceful degradation)",
+    "familia": "Confiabilidad",
+    "prioridad": "Recomendada",
+    "por_que": "El usuario nunca debe quedarse sin respuesta; muy importante cuando hay usuarios finales.",
+    "corto": "Confiabilidad"
+   },
+   {
+    "n": 42,
+    "nombre": "Defiéndete del prompt injection",
+    "familia": "Seguridad y guardrails",
+    "prioridad": "Obligatoria",
+    "por_que": "Cualquier texto externo puede traer órdenes maliciosas; es el ataque más común contra sistemas con LLM.",
+    "corto": "Seguridad"
+   },
+   {
+    "n": 43,
+    "nombre": "Mínimo privilegio en herramientas",
+    "familia": "Seguridad y guardrails",
+    "prioridad": "Obligatoria",
+    "por_que": "Limita el daño máximo si el agente se equivoca o lo manipulan.",
+    "corto": "Seguridad"
+   },
+   {
+    "n": 44,
+    "nombre": "Humano en el bucle para acciones sensibles (human-in-the-loop)",
+    "familia": "Seguridad y guardrails",
+    "prioridad": "Obligatoria",
+    "por_que": "Obligatoria si el agente ejecuta acciones: una alucinación al cobrar, borrar o enviar no tiene vuelta atrás.",
+    "corto": "Seguridad"
+   },
+   {
+    "n": 45,
+    "nombre": "Filtra entrada y salida (input/output guardrails)",
+    "familia": "Seguridad y guardrails",
+    "prioridad": "Recomendada",
+    "por_que": "Protege datos y reputación; pasa a obligatoria si el sistema es público o maneja datos personales.",
+    "corto": "Seguridad"
+   },
+   {
+    "n": 46,
+    "nombre": "Protege datos sensibles en las trazas (masking / redaction)",
+    "familia": "Seguridad y guardrails",
+    "prioridad": "Obligatoria",
+    "por_que": "Las trazas guardan conversaciones completas; sin enmascarar expones datos personales e incumples la protección de datos (según la normativa que aplique).",
+    "corto": "Seguridad"
+   },
+   {
+    "n": 47,
+    "nombre": "Gestiona bien los secretos",
+    "familia": "Seguridad y guardrails",
+    "prioridad": "Obligatoria",
+    "por_que": "Una API key filtrada en un repositorio se usa en minutos y genera costos o fuga de datos.",
+    "corto": "Seguridad"
+   },
+   {
+    "n": 48,
+    "nombre": "Haz red teaming",
+    "familia": "Seguridad y guardrails",
+    "prioridad": "Según el proyecto",
+    "por_que": "Pasa a obligatoria si el agente es público o toca datos sensibles; en herramientas internas bastan pruebas básicas.",
+    "corto": "Seguridad"
+   },
+   {
+    "n": 49,
+    "nombre": "Evalúa la recuperación por separado de la generación",
+    "familia": "RAG (recuperación de documentos)",
+    "prioridad": "Según el proyecto",
+    "por_que": "Solo con RAG, y ahí es obligatoria: sin separarlas no sabes si el fallo está en la búsqueda o en la redacción.",
+    "corto": "RAG"
+   },
+   {
+    "n": 50,
+    "nombre": "Cuida el chunking",
+    "familia": "RAG (recuperación de documentos)",
+    "prioridad": "Según el proyecto",
+    "por_que": "Solo con RAG: el chunking es lo que más afecta la calidad de la búsqueda.",
+    "corto": "RAG"
+   },
+   {
+    "n": 51,
+    "nombre": "Mide la fidelidad (faithfulness / groundedness)",
+    "familia": "RAG (recuperación de documentos)",
+    "prioridad": "Según el proyecto",
+    "por_que": "Solo con RAG, y ahí es obligatoria: una alucinación con apariencia de fuente es el error más peligroso.",
+    "corto": "RAG"
+   },
+   {
+    "n": 52,
+    "nombre": "Mantén el índice actualizado",
+    "familia": "RAG (recuperación de documentos)",
+    "prioridad": "Según el proyecto",
+    "por_que": "Solo con RAG: un índice viejo responde con información desactualizada.",
+    "corto": "RAG"
+   },
+   {
+    "n": 53,
+    "nombre": "Cita las fuentes en la respuesta",
+    "familia": "RAG (recuperación de documentos)",
+    "prioridad": "Según el proyecto",
+    "por_que": "Solo con RAG: permite verificar la respuesta; importante en temas legales o técnicos.",
+    "corto": "RAG"
+   },
+   {
+    "n": 54,
+    "nombre": "Integración continua para LLM",
+    "familia": "Despliegue y ciclo de vida (CI/CD)",
+    "prioridad": "Recomendada",
+    "por_que": "Automatiza la regresión (20) para que no dependa de acordarse; con un solo desarrollador se puede correr a mano.",
+    "corto": "Despliegue"
+   },
+   {
+    "n": 55,
+    "nombre": "Despliegue gradual (canary / A/B testing)",
+    "familia": "Despliegue y ciclo de vida (CI/CD)",
+    "prioridad": "Según el proyecto",
+    "por_que": "Requiere tráfico alto para que la comparación entre versiones sea significativa.",
+    "corto": "Despliegue"
+   },
+   {
+    "n": 56,
+    "nombre": "Separa los entornos",
+    "familia": "Despliegue y ciclo de vida (CI/CD)",
+    "prioridad": "Obligatoria",
+    "por_que": "Probar en producción con datos reales de usuarios es un riesgo directo.",
+    "corto": "Despliegue"
+   },
+   {
+    "n": 57,
+    "nombre": "Versiona todo junto (reproducibility)",
+    "familia": "Despliegue y ciclo de vida (CI/CD)",
+    "prioridad": "Recomendada",
+    "por_que": "Necesario para auditar y reproducir errores; crítico cuando hay obligaciones contractuales.",
+    "corto": "Despliegue"
+   },
+   {
+    "n": 58,
+    "nombre": "Vigila la deriva (drift monitoring)",
+    "familia": "Despliegue y ciclo de vida (CI/CD)",
+    "prioridad": "Según el proyecto",
+    "por_que": "Solo tiene sentido con tráfico continuo durante meses.",
+    "corto": "Despliegue"
+   },
+   {
+    "n": 59,
+    "nombre": "Revisa trazas reales cada semana (error analysis)",
+    "familia": "Equipo y proceso",
+    "prioridad": "Obligatoria",
+    "por_que": "Ahí aparecen los errores que ningún eval anticipó.",
+    "corto": "Equipo"
+   },
+   {
+    "n": 60,
+    "nombre": "Clasifica los errores por tipo",
+    "familia": "Equipo y proceso",
+    "prioridad": "Recomendada",
+    "por_que": "Ordena la mejora atacando primero lo más frecuente.",
+    "corto": "Equipo"
+   },
+   {
+    "n": 61,
+    "nombre": "Documenta las decisiones",
+    "familia": "Equipo y proceso",
+    "prioridad": "Según el proyecto",
+    "por_que": "Depende del tamaño del equipo; vital cuando hay varias personas o el proyecto dura mucho.",
+    "corto": "Equipo"
+   },
+   {
+    "n": 62,
+    "nombre": "Define dueños",
+    "familia": "Equipo y proceso",
+    "prioridad": "Según el proyecto",
+    "por_que": "En un equipo de dos los dueños son implícitos; se vuelve necesario cuando el equipo crece.",
+    "corto": "Equipo"
+   },
+   {
+    "n": 63,
+    "nombre": "Mide el impacto de negocio, no solo métricas técnicas",
+    "familia": "Equipo y proceso",
+    "prioridad": "Recomendada",
+    "por_que": "El valor se mide en resultados de negocio; sin esta métrica es difícil justificar el proyecto.",
+    "corto": "Equipo"
+   }
+  ],
+  "departamentos": [
+   {
+    "id": "ai-engineering",
+    "nombre": "AI Engineering y LLMOps",
+    "estado": "medido",
+    "estado_global": "rojo",
+    "etiqueta_global": "En rojo",
+    "cumplimiento": 0.445,
+    "fecha": "2026-11-25",
+    "via": "manual",
+    "dias": 1,
+    "frescura": {
+     "id": "al-dia",
+     "etiqueta": "Al día · 1 d"
+    },
+    "resumen": {
+     "cumple": 26,
+     "parcial": 20,
+     "falla": 12,
+     "no-aplica": 5
+    },
+    "obligatorias": {
+     "total": 17,
+     "cumple": 8,
+     "parcial": 7,
+     "falla": 2,
+     "no-aplica": 0
+    },
+    "obligatorias_en_falla": [
+     40,
+     59
+    ],
+    "excepciones_activas": 0,
+    "excepciones_por_vencer": 0,
+    "pendientes": 0,
+    "ruta": {
+     "route": "buenas-practicas",
+     "departamento": "ai-engineering"
+    }
+   },
+   {
+    "id": "frontend-ux",
+    "nombre": "Frontend y UX",
+    "estado": "sin-datos",
+    "estado_global": "sin-datos",
+    "etiqueta_global": "Sin datos todavía",
+    "cumplimiento": null,
+    "fecha": null,
+    "via": null,
+    "dias": null,
+    "frescura": null,
+    "resumen": null,
+    "obligatorias_en_falla": [],
+    "excepciones_activas": null,
+    "excepciones_por_vencer": null,
+    "pendientes": null,
+    "ruta": {
+     "route": "buenas-practicas",
+     "departamento": "frontend-ux"
+    }
+   },
+   {
+    "id": "backend-apis",
+    "nombre": "Backend y APIs",
+    "estado": "sin-datos",
+    "estado_global": "sin-datos",
+    "etiqueta_global": "Sin datos todavía",
+    "cumplimiento": null,
+    "fecha": null,
+    "via": null,
+    "dias": null,
+    "frescura": null,
+    "resumen": null,
+    "obligatorias_en_falla": [],
+    "excepciones_activas": null,
+    "excepciones_por_vencer": null,
+    "pendientes": null,
+    "ruta": {
+     "route": "buenas-practicas",
+     "departamento": "backend-apis"
+    }
+   },
+   {
+    "id": "datos-sql",
+    "nombre": "Datos y SQL",
+    "estado": "sin-datos",
+    "estado_global": "sin-datos",
+    "etiqueta_global": "Sin datos todavía",
+    "cumplimiento": null,
+    "fecha": null,
+    "via": null,
+    "dias": null,
+    "frescura": null,
+    "resumen": null,
+    "obligatorias_en_falla": [],
+    "excepciones_activas": null,
+    "excepciones_por_vencer": null,
+    "pendientes": null,
+    "ruta": {
+     "route": "buenas-practicas",
+     "departamento": "datos-sql"
+    }
+   },
+   {
+    "id": "marketing-digital",
+    "nombre": "Marketing digital",
+    "estado": "sin-datos",
+    "estado_global": "sin-datos",
+    "etiqueta_global": "Sin datos todavía",
+    "cumplimiento": null,
+    "fecha": null,
+    "via": null,
+    "dias": null,
+    "frescura": null,
+    "resumen": null,
+    "obligatorias_en_falla": [],
+    "excepciones_activas": null,
+    "excepciones_por_vencer": null,
+    "pendientes": null,
+    "ruta": {
+     "route": "buenas-practicas",
+     "departamento": "marketing-digital"
+    }
+   },
+   {
+    "id": "recepcion-triaje",
+    "nombre": "Recepción y triaje",
+    "estado": "sin-datos",
+    "estado_global": "sin-datos",
+    "etiqueta_global": "Sin datos todavía",
+    "cumplimiento": null,
+    "fecha": null,
+    "via": null,
+    "dias": null,
+    "frescura": null,
+    "resumen": null,
+    "obligatorias_en_falla": [],
+    "excepciones_activas": null,
+    "excepciones_por_vencer": null,
+    "pendientes": null,
+    "ruta": {
+     "route": "buenas-practicas",
+     "departamento": "recepcion-triaje"
+    }
+   },
+   {
+    "id": "costos-eficiencia",
+    "nombre": "Costos y eficiencia",
+    "estado": "sin-datos",
+    "estado_global": "sin-datos",
+    "etiqueta_global": "Sin datos todavía",
+    "cumplimiento": null,
+    "fecha": null,
+    "via": null,
+    "dias": null,
+    "frescura": null,
+    "resumen": null,
+    "obligatorias_en_falla": [],
+    "excepciones_activas": null,
+    "excepciones_por_vencer": null,
+    "pendientes": null,
+    "ruta": {
+     "route": "buenas-practicas",
+     "departamento": "costos-eficiencia"
+    }
+   },
+   {
+    "id": "devops-cloud",
+    "nombre": "DevOps y LLMOps de producción",
+    "estado": "sin-datos",
+    "estado_global": "sin-datos",
+    "etiqueta_global": "Sin datos todavía",
+    "cumplimiento": null,
+    "fecha": null,
+    "via": null,
+    "dias": null,
+    "frescura": null,
+    "resumen": null,
+    "obligatorias_en_falla": [],
+    "excepciones_activas": null,
+    "excepciones_por_vencer": null,
+    "pendientes": null,
+    "ruta": {
+     "route": "buenas-practicas",
+     "departamento": "devops-cloud"
+    }
+   }
+  ],
+  "evaluaciones": {
+   "ai-engineering": {
+    "fecha": "2026-11-25",
+    "via": "manual",
+    "nota": "Clasificación manual del 2026-11-25, no de un escáner. Cumple = la pieza existe; sin corridas reales nada está probado.",
+    "origen": "Documentación/Estado de construcción/llmops-63-practicas-en-la-oficina_2026-11-25.md",
+    "historial": [
+     {
+      "fecha": "2026-11-25",
+      "cumplimiento": 0.445
+     }
+    ],
+    "que_resolver_primero": [
+     {
+      "orden": 1,
+      "practicas": [
+       40
+      ],
+      "accion": "Fijar la versión exacta del modelo en las fichas",
+      "junto_con": "A91"
+     },
+     {
+      "orden": 2,
+      "practicas": [
+       8,
+       9,
+       56,
+       57
+      ],
+      "accion": "Construir la política de versiones A91"
+     },
+     {
+      "orden": 3,
+      "practicas": [
+       36
+      ],
+      "accion": "Reintento del paso (P37)"
+     },
+     {
+      "orden": 4,
+      "practicas": [
+       14,
+       19,
+       29,
+       30,
+       59
+      ],
+      "accion": "Primera corrida real de AI Engineering"
+     },
+     {
+      "orden": 5,
+      "practicas": [
+       20,
+       54
+      ],
+      "accion": "Regresión en el pipeline cuando haya línea base"
+     }
+    ],
+    "familias": [
+     {
+      "nombre": "Diseño y arquitectura",
+      "corto": "Diseño",
+      "total": 7,
+      "cumple": 6,
+      "parcial": 0,
+      "falla": 0,
+      "no-aplica": 1,
+      "excepcion": 0,
+      "pendiente": 0
+     },
+     {
+      "nombre": "Prompts",
+      "corto": "Prompts",
+      "total": 6,
+      "cumple": 2,
+      "parcial": 3,
+      "falla": 1,
+      "no-aplica": 0,
+      "excepcion": 0,
+      "pendiente": 0
+     },
+     {
+      "nombre": "Evaluación (evals)",
+      "corto": "Evaluación",
+      "total": 9,
+      "cumple": 2,
+      "parcial": 3,
+      "falla": 4,
+      "no-aplica": 0,
+      "excepcion": 0,
+      "pendiente": 0
+     },
+     {
+      "nombre": "Observabilidad y trazabilidad",
+      "corto": "Observabilidad",
+      "total": 6,
+      "cumple": 3,
+      "parcial": 3,
+      "falla": 0,
+      "no-aplica": 0,
+      "excepcion": 0,
+      "pendiente": 0
+     },
+     {
+      "nombre": "Costos y rendimiento",
+      "corto": "Costos",
+      "total": 7,
+      "cumple": 2,
+      "parcial": 3,
+      "falla": 0,
+      "no-aplica": 2,
+      "excepcion": 0,
+      "pendiente": 0
+     },
+     {
+      "nombre": "Confiabilidad",
+      "corto": "Confiabilidad",
+      "total": 6,
+      "cumple": 2,
+      "parcial": 2,
+      "falla": 2,
+      "no-aplica": 0,
+      "excepcion": 0,
+      "pendiente": 0
+     },
+     {
+      "nombre": "Seguridad y guardrails",
+      "corto": "Seguridad",
+      "total": 7,
+      "cumple": 3,
+      "parcial": 3,
+      "falla": 1,
+      "no-aplica": 0,
+      "excepcion": 0,
+      "pendiente": 0
+     },
+     {
+      "nombre": "RAG (recuperación de documentos)",
+      "corto": "RAG",
+      "total": 5,
+      "cumple": 4,
+      "parcial": 0,
+      "falla": 1,
+      "no-aplica": 0,
+      "excepcion": 0,
+      "pendiente": 0
+     },
+     {
+      "nombre": "Despliegue y ciclo de vida (CI/CD)",
+      "corto": "Despliegue",
+      "total": 5,
+      "cumple": 0,
+      "parcial": 3,
+      "falla": 0,
+      "no-aplica": 2,
+      "excepcion": 0,
+      "pendiente": 0
+     },
+     {
+      "nombre": "Equipo y proceso",
+      "corto": "Equipo",
+      "total": 5,
+      "cumple": 2,
+      "parcial": 0,
+      "falla": 3,
+      "no-aplica": 0,
+      "excepcion": 0,
+      "pendiente": 0
+     }
+    ],
+    "practicas": [
+     {
+      "n": 1,
+      "estado": "cumple",
+      "estado_original": "cumple",
+      "como_se_comprueba": "código",
+      "detalle": "`criterios-de-exito.md` del piso y los casos con su resultado esperado",
+      "excepcion": null
+     },
+     {
+      "n": 2,
+      "estado": "cumple",
+      "estado_original": "cumple",
+      "como_se_comprueba": "manual",
+      "detalle": "Regla 2 del piso: código antes que un modelo, un agente antes que varios",
+      "excepcion": null
+     },
+     {
+      "n": 3,
+      "estado": "cumple",
+      "estado_original": "cumple",
+      "como_se_comprueba": "código",
+      "detalle": "Las instrucciones viven en fichas `.md`, separadas del motor",
+      "excepcion": null
+     },
+     {
+      "n": 4,
+      "estado": "cumple",
+      "estado_original": "cumple",
+      "como_se_comprueba": "código",
+      "detalle": "Estado del motor y grafo con pasos, vueltas y aprobaciones",
+      "excepcion": null
+     },
+     {
+      "n": 5,
+      "estado": "cumple",
+      "estado_original": "cumple",
+      "como_se_comprueba": "código",
+      "detalle": "El ejecutor exige una salida con esquema JSON (`ESQUEMA_RESULTADO`)",
+      "excepcion": null
+     },
+     {
+      "n": 6,
+      "estado": "cumple",
+      "estado_original": "cumple",
+      "como_se_comprueba": "manual",
+      "detalle": "Un agente por rol; 17 pasos en el grafo",
+      "excepcion": null
+     },
+     {
+      "n": 7,
+      "estado": "no-aplica",
+      "estado_original": "no-aplica",
+      "como_se_comprueba": null,
+      "detalle": "Solo Claude por decisión del proyecto; no se prevé cambiar de proveedor",
+      "excepcion": null
+     },
+     {
+      "n": 8,
+      "estado": "parcial",
+      "estado_original": "parcial",
+      "como_se_comprueba": "código",
+      "detalle": "Fichas con versión y registro de aprobaciones; falta construir la política A91",
+      "excepcion": null
+     },
+     {
+      "n": 9,
+      "estado": "parcial",
+      "estado_original": "parcial",
+      "como_se_comprueba": "código",
+      "detalle": "A91 separa corridas de prueba y reales; falta construirla",
+      "excepcion": null
+     },
+     {
+      "n": 10,
+      "estado": "cumple",
+      "estado_original": "cumple",
+      "como_se_comprueba": "código",
+      "detalle": "El ejecutor arma el mensaje del paso con datos variables sobre una ficha fija",
+      "excepcion": null
+     },
+     {
+      "n": 11,
+      "estado": "falla",
+      "estado_original": "falla",
+      "como_se_comprueba": "manual",
+      "detalle": "Las fichas no traen ejemplos de salida (por revisar si hacen falta)",
+      "excepcion": null
+     },
+     {
+      "n": 12,
+      "estado": "parcial",
+      "estado_original": "parcial",
+      "como_se_comprueba": "manual",
+      "detalle": "Lo externo entra como dato; sin delimitadores ni detector",
+      "excepcion": null
+     },
+     {
+      "n": 13,
+      "estado": "cumple",
+      "estado_original": "cumple",
+      "como_se_comprueba": "manual",
+      "detalle": "Cada regla y decisión lleva su motivo (`DECISIONES.md`, reglas del piso)",
+      "excepcion": null
+     },
+     {
+      "n": 14,
+      "estado": "parcial",
+      "estado_original": "parcial",
+      "como_se_comprueba": "plataforma propia",
+      "detalle": "Golden del RAG (0,812) y 4 casos de AI Engineering; falta que cada piso tenga su examen",
+      "excepcion": null
+     },
+     {
+      "n": 15,
+      "estado": "falla",
+      "estado_original": "falla",
+      "como_se_comprueba": "plataforma propia",
+      "detalle": "Los casos no incluyen casos difíciles",
+      "excepcion": null
+     },
+     {
+      "n": 16,
+      "estado": "cumple",
+      "estado_original": "cumple",
+      "como_se_comprueba": "código",
+      "detalle": "Rúbricas con criterios por código y por juez",
+      "excepcion": null
+     },
+     {
+      "n": 17,
+      "estado": "cumple",
+      "estado_original": "cumple",
+      "como_se_comprueba": "manual",
+      "detalle": "87 criterios concretos en AI Engineering",
+      "excepcion": null
+     },
+     {
+      "n": 18,
+      "estado": "falla",
+      "estado_original": "falla",
+      "como_se_comprueba": "plataforma propia",
+      "detalle": "Juez sin calibrar con anotaciones de Juanse",
+      "excepcion": null
+     },
+     {
+      "n": 19,
+      "estado": "parcial",
+      "estado_original": "parcial",
+      "como_se_comprueba": "plataforma propia",
+      "detalle": "Offline: examen y comparador; online: no hay corridas reales",
+      "excepcion": null
+     },
+     {
+      "n": 20,
+      "estado": "parcial",
+      "estado_original": "parcial",
+      "como_se_comprueba": "código",
+      "detalle": "Comparador de regresión existe, pero no corre en cada cambio ni en el pipeline",
+      "excepcion": null
+     },
+     {
+      "n": 21,
+      "estado": "falla",
+      "estado_original": "falla",
+      "como_se_comprueba": "plataforma propia",
+      "detalle": "El grafo y las trazas existen; nadie evalúa la trayectoria",
+      "excepcion": null
+     },
+     {
+      "n": 22,
+      "estado": "falla",
+      "estado_original": "falla",
+      "como_se_comprueba": "plataforma propia",
+      "detalle": "Convertir fallas en casos es P39, aplazado",
+      "excepcion": null
+     },
+     {
+      "n": 23,
+      "estado": "cumple",
+      "estado_original": "cumple",
+      "como_se_comprueba": "plataforma propia",
+      "detalle": "Motor de trazas desde el primer agente (A37)",
+      "excepcion": null
+     },
+     {
+      "n": 24,
+      "estado": "parcial",
+      "estado_original": "parcial",
+      "como_se_comprueba": "plataforma propia",
+      "detalle": "Trazas por paso; sin anidar llamadas dentro de un paso",
+      "excepcion": null
+     },
+     {
+      "n": 25,
+      "estado": "cumple",
+      "estado_original": "cumple",
+      "como_se_comprueba": "plataforma propia",
+      "detalle": "Oficina, orquestación, corrida, versión y huella de lo usado",
+      "excepcion": null
+     },
+     {
+      "n": 26,
+      "estado": "cumple",
+      "estado_original": "cumple",
+      "como_se_comprueba": "plataforma propia",
+      "detalle": "Las trazas se agrupan por corrida",
+      "excepcion": null
+     },
+     {
+      "n": 27,
+      "estado": "parcial",
+      "estado_original": "parcial",
+      "como_se_comprueba": "manual",
+      "detalle": "La aprobación de Juanse es la señal; no se guarda como calificación",
+      "excepcion": null
+     },
+     {
+      "n": 28,
+      "estado": "parcial",
+      "estado_original": "parcial",
+      "como_se_comprueba": "manual",
+      "detalle": "Dashboards dibujados; casi todos con datos de ejemplo",
+      "excepcion": null
+     },
+     {
+      "n": 29,
+      "estado": "parcial",
+      "estado_original": "parcial",
+      "como_se_comprueba": "código",
+      "detalle": "Tabla de modelos; sin evidencia de corridas",
+      "excepcion": null
+     },
+     {
+      "n": 30,
+      "estado": "parcial",
+      "estado_original": "parcial",
+      "como_se_comprueba": "código",
+      "detalle": "Router en sombra: decide y anota, sin datos reales",
+      "excepcion": null
+     },
+     {
+      "n": 31,
+      "estado": "cumple",
+      "estado_original": "cumple",
+      "como_se_comprueba": "plataforma propia",
+      "detalle": "Claude Code cachea solo",
+      "excepcion": null
+     },
+     {
+      "n": 32,
+      "estado": "cumple",
+      "estado_original": "cumple",
+      "como_se_comprueba": "código",
+      "detalle": "Tope de instrucciones fijas (24.000 caracteres) y tokens por llamada",
+      "excepcion": null
+     },
+     {
+      "n": 33,
+      "estado": "parcial",
+      "estado_original": "parcial",
+      "como_se_comprueba": "código",
+      "detalle": "Topes por llamada, paso y corrida; presupuesto de 2.000 USD sin unir (PR #90); sin alertas (P40)",
+      "excepcion": null
+     },
+     {
+      "n": 34,
+      "estado": "no-aplica",
+      "estado_original": "no-aplica",
+      "como_se_comprueba": null,
+      "detalle": "No hay usuario esperando la respuesta en tiempo real",
+      "excepcion": null
+     },
+     {
+      "n": 35,
+      "estado": "no-aplica",
+      "estado_original": "no-aplica",
+      "como_se_comprueba": null,
+      "detalle": "Las corridas no usan la API por lotes",
+      "excepcion": null
+     },
+     {
+      "n": 36,
+      "estado": "parcial",
+      "estado_original": "parcial",
+      "como_se_comprueba": "código",
+      "detalle": "Claude Code reintenta la llamada; falta reintentar el paso (P37)",
+      "excepcion": null
+     },
+     {
+      "n": 37,
+      "estado": "falla",
+      "estado_original": "falla",
+      "como_se_comprueba": "código",
+      "detalle": "Sin modelo de respaldo",
+      "excepcion": null
+     },
+     {
+      "n": 38,
+      "estado": "cumple",
+      "estado_original": "cumple",
+      "como_se_comprueba": "código",
+      "detalle": "Tiempo por paso, máximo de turnos y vueltas",
+      "excepcion": null
+     },
+     {
+      "n": 39,
+      "estado": "cumple",
+      "estado_original": "cumple",
+      "como_se_comprueba": "código",
+      "detalle": "Esquema validado y vuelta de corrección cuando el revisor encuentra fallas",
+      "excepcion": null
+     },
+     {
+      "n": 40,
+      "estado": "falla",
+      "estado_original": "falla",
+      "como_se_comprueba": "código",
+      "detalle": "Las fichas usan el alias `opus` o `sonnet`, no una versión fija",
+      "excepcion": null
+     },
+     {
+      "n": 41,
+      "estado": "parcial",
+      "estado_original": "parcial",
+      "como_se_comprueba": "código",
+      "detalle": "Pausa y `--reanudar`; sin respuesta alternativa",
+      "excepcion": null
+     },
+     {
+      "n": 42,
+      "estado": "parcial",
+      "estado_original": "parcial",
+      "como_se_comprueba": "manual",
+      "detalle": "Repositorios de Juanse de confianza (A32); sin detector para repositorios ajenos",
+      "excepcion": null
+     },
+     {
+      "n": 43,
+      "estado": "cumple",
+      "estado_original": "cumple",
+      "como_se_comprueba": "código",
+      "detalle": "Permisos por rol y guardia que niega lo no permitido",
+      "excepcion": null
+     },
+     {
+      "n": 44,
+      "estado": "cumple",
+      "estado_original": "cumple",
+      "como_se_comprueba": "código",
+      "detalle": "Aprobación de Juanse antes de aplicar y puertas en el grafo",
+      "excepcion": null
+     },
+     {
+      "n": 45,
+      "estado": "parcial",
+      "estado_original": "parcial",
+      "como_se_comprueba": "código",
+      "detalle": "Guardia de herramientas sí; filtro de salida no (P43)",
+      "excepcion": null
+     },
+     {
+      "n": 46,
+      "estado": "parcial",
+      "estado_original": "parcial",
+      "como_se_comprueba": "código",
+      "detalle": "Secretos tapados en las trazas; datos personales no (P41)",
+      "excepcion": null
+     },
+     {
+      "n": 47,
+      "estado": "cumple",
+      "estado_original": "cumple",
+      "como_se_comprueba": "código",
+      "detalle": "Guardia niega `.env`, entorno mínimo (P42) y escáner de claves en el pipeline",
+      "excepcion": null
+     },
+     {
+      "n": 48,
+      "estado": "falla",
+      "estado_original": "falla",
+      "como_se_comprueba": "manual",
+      "detalle": "Sin pruebas de ataque",
+      "excepcion": null
+     },
+     {
+      "n": 49,
+      "estado": "cumple",
+      "estado_original": "cumple",
+      "como_se_comprueba": "plataforma propia",
+      "detalle": "Acierto de recuperación medido aparte con su golden",
+      "excepcion": null
+     },
+     {
+      "n": 50,
+      "estado": "cumple",
+      "estado_original": "cumple",
+      "como_se_comprueba": "código",
+      "detalle": "Troceo definido en el indexador",
+      "excepcion": null
+     },
+     {
+      "n": 51,
+      "estado": "falla",
+      "estado_original": "falla",
+      "como_se_comprueba": "plataforma propia",
+      "detalle": "No se mide la fidelidad de las respuestas",
+      "excepcion": null
+     },
+     {
+      "n": 52,
+      "estado": "cumple",
+      "estado_original": "cumple",
+      "como_se_comprueba": "código",
+      "detalle": "Indexación incremental",
+      "excepcion": null
+     },
+     {
+      "n": 53,
+      "estado": "cumple",
+      "estado_original": "cumple",
+      "como_se_comprueba": "manual",
+      "detalle": "Regla 6: citar `archivo#sección`",
+      "excepcion": null
+     },
+     {
+      "n": 54,
+      "estado": "parcial",
+      "estado_original": "parcial",
+      "como_se_comprueba": "código",
+      "detalle": "Pipeline con pruebas, zonas, claves y compilación; sin evals",
+      "excepcion": null
+     },
+     {
+      "n": 55,
+      "estado": "no-aplica",
+      "estado_original": "no-aplica",
+      "como_se_comprueba": null,
+      "detalle": "No hay producción con usuarios",
+      "excepcion": null
+     },
+     {
+      "n": 56,
+      "estado": "parcial",
+      "estado_original": "parcial",
+      "como_se_comprueba": "código",
+      "detalle": "Copia de trabajo aislada por corrida; prueba y real se separan con A91",
+      "excepcion": null
+     },
+     {
+      "n": 57,
+      "estado": "parcial",
+      "estado_original": "parcial",
+      "como_se_comprueba": "código",
+      "detalle": "La traza anota versión y huella; falta A91 para reproducir",
+      "excepcion": null
+     },
+     {
+      "n": 58,
+      "estado": "no-aplica",
+      "estado_original": "no-aplica",
+      "como_se_comprueba": null,
+      "detalle": "No hay producción que vigilar",
+      "excepcion": null
+     },
+     {
+      "n": 59,
+      "estado": "falla",
+      "estado_original": "falla",
+      "como_se_comprueba": "manual",
+      "detalle": "No hay corridas reales que revisar",
+      "excepcion": null
+     },
+     {
+      "n": 60,
+      "estado": "falla",
+      "estado_original": "falla",
+      "como_se_comprueba": "manual",
+      "detalle": "Sin clasificación de errores",
+      "excepcion": null
+     },
+     {
+      "n": 61,
+      "estado": "cumple",
+      "estado_original": "cumple",
+      "como_se_comprueba": "manual",
+      "detalle": "`DECISIONES.md` y `NOTAS.md`",
+      "excepcion": null
+     },
+     {
+      "n": 62,
+      "estado": "cumple",
+      "estado_original": "cumple",
+      "como_se_comprueba": "manual",
+      "detalle": "Cada punto del checklist tiene dueño (A39)",
+      "excepcion": null
+     },
+     {
+      "n": 63,
+      "estado": "falla",
+      "estado_original": "falla",
+      "como_se_comprueba": "manual",
+      "detalle": "No se mide el impacto",
+      "excepcion": null
+     }
+    ],
+    "excepciones": []
+   }
+  },
+  "alertas": [
+   {
+    "orden": 0,
+    "tipo": "falla",
+    "departamento": "ai-engineering",
+    "practica": 40,
+    "titulo": "AI Engineering y LLMOps: obligatoria 40 en falla",
+    "detalle": "Fija la versión del modelo (model pinning). Las fichas usan el alias `opus` o `sonnet`, no una versión fija"
+   },
+   {
+    "orden": 0,
+    "tipo": "falla",
+    "departamento": "ai-engineering",
+    "practica": 59,
+    "titulo": "AI Engineering y LLMOps: obligatoria 59 en falla",
+    "detalle": "Revisa trazas reales cada semana (error analysis). No hay corridas reales que revisar"
+   }
+  ],
+  "excepciones": [],
+  "repositorios": {
+   "estado": "sin-datos",
+   "nota": "Los repositorios externos se suman en el alcance Proyectos cuando corran con la oficina; sus trazas y su evaluación viven en su propio repositorio (A46) y aquí llegan solo las cifras."
+  }
+ }
+}
