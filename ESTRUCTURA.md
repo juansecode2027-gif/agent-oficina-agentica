@@ -1,6 +1,6 @@
 # Estructura del proyecto — Oficina agéntica DevMinus Dubái
 
-**Avance:** 56 de 86 carpetas con contenido.
+**Avance:** 57 de 86 carpetas con contenido.
 
 Generado por `scripts/estructura.py`. No editar a mano: se sobrescribe.
 
@@ -12,7 +12,7 @@ Generado por `scripts/estructura.py`. No editar a mano: se sobrescribe.
 | ⬜ | `1-gemini/visual/entorno/` | Burj Khalifa de fondo, Burj Al Arab en el mar, helipuerto, plaza y parqueaderos (dueño y socios, y agentes) |
 | ⬜ | `1-gemini/visual/pisos/` | Un módulo por piso; la lista de pisos sale de 2-contrato/estructura-edificio.json, nunca escrita a mano |
 | ⬜ | `1-gemini/visual/personajes/` | Agentes con sastrería italiana, avatar del CEO y maletín del repositorio |
-| ⬜ | `1-gemini/visual/ui/` | HUD de vidrio, pantalla de aprobación, burbujas de pregunta y paneles de los cuartos técnicos |
+| ✅ | `1-gemini/visual/ui/` | HUD de vidrio, pantalla de aprobación, burbujas de pregunta y paneles de los cuartos técnicos |
 | ⬜ | `1-gemini/visual/versiones/` | Cada entrega de Gemini guardada como versión, con copia del original antes de reemplazar |
 | ✅ | `1-gemini/visual/app/` | App visual de Gemini (Vite + Three.js), con su propio package.json. Se corre con npm run dev dentro de esta carpeta |
 | ✅ | `2-contrato/` | Único punto de encuentro entre Gemini y Claude. Cambia solo con aprobación de los dueños |
