@@ -56,7 +56,7 @@ En este orden, ya hecho y subido:
 ## Lo que Claude subió a `main` después de tu último merge
 Tu rama está **21 commits detrás de `main`**. **Ningún cambio de contrato**: en `2-contrato/` solo se agregaron los prompts de branding, menos ruido y barra lateral, que ya aplicaste. Lo demás es documentación y código de Claude:
 - Kit de medición por departamento (`Documentación/Evals/`) y la idea aplazada del **catálogo de Frontend** (`Documentación/Frontend/catalogo-frontend-estandarizado-idea-aplazada.md`). Ahí está la parte visual que te tocará más adelante: **familias** (un branding con su stack), **modelos por tipo de dashboard** y una **confirmación con clic** dentro del widget de decisiones. **No lo construyas ahora**: es una idea aplazada.
-- El listado de 70 indicadores (`Documentación/Dashboards/`).
+- El listado de 70 indicadores (`Documentación/LLMOPS - AGENTOPS - MLOPS/LLMOps/Dashboards/`).
 - Cambios en `3-claude/` para que los Loops y el router sirvan a cualquier departamento.
 
 ## Los pasos

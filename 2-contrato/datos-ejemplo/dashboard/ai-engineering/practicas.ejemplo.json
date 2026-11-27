@@ -10,7 +10,7 @@
   "nombre": "AI Engineering y LLMOps",
   "departamento": "ai-engineering"
  },
- "titulo": "Buenas prácticas",
+ "titulo": "Buenas prácticas LLMOps",
  "pregunta": "¿Cuántas de las 63 prácticas cumple el piso?",
  "fase": "govern",
  "clase": "accionable",
@@ -106,7 +106,8 @@
       "familia": "Diseño",
       "prioridad": "Obligatoria",
       "estado": "cumple",
-      "langfuse_ayuda": false
+      "langfuse_ayuda": false,
+      "agentops": null
      },
      {
       "n": 2,
@@ -114,7 +115,8 @@
       "familia": "Diseño",
       "prioridad": "Recomendada",
       "estado": "cumple",
-      "langfuse_ayuda": false
+      "langfuse_ayuda": false,
+      "agentops": null
      },
      {
       "n": 3,
@@ -122,7 +124,8 @@
       "familia": "Diseño",
       "prioridad": "Obligatoria",
       "estado": "cumple",
-      "langfuse_ayuda": false
+      "langfuse_ayuda": false,
+      "agentops": null
      },
      {
       "n": 4,
@@ -130,7 +133,8 @@
       "familia": "Diseño",
       "prioridad": "Recomendada",
       "estado": "cumple",
-      "langfuse_ayuda": false
+      "langfuse_ayuda": false,
+      "agentops": null
      },
      {
       "n": 5,
@@ -138,7 +142,8 @@
       "familia": "Diseño",
       "prioridad": "Obligatoria",
       "estado": "cumple",
-      "langfuse_ayuda": false
+      "langfuse_ayuda": false,
+      "agentops": null
      },
      {
       "n": 6,
@@ -146,7 +151,8 @@
       "familia": "Diseño",
       "prioridad": "Recomendada",
       "estado": "cumple",
-      "langfuse_ayuda": false
+      "langfuse_ayuda": false,
+      "agentops": null
      },
      {
       "n": 7,
@@ -154,7 +160,8 @@
       "familia": "Diseño",
       "prioridad": "Según el proyecto",
       "estado": "no-aplica",
-      "langfuse_ayuda": false
+      "langfuse_ayuda": false,
+      "agentops": null
      },
      {
       "n": 8,
@@ -162,7 +169,8 @@
       "familia": "Prompts",
       "prioridad": "Obligatoria",
       "estado": "parcial",
-      "langfuse_ayuda": true
+      "langfuse_ayuda": true,
+      "agentops": null
      },
      {
       "n": 9,
@@ -170,7 +178,8 @@
       "familia": "Prompts",
       "prioridad": "Recomendada",
       "estado": "parcial",
-      "langfuse_ayuda": false
+      "langfuse_ayuda": false,
+      "agentops": null
      },
      {
       "n": 10,
@@ -178,7 +187,8 @@
       "familia": "Prompts",
       "prioridad": "Recomendada",
       "estado": "cumple",
-      "langfuse_ayuda": false
+      "langfuse_ayuda": false,
+      "agentops": null
      },
      {
       "n": 11,
@@ -186,7 +196,8 @@
       "familia": "Prompts",
       "prioridad": "Recomendada",
       "estado": "falla",
-      "langfuse_ayuda": false
+      "langfuse_ayuda": false,
+      "agentops": null
      },
      {
       "n": 12,
@@ -194,7 +205,8 @@
       "familia": "Prompts",
       "prioridad": "Recomendada",
       "estado": "parcial",
-      "langfuse_ayuda": false
+      "langfuse_ayuda": false,
+      "agentops": null
      },
      {
       "n": 13,
@@ -202,7 +214,8 @@
       "familia": "Prompts",
       "prioridad": "Recomendada",
       "estado": "cumple",
-      "langfuse_ayuda": false
+      "langfuse_ayuda": false,
+      "agentops": null
      },
      {
       "n": 14,
@@ -210,7 +223,8 @@
       "familia": "Evaluación",
       "prioridad": "Obligatoria",
       "estado": "parcial",
-      "langfuse_ayuda": false
+      "langfuse_ayuda": false,
+      "agentops": null
      },
      {
       "n": 15,
@@ -218,7 +232,8 @@
       "familia": "Evaluación",
       "prioridad": "Recomendada",
       "estado": "falla",
-      "langfuse_ayuda": false
+      "langfuse_ayuda": false,
+      "agentops": null
      },
      {
       "n": 16,
@@ -226,7 +241,8 @@
       "familia": "Evaluación",
       "prioridad": "Recomendada",
       "estado": "cumple",
-      "langfuse_ayuda": false
+      "langfuse_ayuda": false,
+      "agentops": null
      },
      {
       "n": 17,
@@ -234,7 +250,8 @@
       "familia": "Evaluación",
       "prioridad": "Recomendada",
       "estado": "cumple",
-      "langfuse_ayuda": false
+      "langfuse_ayuda": false,
+      "agentops": null
      },
      {
       "n": 18,
@@ -242,7 +259,8 @@
       "familia": "Evaluación",
       "prioridad": "Según el proyecto",
       "estado": "falla",
-      "langfuse_ayuda": true
+      "langfuse_ayuda": true,
+      "agentops": null
      },
      {
       "n": 19,
@@ -250,7 +268,8 @@
       "familia": "Evaluación",
       "prioridad": "Según el proyecto",
       "estado": "parcial",
-      "langfuse_ayuda": true
+      "langfuse_ayuda": true,
+      "agentops": null
      },
      {
       "n": 20,
@@ -258,7 +277,8 @@
       "familia": "Evaluación",
       "prioridad": "Obligatoria",
       "estado": "parcial",
-      "langfuse_ayuda": false
+      "langfuse_ayuda": false,
+      "agentops": null
      },
      {
       "n": 21,
@@ -266,7 +286,15 @@
       "familia": "Evaluación",
       "prioridad": "Según el proyecto",
       "estado": "falla",
-      "langfuse_ayuda": true
+      "langfuse_ayuda": true,
+      "agentops": {
+       "tipo": "igual",
+       "agentops": [
+        8
+       ],
+       "relacionadas": [],
+       "etiqueta": "También en AgentOps · N° 8"
+      }
      },
      {
       "n": 22,
@@ -274,7 +302,8 @@
       "familia": "Evaluación",
       "prioridad": "Recomendada",
       "estado": "falla",
-      "langfuse_ayuda": true
+      "langfuse_ayuda": true,
+      "agentops": null
      },
      {
       "n": 23,
@@ -282,7 +311,15 @@
       "familia": "Observabilidad",
       "prioridad": "Obligatoria",
       "estado": "cumple",
-      "langfuse_ayuda": false
+      "langfuse_ayuda": false,
+      "agentops": {
+       "tipo": "igual",
+       "agentops": [
+        1
+       ],
+       "relacionadas": [],
+       "etiqueta": "También en AgentOps · N° 1"
+      }
      },
      {
       "n": 24,
@@ -290,7 +327,8 @@
       "familia": "Observabilidad",
       "prioridad": "Recomendada",
       "estado": "parcial",
-      "langfuse_ayuda": true
+      "langfuse_ayuda": true,
+      "agentops": null
      },
      {
       "n": 25,
@@ -298,7 +336,15 @@
       "familia": "Observabilidad",
       "prioridad": "Recomendada",
       "estado": "cumple",
-      "langfuse_ayuda": false
+      "langfuse_ayuda": false,
+      "agentops": {
+       "tipo": "igual",
+       "agentops": [
+        2
+       ],
+       "relacionadas": [],
+       "etiqueta": "También en AgentOps · N° 2"
+      }
      },
      {
       "n": 26,
@@ -306,7 +352,8 @@
       "familia": "Observabilidad",
       "prioridad": "Recomendada",
       "estado": "cumple",
-      "langfuse_ayuda": false
+      "langfuse_ayuda": false,
+      "agentops": null
      },
      {
       "n": 27,
@@ -314,7 +361,8 @@
       "familia": "Observabilidad",
       "prioridad": "Según el proyecto",
       "estado": "parcial",
-      "langfuse_ayuda": true
+      "langfuse_ayuda": true,
+      "agentops": null
      },
      {
       "n": 28,
@@ -322,7 +370,8 @@
       "familia": "Observabilidad",
       "prioridad": "Recomendada",
       "estado": "parcial",
-      "langfuse_ayuda": true
+      "langfuse_ayuda": true,
+      "agentops": null
      },
      {
       "n": 29,
@@ -330,7 +379,8 @@
       "familia": "Costos",
       "prioridad": "Recomendada",
       "estado": "parcial",
-      "langfuse_ayuda": false
+      "langfuse_ayuda": false,
+      "agentops": null
      },
      {
       "n": 30,
@@ -338,7 +388,8 @@
       "familia": "Costos",
       "prioridad": "Según el proyecto",
       "estado": "parcial",
-      "langfuse_ayuda": false
+      "langfuse_ayuda": false,
+      "agentops": null
      },
      {
       "n": 31,
@@ -346,7 +397,8 @@
       "familia": "Costos",
       "prioridad": "Según el proyecto",
       "estado": "cumple",
-      "langfuse_ayuda": false
+      "langfuse_ayuda": false,
+      "agentops": null
      },
      {
       "n": 32,
@@ -354,7 +406,8 @@
       "familia": "Costos",
       "prioridad": "Recomendada",
       "estado": "cumple",
-      "langfuse_ayuda": false
+      "langfuse_ayuda": false,
+      "agentops": null
      },
      {
       "n": 33,
@@ -362,7 +415,15 @@
       "familia": "Costos",
       "prioridad": "Recomendada",
       "estado": "parcial",
-      "langfuse_ayuda": false
+      "langfuse_ayuda": false,
+      "agentops": {
+       "tipo": "relacionada",
+       "agentops": [
+        12
+       ],
+       "relacionadas": [],
+       "etiqueta": "Relacionada con AgentOps · N° 12"
+      }
      },
      {
       "n": 34,
@@ -370,7 +431,8 @@
       "familia": "Costos",
       "prioridad": "Según el proyecto",
       "estado": "no-aplica",
-      "langfuse_ayuda": false
+      "langfuse_ayuda": false,
+      "agentops": null
      },
      {
       "n": 35,
@@ -378,7 +440,8 @@
       "familia": "Costos",
       "prioridad": "Según el proyecto",
       "estado": "no-aplica",
-      "langfuse_ayuda": false
+      "langfuse_ayuda": false,
+      "agentops": null
      },
      {
       "n": 36,
@@ -386,7 +449,8 @@
       "familia": "Confiabilidad",
       "prioridad": "Obligatoria",
       "estado": "parcial",
-      "langfuse_ayuda": false
+      "langfuse_ayuda": false,
+      "agentops": null
      },
      {
       "n": 37,
@@ -394,7 +458,8 @@
       "familia": "Confiabilidad",
       "prioridad": "Recomendada",
       "estado": "falla",
-      "langfuse_ayuda": false
+      "langfuse_ayuda": false,
+      "agentops": null
      },
      {
       "n": 38,
@@ -402,7 +467,15 @@
       "familia": "Confiabilidad",
       "prioridad": "Obligatoria",
       "estado": "cumple",
-      "langfuse_ayuda": false
+      "langfuse_ayuda": false,
+      "agentops": {
+       "tipo": "igual",
+       "agentops": [
+        11
+       ],
+       "relacionadas": [],
+       "etiqueta": "También en AgentOps · N° 11"
+      }
      },
      {
       "n": 39,
@@ -410,7 +483,8 @@
       "familia": "Confiabilidad",
       "prioridad": "Recomendada",
       "estado": "cumple",
-      "langfuse_ayuda": false
+      "langfuse_ayuda": false,
+      "agentops": null
      },
      {
       "n": 40,
@@ -418,7 +492,15 @@
       "familia": "Confiabilidad",
       "prioridad": "Obligatoria",
       "estado": "falla",
-      "langfuse_ayuda": false
+      "langfuse_ayuda": false,
+      "agentops": {
+       "tipo": "igual",
+       "agentops": [
+        3
+       ],
+       "relacionadas": [],
+       "etiqueta": "También en AgentOps · N° 3"
+      }
      },
      {
       "n": 41,
@@ -426,7 +508,8 @@
       "familia": "Confiabilidad",
       "prioridad": "Recomendada",
       "estado": "parcial",
-      "langfuse_ayuda": false
+      "langfuse_ayuda": false,
+      "agentops": null
      },
      {
       "n": 42,
@@ -434,7 +517,15 @@
       "familia": "Seguridad",
       "prioridad": "Obligatoria",
       "estado": "parcial",
-      "langfuse_ayuda": false
+      "langfuse_ayuda": false,
+      "agentops": {
+       "tipo": "relacionada",
+       "agentops": [
+        10
+       ],
+       "relacionadas": [],
+       "etiqueta": "Relacionada con AgentOps · N° 10"
+      }
      },
      {
       "n": 43,
@@ -442,7 +533,17 @@
       "familia": "Seguridad",
       "prioridad": "Obligatoria",
       "estado": "cumple",
-      "langfuse_ayuda": false
+      "langfuse_ayuda": false,
+      "agentops": {
+       "tipo": "igual",
+       "agentops": [
+        4
+       ],
+       "relacionadas": [
+        7
+       ],
+       "etiqueta": "También en AgentOps · N° 4"
+      }
      },
      {
       "n": 44,
@@ -450,7 +551,17 @@
       "familia": "Seguridad",
       "prioridad": "Obligatoria",
       "estado": "cumple",
-      "langfuse_ayuda": false
+      "langfuse_ayuda": false,
+      "agentops": {
+       "tipo": "igual",
+       "agentops": [
+        6
+       ],
+       "relacionadas": [
+        5
+       ],
+       "etiqueta": "También en AgentOps · N° 6"
+      }
      },
      {
       "n": 45,
@@ -458,7 +569,8 @@
       "familia": "Seguridad",
       "prioridad": "Recomendada",
       "estado": "parcial",
-      "langfuse_ayuda": false
+      "langfuse_ayuda": false,
+      "agentops": null
      },
      {
       "n": 46,
@@ -466,7 +578,8 @@
       "familia": "Seguridad",
       "prioridad": "Obligatoria",
       "estado": "parcial",
-      "langfuse_ayuda": true
+      "langfuse_ayuda": true,
+      "agentops": null
      },
      {
       "n": 47,
@@ -474,7 +587,15 @@
       "familia": "Seguridad",
       "prioridad": "Obligatoria",
       "estado": "cumple",
-      "langfuse_ayuda": false
+      "langfuse_ayuda": false,
+      "agentops": {
+       "tipo": "relacionada",
+       "agentops": [
+        7
+       ],
+       "relacionadas": [],
+       "etiqueta": "Relacionada con AgentOps · N° 7"
+      }
      },
      {
       "n": 48,
@@ -482,7 +603,15 @@
       "familia": "Seguridad",
       "prioridad": "Según el proyecto",
       "estado": "falla",
-      "langfuse_ayuda": false
+      "langfuse_ayuda": false,
+      "agentops": {
+       "tipo": "relacionada",
+       "agentops": [
+        10
+       ],
+       "relacionadas": [],
+       "etiqueta": "Relacionada con AgentOps · N° 10"
+      }
      },
      {
       "n": 49,
@@ -490,7 +619,8 @@
       "familia": "RAG",
       "prioridad": "Según el proyecto",
       "estado": "cumple",
-      "langfuse_ayuda": false
+      "langfuse_ayuda": false,
+      "agentops": null
      },
      {
       "n": 50,
@@ -498,7 +628,8 @@
       "familia": "RAG",
       "prioridad": "Según el proyecto",
       "estado": "cumple",
-      "langfuse_ayuda": false
+      "langfuse_ayuda": false,
+      "agentops": null
      },
      {
       "n": 51,
@@ -506,7 +637,8 @@
       "familia": "RAG",
       "prioridad": "Según el proyecto",
       "estado": "falla",
-      "langfuse_ayuda": false
+      "langfuse_ayuda": false,
+      "agentops": null
      },
      {
       "n": 52,
@@ -514,7 +646,8 @@
       "familia": "RAG",
       "prioridad": "Según el proyecto",
       "estado": "cumple",
-      "langfuse_ayuda": false
+      "langfuse_ayuda": false,
+      "agentops": null
      },
      {
       "n": 53,
@@ -522,7 +655,8 @@
       "familia": "RAG",
       "prioridad": "Según el proyecto",
       "estado": "cumple",
-      "langfuse_ayuda": false
+      "langfuse_ayuda": false,
+      "agentops": null
      },
      {
       "n": 54,
@@ -530,7 +664,8 @@
       "familia": "Despliegue",
       "prioridad": "Recomendada",
       "estado": "parcial",
-      "langfuse_ayuda": false
+      "langfuse_ayuda": false,
+      "agentops": null
      },
      {
       "n": 55,
@@ -538,7 +673,8 @@
       "familia": "Despliegue",
       "prioridad": "Según el proyecto",
       "estado": "no-aplica",
-      "langfuse_ayuda": false
+      "langfuse_ayuda": false,
+      "agentops": null
      },
      {
       "n": 56,
@@ -546,7 +682,8 @@
       "familia": "Despliegue",
       "prioridad": "Obligatoria",
       "estado": "parcial",
-      "langfuse_ayuda": false
+      "langfuse_ayuda": false,
+      "agentops": null
      },
      {
       "n": 57,
@@ -554,7 +691,15 @@
       "familia": "Despliegue",
       "prioridad": "Recomendada",
       "estado": "parcial",
-      "langfuse_ayuda": false
+      "langfuse_ayuda": false,
+      "agentops": {
+       "tipo": "relacionada",
+       "agentops": [
+        14
+       ],
+       "relacionadas": [],
+       "etiqueta": "Relacionada con AgentOps · N° 14"
+      }
      },
      {
       "n": 58,
@@ -562,7 +707,8 @@
       "familia": "Despliegue",
       "prioridad": "Según el proyecto",
       "estado": "no-aplica",
-      "langfuse_ayuda": false
+      "langfuse_ayuda": false,
+      "agentops": null
      },
      {
       "n": 59,
@@ -570,7 +716,15 @@
       "familia": "Equipo",
       "prioridad": "Obligatoria",
       "estado": "falla",
-      "langfuse_ayuda": true
+      "langfuse_ayuda": true,
+      "agentops": {
+       "tipo": "igual",
+       "agentops": [
+        16
+       ],
+       "relacionadas": [],
+       "etiqueta": "También en AgentOps · N° 16"
+      }
      },
      {
       "n": 60,
@@ -578,7 +732,8 @@
       "familia": "Equipo",
       "prioridad": "Recomendada",
       "estado": "falla",
-      "langfuse_ayuda": true
+      "langfuse_ayuda": true,
+      "agentops": null
      },
      {
       "n": 61,
@@ -586,7 +741,8 @@
       "familia": "Equipo",
       "prioridad": "Según el proyecto",
       "estado": "cumple",
-      "langfuse_ayuda": false
+      "langfuse_ayuda": false,
+      "agentops": null
      },
      {
       "n": 62,
@@ -594,7 +750,8 @@
       "familia": "Equipo",
       "prioridad": "Según el proyecto",
       "estado": "cumple",
-      "langfuse_ayuda": false
+      "langfuse_ayuda": false,
+      "agentops": null
      },
      {
       "n": 63,
@@ -602,7 +759,8 @@
       "familia": "Equipo",
       "prioridad": "Recomendada",
       "estado": "falla",
-      "langfuse_ayuda": false
+      "langfuse_ayuda": false,
+      "agentops": null
      }
     ]
    },

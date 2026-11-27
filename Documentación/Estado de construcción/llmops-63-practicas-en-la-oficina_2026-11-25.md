@@ -2,7 +2,7 @@
 
 **2026-11-25** · Clasificación de Claude (Opus) con lo verificado en `main`. Es el paso 1 del futuro dashboard 19 · Buenas prácticas LLMOps (P55).
 
-> Cada fila dice si la práctica aplica a la oficina, cómo se comprobaría aquí y qué hay hoy. **«Cubierta» significa que existe la pieza, no que esté probada con corridas reales:** AI Engineering todavía no tiene ninguna. El catálogo de referencia está en `Documentación/Documentación LLM y LLMOps/`.
+> Cada fila dice si la práctica aplica a la oficina, cómo se comprobaría aquí y qué hay hoy. **«Cubierta» significa que existe la pieza, no que esté probada con corridas reales:** AI Engineering todavía no tiene ninguna. El catálogo de referencia está en `Documentación/LLMOPS - AGENTOPS - MLOPS/LLMOps/Documentación/`.
 
 ## Resumen
 
