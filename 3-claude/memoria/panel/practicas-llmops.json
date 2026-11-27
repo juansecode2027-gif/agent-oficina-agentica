@@ -3,7 +3,7 @@
  "nota": "Fuente única del dashboard 19 · Buenas prácticas LLMOps. La lee 3-claude/memoria/buenas_practicas.py. El catálogo es teoría general (sin ejemplos de otros contextos); cada departamento agrega su evaluación cuando se mide.",
  "catalogo": {
   "version": "1.0.0",
-  "fuente": "Documentación/Documentación LLM y LLMOps/"
+  "fuente": "Documentación/LLMOPS - AGENTOPS - MLOPS/LLMOps/Documentación/"
  },
  "umbrales": {
   "pesos": {

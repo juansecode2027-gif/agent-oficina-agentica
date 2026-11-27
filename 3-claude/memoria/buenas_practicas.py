@@ -38,6 +38,12 @@ PREGUNTA = "¿Cuántas de las 63 prácticas cumple cada departamento y qué falt
 GLOBAL = {"rojo": "En rojo", "amarillo": "En amarillo", "verde": "En verde", "sin-datos": "Sin datos todavía"}
 
 
+def _agentops() -> dict[int, dict]:
+    """Seña inversa del dashboard 20: por número de práctica, las de AgentOps iguales o relacionadas (fuente practicas-agentops.json)."""
+    import agentops  # import tardío: agentops también importa este módulo
+    return agentops.vinculos_inversos(agentops.cargar()) if agentops.FUENTE.exists() else {}
+
+
 def _ahora() -> str:
     return datetime.now().astimezone().isoformat(timespec="seconds")
 
@@ -200,6 +206,7 @@ def general(fuente: dict | None = None, hoy: date | None = None, ejemplo: bool =
              f"última revisión hace más de {fuente['umbrales']['frescura_dias']['al_dia']} días"),
     ]
     fam_corto = {f["nombre"]: f["corto"] for f in fuente["familias"]}
+    ag = _agentops()
     return {"version": VERSION, "ejemplo": ejemplo, "generado": _ahora(), "ruta": "buenas-practicas", "numero": 19,
             "alcance": {"id": "oficina-ai", "tipo": "oficina", "nombre": "Oficina Artificial Intelligence", "departamento": None, "repo": None},
             "titulo": TITULO, "pregunta": PREGUNTA, "fase": "govern", "clase": "accionable",
@@ -210,7 +217,7 @@ def general(fuente: dict | None = None, hoy: date | None = None, ejemplo: bool =
                 "umbrales": fuente["umbrales"],
                 "familias": fuente["familias"],
                 "catalogo": [{**{k: p[k] for k in ("n", "nombre", "familia", "prioridad", "por_que")}, "corto": fam_corto[p["familia"]],
-                              "explicacion": p.get("explicacion")}
+                              "explicacion": p.get("explicacion"), "agentops": ag.get(p["n"])}
                              for p in fuente["practicas"]],
                 "departamentos": deps,
                 "evaluaciones": evals,
@@ -255,6 +262,7 @@ def ai_engineering(fuente: dict | None = None, hoy: date | None = None, ejemplo:
             {"id": "no-aplican-hoy", "etiqueta": "No aplican hoy", "valor": str(e["resumen"]["no-aplica"]), "detalle": None, "origen": "real"},
         ]
         prac = {p["n"]: p for p in fuente["practicas"]}
+        ag = _agentops()
         bloques = [
             {"id": "resumen-de-las-63", "titulo": "Resumen de las 63", "tipo": "practicas", "origen": "real", "ancho": "medio",
              "contenido": {"resumen": e["resumen"], "cumplimiento_ponderado": e["cumplimiento"], "medido_sobre": "proyecto"}, "como_se_construye": construye},
@@ -262,7 +270,8 @@ def ai_engineering(fuente: dict | None = None, hoy: date | None = None, ejemplo:
              "contenido": {"familias": [f["corto"] for f in fuente["familias"]],
                            "practicas": [{"n": f["n"], "nombre": prac[f["n"]]["nombre"], "familia": corto[prac[f["n"]]["familia"]],
                                           "prioridad": prac[f["n"]]["prioridad"], "estado": f["estado"],
-                                          "langfuse_ayuda": bool(prac[f["n"]].get("langfuse_ayuda"))} for f in e["practicas"]]},
+                                          "langfuse_ayuda": bool(prac[f["n"]].get("langfuse_ayuda")),
+                                          "agentops": ag.get(f["n"])} for f in e["practicas"]]},
              "como_se_construye": construye},
             {"id": "que-resolver-primero", "titulo": "Qué resolver primero", "tipo": "lista", "origen": "real", "ancho": "medio",
              "contenido": {"items": [f"{', '.join(map(str, q['practicas']))} · {q['accion']}" + (f" (junto con {q['junto_con']})" if q.get("junto_con") else "")
@@ -276,7 +285,7 @@ def ai_engineering(fuente: dict | None = None, hoy: date | None = None, ejemplo:
         estado = "parcial"
     return {"version": VERSION, "ejemplo": ejemplo, "generado": _ahora(), "ruta": "practicas", "numero": 19,
             "alcance": {"id": "ai-engineering", "tipo": "departamento", "nombre": nombres.nombre_de("ai-engineering"), "departamento": "ai-engineering"},
-            "titulo": "Buenas prácticas", "pregunta": "¿Cuántas de las 63 prácticas cumple el piso?", "fase": "govern", "clase": "accionable",
+            "titulo": "Buenas prácticas LLMOps", "pregunta": "¿Cuántas de las 63 prácticas cumple el piso?", "fase": "govern", "clase": "accionable",
             "estado_datos": estado, "kpis": kpis, "bloques": bloques}
 
 

@@ -496,6 +496,7 @@ class Publicar(Base):
         con_grafo = ["ai-engineering", "backend-apis", "datos-sql", "frontend-ux", "marketing-digital", "recepcion-triaje"]
         esperado = ["alcances.json", "oficina-ai/agentes.json", "oficina-ai/enterprise.json", "oficina-ai/loops.json"] + [f"oficina-ai/loops--{p}.json" for p in con_grafo]
         esperado += ["oficina-ai/buenas-practicas.json", "ai-engineering/practicas.json"]   # dashboard 19
+        esperado += ["oficina-ai/agentops.json", "ai-engineering/agentops.json"]          # dashboard 20
         self.assertEqual(sorted(r.relative_to(self.t / "feed").as_posix() for r in rutas), sorted(esperado))
         for r in rutas:
             self.assertEqual(json.loads(r.read_text(encoding="utf-8"))["version"], 1)
