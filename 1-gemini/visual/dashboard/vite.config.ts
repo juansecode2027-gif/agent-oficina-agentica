@@ -36,17 +36,6 @@ function dashboardDataPlugin(): Plugin {
               ? safeSubPath
               : safeSubPath.replace(/\.json$/, '.ejemplo.json');
             targetFile = path.resolve(EJEMPLO_DIR, fileName);
-
-            // Si el archivo en 2-contrato local no tiene aún las explicaciones pero wt-d19 sí las tiene, usar wt-d19
-            const wtTarget = path.resolve('C:/Users/juans/AppData/Local/Temp/wt-d19/2-contrato/datos-ejemplo/dashboard', fileName);
-            if (fs.existsSync(wtTarget)) {
-              try {
-                const localContent = fs.existsSync(targetFile) ? fs.readFileSync(targetFile, 'utf-8') : '';
-                if (!localContent.includes('"explicacion"')) {
-                  targetFile = wtTarget;
-                }
-              } catch {}
-            }
           }
 
           if (!fs.existsSync(targetFile)) {

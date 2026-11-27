@@ -193,7 +193,7 @@ export const AppSidebar: React.FC = () => {
       >
         {isAiEngMode ? (
           <>
-            {/* 1. Tarjeta fija superior «AI Engineering y LLMOps · 12 agentes» con línea violeta de 2 px */}
+            {/* 1. Tarjeta fija superior «AI ENGINEER · 12 agentes» con línea violeta de 2 px */}
             <div className="border-b border-sidebar-border relative">
               <div
                 className="h-[2px] w-full"
@@ -217,7 +217,7 @@ export const AppSidebar: React.FC = () => {
                         <span className="text-xs font-mono text-text-muted">12 agentes</span>
                       </div>
                       <div className="text-sm font-semibold text-sidebar-foreground truncate mt-1 leading-tight">
-                        AI Engineering y LLMOps
+                        AI ENGINEER
                       </div>
                     </div>
 
@@ -242,7 +242,7 @@ export const AppSidebar: React.FC = () => {
                     </button>
                     <div
                       className="w-8 h-8 rounded-lg bg-surface-2 border border-border flex items-center justify-center"
-                      title="AI Engineering y LLMOps · 12 agentes"
+                      title="AI ENGINEER · 12 agentes"
                     >
                       <Cpu className="w-4 h-4 text-text" />
                     </div>

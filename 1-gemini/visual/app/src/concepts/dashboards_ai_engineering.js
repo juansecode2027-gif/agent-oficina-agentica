@@ -130,7 +130,7 @@ const PREGUNTAS_PISO_AI_ENG = [
   {
     numero: 19,
     ruta: 'practicas',
-    fallbackName: 'Buenas prácticas',
+    fallbackName: 'Buenas prácticas LLMOps',
     fallbackFase: 'govern',
     pregunta: '¿Cuántas de las 63 prácticas cumple el piso?'
   }
