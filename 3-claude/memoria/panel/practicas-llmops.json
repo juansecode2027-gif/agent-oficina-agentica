@@ -67,7 +67,18 @@
    "familia": "Diseño y arquitectura",
    "prioridad": "Obligatoria",
    "por_que": "Sin una definición de éxito no puedes evaluar ni saber si el sistema funciona.",
-   "langfuse_ayuda": false
+   "langfuse_ayuda": false,
+   "explicacion": {
+    "tecnica": "Especificación previa de entradas, salidas y criterio de éxito medible del sistema, antes de elegir modelo o arquitectura.",
+    "sencilla": "Antes de construir, escribir qué recibe el sistema, qué debe entregar y cómo sabremos que lo hizo bien.",
+    "si_se_cumple": "Todo el equipo mide contra la misma meta y ese criterio se convierte en los casos de prueba.",
+    "si_no_se_cumple": "No hay forma objetiva de decir si funciona: cada cambio se juzga a ojo y se discute sin datos.",
+    "como_se_hace": [
+     "Escribir qué recibe el sistema y qué debe entregar (entradas y salidas)",
+     "Definir con números qué cuenta como bien hecho (criterio de éxito)",
+     "Convertir ese criterio en casos de prueba con su respuesta esperada (dataset de evaluación)"
+    ]
+   }
   },
   {
    "n": 2,
@@ -75,7 +86,18 @@
    "familia": "Diseño y arquitectura",
    "prioridad": "Recomendada",
    "por_que": "Los agentes son más caros, lentos e impredecibles; empezar simple reduce errores. Hay casos que sí exigen agente.",
-   "langfuse_ayuda": false
+   "langfuse_ayuda": false,
+   "explicacion": {
+    "tecnica": "Preferir flujos deterministas de pasos fijos (cadenas) y reservar agentes autónomos para cuando la ruta depende del caso.",
+    "sencilla": "Si una receta de pasos fijos resuelve el problema, no hace falta un asistente que decida solo qué hacer.",
+    "si_se_cumple": "Menos costo, menos tiempo y menos sorpresas; los errores son fáciles de ubicar.",
+    "si_no_se_cumple": "Se paga más por cada tarea y el comportamiento se vuelve impredecible y difícil de depurar.",
+    "como_se_hace": [
+     "Dibujar los pasos del trabajo y ver si siempre son los mismos (flujo determinista)",
+     "Si lo son, encadenarlos en orden fijo (cadena o pipeline)",
+     "Usar un agente solo cuando el camino cambia según el caso (agente autónomo)"
+    ]
+   }
   },
   {
    "n": 3,
@@ -83,7 +105,18 @@
    "familia": "Diseño y arquitectura",
    "prioridad": "Obligatoria",
    "por_que": "Sin esto no puedes versionar, evaluar ni ajustar el prompt sin volver a desplegar el código.",
-   "langfuse_ayuda": false
+   "langfuse_ayuda": false,
+   "explicacion": {
+    "tecnica": "Tratar el prompt como configuración versionable, fuera del código de la aplicación.",
+    "sencilla": "Las instrucciones para el modelo se guardan aparte del programa, como un archivo que se puede editar solo.",
+    "si_se_cumple": "Se ajusta, compara y revierte un prompt sin tocar ni volver a publicar el código.",
+    "si_no_se_cumple": "Cada ajuste de texto obliga a cambiar código y no queda claro qué versión del prompt produjo qué resultado.",
+    "como_se_hace": [
+     "Sacar el texto de las instrucciones del código a un archivo propio (prompt como configuración)",
+     "Que el programa lea ese archivo al arrancar (carga desde configuración)",
+     "Guardar el archivo en el control de versiones (repositorio o registro de prompts)"
+    ]
+   }
   },
   {
    "n": 4,
@@ -91,7 +124,18 @@
    "familia": "Diseño y arquitectura",
    "prioridad": "Recomendada",
    "por_que": "Evita que los datos se pierdan o mezclen entre pasos. Imprescindible en flujos largos; irrelevante en una llamada única.",
-   "langfuse_ayuda": false
+   "langfuse_ayuda": false,
+   "explicacion": {
+    "tecnica": "Definir un objeto de estado tipado que viaja entre los nodos del flujo, con sus campos explícitos.",
+    "sencilla": "Dejar escrito qué datos pasan de un paso al siguiente, como una ficha que todos llenan.",
+    "si_se_cumple": "Los pasos no pierden ni mezclan información y es fácil ver dónde cambió un dato.",
+    "si_no_se_cumple": "En flujos largos los datos se pierden o se pisan entre pasos y los fallos son difíciles de rastrear.",
+    "como_se_hace": [
+     "Listar los datos que pasan de un paso a otro (estado)",
+     "Darle a cada dato un nombre y un tipo fijo (esquema tipado)",
+     "Que cada paso lea y escriba solo en esa ficha común (estado compartido)"
+    ]
+   }
   },
   {
    "n": 5,
@@ -99,7 +143,18 @@
    "familia": "Diseño y arquitectura",
    "prioridad": "Obligatoria",
    "por_que": "El texto libre rompe la integración con otros sistemas; un JSON validado es lo que permite automatizar.",
-   "langfuse_ayuda": false
+   "langfuse_ayuda": false,
+   "explicacion": {
+    "tecnica": "Exigir respuestas con esquema (JSON validado) en lugar de texto libre.",
+    "sencilla": "Pedirle al modelo que responda en un formato fijo, como un formulario, en vez de redactar libremente.",
+    "si_se_cumple": "Otros programas pueden leer la respuesta sin errores y el proceso se puede automatizar.",
+    "si_no_se_cumple": "Cualquier variación del texto rompe la integración y hay que revisar a mano.",
+    "como_se_hace": [
+     "Escribir la forma exacta que debe tener la respuesta (esquema JSON)",
+     "Pedirle al modelo que responda en esa forma (salida estructurada)",
+     "Comprobar la respuesta contra la forma antes de usarla (validación)"
+    ]
+   }
   },
   {
    "n": 6,
@@ -107,7 +162,18 @@
    "familia": "Diseño y arquitectura",
    "prioridad": "Recomendada",
    "por_que": "Facilita probar y depurar; en sistemas pequeños una pieza puede hacer varias cosas sin problema.",
-   "langfuse_ayuda": false
+   "langfuse_ayuda": false,
+   "explicacion": {
+    "tecnica": "Responsabilidad única por nodo o función: clasificar, buscar y redactar en piezas distintas.",
+    "sencilla": "Cada pieza hace una sola tarea, como en una línea de producción.",
+    "si_se_cumple": "Cada pieza se prueba y se mejora por separado, y un fallo se ubica rápido.",
+    "si_no_se_cumple": "Una pieza que hace todo es difícil de probar; arreglar una parte rompe otra.",
+    "como_se_hace": [
+     "Partir el trabajo en tareas pequeñas (descomposición)",
+     "Hacer una pieza por tarea: clasificar, buscar, redactar (responsabilidad única)",
+     "Probar cada pieza por separado (prueba unitaria)"
+    ]
+   }
   },
   {
    "n": 7,
@@ -115,7 +181,18 @@
    "familia": "Diseño y arquitectura",
    "prioridad": "Según el proyecto",
    "por_que": "Solo vale la pena si prevés cambiar de proveedor o usar varios; si no, es complejidad extra.",
-   "langfuse_ayuda": false
+   "langfuse_ayuda": false,
+   "explicacion": {
+    "tecnica": "Desacoplar el código del proveedor de modelos mediante configuración (model-agnostic).",
+    "sencilla": "Que cambiar de proveedor de inteligencia artificial sea cambiar una línea de configuración.",
+    "si_se_cumple": "Se puede cambiar de proveedor por precio, calidad o caída sin reescribir el sistema.",
+    "si_no_se_cumple": "Si no se piensa cambiar de proveedor, no aplicarla está bien: es complejidad que no hace falta.",
+    "como_se_hace": [
+     "Leer el nombre del proveedor y del modelo desde la configuración (variable de entorno)",
+     "Llamar al modelo a través de una capa común (adaptador o interfaz)",
+     "Comprobar que cambiar de proveedor sea cambiar solo esa configuración (model-agnostic)"
+    ]
+   }
   },
   {
    "n": 8,
@@ -123,7 +200,18 @@
    "familia": "Prompts",
    "prioridad": "Obligatoria",
    "por_que": "Si algo empeora necesitas saber qué cambió y volver atrás rápido.",
-   "langfuse_ayuda": true
+   "langfuse_ayuda": true,
+   "explicacion": {
+    "tecnica": "Control de versiones de cada prompt con autor, fecha y reversión inmediata (prompt versioning).",
+    "sencilla": "Guardar cada cambio de las instrucciones con quién y cuándo, para poder volver atrás.",
+    "si_se_cumple": "Si algo empeora se sabe qué cambió y se regresa a la versión buena en segundos.",
+    "si_no_se_cumple": "Una caída de calidad no se puede explicar ni deshacer rápido.",
+    "como_se_hace": [
+     "Guardar cada cambio del prompt con autor, fecha y motivo (versionado)",
+     "Darle a cada versión un número (versión semántica)",
+     "Tener a mano cómo volver a la anterior (reversión o rollback)"
+    ]
+   }
   },
   {
    "n": 9,
@@ -131,7 +219,18 @@
    "familia": "Prompts",
    "prioridad": "Recomendada",
    "por_que": "Protege producción de cambios sin probar; con un solo desarrollador puede bastar un versionado simple.",
-   "langfuse_ayuda": false
+   "langfuse_ayuda": false,
+   "explicacion": {
+    "tecnica": "Promoción de versiones por entornos etiquetados (desarrollo, pruebas, producción) con evaluación antes de producción.",
+    "sencilla": "Probar los cambios en un espacio de ensayo antes de usarlos de verdad.",
+    "si_se_cumple": "Producción solo recibe versiones que ya pasaron las pruebas.",
+    "si_no_se_cumple": "Un cambio sin probar llega directo a quien usa el sistema.",
+    "como_se_hace": [
+     "Tener espacios separados de ensayo y de uso real (entornos)",
+     "Marcar qué versión está en cada uno (etiquetas)",
+     "Pasar una versión a uso real solo si aprobó el examen (promoción con evaluación)"
+    ]
+   }
   },
   {
    "n": 10,
@@ -139,7 +238,18 @@
    "familia": "Prompts",
    "prioridad": "Recomendada",
    "por_que": "Evita errores de concatenación y permite probar el mismo prompt con datos distintos.",
-   "langfuse_ayuda": false
+   "langfuse_ayuda": false,
+   "explicacion": {
+    "tecnica": "Uso de plantillas parametrizadas en lugar de concatenar cadenas de texto (prompt templates).",
+    "sencilla": "Instrucciones con espacios en blanco que se rellenan con los datos de cada caso.",
+    "si_se_cumple": "El mismo prompt se prueba con datos distintos y no hay errores de pegado.",
+    "si_no_se_cumple": "Aparecen errores por textos mal unidos y es difícil probar el prompt de forma aislada.",
+    "como_se_hace": [
+     "Escribir el prompt con huecos con nombre (plantilla con variables)",
+     "Rellenar los huecos con los datos de cada caso (renderizado)",
+     "No pegar textos a mano (evitar concatenación)"
+    ]
+   }
   },
   {
    "n": 11,
@@ -147,7 +257,18 @@
    "familia": "Prompts",
    "prioridad": "Recomendada",
    "por_que": "Es la forma más barata de mejorar formato y precisión; no hace falta si el modelo ya acierta.",
-   "langfuse_ayuda": false
+   "langfuse_ayuda": false,
+   "explicacion": {
+    "tecnica": "Incluir ejemplos de entrada y salida dentro del prompt para guiar el formato (few-shot).",
+    "sencilla": "Mostrarle al modelo dos o tres ejemplos de cómo debe responder.",
+    "si_se_cumple": "Mejoran el formato y la precisión con un costo muy bajo.",
+    "si_no_se_cumple": "El modelo adivina el formato y se gastan más instrucciones para lograr lo mismo.",
+    "como_se_hace": [
+     "Elegir dos o tres casos reales bien resueltos (ejemplos)",
+     "Ponerlos dentro del prompt como entrada y respuesta (few-shot)",
+     "Quitar los que no mejoren el resultado en el examen (validación con evals)"
+    ]
+   }
   },
   {
    "n": 12,
@@ -155,7 +276,18 @@
    "familia": "Prompts",
    "prioridad": "Recomendada",
    "por_que": "Es la primera barrera contra el prompt injection y la confusión de datos con órdenes, y cuesta casi nada.",
-   "langfuse_ayuda": false
+   "langfuse_ayuda": false,
+   "explicacion": {
+    "tecnica": "Delimitar el contenido externo con etiquetas para separarlo de las instrucciones.",
+    "sencilla": "Marcar claramente qué es una orden y qué es solo información a leer.",
+    "si_se_cumple": "El modelo no confunde datos con órdenes; es la primera defensa contra textos maliciosos.",
+    "si_no_se_cumple": "Un texto externo puede colarse como instrucción y cambiar lo que hace el sistema.",
+    "como_se_hace": [
+     "Encerrar todo texto externo entre marcas claras (delimitadores o etiquetas)",
+     "Decirle al modelo que lo de adentro es información, no órdenes (separación instrucción-dato)",
+     "Revisar que ningún dato externo quede suelto en las instrucciones"
+    ]
+   }
   },
   {
    "n": 13,
@@ -163,7 +295,18 @@
    "familia": "Prompts",
    "prioridad": "Recomendada",
    "por_que": "Mejora la obediencia del modelo y el mantenimiento, pero no bloquea el funcionamiento.",
-   "langfuse_ayuda": false
+   "langfuse_ayuda": false,
+   "explicacion": {
+    "tecnica": "Documentar la justificación de cada regla del prompt.",
+    "sencilla": "Escribir el porqué de cada instrucción, no solo la instrucción.",
+    "si_se_cumple": "El modelo obedece mejor y quien lo mantiene entiende qué puede cambiar.",
+    "si_no_se_cumple": "Nadie sabe si una regla se puede quitar y el prompt se vuelve intocable.",
+    "como_se_hace": [
+     "Junto a cada regla del prompt, escribir por qué existe (justificación)",
+     "Guardar las decisiones grandes aparte (registro de decisiones)",
+     "Revisar el porqué antes de quitar una regla"
+    ]
+   }
   },
   {
    "n": 14,
@@ -171,7 +314,18 @@
    "familia": "Evaluación (evals)",
    "prioridad": "Obligatoria",
    "por_que": "Es la única forma objetiva de saber si un cambio mejora o empeora el sistema. Bastan 20 o 30 casos para empezar.",
-   "langfuse_ayuda": false
+   "langfuse_ayuda": false,
+   "explicacion": {
+    "tecnica": "Conjunto de casos de evaluación con resultado esperado (golden dataset) como referencia objetiva.",
+    "sencilla": "Un examen fijo de preguntas con sus respuestas correctas para calificar al sistema.",
+    "si_se_cumple": "Se sabe con números si un cambio mejora o empeora.",
+    "si_no_se_cumple": "Las mejoras son opiniones; no hay forma de comparar versiones.",
+    "como_se_hace": [
+     "Juntar 20 o 30 casos representativos (muestra)",
+     "Escribir la respuesta correcta de cada uno (golden dataset)",
+     "Correr el sistema contra ellos y calcular el porcentaje de acierto (métrica)"
+    ]
+   }
   },
   {
    "n": 15,
@@ -179,7 +333,18 @@
    "familia": "Evaluación (evals)",
    "prioridad": "Recomendada",
    "por_que": "Los errores graves están en los casos raros; un dataset solo de casos fáciles da falsa confianza.",
-   "langfuse_ayuda": false
+   "langfuse_ayuda": false,
+   "explicacion": {
+    "tecnica": "Incluir casos límite y raros en el conjunto de evaluación (edge cases).",
+    "sencilla": "Meter en el examen las preguntas difíciles, no solo las fáciles.",
+    "si_se_cumple": "Se detectan los errores graves antes de que lleguen a uso real.",
+    "si_no_se_cumple": "El examen da una falsa confianza: todo pasa hasta que aparece un caso raro.",
+    "como_se_hace": [
+     "Buscar los casos raros, ambiguos o extremos (casos límite)",
+     "Agregarlos al examen con una marca propia (etiqueta edge case)",
+     "Medir su acierto por separado"
+    ]
+   }
   },
   {
    "n": 16,
@@ -187,7 +352,18 @@
    "familia": "Evaluación (evals)",
    "prioridad": "Recomendada",
    "por_que": "Cada evaluador detecta lo que otro no ve; al inicio pueden bastar heurísticos y revisión humana.",
-   "langfuse_ayuda": false
+   "langfuse_ayuda": false,
+   "explicacion": {
+    "tecnica": "Combinar evaluadores heurísticos, modelo como juez y revisión humana.",
+    "sencilla": "Calificar con varias miradas: reglas automáticas, otro modelo y una persona.",
+    "si_se_cumple": "Cada tipo detecta lo que los otros no ven.",
+    "si_no_se_cumple": "Quedan puntos ciegos: lo que un solo evaluador no mide no se ve.",
+    "como_se_hace": [
+     "Usar reglas automáticas para lo que se puede contar (evaluador heurístico)",
+     "Usar otro modelo para juzgar calidad (modelo como juez)",
+     "Hacer que una persona revise una muestra (revisión humana)"
+    ]
+   }
   },
   {
    "n": 17,
@@ -195,7 +371,18 @@
    "familia": "Evaluación (evals)",
    "prioridad": "Recomendada",
    "por_que": "Las preguntas vagas dan notas inconsistentes; las binarias son repetibles.",
-   "langfuse_ayuda": false
+   "langfuse_ayuda": false,
+   "explicacion": {
+    "tecnica": "Rúbricas con criterios concretos y preferiblemente binarios.",
+    "sencilla": "Preguntas de calificación claras, de sí o no, en vez de «¿está bien?».",
+    "si_se_cumple": "Las notas son repetibles y comparables entre corridas.",
+    "si_no_se_cumple": "La misma respuesta recibe notas distintas y la medición no es confiable.",
+    "como_se_hace": [
+     "Convertir «¿está bien?» en preguntas de sí o no (criterios binarios)",
+     "Escribirlas en una lista fija (rúbrica)",
+     "Usar la misma rúbrica en todas las corridas (repetibilidad)"
+    ]
+   }
   },
   {
    "n": 18,
@@ -203,7 +390,18 @@
    "familia": "Evaluación (evals)",
    "prioridad": "Según el proyecto",
    "por_que": "Solo aplica si usas LLM-as-a-judge.",
-   "langfuse_ayuda": true
+   "langfuse_ayuda": true,
+   "explicacion": {
+    "tecnica": "Calibrar el modelo juez contra notas humanas para medir su concordancia.",
+    "sencilla": "Comprobar que el modelo que califica opina igual que una persona.",
+    "si_se_cumple": "Se puede confiar en las notas automáticas.",
+    "si_no_se_cumple": "El juez puede calificar mal de forma sistemática sin que nadie lo note. Aplica solo si se usa juez.",
+    "como_se_hace": [
+     "Que una persona califique una muestra (anotación humana)",
+     "Que el juez califique la misma muestra (modelo como juez)",
+     "Comparar cuánto coinciden y ajustar el juez (calibración o concordancia)"
+    ]
+   }
   },
   {
    "n": 19,
@@ -211,7 +409,18 @@
    "familia": "Evaluación (evals)",
    "prioridad": "Según el proyecto",
    "por_que": "La parte offline ya la cubren la 14 y la 20; la online solo tiene sentido con tráfico real suficiente.",
-   "langfuse_ayuda": true
+   "langfuse_ayuda": true,
+   "explicacion": {
+    "tecnica": "Evaluar antes de publicar con datos fijos (offline) y después con tráfico real (online).",
+    "sencilla": "Probar en el taller y también vigilar cuando ya está en la calle.",
+    "si_se_cumple": "Se detectan los problemas que solo aparecen con uso real.",
+    "si_no_se_cumple": "Solo se conoce el comportamiento en pruebas; lo real puede ser distinto. Lo online requiere tráfico real.",
+    "como_se_hace": [
+     "Antes de publicar, correr el examen fijo (evaluación offline)",
+     "Después de publicar, calificar una muestra del uso real (evaluación online)",
+     "Comparar los dos resultados"
+    ]
+   }
   },
   {
    "n": 20,
@@ -219,7 +428,18 @@
    "familia": "Evaluación (evals)",
    "prioridad": "Obligatoria",
    "por_que": "Los LLM son impredecibles: arreglar un caso suele romper otro sin que lo notes.",
-   "langfuse_ayuda": false
+   "langfuse_ayuda": false,
+   "explicacion": {
+    "tecnica": "Pruebas de regresión con el conjunto de evaluación en cada cambio (regression testing).",
+    "sencilla": "Repetir el examen cada vez que se cambia algo.",
+    "si_se_cumple": "Arreglar un caso no rompe otro sin que se note.",
+    "si_no_se_cumple": "Los cambios rompen cosas que ya funcionaban y se descubre tarde.",
+    "como_se_hace": [
+     "Guardar el resultado del examen de la versión buena (línea base)",
+     "En cada cambio, repetir el examen (prueba de regresión)",
+     "Frenar el cambio si baja el resultado (umbral de regresión)"
+    ]
+   }
   },
   {
    "n": 21,
@@ -227,7 +447,18 @@
    "familia": "Evaluación (evals)",
    "prioridad": "Según el proyecto",
    "por_que": "Solo con agentes que usan herramientas; en una cadena fija no hay trayectoria que evaluar.",
-   "langfuse_ayuda": true
+   "langfuse_ayuda": true,
+   "explicacion": {
+    "tecnica": "Evaluar la secuencia de herramientas y decisiones de un agente, no solo su resultado (trajectory evaluation).",
+    "sencilla": "Revisar el camino que tomó el agente, no solo a dónde llegó.",
+    "si_se_cumple": "Se detectan pasos inútiles, costosos o peligrosos aunque el resultado sea correcto.",
+    "si_no_se_cumple": "Un agente puede acertar por el camino equivocado y fallar en el siguiente caso. Aplica solo con agentes que usan herramientas.",
+    "como_se_hace": [
+     "Guardar qué herramientas usó el agente y en qué orden (trayectoria)",
+     "Definir el camino esperado o los pasos prohibidos (referencia de trayectoria)",
+     "Calificar el camino además del resultado (evaluación de trayectoria)"
+    ]
+   }
   },
   {
    "n": 22,
@@ -235,7 +466,18 @@
    "familia": "Evaluación (evals)",
    "prioridad": "Recomendada",
    "por_que": "Mantiene el dataset al día con los problemas reales; requiere tener tráfico.",
-   "langfuse_ayuda": true
+   "langfuse_ayuda": true,
+   "explicacion": {
+    "tecnica": "Alimentar el conjunto de evaluación con casos reales que fallaron (data flywheel).",
+    "sencilla": "Cada error real se convierte en una pregunta nueva del examen.",
+    "si_se_cumple": "El examen se mantiene al día con los problemas reales.",
+    "si_no_se_cumple": "El examen envejece y deja de reflejar lo que pasa en uso real.",
+    "como_se_hace": [
+     "Revisar los casos reales que fallaron (análisis de errores)",
+     "Pasarlos al examen con su respuesta correcta (ampliar dataset)",
+     "Repetir esto cada cierto tiempo (ciclo de mejora o data flywheel)"
+    ]
+   }
   },
   {
    "n": 23,
@@ -243,7 +485,18 @@
    "familia": "Observabilidad y trazabilidad",
    "prioridad": "Obligatoria",
    "por_que": "Sin trazas no puedes depurar ni explicar por qué el sistema hizo algo.",
-   "langfuse_ayuda": false
+   "langfuse_ayuda": false,
+   "explicacion": {
+    "tecnica": "Registrar cada ejecución con entradas, salidas, tiempos y costos (tracing).",
+    "sencilla": "Dejar una bitácora de todo lo que hizo el sistema en cada trabajo.",
+    "si_se_cumple": "Se puede explicar y depurar cualquier resultado.",
+    "si_no_se_cumple": "Cuando algo falla no hay forma de saber qué pasó.",
+    "como_se_hace": [
+     "En cada trabajo, registrar entrada, salida, tiempo y costo (traza)",
+     "Guardar el registro en un lugar consultable (almacén de trazas)",
+     "Dejarlo encendido siempre (observabilidad)"
+    ]
+   }
   },
   {
    "n": 24,
@@ -251,7 +504,18 @@
    "familia": "Observabilidad y trazabilidad",
    "prioridad": "Recomendada",
    "por_que": "Necesario para ubicar el fallo en flujos de varios pasos; en una sola llamada aporta poco.",
-   "langfuse_ayuda": true
+   "langfuse_ayuda": true,
+   "explicacion": {
+    "tecnica": "Trazas jerárquicas por paso (spans) que muestran la cadena de llamadas.",
+    "sencilla": "La bitácora se divide paso a paso, como un árbol.",
+    "si_se_cumple": "Se ubica exactamente en qué paso estuvo el fallo o el gasto.",
+    "si_no_se_cumple": "Se sabe que algo falló pero no en cuál de los pasos.",
+    "como_se_hace": [
+     "Dividir cada traza en sus pasos (spans)",
+     "Que cada paso sepa cuál es su paso padre (jerarquía)",
+     "Ver el trabajo como un árbol para ubicar el fallo"
+    ]
+   }
   },
   {
    "n": 25,
@@ -259,7 +523,18 @@
    "familia": "Observabilidad y trazabilidad",
    "prioridad": "Recomendada",
    "por_que": "Permite filtrar por usuario o versión cuando algo falla, y agregarlo cuesta muy poco.",
-   "langfuse_ayuda": false
+   "langfuse_ayuda": false,
+   "explicacion": {
+    "tecnica": "Adjuntar metadatos (versión, departamento, tipo de tarea) a cada traza.",
+    "sencilla": "Ponerle etiquetas a cada registro para poder filtrarlo.",
+    "si_se_cumple": "Se filtra por versión o por tipo de trabajo cuando algo falla.",
+    "si_no_se_cumple": "Hay que revisar los registros uno por uno para encontrar un patrón.",
+    "como_se_hace": [
+     "Decidir qué etiquetas sirven para filtrar: versión, tipo de tarea, departamento (metadatos)",
+     "Agregarlas a cada traza al crearla",
+     "Filtrar por ellas cuando algo falle"
+    ]
+   }
   },
   {
    "n": 26,
@@ -267,7 +542,18 @@
    "familia": "Observabilidad y trazabilidad",
    "prioridad": "Recomendada",
    "por_que": "En conversaciones de varios turnos, sin la sesión completa no entiendes el contexto del error.",
-   "langfuse_ayuda": false
+   "langfuse_ayuda": false,
+   "explicacion": {
+    "tecnica": "Agrupar trazas por sesión o conversación (sessions / threads).",
+    "sencilla": "Juntar todos los pasos de un mismo trabajo o conversación.",
+    "si_se_cumple": "Se entiende el contexto completo de un error.",
+    "si_no_se_cumple": "Se ven pasos sueltos sin saber qué pasó antes.",
+    "como_se_hace": [
+     "Darle a cada trabajo o conversación un identificador (id de sesión)",
+     "Ponerlo en todas sus trazas (correlación)",
+     "Ver la sesión completa en orden"
+    ]
+   }
   },
   {
    "n": 27,
@@ -275,7 +561,18 @@
    "familia": "Observabilidad y trazabilidad",
    "prioridad": "Según el proyecto",
    "por_que": "Útil si hay un usuario final que califique o una señal de negocio medible; no siempre existe.",
-   "langfuse_ayuda": true
+   "langfuse_ayuda": true,
+   "explicacion": {
+    "tecnica": "Capturar retroalimentación del usuario o señales de negocio como puntaje asociado a la traza.",
+    "sencilla": "Guardar si quien usó el resultado quedó conforme.",
+    "si_se_cumple": "La calidad se mide desde quien recibe el resultado, no solo desde pruebas.",
+    "si_no_se_cumple": "No se sabe si el resultado sirvió de verdad. Requiere alguien o algo que califique.",
+    "como_se_hace": [
+     "Ofrecer una forma simple de calificar el resultado (señal de usuario)",
+     "Guardar la calificación junto a su traza (puntaje o score)",
+     "Revisar los peor calificados primero"
+    ]
+   }
   },
   {
    "n": 28,
@@ -283,7 +580,18 @@
    "familia": "Observabilidad y trazabilidad",
    "prioridad": "Recomendada",
    "por_que": "Te avisa de los problemas antes que el usuario; en un piloto puede bastar con revisar trazas.",
-   "langfuse_ayuda": true
+   "langfuse_ayuda": true,
+   "explicacion": {
+    "tecnica": "Tablero de métricas clave de calidad, costo y latencia con seguimiento en el tiempo.",
+    "sencilla": "Una pantalla con los números importantes del sistema.",
+    "si_se_cumple": "Los problemas se ven antes de que alguien se queje.",
+    "si_no_se_cumple": "Los problemas se descubren tarde y por reclamo.",
+    "como_se_hace": [
+     "Elegir pocos números clave: calidad, costo, tiempo, errores (métricas)",
+     "Mostrarlos en una pantalla con su evolución (dashboard)",
+     "Ponerle a cada uno un límite y qué hacer si se pasa (umbral)"
+    ]
+   }
   },
   {
    "n": 29,
@@ -291,7 +599,18 @@
    "familia": "Costos y rendimiento",
    "prioridad": "Recomendada",
    "por_que": "El costo crece con el uso; elegir el modelo justo evita pagar de más desde el primer día.",
-   "langfuse_ayuda": false
+   "langfuse_ayuda": false,
+   "explicacion": {
+    "tecnica": "Seleccionar el modelo de menor costo que supera el umbral de las evaluaciones.",
+    "sencilla": "Usar el modelo más barato que todavía aprueba el examen.",
+    "si_se_cumple": "Se paga lo justo por la calidad que se necesita.",
+    "si_no_se_cumple": "Se paga de más en cada tarea, y el costo crece con el uso.",
+    "como_se_hace": [
+     "Correr el examen con varios modelos (comparativa)",
+     "Anotar acierto y costo de cada uno (calidad contra costo)",
+     "Elegir el más barato que pasa el umbral"
+    ]
+   }
   },
   {
    "n": 30,
@@ -299,7 +618,18 @@
    "familia": "Costos y rendimiento",
    "prioridad": "Según el proyecto",
    "por_que": "Es una optimización que solo compensa con volumen alto o costos que ya duelen.",
-   "langfuse_ayuda": false
+   "langfuse_ayuda": false,
+   "explicacion": {
+    "tecnica": "Enrutar cada tarea a un modelo según su dificultad (model routing).",
+    "sencilla": "Las tareas fáciles van a un modelo barato y las difíciles a uno potente.",
+    "si_se_cumple": "Baja el costo total sin perder calidad en lo difícil.",
+    "si_no_se_cumple": "Todo pasa por el modelo caro. Compensa solo con volumen o costos altos.",
+    "como_se_hace": [
+     "Clasificar cada tarea por dificultad (clasificador)",
+     "Mandar lo fácil a un modelo barato y lo difícil a uno potente (router)",
+     "Medir que la calidad no baje (validación con evals)"
+    ]
+   }
   },
   {
    "n": 31,
@@ -307,7 +637,18 @@
    "familia": "Costos y rendimiento",
    "prioridad": "Según el proyecto",
    "por_que": "Solo aporta si hay preguntas repetidas o prompts largos y fijos.",
-   "langfuse_ayuda": false
+   "langfuse_ayuda": false,
+   "explicacion": {
+    "tecnica": "Reutilizar resultados o prefijos de prompt ya procesados (caché).",
+    "sencilla": "No volver a pagar por algo que ya se calculó.",
+    "si_se_cumple": "Menos costo y menos tiempo en trabajos repetidos.",
+    "si_no_se_cumple": "Se paga varias veces por el mismo contenido. Aporta solo si hay repetición.",
+    "como_se_hace": [
+     "Detectar qué partes se repiten igual entre llamadas (prefijo estable)",
+     "Guardar y reutilizar ese resultado (caché)",
+     "Medir cuánto se ahorra (tasa de aciertos de caché)"
+    ]
+   }
   },
   {
    "n": 32,
@@ -315,7 +656,18 @@
    "familia": "Costos y rendimiento",
    "prioridad": "Recomendada",
    "por_que": "Los historiales largos encarecen y empeoran las respuestas en conversaciones extensas.",
-   "langfuse_ayuda": false
+   "langfuse_ayuda": false,
+   "explicacion": {
+    "tecnica": "Gestionar la ventana de contexto: recortar o resumir historial y enviar solo lo necesario.",
+    "sencilla": "Darle al modelo solo la información que necesita, no todo lo acumulado.",
+    "si_se_cumple": "Respuestas más baratas y más precisas.",
+    "si_no_se_cumple": "Cada llamada sale más cara y el modelo se confunde con información de sobra.",
+    "como_se_hace": [
+     "Medir cuánto contexto recibe cada llamada (tokens de entrada)",
+     "Recortar o resumir lo que no hace falta (gestión de contexto)",
+     "Poner un máximo por llamada (tope de tokens)"
+    ]
+   }
   },
   {
    "n": 33,
@@ -323,7 +675,18 @@
    "familia": "Costos y rendimiento",
    "prioridad": "Recomendada",
    "por_que": "Un bucle o un abuso puede generar una factura enorme en pocas horas.",
-   "langfuse_ayuda": false
+   "langfuse_ayuda": false,
+   "explicacion": {
+    "tecnica": "Topes de gasto y alertas automáticas por umbral.",
+    "sencilla": "Poner un límite de gasto y que avise antes de pasarlo.",
+    "si_se_cumple": "Un error o un ciclo infinito no genera una factura enorme.",
+    "si_no_se_cumple": "Un fallo puede gastar mucho dinero en pocas horas sin que nadie se entere.",
+    "como_se_hace": [
+     "Fijar cuánto se puede gastar por día o por trabajo (presupuesto)",
+     "Medir el gasto mientras ocurre (monitoreo de costo)",
+     "Avisar o frenar al llegar al límite (alerta y tope)"
+    ]
+   }
   },
   {
    "n": 34,
@@ -331,7 +694,18 @@
    "familia": "Costos y rendimiento",
    "prioridad": "Según el proyecto",
    "por_que": "Solo en interfaces de chat con un usuario esperando; en procesos de fondo no aplica.",
-   "langfuse_ayuda": false
+   "langfuse_ayuda": false,
+   "explicacion": {
+    "tecnica": "Transmitir la respuesta por partes mientras se genera (streaming).",
+    "sencilla": "Mostrar la respuesta mientras se escribe, en vez de esperar al final.",
+    "si_se_cumple": "Quien espera ve avance de inmediato.",
+    "si_no_se_cumple": "La espera se siente larga. Solo aplica cuando una persona espera en pantalla.",
+    "como_se_hace": [
+     "Pedir la respuesta por partes (streaming)",
+     "Mostrar cada parte apenas llega (renderizado progresivo)",
+     "Usarlo solo donde una persona espera en pantalla"
+    ]
+   }
   },
   {
    "n": 35,
@@ -339,7 +713,18 @@
    "familia": "Costos y rendimiento",
    "prioridad": "Según el proyecto",
    "por_que": "Solo para tareas masivas que no son urgentes.",
-   "langfuse_ayuda": false
+   "langfuse_ayuda": false,
+   "explicacion": {
+    "tecnica": "Procesar tareas no urgentes en lote con tarifa reducida (batch API).",
+    "sencilla": "Juntar trabajos que no corren prisa y procesarlos de una vez, más barato.",
+    "si_se_cumple": "Baja el costo de los trabajos masivos.",
+    "si_no_se_cumple": "Se paga tarifa completa por trabajo que podía esperar. Aplica solo con tareas masivas.",
+    "como_se_hace": [
+     "Separar los trabajos que no son urgentes (cola)",
+     "Enviarlos juntos en un solo pedido (procesamiento por lotes)",
+     "Recoger los resultados cuando estén listos"
+    ]
+   }
   },
   {
    "n": 36,
@@ -347,7 +732,18 @@
    "familia": "Confiabilidad",
    "prioridad": "Obligatoria",
    "por_que": "Las APIs de LLM fallan y tocan rate limits con frecuencia; sin reintentos el sistema se cae.",
-   "langfuse_ayuda": false
+   "langfuse_ayuda": false,
+   "explicacion": {
+    "tecnica": "Reintentos automáticos con espera creciente ante errores transitorios (exponential backoff).",
+    "sencilla": "Si el servicio falla un momento, volver a intentar esperando un poco más cada vez.",
+    "si_se_cumple": "Los fallos pasajeros no detienen el trabajo.",
+    "si_no_se_cumple": "Un corte de segundos tumba un trabajo completo.",
+    "como_se_hace": [
+     "Detectar los errores pasajeros: saturación, corte breve (error transitorio)",
+     "Volver a intentar esperando cada vez un poco más (backoff exponencial)",
+     "Poner un máximo de intentos (límite de reintentos)"
+    ]
+   }
   },
   {
    "n": 37,
@@ -355,7 +751,18 @@
    "familia": "Confiabilidad",
    "prioridad": "Recomendada",
    "por_que": "Protege de caídas del proveedor; pasa a crítica si el servicio no puede detenerse.",
-   "langfuse_ayuda": false
+   "langfuse_ayuda": false,
+   "explicacion": {
+    "tecnica": "Modelo o proveedor de respaldo cuando el principal falla (fallback).",
+    "sencilla": "Tener un plan B si el modelo principal no responde.",
+    "si_se_cumple": "El sistema sigue funcionando durante una caída del proveedor.",
+    "si_no_se_cumple": "Una caída externa detiene todo el sistema.",
+    "como_se_hace": [
+     "Elegir un modelo o proveedor alterno (respaldo)",
+     "Si el principal falla, pasar al alterno automáticamente (fallback)",
+     "Comprobar que el alterno también aprueba el examen"
+    ]
+   }
   },
   {
    "n": 38,
@@ -363,7 +770,18 @@
    "familia": "Confiabilidad",
    "prioridad": "Obligatoria",
    "por_que": "Un agente en bucle quema dinero y deja al usuario esperando indefinidamente.",
-   "langfuse_ayuda": false
+   "langfuse_ayuda": false,
+   "explicacion": {
+    "tecnica": "Límites de tiempo por llamada y de pasos por ejecución (timeouts, recursion limit).",
+    "sencilla": "Poner un reloj y un máximo de pasos para que nada se quede dando vueltas.",
+    "si_se_cumple": "Ningún trabajo queda colgado ni gasta sin control.",
+    "si_no_se_cumple": "Un agente en bucle quema dinero y deja todo esperando.",
+    "como_se_hace": [
+     "Poner un tiempo máximo a cada llamada (timeout)",
+     "Poner un número máximo de pasos o vueltas (límite de recursión)",
+     "Al llegar al límite, detener y avisar"
+    ]
+   }
   },
   {
    "n": 39,
@@ -371,7 +789,18 @@
    "familia": "Confiabilidad",
    "prioridad": "Recomendada",
    "por_que": "Reduce los fallos de formato sin intervención humana; complementa la 5.",
-   "langfuse_ayuda": false
+   "langfuse_ayuda": false,
+   "explicacion": {
+    "tecnica": "Validar la salida contra su esquema y reintentar o reparar si no cumple.",
+    "sencilla": "Revisar que la respuesta venga en el formato pedido y, si no, corregirla automáticamente.",
+    "si_se_cumple": "Los errores de formato se resuelven solos.",
+    "si_no_se_cumple": "Cada error de formato detiene el proceso o requiere arreglo manual.",
+    "como_se_hace": [
+     "Comprobar la respuesta contra su forma esperada (validación de esquema)",
+     "Si no cumple, pedir que se corrija o repararla (reintento con reparación)",
+     "Poner un máximo de intentos"
+    ]
+   }
   },
   {
    "n": 40,
@@ -379,7 +808,18 @@
    "familia": "Confiabilidad",
    "prioridad": "Obligatoria",
    "por_que": "Si el proveedor actualiza el modelo, tu sistema cambia de comportamiento sin que hayas tocado nada.",
-   "langfuse_ayuda": false
+   "langfuse_ayuda": false,
+   "explicacion": {
+    "tecnica": "Fijar la versión exacta del modelo (model pinning) en la configuración.",
+    "sencilla": "Usar siempre la misma versión del modelo, con su fecha, y no «la más nueva».",
+    "si_se_cumple": "El comportamiento solo cambia cuando el equipo decide cambiarlo.",
+    "si_no_se_cumple": "El proveedor actualiza el modelo y el sistema cambia de comportamiento sin que nadie haya tocado nada.",
+    "como_se_hace": [
+     "Escribir el nombre exacto del modelo con su fecha (identificador fijo)",
+     "Guardarlo en la configuración, no «el último» (pinning)",
+     "Cambiarlo solo a propósito y después de pasar el examen"
+    ]
+   }
   },
   {
    "n": 41,
@@ -387,7 +827,18 @@
    "familia": "Confiabilidad",
    "prioridad": "Recomendada",
    "por_que": "El usuario nunca debe quedarse sin respuesta; muy importante cuando hay usuarios finales.",
-   "langfuse_ayuda": false
+   "langfuse_ayuda": false,
+   "explicacion": {
+    "tecnica": "Degradación controlada: respuesta alternativa o escalamiento cuando algo falla.",
+    "sencilla": "Si algo sale mal, dar una salida digna en vez de dejar todo a medias.",
+    "si_se_cumple": "Nadie se queda sin respuesta.",
+    "si_no_se_cumple": "Un fallo deja el trabajo roto o sin explicación.",
+    "como_se_hace": [
+     "Decidir qué responde el sistema si algo falla (respuesta alternativa)",
+     "Si no se puede resolver, pasar a una persona (escalamiento)",
+     "Explicar siempre qué pasó (mensaje de error claro)"
+    ]
+   }
   },
   {
    "n": 42,
@@ -395,7 +846,18 @@
    "familia": "Seguridad y guardrails",
    "prioridad": "Obligatoria",
    "por_que": "Cualquier texto externo puede traer órdenes maliciosas; es el ataque más común contra sistemas con LLM.",
-   "langfuse_ayuda": false
+   "langfuse_ayuda": false,
+   "explicacion": {
+    "tecnica": "Defensas contra inyección de instrucciones: delimitadores, validación y control de herramientas.",
+    "sencilla": "Protegerse de textos que intentan darle órdenes escondidas al modelo.",
+    "si_se_cumple": "Un texto malicioso no puede cambiar lo que hace el sistema.",
+    "si_no_se_cumple": "Cualquier texto externo puede tomar el control. Es el ataque más común.",
+    "como_se_hace": [
+     "Separar instrucciones de datos externos (delimitadores)",
+     "Revisar lo que el modelo quiere ejecutar antes de hacerlo (validación de acciones)",
+     "Limitar lo que puede hacer cada herramienta (permisos)"
+    ]
+   }
   },
   {
    "n": 43,
@@ -403,7 +865,18 @@
    "familia": "Seguridad y guardrails",
    "prioridad": "Obligatoria",
    "por_que": "Limita el daño máximo si el agente se equivoca o lo manipulan.",
-   "langfuse_ayuda": false
+   "langfuse_ayuda": false,
+   "explicacion": {
+    "tecnica": "Mínimo privilegio: cada herramienta y agente con solo los permisos necesarios.",
+    "sencilla": "Darle a cada agente solo las llaves que necesita.",
+    "si_se_cumple": "Si un agente se equivoca, el daño posible es pequeño.",
+    "si_no_se_cumple": "Un error o una manipulación puede tocar cosas que no debía.",
+    "como_se_hace": [
+     "Listar qué necesita hacer cada agente (alcance)",
+     "Darle solo esos permisos (mínimo privilegio)",
+     "Bloquear todo lo demás por defecto (denegar por defecto)"
+    ]
+   }
   },
   {
    "n": 44,
@@ -411,7 +884,18 @@
    "familia": "Seguridad y guardrails",
    "prioridad": "Obligatoria",
    "por_que": "Obligatoria si el agente ejecuta acciones: una alucinación al cobrar, borrar o enviar no tiene vuelta atrás.",
-   "langfuse_ayuda": false
+   "langfuse_ayuda": false,
+   "explicacion": {
+    "tecnica": "Aprobación humana antes de acciones sensibles o irreversibles (human-in-the-loop).",
+    "sencilla": "Una persona aprueba antes de que el sistema haga algo que no se puede deshacer.",
+    "si_se_cumple": "Los errores graves se frenan antes de ocurrir.",
+    "si_no_se_cumple": "Una equivocación del modelo se ejecuta sin vuelta atrás.",
+    "como_se_hace": [
+     "Marcar qué acciones no se pueden deshacer (acciones sensibles)",
+     "Antes de ejecutarlas, pausar y pedir aprobación (human-in-the-loop)",
+     "Guardar quién aprobó y cuándo (registro de aprobación)"
+    ]
+   }
   },
   {
    "n": 45,
@@ -419,7 +903,18 @@
    "familia": "Seguridad y guardrails",
    "prioridad": "Recomendada",
    "por_que": "Protege datos y reputación; pasa a obligatoria si el sistema es público o maneja datos personales.",
-   "langfuse_ayuda": false
+   "langfuse_ayuda": false,
+   "explicacion": {
+    "tecnica": "Filtros de entrada y salida para contenido no permitido o datos sensibles (guardrails).",
+    "sencilla": "Revisar lo que entra y lo que sale para bloquear lo indebido.",
+    "si_se_cumple": "Se protegen datos y reputación.",
+    "si_no_se_cumple": "Pueden salir datos sensibles o contenido fuera de lugar.",
+    "como_se_hace": [
+     "Revisar lo que entra antes de pasarlo al modelo (filtro de entrada)",
+     "Revisar lo que sale antes de entregarlo (filtro de salida)",
+     "Bloquear o corregir lo indebido (guardrails)"
+    ]
+   }
   },
   {
    "n": 46,
@@ -427,7 +922,18 @@
    "familia": "Seguridad y guardrails",
    "prioridad": "Obligatoria",
    "por_que": "Las trazas guardan conversaciones completas; sin enmascarar expones datos personales e incumples la protección de datos (según la normativa que aplique).",
-   "langfuse_ayuda": true
+   "langfuse_ayuda": true,
+   "explicacion": {
+    "tecnica": "Enmascarar datos sensibles antes de guardarlos en las trazas (masking / redaction).",
+    "sencilla": "Tapar los datos personales en las bitácoras.",
+    "si_se_cumple": "Las trazas se pueden revisar sin exponer información privada.",
+    "si_no_se_cumple": "Las bitácoras guardan datos privados y se incumplen normas de protección de datos.",
+    "como_se_hace": [
+     "Detectar los datos personales: nombres, documentos, correos (PII)",
+     "Taparlos antes de guardar la traza (enmascarado)",
+     "Comprobar con una prueba que no quedan visibles"
+    ]
+   }
   },
   {
    "n": 47,
@@ -435,7 +941,18 @@
    "familia": "Seguridad y guardrails",
    "prioridad": "Obligatoria",
    "por_que": "Una API key filtrada en un repositorio se usa en minutos y genera costos o fuga de datos.",
-   "langfuse_ayuda": false
+   "langfuse_ayuda": false,
+   "explicacion": {
+    "tecnica": "Gestión de secretos fuera del código: variables de entorno o gestor de secretos.",
+    "sencilla": "Las claves nunca se escriben dentro del programa.",
+    "si_se_cumple": "Una clave no se filtra al compartir el código.",
+    "si_no_se_cumple": "Una clave filtrada se usa en minutos y genera costos o fugas.",
+    "como_se_hace": [
+     "Sacar las claves del código (secretos)",
+     "Guardarlas en variables de entorno o en un gestor de secretos",
+     "Revisar automáticamente que ninguna se suba (escáner de claves)"
+    ]
+   }
   },
   {
    "n": 48,
@@ -443,7 +960,18 @@
    "familia": "Seguridad y guardrails",
    "prioridad": "Según el proyecto",
    "por_que": "Pasa a obligatoria si el agente es público o toca datos sensibles; en herramientas internas bastan pruebas básicas.",
-   "langfuse_ayuda": false
+   "langfuse_ayuda": false,
+   "explicacion": {
+    "tecnica": "Pruebas adversariales sistemáticas contra el sistema (red teaming).",
+    "sencilla": "Intentar romper el sistema a propósito para encontrar sus debilidades.",
+    "si_se_cumple": "Las debilidades se descubren antes que un atacante.",
+    "si_no_se_cumple": "Las fallas de seguridad se descubren cuando ya hicieron daño.",
+    "como_se_hace": [
+     "Escribir intentos de engañar o romper el sistema (casos adversariales)",
+     "Correrlos como un examen más (red teaming)",
+     "Arreglar lo que falle y dejar el caso en el examen"
+    ]
+   }
   },
   {
    "n": 49,
@@ -451,7 +979,18 @@
    "familia": "RAG (recuperación de documentos)",
    "prioridad": "Según el proyecto",
    "por_que": "Solo con RAG, y ahí es obligatoria: sin separarlas no sabes si el fallo está en la búsqueda o en la redacción.",
-   "langfuse_ayuda": false
+   "langfuse_ayuda": false,
+   "explicacion": {
+    "tecnica": "Evaluar la recuperación de documentos por separado de la generación de respuesta.",
+    "sencilla": "Medir por aparte si se encontró la información correcta y si se redactó bien.",
+    "si_se_cumple": "Se sabe si un fallo es de búsqueda o de redacción.",
+    "si_no_se_cumple": "Se intenta arreglar la redacción cuando el problema era la búsqueda, o al revés.",
+    "como_se_hace": [
+     "Medir si la búsqueda trae los documentos correctos (recall o precisión)",
+     "Medir aparte si la respuesta está bien redactada (calidad de generación)",
+     "Ver cuál de las dos falla antes de arreglar"
+    ]
+   }
   },
   {
    "n": 50,
@@ -459,7 +998,18 @@
    "familia": "RAG (recuperación de documentos)",
    "prioridad": "Según el proyecto",
    "por_que": "Solo con RAG: el chunking es lo que más afecta la calidad de la búsqueda.",
-   "langfuse_ayuda": false
+   "langfuse_ayuda": false,
+   "explicacion": {
+    "tecnica": "Estrategia de fragmentación de documentos (chunking) ajustada al contenido.",
+    "sencilla": "Cortar los documentos en trozos del tamaño adecuado para buscarlos bien.",
+    "si_se_cumple": "La búsqueda trae los fragmentos correctos.",
+    "si_no_se_cumple": "La búsqueda trae trozos incompletos o mezclados y las respuestas empeoran.",
+    "como_se_hace": [
+     "Probar distintos tamaños de trozo (tamaño de chunk)",
+     "Dejar un poco de texto repetido entre trozos (solapamiento)",
+     "Elegir la configuración con mejor resultado de búsqueda"
+    ]
+   }
   },
   {
    "n": 51,
@@ -467,7 +1017,18 @@
    "familia": "RAG (recuperación de documentos)",
    "prioridad": "Según el proyecto",
    "por_que": "Solo con RAG, y ahí es obligatoria: una alucinación con apariencia de fuente es el error más peligroso.",
-   "langfuse_ayuda": false
+   "langfuse_ayuda": false,
+   "explicacion": {
+    "tecnica": "Medir la fidelidad de la respuesta a las fuentes recuperadas (faithfulness / groundedness).",
+    "sencilla": "Comprobar que la respuesta dice solo lo que está en los documentos.",
+    "si_se_cumple": "Se detectan las respuestas inventadas que parecen tener fuente.",
+    "si_no_se_cumple": "Aparecen afirmaciones inventadas con apariencia de respaldo.",
+    "como_se_hace": [
+     "Tomar la respuesta y los documentos usados (contexto recuperado)",
+     "Comprobar que cada afirmación está en esos documentos (fidelidad)",
+     "Marcar como falla lo que no tenga respaldo"
+    ]
+   }
   },
   {
    "n": 52,
@@ -475,7 +1036,18 @@
    "familia": "RAG (recuperación de documentos)",
    "prioridad": "Según el proyecto",
    "por_que": "Solo con RAG: un índice viejo responde con información desactualizada.",
-   "langfuse_ayuda": false
+   "langfuse_ayuda": false,
+   "explicacion": {
+    "tecnica": "Mantener el índice de búsqueda sincronizado con los documentos (reindexado).",
+    "sencilla": "Actualizar la biblioteca de búsqueda cuando cambian los documentos.",
+    "si_se_cumple": "Las respuestas usan la información vigente.",
+    "si_no_se_cumple": "El sistema responde con información vieja.",
+    "como_se_hace": [
+     "Detectar qué documentos cambiaron (cambios)",
+     "Volver a indexarlos (reindexado)",
+     "Programarlo para que pase solo cada cierto tiempo"
+    ]
+   }
   },
   {
    "n": 53,
@@ -483,7 +1055,18 @@
    "familia": "RAG (recuperación de documentos)",
    "prioridad": "Según el proyecto",
    "por_que": "Solo con RAG: permite verificar la respuesta; importante en temas legales o técnicos.",
-   "langfuse_ayuda": false
+   "langfuse_ayuda": false,
+   "explicacion": {
+    "tecnica": "Citar las fuentes usadas en la respuesta.",
+    "sencilla": "Decir de dónde salió cada dato.",
+    "si_se_cumple": "Cualquiera puede verificar la respuesta.",
+    "si_no_se_cumple": "No hay forma de comprobar si la respuesta es cierta.",
+    "como_se_hace": [
+     "Guardar de qué documento sale cada trozo (metadatos de fuente)",
+     "Pedirle al modelo que cite la fuente en la respuesta (citas)",
+     "Comprobar que la cita existe"
+    ]
+   }
   },
   {
    "n": 54,
@@ -491,7 +1074,18 @@
    "familia": "Despliegue y ciclo de vida (CI/CD)",
    "prioridad": "Recomendada",
    "por_que": "Automatiza la regresión (20) para que no dependa de acordarse; con un solo desarrollador se puede correr a mano.",
-   "langfuse_ayuda": false
+   "langfuse_ayuda": false,
+   "explicacion": {
+    "tecnica": "Integración continua que corre las evaluaciones en cada cambio propuesto (CI).",
+    "sencilla": "Que el examen se corra solo cada vez que alguien propone un cambio.",
+    "si_se_cumple": "La regresión no depende de acordarse de correrla.",
+    "si_no_se_cumple": "Las pruebas se saltan cuando hay prisa y los errores llegan a producción.",
+    "como_se_hace": [
+     "Configurar que el examen corra solo en cada cambio propuesto (integración continua)",
+     "Frenar el cambio si no pasa (puerta de calidad)",
+     "Mostrar el resultado en el mismo cambio"
+    ]
+   }
   },
   {
    "n": 55,
@@ -499,7 +1093,18 @@
    "familia": "Despliegue y ciclo de vida (CI/CD)",
    "prioridad": "Según el proyecto",
    "por_que": "Requiere tráfico alto para que la comparación entre versiones sea significativa.",
-   "langfuse_ayuda": false
+   "langfuse_ayuda": false,
+   "explicacion": {
+    "tecnica": "Despliegue gradual o comparación de versiones con parte del tráfico (canary / A/B).",
+    "sencilla": "Probar la versión nueva con unos pocos antes de dársela a todos.",
+    "si_se_cumple": "Un cambio malo afecta a pocos y se compara con datos reales.",
+    "si_no_se_cumple": "Un cambio malo llega a todos a la vez. Requiere tráfico suficiente.",
+    "como_se_hace": [
+     "Dar la versión nueva solo a una parte del uso (despliegue gradual o canary)",
+     "Comparar sus resultados con la versión actual (prueba A/B)",
+     "Ampliarla o revertirla según los números"
+    ]
+   }
   },
   {
    "n": 56,
@@ -507,7 +1112,18 @@
    "familia": "Despliegue y ciclo de vida (CI/CD)",
    "prioridad": "Obligatoria",
    "por_que": "Probar en producción con datos reales de usuarios es un riesgo directo.",
-   "langfuse_ayuda": false
+   "langfuse_ayuda": false,
+   "explicacion": {
+    "tecnica": "Separar entornos de desarrollo, pruebas y producción con datos y configuraciones propias.",
+    "sencilla": "No ensayar en el mismo lugar donde se trabaja de verdad.",
+    "si_se_cumple": "Las pruebas no afectan datos reales.",
+    "si_no_se_cumple": "Un ensayo puede dañar datos o resultados reales.",
+    "como_se_hace": [
+     "Tener configuraciones separadas para ensayo y uso real (entornos)",
+     "Usar datos de prueba en el ensayo",
+     "Impedir que el ensayo toque datos reales (aislamiento)"
+    ]
+   }
   },
   {
    "n": 57,
@@ -515,7 +1131,18 @@
    "familia": "Despliegue y ciclo de vida (CI/CD)",
    "prioridad": "Recomendada",
    "por_que": "Necesario para auditar y reproducir errores; crítico cuando hay obligaciones contractuales.",
-   "langfuse_ayuda": false
+   "langfuse_ayuda": false,
+   "explicacion": {
+    "tecnica": "Versionar juntos código, prompts, datasets y configuración para reproducir cualquier resultado.",
+    "sencilla": "Poder reconstruir exactamente con qué se produjo un resultado.",
+    "si_se_cumple": "Cualquier error se puede reproducir y auditar.",
+    "si_no_se_cumple": "No se puede saber qué combinación produjo un resultado ni repetirlo.",
+    "como_se_hace": [
+     "Ponerle número de versión a código, prompts, datos y configuración (versionado)",
+     "Guardar qué versiones produjeron cada resultado (trazabilidad)",
+     "Poder reconstruir esa combinación (reproducibilidad)"
+    ]
+   }
   },
   {
    "n": 58,
@@ -523,7 +1150,18 @@
    "familia": "Despliegue y ciclo de vida (CI/CD)",
    "prioridad": "Según el proyecto",
    "por_que": "Solo tiene sentido con tráfico continuo durante meses.",
-   "langfuse_ayuda": false
+   "langfuse_ayuda": false,
+   "explicacion": {
+    "tecnica": "Monitorear la deriva de entradas y calidad en el tiempo (drift monitoring).",
+    "sencilla": "Vigilar si con el tiempo cambian los casos que llegan o la calidad.",
+    "si_se_cumple": "Se nota a tiempo cuando el sistema empieza a quedarse atrás.",
+    "si_no_se_cumple": "La calidad baja poco a poco sin que nadie lo note. Requiere uso continuo.",
+    "como_se_hace": [
+     "Medir con el tiempo cómo cambian los casos que llegan (distribución de entradas)",
+     "Medir con el tiempo la calidad (tendencia)",
+     "Avisar cuando se aleje de lo normal (alerta de deriva)"
+    ]
+   }
   },
   {
    "n": 59,
@@ -531,7 +1169,18 @@
    "familia": "Equipo y proceso",
    "prioridad": "Obligatoria",
    "por_que": "Ahí aparecen los errores que ningún eval anticipó.",
-   "langfuse_ayuda": true
+   "langfuse_ayuda": true,
+   "explicacion": {
+    "tecnica": "Revisión periódica de trazas reales para análisis de errores (error analysis).",
+    "sencilla": "Cada semana, leer qué hizo el sistema en trabajos reales.",
+    "si_se_cumple": "Aparecen errores que ningún examen anticipó.",
+    "si_no_se_cumple": "Los errores nuevos pasan desapercibidos hasta que se acumulan.",
+    "como_se_hace": [
+     "Elegir cada semana una muestra de trabajos reales (muestreo)",
+     "Leer sus trazas y anotar qué salió mal (análisis de errores)",
+     "Convertir cada hallazgo en una tarea o un caso de prueba"
+    ]
+   }
   },
   {
    "n": 60,
@@ -539,7 +1188,18 @@
    "familia": "Equipo y proceso",
    "prioridad": "Recomendada",
    "por_que": "Ordena la mejora atacando primero lo más frecuente.",
-   "langfuse_ayuda": true
+   "langfuse_ayuda": true,
+   "explicacion": {
+    "tecnica": "Clasificar los errores por tipo y frecuencia (taxonomía de fallos).",
+    "sencilla": "Ordenar los errores por categorías y contar cuántos hay de cada una.",
+    "si_se_cumple": "Se ataca primero lo que más se repite.",
+    "si_no_se_cumple": "Se trabaja en lo que llama la atención, no en lo que más afecta.",
+    "como_se_hace": [
+     "Darle un nombre a cada tipo de error (categoría)",
+     "Contar cuántos hay de cada tipo (frecuencia)",
+     "Atacar primero los más frecuentes o costosos (priorización)"
+    ]
+   }
   },
   {
    "n": 61,
@@ -547,7 +1207,18 @@
    "familia": "Equipo y proceso",
    "prioridad": "Según el proyecto",
    "por_que": "Depende del tamaño del equipo; vital cuando hay varias personas o el proyecto dura mucho.",
-   "langfuse_ayuda": false
+   "langfuse_ayuda": false,
+   "explicacion": {
+    "tecnica": "Registro de decisiones de arquitectura con su contexto y motivo (ADR).",
+    "sencilla": "Anotar qué se decidió, por qué y qué se descartó.",
+    "si_se_cumple": "Nadie repite discusiones ni deshace decisiones sin saber su motivo.",
+    "si_no_se_cumple": "Se pierden los motivos y se revierten decisiones por desconocimiento.",
+    "como_se_hace": [
+     "Por cada decisión, anotar qué se decidió, por qué y qué se descartó (ADR)",
+     "Guardarlas en un lugar común",
+     "Consultarlas antes de cambiar algo decidido"
+    ]
+   }
   },
   {
    "n": 62,
@@ -555,7 +1226,18 @@
    "familia": "Equipo y proceso",
    "prioridad": "Según el proyecto",
    "por_que": "En un equipo de dos los dueños son implícitos; se vuelve necesario cuando el equipo crece.",
-   "langfuse_ayuda": false
+   "langfuse_ayuda": false,
+   "explicacion": {
+    "tecnica": "Asignar responsables explícitos por componente o proceso.",
+    "sencilla": "Que cada parte tenga un dueño conocido.",
+    "si_se_cumple": "Cuando algo falla se sabe a quién acudir.",
+    "si_no_se_cumple": "Los problemas quedan sin atender porque nadie se siente responsable.",
+    "como_se_hace": [
+     "Listar las partes del sistema (componentes)",
+     "Asignar una persona responsable a cada una (dueño)",
+     "Publicar la lista donde todos la vean"
+    ]
+   }
   },
   {
    "n": 63,
@@ -563,7 +1245,18 @@
    "familia": "Equipo y proceso",
    "prioridad": "Recomendada",
    "por_que": "El valor se mide en resultados de negocio; sin esta métrica es difícil justificar el proyecto.",
-   "langfuse_ayuda": false
+   "langfuse_ayuda": false,
+   "explicacion": {
+    "tecnica": "Medir el impacto en el negocio (tiempo ahorrado, costo por tarea, resultados) además de las métricas técnicas.",
+    "sencilla": "Medir cuánto valor real produce el sistema, no solo si funciona.",
+    "si_se_cumple": "Se justifica la inversión y se prioriza lo que genera valor.",
+    "si_no_se_cumple": "Se optimizan números técnicos que no se traducen en beneficio.",
+    "como_se_hace": [
+     "Elegir qué valor debe producir el sistema: tiempo ahorrado, costo por tarea (métrica de negocio)",
+     "Medirla antes y después (línea base)",
+     "Reportarla junto a las métricas técnicas"
+    ]
+   }
   }
  ],
  "evaluaciones": {

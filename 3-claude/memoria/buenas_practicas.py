@@ -91,8 +91,13 @@ def evaluar(fuente: dict, dep: str, hoy: date) -> dict | None:
         if estado not in ("no-aplica", "excepcion"):
             den += pesos[p["prioridad"]]
             num += pesos[p["prioridad"]] if estado == "cumple" else 0
+        aplica = estado != "no-aplica"
         filas.append({"n": p["n"], "estado": estado, "estado_original": r["estado"], "como_se_comprueba": r.get("como_se_comprueba"),
-                      "detalle": r.get("detalle"), "excepcion": exc.get(p["n"])})
+                      "detalle": r.get("detalle"), "excepcion": exc.get(p["n"]),
+                      "fecha_revision": r.get("fecha_revision", ev["fecha"]) if aplica else None,
+                      "frescura": _frescura(_dias(r.get("fecha_revision", ev["fecha"]), hoy), u) if aplica else None,
+                      "evidencia": r.get("evidencia") or (r.get("detalle") if estado in ("cumple", "parcial") else None),
+                      "ultimo_cambio": r.get("ultimo_cambio")})
     cuenta = {k: sum(1 for f in filas if f["estado"] == k) for k in ESTADOS + ("excepcion", "pendiente")}
     prio = {p["n"]: p["prioridad"] for p in fuente["practicas"]}
     obl = [f for f in filas if prio[f["n"]] == "Obligatoria"]
@@ -110,7 +115,14 @@ def evaluar(fuente: dict, dep: str, hoy: date) -> dict | None:
         ns = {p["n"] for p in fuente["practicas"] if p["familia"] == f["nombre"]}
         fam.append({"nombre": f["nombre"], "corto": f["corto"], "total": len(ns),
                     **{k: sum(1 for x in filas if x["n"] in ns and x["estado"] == k) for k in ESTADOS + ("excepcion", "pendiente")}})
-    return {"fecha": ev["fecha"], "via": ev["via"], "nota": ev.get("nota"), "origen": ev.get("origen"), "dias": dias, "frescura": fr,
+    hist = ev.get("historial", [])
+    ficha = {"responsable": ev.get("responsable"), "perfil": ev.get("perfil", []), "commit": ev.get("commit"),
+             "version_politica": f"catálogo {fuente['catalogo']['version']}",
+             # advertencias: lo que no bloquea pero está pendiente de resolver
+             "advertencias": cuenta["parcial"] + sum(1 for f in filas if f["estado"] == "falla" and prio[f["n"]] != "Obligatoria"),
+             # variación en puntos entre las dos últimas mediciones; con una sola no hay variación
+             "variacion_puntos": round((hist[-1]["cumplimiento"] - hist[-2]["cumplimiento"]) * 100, 1) if len(hist) > 1 and not vencido else None}
+    return {**ficha, "fecha": ev["fecha"], "via": ev["via"], "nota": ev.get("nota"), "origen": ev.get("origen"), "dias": dias, "frescura": fr,
             "cumplimiento": None if vencido else round(num / den, 3) if den else None, "estado_global": g,
             "resumen": {k: cuenta[k] for k in ESTADOS}, "excepciones_activas": cuenta["excepcion"], "pendientes": cuenta["pendiente"],
             "excepciones_por_vencer": sum(1 for e in exc.values() if e["por_vencer"]),
@@ -154,14 +166,17 @@ def general(fuente: dict | None = None, hoy: date | None = None, ejemplo: bool =
         if not e:
             deps.append({"id": d, "nombre": nombre, "estado": "sin-datos", "estado_global": "sin-datos", "etiqueta_global": GLOBAL["sin-datos"],
                          "cumplimiento": None, "fecha": None, "via": None, "dias": None, "frescura": None, "resumen": None, "obligatorias_en_falla": [],
-                         "excepciones_activas": None, "excepciones_por_vencer": None, "pendientes": None, "ruta": ruta})
+                         "excepciones_activas": None, "excepciones_por_vencer": None, "pendientes": None, "responsable": None,
+                         "perfil": [], "commit": None, "version_politica": None, "advertencias": None, "variacion_puntos": None, "ruta": ruta})
             continue
-        evals[d] = {k: e[k] for k in ("fecha", "via", "nota", "origen", "historial", "que_resolver_primero", "familias", "practicas", "excepciones")}
+        evals[d] = {k: e[k] for k in ("fecha", "via", "nota", "origen", "commit", "version_politica", "historial", "que_resolver_primero",
+                                      "familias", "practicas", "excepciones")}
         deps.append({"id": d, "nombre": nombre, "estado": "medido", "estado_global": e["estado_global"], "etiqueta_global": GLOBAL[e["estado_global"]],
                      "cumplimiento": e["cumplimiento"], "fecha": e["fecha"], "via": e["via"], "dias": e["dias"], "frescura": e["frescura"],
                      "resumen": e["resumen"], "obligatorias": e["obligatorias"], "obligatorias_en_falla": e["obligatorias_en_falla"],
                      "excepciones_activas": e["excepciones_activas"], "excepciones_por_vencer": e["excepciones_por_vencer"],
-                     "pendientes": e["pendientes"], "ruta": ruta})
+                     "pendientes": e["pendientes"], **{k: e[k] for k in ("responsable", "perfil", "commit", "version_politica", "advertencias", "variacion_puntos")},
+                     "ruta": ruta})
         alertas += _alertas(d, nombre, e, fuente)
         excs += [{**x, "departamento": d} for x in e["excepciones"]]
     medidos = [x for x in deps if x["estado"] == "medido"]
@@ -194,7 +209,8 @@ def general(fuente: dict | None = None, hoy: date | None = None, ejemplo: bool =
                            "2026-11-25 (no de un escáner). Los demás departamentos se suman cuando se midan."},
                 "umbrales": fuente["umbrales"],
                 "familias": fuente["familias"],
-                "catalogo": [{**{k: p[k] for k in ("n", "nombre", "familia", "prioridad", "por_que")}, "corto": fam_corto[p["familia"]]}
+                "catalogo": [{**{k: p[k] for k in ("n", "nombre", "familia", "prioridad", "por_que")}, "corto": fam_corto[p["familia"]],
+                              "explicacion": p.get("explicacion")}
                              for p in fuente["practicas"]],
                 "departamentos": deps,
                 "evaluaciones": evals,
