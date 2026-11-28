@@ -909,7 +909,7 @@ export const FamiliasPracticasBlock: React.FC<{
     if (typeof window !== 'undefined') {
       const url = new URL(window.location.href);
       url.searchParams.set('practica', String(num));
-      window.history.replaceState({}, '', url.toString());
+      window.history.pushState({}, '', url.toString());
     }
   };
 

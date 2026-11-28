@@ -23,6 +23,7 @@ import { KPI, SectionPayload } from '../lib/DashboardDataSource';
 import { SectionHeader } from '../components/common/SectionHeader';
 import { EmptyState } from '../components/common/EmptyState';
 import { getDepartmentDotColor } from '../lib/accents';
+import { BuenasPracticasTabSwitcher } from '../components/practicas/BuenasPracticasTabSwitcher';
 import { cn } from '../lib/utils';
 
 /* -------------------------------------------------------------------------- */
@@ -1221,7 +1222,7 @@ const AgentOpsEvaluacionView: React.FC<{
     if (typeof window !== 'undefined') {
       const url = new URL(window.location.href);
       url.searchParams.set('practica', String(n));
-      window.history.replaceState({}, '', url.toString());
+      window.history.pushState({}, '', url.toString());
     }
   };
 
@@ -1398,11 +1399,11 @@ const AgentOpsEvaluacionView: React.FC<{
             </div>
           )}
 
-          {/* Barra compacta de filtros por chips */}
-          <div className="space-y-1.5">
+          {/* Barra compacta de filtros: chips de Familia + desplegables en una sola fila (Práctica, Indicador, Vínculo y Prioridad) */}
+          <div className="space-y-2">
             {/* Familia */}
             <div className="flex flex-wrap items-center gap-1">
-              <span className="text-xs font-medium text-text-muted min-w-[78px]">
+              <span className="text-xs font-medium text-text-muted min-w-[72px]">
                 Familia
               </span>
               <button
@@ -1424,98 +1425,71 @@ const AgentOpsEvaluacionView: React.FC<{
               ))}
             </div>
 
-            {/* Vínculo y Prioridad en una fila compacta */}
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex flex-wrap items-center gap-1">
-                <span className="text-xs font-medium text-text-muted min-w-[78px]">
-                  Vínculo
-                </span>
-                {[
-                  { id: 'todas', label: 'Todas' },
-                  { id: 'igual', label: 'También en LLMOps' },
-                  { id: 'relacionada', label: 'Relacionadas' },
-                  { id: 'solo-agentops', label: 'Solo AgentOps' },
-                ].map((v) => (
-                  <button
-                    key={v.id}
-                    type="button"
-                    onClick={() => setVinculoFilter(v.id)}
-                    className={chipClass(vinculoFilter === v.id)}
-                  >
-                    {v.label}
-                  </button>
-                ))}
-              </div>
+            {/* Desplegables en una sola fila: Práctica · Indicador · Vínculo · Prioridad */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 pt-0.5">
+              <label className="flex items-center gap-2 text-xs">
+                <span className="text-text-muted font-medium shrink-0">Práctica</span>
+                <select
+                  value={practicaEstadoFilter}
+                  onChange={(e) => setPracticaEstadoFilter(e.target.value)}
+                  aria-label="Filtrar por estado de la práctica"
+                  className="flex-1 h-8 px-2.5 rounded-lg bg-surface-2 border border-border text-xs text-text focus:outline-hidden focus:ring-1 focus:ring-action cursor-pointer"
+                >
+                  <option value="todas">Todas</option>
+                  <option value="cumple">Construida</option>
+                  <option value="parcial">Construida en parte</option>
+                  <option value="falla">Sin construir</option>
+                  <option value="sin-evaluar">Sin evaluar todavía</option>
+                  <option value="no-aplica">No aplica</option>
+                </select>
+              </label>
 
-              <div className="flex flex-wrap items-center gap-1">
-                <span className="text-xs font-medium text-text-muted mr-1">
-                  Prioridad
-                </span>
-                {[
-                  { id: 'todas', label: 'Todas' },
-                  { id: 'obligatoria', label: 'Obligatoria' },
-                  { id: 'recomendada', label: 'Recomendada' },
-                  { id: 'segun-el-proyecto', label: 'Según el proyecto' },
-                ].map((p) => (
-                  <button
-                    key={p.id}
-                    type="button"
-                    onClick={() => setPrioridadFilter(p.id)}
-                    className={chipClass(prioridadFilter === p.id)}
-                  >
-                    {p.label}
-                  </button>
-                ))}
-              </div>
-            </div>
+              <label className="flex items-center gap-2 text-xs">
+                <span className="text-text-muted font-medium shrink-0">Indicador</span>
+                <select
+                  value={indicadorEstadoFilter}
+                  onChange={(e) => setIndicadorEstadoFilter(e.target.value)}
+                  aria-label="Filtrar por estado del indicador"
+                  className="flex-1 h-8 px-2.5 rounded-lg bg-surface-2 border border-border text-xs text-text focus:outline-hidden focus:ring-1 focus:ring-action cursor-pointer"
+                >
+                  <option value="todos">Todos</option>
+                  <option value="sin-medir">Sin medir todavía</option>
+                  <option value="cumple">Cumple</option>
+                  <option value="advertencia">Advertencia</option>
+                  <option value="falla">Falla</option>
+                  <option value="vencido">Dato vencido</option>
+                </select>
+              </label>
 
-            {/* Estado de la práctica e Indicador */}
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex flex-wrap items-center gap-1">
-                <span className="text-xs font-medium text-text-muted min-w-[78px]">
-                  Práctica
-                </span>
-                {[
-                  { id: 'todas', label: 'Todas' },
-                  { id: 'cumple', label: 'Construida' },
-                  { id: 'parcial', label: 'Construida en parte' },
-                  { id: 'falla', label: 'Sin construir' },
-                  { id: 'sin-evaluar', label: 'Sin evaluar todavía' },
-                  { id: 'no-aplica', label: 'No aplica' },
-                ].map((s) => (
-                  <button
-                    key={s.id}
-                    type="button"
-                    onClick={() => setPracticaEstadoFilter(s.id)}
-                    className={chipClass(practicaEstadoFilter === s.id)}
-                  >
-                    {s.label}
-                  </button>
-                ))}
-              </div>
+              <label className="flex items-center gap-2 text-xs">
+                <span className="text-text-muted font-medium shrink-0">Vínculo</span>
+                <select
+                  value={vinculoFilter}
+                  onChange={(e) => setVinculoFilter(e.target.value)}
+                  aria-label="Filtrar por vínculo con LLMOps"
+                  className="flex-1 h-8 px-2.5 rounded-lg bg-surface-2 border border-border text-xs text-text focus:outline-hidden focus:ring-1 focus:ring-action cursor-pointer"
+                >
+                  <option value="todas">Todos</option>
+                  <option value="igual">También en LLMOps</option>
+                  <option value="relacionada">Relacionadas</option>
+                  <option value="solo-agentops">Solo AgentOps</option>
+                </select>
+              </label>
 
-              <div className="flex flex-wrap items-center gap-1">
-                <span className="text-xs font-medium text-text-muted mr-1">
-                  Indicador
-                </span>
-                {[
-                  { id: 'todos', label: 'Todos' },
-                  { id: 'sin-medir', label: 'Sin medir todavía' },
-                  { id: 'cumple', label: 'Cumple' },
-                  { id: 'advertencia', label: 'Advertencia' },
-                  { id: 'falla', label: 'Falla' },
-                  { id: 'vencido', label: 'Dato vencido' },
-                ].map((s) => (
-                  <button
-                    key={s.id}
-                    type="button"
-                    onClick={() => setIndicadorEstadoFilter(s.id)}
-                    className={chipClass(indicadorEstadoFilter === s.id)}
-                  >
-                    {s.label}
-                  </button>
-                ))}
-              </div>
+              <label className="flex items-center gap-2 text-xs">
+                <span className="text-text-muted font-medium shrink-0">Prioridad</span>
+                <select
+                  value={prioridadFilter}
+                  onChange={(e) => setPrioridadFilter(e.target.value)}
+                  aria-label="Filtrar por prioridad"
+                  className="flex-1 h-8 px-2.5 rounded-lg bg-surface-2 border border-border text-xs text-text focus:outline-hidden focus:ring-1 focus:ring-action cursor-pointer"
+                >
+                  <option value="todas">Todas</option>
+                  <option value="obligatoria">Obligatoria</option>
+                  <option value="recomendada">Recomendada</option>
+                  <option value="segun-el-proyecto">Según el proyecto</option>
+                </select>
+              </label>
             </div>
           </div>
         </div>
@@ -2100,10 +2074,17 @@ export const AgentOpsPage: React.FC<{ isAiEngMode?: boolean }> = ({
     const evalData = bloques.evaluacion;
     return (
       <div className="space-y-6">
+        <BuenasPracticasTabSwitcher
+          activeTab="agentops"
+          isAiEngMode={true}
+          llmopsSubtitle="63 prácticas en 10 familias · evaluación del piso AI Engineering"
+          agentopsSubtitle={`${evalData?.resumen_practicas?.cumple ?? 5} construidas · ${evalData?.heredadas_de_llmops ?? 8} compartidas con LLMOps · ${evalData?.indicadores_medidos ?? 0} indicadores medidos`}
+        />
+
         <SectionHeader
           routeId="agentops"
-          numero={data.numero ?? 20}
-          titulo={headerTitle}
+          numero={19}
+          titulo="19 · Buenas prácticas › AgentOps"
           pregunta={data.pregunta}
           ejemplo={data.ejemplo}
           estadoDatos={data.estado_datos}
@@ -2168,10 +2149,17 @@ export const AgentOpsPage: React.FC<{ isAiEngMode?: boolean }> = ({
 
   return (
     <div className="space-y-6">
+      <BuenasPracticasTabSwitcher
+        activeTab="agentops"
+        isAiEngMode={false}
+        llmopsSubtitle="63 prácticas en 10 familias · cumplimiento por departamento"
+        agentopsSubtitle={`${departamentos.filter((d) => d.estado === 'con-datos').length} de ${departamentos.length} departamentos con datos · 8 prácticas compartidas con LLMOps`}
+      />
+
       <SectionHeader
         routeId="agentops"
-        numero={data.numero ?? 20}
-        titulo={data.titulo}
+        numero={19}
+        titulo="Buenas prácticas › AgentOps"
         pregunta={data.pregunta}
         ejemplo={data.ejemplo}
         estadoDatos={data.estado_datos}

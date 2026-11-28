@@ -28,6 +28,7 @@ import {
   AgentOpsReverseBadge,
   AgentOpsVinculoInverso,
 } from '../components/practicas/PracticaDetallePanel';
+import { BuenasPracticasTabSwitcher } from '../components/practicas/BuenasPracticasTabSwitcher';
 
 /* -------------------------------------------------------------------------- */
 /* Tipos del Contrato 19 · Buenas prácticas LLMOps (con campos ampliados)     */
@@ -953,7 +954,7 @@ export const BuenasPracticasPage: React.FC = () => {
     if (typeof window !== 'undefined') {
       const url = new URL(window.location.href);
       url.searchParams.set('practica', String(num));
-      window.history.replaceState({}, '', url.toString());
+      window.history.pushState({}, '', url.toString());
     }
   };
 
@@ -1346,11 +1347,18 @@ export const BuenasPracticasPage: React.FC = () => {
 
   return (
     <div className="space-y-6 pb-10">
+      <BuenasPracticasTabSwitcher
+        activeTab="llmops"
+        isAiEngMode={false}
+        llmopsSubtitle={`${departamentos.filter((d) => d.estado === 'medido').length} de ${departamentos.length} departamentos medidos · catálogo de 63 prácticas`}
+        agentopsSubtitle="16 prácticas para operar agentes que deciden y actúan · 8 compartidas con LLMOps"
+      />
+
       {/* 1. Encabezado Oficial */}
       <SectionHeader
         routeId="buenas-practicas"
         numero={19}
-        titulo={displayTitle}
+        titulo="Buenas prácticas › LLMOps"
         pregunta={data.pregunta}
         ejemplo={data.ejemplo}
         estadoDatos={data.estado_datos}

@@ -324,20 +324,9 @@ export const DASHBOARDS_POR_FASE = [
     fase: 'monitor',
     numero: 19,
     tipo: 'enfoque',
-    enfoque: 'Vigilar',
-    enfoqueId: 'vigilar',
-    queMirar: [
-      'Departamentos en rojo',
-      'Revisiones atrasadas',
-      'Excepciones por vencer'
-    ]
-  },
-  {
-    fase: 'monitor',
-    numero: 20,
-    tipo: 'casa',
-    enfoque: null,
-    enfoqueId: null,
+    enfoque: 'AgentOps',
+    enfoqueId: 'agentops',
+    customUrl: 'http://localhost:5174/?alcance=oficina-ai&route=agentops',
     queMirar: [
       'Obligatorias sin construir',
       'Indicadores medidos',
@@ -527,14 +516,8 @@ export const CLASIFICACION_DASHBOARDS = {
   19: {
     claseHoy: 'accionable',
     clasePrevista: 'accionable',
-    optimiza: ['proceso', 'agentes'],
-    previsto: ['Escáner automático en cada pull request']
-  },
-  20: {
-    claseHoy: 'accionable',
-    clasePrevista: 'accionable',
-    optimiza: ['agentes', 'proceso', 'tokens'],
-    previsto: ['Indicadores medidos en corridas reales']
+    optimiza: ['proceso', 'agentes', 'tokens'],
+    previsto: ['Escáner automático en cada pull request y medición de indicadores AgentOps']
   }
 };
 
@@ -618,8 +601,14 @@ export function enrichFaseCard(entry) {
   const isPorCrear = Boolean(base?.porCrear || entry.tipo === 'nuevo');
   const clasificacion = getClasificacionDashboard(entry.numero, isPorCrear);
 
-  let targetUrl = base?.url || null;
-  if (targetUrl && enfoqueId && base?.type === 'external_dashboard' && !isPorCrear) {
+  let targetUrl = entry.customUrl || base?.url || null;
+  if (
+    !entry.customUrl &&
+    targetUrl &&
+    enfoqueId &&
+    base?.type === 'external_dashboard' &&
+    !isPorCrear
+  ) {
     const sep = targetUrl.includes('?') ? '&' : '?';
     targetUrl = `${targetUrl}${sep}enfoque=${encodeURIComponent(enfoqueId)}`;
   }

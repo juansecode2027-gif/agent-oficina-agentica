@@ -18,6 +18,7 @@ import {
 import { SectionHeader } from '../components/common/SectionHeader';
 import { EmptyState } from '../components/common/EmptyState';
 import { AiEngBlockCard } from '../components/ai-engineering/AiEngBlocks';
+import { BuenasPracticasTabSwitcher } from '../components/practicas/BuenasPracticasTabSwitcher';
 import { AI_ENG_VIOLET, getOrigenMeta } from '../lib/aiEngConstants';
 import { cn } from '../lib/utils';
 
@@ -126,13 +127,24 @@ export const AiEngDashboardPage: React.FC<{ routeId: RouteId }> = ({ routeId }) 
       )
     : data.bloques;
 
-  const headerTitle =
-    typeof data.numero === 'number' && data.numero > 0
-      ? `${data.numero} · ${data.titulo}`
-      : data.titulo;
+  const isPracticas = effectiveSlug === 'practicas';
+  const headerTitle = isPracticas
+    ? '19 · Buenas prácticas › LLMOps'
+    : typeof data.numero === 'number' && data.numero > 0
+    ? `${data.numero} · ${data.titulo}`
+    : data.titulo;
 
   return (
     <div className="space-y-6">
+      {isPracticas && (
+        <BuenasPracticasTabSwitcher
+          activeTab="llmops"
+          isAiEngMode={true}
+          llmopsSubtitle="63 prácticas en 10 familias · evaluación del piso AI Engineering"
+          agentopsSubtitle="16 prácticas en 5 familias · indicadores operativos de agentes (8 compartidas)"
+        />
+      )}
+
       {/* 1, 2 y 3: Encabezado SectionHeader + Leyenda de origen + Fila de indicadores */}
       <SectionHeader
         routeId={routeId}

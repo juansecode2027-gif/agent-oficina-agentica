@@ -130,16 +130,9 @@ const PREGUNTAS_PISO_AI_ENG = [
   {
     numero: 19,
     ruta: 'practicas',
-    fallbackName: 'Buenas prácticas LLMOps',
+    fallbackName: 'Buenas prácticas',
     fallbackFase: 'govern',
-    pregunta: '¿Cuántas de las 63 prácticas cumple el piso?'
-  },
-  {
-    numero: 20,
-    ruta: 'agentops',
-    fallbackName: 'AgentOps',
-    fallbackFase: 'monitor',
-    pregunta: '¿Qué hace cada agente, con qué permiso, cuánto cuesta y si se puede investigar cuando falla?'
+    pregunta: '¿Cuántas prácticas de LLMOps y AgentOps cumple el piso?'
   }
 ];
 
@@ -230,7 +223,34 @@ export function buildAiEngDashboardCard(item) {
 export const DASHBOARDS_AI_ENG = PREGUNTAS_PISO_AI_ENG.map(buildAiEngDashboardCard);
 
 export function getTarjetasAiEngPorFase(faseId) {
-  return DASHBOARDS_AI_ENG.filter((c) => c.fase === faseId);
+  const baseCards = DASHBOARDS_AI_ENG.filter((c) => c.fase === faseId);
+  if (faseId === 'monitor') {
+    const d19 = DASHBOARDS_AI_ENG.find((c) => c.number === 19);
+    if (d19) {
+      const monitorMeta = FASES_ADLC.find((f) => f.id === 'monitor') || d19.faseMeta;
+      const agentOpsUrl = appendDepartamentoParam(
+        'http://localhost:5174/?route=agentops',
+        AI_ENG_DEPARTAMENTO_ID
+      );
+      baseCards.push({
+        ...d19,
+        fase: 'monitor',
+        faseMeta: monitorMeta,
+        tipo: 'enfoque',
+        enfoque: 'AgentOps',
+        enfoqueId: 'agentops',
+        cardKey: '19:agentops',
+        route: 'agentops',
+        url: agentOpsUrl,
+        targetUrl: agentOpsUrl,
+        destText: 'Pestaña AgentOps · route=agentops&departamento=ai-engineering',
+        preguntaPiso: '¿Qué hace cada agente, con qué permiso, cuánto cuesta y si se puede investigar cuando falla?',
+        whatItAnswers: '¿Qué hace cada agente, con qué permiso, cuánto cuesta y si se puede investigar cuando falla?',
+        queMirar: ['Obligatorias sin construir', 'Indicadores medidos', 'Compartidas con LLMOps']
+      });
+    }
+  }
+  return baseCards;
 }
 
 export function getTodosDashboardsAiEng() {

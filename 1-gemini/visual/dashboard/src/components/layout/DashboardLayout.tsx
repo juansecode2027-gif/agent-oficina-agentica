@@ -40,6 +40,27 @@ export const DashboardLayout: React.FC = () => {
     loadAlcances();
   }, [loadAlcances]);
 
+  // Sincronizar con el botón Atrás / Adelante del navegador (popstate)
+  useEffect(() => {
+    const handlePopState = () => {
+      const sp = new URLSearchParams(window.location.search);
+      const rawRoute = (sp.get('route') || 'inicio') as any;
+      const route = rawRoute === 'overview' ? 'inicio' : rawRoute;
+      const rawAlcance = sp.get('alcance');
+      const alcance = rawAlcance === 'proyectos' ? 'proyectos' : 'oficina-ai';
+      const departamento =
+        sp.get('departamento') ||
+        (rawAlcance === 'ai-engineering' ? 'ai-engineering' : null);
+      useDashboardStore.setState({
+        activeRoute: route,
+        alcance,
+        departamento,
+      });
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
   useEffect(() => {
     const root = document.documentElement;
     if (modo === 'oscuro') {

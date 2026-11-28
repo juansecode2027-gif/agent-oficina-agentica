@@ -60,12 +60,25 @@ export const CommandPalette: React.FC = () => {
 
   const baseRoutes: { id: RouteId; title: string; subtitle: string; icon: React.ComponentType<{ className?: string }> }[] = isAiEngMode
     ? [
-        ...(aiEngIndice?.dashboards || []).map((d) => ({
-          id: d.ruta as RouteId,
-          title: d.numero === 0 ? d.titulo : `${d.numero} · ${d.titulo}`,
-          subtitle: `AI Engineering · Fase ${d.fase} · ${d.clase}`,
+        ...(aiEngIndice?.dashboards || [])
+          .filter((d) => d.numero !== 20 && d.ruta !== 'agentops')
+          .map((d) => ({
+            id: d.ruta as RouteId,
+            title:
+              d.numero === 0
+                ? d.titulo
+                : d.numero === 19 || d.ruta === 'practicas'
+                ? '19 · Buenas prácticas › LLMOps'
+                : `${d.numero} · ${d.titulo}`,
+            subtitle: `AI Engineering · Fase ${d.fase} · ${d.clase}`,
+            icon: Cpu,
+          })),
+        {
+          id: 'agentops' as RouteId,
+          title: '19 · Buenas prácticas › AgentOps',
+          subtitle: 'AI Engineering · Vigilar agentes (16 prácticas e indicadores)',
           icon: Cpu,
-        })),
+        },
         {
           id: 'esfuerzo' as RouteId,
           title: 'Σ · Esfuerzo: sin y con framework',
@@ -84,7 +97,8 @@ export const CommandPalette: React.FC = () => {
     { id: 'costos', title: '6 · Costos', subtitle: 'Inversión por agente, escenarios de modelo y repos', icon: DollarSign },
     { id: 'enterprise', title: '7 · Claude Enterprise', subtitle: 'Simulación de costos por asiento y tokens API', icon: Building2 },
     { id: 'cicd', title: '12 · Pipeline CI/CD', subtitle: 'Tablero de 22 indicadores LLMOps por fase (A a T), historial y prioridades', icon: GitBranch },
-    { id: 'buenas-practicas', title: '19 · Buenas prácticas LLMOps', subtitle: 'Cuántas de las 63 prácticas cumple cada departamento y qué falta primero', icon: Shield },
+    { id: 'buenas-practicas', title: '19 · Buenas prácticas › LLMOps', subtitle: 'Cuántas de las 63 prácticas LLMOps cumple cada departamento y qué falta primero', icon: Shield },
+    { id: 'agentops', title: '19 · Buenas prácticas › AgentOps', subtitle: 'Las 16 prácticas e indicadores operativos para vigilar agentes', icon: Cpu },
 
     // Páginas Demo Shadcn
     { id: 'workspaces', title: 'Workspaces', subtitle: 'Espacios de trabajo y proyectos', icon: FolderKanban },

@@ -318,7 +318,7 @@ export const AppSidebar: React.FC = () => {
             <div className="flex-1 overflow-y-auto p-2 space-y-4">
               {AI_ENG_FASES_ORDEN.map((fase) => {
                 const itemsList = (aiEngIndice?.dashboards || AI_ENG_FALLBACK_INDICE).filter(
-                  (d) => d.fase === fase.id
+                  (d) => d.fase === fase.id && d.numero !== 20 && d.ruta !== 'agentops'
                 );
                 if (itemsList.length === 0) return null;
 
@@ -392,10 +392,13 @@ export const AppSidebar: React.FC = () => {
 
                     <nav className="space-y-0.5" aria-label={`Dashboards en fase ${fase.nombre}`}>
                       {itemsList.map((item) => {
+                        const isPracticas19 = item.numero === 19 || item.ruta === 'practicas';
                         const isActive =
                           activeRoute === item.ruta ||
-                          (item.ruta === 'inicio' && activeRoute === 'overview');
+                          (item.ruta === 'inicio' && activeRoute === 'overview') ||
+                          (isPracticas19 && activeRoute === 'agentops');
                         const IconComp = getRouteIcon(item.ruta);
+                        const displayTitle = isPracticas19 ? 'Buenas prácticas' : item.titulo;
 
                         return (
                           <button
@@ -406,13 +409,13 @@ export const AppSidebar: React.FC = () => {
                                 setSidebarOpen(false);
                               }
                             }}
-                            title={`${item.numero} · ${item.titulo}`}
+                            title={`${item.numero} · ${displayTitle}`}
                             className={navItemClass(isActive)}
                           >
                             <IconComp className="w-4 h-4 shrink-0 text-sidebar-foreground/70" />
                             {sidebarOpen && (
                               <div className="flex items-center justify-between flex-1 min-w-0">
-                                <span className="truncate">{item.titulo}</span>
+                                <span className="truncate">{displayTitle}</span>
                                 <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-surface-2 text-text-muted border border-border shrink-0 ml-1 tabular-nums">
                                   {item.numero}
                                 </span>
@@ -421,6 +424,31 @@ export const AppSidebar: React.FC = () => {
                           </button>
                         );
                       })}
+
+                      {/* Atajo en Monitor (sin número): «Vigilar agentes» abre la pestaña AgentOps del 19 */}
+                      {fase.id === 'monitor' && (
+                        <button
+                          key="atajo-vigilar-agentes"
+                          onClick={() => {
+                            setActiveRoute('agentops');
+                            if (typeof window !== 'undefined' && window.innerWidth < 768) {
+                              setSidebarOpen(false);
+                            }
+                          }}
+                          title="Vigilar agentes (abre la pestaña AgentOps en 19 · Buenas prácticas)"
+                          className={navItemClass(false)}
+                        >
+                          <Cpu className="w-4 h-4 shrink-0 text-sidebar-foreground/70" />
+                          {sidebarOpen && (
+                            <div className="flex items-center justify-between flex-1 min-w-0">
+                              <span className="truncate">Vigilar agentes</span>
+                              <span className="text-[10px] font-mono text-text-muted shrink-0 ml-1">
+                                ↗
+                              </span>
+                            </div>
+                          )}
+                        </button>
+                      )}
                     </nav>
                   </div>
                 );
@@ -783,38 +811,21 @@ export const AppSidebar: React.FC = () => {
                 </button>
               </div>
 
-              {/* Botón 19 · Buenas prácticas LLMOps */}
+              {/* Botón único 19 · Buenas prácticas (activo tanto en LLMOps como en AgentOps) */}
               <div className="pt-1">
                 <button
                   onClick={() => setActiveRoute('buenas-practicas')}
-                  className={navItemClass(activeRoute === 'buenas-practicas')}
-                  title="19 · Buenas prácticas LLMOps"
+                  className={navItemClass(
+                    activeRoute === 'buenas-practicas' || activeRoute === 'agentops'
+                  )}
+                  title="19 · Buenas prácticas"
                 >
                   <ShieldCheck className="w-4 h-4 shrink-0 text-purple-500" />
                   {sidebarOpen && (
                     <div className="flex items-center justify-between flex-1 min-w-0">
-                      <span className="truncate">19 · Buenas prácticas LLMOps</span>
+                      <span className="truncate">19 · Buenas prácticas</span>
                       <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-purple-500/15 text-purple-600 dark:text-purple-300 border border-purple-500/30 shrink-0 ml-1">
                         19
-                      </span>
-                    </div>
-                  )}
-                </button>
-              </div>
-
-              {/* Botón 20 · AgentOps */}
-              <div className="pt-1">
-                <button
-                  onClick={() => setActiveRoute('agentops')}
-                  className={navItemClass(activeRoute === 'agentops')}
-                  title="20 · AgentOps"
-                >
-                  <Cpu className="w-4 h-4 shrink-0 text-pink-500" />
-                  {sidebarOpen && (
-                    <div className="flex items-center justify-between flex-1 min-w-0">
-                      <span className="truncate">20 · AgentOps</span>
-                      <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-pink-500/15 text-pink-600 dark:text-pink-300 border border-pink-500/30 shrink-0 ml-1">
-                        20
                       </span>
                     </div>
                   )}
