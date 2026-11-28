@@ -6,5 +6,6 @@
 |---|---|---|
 | `LLMOps/` | Guía de buenas prácticas y catálogo de las 63 | Dashboard de buenas prácticas y listado de indicadores del proyecto |
 | `AgentOps/` | Las 16 prácticas con sus indicadores | Dashboard AgentOps |
+| `MLOps/` | Las 20 prácticas para modelos propios y sus herramientas | Dashboard MLOps |
 
-De MLOps todavía no hay documentos ni dashboards; su carpeta se crea cuando llegue el primero.
+MLOps aplica solo si el proyecto entrena o ajusta un modelo propio.

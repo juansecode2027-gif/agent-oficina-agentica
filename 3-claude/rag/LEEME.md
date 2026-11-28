@@ -50,7 +50,7 @@ El acierto había caído a **0,75** (de 0,781) porque el corpus creció: más do
 ## Reglas
 
 1. **Solo `.md`.** Nunca HTML, `.env`, trazas, `1-gemini/` ni carpetas archivadas.
-2. **Los datos no salen de la máquina:** el modelo de embeddings es local (`BAAI/bge-m3`).
+2. **Los datos no salen de la máquina:** el modelo de embeddings es local (`BAAI/bge-m3`), con la versión fija en cada corpus (`embeddings.revision`). Cambiar esa versión obliga a reindexar todo (`--completo`) y volver a medir.
 3. **Cita o «no sé».** Cada resultado dice de qué archivo y sección sale; si nada supera el umbral, la respuesta es «no sé».
 4. **Lo vigente primero.** Una decisión tachada en `DECISIONES.md` queda fuera, salvo que se pida explícitamente.
 5. **Cada oficina, sus corpus.** El corpus dice qué oficinas pueden consultarlo.
