@@ -191,7 +191,107 @@ export const AppSidebar: React.FC = () => {
           )
     );
 
-  // Tokens visuales por fase (contraste AA en claro y oscuro, sobrios y sin fondos saturados)
+  // Encabezado reutilizable de grupo/fase para que AI Engineering y el general usen exactamente el mismo componente
+  const renderPhaseGroupHeader = (title: string, faseId: string) => {
+    const phaseStyle = getPhaseVisualStyle(faseId);
+    return sidebarOpen ? (
+      <div className="h-8 flex items-center gap-2 px-2 select-none">
+        <span
+          className={cn('w-[3px] h-3.5 rounded-full shrink-0', phaseStyle.barClass)}
+          aria-hidden="true"
+        />
+        <span
+          className={cn(
+            'text-[13px] font-semibold tracking-tight truncate',
+            phaseStyle.titleClass
+          )}
+        >
+          {title}
+        </span>
+      </div>
+    ) : (
+      <div className="flex justify-center py-1.5" title={title}>
+        <span className={cn('w-3 h-[3px] rounded-full', phaseStyle.barClass)} />
+      </div>
+    );
+  };
+
+  // Ítem de navegación reutilizable con color de fase, barra activa de 3px e insignia opcional
+  const renderPhaseNavItem = (opts: {
+    keyId: string;
+    route: RouteId;
+    isActive: boolean;
+    label: string;
+    titleAttr?: string;
+    Icon: React.ComponentType<{ className?: string }>;
+    faseId: string;
+    badgeNumber?: number | string;
+    extraTag?: string;
+  }) => {
+    const phaseStyle = getPhaseVisualStyle(opts.faseId);
+    const IconComp = opts.Icon;
+    return (
+      <button
+        key={opts.keyId}
+        onClick={() => {
+          setActiveRoute(opts.route);
+          if (typeof window !== 'undefined' && window.innerWidth < 768) {
+            setSidebarOpen(false);
+          }
+        }}
+        title={
+          opts.titleAttr ||
+          (opts.badgeNumber !== undefined ? `${opts.badgeNumber} · ${opts.label}` : opts.label)
+        }
+        className={navItemClass(opts.isActive, phaseStyle.hoverClass)}
+      >
+        {opts.isActive && (
+          <span
+            className={cn(
+              'absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r-full',
+              phaseStyle.barClass
+            )}
+            aria-hidden="true"
+          />
+        )}
+        <IconComp
+          className={cn(
+            'w-4 h-4 shrink-0 transition-colors',
+            opts.isActive ? 'text-action' : phaseStyle.iconClass
+          )}
+        />
+        {sidebarOpen && (
+          <div className="flex items-center justify-between flex-1 min-w-0">
+            <span className="truncate">{opts.label}</span>
+            {(opts.extraTag || opts.badgeNumber !== undefined) && (
+              <div className="flex items-center gap-1 shrink-0 ml-1">
+                {opts.extraTag && (
+                  <span
+                    className={cn(
+                      'text-[9px] font-mono uppercase font-bold px-1.5 py-0.5 rounded border tracking-wider',
+                      phaseStyle.badgeClass
+                    )}
+                  >
+                    {opts.extraTag}
+                  </span>
+                )}
+                {opts.badgeNumber !== undefined && (
+                  <span
+                    className={cn(
+                      'text-[10px] font-mono font-bold px-1.5 py-0.5 rounded border tabular-nums',
+                      phaseStyle.badgeClass
+                    )}
+                  >
+                    {opts.badgeNumber}
+                  </span>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+      </button>
+    );
+  };
   const getPhaseVisualStyle = (faseId: string) => {
     switch (faseId) {
       case 'build': // Azul
@@ -468,28 +568,7 @@ export const AppSidebar: React.FC = () => {
                       faseIdx > 0 && 'pt-2.5 mt-1 border-t border-sidebar-border/60'
                     )}
                   >
-                    {sidebarOpen ? (
-                      <div className="h-8 flex items-center gap-2 px-2 select-none">
-                        <span
-                          className={cn('w-[3px] h-3.5 rounded-full shrink-0', phaseStyle.barClass)}
-                          aria-hidden="true"
-                        />
-                        <span
-                          className={cn(
-                            'text-[13px] font-semibold tracking-tight truncate',
-                            phaseStyle.titleClass
-                          )}
-                        >
-                          {fase.nombre}
-                        </span>
-                      </div>
-                    ) : (
-                      <div className="flex justify-center py-1.5" title={fase.nombre}>
-                        <span
-                          className={cn('w-3 h-[3px] rounded-full', phaseStyle.barClass)}
-                        />
-                      </div>
-                    )}
+                    {renderPhaseGroupHeader(fase.nombre, fase.id)}
 
                     <nav className="space-y-0.5" aria-label={`Dashboards en fase ${fase.nombre}`}>
                       {itemsList.map((item) => {
@@ -505,49 +584,15 @@ export const AppSidebar: React.FC = () => {
                           ? 'AgentOps'
                           : item.titulo;
 
-                        return (
-                          <button
-                            key={item.ruta}
-                            onClick={() => {
-                              setActiveRoute(item.ruta as RouteId);
-                              if (typeof window !== 'undefined' && window.innerWidth < 768) {
-                                setSidebarOpen(false);
-                              }
-                            }}
-                            title={`${item.numero} · ${displayTitle}`}
-                            className={navItemClass(isActive, phaseStyle.hoverClass)}
-                          >
-                            {/* Barra izquierda de 3 px del color de la fase cuando está activo */}
-                            {isActive && (
-                              <span
-                                className={cn(
-                                  'absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r-full',
-                                  phaseStyle.barClass
-                                )}
-                                aria-hidden="true"
-                              />
-                            )}
-                            <IconComp
-                              className={cn(
-                                'w-4 h-4 shrink-0 transition-colors',
-                                isActive ? 'text-action' : phaseStyle.iconClass
-                              )}
-                            />
-                            {sidebarOpen && (
-                              <div className="flex items-center justify-between flex-1 min-w-0">
-                                <span className="truncate">{displayTitle}</span>
-                                <span
-                                  className={cn(
-                                    'text-[10px] font-mono font-bold px-1.5 py-0.5 rounded border shrink-0 ml-1 tabular-nums',
-                                    phaseStyle.badgeClass
-                                  )}
-                                >
-                                  {item.numero}
-                                </span>
-                              </div>
-                            )}
-                          </button>
-                        );
+                        return renderPhaseNavItem({
+                          keyId: item.ruta,
+                          route: item.ruta as RouteId,
+                          isActive,
+                          label: displayTitle,
+                          Icon: IconComp,
+                          faseId: fase.id,
+                          badgeNumber: item.numero,
+                        });
                       })}
                     </nav>
                   </div>
@@ -556,39 +601,16 @@ export const AppSidebar: React.FC = () => {
 
               {/* 3. Botón separado «Esfuerzo: sin y con framework» en neutro con insignia Σ a la derecha */}
               <div className="pt-2.5 mt-1 border-t border-sidebar-border/60">
-                <button
-                  onClick={() => {
-                    setActiveRoute('esfuerzo');
-                    if (typeof window !== 'undefined' && window.innerWidth < 768) {
-                      setSidebarOpen(false);
-                    }
-                  }}
-                  title="Σ Esfuerzo: sin y con framework"
-                  className={navItemClass(activeRoute === 'esfuerzo')}
-                >
-                  {activeRoute === 'esfuerzo' && (
-                    <span
-                      className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r-full bg-zinc-500 dark:bg-zinc-400"
-                      aria-hidden="true"
-                    />
-                  )}
-                  <Calculator
-                    className={cn(
-                      'w-4 h-4 shrink-0',
-                      activeRoute === 'esfuerzo'
-                        ? 'text-action'
-                        : 'text-sidebar-foreground/75'
-                    )}
-                  />
-                  {sidebarOpen && (
-                    <div className="flex items-center justify-between flex-1 min-w-0">
-                      <span className="truncate">Esfuerzo: sin y con framework</span>
-                      <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-zinc-500/12 text-sidebar-foreground/85 border border-zinc-500/30 shrink-0 ml-1">
-                        Σ
-                      </span>
-                    </div>
-                  )}
-                </button>
+                {renderPhaseNavItem({
+                  keyId: 'esfuerzo',
+                  route: 'esfuerzo',
+                  isActive: activeRoute === 'esfuerzo',
+                  label: 'Esfuerzo: sin y con framework',
+                  titleAttr: 'Σ Esfuerzo: sin y con framework',
+                  Icon: Calculator,
+                  faseId: 'general',
+                  badgeNumber: 'Σ',
+                })}
               </div>
             </div>
 
@@ -806,355 +828,135 @@ export const AppSidebar: React.FC = () => {
           )}
         </div>
 
-        {/* 2. Secciones de Navegación del general con el mismo sistema visual (barra de grupo, contraste alto e insignias por fase) */}
+        {/* 2. Secciones de Navegación del general agrupadas por fase con los mismos componentes y tokens que AI Engineering */}
         <div className="flex-1 overflow-y-auto p-2 space-y-2">
-          {/* Grupo: Overview */}
+          {/* 1. Grupo: Overview (neutro) */}
           <div>
-            {sidebarOpen ? (
-              <div className="h-8 flex items-center gap-2 px-2 select-none">
-                <span
-                  className="w-[3px] h-3.5 rounded-full bg-zinc-500 dark:bg-zinc-400 shrink-0"
-                  aria-hidden="true"
-                />
-                <span className="text-[13px] font-semibold tracking-tight text-sidebar-foreground/85 truncate">
-                  Overview
-                </span>
-              </div>
-            ) : (
-              <div className="flex justify-center py-1.5" title="Overview">
-                <span className="w-3 h-[3px] rounded-full bg-zinc-500 dark:bg-zinc-400" />
-              </div>
-            )}
-            <nav className="space-y-0.5">
-              <button
-                onClick={() => setActiveRoute('overview')}
-                className={navItemClass(activeRoute === 'overview' || activeRoute === 'inicio')}
-                title="Dashboard"
-              >
-                {(activeRoute === 'overview' || activeRoute === 'inicio') && (
-                  <span
-                    className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r-full bg-zinc-500 dark:bg-zinc-400"
-                    aria-hidden="true"
-                  />
-                )}
-                <LayoutDashboard
-                  className={cn(
-                    'w-4 h-4 shrink-0',
-                    activeRoute === 'overview' || activeRoute === 'inicio'
-                      ? 'text-action'
-                      : 'text-sidebar-foreground/75'
-                  )}
-                />
-                {sidebarOpen && <span>Dashboard</span>}
-              </button>
-
-              <button
-                onClick={() => setActiveRoute('workspaces')}
-                className={navItemClass(activeRoute === 'workspaces')}
-                title="Workspaces"
-              >
-                {activeRoute === 'workspaces' && (
-                  <span
-                    className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r-full bg-zinc-500 dark:bg-zinc-400"
-                    aria-hidden="true"
-                  />
-                )}
-                <FolderKanban
-                  className={cn(
-                    'w-4 h-4 shrink-0',
-                    activeRoute === 'workspaces'
-                      ? 'text-action'
-                      : 'text-sidebar-foreground/75'
-                  )}
-                />
-                {sidebarOpen && <span>Workspaces</span>}
-              </button>
-
-              <button
-                onClick={() => setActiveRoute('product')}
-                className={navItemClass(activeRoute === 'product')}
-                title="Product"
-              >
-                {activeRoute === 'product' && (
-                  <span
-                    className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r-full bg-zinc-500 dark:bg-zinc-400"
-                    aria-hidden="true"
-                  />
-                )}
-                <Box
-                  className={cn(
-                    'w-4 h-4 shrink-0',
-                    activeRoute === 'product'
-                      ? 'text-action'
-                      : 'text-sidebar-foreground/75'
-                  )}
-                />
-                {sidebarOpen && <span>Product</span>}
-              </button>
-
-              <button
-                onClick={() => setActiveRoute('users')}
-                className={navItemClass(activeRoute === 'users')}
-                title="Users"
-              >
-                {activeRoute === 'users' && (
-                  <span
-                    className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r-full bg-zinc-500 dark:bg-zinc-400"
-                    aria-hidden="true"
-                  />
-                )}
-                <Users
-                  className={cn(
-                    'w-4 h-4 shrink-0',
-                    activeRoute === 'users'
-                      ? 'text-action'
-                      : 'text-sidebar-foreground/75'
-                  )}
-                />
-                {sidebarOpen && <span>Users</span>}
-              </button>
-
-              <button
-                onClick={() => setActiveRoute('kanban')}
-                className={navItemClass(activeRoute === 'kanban')}
-                title="Kanban"
-              >
-                {activeRoute === 'kanban' && (
-                  <span
-                    className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r-full bg-zinc-500 dark:bg-zinc-400"
-                    aria-hidden="true"
-                  />
-                )}
-                <Kanban
-                  className={cn(
-                    'w-4 h-4 shrink-0',
-                    activeRoute === 'kanban'
-                      ? 'text-action'
-                      : 'text-sidebar-foreground/75'
-                  )}
-                />
-                {sidebarOpen && <span>Kanban</span>}
-              </button>
-
-              <button
-                onClick={() => setActiveRoute('chat')}
-                className={navItemClass(activeRoute === 'chat')}
-                title="Chat"
-              >
-                {activeRoute === 'chat' && (
-                  <span
-                    className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r-full bg-zinc-500 dark:bg-zinc-400"
-                    aria-hidden="true"
-                  />
-                )}
-                <MessageSquare
-                  className={cn(
-                    'w-4 h-4 shrink-0',
-                    activeRoute === 'chat'
-                      ? 'text-action'
-                      : 'text-sidebar-foreground/75'
-                  )}
-                />
-                {sidebarOpen && <span>Chat</span>}
-              </button>
-
-              <button
-                onClick={() => setActiveRoute('ai-chat')}
-                className={navItemClass(activeRoute === 'ai-chat')}
-                title="AI Chat"
-              >
-                {activeRoute === 'ai-chat' && (
-                  <span
-                    className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r-full bg-zinc-500 dark:bg-zinc-400"
-                    aria-hidden="true"
-                  />
-                )}
-                <Sparkles
-                  className={cn(
-                    'w-4 h-4 shrink-0',
-                    activeRoute === 'ai-chat'
-                      ? 'text-action'
-                      : 'text-sidebar-foreground/75'
-                  )}
-                />
-                {sidebarOpen && <span>AI Chat</span>}
-              </button>
-
-              {/* Botón destacado 7 · Claude Enterprise (solo en oficina-ai) */}
-              {alcance === 'oficina-ai' && (
-                <div className="pt-1.5">
-                  <button
-                    onClick={() => setActiveRoute('enterprise')}
-                    className={cn(
-                      'w-full h-8 flex items-center gap-2 px-2 rounded-md text-sm font-semibold transition-all select-none cursor-pointer text-left',
-                      'bg-[var(--accent-enterprise)] text-white dark:text-zinc-950 shadow-xs hover:opacity-95 focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-sidebar-ring',
-                      activeRoute === 'enterprise' && 'ring-2 ring-offset-1 ring-[var(--accent-enterprise)]',
-                      !sidebarOpen && 'justify-center px-0'
-                    )}
-                    title="7 · Claude Enterprise (Simulación)"
-                  >
-                    <Building2 className="w-4 h-4 shrink-0 text-white dark:text-zinc-950" />
-                    {sidebarOpen && (
-                      <div className="flex items-center justify-between flex-1 min-w-0">
-                        <span className="truncate">Claude Enterprise</span>
-                        <span className="text-[10px] uppercase font-bold px-1.5 py-0.5 rounded bg-white/25 dark:bg-black/25 text-white dark:text-zinc-950 tracking-wider shrink-0 ml-1">
-                          Simulación
-                        </span>
-                      </div>
-                    )}
-                  </button>
-                </div>
-              )}
-
-              {/* Botón 12 · Pipeline CI/CD (Fase Deploy: ámbar) */}
-              <div className="pt-1">
-                <button
-                  onClick={() => setActiveRoute('cicd')}
-                  className={navItemClass(
-                    activeRoute === 'cicd',
-                    getPhaseVisualStyle('deploy').hoverClass
-                  )}
-                  title="12 · Pipeline CI/CD"
-                >
-                  {activeRoute === 'cicd' && (
-                    <span
-                      className={cn(
-                        'absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r-full',
-                        getPhaseVisualStyle('deploy').barClass
-                      )}
-                      aria-hidden="true"
-                    />
-                  )}
-                  <GitBranch
-                    className={cn(
-                      'w-4 h-4 shrink-0',
-                      activeRoute === 'cicd'
-                        ? 'text-action'
-                        : getPhaseVisualStyle('deploy').iconClass
-                    )}
-                  />
-                  {sidebarOpen && (
-                    <div className="flex items-center justify-between flex-1 min-w-0">
-                      <span className="truncate">Pipeline CI/CD</span>
-                      <span
-                        className={cn(
-                          'text-[10px] font-mono font-bold px-1.5 py-0.5 rounded border shrink-0 ml-1 tabular-nums',
-                          getPhaseVisualStyle('deploy').badgeClass
-                        )}
-                      >
-                        12
-                      </span>
-                    </div>
-                  )}
-                </button>
-              </div>
-
-              {/* Botón 19 · LLMOps (Fase Govern: violeta) */}
-              <div className="pt-0.5">
-                <button
-                  onClick={() => setActiveRoute('buenas-practicas')}
-                  className={navItemClass(
-                    activeRoute === 'buenas-practicas',
-                    getPhaseVisualStyle('govern').hoverClass
-                  )}
-                  title="19 · LLMOps"
-                >
-                  {activeRoute === 'buenas-practicas' && (
-                    <span
-                      className={cn(
-                        'absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r-full',
-                        getPhaseVisualStyle('govern').barClass
-                      )}
-                      aria-hidden="true"
-                    />
-                  )}
-                  <ShieldCheck
-                    className={cn(
-                      'w-4 h-4 shrink-0',
-                      activeRoute === 'buenas-practicas'
-                        ? 'text-action'
-                        : getPhaseVisualStyle('govern').iconClass
-                    )}
-                  />
-                  {sidebarOpen && (
-                    <div className="flex items-center justify-between flex-1 min-w-0">
-                      <span className="truncate">LLMOps</span>
-                      <span
-                        className={cn(
-                          'text-[10px] font-mono font-bold px-1.5 py-0.5 rounded border shrink-0 ml-1 tabular-nums',
-                          getPhaseVisualStyle('govern').badgeClass
-                        )}
-                      >
-                        19
-                      </span>
-                    </div>
-                  )}
-                </button>
-              </div>
-
-              {/* Botón 20 · AgentOps (Fase Govern/Monitor: violeta en Govern) */}
-              <div className="pt-0.5">
-                <button
-                  onClick={() => setActiveRoute('agentops')}
-                  className={navItemClass(
-                    activeRoute === 'agentops',
-                    getPhaseVisualStyle('govern').hoverClass
-                  )}
-                  title="20 · AgentOps"
-                >
-                  {activeRoute === 'agentops' && (
-                    <span
-                      className={cn(
-                        'absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r-full',
-                        getPhaseVisualStyle('govern').barClass
-                      )}
-                      aria-hidden="true"
-                    />
-                  )}
-                  <Cpu
-                    className={cn(
-                      'w-4 h-4 shrink-0',
-                      activeRoute === 'agentops'
-                        ? 'text-action'
-                        : getPhaseVisualStyle('govern').iconClass
-                    )}
-                  />
-                  {sidebarOpen && (
-                    <div className="flex items-center justify-between flex-1 min-w-0">
-                      <span className="truncate">AgentOps</span>
-                      <span
-                        className={cn(
-                          'text-[10px] font-mono font-bold px-1.5 py-0.5 rounded border shrink-0 ml-1 tabular-nums',
-                          getPhaseVisualStyle('govern').badgeClass
-                        )}
-                      >
-                        20
-                      </span>
-                    </div>
-                  )}
-                </button>
-              </div>
+            {renderPhaseGroupHeader('Overview', 'general')}
+            <nav className="space-y-0.5" aria-label="Navegación Overview">
+              {renderPhaseNavItem({
+                keyId: 'overview',
+                route: 'overview',
+                isActive: activeRoute === 'overview' || activeRoute === 'inicio',
+                label: 'Dashboard',
+                Icon: LayoutDashboard,
+                faseId: 'general',
+              })}
+              {renderPhaseNavItem({
+                keyId: 'workspaces',
+                route: 'workspaces',
+                isActive: activeRoute === 'workspaces',
+                label: 'Workspaces',
+                Icon: FolderKanban,
+                faseId: 'general',
+              })}
+              {renderPhaseNavItem({
+                keyId: 'product',
+                route: 'product',
+                isActive: activeRoute === 'product',
+                label: 'Product',
+                Icon: Box,
+                faseId: 'general',
+              })}
+              {renderPhaseNavItem({
+                keyId: 'users',
+                route: 'users',
+                isActive: activeRoute === 'users',
+                label: 'Users',
+                Icon: Users,
+                faseId: 'general',
+              })}
+              {renderPhaseNavItem({
+                keyId: 'kanban',
+                route: 'kanban',
+                isActive: activeRoute === 'kanban',
+                label: 'Kanban',
+                Icon: Kanban,
+                faseId: 'general',
+              })}
+              {renderPhaseNavItem({
+                keyId: 'chat',
+                route: 'chat',
+                isActive: activeRoute === 'chat',
+                label: 'Chat',
+                Icon: MessageSquare,
+                faseId: 'general',
+              })}
+              {renderPhaseNavItem({
+                keyId: 'ai-chat',
+                route: 'ai-chat',
+                isActive: activeRoute === 'ai-chat',
+                label: 'AI Chat',
+                Icon: Sparkles,
+                faseId: 'general',
+              })}
             </nav>
           </div>
 
-          {/* Grupo: Elements */}
+          {/* 2. Grupo: Deploy (ámbar) */}
           <div className="pt-2.5 mt-1 border-t border-sidebar-border/60">
-            {sidebarOpen ? (
-              <div className="h-8 flex items-center gap-2 px-2 select-none">
-                <span
-                  className="w-[3px] h-3.5 rounded-full bg-zinc-500 dark:bg-zinc-400 shrink-0"
-                  aria-hidden="true"
-                />
-                <span className="text-[13px] font-semibold tracking-tight text-sidebar-foreground/85 truncate">
-                  Elements
-                </span>
-              </div>
-            ) : (
-              <div className="flex justify-center py-1.5" title="Elements">
-                <span className="w-3 h-[3px] rounded-full bg-zinc-500 dark:bg-zinc-400" />
-              </div>
-            )}
-            <nav className="space-y-0.5">
+            {renderPhaseGroupHeader('Deploy', 'deploy')}
+            <nav className="space-y-0.5" aria-label="Dashboards en fase Deploy">
+              {renderPhaseNavItem({
+                keyId: 'cicd',
+                route: 'cicd',
+                isActive: activeRoute === 'cicd',
+                label: 'Pipeline CI/CD',
+                Icon: GitBranch,
+                faseId: 'deploy',
+                badgeNumber: 12,
+              })}
+            </nav>
+          </div>
+
+          {/* 3. Grupo: Monitor (rosa/magenta) */}
+          <div className="pt-2.5 mt-1 border-t border-sidebar-border/60">
+            {renderPhaseGroupHeader('Monitor', 'monitor')}
+            <nav className="space-y-0.5" aria-label="Dashboards en fase Monitor">
+              {renderPhaseNavItem({
+                keyId: 'agentops',
+                route: 'agentops',
+                isActive: activeRoute === 'agentops',
+                label: 'AgentOps',
+                Icon: Cpu,
+                faseId: 'monitor',
+                badgeNumber: 20,
+              })}
+            </nav>
+          </div>
+
+          {/* 4. Grupo: Govern (violeta) */}
+          <div className="pt-2.5 mt-1 border-t border-sidebar-border/60">
+            {renderPhaseGroupHeader('Govern', 'govern')}
+            <nav className="space-y-0.5" aria-label="Dashboards en fase Govern">
+              {alcance === 'oficina-ai' &&
+                renderPhaseNavItem({
+                  keyId: 'enterprise',
+                  route: 'enterprise',
+                  isActive: activeRoute === 'enterprise',
+                  label: 'Claude Enterprise',
+                  titleAttr: '7 · Claude Enterprise (Simulación)',
+                  Icon: Building2,
+                  faseId: 'govern',
+                  extraTag: 'SIMULACIÓN',
+                  badgeNumber: 7,
+                })}
+              {renderPhaseNavItem({
+                keyId: 'buenas-practicas',
+                route: 'buenas-practicas',
+                isActive: activeRoute === 'buenas-practicas',
+                label: 'LLMOps',
+                Icon: ShieldCheck,
+                faseId: 'govern',
+                badgeNumber: 19,
+              })}
+            </nav>
+          </div>
+
+          {/* 5. Grupo: Elements (neutro) */}
+          <div className="pt-2.5 mt-1 border-t border-sidebar-border/60">
+            {renderPhaseGroupHeader('Elements', 'general')}
+            <nav className="space-y-0.5" aria-label="Navegación Elements">
               {/* Forms (Desplegable) */}
               <div>
                 <button
