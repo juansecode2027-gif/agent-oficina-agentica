@@ -123,16 +123,16 @@ export const AiEngDashboardPage: React.FC<{ routeId: RouteId }> = ({ routeId }) 
 
   const gridBloques = isInicio
     ? data.bloques.filter(
-        (b) => b.id !== 'accesos-a-las-secciones' && b.id !== 'saludo'
-      )
+      (b) => b.id !== 'accesos-a-las-secciones' && b.id !== 'saludo'
+    )
     : data.bloques;
 
   const isPracticas = effectiveSlug === 'practicas';
   const headerTitle = isPracticas
     ? '19 · Buenas prácticas › LLMOps'
     : typeof data.numero === 'number' && data.numero > 0
-    ? `${data.numero} · ${data.titulo}`
-    : data.titulo;
+      ? `${data.numero} · ${data.titulo}`
+      : data.titulo;
 
   return (
     <div className="space-y-6">
