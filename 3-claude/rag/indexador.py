@@ -215,15 +215,17 @@ def trocear(texto: str, ruta: str, maximo: int = 1800, fecha_archivo: str | None
 class EmbebedorLocal:
     """Modelo de embeddings local (sentence-transformers). Se carga solo cuando se usa."""
 
-    def __init__(self, modelo: str):
+    def __init__(self, modelo: str, revision: str | None = None):
         self.modelo = modelo
+        self.revision = revision  # commit exacto del modelo: sin esto, una actualización cambia la búsqueda sin aviso
         self._m = None
 
     def _cargar(self):
         if self._m is None:
             from sentence_transformers import SentenceTransformer  # import tardío: no es obligatorio
             import torch
-            self._m = SentenceTransformer(self.modelo, device="cuda" if torch.cuda.is_available() else "cpu")
+            self._m = SentenceTransformer(self.modelo, revision=self.revision,
+                                          device="cuda" if torch.cuda.is_available() else "cpu")
         return self._m
 
     def vectorizar(self, textos: list[str]):
@@ -259,10 +261,11 @@ def embebedor_por_defecto(corpus: dict):
         import sentence_transformers  # noqa: F401
     except ImportError:
         return None
-    modelo = corpus.get("embeddings", {}).get("modelo", "BAAI/bge-m3")
-    if modelo not in _EMBEBEDORES:  # el modelo se carga una vez por proceso, no en cada búsqueda
-        _EMBEBEDORES[modelo] = EmbebedorLocal(modelo)
-    return _EMBEBEDORES[modelo]
+    conf = corpus.get("embeddings", {})
+    modelo, revision = conf.get("modelo", "BAAI/bge-m3"), conf.get("revision")
+    if (modelo, revision) not in _EMBEBEDORES:  # el modelo se carga una vez por proceso, no en cada búsqueda
+        _EMBEBEDORES[(modelo, revision)] = EmbebedorLocal(modelo, revision)
+    return _EMBEBEDORES[(modelo, revision)]
 
 
 def texto_para_embeber(t: dict, titulo: str) -> str:

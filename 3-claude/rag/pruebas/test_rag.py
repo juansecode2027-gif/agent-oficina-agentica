@@ -209,5 +209,18 @@ class Indicadores(Base):
         self.assertIn("pendiente", inf["B_generacion"])
 
 
+class VersionDelModelo(unittest.TestCase):
+    def test_los_corpus_fijan_la_version_del_modelo(self):
+        corpus = sorted((Path(__file__).resolve().parents[1] / "corpus").glob("*.json"))
+        self.assertTrue(corpus)
+        for f in corpus:
+            rev = json.loads(f.read_text(encoding="utf-8")).get("embeddings", {}).get("revision", "")
+            self.assertRegex(rev, r"^[0-9a-f]{40}$", f.name)
+
+    def test_el_embebedor_recibe_la_version(self):
+        e = indexador.EmbebedorLocal("BAAI/bge-m3", "a" * 40)
+        self.assertEqual((e.modelo, e.revision), ("BAAI/bge-m3", "a" * 40))
+
+
 if __name__ == "__main__":
     unittest.main()

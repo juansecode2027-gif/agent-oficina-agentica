@@ -6,7 +6,7 @@ Documentación de los dashboards del proyecto (la parte visual la construye Gemi
 
 | Archivo | Qué es |
 |---|---|
-| `listado-para-dashboards_v1.0_2026-11-13.html` | Los 7 dashboards (Inicio, Agentes, Loops, Arnés, LLM/LLMOps, Evals y Costos) con sus 70 indicadores: qué mide, cómo se calcula, de dónde sale, su estado, por qué importa y cómo impacta en los costos y en la optimización de procesos. Arnés trae dos paneles propios, el de **RAG** (18 indicadores) y el de **control de alucinaciones** (13), con su análisis, cómo se verían y qué falta construir. Incluye cómo cambian para repositorios externos y el orden recomendado para construirlos |
+| `listado-para-dashboards_v1.0_2026-11-13.md` / `.html` | Los 7 dashboards (Inicio, Agentes, Loops, Arnés, LLM/LLMOps, Evals y Costos) con sus 70 indicadores: qué mide, cómo se calcula, de dónde sale, su estado, por qué importa y cómo impacta en los costos y en la optimización de procesos. Arnés trae dos paneles propios, el de **RAG** (18 indicadores) y el de **control de alucinaciones** (13), con su análisis, cómo se verían y qué falta construir. Incluye cómo cambian para repositorios externos y el orden recomendado para construirlos |
 | `referencia-dashboard-buenas-practicas-llmops_2026-11-27.md` | Referencia del artefacto del dashboard de buenas prácticas: vistas, reglas de cálculo y, por práctica, cómo se verifica y dónde se guarda. Sin sus datos de ejemplo |
 
-Es una definición para decidir qué construir. Ninguna cifra se ha medido todavía con una corrida real. El RAG de la oficina solo indexa `.md`, así que el HTML no entra a su búsqueda.
+Es una definición para decidir qué construir. Ninguna cifra se ha medido todavía con una corrida real. Para leerlo se usa el `.md`, que es también el que indexa el RAG de la oficina.
