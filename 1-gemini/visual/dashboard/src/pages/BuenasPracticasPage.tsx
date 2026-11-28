@@ -1358,7 +1358,7 @@ export const BuenasPracticasPage: React.FC = () => {
       <SectionHeader
         routeId="buenas-practicas"
         numero={19}
-        titulo="Buenas prácticas › LLMOps"
+        titulo="LLMOps"
         pregunta={data.pregunta}
         ejemplo={data.ejemplo}
         estadoDatos={data.estado_datos}

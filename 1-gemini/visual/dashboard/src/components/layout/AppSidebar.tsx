@@ -168,22 +168,89 @@ export const AppSidebar: React.FC = () => {
 
   const repos = alcancesMeta?.alcances?.find((a) => a.tipo === 'proyectos')?.repos || [];
 
-  const navItemClass = (isActive: boolean) =>
+  const navItemClass = (isActive: boolean, hoverClass = 'hover:bg-sidebar-accent') =>
     cn(
-      'w-full h-8 flex items-center gap-2 px-2 rounded-md text-sm font-normal transition-colors select-none cursor-pointer text-left focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-sidebar-ring',
+      'w-full h-8 flex items-center gap-2 px-2 rounded-md text-sm font-medium transition-colors select-none cursor-pointer text-left relative focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-sidebar-ring',
       isActive
-        ? 'bg-sidebar-accent text-sidebar-accent-foreground font-medium'
-        : 'text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
+        ? 'bg-action/14 text-sidebar-foreground font-semibold shadow-2xs'
+        : cn(
+            'text-sidebar-foreground hover:text-sidebar-foreground',
+            hoverClass
+          ),
       !sidebarOpen && 'justify-center px-0'
     );
 
-  const subItemClass = (isActive: boolean) =>
+  const subItemClass = (isActive: boolean, hoverClass = 'hover:bg-sidebar-accent') =>
     cn(
-      'w-full h-7 flex items-center px-2 rounded-md text-sm font-normal transition-colors cursor-pointer text-left focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-sidebar-ring',
+      'w-full h-7 flex items-center px-2 rounded-md text-sm font-medium transition-colors cursor-pointer text-left relative focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-sidebar-ring',
       isActive
-        ? 'bg-sidebar-accent text-sidebar-accent-foreground font-medium'
-        : 'text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground'
+        ? 'bg-action/14 text-sidebar-foreground font-semibold'
+        : cn(
+            'text-sidebar-foreground hover:text-sidebar-foreground',
+            hoverClass
+          )
     );
+
+  // Tokens visuales por fase (contraste AA en claro y oscuro, sobrios y sin fondos saturados)
+  const getPhaseVisualStyle = (faseId: string) => {
+    switch (faseId) {
+      case 'build': // Azul
+        return {
+          barClass: 'bg-blue-600 dark:bg-blue-400',
+          titleClass: 'text-blue-700 dark:text-blue-300',
+          iconClass: 'text-blue-600 dark:text-blue-400',
+          badgeClass:
+            'bg-blue-500/12 text-blue-700 dark:text-blue-300 border-blue-500/35',
+          hoverClass: 'hover:bg-blue-500/10 dark:hover:bg-blue-400/12',
+        };
+      case 'test': // Verde
+        return {
+          barClass: 'bg-emerald-600 dark:bg-emerald-400',
+          titleClass: 'text-emerald-700 dark:text-emerald-300',
+          iconClass: 'text-emerald-600 dark:text-emerald-400',
+          badgeClass:
+            'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border-emerald-500/35',
+          hoverClass: 'hover:bg-emerald-500/10 dark:hover:bg-emerald-400/12',
+        };
+      case 'deploy': // Ámbar
+        return {
+          barClass: 'bg-amber-600 dark:bg-amber-400',
+          titleClass: 'text-amber-700 dark:text-amber-300',
+          iconClass: 'text-amber-600 dark:text-amber-400',
+          badgeClass:
+            'bg-amber-500/12 text-amber-800 dark:text-amber-300 border-amber-500/35',
+          hoverClass: 'hover:bg-amber-500/10 dark:hover:bg-amber-400/12',
+        };
+      case 'monitor': // Rosa / Magenta
+        return {
+          barClass: 'bg-pink-600 dark:bg-pink-400',
+          titleClass: 'text-pink-700 dark:text-pink-300',
+          iconClass: 'text-pink-600 dark:text-pink-400',
+          badgeClass:
+            'bg-pink-500/12 text-pink-700 dark:text-pink-300 border-pink-500/35',
+          hoverClass: 'hover:bg-pink-500/10 dark:hover:bg-pink-400/12',
+        };
+      case 'govern': // Violeta
+        return {
+          barClass: 'bg-violet-600 dark:bg-violet-400',
+          titleClass: 'text-violet-700 dark:text-violet-300',
+          iconClass: 'text-violet-600 dark:text-violet-400',
+          badgeClass:
+            'bg-violet-500/12 text-violet-700 dark:text-violet-300 border-violet-500/35',
+          hoverClass: 'hover:bg-violet-500/10 dark:hover:bg-violet-400/12',
+        };
+      case 'general':
+      default: // Neutro
+        return {
+          barClass: 'bg-zinc-500 dark:bg-zinc-400',
+          titleClass: 'text-sidebar-foreground/85',
+          iconClass: 'text-sidebar-foreground/75',
+          badgeClass:
+            'bg-zinc-500/12 text-sidebar-foreground/85 border-zinc-500/30',
+          hoverClass: 'hover:bg-sidebar-accent',
+        };
+    }
+  };
 
   return (
     <>
@@ -314,13 +381,36 @@ export const AppSidebar: React.FC = () => {
               )}
             </div>
 
-            {/* 2. Dashboards agrupados por fase ADLC con el mismo estilo que Overview y Elements */}
-            <div className="flex-1 overflow-y-auto p-2 space-y-4">
-              {AI_ENG_FASES_ORDEN.map((fase) => {
-                const itemsList = (aiEngIndice?.dashboards || AI_ENG_FALLBACK_INDICE).filter(
-                  (d) => d.fase === fase.id && d.numero !== 20 && d.ruta !== 'agentops'
+            {/* 2. Dashboards agrupados por fase ADLC con barra de color de fase, mayor contraste e insignias con tinte */}
+            <div className="flex-1 overflow-y-auto p-2 space-y-2">
+              {AI_ENG_FASES_ORDEN.map((fase, faseIdx) => {
+                const rawItems = (aiEngIndice?.dashboards || AI_ENG_FALLBACK_INDICE).filter(
+                  (d) =>
+                    (d.fase === fase.id && d.numero !== 20 && d.ruta !== 'agentops') ||
+                    (fase.id === 'govern' && (d.numero === 20 || d.ruta === 'agentops'))
                 );
-                if (itemsList.length === 0) return null;
+                if (rawItems.length === 0) return null;
+
+                // Asegurar que en Govern estén tanto 19 · LLMOps como 20 · AgentOps ordenados por número
+                const has20InGovern =
+                  fase.id === 'govern' &&
+                  rawItems.some((d) => d.numero === 20 || d.ruta === 'agentops');
+                const itemsList = [
+                  ...rawItems,
+                  ...(fase.id === 'govern' && !has20InGovern
+                    ? [
+                        {
+                          numero: 20,
+                          ruta: 'agentops',
+                          titulo: 'AgentOps',
+                          fase: 'govern' as const,
+                          clase: 'accionable' as const,
+                        },
+                      ]
+                    : []),
+                ].sort((a, b) => a.numero - b.numero);
+
+                const phaseStyle = getPhaseVisualStyle(fase.id);
 
                 const getRouteIcon = (ruta: string) => {
                   switch (ruta) {
@@ -372,33 +462,48 @@ export const AppSidebar: React.FC = () => {
                 };
 
                 return (
-                  <div key={fase.id}>
+                  <div
+                    key={fase.id}
+                    className={cn(
+                      faseIdx > 0 && 'pt-2.5 mt-1 border-t border-sidebar-border/60'
+                    )}
+                  >
                     {sidebarOpen ? (
-                      <div className="h-8 flex items-center gap-2 px-2 text-xs font-medium text-sidebar-foreground/70 select-none">
+                      <div className="h-8 flex items-center gap-2 px-2 select-none">
                         <span
-                          className="w-2 h-2 rounded-full shrink-0"
-                          style={{ backgroundColor: fase.colorVar }}
+                          className={cn('w-[3px] h-3.5 rounded-full shrink-0', phaseStyle.barClass)}
+                          aria-hidden="true"
                         />
-                        <span className="truncate">{fase.nombre}</span>
+                        <span
+                          className={cn(
+                            'text-[13px] font-semibold tracking-tight truncate',
+                            phaseStyle.titleClass
+                          )}
+                        >
+                          {fase.nombre}
+                        </span>
                       </div>
                     ) : (
-                      <div className="flex justify-center py-1" title={fase.nombre}>
+                      <div className="flex justify-center py-1.5" title={fase.nombre}>
                         <span
-                          className="w-2 h-2 rounded-full"
-                          style={{ backgroundColor: fase.colorVar }}
+                          className={cn('w-3 h-[3px] rounded-full', phaseStyle.barClass)}
                         />
                       </div>
                     )}
 
                     <nav className="space-y-0.5" aria-label={`Dashboards en fase ${fase.nombre}`}>
                       {itemsList.map((item) => {
-                        const isPracticas19 = item.numero === 19 || item.ruta === 'practicas';
+                        const isLlmops19 = item.numero === 19 || item.ruta === 'practicas';
+                        const isAgentops20 = item.numero === 20 || item.ruta === 'agentops';
                         const isActive =
                           activeRoute === item.ruta ||
-                          (item.ruta === 'inicio' && activeRoute === 'overview') ||
-                          (isPracticas19 && activeRoute === 'agentops');
+                          (item.ruta === 'inicio' && activeRoute === 'overview');
                         const IconComp = getRouteIcon(item.ruta);
-                        const displayTitle = isPracticas19 ? 'Buenas prácticas' : item.titulo;
+                        const displayTitle = isLlmops19
+                          ? 'LLMOps'
+                          : isAgentops20
+                          ? 'AgentOps'
+                          : item.titulo;
 
                         return (
                           <button
@@ -410,13 +515,33 @@ export const AppSidebar: React.FC = () => {
                               }
                             }}
                             title={`${item.numero} · ${displayTitle}`}
-                            className={navItemClass(isActive)}
+                            className={navItemClass(isActive, phaseStyle.hoverClass)}
                           >
-                            <IconComp className="w-4 h-4 shrink-0 text-sidebar-foreground/70" />
+                            {/* Barra izquierda de 3 px del color de la fase cuando está activo */}
+                            {isActive && (
+                              <span
+                                className={cn(
+                                  'absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r-full',
+                                  phaseStyle.barClass
+                                )}
+                                aria-hidden="true"
+                              />
+                            )}
+                            <IconComp
+                              className={cn(
+                                'w-4 h-4 shrink-0 transition-colors',
+                                isActive ? 'text-action' : phaseStyle.iconClass
+                              )}
+                            />
                             {sidebarOpen && (
                               <div className="flex items-center justify-between flex-1 min-w-0">
                                 <span className="truncate">{displayTitle}</span>
-                                <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-surface-2 text-text-muted border border-border shrink-0 ml-1 tabular-nums">
+                                <span
+                                  className={cn(
+                                    'text-[10px] font-mono font-bold px-1.5 py-0.5 rounded border shrink-0 ml-1 tabular-nums',
+                                    phaseStyle.badgeClass
+                                  )}
+                                >
                                   {item.numero}
                                 </span>
                               </div>
@@ -424,38 +549,13 @@ export const AppSidebar: React.FC = () => {
                           </button>
                         );
                       })}
-
-                      {/* Atajo en Monitor (sin número): «Vigilar agentes» abre la pestaña AgentOps del 19 */}
-                      {fase.id === 'monitor' && (
-                        <button
-                          key="atajo-vigilar-agentes"
-                          onClick={() => {
-                            setActiveRoute('agentops');
-                            if (typeof window !== 'undefined' && window.innerWidth < 768) {
-                              setSidebarOpen(false);
-                            }
-                          }}
-                          title="Vigilar agentes (abre la pestaña AgentOps en 19 · Buenas prácticas)"
-                          className={navItemClass(false)}
-                        >
-                          <Cpu className="w-4 h-4 shrink-0 text-sidebar-foreground/70" />
-                          {sidebarOpen && (
-                            <div className="flex items-center justify-between flex-1 min-w-0">
-                              <span className="truncate">Vigilar agentes</span>
-                              <span className="text-[10px] font-mono text-text-muted shrink-0 ml-1">
-                                ↗
-                              </span>
-                            </div>
-                          )}
-                        </button>
-                      )}
                     </nav>
                   </div>
                 );
               })}
 
-              {/* 3. Botón separado «Esfuerzo: sin y con framework» con insignia Σ a la derecha */}
-              <div className="pt-2 border-t border-sidebar-border">
+              {/* 3. Botón separado «Esfuerzo: sin y con framework» en neutro con insignia Σ a la derecha */}
+              <div className="pt-2.5 mt-1 border-t border-sidebar-border/60">
                 <button
                   onClick={() => {
                     setActiveRoute('esfuerzo');
@@ -466,11 +566,24 @@ export const AppSidebar: React.FC = () => {
                   title="Σ Esfuerzo: sin y con framework"
                   className={navItemClass(activeRoute === 'esfuerzo')}
                 >
-                  <Calculator className="w-4 h-4 shrink-0 text-sidebar-foreground/70" />
+                  {activeRoute === 'esfuerzo' && (
+                    <span
+                      className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r-full bg-zinc-500 dark:bg-zinc-400"
+                      aria-hidden="true"
+                    />
+                  )}
+                  <Calculator
+                    className={cn(
+                      'w-4 h-4 shrink-0',
+                      activeRoute === 'esfuerzo'
+                        ? 'text-action'
+                        : 'text-sidebar-foreground/75'
+                    )}
+                  />
                   {sidebarOpen && (
                     <div className="flex items-center justify-between flex-1 min-w-0">
                       <span className="truncate">Esfuerzo: sin y con framework</span>
-                      <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-surface-2 text-text-muted border border-border shrink-0 ml-1">
+                      <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-zinc-500/12 text-sidebar-foreground/85 border border-zinc-500/30 shrink-0 ml-1">
                         Σ
                       </span>
                     </div>
@@ -693,13 +806,23 @@ export const AppSidebar: React.FC = () => {
           )}
         </div>
 
-        {/* 2. Secciones de Navegación de la plantilla */}
-        <div className="flex-1 overflow-y-auto p-2 space-y-4">
+        {/* 2. Secciones de Navegación del general con el mismo sistema visual (barra de grupo, contraste alto e insignias por fase) */}
+        <div className="flex-1 overflow-y-auto p-2 space-y-2">
           {/* Grupo: Overview */}
           <div>
-            {sidebarOpen && (
-              <div className="h-8 flex items-center px-2 text-xs font-medium text-sidebar-foreground/70 select-none">
-                Overview
+            {sidebarOpen ? (
+              <div className="h-8 flex items-center gap-2 px-2 select-none">
+                <span
+                  className="w-[3px] h-3.5 rounded-full bg-zinc-500 dark:bg-zinc-400 shrink-0"
+                  aria-hidden="true"
+                />
+                <span className="text-[13px] font-semibold tracking-tight text-sidebar-foreground/85 truncate">
+                  Overview
+                </span>
+              </div>
+            ) : (
+              <div className="flex justify-center py-1.5" title="Overview">
+                <span className="w-3 h-[3px] rounded-full bg-zinc-500 dark:bg-zinc-400" />
               </div>
             )}
             <nav className="space-y-0.5">
@@ -708,7 +831,20 @@ export const AppSidebar: React.FC = () => {
                 className={navItemClass(activeRoute === 'overview' || activeRoute === 'inicio')}
                 title="Dashboard"
               >
-                <LayoutDashboard className="w-4 h-4 shrink-0 text-sidebar-foreground/70" />
+                {(activeRoute === 'overview' || activeRoute === 'inicio') && (
+                  <span
+                    className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r-full bg-zinc-500 dark:bg-zinc-400"
+                    aria-hidden="true"
+                  />
+                )}
+                <LayoutDashboard
+                  className={cn(
+                    'w-4 h-4 shrink-0',
+                    activeRoute === 'overview' || activeRoute === 'inicio'
+                      ? 'text-action'
+                      : 'text-sidebar-foreground/75'
+                  )}
+                />
                 {sidebarOpen && <span>Dashboard</span>}
               </button>
 
@@ -717,7 +853,20 @@ export const AppSidebar: React.FC = () => {
                 className={navItemClass(activeRoute === 'workspaces')}
                 title="Workspaces"
               >
-                <FolderKanban className="w-4 h-4 shrink-0 text-sidebar-foreground/70" />
+                {activeRoute === 'workspaces' && (
+                  <span
+                    className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r-full bg-zinc-500 dark:bg-zinc-400"
+                    aria-hidden="true"
+                  />
+                )}
+                <FolderKanban
+                  className={cn(
+                    'w-4 h-4 shrink-0',
+                    activeRoute === 'workspaces'
+                      ? 'text-action'
+                      : 'text-sidebar-foreground/75'
+                  )}
+                />
                 {sidebarOpen && <span>Workspaces</span>}
               </button>
 
@@ -726,7 +875,20 @@ export const AppSidebar: React.FC = () => {
                 className={navItemClass(activeRoute === 'product')}
                 title="Product"
               >
-                <Box className="w-4 h-4 shrink-0 text-sidebar-foreground/70" />
+                {activeRoute === 'product' && (
+                  <span
+                    className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r-full bg-zinc-500 dark:bg-zinc-400"
+                    aria-hidden="true"
+                  />
+                )}
+                <Box
+                  className={cn(
+                    'w-4 h-4 shrink-0',
+                    activeRoute === 'product'
+                      ? 'text-action'
+                      : 'text-sidebar-foreground/75'
+                  )}
+                />
                 {sidebarOpen && <span>Product</span>}
               </button>
 
@@ -735,7 +897,20 @@ export const AppSidebar: React.FC = () => {
                 className={navItemClass(activeRoute === 'users')}
                 title="Users"
               >
-                <Users className="w-4 h-4 shrink-0 text-sidebar-foreground/70" />
+                {activeRoute === 'users' && (
+                  <span
+                    className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r-full bg-zinc-500 dark:bg-zinc-400"
+                    aria-hidden="true"
+                  />
+                )}
+                <Users
+                  className={cn(
+                    'w-4 h-4 shrink-0',
+                    activeRoute === 'users'
+                      ? 'text-action'
+                      : 'text-sidebar-foreground/75'
+                  )}
+                />
                 {sidebarOpen && <span>Users</span>}
               </button>
 
@@ -744,7 +919,20 @@ export const AppSidebar: React.FC = () => {
                 className={navItemClass(activeRoute === 'kanban')}
                 title="Kanban"
               >
-                <Kanban className="w-4 h-4 shrink-0 text-sidebar-foreground/70" />
+                {activeRoute === 'kanban' && (
+                  <span
+                    className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r-full bg-zinc-500 dark:bg-zinc-400"
+                    aria-hidden="true"
+                  />
+                )}
+                <Kanban
+                  className={cn(
+                    'w-4 h-4 shrink-0',
+                    activeRoute === 'kanban'
+                      ? 'text-action'
+                      : 'text-sidebar-foreground/75'
+                  )}
+                />
                 {sidebarOpen && <span>Kanban</span>}
               </button>
 
@@ -753,7 +941,20 @@ export const AppSidebar: React.FC = () => {
                 className={navItemClass(activeRoute === 'chat')}
                 title="Chat"
               >
-                <MessageSquare className="w-4 h-4 shrink-0 text-sidebar-foreground/70" />
+                {activeRoute === 'chat' && (
+                  <span
+                    className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r-full bg-zinc-500 dark:bg-zinc-400"
+                    aria-hidden="true"
+                  />
+                )}
+                <MessageSquare
+                  className={cn(
+                    'w-4 h-4 shrink-0',
+                    activeRoute === 'chat'
+                      ? 'text-action'
+                      : 'text-sidebar-foreground/75'
+                  )}
+                />
                 {sidebarOpen && <span>Chat</span>}
               </button>
 
@@ -762,7 +963,20 @@ export const AppSidebar: React.FC = () => {
                 className={navItemClass(activeRoute === 'ai-chat')}
                 title="AI Chat"
               >
-                <Sparkles className="w-4 h-4 shrink-0 text-sidebar-foreground/70" />
+                {activeRoute === 'ai-chat' && (
+                  <span
+                    className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r-full bg-zinc-500 dark:bg-zinc-400"
+                    aria-hidden="true"
+                  />
+                )}
+                <Sparkles
+                  className={cn(
+                    'w-4 h-4 shrink-0',
+                    activeRoute === 'ai-chat'
+                      ? 'text-action'
+                      : 'text-sidebar-foreground/75'
+                  )}
+                />
                 {sidebarOpen && <span>AI Chat</span>}
               </button>
 
@@ -792,18 +1006,42 @@ export const AppSidebar: React.FC = () => {
                 </div>
               )}
 
-              {/* Botón 12 · Pipeline CI/CD */}
+              {/* Botón 12 · Pipeline CI/CD (Fase Deploy: ámbar) */}
               <div className="pt-1">
                 <button
                   onClick={() => setActiveRoute('cicd')}
-                  className={navItemClass(activeRoute === 'cicd')}
+                  className={navItemClass(
+                    activeRoute === 'cicd',
+                    getPhaseVisualStyle('deploy').hoverClass
+                  )}
                   title="12 · Pipeline CI/CD"
                 >
-                  <GitBranch className="w-4 h-4 shrink-0 text-cyan-500" />
+                  {activeRoute === 'cicd' && (
+                    <span
+                      className={cn(
+                        'absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r-full',
+                        getPhaseVisualStyle('deploy').barClass
+                      )}
+                      aria-hidden="true"
+                    />
+                  )}
+                  <GitBranch
+                    className={cn(
+                      'w-4 h-4 shrink-0',
+                      activeRoute === 'cicd'
+                        ? 'text-action'
+                        : getPhaseVisualStyle('deploy').iconClass
+                    )}
+                  />
                   {sidebarOpen && (
                     <div className="flex items-center justify-between flex-1 min-w-0">
-                      <span className="truncate">12 · Pipeline CI/CD</span>
-                      <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-600 dark:text-cyan-300 border border-cyan-500/30 shrink-0 ml-1">
+                      <span className="truncate">Pipeline CI/CD</span>
+                      <span
+                        className={cn(
+                          'text-[10px] font-mono font-bold px-1.5 py-0.5 rounded border shrink-0 ml-1 tabular-nums',
+                          getPhaseVisualStyle('deploy').badgeClass
+                        )}
+                      >
                         12
                       </span>
                     </div>
@@ -811,21 +1049,86 @@ export const AppSidebar: React.FC = () => {
                 </button>
               </div>
 
-              {/* Botón único 19 · Buenas prácticas (activo tanto en LLMOps como en AgentOps) */}
-              <div className="pt-1">
+              {/* Botón 19 · LLMOps (Fase Govern: violeta) */}
+              <div className="pt-0.5">
                 <button
                   onClick={() => setActiveRoute('buenas-practicas')}
                   className={navItemClass(
-                    activeRoute === 'buenas-practicas' || activeRoute === 'agentops'
+                    activeRoute === 'buenas-practicas',
+                    getPhaseVisualStyle('govern').hoverClass
                   )}
-                  title="19 · Buenas prácticas"
+                  title="19 · LLMOps"
                 >
-                  <ShieldCheck className="w-4 h-4 shrink-0 text-purple-500" />
+                  {activeRoute === 'buenas-practicas' && (
+                    <span
+                      className={cn(
+                        'absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r-full',
+                        getPhaseVisualStyle('govern').barClass
+                      )}
+                      aria-hidden="true"
+                    />
+                  )}
+                  <ShieldCheck
+                    className={cn(
+                      'w-4 h-4 shrink-0',
+                      activeRoute === 'buenas-practicas'
+                        ? 'text-action'
+                        : getPhaseVisualStyle('govern').iconClass
+                    )}
+                  />
                   {sidebarOpen && (
                     <div className="flex items-center justify-between flex-1 min-w-0">
-                      <span className="truncate">19 · Buenas prácticas</span>
-                      <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-purple-500/15 text-purple-600 dark:text-purple-300 border border-purple-500/30 shrink-0 ml-1">
+                      <span className="truncate">LLMOps</span>
+                      <span
+                        className={cn(
+                          'text-[10px] font-mono font-bold px-1.5 py-0.5 rounded border shrink-0 ml-1 tabular-nums',
+                          getPhaseVisualStyle('govern').badgeClass
+                        )}
+                      >
                         19
+                      </span>
+                    </div>
+                  )}
+                </button>
+              </div>
+
+              {/* Botón 20 · AgentOps (Fase Govern/Monitor: violeta en Govern) */}
+              <div className="pt-0.5">
+                <button
+                  onClick={() => setActiveRoute('agentops')}
+                  className={navItemClass(
+                    activeRoute === 'agentops',
+                    getPhaseVisualStyle('govern').hoverClass
+                  )}
+                  title="20 · AgentOps"
+                >
+                  {activeRoute === 'agentops' && (
+                    <span
+                      className={cn(
+                        'absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r-full',
+                        getPhaseVisualStyle('govern').barClass
+                      )}
+                      aria-hidden="true"
+                    />
+                  )}
+                  <Cpu
+                    className={cn(
+                      'w-4 h-4 shrink-0',
+                      activeRoute === 'agentops'
+                        ? 'text-action'
+                        : getPhaseVisualStyle('govern').iconClass
+                    )}
+                  />
+                  {sidebarOpen && (
+                    <div className="flex items-center justify-between flex-1 min-w-0">
+                      <span className="truncate">AgentOps</span>
+                      <span
+                        className={cn(
+                          'text-[10px] font-mono font-bold px-1.5 py-0.5 rounded border shrink-0 ml-1 tabular-nums',
+                          getPhaseVisualStyle('govern').badgeClass
+                        )}
+                      >
+                        20
                       </span>
                     </div>
                   )}
@@ -835,10 +1138,20 @@ export const AppSidebar: React.FC = () => {
           </div>
 
           {/* Grupo: Elements */}
-          <div>
-            {sidebarOpen && (
-              <div className="h-8 flex items-center px-2 text-xs font-medium text-sidebar-foreground/70 select-none">
-                Elements
+          <div className="pt-2.5 mt-1 border-t border-sidebar-border/60">
+            {sidebarOpen ? (
+              <div className="h-8 flex items-center gap-2 px-2 select-none">
+                <span
+                  className="w-[3px] h-3.5 rounded-full bg-zinc-500 dark:bg-zinc-400 shrink-0"
+                  aria-hidden="true"
+                />
+                <span className="text-[13px] font-semibold tracking-tight text-sidebar-foreground/85 truncate">
+                  Elements
+                </span>
+              </div>
+            ) : (
+              <div className="flex justify-center py-1.5" title="Elements">
+                <span className="w-3 h-[3px] rounded-full bg-zinc-500 dark:bg-zinc-400" />
               </div>
             )}
             <nav className="space-y-0.5">
@@ -853,8 +1166,21 @@ export const AppSidebar: React.FC = () => {
                   className={cn(navItemClass(activeRoute.startsWith('forms')), 'justify-between')}
                   title="Forms"
                 >
+                  {activeRoute.startsWith('forms') && (
+                    <span
+                      className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r-full bg-zinc-500 dark:bg-zinc-400"
+                      aria-hidden="true"
+                    />
+                  )}
                   <div className="flex items-center gap-2 min-w-0">
-                    <ClipboardList className="w-4 h-4 shrink-0 text-sidebar-foreground/70" />
+                    <ClipboardList
+                      className={cn(
+                        'w-4 h-4 shrink-0',
+                        activeRoute.startsWith('forms')
+                          ? 'text-action'
+                          : 'text-sidebar-foreground/75'
+                      )}
+                    />
                     {sidebarOpen && <span className="truncate">Forms</span>}
                   </div>
                   {sidebarOpen && (
@@ -903,7 +1229,20 @@ export const AppSidebar: React.FC = () => {
                 className={navItemClass(activeRoute === 'react-query')}
                 title="React Query"
               >
-                <CodeXml className="w-4 h-4 shrink-0 text-sidebar-foreground/70" />
+                {activeRoute === 'react-query' && (
+                  <span
+                    className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r-full bg-zinc-500 dark:bg-zinc-400"
+                    aria-hidden="true"
+                  />
+                )}
+                <CodeXml
+                  className={cn(
+                    'w-4 h-4 shrink-0',
+                    activeRoute === 'react-query'
+                      ? 'text-action'
+                      : 'text-sidebar-foreground/75'
+                  )}
+                />
                 {sidebarOpen && <span>React Query</span>}
               </button>
 
@@ -913,7 +1252,20 @@ export const AppSidebar: React.FC = () => {
                 className={navItemClass(activeRoute === 'icons')}
                 title="Icons"
               >
-                <Shapes className="w-4 h-4 shrink-0 text-sidebar-foreground/70" />
+                {activeRoute === 'icons' && (
+                  <span
+                    className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r-full bg-zinc-500 dark:bg-zinc-400"
+                    aria-hidden="true"
+                  />
+                )}
+                <Shapes
+                  className={cn(
+                    'w-4 h-4 shrink-0',
+                    activeRoute === 'icons'
+                      ? 'text-action'
+                      : 'text-sidebar-foreground/75'
+                  )}
+                />
                 {sidebarOpen && <span>Icons</span>}
               </button>
 
@@ -923,8 +1275,21 @@ export const AppSidebar: React.FC = () => {
                 className={cn(navItemClass(activeRoute === 'pro'), 'justify-between')}
                 title="Pro"
               >
+                {activeRoute === 'pro' && (
+                  <span
+                    className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r-full bg-zinc-500 dark:bg-zinc-400"
+                    aria-hidden="true"
+                  />
+                )}
                 <div className="flex items-center gap-2 min-w-0">
-                  <Crown className="w-4 h-4 shrink-0 text-sidebar-foreground/70" />
+                  <Crown
+                    className={cn(
+                      'w-4 h-4 shrink-0',
+                      activeRoute === 'pro'
+                        ? 'text-action'
+                        : 'text-sidebar-foreground/75'
+                    )}
+                  />
                   {sidebarOpen && <span>Pro</span>}
                 </div>
                 {sidebarOpen && (
@@ -944,7 +1309,7 @@ export const AppSidebar: React.FC = () => {
                   title="Account"
                 >
                   <div className="flex items-center gap-2 min-w-0">
-                    <CircleUser className="w-4 h-4 shrink-0 text-sidebar-foreground/70" />
+                    <CircleUser className="w-4 h-4 shrink-0 text-sidebar-foreground/75" />
                     {sidebarOpen && <span className="truncate">Account</span>}
                   </div>
                   {sidebarOpen && (

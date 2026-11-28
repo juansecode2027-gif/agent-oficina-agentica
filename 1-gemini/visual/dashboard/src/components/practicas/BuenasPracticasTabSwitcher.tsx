@@ -137,7 +137,7 @@ export const BuenasPracticasTabSwitcher: React.FC<BuenasPracticasTabSwitcherProp
                   : 'bg-surface text-text-muted border-border'
               )}
             >
-              19 · AgentOps
+              20 · AgentOps
             </span>
           </div>
           <p className="text-xs text-text-muted truncate mt-0.5">

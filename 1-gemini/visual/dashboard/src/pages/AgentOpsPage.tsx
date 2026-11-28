@@ -2083,8 +2083,8 @@ export const AgentOpsPage: React.FC<{ isAiEngMode?: boolean }> = ({
 
         <SectionHeader
           routeId="agentops"
-          numero={19}
-          titulo="19 · Buenas prácticas › AgentOps"
+          numero={data.numero || 20}
+          titulo="20 · AgentOps"
           pregunta={data.pregunta}
           ejemplo={data.ejemplo}
           estadoDatos={data.estado_datos}
@@ -2158,8 +2158,8 @@ export const AgentOpsPage: React.FC<{ isAiEngMode?: boolean }> = ({
 
       <SectionHeader
         routeId="agentops"
-        numero={19}
-        titulo="Buenas prácticas › AgentOps"
+        numero={data.numero || 20}
+        titulo={data.titulo}
         pregunta={data.pregunta}
         ejemplo={data.ejemplo}
         estadoDatos={data.estado_datos}

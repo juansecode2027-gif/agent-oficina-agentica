@@ -129,7 +129,7 @@ export const AiEngDashboardPage: React.FC<{ routeId: RouteId }> = ({ routeId }) 
 
   const isPracticas = effectiveSlug === 'practicas';
   const headerTitle = isPracticas
-    ? '19 · Buenas prácticas › LLMOps'
+    ? '19 · LLMOps'
     : typeof data.numero === 'number' && data.numero > 0
       ? `${data.numero} · ${data.titulo}`
       : data.titulo;

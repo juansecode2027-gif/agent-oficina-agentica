@@ -322,11 +322,10 @@ export const DASHBOARDS_POR_FASE = [
   },
   {
     fase: 'monitor',
-    numero: 19,
-    tipo: 'enfoque',
-    enfoque: 'AgentOps',
-    enfoqueId: 'agentops',
-    customUrl: 'http://localhost:5174/?alcance=oficina-ai&route=agentops',
+    numero: 20,
+    tipo: 'casa',
+    enfoque: null,
+    enfoqueId: null,
     queMirar: [
       'Obligatorias sin construir',
       'Indicadores medidos',
@@ -516,8 +515,14 @@ export const CLASIFICACION_DASHBOARDS = {
   19: {
     claseHoy: 'accionable',
     clasePrevista: 'accionable',
-    optimiza: ['proceso', 'agentes', 'tokens'],
-    previsto: ['Escáner automático en cada pull request y medición de indicadores AgentOps']
+    optimiza: ['proceso', 'agentes'],
+    previsto: ['Escáner automático en cada pull request']
+  },
+  20: {
+    claseHoy: 'accionable',
+    clasePrevista: 'accionable',
+    optimiza: ['agentes', 'proceso', 'tokens'],
+    previsto: ['Medición en vivo con las primeras corridas reales']
   }
 };
 
