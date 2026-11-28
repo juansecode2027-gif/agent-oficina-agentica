@@ -300,7 +300,7 @@ export const PracticaEstadoBadge: React.FC<{ estado: EstadoPractica | string }> 
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-mono font-semibold border whitespace-nowrap select-none',
+        'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium border whitespace-nowrap select-none',
         meta.badgeClass
       )}
     >
@@ -580,7 +580,7 @@ export const FrescuraBadge: React.FC<{
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold border whitespace-nowrap',
+        'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium border whitespace-nowrap',
         cls
       )}
     >
@@ -1327,10 +1327,10 @@ export const BuenasPracticasPage: React.FC = () => {
   // Chip reusable (réplica de .chip de la referencia adaptada a los tokens del tema)
   const chipClass = (isActive: boolean) =>
     cn(
-      'min-h-[34px] px-3 py-1 rounded-full border text-xs font-medium transition-colors cursor-pointer whitespace-nowrap select-none',
+      'px-2.5 py-0.5 rounded-full border text-[11px] font-medium transition-colors cursor-pointer whitespace-nowrap select-none',
       isActive
-        ? 'bg-action border-action text-white font-semibold'
-        : 'bg-surface border-border text-text hover:bg-surface-2 hover:border-text-muted'
+        ? 'bg-action border-action text-white font-semibold shadow-2xs'
+        : 'bg-surface border-border text-text-muted hover:text-text hover:bg-surface-2'
     );
 
   // Calcular advertencias para un departamento si no viene precalculado
@@ -2224,32 +2224,31 @@ export const BuenasPracticasPage: React.FC = () => {
 
               {/* Tabla «Prácticas por familia» a ancho completo 12/12 */}
               <div className="w-full rounded-xl border border-border bg-surface overflow-hidden">
-                {/* Cabecera sobre la tabla: buscador, Solo problemas, Limpiar filtros, chips de Familia, Prioridad, Verificación, contador y línea de ayuda */}
-                <div className="p-4 border-b border-border space-y-3">
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <h3 className="text-base font-bold text-text">
-                      Prácticas por familia
-                    </h3>
+                {/* Bloque compacto de filtros con «Mostrando X de N» a la derecha */}
+                <div className="p-3.5 border-b border-border space-y-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-3">
+                      <h3 className="text-sm sm:text-base font-bold text-text">
+                        Prácticas por familia
+                      </h3>
+                      <span className="hidden md:inline-flex items-center gap-1 text-xs text-text-muted">
+                        <Info className="w-3.5 h-3.5 text-text-muted shrink-0" />
+                        <span>Haz clic en una práctica para ver qué significa y cómo afecta al proyecto</span>
+                      </span>
+                    </div>
 
                     <div className="flex flex-wrap items-center gap-2">
-                      <label className="flex items-center gap-2">
-                        <span className="text-xs font-semibold text-text-muted">
-                          Buscar
-                        </span>
-                        <div className="relative">
-                          <Search className="w-3.5 h-3.5 text-text-faint absolute left-3 top-1/2 -translate-y-1/2" />
-                          <input
-                            type="search"
-                            value={practicaSearch}
-                            onChange={(e) =>
-                              setPracticaSearch(e.target.value)
-                            }
-                            placeholder="N° o nombre"
-                            aria-label="Buscar práctica por número o nombre"
-                            className="h-9 pl-8 pr-3 rounded-lg bg-surface-2 border border-border text-xs text-text placeholder:text-text-faint focus:outline-hidden focus:ring-2 focus:ring-action w-44 sm:w-52"
-                          />
-                        </div>
-                      </label>
+                      <div className="relative">
+                        <Search className="w-3.5 h-3.5 text-text-faint absolute left-2.5 top-1/2 -translate-y-1/2" />
+                        <input
+                          type="search"
+                          value={practicaSearch}
+                          onChange={(e) => setPracticaSearch(e.target.value)}
+                          placeholder="Buscar N° o nombre..."
+                          aria-label="Buscar práctica por número o nombre"
+                          className="h-8 pl-8 pr-2.5 rounded-lg bg-surface-2 border border-border text-xs text-text placeholder:text-text-faint focus:outline-hidden focus:ring-1 focus:ring-action w-40 sm:w-48"
+                        />
+                      </div>
 
                       <button
                         type="button"
@@ -2274,12 +2273,17 @@ export const BuenasPracticasPage: React.FC = () => {
                       >
                         Limpiar filtros
                       </button>
+
+                      <span className="text-xs text-text-muted font-mono ml-1 whitespace-nowrap">
+                        Mostrando <strong className="text-text">{filteredPracticas.length}</strong> de{' '}
+                        <strong className="text-text">{mergedPracticas.length || 63}</strong>
+                      </span>
                     </div>
                   </div>
 
                   {/* Chips de Familia */}
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="text-xs font-semibold text-text-muted min-w-[82px]">
+                  <div className="flex flex-wrap items-center gap-1">
+                    <span className="text-xs font-medium text-text-muted min-w-[78px]">
                       Familia
                     </span>
                     <button
@@ -2303,390 +2307,279 @@ export const BuenasPracticasPage: React.FC = () => {
                     ))}
                   </div>
 
-                  {/* Chips de Prioridad */}
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="text-xs font-semibold text-text-muted min-w-[82px]">
-                      Prioridad
-                    </span>
-                    {[
-                      { id: 'todas', label: 'Todas' },
-                      { id: 'Obligatoria', label: 'Obligatoria' },
-                      { id: 'Recomendada', label: 'Recomendada' },
-                      {
-                        id: 'Según el proyecto',
-                        label: 'Según el proyecto',
-                      },
-                    ].map((c) => (
-                      <button
-                        key={c.id}
-                        type="button"
-                        aria-pressed={prioridadFilter === c.id}
-                        onClick={() => setPrioridadFilter(c.id)}
-                        className={chipClass(prioridadFilter === c.id)}
-                      >
-                        {c.label}
-                      </button>
-                    ))}
-                  </div>
-
-                  {/* Chips de Verificación (como_se_comprueba) */}
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="text-xs font-semibold text-text-muted min-w-[82px]">
-                      Verificación
-                    </span>
-                    <button
-                      type="button"
-                      aria-pressed={compruebaFilter === 'todas'}
-                      onClick={() => setCompruebaFilter('todas')}
-                      className={chipClass(compruebaFilter === 'todas')}
-                    >
-                      Todas
-                    </button>
-                    {opcionesVerificacionChips.map((ver) => (
-                      <button
-                        key={ver}
-                        type="button"
-                        aria-pressed={compruebaFilter === ver}
-                        onClick={() => setCompruebaFilter(ver)}
-                        className={chipClass(compruebaFilter === ver)}
-                      >
-                        {capitalizeText(ver)}
-                      </button>
-                    ))}
-                  </div>
-
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1 border-t border-border/50 text-xs text-text-muted">
-                    {/* Contador «Mostrando X de 63 prácticas» */}
-                    <div>
-                      Mostrando {filteredPracticas.length} de{' '}
-                      {mergedPracticas.length || 63} prácticas · ordenadas por
-                      familia y prioridad
-                    </div>
-
-                    {/* Indicación de ayuda para abrir detalle */}
-                    <div className="flex items-center gap-1.5 text-text-muted font-medium">
-                      <Info className="w-3.5 h-3.5 text-action shrink-0" />
-                      <span>
-                        Haz clic en una práctica para ver qué significa y cómo afecta al proyecto
+                  {/* Chips de Prioridad y Verificación */}
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center gap-1">
+                      <span className="text-xs font-medium text-text-muted min-w-[78px]">
+                        Prioridad
                       </span>
+                      {[
+                        { id: 'todas', label: 'Todas' },
+                        { id: 'Obligatoria', label: 'Obligatoria' },
+                        { id: 'Recomendada', label: 'Recomendada' },
+                        { id: 'Según el proyecto', label: 'Según el proyecto' },
+                      ].map((c) => (
+                        <button
+                          key={c.id}
+                          type="button"
+                          aria-pressed={prioridadFilter === c.id}
+                          onClick={() => setPrioridadFilter(c.id)}
+                          className={chipClass(prioridadFilter === c.id)}
+                        >
+                          {c.label}
+                        </button>
+                      ))}
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-1">
+                      <span className="text-xs font-medium text-text-muted mr-1">
+                        Verificación
+                      </span>
+                      <button
+                        type="button"
+                        aria-pressed={compruebaFilter === 'todas'}
+                        onClick={() => setCompruebaFilter('todas')}
+                        className={chipClass(compruebaFilter === 'todas')}
+                      >
+                        Todas
+                      </button>
+                      {opcionesVerificacionChips.map((ver) => (
+                        <button
+                          key={ver}
+                          type="button"
+                          aria-pressed={compruebaFilter === ver}
+                          onClick={() => setCompruebaFilter(ver)}
+                          className={chipClass(compruebaFilter === ver)}
+                        >
+                          {capitalizeText(ver)}
+                        </button>
+                      ))}
                     </div>
                   </div>
                 </div>
 
-                  {/* Contenedor con desplazamiento horizontal dentro de su caja y N° + Práctica fijos */}
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-left text-xs min-w-[1480px] border-collapse">
-                      <thead className="bg-surface-2 text-text-muted border-b border-border text-[11px] uppercase tracking-wider">
-                        <tr>
-                          <th className="sticky left-0 z-20 bg-surface-2 w-[48px] min-w-[48px] max-w-[48px] px-3 py-2.5 font-bold text-right">
-                            N°
-                          </th>
-                          <th className="sticky left-[48px] z-20 bg-surface-2 w-[260px] min-w-[260px] max-w-[260px] px-3.5 py-2.5 font-bold border-r border-border">
-                            Práctica
-                          </th>
-                          <th className="px-3.5 py-2.5 font-bold">Prioridad</th>
-                          <th className="px-3.5 py-2.5 font-bold">
-                            Verificación
-                          </th>
-                          <th className="px-3.5 py-2.5 font-bold">Estado</th>
-                          <th className="px-3.5 py-2.5 font-bold">
-                            Último escaneo
-                          </th>
-                          <th className="px-3.5 py-2.5 font-bold">Frescura</th>
-                          <th className="px-3.5 py-2.5 font-bold min-w-[220px]">
-                            Evidencia
-                          </th>
-                          <th className="px-3.5 py-2.5 font-bold">
-                            Excepción (vence)
-                          </th>
-                          <th className="px-3.5 py-2.5 font-bold min-w-[210px]">
-                            Último cambio
-                          </th>
-                        </tr>
-                      </thead>
+                {/* Tabla sin desborde a 1440 px; desplazamiento horizontal solo en pantallas pequeñas */}
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs border-collapse">
+                    <thead className="bg-surface-2 text-text-muted border-b border-border text-[11px] uppercase tracking-wider">
+                      <tr>
+                        <th className="w-11 px-3 py-2.5 font-semibold text-right">N°</th>
+                        <th className="px-3.5 py-2.5 font-semibold">Práctica</th>
+                        <th className="px-3 py-2.5 font-semibold">Prioridad</th>
+                        <th className="px-3 py-2.5 font-semibold">Verificación</th>
+                        <th className="px-3 py-2.5 font-semibold">Estado</th>
+                        <th className="px-3 py-2.5 font-semibold">Frescura</th>
+                        <th className="px-3.5 py-2.5 font-semibold">Evidencia</th>
+                      </tr>
+                    </thead>
 
-                      <tbody className="divide-y divide-border">
-                        {activeEvaluacion.familias.map((famMeta, famIdx) => {
-                          const famPracticas = filteredPracticas
-                            .filter(
-                              (p) =>
-                                p.familia === famMeta.nombre ||
-                                p.corto === famMeta.corto
-                            )
-                            .sort((a, b) => {
-                              const ra = PRIORIDAD_RANK[a.prioridad] ?? 9;
-                              const rb = PRIORIDAD_RANK[b.prioridad] ?? 9;
-                              if (ra !== rb) return ra - rb;
-                              return a.n - b.n;
-                            });
+                    <tbody className="divide-y divide-border">
+                      {activeEvaluacion.familias.map((famMeta, famIdx) => {
+                        const famPracticas = filteredPracticas
+                          .filter(
+                            (p) =>
+                              p.familia === famMeta.nombre ||
+                              p.corto === famMeta.corto
+                          )
+                          .sort((a, b) => {
+                            const ra = PRIORIDAD_RANK[a.prioridad] ?? 9;
+                            const rb = PRIORIDAD_RANK[b.prioridad] ?? 9;
+                            if (ra !== rb) return ra - rb;
+                            return a.n - b.n;
+                          });
 
-                          if (
-                            famPracticas.length === 0 &&
-                            (familiaFilter !== 'todas' ||
-                              practicaEstadoFilter !== 'todos' ||
-                              prioridadFilter !== 'todas' ||
-                              compruebaFilter !== 'todas' ||
-                              soloProblemas ||
-                              practicaSearch.trim())
-                          ) {
-                            return null;
-                          }
+                        if (
+                          famPracticas.length === 0 &&
+                          (familiaFilter !== 'todas' ||
+                            practicaEstadoFilter !== 'todos' ||
+                            prioridadFilter !== 'todas' ||
+                            compruebaFilter !== 'todas' ||
+                            soloProblemas ||
+                            practicaSearch.trim())
+                        ) {
+                          return null;
+                        }
 
-                          const isCollapsed = Boolean(
-                            collapsedFamilies[famMeta.nombre]
-                          );
-                          const hasFail = famMeta.falla > 0;
-                          const hasParcial = famMeta.parcial > 0;
-                          const hasPend = (famMeta.pendiente || 0) > 0;
-                          const hasExc = (famMeta.excepcion || 0) > 0;
-                          const sinProblemas =
-                            !hasFail && !hasParcial && !hasPend && !hasExc;
-                          const famTheme = getFamiliaTheme(famMeta.nombre || famIdx, isDark);
+                        const isCollapsed = Boolean(
+                          collapsedFamilies[famMeta.nombre]
+                        );
+                        const hasFail = famMeta.falla > 0;
+                        const hasParcial = famMeta.parcial > 0;
+                        const hasPend = (famMeta.pendiente || 0) > 0;
+                        const hasExc = (famMeta.excepcion || 0) > 0;
+                        const sinProblemas =
+                          !hasFail && !hasParcial && !hasPend && !hasExc;
+                        const famTheme = getFamiliaTheme(famMeta.nombre || famIdx, isDark);
 
-                          return (
-                            <React.Fragment key={famMeta.nombre}>
-                              {/* Separador visual entre familias con espacio y línea */}
-                              {famIdx > 0 && (
-                                <tr aria-hidden="true" className="select-none pointer-events-none">
-                                  <td colSpan={10} className="p-0 border-none bg-bg/95">
-                                    <div className="h-5 flex items-center px-4">
-                                      <div className="w-full h-px bg-border/80" />
-                                    </div>
-                                  </td>
-                                </tr>
-                              )}
-
-                              {/* Encabezado de cada familia: branding por color, número y nombre, cantidad de prácticas y píldoras */}
-                              <tr
-                                className="border-y transition-colors"
-                                style={{
-                                  backgroundColor: famTheme.bg,
-                                  borderTop: `2px solid ${famTheme.accent}`,
-                                  borderBottom: `1px solid ${famTheme.border}`,
-                                }}
-                              >
-                                <td colSpan={10} className="p-0">
-                                  <div className="sticky left-0 w-fit px-3.5 py-2.5 flex flex-wrap items-center gap-2.5">
-                                    <button
-                                      type="button"
-                                      aria-expanded={!isCollapsed}
-                                      onClick={() =>
-                                        setCollapsedFamilies((prev) => ({
-                                          ...prev,
-                                          [famMeta.nombre]:
-                                            !prev[famMeta.nombre],
-                                        }))
-                                      }
-                                      className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold transition-opacity cursor-pointer hover:opacity-85"
-                                    >
-                                      <span style={{ color: famTheme.accent }}>
-                                        {isCollapsed ? (
-                                          <ChevronRight className="w-4 h-4 shrink-0" />
-                                        ) : (
-                                          <ChevronDown className="w-4 h-4 shrink-0" />
-                                        )}
-                                      </span>
-                                      <span
-                                        className="px-2 py-0.5 rounded font-mono text-xs font-bold border tracking-tight"
-                                        style={{
-                                          backgroundColor: famTheme.badgeBg,
-                                          color: famTheme.accent,
-                                          borderColor: famTheme.border,
-                                        }}
-                                      >
-                                        {famIdx + 1}
-                                      </span>
-                                      <span
-                                        className="font-bold tracking-tight text-xs sm:text-sm"
-                                        style={{ color: famTheme.accent }}
-                                      >
-                                        {famMeta.nombre}
-                                      </span>
-                                    </button>
-
-                                    <span className="text-xs text-text-muted font-mono font-medium">
-                                      {famMeta.total} prácticas
-                                    </span>
-
-                                    {hasFail && (
-                                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-red-500/15 text-red-700 dark:text-red-300 border border-red-500/35">
-                                        <span aria-hidden="true">✕</span>
-                                        <span>{famMeta.falla} en falla</span>
-                                      </span>
+                        return (
+                          <React.Fragment key={famMeta.nombre}>
+                            {/* Encabezado de familia unificado: número con color, filete fino, nombre, conteo y píldoras en una sola línea */}
+                            <tr
+                              className="bg-surface-2/60 border-y border-border transition-colors"
+                              style={{
+                                borderLeft: `3px solid ${famTheme.accent}`,
+                              }}
+                            >
+                              <td colSpan={7} className="px-3.5 py-2">
+                                <div className="flex items-center gap-2.5 whitespace-nowrap">
+                                  <button
+                                    type="button"
+                                    aria-expanded={!isCollapsed}
+                                    onClick={() =>
+                                      setCollapsedFamilies((prev) => ({
+                                        ...prev,
+                                        [famMeta.nombre]: !prev[famMeta.nombre],
+                                      }))
+                                    }
+                                    className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-text cursor-pointer"
+                                  >
+                                    {isCollapsed ? (
+                                      <ChevronRight className="w-4 h-4 text-text-muted shrink-0" />
+                                    ) : (
+                                      <ChevronDown className="w-4 h-4 text-text-muted shrink-0" />
                                     )}
-
-                                    {hasParcial && (
-                                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/35">
-                                        <span aria-hidden="true">◐</span>
-                                        <span>{famMeta.parcial} parciales</span>
-                                      </span>
-                                    )}
-
-                                    {hasPend && (
-                                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-500/35">
-                                        <span aria-hidden="true">○</span>
-                                        <span>
-                                          {famMeta.pendiente} pendientes
-                                        </span>
-                                      </span>
-                                    )}
-
-                                    {hasExc && (
-                                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-purple-500/15 text-purple-700 dark:text-purple-300 border border-purple-500/35">
-                                        <span aria-hidden="true">◇</span>
-                                        <span>
-                                          {famMeta.excepcion} excepciones
-                                        </span>
-                                      </span>
-                                    )}
-
-                                    {sinProblemas && (
-                                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/35">
-                                        <span aria-hidden="true">✓</span>
-                                        <span>Sin problemas</span>
-                                      </span>
-                                    )}
-                                  </div>
-                                </td>
-                              </tr>
-
-                              {!isCollapsed &&
-                                famPracticas.map((p) => {
-                                  const isSelectedRow =
-                                    selectedPracticaDetail?.n === p.n;
-                                  const isNa = p.estado === 'no-aplica';
-                                  const stickyBg = isSelectedRow
-                                    ? 'bg-surface-2'
-                                    : 'bg-surface group-hover:bg-surface-2';
-
-                                  const excText = p.excepcion
-                                    ? `${
-                                        p.excepcion.responsable ||
-                                        p.excepcion.aprobada_por ||
-                                        ''
-                                      }${
-                                        p.excepcion.vence
-                                          ? ` · ${p.excepcion.vence}`
-                                          : ''
-                                      }`.replace(/^ · /, '')
-                                    : '—';
-
-                                  return (
-                                    <tr
-                                      key={p.n}
-                                      id={`practica-row-${p.n}`}
-                                      tabIndex={0}
-                                      onClick={() => handleOpenPanel(p.n)}
-                                      onKeyDown={(e) => {
-                                        if (e.key === 'Enter' || e.key === ' ') {
-                                          e.preventDefault();
-                                          handleOpenPanel(p.n);
-                                        }
+                                    <span
+                                      className="px-1.5 py-0.5 rounded font-mono text-[11px] font-bold border"
+                                      style={{
+                                        backgroundColor: famTheme.badgeBg,
+                                        color: famTheme.accent,
+                                        borderColor: famTheme.border,
                                       }}
-                                      className={cn(
-                                        'group transition-colors cursor-pointer outline-hidden',
-                                        isSelectedRow
-                                          ? 'bg-action/15 border-l-4 border-action font-semibold'
-                                          : 'hover:bg-surface-2/60'
-                                      )}
                                     >
-                                      {/* 1. N° (Fijo) */}
-                                      <td
-                                        className={cn(
-                                          'sticky left-0 z-10 w-[48px] min-w-[48px] max-w-[48px] px-3 py-2.5 font-mono font-bold text-right text-text tabular-nums transition-colors',
-                                          stickyBg
-                                        )}
-                                      >
-                                        {p.n}
-                                      </td>
+                                      {famIdx + 1}
+                                    </span>
+                                    <span className="font-bold text-xs sm:text-sm text-text">
+                                      {famMeta.nombre}
+                                    </span>
+                                  </button>
 
-                                      {/* 2. Práctica (Fijo) */}
-                                      <td
-                                        className={cn(
-                                          'sticky left-[48px] z-10 w-[260px] min-w-[260px] max-w-[260px] px-3.5 py-2.5 border-r border-border transition-colors',
-                                          stickyBg
-                                        )}
-                                      >
-                                        <div className="flex flex-col items-start gap-1">
-                                          <button
-                                            type="button"
-                                            onClick={(e) => {
-                                              e.stopPropagation();
-                                              handleOpenPanel(p.n);
-                                            }}
-                                            className="text-left font-medium text-text hover:text-action hover:underline cursor-pointer leading-snug"
-                                          >
-                                            {p.nombre}
-                                          </button>
-                                          <AgentOpsReverseBadge
-                                            agentops={p.agentops}
-                                            isAiEngMode={false}
-                                          />
-                                        </div>
-                                      </td>
+                                  <span className="text-xs text-text-muted font-mono">
+                                    {famMeta.total} prácticas
+                                  </span>
 
-                                      {/* 3. Prioridad */}
-                                      <td className="px-3.5 py-2.5 whitespace-nowrap">
-                                        <PrioridadBadge
-                                          prioridad={p.prioridad}
+                                  {hasFail && (
+                                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-red-500/15 text-red-700 dark:text-red-300 border border-red-500/35">
+                                      <span aria-hidden="true">✕</span>
+                                      <span>{famMeta.falla} en falla</span>
+                                    </span>
+                                  )}
+
+                                  {hasParcial && (
+                                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/35">
+                                      <span aria-hidden="true">◐</span>
+                                      <span>{famMeta.parcial} parciales</span>
+                                    </span>
+                                  )}
+
+                                  {hasPend && (
+                                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-500/35">
+                                      <span aria-hidden="true">○</span>
+                                      <span>{famMeta.pendiente} pendientes</span>
+                                    </span>
+                                  )}
+
+                                  {hasExc && (
+                                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-purple-500/15 text-purple-700 dark:text-purple-300 border border-purple-500/35">
+                                      <span aria-hidden="true">◇</span>
+                                      <span>{famMeta.excepcion} excepciones</span>
+                                    </span>
+                                  )}
+
+                                  {sinProblemas && (
+                                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/35">
+                                      <span aria-hidden="true">✓</span>
+                                      <span>Sin problemas</span>
+                                    </span>
+                                  )}
+                                </div>
+                              </td>
+                            </tr>
+
+                            {!isCollapsed &&
+                              famPracticas.map((p) => {
+                                const isSelectedRow =
+                                  selectedPracticaDetail?.n === p.n;
+                                const isNa = p.estado === 'no-aplica';
+
+                                return (
+                                  <tr
+                                    key={p.n}
+                                    id={`practica-row-${p.n}`}
+                                    tabIndex={0}
+                                    onClick={() => handleOpenPanel(p.n)}
+                                    onKeyDown={(e) => {
+                                      if (e.key === 'Enter' || e.key === ' ') {
+                                        e.preventDefault();
+                                        handleOpenPanel(p.n);
+                                      }
+                                    }}
+                                    className={cn(
+                                      'transition-colors cursor-pointer outline-hidden align-middle',
+                                      isSelectedRow
+                                        ? 'bg-surface-2'
+                                        : 'hover:bg-surface-2/60'
+                                    )}
+                                  >
+                                    {/* 1. N° */}
+                                    <td className="w-11 px-3 py-2.5 font-mono font-bold text-right text-text-muted tabular-nums align-middle">
+                                      {p.n}
+                                    </td>
+
+                                    {/* 2. Práctica (nombre en negrita normal, nunca en naranja) */}
+                                    <td className="px-3.5 py-2.5 align-middle">
+                                      <div className="flex flex-col items-start gap-1">
+                                        <span className="font-semibold text-text leading-snug">
+                                          {p.nombre}
+                                        </span>
+                                        <AgentOpsReverseBadge
+                                          agentops={p.agentops}
+                                          isAiEngMode={false}
                                         />
-                                      </td>
+                                      </div>
+                                    </td>
 
-                                      {/* 4. Verificación (como_se_comprueba) */}
-                                      <td className="px-3.5 py-2.5 text-text-muted whitespace-nowrap">
-                                        {p.como_se_comprueba
-                                          ? capitalizeText(p.como_se_comprueba)
-                                          : '—'}
-                                      </td>
+                                    {/* 3. Prioridad */}
+                                    <td className="px-3 py-2.5 whitespace-nowrap align-middle">
+                                      <PrioridadBadge prioridad={p.prioridad} />
+                                    </td>
 
-                                      {/* 5. Estado */}
-                                      <td className="px-3.5 py-2.5 whitespace-nowrap">
-                                        <PracticaEstadoBadge
-                                          estado={p.estado}
-                                        />
-                                      </td>
+                                    {/* 4. Verificación */}
+                                    <td className="px-3 py-2.5 text-text-muted whitespace-nowrap align-middle">
+                                      {p.como_se_comprueba
+                                        ? capitalizeText(p.como_se_comprueba)
+                                        : '—'}
+                                    </td>
 
-                                      {/* 6. Último escaneo (fecha_revision) */}
-                                      <td className="px-3.5 py-2.5 font-mono text-text whitespace-nowrap">
-                                        {p.fecha_revision || '—'}
-                                      </td>
+                                    {/* 5. Estado */}
+                                    <td className="px-3 py-2.5 whitespace-nowrap align-middle">
+                                      <PracticaEstadoBadge estado={p.estado} />
+                                    </td>
 
-                                      {/* 7. Frescura (frescura.etiqueta) */}
-                                      <td className="px-3.5 py-2.5 whitespace-nowrap">
-                                        <FrescuraBadge
-                                          frescura={p.frescura}
-                                          isNoAplica={isNa}
-                                        />
-                                      </td>
+                                    {/* 6. Frescura */}
+                                    <td className="px-3 py-2.5 whitespace-nowrap align-middle">
+                                      <FrescuraBadge
+                                        frescura={p.frescura}
+                                        isNoAplica={isNa}
+                                      />
+                                    </td>
 
-                                      {/* 8. Evidencia (recortada; completa al pasar el cursor y en el panel) */}
-                                      <td
-                                        className="px-3.5 py-2.5 text-text-muted max-w-[230px] truncate"
-                                        title={p.evidencia || p.detalle || '—'}
-                                      >
-                                        {p.evidencia || '—'}
-                                      </td>
-
-                                      {/* 9. Excepción (vence) */}
-                                      <td className="px-3.5 py-2.5 font-mono text-text-muted whitespace-nowrap">
-                                        {excText}
-                                      </td>
-
-                                      {/* 10. Último cambio (null = «sin cambios desde la primera medición») */}
-                                      <td className="px-3.5 py-2.5 text-text-muted whitespace-nowrap">
-                                        {p.ultimo_cambio ||
-                                          'sin cambios desde la primera medición'}
-                                      </td>
-                                    </tr>
-                                  );
-                                })}
-                            </React.Fragment>
-                          );
-                        })}
-                      </tbody>
-                    </table>
-                  </div>
+                                    {/* 7. Evidencia */}
+                                    <td
+                                      className="px-3.5 py-2.5 text-text-muted max-w-[260px] truncate align-middle"
+                                      title={p.evidencia || p.detalle || '—'}
+                                    >
+                                      {p.evidencia || '—'}
+                                    </td>
+                                  </tr>
+                                );
+                              })}
+                          </React.Fragment>
+                        );
+                      })}
+                    </tbody>
+                  </table>
                 </div>
+              </div>
 
                 {/* Panel lateral deslizable desde la derecha (Drawer compartido) */}
                 <PracticaDetallePanel

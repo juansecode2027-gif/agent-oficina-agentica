@@ -1094,19 +1094,19 @@ export const FamiliasPracticasBlock: React.FC<{
                     }
                   }}
                   className={cn(
-                    'cursor-pointer transition-colors outline-hidden',
+                    'cursor-pointer transition-colors outline-hidden align-middle',
                     isSelectedRow
-                      ? 'bg-action/15 ring-1 ring-action/50 font-medium'
+                      ? 'bg-surface-2 font-medium'
                       : 'hover:bg-surface-2/60'
                   )}
                 >
-                  <td className="px-3.5 py-2.5 font-mono text-text-muted text-right tabular-nums">
+                  <td className="px-3.5 py-2.5 font-mono text-text-muted text-right tabular-nums align-middle">
                     {p.n}
                   </td>
-                  <td className="px-3.5 py-2.5 text-text">
+                  <td className="px-3.5 py-2.5 text-text align-middle">
                     <div className="flex flex-col items-start gap-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className={cn(isObligatoria ? 'font-semibold' : 'font-normal')}>
+                        <span className="font-semibold text-text">
                           {p.nombre}
                         </span>
                         {isConLangfuse && p.langfuse_ayuda && (
@@ -1127,19 +1127,25 @@ export const FamiliasPracticasBlock: React.FC<{
                       />
                     </div>
                   </td>
-                  <td className="px-3.5 py-2.5 text-text-muted whitespace-nowrap">
+                  <td className="px-3.5 py-2.5 text-text-muted whitespace-nowrap align-middle">
                     {p.familia}
                   </td>
-                  <td className="px-3.5 py-2.5 whitespace-nowrap">
+                  <td className="px-3.5 py-2.5 whitespace-nowrap align-middle">
                     {isObligatoria ? (
-                      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-surface-2 border border-text/30 text-text">
+                      <span className="inline-block px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-text text-surface border border-text whitespace-nowrap">
+                        {p.prioridad}
+                      </span>
+                    ) : p.prioridad === 'Recomendada' ? (
+                      <span className="inline-block px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-surface text-text border border-border whitespace-nowrap">
                         {p.prioridad}
                       </span>
                     ) : (
-                      <span className="text-text-muted">{p.prioridad}</span>
+                      <span className="inline-block px-2.5 py-0.5 rounded-md text-[11px] font-medium bg-surface text-text-muted border border-dashed border-border whitespace-nowrap">
+                        {p.prioridad}
+                      </span>
                     )}
                   </td>
-                  <td className="px-3.5 py-2.5 whitespace-nowrap">
+                  <td className="px-3.5 py-2.5 whitespace-nowrap align-middle">
                     {renderEstadoBadge(p.estado)}
                   </td>
                 </tr>

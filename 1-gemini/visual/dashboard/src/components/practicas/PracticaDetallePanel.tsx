@@ -275,7 +275,7 @@ export const AgentOpsReverseBadge: React.FC<{
           href={buildHref(primaryNum)}
           onClick={(e) => handleJump(e, primaryNum)}
           title={`Abrir práctica ${primaryNum ?? ''} en el dashboard 20 · AgentOps`}
-          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-chart-5/20 text-chart-5 border border-chart-5/40 hover:bg-chart-5/30 transition cursor-pointer whitespace-nowrap"
+          className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-chart-1/15 text-chart-1 border border-chart-1/35 hover:bg-chart-1/25 transition cursor-pointer whitespace-nowrap"
         >
           <span aria-hidden="true">🔗</span>
           <span>{primaryLabel}</span>
@@ -285,7 +285,7 @@ export const AgentOpsReverseBadge: React.FC<{
           href={buildHref(primaryNum)}
           onClick={(e) => handleJump(e, primaryNum)}
           title={`Abrir práctica ${primaryNum ?? ''} en el dashboard 20 · AgentOps`}
-          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono font-medium bg-surface text-text-muted border border-dashed border-text-muted/60 hover:text-text hover:border-text transition cursor-pointer whitespace-nowrap"
+          className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-normal bg-surface text-text-muted border border-dashed border-border hover:text-text hover:border-text-muted transition cursor-pointer whitespace-nowrap"
         >
           <span aria-hidden="true" className="font-bold">
             ≈
@@ -298,7 +298,7 @@ export const AgentOpsReverseBadge: React.FC<{
         <a
           href={buildHref(relNums[0])}
           onClick={(e) => handleJump(e, relNums[0])}
-          className="text-[10px] font-mono text-text-muted hover:text-action hover:underline pl-1 cursor-pointer whitespace-nowrap"
+          className="text-[11px] text-text-muted hover:text-text hover:underline pl-1 cursor-pointer whitespace-nowrap"
         >
           Relacionada también con AgentOps · N° {relNums.join(', ')}
         </a>

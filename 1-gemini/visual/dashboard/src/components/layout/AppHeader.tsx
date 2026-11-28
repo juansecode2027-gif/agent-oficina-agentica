@@ -117,7 +117,7 @@ export const AppHeader: React.FC = () => {
           <span>Oficina 3D</span>
         </a>
 
-        {/* Migas de pan navegables */}
+        {/* Migas de pan navegables: idénticas en los dos modos (última en negrita, demás en gris) */}
         {isAiEngMode ? (
           <nav aria-label="Migas de pan" className="flex items-center gap-1.5 text-xs min-w-0">
             <button
@@ -135,7 +135,7 @@ export const AppHeader: React.FC = () => {
               AI Engineering
             </button>
             <ChevronRight className="w-3.5 h-3.5 text-text-faint shrink-0" />
-            <span className="text-text font-semibold truncate">
+            <span className="text-text font-bold truncate">
               {routeNames[activeRoute] || activeRoute}
             </span>
           </nav>

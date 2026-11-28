@@ -374,24 +374,24 @@ export const PracticaConstruccionPill: React.FC<{
   return (
     <div className="inline-flex flex-col gap-0.5">
       <div className="flex items-center gap-1.5 flex-wrap">
-        <span className="text-[10px] font-mono uppercase tracking-wider text-text-muted font-semibold">
-          Práctica:
+        <span className="text-[11px] text-text-muted font-normal w-14 shrink-0">
+          Práctica
         </span>
         <span
           className={cn(
-            'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold border whitespace-nowrap select-none',
+            'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium border whitespace-nowrap select-none',
             badgeClass
           )}
         >
           <span aria-hidden="true">{symbol}</span>
           <span>{etiqueta}</span>
         </span>
+        {showFuenteNote && practica.fuente === 'llmops' && (
+          <span className="text-[11px] text-text-muted">
+            estado tomado de LLMOps
+          </span>
+        )}
       </div>
-      {showFuenteNote && practica.fuente === 'llmops' && (
-        <span className="text-[10px] font-mono text-text-muted pl-1">
-          estado tomado de LLMOps
-        </span>
-      )}
     </div>
   );
 };
@@ -432,12 +432,12 @@ export const IndicadorMedicionPill: React.FC<{
 
   return (
     <div className="inline-flex items-center gap-1.5">
-      <span className="text-[10px] font-mono uppercase tracking-wider text-text-muted font-semibold">
-        Indicador:
+      <span className="text-[11px] text-text-muted font-normal w-14 shrink-0">
+        Indicador
       </span>
       <span
         className={cn(
-          'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold border whitespace-nowrap select-none',
+          'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium border whitespace-nowrap select-none',
           badgeClass
         )}
       >
@@ -553,7 +553,7 @@ export const VinculoLlmopsBadge: React.FC<{
       </>
     );
     const cls =
-      'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-chart-1/20 text-chart-1 border border-chart-1/40 hover:bg-chart-1/30 transition whitespace-nowrap';
+      'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-chart-1/15 text-chart-1 border border-chart-1/35 hover:bg-chart-1/25 transition whitespace-nowrap';
     return href ? (
       <a
         href={href}
@@ -578,7 +578,7 @@ export const VinculoLlmopsBadge: React.FC<{
       </>
     );
     const cls =
-      'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-medium bg-surface text-text-muted border border-dashed border-text-muted/60 hover:text-text hover:border-text transition whitespace-nowrap';
+      'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-normal bg-surface text-text-muted border border-dashed border-border hover:text-text hover:border-text-muted transition whitespace-nowrap';
     return href ? (
       <a
         href={href}
@@ -594,7 +594,7 @@ export const VinculoLlmopsBadge: React.FC<{
   }
 
   return (
-    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-medium bg-surface-2 text-text-muted border border-border whitespace-nowrap">
+    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-normal bg-surface-2 text-text-muted border border-border whitespace-nowrap">
       <span>{label}</span>
     </span>
   );
@@ -807,17 +807,25 @@ const AgentOpsDetallePanel: React.FC<{
                 <IndicadorMedicionPill indicador={ind} />
               </div>
 
-              <div className="grid grid-cols-2 gap-2.5 pt-2 border-t border-border/60">
+              <div className="grid grid-cols-3 gap-2 pt-2 border-t border-border/60">
                 <div className="p-2.5 rounded bg-surface border border-border">
-                  <div className="text-[10px] font-mono uppercase text-text-muted">Valor actual</div>
-                  <div className="font-mono font-bold text-sm text-text mt-0.5">
+                  <div className="text-[10px] text-text-muted">Valor actual</div>
+                  <div className="font-mono font-bold text-xs text-text mt-0.5">
                     {formatIndicadorValor(ind.valor, ind.unidad)}
                   </div>
                 </div>
                 <div className="p-2.5 rounded bg-surface border border-border">
-                  <div className="text-[10px] font-mono uppercase text-text-muted">Meta y margen</div>
+                  <div className="text-[10px] text-text-muted">Meta y margen</div>
                   <div className="font-mono text-[11px] text-text mt-0.5 leading-snug">
                     {formatIndicadorMetaLine(ind)}
+                  </div>
+                </div>
+                <div className="p-2.5 rounded bg-surface border border-border">
+                  <div className="text-[10px] text-text-muted">Tendencia</div>
+                  <div className="font-mono text-[11px] text-text-muted mt-0.5">
+                    {Array.isArray(ind.historial) && ind.historial.length > 0
+                      ? ind.historial.join(' → ')
+                      : 'sin historial'}
                   </div>
                 </div>
               </div>
@@ -842,7 +850,7 @@ const AgentOpsDetallePanel: React.FC<{
                 <div className="mt-3 pt-3 border-t-2 border-dashed border-border space-y-2.5">
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div>
-                      <span className="text-[10px] font-mono uppercase tracking-wider text-action font-semibold">
+                      <span className="text-[10px] text-text-muted font-semibold">
                         Segunda cifra en la misma práctica
                       </span>
                       <div className="font-mono font-bold text-sm text-text">{indSec.tecnico}</div>
@@ -853,13 +861,13 @@ const AgentOpsDetallePanel: React.FC<{
 
                   <div className="grid grid-cols-2 gap-2.5">
                     <div className="p-2.5 rounded bg-surface border border-border">
-                      <div className="text-[10px] font-mono uppercase text-text-muted">Valor actual</div>
-                      <div className="font-mono font-bold text-sm text-text mt-0.5">
+                      <div className="text-[10px] text-text-muted">Valor actual</div>
+                      <div className="font-mono font-bold text-xs text-text mt-0.5">
                         {formatIndicadorValor(indSec.valor, indSec.unidad)}
                       </div>
                     </div>
                     <div className="p-2.5 rounded bg-surface border border-border">
-                      <div className="text-[10px] font-mono uppercase text-text-muted">Meta y margen</div>
+                      <div className="text-[10px] text-text-muted">Meta y margen</div>
                       <div className="font-mono text-[11px] text-text mt-0.5 leading-snug">
                         {formatIndicadorMetaLine(indSec)}
                       </div>
@@ -882,22 +890,49 @@ const AgentOpsDetallePanel: React.FC<{
                   </dl>
                 </div>
               )}
+            </div>
+          </section>
 
-              {/* Qué significa / Dónde se construye / Mover el resultado */}
-              <div className="space-y-2 pt-2 border-t border-border/60">
-                <div>
-                  <span className="font-semibold text-text-muted">Qué significa: </span>
-                  <span className="text-text leading-relaxed">{cat.que_significa}</span>
+          {/* 3B. Las tres secciones trasladadas desde la fila: Qué significa · Dónde se construye · Mover el resultado */}
+          <section className="space-y-1.5">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-text-muted">
+              Qué significa
+            </h4>
+            <div className="p-3.5 rounded-lg border border-border bg-surface-2/30 text-text leading-relaxed">
+              {cat.que_significa || 'sin datos todavía'}
+            </div>
+          </section>
+
+          <section className="space-y-1.5">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-text-muted">
+              Dónde se construye
+            </h4>
+            <div className="p-3.5 rounded-lg border border-border bg-surface-2/30 font-mono text-text">
+              {cat.donde_se_construye || 'sin datos todavía'}
+            </div>
+          </section>
+
+          <section className="space-y-1.5">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-text-muted">
+              Mover el resultado
+            </h4>
+            <div className="p-3.5 rounded-lg border border-border bg-surface-2/30 space-y-2.5">
+              <p className="text-text leading-relaxed">
+                {cat.mover_resultado || 'sin datos todavía'}
+              </p>
+              {Array.isArray(cat.capas) && cat.capas.length > 0 && (
+                <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-border/60">
+                  <span className="text-[11px] text-text-muted">Capas:</span>
+                  {cat.capas.map((capa) => (
+                    <span
+                      key={capa}
+                      className="px-2 py-0.5 rounded-md text-[11px] font-mono font-medium bg-surface text-text border border-border"
+                    >
+                      {capa}
+                    </span>
+                  ))}
                 </div>
-                <div>
-                  <span className="font-semibold text-text-muted">Dónde se construye: </span>
-                  <span className="font-mono text-text">{cat.donde_se_construye}</span>
-                </div>
-                <div>
-                  <span className="font-semibold text-text-muted">Mover el resultado: </span>
-                  <span className="text-text leading-relaxed">{cat.mover_resultado}</span>
-                </div>
-              </div>
+              )}
             </div>
           </section>
 
@@ -1247,7 +1282,7 @@ const AgentOpsEvaluacionView: React.FC<{
 
   const chipClass = (active: boolean) =>
     cn(
-      'px-2.5 py-1 rounded-full text-xs font-medium border transition cursor-pointer select-none whitespace-nowrap',
+      'px-2.5 py-0.5 rounded-full text-[11px] font-medium border transition cursor-pointer select-none whitespace-nowrap',
       active
         ? 'bg-action text-white border-action font-semibold shadow-2xs'
         : 'bg-surface text-text-muted border-border hover:text-text hover:bg-surface-2'
@@ -1292,28 +1327,25 @@ const AgentOpsEvaluacionView: React.FC<{
 
       {/* 3. Indicadores por familia */}
       <section className="rounded-xl border border-border bg-surface overflow-hidden">
-        <div className="p-4 sm:p-5 border-b border-border space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="p-3.5 border-b border-border space-y-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 className="text-base font-bold text-text">
+              <h2 className="text-sm sm:text-base font-bold text-text">
                 Indicadores por familia (16 prácticas · 5 familias)
               </h2>
-              <p className="text-xs text-text-muted mt-0.5">
-                Haz clic en cualquier práctica para abrir su panel lateral con los 5 pasos de implementación, reglas y evidencia.
-              </p>
             </div>
 
-            {/* Buscador + Solo problemas + Limpiar */}
+            {/* Buscador + Solo problemas + Limpiar + Mostrando X de 16 a la derecha */}
             <div className="flex flex-wrap items-center gap-2">
-              <div className="relative flex-1 sm:w-64 min-w-[200px]">
-                <Search className="w-3.5 h-3.5 text-text-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <div className="relative w-48 sm:w-56">
+                <Search className="w-3.5 h-3.5 text-text-muted absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Buscar práctica, término o indicador..."
+                  placeholder="Buscar práctica o indicador..."
                   aria-label="Buscar práctica o indicador"
-                  className="w-full pl-8 pr-7 py-1.5 rounded-lg bg-surface-2 border border-border text-xs text-text placeholder:text-text-muted focus:outline-hidden focus:ring-1 focus:ring-action"
+                  className="w-full h-8 pl-8 pr-6 rounded-lg bg-surface-2 border border-border text-xs text-text placeholder:text-text-muted focus:outline-hidden focus:ring-1 focus:ring-action"
                 />
                 {searchQuery && (
                   <button
@@ -1331,27 +1363,25 @@ const AgentOpsEvaluacionView: React.FC<{
                 type="button"
                 aria-pressed={soloProblemas}
                 onClick={() => setSoloProblemas((v) => !v)}
-                className={cn(
-                  'px-3 py-1.5 rounded-lg text-xs font-semibold border transition cursor-pointer flex items-center gap-1.5',
-                  soloProblemas
-                    ? 'bg-red-500/20 text-red-700 dark:text-red-300 border-red-500/50'
-                    : 'bg-surface-2 text-text-muted border-border hover:text-text'
-                )}
+                className={chipClass(soloProblemas)}
               >
-                <Filter className="w-3.5 h-3.5" />
-                <span>Solo problemas</span>
+                Solo problemas
               </button>
 
               {hasActiveFilters && (
                 <button
                   type="button"
                   onClick={resetFilters}
-                  className="px-2.5 py-1.5 rounded-lg text-xs font-medium text-action hover:bg-surface-2 border border-border transition cursor-pointer flex items-center gap-1"
+                  className={chipClass(false)}
                 >
-                  <RotateCcw className="w-3.5 h-3.5" />
-                  <span>Limpiar filtros</span>
+                  Limpiar filtros
                 </button>
               )}
+
+              <span className="text-xs text-text-muted font-mono ml-1 whitespace-nowrap">
+                Mostrando <strong className="text-text">{filteredRows.length}</strong> de{' '}
+                <strong className="text-text">{mergedRows.length}</strong>
+              </span>
             </div>
           </div>
 
@@ -1359,20 +1389,20 @@ const AgentOpsEvaluacionView: React.FC<{
           {(evaluacion?.indicadores_medidos ?? 0) === 0 && (
             <div
               role="note"
-              className="p-3.5 rounded-lg border border-amber-500/40 bg-amber-500/10 flex items-start gap-2.5 text-xs text-text"
+              className="px-3 py-2 rounded-lg border border-amber-500/40 bg-amber-500/10 flex items-center gap-2 text-xs text-text"
             >
-              <Info className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
-              <div className="leading-relaxed font-medium">
+              <Info className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
+              <div className="leading-snug font-medium">
                 Construida = la práctica existe. Medida = su indicador tiene un número. Hoy no hay corridas reales: ningún indicador está medido.
               </div>
             </div>
           )}
 
-          {/* Barra de filtros por chips */}
-          <div className="space-y-2 pt-1">
+          {/* Barra compacta de filtros por chips */}
+          <div className="space-y-1.5">
             {/* Familia */}
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="text-xs font-semibold text-text-muted min-w-[95px]">
+            <div className="flex flex-wrap items-center gap-1">
+              <span className="text-xs font-medium text-text-muted min-w-[78px]">
                 Familia
               </span>
               <button
@@ -1394,122 +1424,113 @@ const AgentOpsEvaluacionView: React.FC<{
               ))}
             </div>
 
-            {/* Vínculo con LLMOps */}
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="text-xs font-semibold text-text-muted min-w-[95px]">
-                Vínculo
-              </span>
-              {[
-                { id: 'todas', label: 'Todas' },
-                { id: 'igual', label: 'También en LLMOps' },
-                { id: 'relacionada', label: 'Relacionadas' },
-                { id: 'solo-agentops', label: 'Solo AgentOps' },
-              ].map((v) => (
-                <button
-                  key={v.id}
-                  type="button"
-                  onClick={() => setVinculoFilter(v.id)}
-                  className={chipClass(vinculoFilter === v.id)}
-                >
-                  {v.label}
-                </button>
-              ))}
+            {/* Vínculo y Prioridad en una fila compacta */}
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-1">
+                <span className="text-xs font-medium text-text-muted min-w-[78px]">
+                  Vínculo
+                </span>
+                {[
+                  { id: 'todas', label: 'Todas' },
+                  { id: 'igual', label: 'También en LLMOps' },
+                  { id: 'relacionada', label: 'Relacionadas' },
+                  { id: 'solo-agentops', label: 'Solo AgentOps' },
+                ].map((v) => (
+                  <button
+                    key={v.id}
+                    type="button"
+                    onClick={() => setVinculoFilter(v.id)}
+                    className={chipClass(vinculoFilter === v.id)}
+                  >
+                    {v.label}
+                  </button>
+                ))}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-1">
+                <span className="text-xs font-medium text-text-muted mr-1">
+                  Prioridad
+                </span>
+                {[
+                  { id: 'todas', label: 'Todas' },
+                  { id: 'obligatoria', label: 'Obligatoria' },
+                  { id: 'recomendada', label: 'Recomendada' },
+                  { id: 'segun-el-proyecto', label: 'Según el proyecto' },
+                ].map((p) => (
+                  <button
+                    key={p.id}
+                    type="button"
+                    onClick={() => setPrioridadFilter(p.id)}
+                    className={chipClass(prioridadFilter === p.id)}
+                  >
+                    {p.label}
+                  </button>
+                ))}
+              </div>
             </div>
 
-            {/* Estado de la práctica */}
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="text-xs font-semibold text-text-muted min-w-[95px]">
-                Práctica
-              </span>
-              {[
-                { id: 'todas', label: 'Todas' },
-                { id: 'cumple', label: 'Construida' },
-                { id: 'parcial', label: 'Construida en parte' },
-                { id: 'falla', label: 'Sin construir' },
-                { id: 'sin-evaluar', label: 'Sin evaluar todavía' },
-                { id: 'no-aplica', label: 'No aplica' },
-              ].map((s) => (
-                <button
-                  key={s.id}
-                  type="button"
-                  onClick={() => setPracticaEstadoFilter(s.id)}
-                  className={chipClass(practicaEstadoFilter === s.id)}
-                >
-                  {s.label}
-                </button>
-              ))}
-            </div>
+            {/* Estado de la práctica e Indicador */}
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-1">
+                <span className="text-xs font-medium text-text-muted min-w-[78px]">
+                  Práctica
+                </span>
+                {[
+                  { id: 'todas', label: 'Todas' },
+                  { id: 'cumple', label: 'Construida' },
+                  { id: 'parcial', label: 'Construida en parte' },
+                  { id: 'falla', label: 'Sin construir' },
+                  { id: 'sin-evaluar', label: 'Sin evaluar todavía' },
+                  { id: 'no-aplica', label: 'No aplica' },
+                ].map((s) => (
+                  <button
+                    key={s.id}
+                    type="button"
+                    onClick={() => setPracticaEstadoFilter(s.id)}
+                    className={chipClass(practicaEstadoFilter === s.id)}
+                  >
+                    {s.label}
+                  </button>
+                ))}
+              </div>
 
-            {/* Estado del indicador */}
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="text-xs font-semibold text-text-muted min-w-[95px]">
-                Indicador
-              </span>
-              {[
-                { id: 'todos', label: 'Todos' },
-                { id: 'sin-medir', label: 'Sin medir todavía' },
-                { id: 'cumple', label: 'Cumple' },
-                { id: 'advertencia', label: 'Advertencia' },
-                { id: 'falla', label: 'Falla' },
-                { id: 'vencido', label: 'Dato vencido' },
-              ].map((s) => (
-                <button
-                  key={s.id}
-                  type="button"
-                  onClick={() => setIndicadorEstadoFilter(s.id)}
-                  className={chipClass(indicadorEstadoFilter === s.id)}
-                >
-                  {s.label}
-                </button>
-              ))}
+              <div className="flex flex-wrap items-center gap-1">
+                <span className="text-xs font-medium text-text-muted mr-1">
+                  Indicador
+                </span>
+                {[
+                  { id: 'todos', label: 'Todos' },
+                  { id: 'sin-medir', label: 'Sin medir todavía' },
+                  { id: 'cumple', label: 'Cumple' },
+                  { id: 'advertencia', label: 'Advertencia' },
+                  { id: 'falla', label: 'Falla' },
+                  { id: 'vencido', label: 'Dato vencido' },
+                ].map((s) => (
+                  <button
+                    key={s.id}
+                    type="button"
+                    onClick={() => setIndicadorEstadoFilter(s.id)}
+                    className={chipClass(indicadorEstadoFilter === s.id)}
+                  >
+                    {s.label}
+                  </button>
+                ))}
+              </div>
             </div>
-
-            {/* Prioridad */}
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="text-xs font-semibold text-text-muted min-w-[95px]">
-                Prioridad
-              </span>
-              {[
-                { id: 'todas', label: 'Todas' },
-                { id: 'obligatoria', label: 'Obligatoria' },
-                { id: 'recomendada', label: 'Recomendada' },
-                { id: 'segun-el-proyecto', label: 'Según el proyecto' },
-              ].map((p) => (
-                <button
-                  key={p.id}
-                  type="button"
-                  onClick={() => setPrioridadFilter(p.id)}
-                  className={chipClass(prioridadFilter === p.id)}
-                >
-                  {p.label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="flex items-center justify-between text-xs text-text-muted pt-1">
-            <span>
-              Mostrando <strong className="font-mono text-text">{filteredRows.length}</strong> de{' '}
-              <strong className="font-mono text-text">{mergedRows.length}</strong> prácticas
-            </span>
           </div>
         </div>
 
-        {/* Tabla desplazable con los 5 grupos plegables */}
+        {/* Tabla del 20 sin desborde a 1440 px, con las 6 columnas exactas */}
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs border-collapse min-w-[980px]">
-            <thead className="bg-surface-2/90 text-text-muted border-b border-border uppercase font-mono text-[11px]">
+          <table className="w-full text-left text-xs border-collapse">
+            <thead className="bg-surface-2 text-text-muted border-b border-border text-[11px] uppercase tracking-wider">
               <tr>
-                <th className="py-2.5 px-3 w-12 text-right">N°</th>
-                <th className="py-2.5 px-3 min-w-[260px]">Práctica y término</th>
-                <th className="py-2.5 px-3">Prioridad</th>
-                <th className="py-2.5 px-3">Vínculo con LLMOps</th>
-                <th className="py-2.5 px-3 min-w-[270px]">
-                  Estados (Práctica · Indicador)
-                </th>
-                <th className="py-2.5 px-3 min-w-[240px]">Indicador y meta</th>
-                <th className="py-2.5 px-3">Valor</th>
-                <th className="py-2.5 px-3">Tendencia</th>
+                <th className="py-2.5 px-3 w-11 text-right font-semibold">N°</th>
+                <th className="py-2.5 px-3.5 font-semibold">Práctica</th>
+                <th className="py-2.5 px-3 font-semibold">Prioridad</th>
+                <th className="py-2.5 px-3 font-semibold">Vínculo con LLMOps</th>
+                <th className="py-2.5 px-3 font-semibold">Estados</th>
+                <th className="py-2.5 px-3.5 font-semibold">Indicador y meta</th>
               </tr>
             </thead>
 
@@ -1535,27 +1556,15 @@ const AgentOpsEvaluacionView: React.FC<{
 
                 return (
                   <React.Fragment key={fam.id}>
-                    {famIdx > 0 && (
-                      <tr aria-hidden="true" className="select-none pointer-events-none">
-                        <td colSpan={8} className="p-0 border-none bg-bg/95">
-                          <div className="h-5 flex items-center px-4">
-                            <div className="w-full h-px bg-border/80" />
-                          </div>
-                        </td>
-                      </tr>
-                    )}
-
-                    {/* Encabezado plegable de la familia */}
+                    {/* Encabezado de familia unificado: color solo en el número y en un filete fino */}
                     <tr
-                      className="border-y transition-colors"
+                      className="bg-surface-2/60 border-y border-border transition-colors"
                       style={{
-                        backgroundColor: famTheme.bg,
-                        borderTop: `2px solid ${famTheme.accent}`,
-                        borderBottom: `1px solid ${famTheme.border}`,
+                        borderLeft: `3px solid ${famTheme.accent}`,
                       }}
                     >
-                      <td colSpan={8} className="p-0">
-                        <div className="sticky left-0 w-fit px-3.5 py-2.5 flex flex-wrap items-center gap-2.5">
+                      <td colSpan={6} className="px-3.5 py-2">
+                        <div className="flex items-center gap-2.5 whitespace-nowrap">
                           <button
                             type="button"
                             aria-expanded={!isCollapsed}
@@ -1565,17 +1574,15 @@ const AgentOpsEvaluacionView: React.FC<{
                                 [fam.id]: !prev[fam.id],
                               }))
                             }
-                            className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold transition-opacity cursor-pointer hover:opacity-85"
+                            className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-text cursor-pointer"
                           >
-                            <span style={{ color: famTheme.accent }}>
-                              {isCollapsed ? (
-                                <ChevronRight className="w-4 h-4 shrink-0" />
-                              ) : (
-                                <ChevronDown className="w-4 h-4 shrink-0" />
-                              )}
-                            </span>
+                            {isCollapsed ? (
+                              <ChevronRight className="w-4 h-4 text-text-muted shrink-0" />
+                            ) : (
+                              <ChevronDown className="w-4 h-4 text-text-muted shrink-0" />
+                            )}
                             <span
-                              className="px-2 py-0.5 rounded font-mono text-xs font-bold border tracking-tight"
+                              className="px-1.5 py-0.5 rounded font-mono text-[11px] font-bold border"
                               style={{
                                 backgroundColor: famTheme.badgeBg,
                                 color: famTheme.accent,
@@ -1584,34 +1591,31 @@ const AgentOpsEvaluacionView: React.FC<{
                             >
                               {famIdx + 1}
                             </span>
-                            <span
-                              className="font-bold tracking-tight text-xs sm:text-sm"
-                              style={{ color: famTheme.accent }}
-                            >
+                            <span className="font-bold text-xs sm:text-sm text-text">
                               {fam.nombre}
                             </span>
                           </button>
 
-                          <span className="text-xs text-text-muted font-mono font-medium">
+                          <span className="text-xs text-text-muted font-mono">
                             {famRows.length} prácticas
                           </span>
 
                           {countConstruidas > 0 && (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/35">
+                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/35">
                               <span>✓</span>
                               <span>{countConstruidas} construidas</span>
                             </span>
                           )}
 
                           {countSinConstruir > 0 && (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-red-500/15 text-red-700 dark:text-red-300 border border-red-500/35">
+                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-red-500/15 text-red-700 dark:text-red-300 border border-red-500/35">
                               <span>✕</span>
                               <span>{countSinConstruir} sin construir</span>
                             </span>
                           )}
 
                           {countSinEvaluar > 0 && (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-mono font-medium bg-surface-2 text-text-muted border border-border">
+                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-normal bg-surface-2 text-text-muted border border-border">
                               <span>○</span>
                               <span>{countSinEvaluar} sin evaluar</span>
                             </span>
@@ -1624,7 +1628,6 @@ const AgentOpsEvaluacionView: React.FC<{
                       famRows.map((row) => {
                         const { cat, evalItem } = row;
                         const isSelected = selectedPracticaNum === row.n;
-                        const activeInlineTab = rowTabMap[row.n] || 'que_significa';
                         const ind = evalItem.indicador;
                         const indSec = evalItem.indicador_secundario;
 
@@ -1643,185 +1646,78 @@ const AgentOpsEvaluacionView: React.FC<{
                               }
                             }}
                             className={cn(
-                              'group transition-colors cursor-pointer align-top outline-hidden',
+                              'transition-colors cursor-pointer align-middle outline-hidden',
                               isSelected
-                                ? 'bg-action/15 ring-1 ring-inset ring-action/50'
+                                ? 'bg-surface-2'
                                 : 'hover:bg-surface-2/60'
                             )}
                           >
                             {/* 1. N° */}
-                            <td className="py-3 px-3 font-mono font-bold text-text-muted text-right tabular-nums">
+                            <td className="py-2.5 px-3 font-mono font-bold text-text-muted text-right tabular-nums align-middle">
                               {row.n}
                             </td>
 
-                            {/* 2. Práctica, término técnico y pestañas dentro de la fila */}
-                            <td className="py-3 px-3 space-y-2 max-w-md">
-                              <div>
-                                <div className="font-bold text-text group-hover:text-action transition-colors leading-snug">
-                                  {cat.practica}
-                                </div>
-                                <span className="inline-block mt-1 px-1.5 py-0.5 rounded bg-surface-2 border border-border font-mono text-[10px] text-text-muted">
-                                  {cat.termino}
-                                </span>
+                            {/* 2. Práctica (término técnico debajo en pequeño, sin pestañas en la fila, nunca en naranja) */}
+                            <td className="py-2.5 px-3.5 align-middle">
+                              <div className="font-semibold text-text leading-snug">
+                                {cat.practica}
                               </div>
-
-                              {/* Pestañas dentro de la fila: Qué significa · Dónde se construye · Mover el resultado */}
-                              <div
-                                className="pt-1 space-y-1.5"
-                                onClick={(e) => e.stopPropagation()}
-                              >
-                                <div className="inline-flex flex-wrap rounded-md border border-border bg-surface-2/60 p-0.5 gap-0.5">
-                                  {(
-                                    [
-                                      { id: 'que_significa', label: 'Qué significa' },
-                                      { id: 'donde_se_construye', label: 'Dónde se construye' },
-                                      { id: 'mover_resultado', label: 'Mover el resultado' },
-                                    ] as const
-                                  ).map((t) => {
-                                    const active = activeInlineTab === t.id;
-                                    return (
-                                      <button
-                                        key={t.id}
-                                        type="button"
-                                        onClick={() =>
-                                          setRowTabMap((prev) => ({
-                                            ...prev,
-                                            [row.n]: t.id,
-                                          }))
-                                        }
-                                        className={cn(
-                                          'px-2 py-0.5 rounded text-[10px] font-medium transition cursor-pointer',
-                                          active
-                                            ? 'bg-surface text-text font-semibold shadow-2xs'
-                                            : 'text-text-muted hover:text-text'
-                                        )}
-                                      >
-                                        {t.label}
-                                      </button>
-                                    );
-                                  })}
-                                </div>
-
-                                <div className="p-2 rounded bg-surface-2/40 border border-border/60 text-[11px] text-text-muted leading-relaxed">
-                                  {activeInlineTab === 'que_significa' && (
-                                    <span>{cat.que_significa}</span>
-                                  )}
-                                  {activeInlineTab === 'donde_se_construye' && (
-                                    <span className="font-mono text-text">
-                                      {cat.donde_se_construye}
-                                    </span>
-                                  )}
-                                  {activeInlineTab === 'mover_resultado' && (
-                                    <div className="space-y-1.5">
-                                      <p className="text-text">{cat.mover_resultado}</p>
-                                      {Array.isArray(cat.capas) && cat.capas.length > 0 && (
-                                        <div className="flex flex-wrap items-center gap-1">
-                                          <span className="text-[10px] font-mono uppercase text-text-muted">
-                                            Capas:
-                                          </span>
-                                          {cat.capas.map((capa) => (
-                                            <span
-                                              key={capa}
-                                              className="px-1.5 py-0.5 rounded bg-surface border border-border font-mono text-[10px] text-text"
-                                            >
-                                              {capa}
-                                            </span>
-                                          ))}
-                                        </div>
-                                      )}
-                                    </div>
-                                  )}
-                                </div>
+                              <div className="text-[11px] text-text-muted font-mono mt-0.5">
+                                {cat.termino}
                               </div>
                             </td>
 
                             {/* 3. Prioridad */}
-                            <td className="py-3 px-3 whitespace-nowrap">
+                            <td className="py-2.5 px-3 whitespace-nowrap align-middle">
                               <AgentOpsPrioridadBadge prioridad={cat.prioridad} />
                             </td>
 
-                            {/* 4. Seña del vínculo con LLMOps */}
-                            <td className="py-3 px-3 whitespace-nowrap">
+                            {/* 4. Vínculo con LLMOps */}
+                            <td className="py-2.5 px-3 whitespace-nowrap align-middle">
                               <VinculoLlmopsBadge
                                 vinculo={evalItem.vinculo_llmops}
                                 isAiEngMode={isAiEngMode}
                               />
                             </td>
 
-                            {/* 5. LAS DOS PÍLDORAS LADO A LADO (Práctica e Indicador) */}
-                            <td className="py-3 px-3">
-                              <div className="flex flex-wrap items-start gap-2.5">
+                            {/* 5. Estados (las dos píldoras apiladas: Práctica e Indicador) */}
+                            <td className="py-2.5 px-3 align-middle">
+                              <div className="flex flex-col items-start gap-1">
                                 <PracticaConstruccionPill practica={evalItem.practica} />
                                 <IndicadorMedicionPill indicador={ind} />
                               </div>
                             </td>
 
-                            {/* 6. Indicador técnico y simple con su meta (y secundario en la 4) */}
-                            <td className="py-3 px-3 space-y-2">
+                            {/* 6. Indicador y meta (en la 4 muestra también el secundario) */}
+                            <td className="py-2.5 px-3.5 align-middle space-y-1.5">
                               <div>
-                                <div className="font-mono font-bold text-text">
-                                  {ind.tecnico}
+                                <div className="flex flex-wrap items-baseline gap-1.5">
+                                  <span className="font-mono font-semibold text-text">
+                                    {ind.tecnico}
+                                  </span>
+                                  <span className="text-[11px] text-text-muted">
+                                    ({ind.simple})
+                                  </span>
                                 </div>
-                                <div className="text-[11px] text-text-muted">
-                                  {ind.simple}
-                                </div>
-                                <div className="text-[10px] font-mono text-text-muted mt-0.5">
+                                <div className="text-[11px] font-mono text-text-muted mt-0.5">
                                   {formatIndicadorMetaLine(ind)}
                                 </div>
                               </div>
 
                               {indSec && (
-                                <div className="pt-2 border-t border-dashed border-border">
-                                  <div className="font-mono font-bold text-text">
-                                    {indSec.tecnico}
+                                <div className="pt-1.5 border-t border-dashed border-border">
+                                  <div className="flex flex-wrap items-baseline gap-1.5">
+                                    <span className="font-mono font-semibold text-text">
+                                      {indSec.tecnico}
+                                    </span>
+                                    <span className="text-[11px] text-text-muted">
+                                      ({indSec.simple})
+                                    </span>
                                   </div>
-                                  <div className="text-[11px] text-text-muted">
-                                    {indSec.simple}
-                                  </div>
-                                  <div className="text-[10px] font-mono text-text-muted mt-0.5">
+                                  <div className="text-[11px] font-mono text-text-muted mt-0.5">
                                     {formatIndicadorMetaLine(indSec)}
                                   </div>
                                 </div>
-                              )}
-                            </td>
-
-                            {/* 7. Valor (o «sin medir todavía», en la 4 muestra las dos cifras) */}
-                            <td className="py-3 px-3 font-mono whitespace-nowrap">
-                              <div className="space-y-2">
-                                <div>
-                                  <span
-                                    className={cn(
-                                      ind.valor === null || ind.valor === undefined
-                                        ? 'text-text-muted text-[11px]'
-                                        : 'font-bold text-text text-xs'
-                                    )}
-                                  >
-                                    {formatIndicadorValor(ind.valor, ind.unidad)}
-                                  </span>
-                                </div>
-
-                                {indSec && (
-                                  <div className="pt-2 border-t border-dashed border-border">
-                                    <span
-                                      className={cn(
-                                        indSec.valor === null || indSec.valor === undefined
-                                          ? 'text-text-muted text-[11px]'
-                                          : 'font-bold text-text text-xs'
-                                      )}
-                                    >
-                                      {formatIndicadorValor(indSec.valor, indSec.unidad)}
-                                    </span>
-                                  </div>
-                                )}
-                              </div>
-                            </td>
-
-                            {/* 8. Tendencia (historial; vacío = «sin historial») */}
-                            <td className="py-3 px-3 font-mono text-[11px] text-text-muted whitespace-nowrap">
-                              {Array.isArray(ind.historial) && ind.historial.length > 0 ? (
-                                <span>{ind.historial.join(' → ')}</span>
-                              ) : (
-                                <span>sin historial</span>
                               )}
                             </td>
                           </tr>
