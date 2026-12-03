@@ -11,7 +11,7 @@ Registro de qué se aceptó, qué se rechazó y qué quedó aplazado, cada una c
 | A3 | Un solo repositorio, con separación visible y candados automáticos | 2026-11-01 | Gemini y Claude trabajan en el mismo proyecto. Un chequeo rechaza los cambios fuera de zona, porque las instrucciones solas no son un candado |
 | A4 | Las dependencias van en una sola dirección: lo visual y la lógica solo conocen al contrato | 2026-11-01 | Un cambio de un lado no rompe al otro mientras el contrato no cambie |
 | A5 | Una sola fuente de datos (Minus) y un solo endpoint con muchas rutas; las oficinas no guardan datos propios | 2026-10-31 | Evita la desincronización entre la oficina de cada socio. Cada repo es una fila del registro, no un endpoint aparte |
-| A6 | Los repos de DevMinus pertenecen a la empresa (50/50) y los de clientes solo se acceden | 2026-10-31 | Ver `Documentación/Legal devMinus/`. El texto legal lo redacta un abogado |
+| A6 | Los repos de DevMinus pertenecen a la empresa (50/50) y los de clientes solo se acceden | 2026-10-31 | El análisis legal estaba en `Documentación/Legal devMinus/`; Juanse lo quitó del repositorio el 2026-12-03 (queda en el historial de Git). El texto legal lo redacta un abogado |
 | A7 | Toda la documentación va dentro de una sola carpeta, `Documentación/` | 2026-11-01 | Las cinco carpetas de documentación se mezclaban con las tres zonas en la raíz. Agrupadas, la raíz queda con lo esencial |
 | A8 | El arnés tiene tres niveles: proyecto (el del robot), orquestación (uno por departamento o célula) y agente (uno por agente). Se comparte solo lo que se puede compartir, cada pieza en el nivel más bajo donde tenga sentido | 2026-11-03 | Una regla se escribe una vez donde corresponde y una falla en un piso no arrastra a los demás. Ver `Documentación/Planeación del proyecto/v1.1_2026-11-03_arnes-compartido-oficina-devminus.md` |
 | A9 | Un departamento puede dividirse en células, con cuatro condiciones: loop propio, datos propios, avance en paralelo y al menos dos especialistas. Siempre hay un líder general y una sola aprobación. Una célula lleva el prefijo de su departamento y puede tener un piso contiguo | 2026-11-03 | El dueño pidió que un solo líder no lo haga todo y que se vea qué célula es de qué departamento. Los identificadores van por función y no cambian |
@@ -185,7 +185,7 @@ Ninguna todavía.
 - ¿Un solo repositorio o repos separados por rol (cuando exista la organización de GitHub)?
 - ¿Gemini construye también la oficina del socio, o él usa otras herramientas?
 - Cómo se definen las reglas por carpeta en Antigravity (confirmar en su documentación antes de escribir el archivo de reglas para Gemini).
-- Preguntas legales de `Documentación/Legal devMinus/`, sección 9.
+- Preguntas legales del análisis que estaba en `Documentación/Legal devMinus/` (quitado el 2026-12-03; queda en el historial de Git), sección 9.
 - Células: confirmar los 6 agentes nuevos de AI Engineering, con sus focos. (Los de Backend quedaron en A16.)
 - Células: cuántos pisos ocupa cada una y cómo se calculan en el contrato.
 - Arnés: una ejecución del motor por departamento o célula, topes por defecto con ajuste por piso, y entregas entre pisos siempre por el nivel 3 (propuestas de Claude por confirmar).
