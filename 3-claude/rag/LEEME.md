@@ -11,6 +11,7 @@ El sistema que busca en los documentos de la oficina y devuelve los fragmentos q
 |---|---|---|
 | `corpus/<id>.json` | 2 | Qué entra a cada corpus y qué no. Cada corpus tiene su índice y no se mezcla con otros |
 | `indexador.py` | 2 a 5 | Carga solo `.md`, trocea por sección, guarda metadatos (tipo, oficina, fecha, vigencia), calcula embeddings locales y arma el índice |
+| `servidor.py` y `buscador.html` | 6 a 12 | El buscador local en el navegador, de solo lectura (ver abajo) |
 | `buscador.py` | 6 a 12 | La herramienta `buscar-conocimiento`: búsqueda por texto y por significado, unidas, con cita, vigencia y «no sé» |
 | `indicadores.py` | 14 | Mide con el golden set: recuperación, operación y la prueba de valor |
 | `evals/golden-<corpus>.json` | 14 | Las preguntas de prueba con sus fuentes esperadas |
@@ -28,6 +29,19 @@ python -I 3-claude/rag/indicadores.py biblioteca-oficina                # mide y
 python -I 3-claude/rag/indicadores.py biblioteca-oficina --texto        # solo texto, para comparar
 python -I -m unittest discover -s 3-claude/rag/pruebas
 ```
+
+## Buscador local en el navegador (`servidor.py`)
+
+Para preguntarle a la documentación sin gastar tokens:
+
+```
+python -I 3-claude/rag/servidor.py          # imprime un enlace con la clave de esta sesión; Ctrl+C lo cierra
+```
+
+- Muestra los fragmentos con su cita (`archivo#sección`) o «no sé». **No redacta respuestas** ni llama a ningún modelo de lenguaje.
+- **Solo lee** el índice. Escucha solo en `127.0.0.1`, exige la clave de la sesión, rechaza otro `Host` u `Origin` y no manda cabeceras CORS.
+- Deja traza de cada búsqueda con citas y puntajes, sin el texto de la pregunta.
+- `buscador.html` es la página de prueba. La pantalla definitiva la dibuja Gemini en el dashboard; el puente y el formato de respuesta se conservan.
 
 ## Afinación del 2026-11-13 (decisión A56)
 
