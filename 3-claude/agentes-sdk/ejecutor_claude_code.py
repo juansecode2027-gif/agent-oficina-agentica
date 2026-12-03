@@ -265,18 +265,13 @@ class EjecutorClaudeCode:
         return salida
 
     def _sistema(self, perfil: Perfil) -> str:
-        """Lo que no cambia de un paso a otro: la ficha, las reglas del piso, los documentos compartidos que nombra la ficha y dónde trabaja."""
+        """Lo que no cambia de un paso a otro ni de una corrida a otra, para que se lea de la caché del modelo (P57):
+        primero lo igual para todos los agentes, después lo del piso y al final la ficha. Nada de rutas ni identificadores
+        de la corrida: eso va en el mensaje del paso."""
         reglas = self.raiz_claude / "departamentos" / self.piso / "compartidos" / "reglas.md"
-        docs_agente = self.docs / perfil.id
         ficha = perfil.ruta.read_text(encoding="utf-8")
         return "\n".join([
-            f"# Eres {perfil.nombre} (`{perfil.id}`), del piso {self.piso}",
-            "Esta es tu ficha. Es tu rol y tus límites; no hagas nada fuera de ella.\n",
-            ficha,
-            "\n# Reglas del piso\n" + (reglas_para(sin_encabezado(reglas.read_text(encoding="utf-8")), perfil.id) if reglas.is_file() else "(el piso no tiene reglas compartidas)"),
-            *self._compartidos_de(ficha),
-            "\n# Dónde trabajas",
-            *self._donde_trabajas(perfil.id, docs_agente),
+            "# Cómo trabajas",
             "- Cada herramienta que uses pasa por una guardia que niega lo que no está en tu permiso. Si algo se niega, no insistas: "
             "sigue con lo que sí puedes y cuéntalo en tu resumen.",
             "- Nunca leas ni escribas archivos `.env`. Nunca pegues secretos en documentos o resultados.",
@@ -289,7 +284,16 @@ class EjecutorClaudeCode:
             "\n# Si te falta algo\nSi se te niega una herramienta, un comando, un paquete o una ruta, o te falta algo necesario: no te detengas ni busques rodeos. "
             "Sigue con lo que sí puedes hacer y decláralo en `solicitudes`: `pedido` (qué necesitabas), `para_que` y `parte_pendiente` "
             "(qué parte de tu trabajo quedó sin hacer por eso). Si una duda te impide decidir, déjala en `preguntas`, sigue con tu mejor suposición y dila en el resumen.",
+            "\n# Reglas del piso\n" + (reglas_para(sin_encabezado(reglas.read_text(encoding="utf-8")), perfil.id) if reglas.is_file() else "(el piso no tiene reglas compartidas)"),
+            *self._compartidos_de(ficha),
+            f"\n# Eres {perfil.nombre} (`{perfil.id}`), del piso {self.piso}",
+            "Esta es tu ficha. Es tu rol y tus límites; no hagas nada fuera de ella.\n",
+            ficha,
         ])
+
+    def _lugar(self, agente: str) -> str:
+        """Lo que cambia en cada corrida (las carpetas): va al principio del mensaje del paso."""
+        return "\n".join(["# Dónde trabajas", *self._donde_trabajas(agente, self.docs / agente)])
 
     def _donde_trabajas(self, agente: str, docs_agente: Path) -> list[str]:
         """Dónde trabaja y qué ve, según la clave `ve` de su permiso (A82). Sin `ve`, lo de siempre: la copia y los documentos de todos."""
@@ -385,7 +389,7 @@ class EjecutorClaudeCode:
         automaticos = comprobar(rubrica[2], Contexto(self.copia, self.permisos, sorted({h["agente"] for h in historial}), self.docs, self.pruebas, afirmaciones=list(self._afirmaciones))) if rubrica else None
         if automaticos:   # la evidencia queda en la carpeta del agente, para revisarla sin volver a correr nada
             (docs_agente / f"comprobaciones-{paso['id']}-{intento}.json").write_text(json.dumps(automaticos, ensure_ascii=False, indent=1), encoding="utf-8")
-        entrada = self._tarea(paso, intento, historial, correcciones, rubrica, automaticos)
+        entrada = self._lugar(perfil.id) + "\n\n" + self._tarea(paso, intento, historial, correcciones, rubrica, automaticos)
         # copia de lo enviado, para la carpeta del agente en el Archivador: qué se le pidió exactamente en este paso
         (docs_agente / f"instrucciones-{paso['id']}-{intento}.md").write_text(
             sistema + "\n\n---\n# Mensaje del paso\n" + entrada, encoding="utf-8")
@@ -402,7 +406,8 @@ class EjecutorClaudeCode:
                 "--append-system-prompt", sistema,
                 "--add-dir", self.docs.as_posix(),
                 "--json-schema", json.dumps(ESQUEMA_RESULTADO), "--no-session-persistence",
-                "--disable-slash-commands", "--strict-mcp-config"]
+                "--disable-slash-commands", "--strict-mcp-config",
+                "--exclude-dynamic-system-prompt-sections"]  # P57: la carpeta y el estado de git van en el mensaje, no en lo cacheado
         env = entorno_minimo(extra=self.entorno_extra)  # P42: solo lo permitido
         cwd = self.copia.ruta if ve(self.permisos, perfil.id)["copia"] else docs_agente   # A82: quien no ve la copia no arranca dentro de ella
         return Orden(argv, entrada, env, cwd, registro, docs_agente, rubrica, automaticos)

@@ -41,7 +41,7 @@ La tabla la trajo Juanse el 2026-12-03 de una fuente externa; la columna «Parte
 | Memory | ❌ | RAG y registro de versiones; la memoria de corridas no tiene corridas reales | Se llena con la primera corrida real |
 | Summarization | ⬜ | Solo lo que hace Claude Code por dentro | Si una corrida real muestra pasos cerca del tope por llamada |
 | Context offloading | ✅ | Cada agente deja documentos y el siguiente lee solo los suyos | — |
-| Prompt caching | ❌ | Cambio hecho y medido, **pendiente de unirse** (PR #107); sin indicador en los dashboards | Confirmarlo con la primera corrida real |
+| Prompt caching | ❌ | Cambio hecho, medido y unido (PR #107); sin indicador en los dashboards | Confirmarlo con la primera corrida real |
 | Planning | ✅ | El líder planea dentro de un grafo fijo | — |
 | Subagents | ✅ | Cada agente es una sesión aparte; no crean otros, para controlar el gasto | — |
 | Human-in-the-loop | ✅ | Aprobaciones, preguntas, pausa, revisores con tope de 3 vueltas y versiones aprobadas (A91) | — |
