@@ -65,13 +65,7 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({
 
     return (
       <div className="space-y-6">
-        {/* Línea superior de 2 px violeta del piso AI Engineering */}
         <div className="rounded-xl border border-border bg-surface overflow-hidden">
-          <div
-            className="h-[2px] w-full"
-            style={{ backgroundColor: AI_ENG_VIOLET }}
-            aria-hidden="true"
-          />
           <div className="p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div className="min-w-0 space-y-1.5">
               {/* Una sola línea con título, píldora Datos del piso, fase con su color y clase */}
@@ -88,15 +82,13 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({
                   Datos del piso
                 </span>
 
-                {/* Etiqueta PISO en violeta #a855f7 */}
-                <span
-                  className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold uppercase tracking-wider border select-none"
-                  style={{
-                    color: AI_ENG_VIOLET,
-                    borderColor: `${AI_ENG_VIOLET}55`,
-                  }}
-                >
-                  PISO
+                {/* Punto pequeño de identidad del piso en lugar de la etiqueta PISO con borde */}
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-surface-2 border border-border text-text-muted select-none">
+                  <span
+                    className="w-2 h-2 rounded-full shrink-0"
+                    style={{ backgroundColor: AI_ENG_VIOLET }}
+                  />
+                  <span>AI Engineering</span>
                 </span>
 
                 {faseMeta && (
@@ -189,12 +181,14 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({
           </div>
         )}
 
-        {/* 3. Fila de indicadores (4 a 5 tarjetas del mismo alto y ancho) */}
+        {/* 3. Fila de indicadores (4 a 6 tarjetas del mismo alto y ancho) */}
         {!aiEngConfig.hideKpis && aiKpis.length > 0 && (
           <div
             className={cn(
-              'grid gap-6 items-stretch',
-              aiKpis.length === 5
+              'grid gap-4 items-stretch',
+              aiKpis.length === 6
+                ? 'grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-6'
+                : aiKpis.length === 5
                 ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-5'
                 : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4'
             )}
@@ -355,7 +349,9 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({
         <div
           className={cn(
             'grid gap-4',
-            kpis.length === 5
+            kpis.length === 6
+              ? 'grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-6'
+              : kpis.length === 5
               ? 'grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5'
               : kpis.length === 3
               ? 'grid-cols-1 md:grid-cols-3'

@@ -26,6 +26,7 @@ import { ReactQueryPage } from '../../pages/ReactQueryPage';
 import { IconsPage } from '../../pages/IconsPage';
 import { ProPage } from '../../pages/ProPage';
 import { BuenasPracticasPage } from '../../pages/BuenasPracticasPage';
+import { AgentOpsPage } from '../../pages/AgentOpsPage';
 import { AiEngDashboardPage } from '../../pages/AiEngDashboardPage';
 import { AiEngEsfuerzoPage } from '../../pages/AiEngEsfuerzoPage';
 import { ErrorBoundary } from '../common/ErrorBoundary';
@@ -38,6 +39,27 @@ export const DashboardLayout: React.FC = () => {
   useEffect(() => {
     loadAlcances();
   }, [loadAlcances]);
+
+  // Sincronizar con el botón Atrás / Adelante del navegador (popstate)
+  useEffect(() => {
+    const handlePopState = () => {
+      const sp = new URLSearchParams(window.location.search);
+      const rawRoute = (sp.get('route') || 'inicio') as any;
+      const route = rawRoute === 'overview' ? 'inicio' : rawRoute;
+      const rawAlcance = sp.get('alcance');
+      const alcance = rawAlcance === 'proyectos' ? 'proyectos' : 'oficina-ai';
+      const departamento =
+        sp.get('departamento') ||
+        (rawAlcance === 'ai-engineering' ? 'ai-engineering' : null);
+      useDashboardStore.setState({
+        activeRoute: route,
+        alcance,
+        departamento,
+      });
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -54,6 +76,9 @@ export const DashboardLayout: React.FC = () => {
     if (isAiEngMode) {
       if (activeRoute === 'esfuerzo') {
         return <AiEngEsfuerzoPage />;
+      }
+      if (activeRoute === 'agentops') {
+        return <AgentOpsPage isAiEngMode={true} />;
       }
       return <AiEngDashboardPage routeId={activeRoute} />;
     }
@@ -80,6 +105,8 @@ export const DashboardLayout: React.FC = () => {
         return <CicdPage />;
       case 'buenas-practicas':
         return <BuenasPracticasPage />;
+      case 'agentops':
+        return <AgentOpsPage isAiEngMode={false} />;
       case 'workspaces':
         return <WorkspacesPage />;
       case 'product':

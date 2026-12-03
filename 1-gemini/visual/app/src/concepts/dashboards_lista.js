@@ -231,13 +231,25 @@ export const DASHBOARDS_LISTA = [
   {
     number: 19,
     id: 'dashboard-buenas-practicas-llmops',
-    name: 'Buenas prácticas LLMOps',
+    name: 'LLMOps',
     destText: 'Dashboard principal · route=buenas-practicas',
     type: 'external_dashboard',
     route: 'buenas-practicas',
     url: 'http://localhost:5174/?alcance=oficina-ai&route=buenas-practicas',
-    summary: 'Cumplimiento de las 63 prácticas LLMOps (10 familias) por departamento, obligatorias en falla y prioridades.',
-    whatItAnswers: '¿Cuántas de las 63 prácticas cumple cada departamento y qué falta primero?',
+    summary: 'Cumplimiento de las 63 prácticas LLMOps por departamento, obligatorias en falla, alertas activas y registro de excepciones.',
+    whatItAnswers: '¿Cuántas de las 63 prácticas LLMOps cumple cada departamento y qué hay que resolver primero?',
+    tag: 'Ejemplo'
+  },
+  {
+    number: 20,
+    id: 'dashboard-agentops',
+    name: 'AgentOps',
+    destText: 'Dashboard principal · route=agentops',
+    type: 'external_dashboard',
+    route: 'agentops',
+    url: 'http://localhost:5174/?alcance=oficina-ai&route=agentops',
+    summary: 'Las 16 prácticas e indicadores operativos para vigilar agentes que deciden y actúan, con 8 prácticas compartidas con LLMOps.',
+    whatItAnswers: '¿Qué hace cada agente, con qué permiso, cuánto cuesta y si se puede investigar cuando falla?',
     tag: 'Ejemplo'
   }
 ];

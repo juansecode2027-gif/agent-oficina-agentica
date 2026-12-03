@@ -24,6 +24,21 @@ import {
   ArrowLeft,
   Cpu,
   ShieldCheck,
+  Bot,
+  Repeat,
+  Shield,
+  Award,
+  DollarSign,
+  Activity,
+  FileText,
+  CheckCircle2,
+  Database,
+  History,
+  BellRing,
+  TrendingUp,
+  Gauge,
+  Zap,
+  Calculator,
 } from 'lucide-react';
 import { useDashboardStore, RouteId } from '../../store/useDashboardStore';
 import { cn } from '../../lib/utils';
@@ -153,22 +168,189 @@ export const AppSidebar: React.FC = () => {
 
   const repos = alcancesMeta?.alcances?.find((a) => a.tipo === 'proyectos')?.repos || [];
 
-  const navItemClass = (isActive: boolean) =>
+  const navItemClass = (isActive: boolean, hoverClass = 'hover:bg-sidebar-accent') =>
     cn(
-      'w-full h-8 flex items-center gap-2 px-2 rounded-md text-sm font-normal transition-colors select-none cursor-pointer text-left focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-sidebar-ring',
+      'w-full h-8 flex items-center gap-2 px-2 rounded-md text-sm font-medium transition-colors select-none cursor-pointer text-left relative focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-sidebar-ring',
       isActive
-        ? 'bg-sidebar-accent text-sidebar-accent-foreground font-medium'
-        : 'text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
+        ? 'bg-action/14 text-sidebar-foreground font-semibold shadow-2xs'
+        : cn(
+            'text-sidebar-foreground hover:text-sidebar-foreground',
+            hoverClass
+          ),
       !sidebarOpen && 'justify-center px-0'
     );
 
-  const subItemClass = (isActive: boolean) =>
+  const subItemClass = (isActive: boolean, hoverClass = 'hover:bg-sidebar-accent') =>
     cn(
-      'w-full h-7 flex items-center px-2 rounded-md text-sm font-normal transition-colors cursor-pointer text-left focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-sidebar-ring',
+      'w-full h-7 flex items-center px-2 rounded-md text-sm font-medium transition-colors cursor-pointer text-left relative focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-sidebar-ring',
       isActive
-        ? 'bg-sidebar-accent text-sidebar-accent-foreground font-medium'
-        : 'text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground'
+        ? 'bg-action/14 text-sidebar-foreground font-semibold'
+        : cn(
+            'text-sidebar-foreground hover:text-sidebar-foreground',
+            hoverClass
+          )
     );
+
+  // Encabezado reutilizable de grupo/fase para que AI Engineering y el general usen exactamente el mismo componente
+  const renderPhaseGroupHeader = (title: string, faseId: string) => {
+    const phaseStyle = getPhaseVisualStyle(faseId);
+    return sidebarOpen ? (
+      <div className="h-8 flex items-center gap-2 px-2 select-none">
+        <span
+          className={cn('w-[3px] h-3.5 rounded-full shrink-0', phaseStyle.barClass)}
+          aria-hidden="true"
+        />
+        <span
+          className={cn(
+            'text-[13px] font-semibold tracking-tight truncate',
+            phaseStyle.titleClass
+          )}
+        >
+          {title}
+        </span>
+      </div>
+    ) : (
+      <div className="flex justify-center py-1.5" title={title}>
+        <span className={cn('w-3 h-[3px] rounded-full', phaseStyle.barClass)} />
+      </div>
+    );
+  };
+
+  // Ítem de navegación reutilizable con color de fase, barra activa de 3px e insignia opcional
+  const renderPhaseNavItem = (opts: {
+    keyId: string;
+    route: RouteId;
+    isActive: boolean;
+    label: string;
+    titleAttr?: string;
+    Icon: React.ComponentType<{ className?: string }>;
+    faseId: string;
+    badgeNumber?: number | string;
+    extraTag?: string;
+  }) => {
+    const phaseStyle = getPhaseVisualStyle(opts.faseId);
+    const IconComp = opts.Icon;
+    return (
+      <button
+        key={opts.keyId}
+        onClick={() => {
+          setActiveRoute(opts.route);
+          if (typeof window !== 'undefined' && window.innerWidth < 768) {
+            setSidebarOpen(false);
+          }
+        }}
+        title={
+          opts.titleAttr ||
+          (opts.badgeNumber !== undefined ? `${opts.badgeNumber} · ${opts.label}` : opts.label)
+        }
+        className={navItemClass(opts.isActive, phaseStyle.hoverClass)}
+      >
+        {opts.isActive && (
+          <span
+            className={cn(
+              'absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r-full',
+              phaseStyle.barClass
+            )}
+            aria-hidden="true"
+          />
+        )}
+        <IconComp
+          className={cn(
+            'w-4 h-4 shrink-0 transition-colors',
+            opts.isActive ? 'text-action' : phaseStyle.iconClass
+          )}
+        />
+        {sidebarOpen && (
+          <div className="flex items-center justify-between flex-1 min-w-0">
+            <span className="truncate">{opts.label}</span>
+            {(opts.extraTag || opts.badgeNumber !== undefined) && (
+              <div className="flex items-center gap-1 shrink-0 ml-1">
+                {opts.extraTag && (
+                  <span
+                    className={cn(
+                      'text-[9px] font-mono uppercase font-bold px-1.5 py-0.5 rounded border tracking-wider',
+                      phaseStyle.badgeClass
+                    )}
+                  >
+                    {opts.extraTag}
+                  </span>
+                )}
+                {opts.badgeNumber !== undefined && (
+                  <span
+                    className={cn(
+                      'text-[10px] font-mono font-bold px-1.5 py-0.5 rounded border tabular-nums',
+                      phaseStyle.badgeClass
+                    )}
+                  >
+                    {opts.badgeNumber}
+                  </span>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+      </button>
+    );
+  };
+  const getPhaseVisualStyle = (faseId: string) => {
+    switch (faseId) {
+      case 'build': // Azul
+        return {
+          barClass: 'bg-blue-600 dark:bg-blue-400',
+          titleClass: 'text-blue-700 dark:text-blue-300',
+          iconClass: 'text-blue-600 dark:text-blue-400',
+          badgeClass:
+            'bg-blue-500/12 text-blue-700 dark:text-blue-300 border-blue-500/35',
+          hoverClass: 'hover:bg-blue-500/10 dark:hover:bg-blue-400/12',
+        };
+      case 'test': // Verde
+        return {
+          barClass: 'bg-emerald-600 dark:bg-emerald-400',
+          titleClass: 'text-emerald-700 dark:text-emerald-300',
+          iconClass: 'text-emerald-600 dark:text-emerald-400',
+          badgeClass:
+            'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border-emerald-500/35',
+          hoverClass: 'hover:bg-emerald-500/10 dark:hover:bg-emerald-400/12',
+        };
+      case 'deploy': // Ámbar
+        return {
+          barClass: 'bg-amber-600 dark:bg-amber-400',
+          titleClass: 'text-amber-700 dark:text-amber-300',
+          iconClass: 'text-amber-600 dark:text-amber-400',
+          badgeClass:
+            'bg-amber-500/12 text-amber-800 dark:text-amber-300 border-amber-500/35',
+          hoverClass: 'hover:bg-amber-500/10 dark:hover:bg-amber-400/12',
+        };
+      case 'monitor': // Rosa / Magenta
+        return {
+          barClass: 'bg-pink-600 dark:bg-pink-400',
+          titleClass: 'text-pink-700 dark:text-pink-300',
+          iconClass: 'text-pink-600 dark:text-pink-400',
+          badgeClass:
+            'bg-pink-500/12 text-pink-700 dark:text-pink-300 border-pink-500/35',
+          hoverClass: 'hover:bg-pink-500/10 dark:hover:bg-pink-400/12',
+        };
+      case 'govern': // Violeta
+        return {
+          barClass: 'bg-violet-600 dark:bg-violet-400',
+          titleClass: 'text-violet-700 dark:text-violet-300',
+          iconClass: 'text-violet-600 dark:text-violet-400',
+          badgeClass:
+            'bg-violet-500/12 text-violet-700 dark:text-violet-300 border-violet-500/35',
+          hoverClass: 'hover:bg-violet-500/10 dark:hover:bg-violet-400/12',
+        };
+      case 'general':
+      default: // Neutro
+        return {
+          barClass: 'bg-zinc-500 dark:bg-zinc-400',
+          titleClass: 'text-sidebar-foreground/85',
+          iconClass: 'text-sidebar-foreground/75',
+          badgeClass:
+            'bg-zinc-500/12 text-sidebar-foreground/85 border-zinc-500/30',
+          hoverClass: 'hover:bg-sidebar-accent',
+        };
+    }
+  };
 
   return (
     <>
@@ -193,181 +375,271 @@ export const AppSidebar: React.FC = () => {
       >
         {isAiEngMode ? (
           <>
-            {/* 1. Tarjeta fija superior «AI Engineering y LLMOps · 12 agentes» con línea violeta de 2 px */}
-            <div className="border-b border-sidebar-border relative">
-              <div
-                className="h-[2px] w-full"
-                style={{ backgroundColor: AI_ENG_VIOLET }}
-                aria-hidden="true"
-              />
-              <div className="p-2.5">
-                {sidebarOpen ? (
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-1.5">
-                        <span
-                          className="text-[10px] font-mono font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded border"
-                          style={{
-                            color: AI_ENG_VIOLET,
-                            borderColor: `${AI_ENG_VIOLET}55`,
-                          }}
-                        >
-                          PISO
-                        </span>
-                        <span className="text-xs font-mono text-text-muted">12 agentes</span>
+            {/* 1. Cabecera del menú en AI Engineering con la MISMA tarjeta que «Oficina AI · 49 agentes» */}
+            <div className="p-2 border-b border-sidebar-border relative">
+              {sidebarOpen ? (
+                <div className="flex items-center gap-1.5">
+                  <button
+                    onClick={() => setAlcanceDropdownOpen(!alcanceDropdownOpen)}
+                    className="flex-1 h-12 flex items-center gap-2 px-2 rounded-md transition-colors cursor-pointer text-left hover:bg-sidebar-accent focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-sidebar-ring min-w-0"
+                    aria-expanded={alcanceDropdownOpen}
+                    aria-label="Selector de piso y alcance"
+                  >
+                    {/* Cuadrado naranja idéntico al general */}
+                    <div className="w-8 h-8 rounded-lg bg-action text-white flex items-center justify-center shrink-0 shadow-xs">
+                      <Cpu className="w-4 h-4 text-white" />
+                    </div>
+
+                    <div className="flex-1 min-w-0">
+                      <div className="text-sm font-semibold text-sidebar-foreground truncate leading-tight">
+                        AI ENGINEER
                       </div>
-                      <div className="text-sm font-semibold text-sidebar-foreground truncate mt-1 leading-tight">
-                        AI Engineering y LLMOps
+                      <div className="flex items-center gap-1.5 text-xs text-sidebar-foreground/70 truncate leading-tight mt-0.5">
+                        <span
+                          className="w-1.5 h-1.5 rounded-full shrink-0"
+                          style={{ backgroundColor: AI_ENG_VIOLET }}
+                          aria-hidden="true"
+                        />
+                        <span className="truncate">Piso · 12 agentes</span>
                       </div>
                     </div>
 
-                    <button
-                      onClick={toggleSidebar}
-                      className="w-10 h-10 rounded-md flex items-center justify-center hover:bg-sidebar-accent text-sidebar-foreground/70 hover:text-sidebar-foreground transition-colors cursor-pointer shrink-0"
-                      title="Plegar barra lateral (Ctrl+B)"
-                      aria-label="Plegar barra lateral"
-                    >
-                      <PanelLeftClose className="w-4 h-4" />
-                    </button>
+                    <ChevronsUpDown className="w-4 h-4 text-sidebar-foreground/70 shrink-0 ml-1" />
+                  </button>
+
+                  <button
+                    onClick={toggleSidebar}
+                    className="p-2 rounded-md hover:bg-sidebar-accent text-sidebar-foreground/70 hover:text-sidebar-foreground transition-colors cursor-pointer shrink-0"
+                    title="Plegar barra lateral (Ctrl+B)"
+                    aria-label="Plegar barra lateral"
+                  >
+                    <PanelLeftClose className="w-4 h-4" />
+                  </button>
+                </div>
+              ) : (
+                <div className="flex flex-col items-center gap-2">
+                  <button
+                    onClick={toggleSidebar}
+                    className="w-8 h-8 rounded-md flex items-center justify-center hover:bg-sidebar-accent text-action hover:text-action transition-colors cursor-pointer"
+                    title="Desplegar barra lateral hacia la derecha (Ctrl+B)"
+                    aria-label="Desplegar barra lateral hacia la derecha"
+                  >
+                    <PanelLeftOpen className="w-4 h-4" />
+                  </button>
+
+                  <button
+                    onClick={() => setAlcanceDropdownOpen(!alcanceDropdownOpen)}
+                    className="w-8 h-8 rounded-lg bg-action text-white flex items-center justify-center shadow-xs cursor-pointer hover:opacity-90 transition-opacity"
+                    title="AI ENGINEER (Piso · 12 agentes)"
+                    aria-expanded={alcanceDropdownOpen}
+                    aria-label="AI ENGINEER"
+                  >
+                    <Cpu className="w-4 h-4 text-white" />
+                  </button>
+                </div>
+              )}
+
+              {/* Menú desplegable rápido para volver a Oficina AI o Proyectos */}
+              {alcanceDropdownOpen && sidebarOpen && (
+                <div className="absolute top-full left-2 right-2 mt-1 p-1 bg-sidebar rounded-md border border-sidebar-border shadow-xl z-50 space-y-1 animate-in fade-in zoom-in-95 duration-100">
+                  <div className="text-xs font-medium text-sidebar-foreground/70 px-2 py-1">
+                    Cambiar vista
                   </div>
-                ) : (
-                  <div className="flex flex-col items-center gap-2">
-                    <button
-                      onClick={toggleSidebar}
-                      className="w-10 h-10 rounded-md flex items-center justify-center hover:bg-sidebar-accent text-action transition-colors cursor-pointer"
-                      title="Desplegar barra lateral (Ctrl+B)"
-                      aria-label="Desplegar barra lateral"
-                    >
-                      <PanelLeftOpen className="w-4 h-4" />
-                    </button>
-                    <div
-                      className="w-8 h-8 rounded-lg bg-surface-2 border border-border flex items-center justify-center"
-                      title="AI Engineering y LLMOps · 12 agentes"
-                    >
-                      <Cpu className="w-4 h-4 text-text" />
+                  <button
+                    onClick={() => {
+                      setAlcanceDropdownOpen(false);
+                    }}
+                    className="w-full flex items-center justify-between px-2 py-1.5 rounded-md text-xs bg-sidebar-accent text-sidebar-accent-foreground font-semibold cursor-pointer text-left"
+                  >
+                    <div className="flex items-center gap-2">
+                      <Cpu className="w-4 h-4 text-action" />
+                      <div>
+                        <div className="leading-tight font-semibold">AI ENGINEER</div>
+                        <div className="text-xs text-sidebar-foreground/70">Piso · 12 agentes</div>
+                      </div>
                     </div>
-                  </div>
-                )}
-              </div>
+                    <Check className="w-3.5 h-3.5 text-action" />
+                  </button>
+                  <button
+                    onClick={() => {
+                      setAlcanceDropdownOpen(false);
+                      exitDepartamentoMode();
+                    }}
+                    className="w-full flex items-center justify-between px-2 py-1.5 rounded-md text-xs text-sidebar-foreground hover:bg-sidebar-accent transition-colors cursor-pointer text-left"
+                  >
+                    <div className="flex items-center gap-2">
+                      <Building2 className="w-4 h-4 text-sidebar-foreground/70" />
+                      <div>
+                        <div className="leading-tight font-semibold">Oficina AI</div>
+                        <div className="text-xs text-sidebar-foreground/70">
+                          {oficinaSubtitulo || '49 agentes · 6 departamentos'}
+                        </div>
+                      </div>
+                    </div>
+                  </button>
+                </div>
+              )}
             </div>
 
-            {/* 2. Los 20 dashboards agrupados por fase ADLC */}
-            <div className="flex-1 overflow-y-auto px-2 py-3 space-y-4">
-              {AI_ENG_FASES_ORDEN.map((fase) => {
-                const itemsList = (aiEngIndice?.dashboards || AI_ENG_FALLBACK_INDICE).filter(
-                  (d) => d.fase === fase.id
+            {/* 2. Dashboards agrupados por fase ADLC con barra de color de fase, mayor contraste e insignias con tinte */}
+            <div className="flex-1 overflow-y-auto p-2 space-y-2">
+              {AI_ENG_FASES_ORDEN.map((fase, faseIdx) => {
+                const rawItems = (aiEngIndice?.dashboards || AI_ENG_FALLBACK_INDICE).filter(
+                  (d) =>
+                    (d.fase === fase.id && d.numero !== 20 && d.ruta !== 'agentops') ||
+                    (fase.id === 'govern' && (d.numero === 20 || d.ruta === 'agentops'))
                 );
-                if (itemsList.length === 0) return null;
+                if (rawItems.length === 0) return null;
+
+                // Asegurar que en Govern estén tanto 19 · LLMOps como 20 · AgentOps ordenados por número
+                const has20InGovern =
+                  fase.id === 'govern' &&
+                  rawItems.some((d) => d.numero === 20 || d.ruta === 'agentops');
+                const itemsList = [
+                  ...rawItems,
+                  ...(fase.id === 'govern' && !has20InGovern
+                    ? [
+                        {
+                          numero: 20,
+                          ruta: 'agentops',
+                          titulo: 'AgentOps',
+                          fase: 'govern' as const,
+                          clase: 'accionable' as const,
+                        },
+                      ]
+                    : []),
+                ].sort((a, b) => a.numero - b.numero);
+
+                const phaseStyle = getPhaseVisualStyle(fase.id);
+
+                const getRouteIcon = (ruta: string) => {
+                  switch (ruta) {
+                    case 'inicio':
+                      return LayoutDashboard;
+                    case 'agentes':
+                      return Bot;
+                    case 'loops':
+                      return Repeat;
+                    case 'arnes':
+                      return Shield;
+                    case 'llmops':
+                      return Cpu;
+                    case 'evals':
+                      return Award;
+                    case 'costos':
+                      return DollarSign;
+                    case 'enterprise':
+                      return Building2;
+                    case 'panel':
+                      return Activity;
+                    case 'archivador':
+                      return FileText;
+                    case 'decisiones':
+                      return CheckCircle2;
+                    case 'tablero':
+                      return Kanban;
+                    case 'cicd':
+                      return GitBranch;
+                    case 'memoria':
+                      return Database;
+                    case 'versiones':
+                      return History;
+                    case 'trazas':
+                      return BellRing;
+                    case 'avance':
+                      return TrendingUp;
+                    case 'calidad':
+                      return Gauge;
+                    case 'eficiencia':
+                      return Zap;
+                    case 'practicas':
+                      return ShieldCheck;
+                    case 'agentops':
+                      return Cpu;
+                    default:
+                      return LayoutDashboard;
+                  }
+                };
 
                 return (
-                  <div key={fase.id} className="space-y-1">
-                    {sidebarOpen ? (
-                      <div className="px-2 pb-0.5 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-text-muted select-none">
-                        <span
-                          className="w-2 h-2 rounded-full shrink-0"
-                          style={{ backgroundColor: fase.colorVar }}
-                        />
-                        <span className="truncate">{fase.nombre}</span>
-                      </div>
-                    ) : (
-                      <div className="flex justify-center py-1" title={fase.nombre}>
-                        <span
-                          className="w-2 h-2 rounded-full"
-                          style={{ backgroundColor: fase.colorVar }}
-                        />
-                      </div>
+                  <div
+                    key={fase.id}
+                    className={cn(
+                      faseIdx > 0 && 'pt-2.5 mt-1 border-t border-sidebar-border/60'
                     )}
+                  >
+                    {renderPhaseGroupHeader(fase.nombre, fase.id)}
 
                     <nav className="space-y-0.5" aria-label={`Dashboards en fase ${fase.nombre}`}>
                       {itemsList.map((item) => {
+                        const isLlmops19 = item.numero === 19 || item.ruta === 'practicas';
+                        const isAgentops20 = item.numero === 20 || item.ruta === 'agentops';
                         const isActive =
                           activeRoute === item.ruta ||
                           (item.ruta === 'inicio' && activeRoute === 'overview');
+                        const IconComp = getRouteIcon(item.ruta);
+                        const displayTitle = isLlmops19
+                          ? 'LLMOps'
+                          : isAgentops20
+                          ? 'AgentOps'
+                          : item.titulo;
 
-                        return (
-                          <button
-                            key={item.ruta}
-                            onClick={() => {
-                              setActiveRoute(item.ruta as RouteId);
-                              if (typeof window !== 'undefined' && window.innerWidth < 768) {
-                                setSidebarOpen(false);
-                              }
-                            }}
-                            title={`${item.numero} · ${item.titulo}`}
-                            className={cn(
-                              'w-full min-h-[40px] flex items-center gap-2.5 px-2.5 rounded-lg text-xs transition-colors cursor-pointer text-left focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-sidebar-ring',
-                              isActive
-                                ? 'bg-[#F26B21] text-white font-semibold'
-                                : 'text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
-                              !sidebarOpen && 'justify-center px-0'
-                            )}
-                          >
-                            <span
-                              className={cn(
-                                'font-mono tabular-nums text-[11px] shrink-0',
-                                sidebarOpen ? 'w-5 text-right' : 'text-center',
-                                isActive ? 'text-white font-semibold' : 'text-text-muted'
-                              )}
-                            >
-                              {item.numero}
-                            </span>
-                            {sidebarOpen && <span className="truncate flex-1">{item.titulo}</span>}
-                          </button>
-                        );
+                        return renderPhaseNavItem({
+                          keyId: item.ruta,
+                          route: item.ruta as RouteId,
+                          isActive,
+                          label: displayTitle,
+                          Icon: IconComp,
+                          faseId: fase.id,
+                          badgeNumber: item.numero,
+                        });
                       })}
                     </nav>
                   </div>
                 );
               })}
 
-              {/* 3. Botón separado «Σ Esfuerzo: sin y con framework» */}
-              <div className="pt-2 border-t border-sidebar-border">
-                <button
-                  onClick={() => {
-                    setActiveRoute('esfuerzo');
-                    if (typeof window !== 'undefined' && window.innerWidth < 768) {
-                      setSidebarOpen(false);
-                    }
-                  }}
-                  title="Σ Esfuerzo: sin y con framework"
-                  className={cn(
-                    'w-full min-h-[40px] flex items-center gap-2.5 px-2.5 rounded-lg text-xs transition-colors cursor-pointer text-left focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-sidebar-ring',
-                    activeRoute === 'esfuerzo'
-                      ? 'bg-[#F26B21] text-white font-semibold'
-                      : 'text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
-                    !sidebarOpen && 'justify-center px-0'
-                  )}
-                >
-                  <span
-                    className={cn(
-                      'font-mono font-bold text-xs shrink-0',
-                      sidebarOpen ? 'w-5 text-right' : 'text-center',
-                      activeRoute === 'esfuerzo' ? 'text-white' : 'text-text-muted'
-                    )}
-                  >
-                    Σ
-                  </span>
-                  {sidebarOpen && (
-                    <span className="truncate flex-1 font-medium">
-                      Esfuerzo: sin y con framework
-                    </span>
-                  )}
-                </button>
+              {/* 3. Botón separado «Esfuerzo: sin y con framework» en neutro con insignia Σ a la derecha */}
+              <div className="pt-2.5 mt-1 border-t border-sidebar-border/60">
+                {renderPhaseNavItem({
+                  keyId: 'esfuerzo',
+                  route: 'esfuerzo',
+                  isActive: activeRoute === 'esfuerzo',
+                  label: 'Esfuerzo: sin y con framework',
+                  titleAttr: 'Σ Esfuerzo: sin y con framework',
+                  Icon: Calculator,
+                  faseId: 'general',
+                  badgeNumber: 'Σ',
+                })}
               </div>
             </div>
 
-            {/* 4. Enlace inferior «← Volver al general» */}
+            {/* 4. Pie del menú: «Volver al general» con el mismo estilo que la tarjeta de usuario del general */}
             <div className="p-2 border-t border-sidebar-border mt-auto">
               <button
                 onClick={exitDepartamentoMode}
-                title="Volver al dashboard general"
+                title="Volver al general (Oficina AI)"
                 className={cn(
-                  'w-full min-h-[40px] flex items-center gap-2 px-2.5 rounded-lg text-xs font-medium text-text-muted hover:text-text hover:bg-sidebar-accent transition-colors cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-sidebar-ring',
+                  'w-full h-12 flex items-center gap-2 px-2 rounded-md hover:bg-sidebar-accent transition-colors cursor-pointer select-none text-left',
                   !sidebarOpen && 'justify-center px-0'
                 )}
               >
-                <ArrowLeft className="w-4 h-4 shrink-0" />
-                {sidebarOpen && <span>Volver al general</span>}
+                <div className="w-8 h-8 rounded-full bg-sidebar-accent text-sidebar-accent-foreground flex items-center justify-center font-semibold text-xs border border-sidebar-border shrink-0">
+                  <ArrowLeft className="w-4 h-4" />
+                </div>
+                {sidebarOpen && (
+                  <>
+                    <div className="flex-1 min-w-0">
+                      <div className="text-xs font-semibold text-sidebar-foreground truncate leading-tight">
+                        Volver al general
+                      </div>
+                      <div className="text-[11px] text-sidebar-foreground/70 truncate leading-tight mt-0.5">
+                        Oficina AI · Vista global
+                      </div>
+                    </div>
+                    <ChevronsUpDown className="w-4 h-4 text-sidebar-foreground/70 shrink-0" />
+                  </>
+                )}
               </button>
             </div>
           </>
@@ -556,153 +828,135 @@ export const AppSidebar: React.FC = () => {
           )}
         </div>
 
-        {/* 2. Secciones de Navegación de la plantilla */}
-        <div className="flex-1 overflow-y-auto p-2 space-y-4">
-          {/* Grupo: Overview */}
+        {/* 2. Secciones de Navegación del general agrupadas por fase con los mismos componentes y tokens que AI Engineering */}
+        <div className="flex-1 overflow-y-auto p-2 space-y-2">
+          {/* 1. Grupo: Overview (neutro) */}
           <div>
-            {sidebarOpen && (
-              <div className="h-8 flex items-center px-2 text-xs font-medium text-sidebar-foreground/70 select-none">
-                Overview
-              </div>
-            )}
-            <nav className="space-y-0.5">
-              <button
-                onClick={() => setActiveRoute('overview')}
-                className={navItemClass(activeRoute === 'overview' || activeRoute === 'inicio')}
-                title="Dashboard"
-              >
-                <LayoutDashboard className="w-4 h-4 shrink-0 text-sidebar-foreground/70" />
-                {sidebarOpen && <span>Dashboard</span>}
-              </button>
-
-              <button
-                onClick={() => setActiveRoute('workspaces')}
-                className={navItemClass(activeRoute === 'workspaces')}
-                title="Workspaces"
-              >
-                <FolderKanban className="w-4 h-4 shrink-0 text-sidebar-foreground/70" />
-                {sidebarOpen && <span>Workspaces</span>}
-              </button>
-
-              <button
-                onClick={() => setActiveRoute('product')}
-                className={navItemClass(activeRoute === 'product')}
-                title="Product"
-              >
-                <Box className="w-4 h-4 shrink-0 text-sidebar-foreground/70" />
-                {sidebarOpen && <span>Product</span>}
-              </button>
-
-              <button
-                onClick={() => setActiveRoute('users')}
-                className={navItemClass(activeRoute === 'users')}
-                title="Users"
-              >
-                <Users className="w-4 h-4 shrink-0 text-sidebar-foreground/70" />
-                {sidebarOpen && <span>Users</span>}
-              </button>
-
-              <button
-                onClick={() => setActiveRoute('kanban')}
-                className={navItemClass(activeRoute === 'kanban')}
-                title="Kanban"
-              >
-                <Kanban className="w-4 h-4 shrink-0 text-sidebar-foreground/70" />
-                {sidebarOpen && <span>Kanban</span>}
-              </button>
-
-              <button
-                onClick={() => setActiveRoute('chat')}
-                className={navItemClass(activeRoute === 'chat')}
-                title="Chat"
-              >
-                <MessageSquare className="w-4 h-4 shrink-0 text-sidebar-foreground/70" />
-                {sidebarOpen && <span>Chat</span>}
-              </button>
-
-              <button
-                onClick={() => setActiveRoute('ai-chat')}
-                className={navItemClass(activeRoute === 'ai-chat')}
-                title="AI Chat"
-              >
-                <Sparkles className="w-4 h-4 shrink-0 text-sidebar-foreground/70" />
-                {sidebarOpen && <span>AI Chat</span>}
-              </button>
-
-              {/* Botón destacado 7 · Claude Enterprise (solo en oficina-ai) */}
-              {alcance === 'oficina-ai' && (
-                <div className="pt-1.5">
-                  <button
-                    onClick={() => setActiveRoute('enterprise')}
-                    className={cn(
-                      'w-full h-8 flex items-center gap-2 px-2 rounded-md text-sm font-semibold transition-all select-none cursor-pointer text-left',
-                      'bg-[var(--accent-enterprise)] text-white dark:text-zinc-950 shadow-xs hover:opacity-95 focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-sidebar-ring',
-                      activeRoute === 'enterprise' && 'ring-2 ring-offset-1 ring-[var(--accent-enterprise)]',
-                      !sidebarOpen && 'justify-center px-0'
-                    )}
-                    title="7 · Claude Enterprise (Simulación)"
-                  >
-                    <Building2 className="w-4 h-4 shrink-0 text-white dark:text-zinc-950" />
-                    {sidebarOpen && (
-                      <div className="flex items-center justify-between flex-1 min-w-0">
-                        <span className="truncate">Claude Enterprise</span>
-                        <span className="text-[10px] uppercase font-bold px-1.5 py-0.5 rounded bg-white/25 dark:bg-black/25 text-white dark:text-zinc-950 tracking-wider shrink-0 ml-1">
-                          Simulación
-                        </span>
-                      </div>
-                    )}
-                  </button>
-                </div>
-              )}
-
-              {/* Botón 12 · Pipeline CI/CD */}
-              <div className="pt-1">
-                <button
-                  onClick={() => setActiveRoute('cicd')}
-                  className={navItemClass(activeRoute === 'cicd')}
-                  title="12 · Pipeline CI/CD"
-                >
-                  <GitBranch className="w-4 h-4 shrink-0 text-cyan-500" />
-                  {sidebarOpen && (
-                    <div className="flex items-center justify-between flex-1 min-w-0">
-                      <span className="truncate">12 · Pipeline CI/CD</span>
-                      <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-600 dark:text-cyan-300 border border-cyan-500/30 shrink-0 ml-1">
-                        12
-                      </span>
-                    </div>
-                  )}
-                </button>
-              </div>
-
-              {/* Botón 19 · Buenas prácticas LLMOps */}
-              <div className="pt-1">
-                <button
-                  onClick={() => setActiveRoute('buenas-practicas')}
-                  className={navItemClass(activeRoute === 'buenas-practicas')}
-                  title="19 · Buenas prácticas LLMOps"
-                >
-                  <ShieldCheck className="w-4 h-4 shrink-0 text-purple-500" />
-                  {sidebarOpen && (
-                    <div className="flex items-center justify-between flex-1 min-w-0">
-                      <span className="truncate">19 · Buenas prácticas LLMOps</span>
-                      <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-purple-500/15 text-purple-600 dark:text-purple-300 border border-purple-500/30 shrink-0 ml-1">
-                        19
-                      </span>
-                    </div>
-                  )}
-                </button>
-              </div>
+            {renderPhaseGroupHeader('Overview', 'general')}
+            <nav className="space-y-0.5" aria-label="Navegación Overview">
+              {renderPhaseNavItem({
+                keyId: 'overview',
+                route: 'overview',
+                isActive: activeRoute === 'overview' || activeRoute === 'inicio',
+                label: 'Dashboard',
+                Icon: LayoutDashboard,
+                faseId: 'general',
+              })}
+              {renderPhaseNavItem({
+                keyId: 'workspaces',
+                route: 'workspaces',
+                isActive: activeRoute === 'workspaces',
+                label: 'Workspaces',
+                Icon: FolderKanban,
+                faseId: 'general',
+              })}
+              {renderPhaseNavItem({
+                keyId: 'product',
+                route: 'product',
+                isActive: activeRoute === 'product',
+                label: 'Product',
+                Icon: Box,
+                faseId: 'general',
+              })}
+              {renderPhaseNavItem({
+                keyId: 'users',
+                route: 'users',
+                isActive: activeRoute === 'users',
+                label: 'Users',
+                Icon: Users,
+                faseId: 'general',
+              })}
+              {renderPhaseNavItem({
+                keyId: 'kanban',
+                route: 'kanban',
+                isActive: activeRoute === 'kanban',
+                label: 'Kanban',
+                Icon: Kanban,
+                faseId: 'general',
+              })}
+              {renderPhaseNavItem({
+                keyId: 'chat',
+                route: 'chat',
+                isActive: activeRoute === 'chat',
+                label: 'Chat',
+                Icon: MessageSquare,
+                faseId: 'general',
+              })}
+              {renderPhaseNavItem({
+                keyId: 'ai-chat',
+                route: 'ai-chat',
+                isActive: activeRoute === 'ai-chat',
+                label: 'AI Chat',
+                Icon: Sparkles,
+                faseId: 'general',
+              })}
             </nav>
           </div>
 
-          {/* Grupo: Elements */}
-          <div>
-            {sidebarOpen && (
-              <div className="h-8 flex items-center px-2 text-xs font-medium text-sidebar-foreground/70 select-none">
-                Elements
-              </div>
-            )}
-            <nav className="space-y-0.5">
+          {/* 2. Grupo: Deploy (ámbar) */}
+          <div className="pt-2.5 mt-1 border-t border-sidebar-border/60">
+            {renderPhaseGroupHeader('Deploy', 'deploy')}
+            <nav className="space-y-0.5" aria-label="Dashboards en fase Deploy">
+              {renderPhaseNavItem({
+                keyId: 'cicd',
+                route: 'cicd',
+                isActive: activeRoute === 'cicd',
+                label: 'Pipeline CI/CD',
+                Icon: GitBranch,
+                faseId: 'deploy',
+                badgeNumber: 12,
+              })}
+            </nav>
+          </div>
+
+          {/* 3. Grupo: Monitor (rosa/magenta) */}
+          <div className="pt-2.5 mt-1 border-t border-sidebar-border/60">
+            {renderPhaseGroupHeader('Monitor', 'monitor')}
+            <nav className="space-y-0.5" aria-label="Dashboards en fase Monitor">
+              {renderPhaseNavItem({
+                keyId: 'agentops',
+                route: 'agentops',
+                isActive: activeRoute === 'agentops',
+                label: 'AgentOps',
+                Icon: Cpu,
+                faseId: 'monitor',
+                badgeNumber: 20,
+              })}
+            </nav>
+          </div>
+
+          {/* 4. Grupo: Govern (violeta) */}
+          <div className="pt-2.5 mt-1 border-t border-sidebar-border/60">
+            {renderPhaseGroupHeader('Govern', 'govern')}
+            <nav className="space-y-0.5" aria-label="Dashboards en fase Govern">
+              {alcance === 'oficina-ai' &&
+                renderPhaseNavItem({
+                  keyId: 'enterprise',
+                  route: 'enterprise',
+                  isActive: activeRoute === 'enterprise',
+                  label: 'Claude Enterprise',
+                  titleAttr: '7 · Claude Enterprise (Simulación)',
+                  Icon: Building2,
+                  faseId: 'govern',
+                  extraTag: 'SIMULACIÓN',
+                  badgeNumber: 7,
+                })}
+              {renderPhaseNavItem({
+                keyId: 'buenas-practicas',
+                route: 'buenas-practicas',
+                isActive: activeRoute === 'buenas-practicas',
+                label: 'LLMOps',
+                Icon: ShieldCheck,
+                faseId: 'govern',
+                badgeNumber: 19,
+              })}
+            </nav>
+          </div>
+
+          {/* 5. Grupo: Elements (neutro) */}
+          <div className="pt-2.5 mt-1 border-t border-sidebar-border/60">
+            {renderPhaseGroupHeader('Elements', 'general')}
+            <nav className="space-y-0.5" aria-label="Navegación Elements">
               {/* Forms (Desplegable) */}
               <div>
                 <button
@@ -714,8 +968,21 @@ export const AppSidebar: React.FC = () => {
                   className={cn(navItemClass(activeRoute.startsWith('forms')), 'justify-between')}
                   title="Forms"
                 >
+                  {activeRoute.startsWith('forms') && (
+                    <span
+                      className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r-full bg-zinc-500 dark:bg-zinc-400"
+                      aria-hidden="true"
+                    />
+                  )}
                   <div className="flex items-center gap-2 min-w-0">
-                    <ClipboardList className="w-4 h-4 shrink-0 text-sidebar-foreground/70" />
+                    <ClipboardList
+                      className={cn(
+                        'w-4 h-4 shrink-0',
+                        activeRoute.startsWith('forms')
+                          ? 'text-action'
+                          : 'text-sidebar-foreground/75'
+                      )}
+                    />
                     {sidebarOpen && <span className="truncate">Forms</span>}
                   </div>
                   {sidebarOpen && (
@@ -764,7 +1031,20 @@ export const AppSidebar: React.FC = () => {
                 className={navItemClass(activeRoute === 'react-query')}
                 title="React Query"
               >
-                <CodeXml className="w-4 h-4 shrink-0 text-sidebar-foreground/70" />
+                {activeRoute === 'react-query' && (
+                  <span
+                    className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r-full bg-zinc-500 dark:bg-zinc-400"
+                    aria-hidden="true"
+                  />
+                )}
+                <CodeXml
+                  className={cn(
+                    'w-4 h-4 shrink-0',
+                    activeRoute === 'react-query'
+                      ? 'text-action'
+                      : 'text-sidebar-foreground/75'
+                  )}
+                />
                 {sidebarOpen && <span>React Query</span>}
               </button>
 
@@ -774,7 +1054,20 @@ export const AppSidebar: React.FC = () => {
                 className={navItemClass(activeRoute === 'icons')}
                 title="Icons"
               >
-                <Shapes className="w-4 h-4 shrink-0 text-sidebar-foreground/70" />
+                {activeRoute === 'icons' && (
+                  <span
+                    className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r-full bg-zinc-500 dark:bg-zinc-400"
+                    aria-hidden="true"
+                  />
+                )}
+                <Shapes
+                  className={cn(
+                    'w-4 h-4 shrink-0',
+                    activeRoute === 'icons'
+                      ? 'text-action'
+                      : 'text-sidebar-foreground/75'
+                  )}
+                />
                 {sidebarOpen && <span>Icons</span>}
               </button>
 
@@ -784,8 +1077,21 @@ export const AppSidebar: React.FC = () => {
                 className={cn(navItemClass(activeRoute === 'pro'), 'justify-between')}
                 title="Pro"
               >
+                {activeRoute === 'pro' && (
+                  <span
+                    className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r-full bg-zinc-500 dark:bg-zinc-400"
+                    aria-hidden="true"
+                  />
+                )}
                 <div className="flex items-center gap-2 min-w-0">
-                  <Crown className="w-4 h-4 shrink-0 text-sidebar-foreground/70" />
+                  <Crown
+                    className={cn(
+                      'w-4 h-4 shrink-0',
+                      activeRoute === 'pro'
+                        ? 'text-action'
+                        : 'text-sidebar-foreground/75'
+                    )}
+                  />
                   {sidebarOpen && <span>Pro</span>}
                 </div>
                 {sidebarOpen && (
@@ -805,7 +1111,7 @@ export const AppSidebar: React.FC = () => {
                   title="Account"
                 >
                   <div className="flex items-center gap-2 min-w-0">
-                    <CircleUser className="w-4 h-4 shrink-0 text-sidebar-foreground/70" />
+                    <CircleUser className="w-4 h-4 shrink-0 text-sidebar-foreground/75" />
                     {sidebarOpen && <span className="truncate">Account</span>}
                   </div>
                   {sidebarOpen && (

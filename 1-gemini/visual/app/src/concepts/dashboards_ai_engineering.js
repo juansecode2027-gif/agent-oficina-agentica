@@ -130,9 +130,16 @@ const PREGUNTAS_PISO_AI_ENG = [
   {
     numero: 19,
     ruta: 'practicas',
-    fallbackName: 'Buenas prácticas',
+    fallbackName: 'LLMOps',
     fallbackFase: 'govern',
     pregunta: '¿Cuántas de las 63 prácticas cumple el piso?'
+  },
+  {
+    numero: 20,
+    ruta: 'agentops',
+    fallbackName: 'AgentOps',
+    fallbackFase: 'monitor',
+    pregunta: '¿Qué hace cada agente, con qué permiso, cuánto cuesta y si se puede investigar cuando falla?'
   }
 ];
 

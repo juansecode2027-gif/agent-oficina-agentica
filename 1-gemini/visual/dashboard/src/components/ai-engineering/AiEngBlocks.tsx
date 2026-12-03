@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import {
   ChevronDown,
   CheckCircle2,
@@ -10,6 +10,7 @@ import {
   Layers,
   Monitor,
   Inbox,
+  Info,
 } from 'lucide-react';
 import {
   AiEngBloque,
@@ -20,6 +21,16 @@ import { FrameworkMode } from '../../store/useDashboardStore';
 import { getOrigenMeta } from '../../lib/aiEngConstants';
 import { EmptyState } from '../common/EmptyState';
 import { cn } from '../../lib/utils';
+import {
+  fetchBuenasPracticasGeneral,
+  enrichPracticaWithGeneral,
+  GeneralBuenasPracticasData,
+} from '../../lib/buenasPracticasLoader';
+import {
+  PracticaDetallePanel,
+  AgentOpsReverseBadge,
+  AgentOpsVinculoInverso,
+} from '../practicas/PracticaDetallePanel';
 
 interface AiEngBlockCardProps {
   bloque: AiEngBloque;
@@ -803,6 +814,7 @@ interface PracticaItem {
   prioridad: string;
   estado: 'cumple' | 'parcial' | 'falla' | 'no-aplica' | string;
   langfuse_ayuda: boolean;
+  agentops?: AgentOpsVinculoInverso | null;
 }
 
 export const FamiliasPracticasBlock: React.FC<{
@@ -811,6 +823,31 @@ export const FamiliasPracticasBlock: React.FC<{
   isConLangfuse: boolean;
 }> = ({ familias, practicas, isConLangfuse }) => {
   const [selectedFamilia, setSelectedFamilia] = useState<string>('todas');
+  const [generalData, setGeneralData] = useState<GeneralBuenasPracticasData | null>(null);
+  const [selectedPracticaNum, setSelectedPracticaNum] = useState<number | null>(() => {
+    if (typeof window === 'undefined') return null;
+    const sp = new URLSearchParams(window.location.search);
+    const p = sp.get('practica');
+    return p ? parseInt(p, 10) : null;
+  });
+
+  const lastActiveRowRef = useRef<string | null>(null);
+
+  // Cargar datos generales una sola vez
+  useEffect(() => {
+    fetchBuenasPracticasGeneral().then(setGeneralData);
+  }, []);
+
+  // Escuchar si la URL cambia con ?practica=N (por ejemplo al navegar o cargar directo)
+  useEffect(() => {
+    const handlePopState = () => {
+      const sp = new URLSearchParams(window.location.search);
+      const p = sp.get('practica');
+      setSelectedPracticaNum(p ? parseInt(p, 10) : null);
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
 
   const computeStats = (list: PracticaItem[]) => {
     const cumple = list.filter((p) => p.estado === 'cumple').length;
@@ -842,6 +879,70 @@ export const FamiliasPracticasBlock: React.FC<{
     if (selectedFamilia === 'todas') return practicas;
     return practicas.filter((p) => p.familia === selectedFamilia);
   }, [practicas, selectedFamilia]);
+
+  // Práctica actualmente seleccionada y su detalle enriquecido
+  const selectedPractica = useMemo(() => {
+    if (selectedPracticaNum === null) return null;
+    return practicas.find((p) => p.n === selectedPracticaNum) || null;
+  }, [practicas, selectedPracticaNum]);
+
+  const enrichedDetail = useMemo(() => {
+    if (!selectedPractica) return null;
+    return enrichPracticaWithGeneral(selectedPractica, generalData);
+  }, [selectedPractica, generalData]);
+
+  // Navegación Anterior / Siguiente restringida a las prácticas visibles con el filtro actual
+  const currentIndex = useMemo(() => {
+    if (!selectedPracticaNum) return -1;
+    return filteredPracticas.findIndex((p) => p.n === selectedPracticaNum);
+  }, [filteredPracticas, selectedPracticaNum]);
+
+  const prevPractica = currentIndex > 0 ? filteredPracticas[currentIndex - 1] : null;
+  const nextPractica =
+    currentIndex >= 0 && currentIndex < filteredPracticas.length - 1
+      ? filteredPracticas[currentIndex + 1]
+      : null;
+
+  const handleSelectPractica = (num: number) => {
+    setSelectedPracticaNum(num);
+    lastActiveRowRef.current = `ai-eng-practica-row-${num}`;
+    if (typeof window !== 'undefined') {
+      const url = new URL(window.location.href);
+      url.searchParams.set('practica', String(num));
+      window.history.pushState({}, '', url.toString());
+    }
+  };
+
+  const handleClosePanel = () => {
+    const prevNum = selectedPracticaNum;
+    const targetRowId =
+      lastActiveRowRef.current ||
+      (prevNum ? `ai-eng-practica-row-${prevNum}` : null);
+    setSelectedPracticaNum(null);
+    if (typeof window !== 'undefined') {
+      const url = new URL(window.location.href);
+      url.searchParams.delete('practica');
+      window.history.replaceState({}, '', url.toString());
+    }
+    if (targetRowId) {
+      setTimeout(() => {
+        const el = document.getElementById(targetRowId);
+        if (el) el.focus();
+      }, 50);
+    }
+  };
+
+  const handleGoPrev = () => {
+    if (prevPractica) {
+      handleSelectPractica(prevPractica.n);
+    }
+  };
+
+  const handleGoNext = () => {
+    if (nextPractica) {
+      handleSelectPractica(nextPractica.n);
+    }
+  };
 
   const renderEstadoBadge = (estado: string) => {
     switch (estado) {
@@ -953,6 +1054,14 @@ export const FamiliasPracticasBlock: React.FC<{
         })}
       </div>
 
+      {/* Indicación de ayuda encima de la tabla */}
+      <div className="flex items-center gap-1.5 text-xs text-text-muted font-medium py-0.5">
+        <Info className="w-3.5 h-3.5 text-action shrink-0" />
+        <span>
+          Haz clic en una práctica para ver qué significa, cómo afecta al proyecto y cómo se hace
+        </span>
+      </div>
+
       {/* Tabla de prácticas */}
       <div className="overflow-x-auto rounded-lg border border-border">
         <table className="w-full text-left text-xs">
@@ -968,42 +1077,75 @@ export const FamiliasPracticasBlock: React.FC<{
           <tbody className="divide-y divide-border">
             {filteredPracticas.map((p) => {
               const isObligatoria = p.prioridad.toLowerCase() === 'obligatoria';
+              const isSelectedRow = selectedPracticaNum === p.n;
+
               return (
-                <tr key={p.n} className="hover:bg-surface-2/50 transition-colors">
-                  <td className="px-3.5 py-2.5 font-mono text-text-muted text-right tabular-nums">
+                <tr
+                  key={p.n}
+                  id={`ai-eng-practica-row-${p.n}`}
+                  tabIndex={0}
+                  role="button"
+                  aria-label={`Ver detalle de práctica ${p.n}: ${p.nombre}`}
+                  onClick={() => handleSelectPractica(p.n)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      handleSelectPractica(p.n);
+                    }
+                  }}
+                  className={cn(
+                    'cursor-pointer transition-colors outline-hidden align-middle',
+                    isSelectedRow
+                      ? 'bg-surface-2 font-medium'
+                      : 'hover:bg-surface-2/60'
+                  )}
+                >
+                  <td className="px-3.5 py-2.5 font-mono text-text-muted text-right tabular-nums align-middle">
                     {p.n}
                   </td>
-                  <td className="px-3.5 py-2.5 text-text">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className={cn(isObligatoria ? 'font-semibold' : 'font-normal')}>
-                        {p.nombre}
-                      </span>
-                      {isConLangfuse && p.langfuse_ayuda && (
-                        <span
-                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono font-medium border bg-surface-2"
-                          style={{
-                            color: 'var(--origen-framework)',
-                            borderColor: 'var(--origen-framework)',
-                          }}
-                        >
-                          Langfuse ayuda
+                  <td className="px-3.5 py-2.5 text-text align-middle">
+                    <div className="flex flex-col items-start gap-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-semibold text-text">
+                          {p.nombre}
                         </span>
-                      )}
+                        {isConLangfuse && p.langfuse_ayuda && (
+                          <span
+                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono font-medium border bg-surface-2"
+                            style={{
+                              color: 'var(--origen-framework)',
+                              borderColor: 'var(--origen-framework)',
+                            }}
+                          >
+                            Langfuse ayuda
+                          </span>
+                        )}
+                      </div>
+                      <AgentOpsReverseBadge
+                        agentops={p.agentops ?? generalData?.catalogoByN.get(p.n)?.agentops}
+                        isAiEngMode={true}
+                      />
                     </div>
                   </td>
-                  <td className="px-3.5 py-2.5 text-text-muted whitespace-nowrap">
+                  <td className="px-3.5 py-2.5 text-text-muted whitespace-nowrap align-middle">
                     {p.familia}
                   </td>
-                  <td className="px-3.5 py-2.5 whitespace-nowrap">
+                  <td className="px-3.5 py-2.5 whitespace-nowrap align-middle">
                     {isObligatoria ? (
-                      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-surface-2 border border-text/30 text-text">
+                      <span className="inline-block px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-text text-surface border border-text whitespace-nowrap">
+                        {p.prioridad}
+                      </span>
+                    ) : p.prioridad === 'Recomendada' ? (
+                      <span className="inline-block px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-surface text-text border border-border whitespace-nowrap">
                         {p.prioridad}
                       </span>
                     ) : (
-                      <span className="text-text-muted">{p.prioridad}</span>
+                      <span className="inline-block px-2.5 py-0.5 rounded-md text-[11px] font-medium bg-surface text-text-muted border border-dashed border-border whitespace-nowrap">
+                        {p.prioridad}
+                      </span>
                     )}
                   </td>
-                  <td className="px-3.5 py-2.5 whitespace-nowrap">
+                  <td className="px-3.5 py-2.5 whitespace-nowrap align-middle">
                     {renderEstadoBadge(p.estado)}
                   </td>
                 </tr>
@@ -1012,6 +1154,19 @@ export const FamiliasPracticasBlock: React.FC<{
           </tbody>
         </table>
       </div>
+
+      {/* Panel lateral compartido de detalle de práctica */}
+      {selectedPractica && enrichedDetail && (
+        <PracticaDetallePanel
+          practica={enrichedDetail}
+          onClose={handleClosePanel}
+          onPrev={handleGoPrev}
+          onNext={handleGoNext}
+          hasPrev={Boolean(prevPractica)}
+          hasNext={Boolean(nextPractica)}
+          showGeneralLink={true}
+        />
+      )}
     </div>
   );
 };

@@ -7,6 +7,7 @@ import {
   Bell,
   Building2,
   ChevronRight,
+  Compass,
 } from 'lucide-react';
 import { useDashboardStore, RouteId } from '../../store/useDashboardStore';
 import { cn } from '../../lib/utils';
@@ -50,8 +51,9 @@ export const AppHeader: React.FC = () => {
     avance: '16 · Avance',
     calidad: '17 · Calidad contra costo',
     eficiencia: '18 · Eficiencia',
-    practicas: '19 · Buenas prácticas',
-    'buenas-practicas': '19 · Buenas prácticas LLMOps',
+    practicas: '19 · LLMOps',
+    'buenas-practicas': '19 · LLMOps',
+    agentops: '20 · AgentOps',
     esfuerzo: 'Σ · Esfuerzo',
     workspaces: 'Workspaces',
     product: 'Product',
@@ -95,17 +97,27 @@ export const AppHeader: React.FC = () => {
 
         <div className="h-4 w-px bg-border md:hidden" />
 
+        {/* Retorno al Campus 3D (Vista General) */}
+        <a
+          href="http://localhost:5173/?concept=concept4&ir=general"
+          className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium text-text-muted hover:text-text hover:bg-surface-2 border border-border transition cursor-pointer"
+          title="Ver Campus 3D (Vista General: Sovereign Cyber-Foundry)"
+        >
+          <Compass className="w-3.5 h-3.5 text-action shrink-0" />
+          <span>Campus 3D</span>
+        </a>
+
         {/* Retorno a la Oficina 3D */}
         <a
           href="http://localhost:5173/?concept=oficina-ai"
-          className="hidden lg:flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium text-text-muted hover:text-text hover:bg-surface-2 border border-border transition cursor-pointer"
+          className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium text-text-muted hover:text-text hover:bg-surface-2 border border-border transition cursor-pointer"
           title="Regresar a la Oficina 3D interactiva"
         >
           <Building2 className="w-3.5 h-3.5 text-action shrink-0" />
           <span>Oficina 3D</span>
         </a>
 
-        {/* Migas de pan navegables */}
+        {/* Migas de pan navegables: idénticas en los dos modos (última en negrita, demás en gris) */}
         {isAiEngMode ? (
           <nav aria-label="Migas de pan" className="flex items-center gap-1.5 text-xs min-w-0">
             <button
@@ -123,7 +135,7 @@ export const AppHeader: React.FC = () => {
               AI Engineering
             </button>
             <ChevronRight className="w-3.5 h-3.5 text-text-faint shrink-0" />
-            <span className="text-text font-semibold truncate">
+            <span className="text-text font-bold truncate">
               {routeNames[activeRoute] || activeRoute}
             </span>
           </nav>

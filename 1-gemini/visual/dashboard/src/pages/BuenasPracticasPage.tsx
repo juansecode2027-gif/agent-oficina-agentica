@@ -1,14 +1,17 @@
-import React, { useEffect, useState, useMemo } from 'react';
+import React, { useEffect, useState, useMemo, useRef } from 'react';
 import {
   Search,
   ChevronDown,
   ChevronRight,
+  ChevronLeft,
   AlertTriangle,
   Info,
   FolderGit2,
   ShieldAlert,
   FileText,
   X,
+  CheckCircle2,
+  XCircle,
 } from 'lucide-react';
 import { useDashboardStore } from '../store/useDashboardStore';
 import {
@@ -20,6 +23,12 @@ import { SectionHeader } from '../components/common/SectionHeader';
 import { EmptyState } from '../components/common/EmptyState';
 import { getDepartmentDotColor } from '../lib/accents';
 import { cn } from '../lib/utils';
+import {
+  PracticaDetallePanel,
+  AgentOpsReverseBadge,
+  AgentOpsVinculoInverso,
+} from '../components/practicas/PracticaDetallePanel';
+import { BuenasPracticasTabSwitcher } from '../components/practicas/BuenasPracticasTabSwitcher';
 
 /* -------------------------------------------------------------------------- */
 /* Tipos del Contrato 19 · Buenas prácticas LLMOps (con campos ampliados)     */
@@ -35,6 +44,14 @@ export type EstadoPractica =
 
 export type EstadoGlobalDept = 'rojo' | 'amarillo' | 'verde' | 'sin-datos';
 
+export interface ExplicacionPractica {
+  tecnica: string;
+  sencilla: string;
+  si_se_cumple: string;
+  si_no_se_cumple: string;
+  como_se_hace?: string[] | null;
+}
+
 export interface CatalogoPracticaItem {
   n: number;
   nombre: string;
@@ -42,6 +59,8 @@ export interface CatalogoPracticaItem {
   corto: string;
   prioridad: 'Obligatoria' | 'Recomendada' | 'Según el proyecto' | string;
   por_que: string;
+  explicacion?: ExplicacionPractica | null;
+  agentops?: AgentOpsVinculoInverso | null;
 }
 
 export interface FamiliaCatalogoMeta {
@@ -282,7 +301,7 @@ export const PracticaEstadoBadge: React.FC<{ estado: EstadoPractica | string }> 
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-mono font-semibold border whitespace-nowrap select-none',
+        'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium border whitespace-nowrap select-none',
         meta.badgeClass
       )}
     >
@@ -329,6 +348,208 @@ export const GlobalEstadoBadge: React.FC<{
   }
 };
 
+/* -------------------------------------------------------------------------- */
+/* Paleta y tema por familia (Branding oficial DevMinus)                      */
+/* -------------------------------------------------------------------------- */
+
+export interface FamiliaTheme {
+  accent: string;
+  bg: string;
+  border: string;
+  badgeBg: string;
+}
+
+export function getFamiliaTheme(
+  nombreOrIndex: string | number,
+  isDark: boolean
+): FamiliaTheme {
+  const str = String(nombreOrIndex).toLowerCase();
+
+  // 1. Diseño y arquitectura (DevMinus Chart 1 - Blue)
+  if (str.includes('diseño') || str === '0') {
+    return isDark
+      ? {
+          accent: '#7ea6e8',
+          bg: 'rgba(126, 166, 232, 0.12)',
+          border: 'rgba(126, 166, 232, 0.35)',
+          badgeBg: 'rgba(126, 166, 232, 0.22)',
+        }
+      : {
+          accent: '#2554a5',
+          bg: 'rgba(60, 99, 166, 0.08)',
+          border: 'rgba(60, 99, 166, 0.3)',
+          badgeBg: 'rgba(60, 99, 166, 0.15)',
+        };
+  }
+
+  // 2. Prompts (DevMinus Action / Chart 2 - Orange)
+  if (str.includes('prompt') || str === '1') {
+    return isDark
+      ? {
+          accent: '#f26b3a',
+          bg: 'rgba(242, 107, 58, 0.12)',
+          border: 'rgba(242, 107, 58, 0.35)',
+          badgeBg: 'rgba(242, 107, 58, 0.22)',
+        }
+      : {
+          accent: '#c94413',
+          bg: 'rgba(224, 83, 31, 0.08)',
+          border: 'rgba(224, 83, 31, 0.3)',
+          badgeBg: 'rgba(224, 83, 31, 0.15)',
+        };
+  }
+
+  // 3. Evaluación (evals) (DevMinus State Ok - Emerald/Green)
+  if (str.includes('evalua') || str === '2') {
+    return isDark
+      ? {
+          accent: '#22c55e',
+          bg: 'rgba(34, 197, 94, 0.12)',
+          border: 'rgba(34, 197, 94, 0.35)',
+          badgeBg: 'rgba(34, 197, 94, 0.22)',
+        }
+      : {
+          accent: '#15803d',
+          bg: 'rgba(22, 163, 74, 0.08)',
+          border: 'rgba(22, 163, 74, 0.3)',
+          badgeBg: 'rgba(22, 163, 74, 0.15)',
+        };
+  }
+
+  // 4. Observabilidad y trazabilidad (DevMinus Chart 5 - Rose/Pink)
+  if (str.includes('observa') || str === '3') {
+    return isDark
+      ? {
+          accent: '#e58fb0',
+          bg: 'rgba(229, 143, 176, 0.12)',
+          border: 'rgba(229, 143, 176, 0.35)',
+          badgeBg: 'rgba(229, 143, 176, 0.22)',
+        }
+      : {
+          accent: '#9d365f',
+          bg: 'rgba(176, 69, 111, 0.08)',
+          border: 'rgba(176, 69, 111, 0.3)',
+          badgeBg: 'rgba(176, 69, 111, 0.15)',
+        };
+  }
+
+  // 5. Costos y rendimiento (DevMinus Amber/Gold)
+  if (str.includes('costo') || str === '4') {
+    return isDark
+      ? {
+          accent: '#fbbf24',
+          bg: 'rgba(251, 191, 36, 0.12)',
+          border: 'rgba(251, 191, 36, 0.35)',
+          badgeBg: 'rgba(251, 191, 36, 0.22)',
+        }
+      : {
+          accent: '#b45309',
+          bg: 'rgba(217, 119, 6, 0.08)',
+          border: 'rgba(217, 119, 6, 0.3)',
+          badgeBg: 'rgba(217, 119, 6, 0.15)',
+        };
+  }
+
+  // 6. Confiabilidad (DevMinus Chart 4 - Purple)
+  if (str.includes('confia') || str === '5') {
+    return isDark
+      ? {
+          accent: '#b8a1e0',
+          bg: 'rgba(184, 161, 224, 0.12)',
+          border: 'rgba(184, 161, 224, 0.35)',
+          badgeBg: 'rgba(184, 161, 224, 0.22)',
+        }
+      : {
+          accent: '#6b4f98',
+          bg: 'rgba(122, 92, 168, 0.08)',
+          border: 'rgba(122, 92, 168, 0.3)',
+          badgeBg: 'rgba(122, 92, 168, 0.15)',
+        };
+  }
+
+  // 7. Seguridad y guardrails (DevMinus State Error - Red)
+  if (str.includes('seguridad') || str === '6') {
+    return isDark
+      ? {
+          accent: '#f87171',
+          bg: 'rgba(248, 113, 113, 0.12)',
+          border: 'rgba(248, 113, 113, 0.35)',
+          badgeBg: 'rgba(248, 113, 113, 0.22)',
+        }
+      : {
+          accent: '#b91c1c',
+          bg: 'rgba(220, 38, 38, 0.08)',
+          border: 'rgba(220, 38, 38, 0.3)',
+          badgeBg: 'rgba(220, 38, 38, 0.15)',
+        };
+  }
+
+  // 8. RAG (recuperación de documentos) (DevMinus Chart 3 - Teal)
+  if (str.includes('rag') || str === '7') {
+    return isDark
+      ? {
+          accent: '#74bdb5',
+          bg: 'rgba(116, 189, 181, 0.12)',
+          border: 'rgba(116, 189, 181, 0.35)',
+          badgeBg: 'rgba(116, 189, 181, 0.22)',
+        }
+      : {
+          accent: '#23655f',
+          bg: 'rgba(44, 123, 116, 0.08)',
+          border: 'rgba(44, 123, 116, 0.3)',
+          badgeBg: 'rgba(44, 123, 116, 0.15)',
+        };
+  }
+
+  // 9. Despliegue y ciclo de vida (CI/CD) (DevMinus Cyan)
+  if (str.includes('despliegue') || str.includes('ci/cd') || str === '8') {
+    return isDark
+      ? {
+          accent: '#38bdf8',
+          bg: 'rgba(56, 189, 248, 0.12)',
+          border: 'rgba(56, 189, 248, 0.35)',
+          badgeBg: 'rgba(56, 189, 248, 0.22)',
+        }
+      : {
+          accent: '#0369a1',
+          bg: 'rgba(2, 132, 199, 0.08)',
+          border: 'rgba(2, 132, 199, 0.3)',
+          badgeBg: 'rgba(2, 132, 199, 0.15)',
+        };
+  }
+
+  // 10. Equipo y proceso (DevMinus Indigo)
+  if (str.includes('equipo') || str === '9') {
+    return isDark
+      ? {
+          accent: '#818cf8',
+          bg: 'rgba(129, 140, 248, 0.12)',
+          border: 'rgba(129, 140, 248, 0.35)',
+          badgeBg: 'rgba(129, 140, 248, 0.22)',
+        }
+      : {
+          accent: '#4338ca',
+          bg: 'rgba(79, 70, 229, 0.08)',
+          border: 'rgba(79, 70, 229, 0.3)',
+          badgeBg: 'rgba(79, 70, 229, 0.15)',
+        };
+  }
+
+  return isDark
+    ? {
+        accent: '#a1a1a1',
+        bg: 'rgba(161, 161, 161, 0.10)',
+        border: 'rgba(161, 161, 161, 0.35)',
+        badgeBg: 'rgba(161, 161, 161, 0.18)',
+      }
+    : {
+        accent: '#525252',
+        bg: 'rgba(82, 82, 82, 0.06)',
+        border: 'rgba(82, 82, 82, 0.25)',
+        badgeBg: 'rgba(82, 82, 82, 0.12)',
+      };
+}
+
 export const FrescuraBadge: React.FC<{
   frescura: FrescuraInfo | null | undefined;
   isNoAplica?: boolean;
@@ -360,7 +581,7 @@ export const FrescuraBadge: React.FC<{
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold border whitespace-nowrap',
+        'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium border whitespace-nowrap',
         cls
       )}
     >
@@ -437,6 +658,16 @@ function formatVariacionPuntos(variacion: number | null | undefined): {
 function capitalizeText(s: string | null | undefined): string {
   if (!s) return '—';
   return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
+function parsePasoComoSeHace(raw: string): { texto: string; tag: string | null } {
+  if (!raw || typeof raw !== 'string') return { texto: '', tag: null };
+  const trimmed = raw.trim();
+  const match = trimmed.match(/^(.*?)(?:\s*\(([^()]+)\))?\s*$/);
+  if (!match || !match[2]) {
+    return { texto: trimmed, tag: null };
+  }
+  return { texto: match[1].trim(), tag: match[2].trim() };
 }
 
 const PRIORIDAD_RANK: Record<string, number> = {
@@ -534,6 +765,7 @@ export const BuenasPracticasPage: React.FC = () => {
     departamento: storeDept,
     setDepartamento: setStoreDept,
   } = useDashboardStore();
+  const isDark = modo === 'oscuro';
 
   const [data, setData] = useState<SectionPayload<BloquesBuenasPracticas> | null>(
     null
@@ -549,6 +781,7 @@ export const BuenasPracticasPage: React.FC = () => {
         tab: 'departamentos' as ActiveTab,
         enfoque: null as EnfoqueMode,
         dept: 'ai-engineering',
+        practica: null as number | null,
       };
     }
     const sp = new URLSearchParams(window.location.search);
@@ -562,9 +795,13 @@ export const BuenasPracticasPage: React.FC = () => {
 
     const deptParam = sp.get('departamento') || storeDept || 'ai-engineering';
     const tabParam = (sp.get('tab') || '').toLowerCase();
+    const rawPractica = sp.get('practica');
+    const practica = rawPractica ? parseInt(rawPractica, 10) : null;
 
     let tab: ActiveTab = 'departamentos';
-    if (enfoque === 'puerta') {
+    if (practica !== null && !isNaN(practica)) {
+      tab = 'detalle';
+    } else if (enfoque === 'puerta') {
       tab = 'detalle';
     } else if (enfoque === 'vigilar') {
       tab = 'departamentos';
@@ -578,7 +815,12 @@ export const BuenasPracticasPage: React.FC = () => {
       tab = 'detalle';
     }
 
-    return { tab, enfoque, dept: deptParam };
+    return {
+      tab,
+      enfoque,
+      dept: deptParam,
+      practica: practica && !isNaN(practica) ? practica : null,
+    };
   }, []);
 
   const [activeTab, setActiveTab] = useState<ActiveTab>(initialUrlState.tab);
@@ -607,8 +849,13 @@ export const BuenasPracticasPage: React.FC = () => {
     Record<string, boolean>
   >({});
   const [selectedPracticaNum, setSelectedPracticaNum] = useState<number | null>(
-    40
+    initialUrlState.practica
   );
+
+  // Referencias para accesibilidad y retorno de foco
+  const panelRef = useRef<HTMLElement | null>(null);
+  const closeBtnRef = useRef<HTMLButtonElement | null>(null);
+  const lastActiveRowRef = useRef<string | null>(null);
 
   useEffect(() => {
     let mounted = true;
@@ -640,6 +887,17 @@ export const BuenasPracticasPage: React.FC = () => {
         setEnfoque('vigilar');
         setActiveTab('departamentos');
       }
+
+      const rawP = sp.get('practica');
+      if (rawP) {
+        const pNum = parseInt(rawP, 10);
+        if (!isNaN(pNum)) {
+          setSelectedPracticaNum(pNum);
+          setActiveTab('detalle');
+        }
+      } else {
+        setSelectedPracticaNum(null);
+      }
     };
     window.addEventListener('popstate', syncFromLocation);
     return () => window.removeEventListener('popstate', syncFromLocation);
@@ -661,6 +919,8 @@ export const BuenasPracticasPage: React.FC = () => {
       } else {
         url.searchParams.delete('departamento');
         setStoreDept(null);
+        url.searchParams.delete('practica');
+        setSelectedPracticaNum(null);
       }
       window.history.replaceState({}, '', url.toString());
     }
@@ -686,6 +946,60 @@ export const BuenasPracticasPage: React.FC = () => {
       window.history.replaceState({}, '', url.toString());
     }
   };
+
+  // Abrir y cerrar el panel lateral con sincronización de URL y foco
+  const handleOpenPanel = (num: number) => {
+    lastActiveRowRef.current = `practica-row-${num}`;
+    setSelectedPracticaNum(num);
+    if (typeof window !== 'undefined') {
+      const url = new URL(window.location.href);
+      url.searchParams.set('practica', String(num));
+      window.history.pushState({}, '', url.toString());
+    }
+  };
+
+  const handleClosePanel = () => {
+    const prevNum = selectedPracticaNum;
+    const targetRowId =
+      lastActiveRowRef.current || (prevNum ? `practica-row-${prevNum}` : null);
+    setSelectedPracticaNum(null);
+    if (typeof window !== 'undefined') {
+      const url = new URL(window.location.href);
+      url.searchParams.delete('practica');
+      window.history.replaceState({}, '', url.toString());
+    }
+    if (targetRowId) {
+      setTimeout(() => {
+        const el = document.getElementById(targetRowId);
+        if (el) el.focus();
+      }, 50);
+    }
+  };
+
+  // Teclado: Escape cierra el panel lateral
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && selectedPracticaNum !== null) {
+        handleClosePanel();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [selectedPracticaNum]);
+
+  // Foco inicial al botón de cerrar o al panel al abrirse
+  useEffect(() => {
+    if (selectedPracticaNum !== null) {
+      const t = setTimeout(() => {
+        if (closeBtnRef.current) {
+          closeBtnRef.current.focus();
+        } else if (panelRef.current) {
+          panelRef.current.focus();
+        }
+      }, 50);
+      return () => clearTimeout(t);
+    }
+  }, [selectedPracticaNum]);
 
   // Mapa rápido del catálogo por número `n` (1..63)
   const catalogoMap = useMemo(() => {
@@ -779,6 +1093,8 @@ export const BuenasPracticasPage: React.FC = () => {
         corto: cat?.corto || cat?.familia || 'General',
         prioridad: cat?.prioridad || 'Recomendada',
         por_que: cat?.por_que || '',
+        explicacion: cat?.explicacion ?? null,
+        agentops: cat?.agentops ?? null,
         fecha_revision: fechaRevision,
         frescura,
         evidencia,
@@ -876,15 +1192,50 @@ export const BuenasPracticasPage: React.FC = () => {
   // Práctica seleccionada para el panel lateral de detalle
   const selectedPracticaDetail = useMemo(() => {
     if (selectedPracticaNum === null) return null;
-    return (
-      mergedPracticas.find((p) => p.n === selectedPracticaNum) ||
-      filteredPracticas[0] ||
-      null
-    );
-  }, [mergedPracticas, filteredPracticas, selectedPracticaNum]);
+    return mergedPracticas.find((p) => p.n === selectedPracticaNum) || null;
+  }, [mergedPracticas, selectedPracticaNum]);
+
+  // Navegación Anterior / Siguiente entre prácticas filtradas visibles
+  const currentPracticaIndex = useMemo(() => {
+    if (selectedPracticaNum === null) return -1;
+    return filteredPracticas.findIndex((p) => p.n === selectedPracticaNum);
+  }, [filteredPracticas, selectedPracticaNum]);
+
+  const prevPractica = useMemo(() => {
+    if (currentPracticaIndex > 0) {
+      return filteredPracticas[currentPracticaIndex - 1];
+    }
+    return null;
+  }, [filteredPracticas, currentPracticaIndex]);
+
+  const nextPractica = useMemo(() => {
+    if (
+      currentPracticaIndex >= 0 &&
+      currentPracticaIndex < filteredPracticas.length - 1
+    ) {
+      return filteredPracticas[currentPracticaIndex + 1];
+    }
+    return null;
+  }, [filteredPracticas, currentPracticaIndex]);
+
+  const handleGoPrev = () => {
+    if (prevPractica) {
+      handleOpenPanel(prevPractica.n);
+      const rowEl = document.getElementById(`practica-row-${prevPractica.n}`);
+      if (rowEl) rowEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  };
+
+  const handleGoNext = () => {
+    if (nextPractica) {
+      handleOpenPanel(nextPractica.n);
+      const rowEl = document.getElementById(`practica-row-${nextPractica.n}`);
+      if (rowEl) rowEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  };
 
   const handleJumpToPractica = (num: number) => {
-    setSelectedPracticaNum(num);
+    handleOpenPanel(num);
     const target = mergedPracticas.find((p) => p.n === num);
     if (target) {
       setCollapsedFamilies((prev) => ({ ...prev, [target.familia]: false }));
@@ -977,10 +1328,10 @@ export const BuenasPracticasPage: React.FC = () => {
   // Chip reusable (réplica de .chip de la referencia adaptada a los tokens del tema)
   const chipClass = (isActive: boolean) =>
     cn(
-      'min-h-[34px] px-3 py-1 rounded-full border text-xs font-medium transition-colors cursor-pointer whitespace-nowrap select-none',
+      'px-2.5 py-0.5 rounded-full border text-[11px] font-medium transition-colors cursor-pointer whitespace-nowrap select-none',
       isActive
-        ? 'bg-action border-action text-white font-semibold'
-        : 'bg-surface border-border text-text hover:bg-surface-2 hover:border-text-muted'
+        ? 'bg-action border-action text-white font-semibold shadow-2xs'
+        : 'bg-surface border-border text-text-muted hover:text-text hover:bg-surface-2'
     );
 
   // Calcular advertencias para un departamento si no viene precalculado
@@ -996,11 +1347,18 @@ export const BuenasPracticasPage: React.FC = () => {
 
   return (
     <div className="space-y-6 pb-10">
+      <BuenasPracticasTabSwitcher
+        activeTab="llmops"
+        isAiEngMode={false}
+        llmopsSubtitle={`${departamentos.filter((d) => d.estado === 'medido').length} de ${departamentos.length} departamentos medidos · catálogo de 63 prácticas`}
+        agentopsSubtitle="16 prácticas para operar agentes que deciden y actúan · 8 compartidas con LLMOps"
+      />
+
       {/* 1. Encabezado Oficial */}
       <SectionHeader
         routeId="buenas-practicas"
         numero={19}
-        titulo={displayTitle}
+        titulo="LLMOps"
         pregunta={data.pregunta}
         ejemplo={data.ejemplo}
         estadoDatos={data.estado_datos}
@@ -1872,102 +2230,102 @@ export const BuenasPracticasPage: React.FC = () => {
                   </div>
                 )}
 
-              {/* Tabla «Prácticas por familia» + Panel de detalle a la derecha */}
-              <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-                {/* Columna Izquierda (8 cols): Filtros por chips y Tabla de 10 columnas con N° y Práctica fijos */}
-                <div className="xl:col-span-8 rounded-xl border border-border bg-surface overflow-hidden">
-                  {/* Cabecera sobre la tabla: buscador, Solo problemas, Limpiar filtros, chips de Familia, Prioridad, Verificación y Mostrando X de 63 prácticas */}
-                  <div className="p-4 border-b border-border space-y-3">
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                      <h3 className="text-base font-bold text-text">
+              {/* Tabla «Prácticas por familia» a ancho completo 12/12 */}
+              <div className="w-full rounded-xl border border-border bg-surface overflow-hidden">
+                {/* Bloque compacto de filtros con «Mostrando X de N» a la derecha */}
+                <div className="p-3.5 border-b border-border space-y-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-3">
+                      <h3 className="text-sm sm:text-base font-bold text-text">
                         Prácticas por familia
                       </h3>
-
-                      <div className="flex flex-wrap items-center gap-2">
-                        <label className="flex items-center gap-2">
-                          <span className="text-xs font-semibold text-text-muted">
-                            Buscar
-                          </span>
-                          <div className="relative">
-                            <Search className="w-3.5 h-3.5 text-text-faint absolute left-3 top-1/2 -translate-y-1/2" />
-                            <input
-                              type="search"
-                              value={practicaSearch}
-                              onChange={(e) =>
-                                setPracticaSearch(e.target.value)
-                              }
-                              placeholder="N° o nombre"
-                              aria-label="Buscar práctica por número o nombre"
-                              className="h-9 pl-8 pr-3 rounded-lg bg-surface-2 border border-border text-xs text-text placeholder:text-text-faint focus:outline-hidden focus:ring-2 focus:ring-action w-44 sm:w-52"
-                            />
-                          </div>
-                        </label>
-
-                        <button
-                          type="button"
-                          aria-pressed={soloProblemas}
-                          onClick={() => setSoloProblemas(!soloProblemas)}
-                          className={chipClass(soloProblemas)}
-                        >
-                          Solo problemas
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setPracticaSearch('');
-                            setFamiliaFilter('todas');
-                            setPrioridadFilter('todas');
-                            setPracticaEstadoFilter('todos');
-                            setCompruebaFilter('todas');
-                            setSoloProblemas(false);
-                          }}
-                          className={chipClass(false)}
-                        >
-                          Limpiar filtros
-                        </button>
-                      </div>
+                      <span className="hidden md:inline-flex items-center gap-1 text-xs text-text-muted">
+                        <Info className="w-3.5 h-3.5 text-text-muted shrink-0" />
+                        <span>Haz clic en una práctica para ver qué significa y cómo afecta al proyecto</span>
+                      </span>
                     </div>
 
-                    {/* Chips de Familia */}
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="text-xs font-semibold text-text-muted min-w-[82px]">
-                        Familia
-                      </span>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <div className="relative">
+                        <Search className="w-3.5 h-3.5 text-text-faint absolute left-2.5 top-1/2 -translate-y-1/2" />
+                        <input
+                          type="search"
+                          value={practicaSearch}
+                          onChange={(e) => setPracticaSearch(e.target.value)}
+                          placeholder="Buscar N° o nombre..."
+                          aria-label="Buscar práctica por número o nombre"
+                          className="h-8 pl-8 pr-2.5 rounded-lg bg-surface-2 border border-border text-xs text-text placeholder:text-text-faint focus:outline-hidden focus:ring-1 focus:ring-action w-40 sm:w-48"
+                        />
+                      </div>
+
                       <button
                         type="button"
-                        aria-pressed={familiaFilter === 'todas'}
-                        onClick={() => setFamiliaFilter('todas')}
-                        className={chipClass(familiaFilter === 'todas')}
+                        aria-pressed={soloProblemas}
+                        onClick={() => setSoloProblemas(!soloProblemas)}
+                        className={chipClass(soloProblemas)}
                       >
-                        Todas
+                        Solo problemas
                       </button>
-                      {familias.map((f) => (
-                        <button
-                          key={f.nombre}
-                          type="button"
-                          aria-pressed={familiaFilter === f.nombre}
-                          onClick={() => setFamiliaFilter(f.nombre)}
-                          className={chipClass(familiaFilter === f.nombre)}
-                        >
-                          {f.corto}
-                        </button>
-                      ))}
-                    </div>
 
-                    {/* Chips de Prioridad */}
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="text-xs font-semibold text-text-muted min-w-[82px]">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setPracticaSearch('');
+                          setFamiliaFilter('todas');
+                          setPrioridadFilter('todas');
+                          setPracticaEstadoFilter('todos');
+                          setCompruebaFilter('todas');
+                          setSoloProblemas(false);
+                        }}
+                        className={chipClass(false)}
+                      >
+                        Limpiar filtros
+                      </button>
+
+                      <span className="text-xs text-text-muted font-mono ml-1 whitespace-nowrap">
+                        Mostrando <strong className="text-text">{filteredPracticas.length}</strong> de{' '}
+                        <strong className="text-text">{mergedPracticas.length || 63}</strong>
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Chips de Familia */}
+                  <div className="flex flex-wrap items-center gap-1">
+                    <span className="text-xs font-medium text-text-muted min-w-[78px]">
+                      Familia
+                    </span>
+                    <button
+                      type="button"
+                      aria-pressed={familiaFilter === 'todas'}
+                      onClick={() => setFamiliaFilter('todas')}
+                      className={chipClass(familiaFilter === 'todas')}
+                    >
+                      Todas
+                    </button>
+                    {familias.map((f) => (
+                      <button
+                        key={f.nombre}
+                        type="button"
+                        aria-pressed={familiaFilter === f.nombre}
+                        onClick={() => setFamiliaFilter(f.nombre)}
+                        className={chipClass(familiaFilter === f.nombre)}
+                      >
+                        {f.corto}
+                      </button>
+                    ))}
+                  </div>
+
+                  {/* Chips de Prioridad y Verificación */}
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center gap-1">
+                      <span className="text-xs font-medium text-text-muted min-w-[78px]">
                         Prioridad
                       </span>
                       {[
                         { id: 'todas', label: 'Todas' },
                         { id: 'Obligatoria', label: 'Obligatoria' },
                         { id: 'Recomendada', label: 'Recomendada' },
-                        {
-                          id: 'Según el proyecto',
-                          label: 'Según el proyecto',
-                        },
+                        { id: 'Según el proyecto', label: 'Según el proyecto' },
                       ].map((c) => (
                         <button
                           key={c.id}
@@ -1981,9 +2339,8 @@ export const BuenasPracticasPage: React.FC = () => {
                       ))}
                     </div>
 
-                    {/* Chips de Verificación (como_se_comprueba) */}
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="text-xs font-semibold text-text-muted min-w-[82px]">
+                    <div className="flex flex-wrap items-center gap-1">
+                      <span className="text-xs font-medium text-text-muted mr-1">
                         Verificación
                       </span>
                       <button
@@ -2006,410 +2363,242 @@ export const BuenasPracticasPage: React.FC = () => {
                         </button>
                       ))}
                     </div>
-
-                    {/* Contador «Mostrando X de 63 prácticas» */}
-                    <div className="text-xs text-text-muted pt-0.5">
-                      Mostrando {filteredPracticas.length} de{' '}
-                      {mergedPracticas.length || 63} prácticas · ordenadas por
-                      familia y prioridad
-                    </div>
-                  </div>
-
-                  {/* Contenedor con desplazamiento horizontal dentro de su caja y N° + Práctica fijos */}
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-left text-xs min-w-[1480px] border-collapse">
-                      <thead className="bg-surface-2 text-text-muted border-b border-border text-[11px] uppercase tracking-wider">
-                        <tr>
-                          <th className="sticky left-0 z-20 bg-surface-2 w-[48px] min-w-[48px] max-w-[48px] px-3 py-2.5 font-bold text-right">
-                            N°
-                          </th>
-                          <th className="sticky left-[48px] z-20 bg-surface-2 w-[260px] min-w-[260px] max-w-[260px] px-3.5 py-2.5 font-bold border-r border-border">
-                            Práctica
-                          </th>
-                          <th className="px-3.5 py-2.5 font-bold">Prioridad</th>
-                          <th className="px-3.5 py-2.5 font-bold">
-                            Verificación
-                          </th>
-                          <th className="px-3.5 py-2.5 font-bold">Estado</th>
-                          <th className="px-3.5 py-2.5 font-bold">
-                            Último escaneo
-                          </th>
-                          <th className="px-3.5 py-2.5 font-bold">Frescura</th>
-                          <th className="px-3.5 py-2.5 font-bold min-w-[220px]">
-                            Evidencia
-                          </th>
-                          <th className="px-3.5 py-2.5 font-bold">
-                            Excepción (vence)
-                          </th>
-                          <th className="px-3.5 py-2.5 font-bold min-w-[210px]">
-                            Último cambio
-                          </th>
-                        </tr>
-                      </thead>
-
-                      <tbody className="divide-y divide-border">
-                        {activeEvaluacion.familias.map((famMeta, famIdx) => {
-                          const famPracticas = filteredPracticas
-                            .filter(
-                              (p) =>
-                                p.familia === famMeta.nombre ||
-                                p.corto === famMeta.corto
-                            )
-                            .sort((a, b) => {
-                              const ra = PRIORIDAD_RANK[a.prioridad] ?? 9;
-                              const rb = PRIORIDAD_RANK[b.prioridad] ?? 9;
-                              if (ra !== rb) return ra - rb;
-                              return a.n - b.n;
-                            });
-
-                          if (
-                            famPracticas.length === 0 &&
-                            (familiaFilter !== 'todas' ||
-                              practicaEstadoFilter !== 'todos' ||
-                              prioridadFilter !== 'todas' ||
-                              compruebaFilter !== 'todas' ||
-                              soloProblemas ||
-                              practicaSearch.trim())
-                          ) {
-                            return null;
-                          }
-
-                          const isCollapsed = Boolean(
-                            collapsedFamilies[famMeta.nombre]
-                          );
-                          const hasFail = famMeta.falla > 0;
-                          const hasParcial = famMeta.parcial > 0;
-                          const hasPend = (famMeta.pendiente || 0) > 0;
-                          const hasExc = (famMeta.excepcion || 0) > 0;
-                          const sinProblemas =
-                            !hasFail && !hasParcial && !hasPend && !hasExc;
-
-                          return (
-                            <React.Fragment key={famMeta.nombre}>
-                              {/* Encabezado de cada familia: número y nombre, cantidad de prácticas y píldoras «N en falla», «N parciales» o «Sin problemas» */}
-                              <tr className="bg-surface-2/80 border-y border-border">
-                                <td colSpan={10} className="p-0">
-                                  <div className="sticky left-0 w-fit px-3.5 py-2.5 flex flex-wrap items-center gap-2.5">
-                                    <button
-                                      type="button"
-                                      aria-expanded={!isCollapsed}
-                                      onClick={() =>
-                                        setCollapsedFamilies((prev) => ({
-                                          ...prev,
-                                          [famMeta.nombre]:
-                                            !prev[famMeta.nombre],
-                                        }))
-                                      }
-                                      className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-text hover:text-action transition-colors cursor-pointer"
-                                    >
-                                      {isCollapsed ? (
-                                        <ChevronRight className="w-4 h-4 text-text-muted shrink-0" />
-                                      ) : (
-                                        <ChevronDown className="w-4 h-4 text-text-muted shrink-0" />
-                                      )}
-                                      <span>
-                                        {famIdx + 1}. {famMeta.nombre}
-                                      </span>
-                                    </button>
-
-                                    <span className="text-xs text-text-muted font-mono">
-                                      {famMeta.total} prácticas
-                                    </span>
-
-                                    {hasFail && (
-                                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-red-500/15 text-red-700 dark:text-red-300 border border-red-500/35">
-                                        <span aria-hidden="true">✕</span>
-                                        <span>{famMeta.falla} en falla</span>
-                                      </span>
-                                    )}
-
-                                    {hasParcial && (
-                                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/35">
-                                        <span aria-hidden="true">◐</span>
-                                        <span>{famMeta.parcial} parciales</span>
-                                      </span>
-                                    )}
-
-                                    {hasPend && (
-                                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-500/35">
-                                        <span aria-hidden="true">○</span>
-                                        <span>
-                                          {famMeta.pendiente} pendientes
-                                        </span>
-                                      </span>
-                                    )}
-
-                                    {hasExc && (
-                                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-purple-500/15 text-purple-700 dark:text-purple-300 border border-purple-500/35">
-                                        <span aria-hidden="true">◇</span>
-                                        <span>
-                                          {famMeta.excepcion} excepciones
-                                        </span>
-                                      </span>
-                                    )}
-
-                                    {sinProblemas && (
-                                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/35">
-                                        <span aria-hidden="true">✓</span>
-                                        <span>Sin problemas</span>
-                                      </span>
-                                    )}
-                                  </div>
-                                </td>
-                              </tr>
-
-                              {!isCollapsed &&
-                                famPracticas.map((p) => {
-                                  const isSelectedRow =
-                                    selectedPracticaDetail?.n === p.n;
-                                  const isNa = p.estado === 'no-aplica';
-                                  const stickyBg = isSelectedRow
-                                    ? 'bg-surface-2'
-                                    : 'bg-surface group-hover:bg-surface-2';
-
-                                  const excText = p.excepcion
-                                    ? `${
-                                        p.excepcion.responsable ||
-                                        p.excepcion.aprobada_por ||
-                                        ''
-                                      }${
-                                        p.excepcion.vence
-                                          ? ` · ${p.excepcion.vence}`
-                                          : ''
-                                      }`.replace(/^ · /, '')
-                                    : '—';
-
-                                  return (
-                                    <tr
-                                      key={p.n}
-                                      id={`practica-row-${p.n}`}
-                                      onClick={() => setSelectedPracticaNum(p.n)}
-                                      className={cn(
-                                        'group transition-colors cursor-pointer',
-                                        isSelectedRow
-                                          ? 'bg-surface-2'
-                                          : 'hover:bg-surface-2/60'
-                                      )}
-                                    >
-                                      {/* 1. N° (Fijo) */}
-                                      <td
-                                        className={cn(
-                                          'sticky left-0 z-10 w-[48px] min-w-[48px] max-w-[48px] px-3 py-2.5 font-mono font-bold text-right text-text tabular-nums transition-colors',
-                                          stickyBg
-                                        )}
-                                      >
-                                        {p.n}
-                                      </td>
-
-                                      {/* 2. Práctica (Fijo) */}
-                                      <td
-                                        className={cn(
-                                          'sticky left-[48px] z-10 w-[260px] min-w-[260px] max-w-[260px] px-3.5 py-2.5 border-r border-border transition-colors',
-                                          stickyBg
-                                        )}
-                                      >
-                                        <button
-                                          type="button"
-                                          onClick={(e) => {
-                                            e.stopPropagation();
-                                            setSelectedPracticaNum(p.n);
-                                          }}
-                                          className="text-left font-medium text-text hover:text-action hover:underline cursor-pointer leading-snug"
-                                        >
-                                          {p.nombre}
-                                        </button>
-                                      </td>
-
-                                      {/* 3. Prioridad */}
-                                      <td className="px-3.5 py-2.5 whitespace-nowrap">
-                                        <PrioridadBadge
-                                          prioridad={p.prioridad}
-                                        />
-                                      </td>
-
-                                      {/* 4. Verificación (como_se_comprueba) */}
-                                      <td className="px-3.5 py-2.5 text-text-muted whitespace-nowrap">
-                                        {p.como_se_comprueba
-                                          ? capitalizeText(p.como_se_comprueba)
-                                          : '—'}
-                                      </td>
-
-                                      {/* 5. Estado */}
-                                      <td className="px-3.5 py-2.5 whitespace-nowrap">
-                                        <PracticaEstadoBadge
-                                          estado={p.estado}
-                                        />
-                                      </td>
-
-                                      {/* 6. Último escaneo (fecha_revision) */}
-                                      <td className="px-3.5 py-2.5 font-mono text-text whitespace-nowrap">
-                                        {p.fecha_revision || '—'}
-                                      </td>
-
-                                      {/* 7. Frescura (frescura.etiqueta) */}
-                                      <td className="px-3.5 py-2.5 whitespace-nowrap">
-                                        <FrescuraBadge
-                                          frescura={p.frescura}
-                                          isNoAplica={isNa}
-                                        />
-                                      </td>
-
-                                      {/* 8. Evidencia (recortada; completa al pasar el cursor y en el panel) */}
-                                      <td
-                                        className="px-3.5 py-2.5 text-text-muted max-w-[230px] truncate"
-                                        title={p.evidencia || p.detalle || '—'}
-                                      >
-                                        {p.evidencia || '—'}
-                                      </td>
-
-                                      {/* 9. Excepción (vence) */}
-                                      <td className="px-3.5 py-2.5 font-mono text-text-muted whitespace-nowrap">
-                                        {excText}
-                                      </td>
-
-                                      {/* 10. Último cambio (null = «sin cambios desde la primera medición») */}
-                                      <td className="px-3.5 py-2.5 text-text-muted whitespace-nowrap">
-                                        {p.ultimo_cambio ||
-                                          'sin cambios desde la primera medición'}
-                                      </td>
-                                    </tr>
-                                  );
-                                })}
-                            </React.Fragment>
-                          );
-                        })}
-                      </tbody>
-                    </table>
                   </div>
                 </div>
 
-                {/* Columna Derecha (4 cols): Panel de detalle de la práctica (sin botón de confirmación manual ni «Dónde se guarda») */}
-                <aside className="xl:col-span-4 xl:sticky xl:top-20 rounded-xl border border-border bg-surface p-5 space-y-4">
-                  {selectedPracticaDetail ? (
-                    <>
-                      <div className="flex items-start justify-between gap-2 pb-3 border-b border-border">
-                        <span className="font-mono text-xs font-bold text-text">
-                          Práctica {selectedPracticaDetail.n} ·{' '}
-                          {selectedPracticaDetail.corto}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => setSelectedPracticaNum(null)}
-                          className="px-2.5 py-1 rounded-full border border-border bg-surface-2 text-xs text-text-muted hover:text-text cursor-pointer"
-                          aria-label="Cerrar detalle"
-                        >
-                          Cerrar
-                        </button>
-                      </div>
+                {/* Tabla sin desborde a 1440 px; desplazamiento horizontal solo en pantallas pequeñas */}
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs border-collapse">
+                    <thead className="bg-surface-2 text-text-muted border-b border-border text-[11px] uppercase tracking-wider">
+                      <tr>
+                        <th className="w-11 px-3 py-2.5 font-semibold text-right">N°</th>
+                        <th className="px-3.5 py-2.5 font-semibold">Práctica</th>
+                        <th className="px-3 py-2.5 font-semibold">Prioridad</th>
+                        <th className="px-3 py-2.5 font-semibold">Verificación</th>
+                        <th className="px-3 py-2.5 font-semibold">Estado</th>
+                        <th className="px-3 py-2.5 font-semibold">Frescura</th>
+                        <th className="px-3.5 py-2.5 font-semibold">Evidencia</th>
+                      </tr>
+                    </thead>
 
-                      <h3 className="text-base sm:text-lg font-bold text-text leading-snug">
-                        {selectedPracticaDetail.nombre}
-                      </h3>
+                    <tbody className="divide-y divide-border">
+                      {activeEvaluacion.familias.map((famMeta, famIdx) => {
+                        const famPracticas = filteredPracticas
+                          .filter(
+                            (p) =>
+                              p.familia === famMeta.nombre ||
+                              p.corto === famMeta.corto
+                          )
+                          .sort((a, b) => {
+                            const ra = PRIORIDAD_RANK[a.prioridad] ?? 9;
+                            const rb = PRIORIDAD_RANK[b.prioridad] ?? 9;
+                            if (ra !== rb) return ra - rb;
+                            return a.n - b.n;
+                          });
 
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <PrioridadBadge
-                          prioridad={selectedPracticaDetail.prioridad}
-                        />
-                        <PracticaEstadoBadge
-                          estado={selectedPracticaDetail.estado}
-                        />
-                        <FrescuraBadge
-                          frescura={selectedPracticaDetail.frescura}
-                          isNoAplica={
-                            selectedPracticaDetail.estado === 'no-aplica'
-                          }
-                        />
-                      </div>
+                        if (
+                          famPracticas.length === 0 &&
+                          (familiaFilter !== 'todas' ||
+                            practicaEstadoFilter !== 'todos' ||
+                            prioridadFilter !== 'todas' ||
+                            compruebaFilter !== 'todas' ||
+                            soloProblemas ||
+                            practicaSearch.trim())
+                        ) {
+                          return null;
+                        }
 
-                      {/* Qué hay o qué falta (detalle) */}
-                      {selectedPracticaDetail.detalle && (
-                        <div
-                          className={cn(
-                            'p-3 rounded-lg border text-xs leading-relaxed',
-                            selectedPracticaDetail.estado === 'falla'
-                              ? 'bg-red-500/10 border-red-500/35 text-red-800 dark:text-red-200'
-                              : selectedPracticaDetail.estado === 'parcial'
-                              ? 'bg-amber-500/10 border-amber-500/35 text-amber-800 dark:text-amber-200'
-                              : 'bg-surface-2/60 border-border text-text'
-                          )}
-                        >
-                          <b className="font-semibold">
-                            Qué hay o qué falta:
-                          </b>{' '}
-                          {selectedPracticaDetail.detalle}
-                        </div>
-                      )}
+                        const isCollapsed = Boolean(
+                          collapsedFamilies[famMeta.nombre]
+                        );
+                        const hasFail = famMeta.falla > 0;
+                        const hasParcial = famMeta.parcial > 0;
+                        const hasPend = (famMeta.pendiente || 0) > 0;
+                        const hasExc = (famMeta.excepcion || 0) > 0;
+                        const sinProblemas =
+                          !hasFail && !hasParcial && !hasPend && !hasExc;
+                        const famTheme = getFamiliaTheme(famMeta.nombre || famIdx, isDark);
 
-                      {/* Excepción si la hay */}
-                      {selectedPracticaDetail.excepcion && (
-                        <div className="p-3 rounded-lg border border-purple-500/35 bg-purple-500/10 text-purple-900 dark:text-purple-200 text-xs leading-relaxed">
-                          <b>Excepción vigente:</b>{' '}
-                          {selectedPracticaDetail.excepcion.razon ||
-                            selectedPracticaDetail.excepcion.motivo ||
-                            '—'}
-                          {(selectedPracticaDetail.excepcion.responsable ||
-                            selectedPracticaDetail.excepcion.aprobada_por) &&
-                            ` · Responsable: ${
-                              selectedPracticaDetail.excepcion.responsable ||
-                              selectedPracticaDetail.excepcion.aprobada_por
-                            }`}
-                          {selectedPracticaDetail.excepcion.vence &&
-                            ` · Vence ${selectedPracticaDetail.excepcion.vence}`}
-                        </div>
-                      )}
+                        return (
+                          <React.Fragment key={famMeta.nombre}>
+                            {/* Encabezado de familia unificado: número con color, filete fino, nombre, conteo y píldoras en una sola línea */}
+                            <tr
+                              className="bg-surface-2/60 border-y border-border transition-colors"
+                              style={{
+                                borderLeft: `3px solid ${famTheme.accent}`,
+                              }}
+                            >
+                              <td colSpan={7} className="px-3.5 py-2">
+                                <div className="flex items-center gap-2.5 whitespace-nowrap">
+                                  <button
+                                    type="button"
+                                    aria-expanded={!isCollapsed}
+                                    onClick={() =>
+                                      setCollapsedFamilies((prev) => ({
+                                        ...prev,
+                                        [famMeta.nombre]: !prev[famMeta.nombre],
+                                      }))
+                                    }
+                                    className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-text cursor-pointer"
+                                  >
+                                    {isCollapsed ? (
+                                      <ChevronRight className="w-4 h-4 text-text-muted shrink-0" />
+                                    ) : (
+                                      <ChevronDown className="w-4 h-4 text-text-muted shrink-0" />
+                                    )}
+                                    <span
+                                      className="px-1.5 py-0.5 rounded font-mono text-[11px] font-bold border"
+                                      style={{
+                                        backgroundColor: famTheme.badgeBg,
+                                        color: famTheme.accent,
+                                        borderColor: famTheme.border,
+                                      }}
+                                    >
+                                      {famIdx + 1}
+                                    </span>
+                                    <span className="font-bold text-xs sm:text-sm text-text">
+                                      {famMeta.nombre}
+                                    </span>
+                                  </button>
 
-                      <div className="space-y-3 text-xs pt-1">
-                        <div className="space-y-1">
-                          <b className="text-text block">Por qué importa</b>
-                          <p className="text-text-muted leading-relaxed">
-                            {selectedPracticaDetail.por_que}
-                          </p>
-                        </div>
+                                  <span className="text-xs text-text-muted font-mono">
+                                    {famMeta.total} prácticas
+                                  </span>
 
-                        <div className="space-y-1">
-                          <b className="text-text block">Verificación</b>
-                          <p className="text-text-muted leading-relaxed">
-                            {selectedPracticaDetail.como_se_comprueba
-                              ? capitalizeText(
-                                  selectedPracticaDetail.como_se_comprueba
-                                )
-                              : 'No aplica'}{' '}
-                            · último resultado{' '}
-                            <span className="font-mono text-text">
-                              {selectedPracticaDetail.fecha_revision || '—'}
-                            </span>{' '}
-                            · evidencia:{' '}
-                            <span className="text-text">
-                              {selectedPracticaDetail.evidencia || '—'}
-                            </span>
-                          </p>
-                        </div>
+                                  {hasFail && (
+                                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-red-500/15 text-red-700 dark:text-red-300 border border-red-500/35">
+                                      <span aria-hidden="true">✕</span>
+                                      <span>{famMeta.falla} en falla</span>
+                                    </span>
+                                  )}
 
-                        <div className="space-y-1">
-                          <b className="text-text block">
-                            Último cambio de estado
-                          </b>
-                          <p className="text-text-muted">
-                            {selectedPracticaDetail.ultimo_cambio ||
-                              'sin cambios desde la primera medición'}
-                          </p>
-                        </div>
-                      </div>
-                    </>
-                  ) : (
-                    <div className="space-y-2">
-                      <h3 className="text-base font-bold text-text">
-                        Detalle de la práctica
-                      </h3>
-                      <p className="text-xs text-text-muted leading-relaxed">
-                        Selecciona el nombre de una práctica en la tabla para
-                        ver por qué importa, qué hay o qué falta, su
-                        verificación y la evidencia completa.
-                      </p>
-                    </div>
-                  )}
-                </aside>
+                                  {hasParcial && (
+                                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/35">
+                                      <span aria-hidden="true">◐</span>
+                                      <span>{famMeta.parcial} parciales</span>
+                                    </span>
+                                  )}
+
+                                  {hasPend && (
+                                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-500/35">
+                                      <span aria-hidden="true">○</span>
+                                      <span>{famMeta.pendiente} pendientes</span>
+                                    </span>
+                                  )}
+
+                                  {hasExc && (
+                                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-purple-500/15 text-purple-700 dark:text-purple-300 border border-purple-500/35">
+                                      <span aria-hidden="true">◇</span>
+                                      <span>{famMeta.excepcion} excepciones</span>
+                                    </span>
+                                  )}
+
+                                  {sinProblemas && (
+                                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/35">
+                                      <span aria-hidden="true">✓</span>
+                                      <span>Sin problemas</span>
+                                    </span>
+                                  )}
+                                </div>
+                              </td>
+                            </tr>
+
+                            {!isCollapsed &&
+                              famPracticas.map((p) => {
+                                const isSelectedRow =
+                                  selectedPracticaDetail?.n === p.n;
+                                const isNa = p.estado === 'no-aplica';
+
+                                return (
+                                  <tr
+                                    key={p.n}
+                                    id={`practica-row-${p.n}`}
+                                    tabIndex={0}
+                                    onClick={() => handleOpenPanel(p.n)}
+                                    onKeyDown={(e) => {
+                                      if (e.key === 'Enter' || e.key === ' ') {
+                                        e.preventDefault();
+                                        handleOpenPanel(p.n);
+                                      }
+                                    }}
+                                    className={cn(
+                                      'transition-colors cursor-pointer outline-hidden align-middle',
+                                      isSelectedRow
+                                        ? 'bg-surface-2'
+                                        : 'hover:bg-surface-2/60'
+                                    )}
+                                  >
+                                    {/* 1. N° */}
+                                    <td className="w-11 px-3 py-2.5 font-mono font-bold text-right text-text-muted tabular-nums align-middle">
+                                      {p.n}
+                                    </td>
+
+                                    {/* 2. Práctica (nombre en negrita normal, nunca en naranja) */}
+                                    <td className="px-3.5 py-2.5 align-middle">
+                                      <div className="flex flex-col items-start gap-1">
+                                        <span className="font-semibold text-text leading-snug">
+                                          {p.nombre}
+                                        </span>
+                                        <AgentOpsReverseBadge
+                                          agentops={p.agentops}
+                                          isAiEngMode={false}
+                                        />
+                                      </div>
+                                    </td>
+
+                                    {/* 3. Prioridad */}
+                                    <td className="px-3 py-2.5 whitespace-nowrap align-middle">
+                                      <PrioridadBadge prioridad={p.prioridad} />
+                                    </td>
+
+                                    {/* 4. Verificación */}
+                                    <td className="px-3 py-2.5 text-text-muted whitespace-nowrap align-middle">
+                                      {p.como_se_comprueba
+                                        ? capitalizeText(p.como_se_comprueba)
+                                        : '—'}
+                                    </td>
+
+                                    {/* 5. Estado */}
+                                    <td className="px-3 py-2.5 whitespace-nowrap align-middle">
+                                      <PracticaEstadoBadge estado={p.estado} />
+                                    </td>
+
+                                    {/* 6. Frescura */}
+                                    <td className="px-3 py-2.5 whitespace-nowrap align-middle">
+                                      <FrescuraBadge
+                                        frescura={p.frescura}
+                                        isNoAplica={isNa}
+                                      />
+                                    </td>
+
+                                    {/* 7. Evidencia */}
+                                    <td
+                                      className="px-3.5 py-2.5 text-text-muted max-w-[260px] truncate align-middle"
+                                      title={p.evidencia || p.detalle || '—'}
+                                    >
+                                      {p.evidencia || '—'}
+                                    </td>
+                                  </tr>
+                                );
+                              })}
+                          </React.Fragment>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
               </div>
+
+                {/* Panel lateral deslizable desde la derecha (Drawer compartido) */}
+                <PracticaDetallePanel
+                  practica={selectedPracticaDetail}
+                  onClose={handleClosePanel}
+                  onPrev={handleGoPrev}
+                  onNext={handleGoNext}
+                  hasPrev={Boolean(prevPractica)}
+                  hasNext={Boolean(nextPractica)}
+                  showGeneralLink={false}
+                />
             </>
           )}
         </div>

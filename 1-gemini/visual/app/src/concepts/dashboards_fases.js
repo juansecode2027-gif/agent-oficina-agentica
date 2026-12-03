@@ -322,14 +322,14 @@ export const DASHBOARDS_POR_FASE = [
   },
   {
     fase: 'monitor',
-    numero: 19,
-    tipo: 'enfoque',
-    enfoque: 'Vigilar',
-    enfoqueId: 'vigilar',
+    numero: 20,
+    tipo: 'casa',
+    enfoque: null,
+    enfoqueId: null,
     queMirar: [
-      'Departamentos en rojo',
-      'Revisiones atrasadas',
-      'Excepciones por vencer'
+      'Obligatorias sin construir',
+      'Indicadores medidos',
+      'Compartidas con LLMOps'
     ]
   },
 
@@ -517,6 +517,12 @@ export const CLASIFICACION_DASHBOARDS = {
     clasePrevista: 'accionable',
     optimiza: ['proceso', 'agentes'],
     previsto: ['Escáner automático en cada pull request']
+  },
+  20: {
+    claseHoy: 'accionable',
+    clasePrevista: 'accionable',
+    optimiza: ['agentes', 'proceso', 'tokens'],
+    previsto: ['Medición en vivo con las primeras corridas reales']
   }
 };
 
@@ -600,8 +606,14 @@ export function enrichFaseCard(entry) {
   const isPorCrear = Boolean(base?.porCrear || entry.tipo === 'nuevo');
   const clasificacion = getClasificacionDashboard(entry.numero, isPorCrear);
 
-  let targetUrl = base?.url || null;
-  if (targetUrl && enfoqueId && base?.type === 'external_dashboard' && !isPorCrear) {
+  let targetUrl = entry.customUrl || base?.url || null;
+  if (
+    !entry.customUrl &&
+    targetUrl &&
+    enfoqueId &&
+    base?.type === 'external_dashboard' &&
+    !isPorCrear
+  ) {
     const sep = targetUrl.includes('?') ? '&' : '?';
     targetUrl = `${targetUrl}${sep}enfoque=${encodeURIComponent(enfoqueId)}`;
   }
