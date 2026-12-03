@@ -15,6 +15,7 @@ No llama a Claude ni ejecuta comandos.
 from __future__ import annotations
 
 import json
+import posixpath
 import re
 from functools import lru_cache
 from pathlib import Path
@@ -62,6 +63,27 @@ class PermisoInvalido(ValueError):
     pass
 
 
+# El registro de lo aprobado (A49 y A91). Ningún permiso la puede abrir: solo la cambia Juanse.
+PROTEGIDA = ("3-claude", "memoria", "procedimental")
+
+
+def _como_windows(ruta: str) -> list[str]:
+    """Los nombres de una ruta como los compara Windows: sin distinguir mayúsculas, sin los puntos o espacios del final de cada uno y
+    sin lo que sigue a «:» (flujos de datos)."""
+    return [x.split(":")[0].rstrip(" .").casefold() for x in posixpath.normpath(ruta.replace("\\", "/")).split("/")]
+
+
+def prohibida(ruta: str) -> bool:
+    """¿Es un `.env` (o `.env.algo`) o algo dentro de `.git`? Nadie los lee ni los escribe, se escriban como se escriban."""
+    partes = _como_windows(ruta)
+    return partes[-1] == ".env" or partes[-1].startswith(".env.") or ".git" in partes
+
+
+def protegida(ruta: str) -> bool:
+    """¿La ruta cae en la memoria procedimental? Se compara como la lee Windows: así `VIGENTE.JSON` o `vigente.json.` no la esquivan."""
+    return tuple(_como_windows(ruta)[:len(PROTEGIDA)]) == PROTEGIDA
+
+
 @lru_cache(maxsize=None)
 def _regex(patron: str) -> re.Pattern:
     """Convierte un patrón de rutas (**, *, ?) en una expresión regular de ruta completa."""
@@ -107,7 +129,7 @@ def puede_editar(permisos: dict, agente: str, ruta: str) -> bool:
     r = ruta.replace("\\", "/")
     if not a or not EDITAN & set(a["herramientas"]) or "rutas" not in a:
         return False
-    if coincide(r, ["**/.env", "**/.env.*", ".env", ".env.*", "**/.git/**", ".git/**"]):
+    if prohibida(r) or protegida(r):
         return False
     return coincide(r, a["rutas"].get("incluye", [])) and not coincide(r, a["rutas"].get("excluye", []))
 

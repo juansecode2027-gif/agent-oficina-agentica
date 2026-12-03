@@ -1,3 +1,8 @@
+---
+id: ficha-de-ruta
+version: 0.1.0
+estado: borrador
+---
 # Formato de la ficha de ruta
 
 La escribe el Líder de recepción, la revisa el Revisor de ruta y la aprueba Juanse. La ejecuta el arnés del proyecto. Un programa revisa su formato (rúbrica `revision`, criterios de código), así que **las columnas y los títulos van tal cual**.

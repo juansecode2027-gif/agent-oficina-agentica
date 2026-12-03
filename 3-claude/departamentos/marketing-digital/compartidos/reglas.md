@@ -1,3 +1,8 @@
+---
+id: reglas
+version: 0.1.0
+estado: borrador
+---
 # Reglas del piso Marketing digital
 
 Las leen todos los agentes del piso, de las dos orquestaciones, antes de su tarea. Lo que vale para toda la torre está en el arnés v1.1 y no se repite aquí.

@@ -1,3 +1,8 @@
+---
+id: reglas
+version: 0.1.0
+estado: borrador
+---
 # Reglas del piso AI Engineering y LLMOps
 
 Las leen todos los agentes del piso antes de su tarea. Lo que vale para toda la torre está en el arnés y en `CLAUDE.md` y no se repite aquí.

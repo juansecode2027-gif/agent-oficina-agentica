@@ -31,12 +31,14 @@ from pathlib import Path
 
 RAIZ_CLAUDE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ_CLAUDE / "arnes" / "motor"))
+sys.path.insert(0, str(RAIZ_CLAUDE / "memoria" / "procedimental"))
 
 from comprobaciones import Contexto, comprobar  # noqa: E402
 from copia import Copia, cambios, revertir  # noqa: E402
 from ejecutor import EjecutorFallo, Resultado  # noqa: E402
 from guardia import tools_sdk  # noqa: E402
 from perfil import Perfil  # noqa: E402
+from registro import sin_encabezado  # noqa: E402
 from verificador_fuentes import resumen as resumen_fuentes, verificar as verificar_fuentes  # noqa: E402
 from permisos import coincide, puede_editar, ve, ve_documentos_de  # noqa: E402
 
@@ -259,7 +261,7 @@ class EjecutorClaudeCode:
         for nombre in dict.fromkeys(re.findall(r"compartidos/([\w\-]+\.md)", ficha)):
             f = carpeta / nombre
             if nombre != "reglas.md" and f.is_file():
-                salida.append(f"\n# Documento compartido: `compartidos/{nombre}`\n" + f.read_text(encoding="utf-8"))
+                salida.append(f"\n# Documento compartido: `compartidos/{nombre}`\n" + sin_encabezado(f.read_text(encoding="utf-8")))
         return salida
 
     def _sistema(self, perfil: Perfil) -> str:
@@ -271,7 +273,7 @@ class EjecutorClaudeCode:
             f"# Eres {perfil.nombre} (`{perfil.id}`), del piso {self.piso}",
             "Esta es tu ficha. Es tu rol y tus límites; no hagas nada fuera de ella.\n",
             ficha,
-            "\n# Reglas del piso\n" + (reglas_para(reglas.read_text(encoding="utf-8"), perfil.id) if reglas.is_file() else "(el piso no tiene reglas compartidas)"),
+            "\n# Reglas del piso\n" + (reglas_para(sin_encabezado(reglas.read_text(encoding="utf-8")), perfil.id) if reglas.is_file() else "(el piso no tiene reglas compartidas)"),
             *self._compartidos_de(ficha),
             "\n# Dónde trabajas",
             *self._donde_trabajas(perfil.id, docs_agente),

@@ -1,3 +1,8 @@
+---
+id: reglas
+version: 0.1.0
+estado: borrador
+---
 # Reglas del piso Datos
 
 Las leen todos los agentes del piso antes de su tarea. Lo que vale para toda la torre está en el arnés v1.1 y no se repite aquí. La frontera con Backend está en `3-claude/departamentos/backend-apis/compartidos/frontera-con-datos.md`.

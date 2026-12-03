@@ -41,7 +41,7 @@ PATRONES_SECRETOS = [
     ("password con valor", re.compile(r"""password["']?\s*[:=]\s*["'][^"'\s]{6,}["']""", re.I)),
     ("token con valor", re.compile(r"""\btoken["']?\s*[:=]\s*["'][A-Za-z0-9_\-\.]{20,}["']""", re.I)),
 ]
-ARCHIVO_ENV = re.compile(r"(^|/)\.env(\.[^/]*)?$")
+ARCHIVO_ENV = re.compile(r"(^|/)\.env(\.[^/]*)?$", re.I)   # sin distinguir mayúsculas, como Windows
 
 
 @dataclass
