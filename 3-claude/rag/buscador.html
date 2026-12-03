@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Buscador de la oficina</title>
+<!-- Página de prueba del puente local (Claude). La pantalla definitiva la dibuja Gemini en el dashboard. -->
+<style nonce="__NONCE__">
+:root{--bg:#f6f7f9;--card:#fff;--fg:#17202e;--mut:#5b6678;--line:#dde2ea;--acc:#b45309}
+@media (prefers-color-scheme:dark){:root{--bg:#0f141d;--card:#171f2c;--fg:#eaf0f8;--mut:#9aa8bd;--line:#2a3547;--acc:#f5b942}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.6 system-ui,Segoe UI,sans-serif}
+main{max-width:860px;margin:0 auto;padding:28px 16px 60px}
+h1{margin:0 0 4px;font-size:24px}
+.sub{margin:0 0 18px;color:var(--mut);font-size:14px}
+form{display:flex;gap:8px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px}
+textarea{flex:1 1 320px;resize:vertical;min-height:48px;border:0;background:transparent;color:var(--fg);font:inherit;outline:none}
+select,button{font:inherit;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg);padding:8px 10px}
+button{background:var(--acc);color:var(--card);border:0;font-weight:600;cursor:pointer}
+button:disabled{opacity:.6;cursor:default}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#estado{margin:14px 2px;color:var(--mut);font-size:14px}
+.res{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:10px}
+.cita{font:12.5px ui-monospace,Consolas,monospace;color:var(--acc);overflow-wrap:anywhere}
+.meta{font-size:12px;color:var(--mut)}
+.texto{white-space:pre-wrap;margin-top:6px;font-size:14px}
+.nose{border-color:var(--acc)}
+</style>
+</head>
+<body>
+<main>
+<h1>Buscador de la oficina</h1>
+<p class="sub">Busca en la documentación indexada y muestra los fragmentos con su archivo y sección. No redacta respuestas: cero tokens, todo local.</p>
+<form id="f">
+<textarea id="q" aria-label="Pregunta" maxlength="500" placeholder="Ej.: ¿Cuándo es obligatorio el sandbox?" required></textarea>
+<select id="c" aria-label="Corpus"></select>
+<button id="b" type="submit">Buscar</button>
+</form>
+<div id="estado" role="status"></div>
+<div id="lista"></div>
+</main>
+<script nonce="__NONCE__">
+const DATOS = __DATOS__;
+const $ = id => document.getElementById(id);
+for (const c of DATOS.corpus) { const o = document.createElement("option"); o.value = c; o.textContent = c; $("c").append(o); }
+function nodo(tag, clase, texto) { const n = document.createElement(tag); if (clase) n.className = clase; if (texto != null) n.textContent = texto; return n; }
+$("q").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("f").requestSubmit(); } });
+$("f").addEventListener("submit", async e => {
+  e.preventDefault();
+  const pregunta = $("q").value.trim();
+  if (!pregunta) return;
+  $("b").disabled = true; $("estado").textContent = "Buscando…"; $("lista").replaceChildren();
+  try {
+    const r = await fetch("/api/buscar", { method: "POST", headers: { "Content-Type": "application/json", "X-Clave": DATOS.clave },
+      body: JSON.stringify({ pregunta, corpus: $("c").value }) });
+    const d = await r.json();
+    if (!r.ok) { $("estado").textContent = "Error: " + (d.error || r.status); return; }
+    $("estado").textContent = `${d.resultados.length} fragmentos · ${d.ms} ms · ${d.tokens} tokens si un agente los leyera · modo ${d.modo}`;
+    if (d.no_se) { const n = nodo("div", "res nose"); n.append(nodo("strong", null, "No sé"), nodo("div", "meta", d.motivo)); $("lista").append(n); return; }
+    d.resultados.forEach((x, i) => {
+      const n = nodo("div", "res");
+      n.append(nodo("div", "cita", `${i + 1}. ${x.cita}${x.vigente ? "" : "  [REEMPLAZADA]"}`),
+               nodo("div", "meta", `encontrado por ${x.por} · puntaje ${x.puntaje}${x.fecha ? " · " + x.fecha : ""}`),
+               nodo("div", "texto", x.texto));
+      $("lista").append(n);
+    });
+  } catch (err) {
+    $("estado").textContent = "No hay conexión con el servidor. ¿Sigue abierto en la terminal?";
+  } finally { $("b").disabled = false; }
+});
+</script>
+</body>
+</html>

@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import path from 'path';
 import fs from 'fs';
+import http from 'http';
 
 function dashboardDataPlugin(): Plugin {
   const REAL_DIR = path.resolve(__dirname, '../../../3-claude/memoria/feed/dashboard');
@@ -77,11 +78,83 @@ function dashboardDataPlugin(): Plugin {
   };
 }
 
+// Puente del Chat RAG: el navegador habla con /__rag/buscar y aquí se añade la clave del buscador local
+// (3-claude/rag/servidor.py). La clave nunca llega al navegador. Solo responde a peticiones del propio computador:
+// este servidor de desarrollo está abierto a la red local y esa red no debe poder consultar la documentación.
+function ragProxyPlugin(): Plugin {
+  const SESION = path.resolve(__dirname, '../../../3-claude/arnes/estado-local/rag-servidor.json');
+  const MAXIMO = 4096;
+  const LOCALES = ['127.0.0.1', '::1', '::ffff:127.0.0.1'];
+
+  return {
+    name: 'devminus-rag-proxy-plugin',
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        if (!req.url || req.url.split('?')[0] !== '/__rag/buscar') return next();
+        const responder = (codigo: number, cuerpo: string) => {
+          res.statusCode = codigo;
+          res.setHeader('Content-Type', 'application/json; charset=utf-8');
+          res.setHeader('Cache-Control', 'no-store');
+          res.end(cuerpo);
+        };
+        const fallar = (codigo: number, error: string) => responder(codigo, JSON.stringify({ error }));
+
+        const host = req.headers.host || '';
+        const origen = req.headers.origin;
+        const sitio = req.headers['sec-fetch-site'];
+        if (req.method !== 'POST') return fallar(405, 'Método no permitido');
+        if (!LOCALES.includes(req.socket.remoteAddress || '')) return fallar(403, 'El Chat RAG solo funciona en este computador');
+        if (!/^(localhost|127\.0\.0\.1):\d+$/.test(host)) return fallar(403, 'Host no permitido');
+        if (origen && origen !== `http://${host}`) return fallar(403, 'Origen no permitido');
+        if (sitio && sitio !== 'same-origin') return fallar(403, 'Origen no permitido');
+        if (!String(req.headers['content-type'] || '').startsWith('application/json')) return fallar(415, 'Se espera JSON');
+
+        const partes: Buffer[] = [];
+        let largo = 0;
+        req.on('data', (d: Buffer) => {
+          largo += d.length;
+          if (largo <= MAXIMO) partes.push(d);
+        });
+        req.on('end', () => {
+          if (largo === 0 || largo > MAXIMO) return fallar(413, 'Pregunta demasiado grande o vacía');
+          let sesion: { puerto: number; clave: string };
+          try {
+            sesion = JSON.parse(fs.readFileSync(SESION, 'utf-8'));
+          } catch {
+            return fallar(503, 'El buscador no está encendido');
+          }
+          if (!Number.isInteger(sesion.puerto) || sesion.puerto < 1024 || sesion.puerto > 65535) return fallar(503, 'El buscador no está encendido');
+          const cuerpo = Buffer.concat(partes);
+          const pedido = http.request(
+            {
+              host: '127.0.0.1',
+              port: sesion.puerto,
+              path: '/api/buscar',
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', 'Content-Length': cuerpo.length, 'X-Clave': sesion.clave },
+              timeout: 60000,
+            },
+            (r) => {
+              const salida: Buffer[] = [];
+              r.on('data', (d: Buffer) => salida.push(d));
+              r.on('end', () => responder(r.statusCode || 502, Buffer.concat(salida).toString('utf-8')));
+            }
+          );
+          pedido.on('timeout', () => pedido.destroy(new Error('tiempo agotado')));
+          pedido.on('error', () => fallar(503, 'El buscador no está encendido'));
+          pedido.end(cuerpo);
+        });
+      });
+    },
+  };
+}
+
 export default defineConfig({
   plugins: [
     react(),
     tailwindcss(),
-    dashboardDataPlugin()
+    dashboardDataPlugin(),
+    ragProxyPlugin()
   ],
   resolve: {
     alias: {
@@ -92,7 +165,10 @@ export default defineConfig({
     port: 5174,
     host: true,
     fs: {
-      allow: [path.resolve(__dirname, '../../..')]
+      allow: [path.resolve(__dirname, '../../..')],
+      // La clave del buscador (estado-local), el índice y las trazas no se sirven nunca por /@fs.
+      // Los cuatro primeros son los que Vite trae por defecto: al escribir `deny` se reemplazan, así que se repiten.
+      deny: ['.env', '.env.*', '*.{crt,pem}', '**/.git/**', '**/estado-local/**', '**/3-claude/db/**', '**/episodica/**']
     }
   }
 });

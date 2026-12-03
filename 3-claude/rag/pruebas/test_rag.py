@@ -224,3 +224,14 @@ class VersionDelModelo(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ElExamenNoEntraAlIndice(unittest.TestCase):
+    """Un agente evaluado no debe poder buscar los casos con los que lo califican (2026-12-03)."""
+
+    def test_el_corpus_real_deja_fuera_los_casos_y_los_repos_de_prueba(self):
+        raiz = Path(__file__).resolve().parents[3]
+        rutas = archivos_del_corpus(indexador.cargar_corpus("biblioteca-oficina"), raiz)
+        self.assertTrue(rutas)
+        self.assertFalse([r for r in rutas if r.startswith(("3-claude/evals/casos/", "3-claude/evals/repos-de-prueba/"))])
+

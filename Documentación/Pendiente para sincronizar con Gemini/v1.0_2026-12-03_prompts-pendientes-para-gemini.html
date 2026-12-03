@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prompts pendientes para Gemini · v1.0 · 2026-12-03</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--fg:#17202e;--mut:#5b6678;--line:#dde2ea;--acc:#b45309;--accbg:#fff6e6;--code:#0f1724;--codefg:#e6ecf5;--ok:#15803d;--warn:#b45309}
+@media (prefers-color-scheme:dark){:root{--bg:#0f141d;--card:#171f2c;--fg:#eaf0f8;--mut:#9aa8bd;--line:#2a3547;--acc:#f5b942;--accbg:#2a2210;--code:#0a0f18;--codefg:#dfe7f3;--ok:#4ade80;--warn:#f5b942}}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.6 system-ui,Segoe UI,sans-serif}
+main{max-width:900px;margin:0 auto;padding:24px 16px 80px}
+h1{margin:0 0 4px;font-size:28px;line-height:1.2}
+.sub{color:var(--mut);margin:0}
+.meta{font-size:13px;color:var(--mut);margin-top:6px}
+section,nav{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin-top:18px}
+h2{margin:0 0 10px;font-size:20px;line-height:1.3}
+h3{margin:18px 0 6px;font-size:15px}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;border:1px solid var(--warn);color:var(--warn)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mut);font-weight:600}
+.tw{overflow-x:auto}
+.why{background:var(--accbg);border:1px solid var(--acc);border-radius:10px;padding:12px 14px}
+.tools{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:14px 0 8px}
+button{font:600 14px system-ui;background:var(--acc);color:var(--card);border:0;border-radius:8px;padding:10px 16px;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+pre{background:var(--code);color:var(--codefg);border-radius:10px;padding:16px;overflow:auto;max-height:460px;font:13px/1.55 ui-monospace,Consolas,monospace;white-space:pre-wrap;word-break:break-word}
+a{color:var(--acc)}
+.top{position:fixed;right:16px;bottom:16px;background:var(--acc);color:var(--card);text-decoration:none;font-weight:600;padding:10px 14px;border-radius:999px}
+ul,ol{padding-left:20px;margin:6px 0}
+</style>
+</head>
+<body>
+<main>
+<h1>Prompts pendientes para Gemini</h1>
+<p class="sub">En orden de ejecución. Cada uno dice para qué es y por qué se dibuja.</p>
+<p class="meta">Versión 1.0 · 3 de diciembre de 2026 · Proyecto Oficina DevMinus Dubái</p>
+
+<nav id="indice">
+<h2>Índice</h2>
+<div class="tw"><table>
+<tr><th>N.º</th><th>Prompt</th><th>Estado</th></tr>
+<tr><td>1</td><td><a href="#p1">Indicador de caché en los dashboards</a></td><td><span class="tag">Escrito · faltan los datos de Claude</span></td></tr>
+<tr><td>2</td><td><a href="#p2">Rediseñar el «Chat RAG» con el branding</a></td><td><span class="tag">Escrito · Claude ya lo construyó</span></td></tr>
+</table></div>
+<p class="meta">Cómo usarlo: ejecuta en orden, un prompt a la vez, en una rama <code>gemini/…</code> creada desde <code>main</code>. Marca la casilla al terminar (se guarda en este navegador). Claude revisa el resultado antes de pasar al siguiente.</p>
+</nav>
+
+<section id="p1">
+<h2>1 · Indicador de caché en los dashboards</h2>
+<span class="tag">Antes de pegarlo falta: datos de Claude</span>
+
+<h3>Para qué es</h3>
+<p>Mostrar cuánto de lo que se le envía a cada agente se lee de la <b>caché del modelo</b>, que cuesta mucho menos que enviarlo nuevo.</p>
+
+<h3>Por qué se dibuja</h3>
+<div class="why">
+<p style="margin:0 0 8px">El 3 de diciembre se reordenaron las instrucciones de los agentes para que se lean de caché. En una prueba mínima, la segunda corrida del mismo agente bajó de 0,027 a 0,012 USD equivalentes.</p>
+<p style="margin:0 0 8px">Ese ahorro <b>se puede perder sin que nadie lo note</b>: basta con que algo cambiante (una fecha, una carpeta) vuelva a entrar en las instrucciones fijas. En una tabla de cifras no se ve; en el dashboard, con un límite y un aviso, sí.</p>
+<p style="margin:0">Además responde una pregunta pendiente: si las instrucciones fijas pesan tanto como para pasarlas a <i>skills</i>.</p>
+</div>
+
+<h3>Dónde se verá</h3>
+<div class="tw"><table>
+<tr><th>Dashboard</th><th>Qué se agrega</th></tr>
+<tr><td>4 · LLM / LLMOps (principal)</td><td>Indicador «Entrada leída de caché» y bloque «Caché por agente»</td></tr>
+<tr><td>6 · Costos</td><td>Indicador «Ahorro por caché»</td></tr>
+<tr><td>18 · Eficiencia</td><td>Indicador «Caché en repeticiones»</td></tr>
+</table></div>
+
+<h3>Qué falta antes de ejecutarlo</h3>
+<ol>
+<li>Que el historial guarde también los tokens <b>escritos</b> en caché (cambio de Claude en el motor).</li>
+<li>Que Claude agregue los datos de ejemplo al contrato.</li>
+<li>Para ver cifras reales, la primera corrida real de AI Engineering.</li>
+</ol>
+
+<h3>Cómo se revisa lo que haga Gemini</h3>
+<ul>
+<li>Sin datos muestra «—», nunca cero ni un gráfico inventado.</li>
+<li>La primera llamada de un agente no dispara alerta.</li>
+<li>El límite se ve marcado como propuesta.</li>
+<li>Compila y se lee bien en claro y oscuro, a 1440 px y a 400 px.</li>
+</ul>
+
+<div class="tools">
+<button type="button" data-copiar="t1">Copiar prompt</button>
+<label><input type="checkbox" data-hecho="p1"> Ya ejecutado</label>
+<span id="aviso-t1" class="meta" role="status"></span>
+</div>
+<pre id="t1"># Prompt para Gemini · Indicador de caché en los dashboards
+
+Hola, Gemini. Vas a agregar el indicador de caché del modelo a los dashboards. Zona: solo 1-gemini/visual/dashboard/. Rama: gemini/indicador-cache, creada desde main.
+
+## Antes de empezar
+Abre 2-contrato/datos-ejemplo/dashboard/ai-engineering/llmops.ejemplo.json y comprueba que trae un bloque con id "cache-por-agente". Si no está, NO inventes los datos: detente y avísale a Juanse.
+
+## Qué significa (para que lo expliques bien en pantalla)
+El modelo cobra mucho menos el texto que ya tiene en caché que el texto nuevo. Un agente que repite (una vuelta del revisor, o una corrida seguida) debería leer de caché buena parte de sus instrucciones. La primera llamada nunca tiene caché y eso es normal.
+
+## Formato de los datos (lo publica Claude; los números de aquí solo muestran la forma)
+En llmops, un indicador:
+{ "id": "cache-leida", "etiqueta": "Entrada leída de caché", "valor": null, "unidad": "%", "detalle": "...", "origen": "corridas" }
+
+Y un bloque:
+{ "id": "cache-por-agente", "titulo": "Caché por agente", "tipo": "cache", "ancho": "completo", "origen": "corridas",
+  "contenido": {
+    "limite_repeticion_pct": 50, "limite_es_propuesta": true,
+    "agentes": [ { "agente": "id", "nombre": "texto", "modelo": "opus|sonnet", "llamadas": 3, "repeticiones": 2,
+      "tokens_entrada": 0, "tokens_cache_leida": 0, "tokens_cache_escrita": null,
+      "pct_leida": 0, "pct_leida_repeticiones": null, "ahorro_usd": null,
+      "estado": "ok|alerta|neutro", "accion": null, "accion_texto": null } ] } }
+
+Cualquier valor puede venir null: se muestra "—". "origen" funciona igual que en los demás bloques.
+
+## Qué dibujar
+1. Dashboard 4 · LLM / LLMOps:
+   - El indicador "Entrada leída de caché" en la fila de indicadores, con su explicación en una línea: "Leer de caché cuesta mucho menos que enviar nuevo".
+   - El bloque "Caché por agente" (tipo nuevo "cache"): una tabla con agente, modelo, llamadas, repeticiones, entrada, leída, escrita, % leída en repeticiones, ahorro en USD y estado.
+   - En la columna de %, una barra horizontal con una marca en el límite (50 %). Escribe junto al límite "propuesta".
+   - estado "alerta": se resalta la fila y se muestra accion_texto debajo. estado "neutro" (sin repeticiones): texto gris "sin repeticiones todavía", nunca en rojo.
+   - Si hay varias filas, primero las alertas.
+   - Cambia el título del bloque viejo "Aciertos de caché por llamada" a "Detalle de caché de cada llamada" (sigue siendo solo con framework).
+2. Dashboard 6 · Costos: el indicador "Ahorro por caché" (USD), si viene en los datos.
+3. Dashboard 18 · Eficiencia: el indicador "Caché en repeticiones" (%), si viene en los datos.
+4. En el dashboard general (sin ?departamento=), las mismas piezas en esas pantallas solo cuando el archivo de datos las traiga. Si no las trae, la pantalla queda igual que hoy.
+
+## Estilo
+Usa los tokens de src/styles/globals.css y los componentes que ya existen (AiEngBlockCard, SectionHeader, EmptyState). No agregues colores sueltos ni cambies el branding. Estado ok: --state-ok; alerta: --state-alerta. La tabla hace scroll horizontal dentro de su caja en pantallas angostas.
+
+## No hagas
+- No inventes cifras ni rellenes con cero.
+- No edites 2-contrato/, 3-claude/, scripts/ ni reglas/. Si te falta un campo, pídelo.
+
+## Cómo comprobarlo
+1. ?route=llmops&amp;departamento=ai-engineering muestra el indicador y la tabla.
+2. Con todos los valores en null se ve ordenado, con "—" y sin gráficos falsos.
+3. Un agente sin repeticiones no aparece en alerta.
+4. Modo claro y oscuro, 1440 px y 400 px.
+5. npm run build en 1-gemini/visual/dashboard termina sin errores.
+
+Commits con el prefijo [gemini]. No hagas merge a main: Juanse y Claude revisan primero.</pre>
+</section>
+<section id="p2">
+<h2>2 · Rediseñar el «Chat RAG» con el branding</h2>
+<span class="tag">Listo para pegar cuando vuelva Gemini</span>
+
+<h3>Para qué es</h3>
+<p>El botón «Chat RAG» (<i>Retrieval-Augmented Generation</i>) ya funciona en el dashboard general y en AI Engineering. Lo construyó Claude como excepción (decisión A93). Gemini lo deja bonito con el branding, sin moverlo de sitio.</p>
+
+<h3>Por qué se dibuja</h3>
+<div class="why">
+<p style="margin:0 0 8px">La versión de Claude es funcional y sobria: las rutas largas se leen mal y los fragmentos muestran los signos de Markdown.</p>
+<p style="margin:0">Es la puerta a lo que la oficina ya decidió y documentó; si se lee bien, se usa.</p>
+</div>
+
+<h3>Lo que no debe cambiar</h3>
+<ul>
+<li>El puente de <code>vite.config.ts</code> y lo que bloquea: la clave del buscador nunca llega al navegador ni a la red Wi-Fi.</li>
+<li>Solo fragmentos con su cita; nada de respuestas inventadas.</li>
+</ul>
+
+<h3>Cómo se revisa lo que haga Gemini</h3>
+<ul>
+<li>El botón en los dos menús; Esc cierra; «No sé» y buscador apagado bien resueltos.</li>
+<li>Claro y oscuro, 1440 px y 400 px; compila.</li>
+<li>Claude comprueba que el puente y los bloqueos sigan iguales.</li>
+</ul>
+
+<div class="tools">
+<button type="button" data-copiar="t2">Copiar prompt</button>
+<label><input type="checkbox" data-hecho="p2"> Ya ejecutado</label>
+<span id="aviso-t2" class="meta" role="status"></span>
+</div>
+<pre id="t2"># Prompt para Gemini · Rediseñar el «Chat RAG» con el branding
+
+Hola, Gemini. El **Chat RAG** (Retrieval-Augmented Generation) **ya existe y funciona**. Lo construyó **Claude** dentro de tu zona como excepción autorizada por Juanse (decisión A93, 2026-12-03), porque no estabas disponible. **La idea es que se quede donde está y que tú lo mejores** con el branding que usa el dashboard. Desde ahora es tuyo. Rama: `gemini/chat-rag-diseno`, creada desde `main`.
+
+## Qué hay hoy
+
+- `src/components/chat-rag/ChatRagButton.tsx`: el botón de los dos menús (dashboard general y AI Engineering).
+- `src/components/chat-rag/ChatRagPanel.tsx`: el panel lateral derecho, con la pregunta, las tarjetas de resultados y los avisos.
+- `src/components/chat-rag/chatRagStore.ts`: si el panel está abierto.
+- `AppSidebar.tsx` y `DashboardLayout.tsx`: solo las líneas que insertan el botón y el panel.
+- `vite.config.ts`: `ragProxyPlugin` (el puente `/__rag/buscar`) y `server.fs.deny`.
+
+El buscador es de Claude (`3-claude/rag/servidor.py`) y solo lee: no redacta respuestas ni gasta tokens.
+
+## Qué mejorar (lo visual)
+
+1. **Botón:** que se integre con el menú como una pieza propia del branding, tanto abierto como plegado (48 px). Mantén el nombre «Chat RAG» y debajo «Retrieval-Augmented Generation».
+2. **Panel:** jerarquía clara entre la pregunta, la cita, el texto y el pie; mejor lectura de las rutas largas (mostrar el nombre del archivo y la sección, con la ruta completa al pasar el cursor).
+3. **Texto de los fragmentos:** hoy se ven los asteriscos y viñetas de Markdown. Preséntalo limpio **sin** interpretar HTML.
+4. **Estados:** vacío con preguntas sugeridas, buscando (esqueleto), «No sé», buscador apagado y error. Cada uno diseñado.
+5. **Animación** suave al abrir y cerrar, respetando `prefers-reduced-motion`. En teléfono, pantalla completa.
+6. **Accesibilidad:** foco atrapado en el panel, volver el foco al botón al cerrar, contraste AA en claro y oscuro.
+7. La página vieja **«AI Chat»** del menú general responde frases inventadas: quítala o haz que abra este panel.
+
+## Branding
+
+Usa los tokens de `src/styles/globals.css` (`--surface`, `--surface-2`, `--border`, `--text`, `--text-muted`, `--action`), las mismas fuentes, el naranja DevMinus solo como acento y los componentes que ya existen. Sin colores sueltos.
+
+## No cambies (es seguridad y funcionamiento)
+
+- `ragProxyPlugin` y `server.fs.deny` en `vite.config.ts`.
+- La llamada `POST /__rag/buscar` y el formato de la respuesta: `{ no_se, motivo, resultados: [{ cita, texto, vigente, puntaje, por }], tokens, ms }`.
+- El texto de los fragmentos se pinta como texto: sin `dangerouslySetInnerHTML`.
+- No llames a ningún modelo de lenguaje ni inventes respuestas. No guardes el historial en `localStorage`.
+- No edites `2-contrato/`, `3-claude/`, `scripts/` ni `reglas/`.
+
+## Cómo comprobarlo
+
+1. Enciende el buscador: `python -I 3-claude/rag/servidor.py`.
+2. El botón aparece en el menú general y en el de AI Engineering; el panel abre desde cualquier dashboard y Esc lo cierra.
+3. «¿Cuándo es obligatorio el sandbox?» muestra tarjetas con cita; «receta de arepas» muestra «No sé».
+4. Con el buscador apagado, explica cómo encenderlo y deja reintentar.
+5. Claro y oscuro, 1440 px y 400 px.
+6. `npm run build` en `1-gemini/visual/dashboard` termina sin errores.
+
+Commits con el prefijo `[gemini]`. No hagas merge a `main`: Juanse y Claude revisan primero.</pre>
+</section>
+</main>
+<a class="top" href="#indice">Volver al índice</a>
+<script>
+document.querySelectorAll("[data-copiar]").forEach(b=>b.addEventListener("click",()=>{
+  const el=document.getElementById(b.dataset.copiar),aviso=document.getElementById("aviso-"+b.dataset.copiar);
+  const elegir=()=>{const r=document.createRange();r.selectNodeContents(el);const s=getSelection();s.removeAllRanges();s.addRange(r);aviso.textContent="Seleccionado: pulsa Ctrl+C";};
+  if(!navigator.clipboard){elegir();return;}
+  navigator.clipboard.writeText(el.textContent).then(()=>aviso.textContent="Copiado",elegir);
+}));
+document.querySelectorAll("[data-hecho]").forEach(c=>{
+  const k="prompt-gemini-"+c.dataset.hecho;
+  try{c.checked=localStorage.getItem(k)==="1";}catch(e){}
+  c.addEventListener("change",()=>{try{localStorage.setItem(k,c.checked?"1":"0");}catch(e){}});
+});
+</script>
+</body>
+</html>
