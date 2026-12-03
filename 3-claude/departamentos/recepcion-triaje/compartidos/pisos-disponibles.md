@@ -1,3 +1,8 @@
+---
+id: pisos-disponibles
+version: 0.1.0
+estado: borrador
+---
 # Pisos disponibles para la ruta
 
 La lee el Líder de recepción antes de programar, y el Revisor de ruta antes de revisar. **Solo se programan los pisos de la primera tabla**: tienen equipo de agentes, grafo y arnés. Una prueba (`test_recepcion.py`) comprueba que esta lista coincida con lo que existe en el repositorio y que cada tope sea el de la orquestación del piso; si un piso nuevo queda listo, esta lista se actualiza en el mismo cambio.

@@ -9,7 +9,7 @@ Este es el molde. Para crear un piso nuevo se copia esta estructura y se llena; 
 ├── orquestaciones/     Un archivo por orquestación  →  plantilla: orquestacion.md
 ├── agentes/            Un archivo por agente        →  plantilla: agente.md
 └── compartidos/
-    └── reglas.md       Lo que leen todos los agentes del piso
+    └── reglas.md       Lo que leen todos los agentes del piso (con encabezado `id: reglas`, `version: x.y.z`, `estado`: no llega al agente, A91; igual cualquier otro documento de `compartidos/`, con su nombre como `id`)
 ```
 
 ## Reglas para llenarla

@@ -23,11 +23,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from permisos import cargar_catalogo, cargar_permisos, coincide, puede_editar, puede_instalar, ve, ve_documentos_de  # noqa: E402
+from permisos import cargar_catalogo, cargar_permisos, coincide, prohibida, puede_editar, puede_instalar, ve, ve_documentos_de  # noqa: E402
 
 LECTURA = {"Read", "Glob", "Grep"}
 ESCRITURA = {"Edit", "Write", "MultiEdit"}
-PROHIBIDAS = ["**/.env", "**/.env.*", ".env", ".env.*", "**/.git/**", ".git/**", ".git"]
 METACARACTERES = (";", "&", "|", ">", "<", "`", "$(", "\n", "\r")
 
 # qué acepta cada «<marcador>» de un comando del catálogo
@@ -113,7 +112,7 @@ def decidir(permisos: dict, catalogo: dict[str, dict], agente: str, herramienta:
         absoluta = _absoluta(copia, ruta)
         rel_docs = _relativa(docs, absoluta) if docs else None
         if rel_docs is not None:   # primero los documentos, por si la carpeta de la corrida quedara dentro de la copia
-            if coincide(rel_docs, PROHIBIDAS):
+            if prohibida(rel_docs):
                 return False, f"nunca se lee {rel_docs}"
             dueno = rel_docs.split("/")[0] if rel_docs not in ("", ".") else ""
             if mira["documentos_de"] is not None and not (dueno and ve_documentos_de(permisos, agente, dueno)):
@@ -121,7 +120,7 @@ def decidir(permisos: dict, catalogo: dict[str, dict], agente: str, herramienta:
             return True, "lectura permitida"
         rel = _relativa(copia, absoluta)
         if rel is not None:
-            if coincide(rel, PROHIBIDAS):
+            if prohibida(rel):
                 return False, f"nunca se lee {rel}"
             if not mira["copia"]:
                 return False, f"{agente} no lee la copia del repositorio"
@@ -135,7 +134,7 @@ def decidir(permisos: dict, catalogo: dict[str, dict], agente: str, herramienta:
         absoluta = _absoluta(copia, ruta)
         if docs and "escribir-documento" in hs:
             propia = _relativa(docs / agente, absoluta)
-            if propia is not None and not coincide(propia, PROHIBIDAS):
+            if propia is not None and not prohibida(propia):
                 return True, "documento en su carpeta"
         rel = _relativa(copia, absoluta)
         if rel is None:

@@ -35,6 +35,7 @@ FRENO = {"corridas": 3, "tolerancia_calidad": 1.0, "max_pasos_pedidos": 2}
 
 # ---------- lectura ----------
 def leer_historial(carpeta: Path | None = None, piso: str = PISO) -> list[dict]:
+    """Las corridas del piso que sirven como evidencia: las de prueba no cuentan (A91)."""
     carpeta = Path(carpeta or HISTORIAL)
     if not carpeta.is_dir():
         return []
@@ -44,7 +45,7 @@ def leer_historial(carpeta: Path | None = None, piso: str = PISO) -> list[dict]:
             d = json.loads(f.read_text(encoding="utf-8"))
         except ValueError:
             continue   # un archivo dañado no tumba el informe
-        if d.get("version") == 1 and d.get("piso") == piso:
+        if d.get("version") == 1 and d.get("piso") == piso and not d.get("prueba"):
             out.append(d)
     return sorted(out, key=lambda d: d.get("inicio") or "")
 

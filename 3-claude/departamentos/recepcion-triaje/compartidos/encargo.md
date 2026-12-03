@@ -1,3 +1,8 @@
+---
+id: encargo
+version: 0.1.0
+estado: borrador
+---
 # Formato del encargo
 
 Lo escribe el Redactor de encargo a partir de las instrucciones de Juanse y de sus adjuntos. Es el **prompt de trabajo**: cada piso recibe su sección y nada más. Se escribe en dos tiempos: el borrador al principio (paso `encargo`, sin la ruta) y la sección «Por piso» cuando el Líder ya programó la ruta (paso `encargo-por-piso`). Un programa revisa que haya una sección por cada piso de la ruta y que cada una diga su modo, así que **los títulos van tal cual**.

@@ -53,7 +53,7 @@ class Base(unittest.TestCase):
     def correr(self, falso, **kw):
         base = dict(repo=self.repo, claude_exe="claude-falso", aprobador=AprobadorFijo(True), raiz_corridas=self.raiz / "corridas",
                     raiz_trazas=self.raiz / "trazas", carpeta_solicitudes=self.raiz / "solicitudes", correr_pruebas=False,
-                    runner=falso, salida=self.lineas.append, sembrar=())
+                    runner=falso, salida=self.lineas.append, sembrar=(), prueba=True)
         base.update(kw)
         return cf.correr("ai-engineering", "Mejora el RAG", **base)
 

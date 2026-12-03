@@ -37,7 +37,7 @@ QUE = ("ficha", "rubrica", "modelo")
 
 # ---------- lectura ----------
 def leer(piso: str, historial: Path | None = None, caso: str | None = None) -> list[dict]:
-    """Las corridas del piso (y del caso, si se da), de la más vieja a la más nueva. Un archivo dañado no tumba nada."""
+    """Las corridas del piso (y del caso, si se da), de la más vieja a la más nueva, sin las de prueba (A91). Un archivo dañado no tumba nada."""
     carpeta = Path(historial or HISTORIAL)
     if not carpeta.is_dir():
         return []
@@ -47,7 +47,7 @@ def leer(piso: str, historial: Path | None = None, caso: str | None = None) -> l
             d = json.loads(f.read_text(encoding="utf-8"))
         except ValueError:
             continue
-        if d.get("version") == 1 and d.get("piso") == piso and (caso is None or d.get("caso") == caso):
+        if d.get("version") == 1 and d.get("piso") == piso and not d.get("prueba") and (caso is None or d.get("caso") == caso):
             out.append(d)
     return sorted(out, key=lambda d: d.get("inicio") or "")
 

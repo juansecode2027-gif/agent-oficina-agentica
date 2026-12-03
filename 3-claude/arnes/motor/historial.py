@@ -10,6 +10,7 @@ Qué lleva un resumen (todo derivado de la traza):
   - de cada paso: agente, modelo, intento, tokens, turnos, tiempo, costo estimado y caché, y la versión de su ficha;
   - de cada revisión: la rúbrica con su versión y su hash, y la calificación criterio por criterio (ids, cumple o no, sin calificar);
   - las vueltas de corrección y las aprobaciones;
+  - si fue de prueba y qué versiones iban sin aprobar (A91);
   - si quedó cerrada, cuántas veces se reanudó y qué pasos se cortaron a medias (A68). Una corrida sin cierre se puede exportar
     igual: sale con estado «sin cerrar» y sus pasos sin terminar en `pasos_cortados`.
 Qué NO lleva, a propósito: el resumen de cada paso, el nombre de los documentos, el nombre del repositorio, rutas, ni evidencia de hallazgos.
@@ -38,7 +39,7 @@ CARPETA_HISTORIAL = RAIZ_CLAUDE / "evals" / "historial"
 # eventos que se unen al paso que los produjo (el motor los marca con su paso y su agente)
 DEL_PASO = ("uso_claude_code", "ficha_aplicada", "rubrica_aplicada", "calificacion_rubrica", "fuentes_verificadas")
 YA_TRATADOS = {"corrida_iniciada", "corrida_terminada", "paso_iniciado", "paso_terminado", "correccion", "aprobacion_respondida",
-               "ruta_modelo", "ruta_pasos", "tamano_medido", "corrida_reanudada", *DEL_PASO}
+               "ruta_modelo", "ruta_pasos", "tamano_medido", "corrida_reanudada", "versiones_comprobadas", *DEL_PASO}
 
 
 def codigo_corto(nombre: str | None) -> str | None:
@@ -104,10 +105,13 @@ def resumen_de_corrida(eventos: list[dict]) -> dict:
         cortados += pasos_sin_terminar(eventos)
     otros = Counter(e["tipo"] for e in eventos if e["tipo"] not in YA_TRATADOS)
     router = _router(eventos, pasos)
+    versiones = [e for e in eventos if e["tipo"] == "versiones_comprobadas"]
     return {
         "version": VERSION_HISTORIAL,
         "corrida": eventos[0]["corrida"], "piso": eventos[0].get("piso"), "orquestacion": eventos[0].get("orquestacion"),
         "repositorio_codigo": codigo_corto(inicio.get("repositorio")), "caso": inicio.get("caso"),
+        # A91: una corrida de prueba (o que alguna vez se retomó como prueba) no cuenta para la línea base ni para comparar
+        "prueba": any(e.get("prueba") for e in versiones), "sin_aprobar": sorted({k for e in versiones for k in e.get("sin_aprobar", [])}),
         "inicio": inicio.get("ts") or eventos[0].get("ts"), "fin": fin.get("ts") or eventos[-1].get("ts"),
         "segundos": _segundos(inicio.get("ts") or eventos[0].get("ts"), fin.get("ts") or eventos[-1].get("ts")),
         "estado": fin.get("estado", "sin cerrar"), "vueltas": fin.get("vueltas", 0), "tokens": fin.get("tokens", sum(p["tokens"] for p in pasos)),

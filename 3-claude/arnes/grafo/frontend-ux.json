@@ -1,6 +1,7 @@
 {
   "id": "frontend-ux",
   "piso": "frontend-ux",
+  "version": "0.1.0",
   "version_arnes": "1.1",
   "vueltas_maximas": 3,
   "fuente": "3-claude/departamentos/frontend-ux/orquestaciones/frontend.md",

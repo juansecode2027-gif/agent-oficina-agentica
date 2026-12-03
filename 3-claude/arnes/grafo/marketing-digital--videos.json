@@ -1,6 +1,7 @@
 {
   "id": "marketing-digital/videos",
   "piso": "marketing-digital",
+  "version": "0.1.0",
   "version_arnes": "1.1",
   "vueltas_maximas": 3,
   "fuente": "3-claude/departamentos/marketing-digital/orquestaciones/videos.md",

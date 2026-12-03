@@ -1,6 +1,7 @@
 {
   "id": "backend-apis",
   "piso": "backend-apis",
+  "version": "0.1.0",
   "version_arnes": "1.1",
   "vueltas_maximas": 3,
   "fuente": "3-claude/departamentos/backend-apis/orquestaciones/nucleo-backend.md",

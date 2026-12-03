@@ -8,6 +8,9 @@ Corre un piso completo con Claude Code de verdad, con el plan de Juanse, todo en
 
 Gasta del plan, por eso `--real` es obligatorio: sin él solo muestra lo que haría.
 
+**Versiones (A91):** una corrida real se detiene antes de empezar si algo del piso no está aprobado, y lista qué falta (también al reanudar).
+Con `--prueba` corre igual (gasta del plan), queda marcada y no cuenta para la línea base ni para comparar.
+
     python -I 3-claude/agentes-sdk/correr_fabrica.py ai-engineering --encargo-de-prueba          # muestra el plan
     python -I 3-claude/agentes-sdk/correr_fabrica.py ai-engineering --encargo-de-prueba --real   # corre de verdad
     python -I 3-claude/agentes-sdk/correr_fabrica.py ai-engineering --encargo "Mejora ..." --real
@@ -30,6 +33,7 @@ RAIZ_CLAUDE = Path(__file__).resolve().parents[1]
 RAIZ_REPO = RAIZ_CLAUDE.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(RAIZ_CLAUDE / "arnes" / "motor"))
+sys.path.insert(0, str(RAIZ_CLAUDE / "memoria" / "procedimental"))
 
 from aprobacion import AprobadorEstado, AprobadorFijo, AprobadorTerminal  # noqa: E402
 from copia import Copia, crear_copia, instantanea, restaurar  # noqa: E402
@@ -40,6 +44,7 @@ from estado import Estado  # noqa: E402
 from historial import CARPETA_HISTORIAL, exportar as exportar_historial  # noqa: E402
 from motor import Motor, cargar_grafo  # noqa: E402
 from perfil import cargar_perfiles  # noqa: E402
+import registro as registro_versiones  # noqa: E402
 from router import cargar_router  # noqa: E402
 from permisos import cargar_catalogo, cargar_permisos  # noqa: E402
 from topes import tope_por_trabajo  # noqa: E402
@@ -141,7 +146,36 @@ def _piso(piso: str, tope_paso: int) -> tuple[dict, dict]:
 
 
 def huella_grafo(grafo: dict) -> str:
-    return hashlib.sha256(json.dumps(grafo, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()[:16]
+    """Huella del PROCESO: el número de versión no cuenta (A91), así renumerar no impide reanudar."""
+    proceso = {k: v for k, v in grafo.items() if k not in ("version", "revierte_a")}
+    return hashlib.sha256(json.dumps(proceso, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()[:16]
+
+
+class SinAprobar(RuntimeError):
+    """El candado de A91: una corrida real no empieza con algo del piso sin aprobar."""
+
+    def __init__(self, piso: str, faltan: list[dict]):
+        self.piso, self.faltan = piso, faltan
+        super().__init__(f"el piso {piso} tiene {len(faltan)} cosa(s) sin aprobar: " + ", ".join(x["clave"] for x in faltan))
+
+
+def describir_faltantes(piso: str, faltan: list[dict], salida=print) -> None:
+    salida(f"Falta aprobar en {piso} ({len(faltan)}):")
+    for x in faltan:
+        salida(f"  {x['estado']:<12} {x['clave']}" + (f"  v{x['version']}" if x["version"] else "") + (f"  ⛔ {x['error']}" if x["error"] else ""))
+    salida(f"Míralo:   python -I 3-claude/memoria/procedimental/registro.py resumen --piso {piso}\n"
+           "Lo aprueba Juanse con `registro.py aprobar`. Para ensayar sin aprobar, agrega --prueba (gasta del plan y no cuenta para comparar).")
+
+
+def comprobar_versiones(piso: str, prueba: bool, registro_vigente: Path | None = None, salida=print) -> dict:
+    """Antes de gastar o de tocar nada: sin `prueba`, lo que falte aprobar detiene la corrida. Devuelve lo que se anota en la traza."""
+    faltan = registro_versiones.pendientes(piso, raiz_claude=RAIZ_CLAUDE, ruta=registro_vigente)
+    if faltan and not prueba:
+        raise SinAprobar(piso, faltan)
+    if prueba:
+        salida("⚠ Corrida de PRUEBA" + (f" con versiones sin aprobar ({len(faltan)})" if faltan else "")
+               + ": no cuenta para la línea base ni para comparar.\n")
+    return {"prueba": prueba, "sin_aprobar": [x["clave"] for x in faltan]}
 
 
 def carpeta_solicitudes_por_defecto() -> Path:
@@ -153,8 +187,9 @@ def correr(piso: str, encargo: str, *, repo: Path = RAIZ_REPO, claude_exe: str |
            raiz_trazas: Path | None = None, carpeta_solicitudes: Path | None = None, correr_pruebas: bool = True, runner=subprocess.run,
            salida=print, estado: Estado | None = None, sembrar: tuple[str, ...] = ("3-claude/db/rag.sqlite",),
            carpeta_historial: Path | None = None, usar_router: bool = True, reglas_router: Path | None = None, enfoque: str | None = None,
-           caso: str | None = None) -> dict:
+           caso: str | None = None, prueba: bool = False, registro_vigente: Path | None = None) -> dict:
     perfiles, grafo = _piso(piso, tope_paso)
+    versiones = comprobar_versiones(piso, prueba, registro_vigente, salida)   # el candado (A91): antes de crear nada
     corrida = corrida or f"fab-{piso}-{datetime.now():%Y%m%d-%H%M%S}"
     base = (raiz_corridas or raiz_corridas_por_defecto()) / corrida
     copia = crear_copia(repo, base / "copia", f"corrida/{corrida}", sembrar=sembrar)
@@ -165,8 +200,9 @@ def correr(piso: str, encargo: str, *, repo: Path = RAIZ_REPO, claude_exe: str |
     puntos.guardar_meta({"piso": piso, "encargo": encargo, "repo": str(Path(repo).resolve()), "copia": str(copia.ruta), "rama": copia.rama,
                          "base": copia.base, "tope_paso": tope_paso, "max_turnos": max_turnos, "timeout": timeout, "correr_pruebas": correr_pruebas,
                          "usar_router": usar_router, "reglas_router": str(reglas_router) if reglas_router else None, "enfoque": enfoque,
-                         "caso": caso, "grafo": huella_grafo(grafo), "inicio": datetime.now().isoformat(timespec="seconds")})
+                         "caso": caso, "prueba": prueba, "grafo": huella_grafo(grafo), "inicio": datetime.now().isoformat(timespec="seconds")})
     trazas = Trazas.de_grafo(grafo, corrida, raiz_trazas)
+    trazas.emitir("versiones_comprobadas", piso=piso, orquestacion=grafo["id"], **versiones)
     return _correr_motor(piso=piso, encargo=encargo, perfiles=perfiles, grafo=grafo, corrida=corrida, copia=copia, docs=docs, trazas=trazas,
                          puntos=puntos, reanudacion=None, pendiente=None, repo=repo, claude_exe=claude_exe, aprobador=aprobador, max_turnos=max_turnos,
                          timeout=timeout, raiz_trazas=raiz_trazas, carpeta_solicitudes=carpeta_solicitudes, correr_pruebas=correr_pruebas, runner=runner,
@@ -250,11 +286,15 @@ def describir_plan(plan: dict, salida=print) -> None:
 
 def reanudar(corrida: str, *, completar: str | None = None, claude_exe: str | None = None, aprobador=None, raiz_corridas: Path | None = None,
              raiz_trazas: Path | None = None, carpeta_solicitudes: Path | None = None, runner=subprocess.run, salida=print,
-             estado: Estado | None = None, carpeta_historial: Path | None = None) -> dict:
+             estado: Estado | None = None, carpeta_historial: Path | None = None, prueba: bool = False, registro_vigente: Path | None = None) -> dict:
     """Retoma una corrida cortada (o completa un paso tras aprobar sus solicitudes, P30) sin volver a pagar lo que ya se hizo (A68)."""
     plan = plan_de_reanudacion(corrida, raiz_corridas=raiz_corridas, raiz_trazas=raiz_trazas, completar=completar, carpeta_solicitudes=carpeta_solicitudes)
     describir_plan(plan, salida)
     meta, puntos = plan["meta"], plan["puntos"]
+    prueba = prueba or bool(meta.get("prueba"))   # una corrida de prueba nunca se vuelve real
+    versiones = comprobar_versiones(meta["piso"], prueba, registro_vigente, salida)   # el candado (A91): antes de tocar nada
+    if prueba and not meta.get("prueba"):
+        puntos.guardar_meta({**meta, "prueba": True})
     perfiles, grafo = _piso(meta["piso"], meta["tope_paso"])
     copia = Copia(Path(meta["copia"]), Path(meta["repo"]), meta["rama"], meta["base"])
     if plan["reemplazar"]:   # P30: los puntos de después del paso quedan guardados aparte (no se borran) y ya no se recorren
@@ -266,6 +306,7 @@ def reanudar(corrida: str, *, completar: str | None = None, claude_exe: str | No
     restaurar(copia, plan["foto"])   # lo que el paso cortado dejó a medias en la copia se deshace: repetirlo no duplica nada
     puntos = PuntosDeControl(puntos.carpeta, foto=lambda nombre: instantanea(copia, nombre))
     trazas = Trazas.reanudar(corrida, grafo["piso"], grafo["id"], raiz_trazas)
+    trazas.emitir("versiones_comprobadas", piso=grafo["piso"], orquestacion=grafo["id"], **versiones)
     reanudacion = Reanudacion(plan["recuperar"], "completar" if completar else plan["desde_estado"], plan["cortados"], plan["motivo"])
     return _correr_motor(piso=meta["piso"], encargo=meta["encargo"], perfiles=perfiles, grafo=grafo, corrida=corrida, copia=copia,
                          docs=plan["base"] / "documentos", trazas=trazas, puntos=puntos, reanudacion=reanudacion, pendiente=plan["pendiente"],
@@ -349,6 +390,7 @@ def main(argv: list[str] | None = None) -> int:
     g.add_argument("--encargo-de-prueba", action="store_true", help="el encargo de la primera prueba: las 6 preguntas que falla el RAG")
     ap.add_argument("--real", action="store_true", help="llama a Claude Code de verdad (gasta del plan)")
     ap.add_argument("--auto", action="store_true", help="aprueba sin preguntar (solo para pruebas)")
+    ap.add_argument("--prueba", action="store_true", help="corre aunque haya versiones sin aprobar; queda marcada y no cuenta para comparar (A91)")
     ap.add_argument("--por-estado", action="store_true", help="deja la aprobación pendiente en SQLite y espera a otro canal")
     ap.add_argument("--repo", default=str(RAIZ_REPO), help="repositorio del que se hace la copia de trabajo (por defecto, este)")
     ap.add_argument("--tope-paso", type=int, default=TOPE_PASO)
@@ -386,6 +428,10 @@ def main(argv: list[str] | None = None) -> int:
           f"por trabajo {miles(tope_por_trabajo(len(agentes)))} tokens.")
     print(f"\nEncargo:\n{encargo}\n")
     if not args.real:
+        faltan = registro_versiones.pendientes(args.piso, raiz_claude=RAIZ_CLAUDE)
+        if faltan and not args.prueba:
+            describir_faltantes(args.piso, faltan)
+            print()
         print("Sin --real no se llama a Claude Code ni se crea la copia. Con --real corre los pasos del grafo, uno tras otro,\n"
               "y te pide la aprobación final por la terminal. Usa tu plan, no una clave de API.")
         for p in grafo["pasos"]:
@@ -411,7 +457,10 @@ def main(argv: list[str] | None = None) -> int:
         res = correr(args.piso, encargo, repo=Path(args.repo), aprobador=aprobador, tope_paso=args.tope_paso, max_turnos=args.max_turnos,
                      timeout=args.timeout, correr_pruebas=not args.sin_pruebas, estado=estado, corrida=corrida, raiz_trazas=raiz_trazas,
                      raiz_corridas=raiz_corridas, carpeta_historial=None if args.sin_historial else CARPETA_HISTORIAL,
-                     usar_router=not args.sin_router, enfoque=args.enfoque, caso=args.caso)
+                     usar_router=not args.sin_router, enfoque=args.enfoque, caso=args.caso, prueba=args.prueba)
+    except SinAprobar as e:
+        describir_faltantes(e.piso, e.faltan)
+        return 2
     finally:
         if estado:
             estado.close()
@@ -435,7 +484,10 @@ def _main_reanudar(args) -> int:
     aprobador = AprobadorFijo(True) if args.auto else (AprobadorEstado(estado, args.reanudar, plan["piso"], espera_max=3600) if estado else AprobadorTerminal())
     try:
         res = reanudar(args.reanudar, completar=args.completar, aprobador=aprobador, raiz_corridas=raiz_corridas, raiz_trazas=raiz_trazas,
-                       estado=estado, carpeta_historial=None if args.sin_historial else CARPETA_HISTORIAL)
+                       estado=estado, carpeta_historial=None if args.sin_historial else CARPETA_HISTORIAL, prueba=args.prueba)
+    except SinAprobar as e:
+        describir_faltantes(e.piso, e.faltan)
+        return 2
     except NoSePuedeReanudar as e:
         print(f"No se puede reanudar: {e}")
         return 2

@@ -1,3 +1,8 @@
+---
+id: frontera-con-datos
+version: 0.1.0
+estado: borrador
+---
 # Frontera entre Backend y Datos
 
 Acordada en la conversación del 2026-10-30 (planeación v1.9, secciones 7.5 y 7.6).
