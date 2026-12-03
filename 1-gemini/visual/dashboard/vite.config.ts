@@ -167,7 +167,8 @@ export default defineConfig({
     fs: {
       allow: [path.resolve(__dirname, '../../..')],
       // La clave del buscador (estado-local), el índice y las trazas no se sirven nunca por /@fs.
-      deny: ['.env', '.env.*', '*.{crt,pem}', '**/estado-local/**', '**/3-claude/db/**', '**/episodica/**']
+      // Los cuatro primeros son los que Vite trae por defecto: al escribir `deny` se reemplazan, así que se repiten.
+      deny: ['.env', '.env.*', '*.{crt,pem}', '**/.git/**', '**/estado-local/**', '**/3-claude/db/**', '**/episodica/**']
     }
   }
 });
