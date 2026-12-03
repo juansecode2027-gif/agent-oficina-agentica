@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arnés · contexto y columnas</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--fg:#17202e;--mut:#5b6678;--line:#dde2ea;--acc:#b45309;--accbg:#fff6e6;--ok:#15803d;--okbg:#e7f6ec;--half:#92400e;--halfbg:#fdf1dc;--no:#475569;--nobg:#edf0f4}
+@media (prefers-color-scheme:dark){:root{--bg:#0f141d;--card:#171f2c;--fg:#eaf0f8;--mut:#9aa8bd;--line:#2a3547;--acc:#f5b942;--accbg:#2a2210;--ok:#4ade80;--okbg:#12291c;--half:#f5b942;--halfbg:#2c220f;--no:#aab6c9;--nobg:#222c3b}}
+:root[data-theme="dark"]{--bg:#0f141d;--card:#171f2c;--fg:#eaf0f8;--mut:#9aa8bd;--line:#2a3547;--acc:#f5b942;--accbg:#2a2210;--ok:#4ade80;--okbg:#12291c;--half:#f5b942;--halfbg:#2c220f;--no:#aab6c9;--nobg:#222c3b}
+:root[data-theme="light"]{--bg:#f6f7f9;--card:#fff;--fg:#17202e;--mut:#5b6678;--line:#dde2ea;--acc:#b45309;--accbg:#fff6e6;--ok:#15803d;--okbg:#e7f6ec;--half:#92400e;--halfbg:#fdf1dc;--no:#475569;--nobg:#edf0f4}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.6 system-ui,Segoe UI,sans-serif}
+main{max-width:940px;margin:0 auto;padding:24px 16px 80px}
+h1{margin:0 0 4px;font-size:28px;line-height:1.2}
+h2{margin:0 0 10px;font-size:19px}
+.sub,.meta{color:var(--mut);margin:0}
+.meta{font-size:13px;margin-top:6px}
+section,nav{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin-top:18px}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mut);font-weight:600}
+.e{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.ok{color:var(--ok);background:var(--okbg)}.med{color:var(--half);background:var(--halfbg)}.no{color:var(--no);background:var(--nobg)}
+.aviso{background:var(--accbg);border:1px solid var(--acc);border-radius:10px;padding:12px 14px;margin:0 0 12px}
+code{font:13px ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+a{color:var(--acc)}
+nav a{display:inline-block;margin-right:14px}
+.top{position:fixed;right:16px;bottom:16px;background:var(--acc);color:var(--card);text-decoration:none;font-weight:600;padding:10px 14px;border-radius:999px}
+</style>
+</head>
+<body>
+<main>
+<h1>Arnés: de dónde sale su contexto</h1>
+<p class="sub">Lo que hay que tener en cuenta al construir el arnés de un agente o de un departamento.</p>
+<p class="meta">Versión 1.0 · 3 de diciembre de 2026 · Oficina DevMinus Dubái. Si algo no coincide con el código, manda el código.</p>
+
+<nav id="indice"><a href="#fuentes">1. Fuentes</a><a href="#columnas">2. Las cuatro columnas</a><a href="#estado">3. Estado de cada pieza</a><a href="#usar">4. Cómo usarlo</a></nav>
+
+<section id="fuentes">
+<h2>1. Fuentes</h2>
+<div class="tw"><table>
+<tr><th>Qué</th><th>Dónde</th><th>Qué aporta</th></tr>
+<tr><td>Diseño</td><td><code>Documentación/Planeación del proyecto/v1.1_2026-11-03_arnes-compartido-oficina-devminus.md</code></td><td>Tres niveles del arnés, células, permisos, versiones y seguridad</td></tr>
+<tr><td>Barreras</td><td><code>Documentación/Planeación Visual Agente de inteligencia artificial/harness-guardrails_v3_2026-11-01.md</code></td><td>Guardrails dentro del arnés</td></tr>
+<tr><td>Conceptos</td><td><code>Documentación/AI Engineer/agente-listado-v1.0-2026-11-11.md</code></td><td>Los conceptos de un agente, con los del arnés</td></tr>
+<tr><td>Estado anterior</td><td><code>Documentación/Estado de construcción/checklists-agentes-y-arnes_2026-11-21.md</code></td><td>Qué estaba construido en esa fecha</td></tr>
+<tr><td>Decisiones</td><td><code>DECISIONES.md</code></td><td>Lo aceptado y lo aplazado; P57 resume estas columnas</td></tr>
+<tr><td>Lo construido</td><td><code>3-claude/arnes/</code> y <code>3-claude/agentes-sdk/</code></td><td>El arnés real</td></tr>
+</table></div>
+<p class="meta">Los agentes llegan a estos textos buscando en el RAG (<code>biblioteca-oficina</code>); un documento nuevo aparece después de reindexar.</p>
+</section>
+
+<section id="columnas">
+<h2>2. Las cuatro columnas</h2>
+<p class="aviso"><b>Es una lista para tener en cuenta al diseñar. No obliga a construir nada:</b> lo que se construya se decide en <code>DECISIONES.md</code>, con su condición.</p>
+<div class="tw"><table>
+<tr><th>Columna</th><th>Pregunta que responde</th><th>Piezas</th><th>Parte</th></tr>
+<tr><td>Execution Environment</td><td>¿Dónde trabaja?</td><td>Filesystem, Sandbox, Code Interpreter</td><td>3</td></tr>
+<tr><td>Context Management</td><td>¿Cómo no se satura?</td><td>Skills, Memory, Summarization, Context offloading, Prompt caching</td><td>4</td></tr>
+<tr><td>Delegation</td><td>¿Cómo reparte el trabajo?</td><td>Planning, Subagents</td><td>5</td></tr>
+<tr><td>Steering</td><td>¿Cómo lo controlo yo?</td><td>Human-in-the-loop</td><td>sin dato</td></tr>
+</table></div>
+<p class="meta">Tabla traída por Juanse de una fuente externa; «Parte» es la numeración de esa fuente.</p>
+</section>
+
+<section id="estado">
+<h2>3. Estado de cada pieza</h2>
+<div class="tw"><table>
+<tr><th>Pieza</th><th>Estado</th><th>Qué hay hoy</th><th>Cuándo volver a mirarla</th></tr>
+<tr><td>Filesystem</td><td><span class="e ok">✅ construido</span></td><td>Cada corrida trabaja en una copia aparte con su rama</td><td>—</td></tr>
+<tr><td>Sandbox</td><td><span class="e med">❌ a medias</span></td><td>Guardia, permisos por rol y entorno mínimo; sin contenedor aislado</td><td><b>Obligatorio antes del primer repositorio de cliente</b></td></tr>
+<tr><td>Code Interpreter</td><td><span class="e ok">✅ construido</span></td><td>Herramientas de compilar y correr pruebas</td><td>—</td></tr>
+<tr><td>Skills</td><td><span class="e med">❌ a medias</span></td><td>Fichas, reglas del piso y documentos compartidos; sin skills de Claude Code</td><td>Tras medir la caché: si las instrucciones fijas son el 30 % o más de la entrada, prioridad alta</td></tr>
+<tr><td>Memory</td><td><span class="e med">❌ a medias</span></td><td>RAG y registro de versiones; sin corridas reales en la memoria</td><td>Se llena con la primera corrida real</td></tr>
+<tr><td>Summarization</td><td><span class="e no">⬜ sin construir</span></td><td>Solo lo que hace Claude Code por dentro</td><td>Si una corrida real muestra pasos cerca del tope por llamada</td></tr>
+<tr><td>Context offloading</td><td><span class="e ok">✅ construido</span></td><td>Cada agente deja documentos y el siguiente lee solo los suyos</td><td>—</td></tr>
+<tr><td>Prompt caching</td><td><span class="e med">❌ a medias</span></td><td>Cambio hecho y medido, pendiente de unirse (PR #107); sin indicador en los dashboards</td><td>Confirmarlo con la primera corrida real</td></tr>
+<tr><td>Planning</td><td><span class="e ok">✅ construido</span></td><td>El líder planea dentro de un flujo fijo</td><td>—</td></tr>
+<tr><td>Subagents</td><td><span class="e ok">✅ construido</span></td><td>Cada agente es una sesión aparte; no crean otros, para controlar el gasto</td><td>—</td></tr>
+<tr><td>Human-in-the-loop</td><td><span class="e ok">✅ construido</span></td><td>Aprobaciones, preguntas, pausa, revisores con tope de 3 vueltas y versiones aprobadas</td><td>—</td></tr>
+</table></div>
+<p class="meta">Resumen: 6 construidas, 4 a medias, 1 sin construir.</p>
+</section>
+
+<section id="usar">
+<h2>4. Cómo usarlo al diseñar un departamento</h2>
+<ol>
+<li>Contestar las cuatro preguntas, junto a los 7 puntos de A86.</li>
+<li>Usar primero las piezas comunes del motor; lo propio del piso son sus permisos, su flujo y sus rúbricas.</li>
+<li>Lo que falte y no se vaya a construir queda en <code>DECISIONES.md</code> como aplazado, con su condición.</li>
+</ol>
+</section>
+</main>
+<a class="top" href="#indice">Volver al índice</a>
+</body>
+</html>
