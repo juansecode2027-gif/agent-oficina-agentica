@@ -132,6 +132,31 @@ class LaBusqueda(Base):
         self.assertEqual(r.status, 404)
 
 
+class ElArchivoDeSesion(unittest.TestCase):
+    def test_se_escribe_y_se_borra_solo_si_es_de_esta_sesion(self):
+        import tempfile
+        srv = servidor.Servidor(0, clave="clave-a", buscar=BuscadorFalso(), corpus=["biblioteca-oficina"])
+        otro = servidor.Servidor(0, clave="clave-b", buscar=BuscadorFalso(), corpus=["biblioteca-oficina"])
+        try:
+            with tempfile.TemporaryDirectory() as d:
+                f = Path(d) / "estado-local" / "rag-servidor.json"
+                servidor.escribir_sesion(srv, f)
+                self.assertEqual(json.loads(f.read_text(encoding="utf-8")), {"puerto": srv.puerto, "clave": "clave-a"})
+                servidor.borrar_sesion(otro, f)
+                self.assertTrue(f.exists())
+                servidor.borrar_sesion(srv, f)
+                self.assertFalse(f.exists())
+        finally:
+            srv.server_close()
+            otro.server_close()
+
+    def test_git_lo_ignora(self):
+        import subprocess
+        raiz = Path(__file__).resolve().parents[3]
+        r = subprocess.run(["git", "check-ignore", "-q", str(servidor.ARCHIVO_SESION)], cwd=raiz)
+        self.assertEqual(r.returncode, 0)
+
+
 class LosCorpus(unittest.TestCase):
     def test_solo_los_activos_y_con_nombre_seguro(self):
         activos = servidor.corpus_activos()

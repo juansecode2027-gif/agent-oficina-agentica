@@ -34,6 +34,8 @@ import buscador  # noqa: E402
 from indexador import CARPETA_CORPUS, Trazas  # noqa: E402
 
 PAGINA = AQUI / "buscador.html"
+# Para el proxy del dashboard (servidor de desarrollo de Vite): puerto y clave de la sesión. Git ignora esta carpeta.
+ARCHIVO_SESION = AQUI.parent / "arnes" / "estado-local" / "rag-servidor.json"
 MAX_CUERPO = 4096
 MAX_PREGUNTA = 500
 MAX_K = 10
@@ -169,6 +171,22 @@ class Manejador(BaseHTTPRequestHandler):
         self._json(200, r)
 
 
+def escribir_sesion(srv: Servidor, archivo: Path = ARCHIVO_SESION) -> Path:
+    """Deja puerto y clave para el proxy del dashboard. Solo lo lee un proceso local; se borra al cerrar."""
+    archivo.parent.mkdir(parents=True, exist_ok=True)
+    archivo.write_text(json.dumps({"puerto": srv.puerto, "clave": srv.clave}), encoding="utf-8")
+    return archivo
+
+
+def borrar_sesion(srv: Servidor, archivo: Path = ARCHIVO_SESION) -> None:
+    """Borra el archivo solo si sigue siendo de esta sesión (otro servidor pudo reemplazarlo)."""
+    try:
+        if json.loads(archivo.read_text(encoding="utf-8")).get("clave") == srv.clave:
+            archivo.unlink()
+    except (OSError, ValueError):
+        pass
+
+
 def main(argv=None) -> int:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
@@ -191,6 +209,7 @@ def main(argv=None) -> int:
         buscador.buscar(srv.corpus[0], "prueba de arranque", 1, db=a.db)
     except Exception as e:  # noqa: BLE001
         print(f"aviso: el arranque de prueba falló ({type(e).__name__}); se intentará en la primera búsqueda")
+    escribir_sesion(srv)
     print(f"\nBuscador listo. Abre este enlace en tu navegador (incluye la clave de esta sesión):\n\n  {srv.enlace()}\n")
     print("Ctrl+C para cerrar.", flush=True)
     try:
@@ -199,6 +218,7 @@ def main(argv=None) -> int:
         pass
     finally:
         srv.server_close()
+        borrar_sesion(srv)
         trazas.cerrar()
     return 0
 
