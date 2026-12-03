@@ -78,7 +78,7 @@ class Recepcion(Base):
         self.assertNotIn("Encargo de Juanse", kw["input"])
         self.assertNotIn("entrada (lider-recepcion)", kw["input"])      # el resumen del Líder puede repetir lo que pidió Juanse
         self.assertEqual(Path(kw["cwd"]), self.copia.ruta)             # él sí trabaja en la copia
-        self.assertIn("No recibes el encargo de Juanse", argv[argv.index("--append-system-prompt") + 1])
+        self.assertIn("No recibes el encargo de Juanse", kw["input"])   # P57: lo que cambia por corrida va en el mensaje del paso
 
     def test_el_redactor_no_arranca_en_la_copia_ni_ve_el_resumen_del_analista(self):
         r = self.correr_hasta("entrada", "analisis", "programacion", "encargo-por-piso")
@@ -88,7 +88,7 @@ class Recepcion(Base):
         self.assertIn("programacion (lider-recepcion)", kw["input"])   # la ficha del Líder sí
         self.assertNotIn("analisis (analista-repositorio)", kw["input"])
         sistema = argv[argv.index("--append-system-prompt") + 1]
-        self.assertIn("No trabajas con el repositorio", sistema)
+        self.assertIn("No trabajas con el repositorio", kw["input"])   # P57: lo que cambia por corrida va en el mensaje del paso
         self.assertIn("Documento compartido: `compartidos/encargo.md`", sistema)
 
     def test_el_lider_recibe_los_formatos_y_la_lista_de_pisos_en_su_contexto(self):
@@ -110,6 +110,21 @@ class TodosLosPisos(Base):
             for agente, perfil in e.perfiles.items():
                 self.assertLess(len(e._sistema(perfil)), ecc.MAX_SISTEMA, f"{piso}/{agente}")
 
+    def test_las_instrucciones_fijas_no_cambian_de_una_corrida_a_otra(self):
+        """P57: si algo de la corrida entra en las instrucciones fijas, el modelo no puede leerlas de la caché."""
+        falso = Falso()
+        e = self.ejecutor("backend-apis", falso)
+        perfil = e.perfiles["ingeniero-servicios"]
+        primera = e._sistema(perfil)
+        self.assertNotIn(self.docs.as_posix(), primera)
+        e.docs = self.docs / "otra-corrida"
+        self.assertEqual(e._sistema(perfil), primera)
+        paso = next(p for p in e.grafo["pasos"] if p["id"] == "servicios")
+        e.ejecutar(perfil, paso, 1)
+        argv, kw = falso.llamadas[0]
+        self.assertIn("--exclude-dynamic-system-prompt-sections", argv)
+        self.assertTrue(kw["input"].startswith("# Dónde trabajas"))
+
     def test_un_piso_sin_ve_recibe_lo_de_siempre(self):
         falso = Falso()
         e = self.ejecutor("backend-apis", falso)
@@ -118,7 +133,7 @@ class TodosLosPisos(Base):
         argv, kw = falso.llamadas[0]
         self.assertIn(ENCARGO, kw["input"])
         self.assertEqual(Path(kw["cwd"]), self.copia.ruta)
-        self.assertIn("Tu directorio de trabajo es la copia de la corrida", argv[argv.index("--append-system-prompt") + 1])
+        self.assertIn("Tu directorio de trabajo es la copia de la corrida", kw["input"])   # P57: lo que cambia por corrida va en el mensaje del paso
 
 
 if __name__ == "__main__":
