@@ -3,6 +3,7 @@ import { useDashboardStore } from '../../store/useDashboardStore';
 import { AppSidebar } from './AppSidebar';
 import { AppHeader } from './AppHeader';
 import { CommandPalette } from './CommandPalette';
+import { ChatRagPanel } from '../chat-rag/ChatRagPanel';
 import { InicioPage } from '../../pages/InicioPage';
 import { AgentesPage } from '../../pages/AgentesPage';
 import { LoopsPage } from '../../pages/LoopsPage';
@@ -164,6 +165,8 @@ export const DashboardLayout: React.FC = () => {
 
       {/* Global Command Palette */}
       <CommandPalette />
+
+      <ChatRagPanel />
     </div>
   );
 };

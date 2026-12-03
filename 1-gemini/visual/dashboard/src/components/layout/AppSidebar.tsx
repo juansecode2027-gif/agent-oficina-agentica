@@ -42,6 +42,7 @@ import {
 } from 'lucide-react';
 import { useDashboardStore, RouteId } from '../../store/useDashboardStore';
 import { cn } from '../../lib/utils';
+import { ChatRagButton } from '../chat-rag/ChatRagButton';
 import { fetchSectionData } from '../../lib/DashboardDataSource';
 import {
   AI_ENG_FASES_ORDEN,
@@ -614,6 +615,8 @@ export const AppSidebar: React.FC = () => {
               </div>
             </div>
 
+            <ChatRagButton expandido={sidebarOpen} />
+
             {/* 4. Pie del menú: «Volver al general» con el mismo estilo que la tarjeta de usuario del general */}
             <div className="p-2 border-t border-sidebar-border mt-auto">
               <button
@@ -1150,6 +1153,8 @@ export const AppSidebar: React.FC = () => {
             </nav>
           </div>
         </div>
+
+        <ChatRagButton expandido={sidebarOpen} />
 
         {/* 3. Menú de Usuario abajo */}
         <div className="p-2 border-t border-sidebar-border mt-auto">
