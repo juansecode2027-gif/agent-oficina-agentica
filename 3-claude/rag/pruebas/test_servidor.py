@@ -132,6 +132,16 @@ class LaBusqueda(Base):
         self.assertEqual(r.status, 404)
 
 
+class ElEstadoDelIndice(Base):
+    def test_la_respuesta_dice_de_cuando_es_el_indice(self):
+        class Falso:
+            def estado(self, corpus):
+                return {"indexado": "2026-12-04T10:00:00+00:00", "pendientes": 0, "actualizando": False, "error": None}
+        self.srv.actualizador = Falso()
+        r, t = self.buscar({"pregunta": "x"})
+        self.assertEqual(json.loads(t)["indice"]["indexado"], "2026-12-04T10:00:00+00:00")
+
+
 class ElArchivoDeSesion(unittest.TestCase):
     def test_se_escribe_y_se_borra_solo_si_es_de_esta_sesion(self):
         import tempfile

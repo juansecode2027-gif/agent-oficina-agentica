@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import sys
 import time
@@ -54,7 +55,11 @@ def _vectores(c, corpus: str, db_key: str):
     filas = c.execute("SELECT trozo_id, vector, modelo FROM vectores WHERE corpus=? ORDER BY trozo_id", (corpus,)).fetchall()
     if not filas:
         return None, None, None
-    firma = (len(filas), filas[-1]["trozo_id"])
+    try:   # el actualizador reemplaza el archivo: con la fecha se nota aunque coincidan la cantidad y el último id
+        marca = os.stat(db_key).st_mtime_ns
+    except OSError:
+        marca = 0
+    firma = (len(filas), filas[-1]["trozo_id"], marca)
     if clave in _cache_vectores and _cache_vectores[clave][0] == firma:
         return _cache_vectores[clave][1:]
     ids = np.array([f["trozo_id"] for f in filas])

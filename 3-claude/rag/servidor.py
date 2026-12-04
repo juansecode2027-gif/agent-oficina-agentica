@@ -7,8 +7,10 @@ Uso (desde la raíz del repositorio):
 Imprime un enlace con la clave de esta sesión: solo esa página puede buscar. Ctrl+C lo cierra.
 
 Qué hace y qué no:
-  - SOLO LEE: usa `buscador.buscar()` sobre el índice local (`3-claude/db/rag.sqlite`). No escribe documentos, no
-    toca el índice y no llama a ningún modelo de lenguaje: cero tokens y nada sale de la máquina.
+  - La API SOLO LEE: usa `buscador.buscar()` sobre el índice local (`3-claude/db/rag.sqlite`). No escribe documentos y
+    no llama a ningún modelo de lenguaje: cero tokens y nada sale de la máquina.
+  - El propio proceso mantiene el índice al día (`actualizador.py`): al arrancar y cada 10 minutos rehace, sobre una
+    copia, lo que cambió en los documentos. Ninguna petición puede pedirlo. `--sin-actualizar` lo apaga.
   - Escucha solo en 127.0.0.1. Rechaza otro `Host` (protege contra DNS rebinding), otro `Origin`, peticiones sin
     la clave de la sesión y cuerpos grandes. No manda cabeceras CORS: otra página web no puede leer las respuestas.
   - Cada búsqueda deja su traza (A37) con citas y puntajes, sin el texto de la pregunta, igual que `buscador.py`.
@@ -31,6 +33,7 @@ from urllib.parse import parse_qs, urlsplit
 AQUI = Path(__file__).resolve().parent
 sys.path.insert(0, str(AQUI))
 import buscador  # noqa: E402
+from actualizador import Actualizador  # noqa: E402
 from indexador import CARPETA_CORPUS, Trazas  # noqa: E402
 
 PAGINA = AQUI / "buscador.html"
@@ -58,11 +61,11 @@ class Servidor(HTTPServer):
     """Un servidor de un hilo: atiende una búsqueda a la vez (el modelo de embeddings no se comparte entre hilos)."""
 
     def __init__(self, puerto: int, *, clave: str | None = None, buscar=buscador.buscar, db=None,
-                 corpus: list[str] | None = None, trazas: Trazas | None = None):
+                 corpus: list[str] | None = None, trazas: Trazas | None = None, actualizador: Actualizador | None = None):
         super().__init__(("127.0.0.1", puerto), Manejador)
         self.puerto = self.server_address[1]
         self.clave = clave or secrets.token_urlsafe(32)
-        self.buscar, self.db, self.trazas = buscar, db, trazas
+        self.buscar, self.db, self.trazas, self.actualizador = buscar, db, trazas, actualizador
         self.corpus = corpus if corpus is not None else corpus_activos()
         self.hosts = {f"127.0.0.1:{self.puerto}", f"localhost:{self.puerto}"}
         self.origenes = {f"http://{h}" for h in self.hosts}
@@ -186,6 +189,8 @@ class Manejador(BaseHTTPRequestHandler):
             except Exception as e:  # noqa: BLE001 — no se expone el detalle interno a la página
                 sys.stderr.write(f"error al buscar: {type(e).__name__}\n")
                 return self._error(500, "no se pudo buscar; revisa la consola del servidor")
+        if self.server.actualizador is not None:
+            r = {**r, "indice": self.server.actualizador.estado(corpus)}
         self._json(200, r)
 
 
@@ -211,6 +216,7 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--puerto", type=int, default=8787)
     ap.add_argument("--db", help="ruta del índice (por defecto 3-claude/db/rag.sqlite)")
+    ap.add_argument("--sin-actualizar", action="store_true", help="no mantener el índice al día solo")
     a = ap.parse_args(argv)
     if not (1024 <= a.puerto <= 65535):
         print("el puerto va de 1024 a 65535"); return 2
@@ -228,6 +234,9 @@ def main(argv=None) -> int:
     except Exception as e:  # noqa: BLE001
         print(f"aviso: el arranque de prueba falló ({type(e).__name__}); se intentará en la primera búsqueda")
     escribir_sesion(srv)
+    if not a.sin_actualizar:
+        srv.actualizador = Actualizador(srv.corpus, db=a.db)
+        srv.actualizador.iniciar()
     print(f"\nBuscador listo. Abre este enlace en tu navegador (incluye la clave de esta sesión):\n\n  {srv.enlace()}\n")
     print("Ctrl+C para cerrar.", flush=True)
     try:
@@ -235,6 +244,8 @@ def main(argv=None) -> int:
     except KeyboardInterrupt:
         pass
     finally:
+        if srv.actualizador is not None:
+            srv.actualizador.detener()
         srv.server_close()
         borrar_sesion(srv)
         trazas.cerrar()

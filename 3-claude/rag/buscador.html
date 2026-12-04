@@ -55,7 +55,10 @@ $("f").addEventListener("submit", async e => {
       body: JSON.stringify({ pregunta, corpus: $("c").value }) });
     const d = await r.json();
     if (!r.ok) { $("estado").textContent = "Error: " + (d.error || r.status); return; }
-    $("estado").textContent = `${d.resultados.length} fragmentos · ${d.ms} ms · ${d.tokens} tokens si un agente los leyera · modo ${d.modo}`;
+    const i = d.indice || {};
+    const al = i.indexado ? ` · índice del ${new Date(i.indexado).toLocaleString("es-CO")}` : "";
+    const nota = i.actualizando ? " · actualizando el índice…" : i.pendientes ? ` · ${i.pendientes} documentos por actualizar` : "";
+    $("estado").textContent = `${d.resultados.length} fragmentos · ${d.ms} ms · ${d.tokens} tokens si un agente los leyera · modo ${d.modo}${al}${nota}`;
     if (d.no_se) { const n = nodo("div", "res nose"); n.append(nodo("strong", null, "No sé"), nodo("div", "meta", d.motivo)); $("lista").append(n); return; }
     d.resultados.forEach((x, i) => {
       const n = nodo("div", "res");
