@@ -23,6 +23,7 @@
     "3-claude/memoria/episodica/**",
     "3-claude/memoria/feed/**",
     "3-claude/rag/evals/**",
+    "3-claude/arnes/estado-local/**",
     "3-claude/evals/casos/**",
     "3-claude/evals/repos-de-prueba/**",
     "Documentación/Pendiente para sincronizar con Gemini/datos-ejemplo-memoria/**"

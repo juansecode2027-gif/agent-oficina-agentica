@@ -96,7 +96,21 @@ class Manejador(BaseHTTPRequestHandler):
         self._cabeceras(codigo, "application/json; charset=utf-8", len(cuerpo))
         self.wfile.write(cuerpo)
 
+    def _drenar(self) -> None:
+        """Lee y descarta el cuerpo que aún no se leyó: si se responde sin leerlo, Windows puede cortar la conexión
+        antes de que quien preguntó reciba el error."""
+        if self.command != "POST" or self._leido:
+            return
+        self._leido = True
+        try:
+            resto = min(int(self.headers.get("Content-Length", "0")), 65536)
+        except ValueError:
+            return
+        if resto > 0:
+            self.rfile.read(resto)
+
     def _error(self, codigo: int, motivo: str) -> None:
+        self._drenar()
         self._json(codigo, {"error": motivo})
 
     def log_message(self, formato, *args):  # nunca escribe la clave ni la pregunta en la consola
@@ -127,7 +141,10 @@ class Manejador(BaseHTTPRequestHandler):
         self.wfile.write(cuerpo)
 
     # ---------- POST: la búsqueda ----------
+    _leido = False
+
     def do_POST(self):
+        self._leido = False
         if not self._host_valido():
             return self._error(403, "host no permitido")
         origen = self.headers.get("Origin")
@@ -146,6 +163,7 @@ class Manejador(BaseHTTPRequestHandler):
         if largo <= 0 or largo > MAX_CUERPO:
             return self._error(413, "petición demasiado grande o vacía")
         try:
+            self._leido = True
             pedido = json.loads(self.rfile.read(largo).decode("utf-8"))
         except (UnicodeDecodeError, ValueError):
             return self._error(400, "JSON inválido")

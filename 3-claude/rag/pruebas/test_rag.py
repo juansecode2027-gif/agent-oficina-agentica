@@ -235,3 +235,13 @@ class ElExamenNoEntraAlIndice(unittest.TestCase):
         self.assertTrue(rutas)
         self.assertFalse([r for r in rutas if r.startswith(("3-claude/evals/casos/", "3-claude/evals/repos-de-prueba/"))])
 
+    def test_el_corpus_real_deja_fuera_el_estado_local_del_arnes(self):
+        """Lo que escriben las corridas (instrucciones, claves de sesión) no es documentación: al indexar desde la carpeta de trabajo entraba."""
+        cp = indexador.cargar_corpus("biblioteca-oficina")
+        with tempfile.TemporaryDirectory() as d:
+            raiz = Path(d)
+            for rel in ("3-claude/arnes/estado-local/humo/x/instrucciones.md", "3-claude/arnes/LEEME.md"):
+                (raiz / rel).parent.mkdir(parents=True, exist_ok=True)
+                (raiz / rel).write_text("# x\n", encoding="utf-8")
+            self.assertEqual(archivos_del_corpus(cp, raiz), ["3-claude/arnes/LEEME.md"])
+
