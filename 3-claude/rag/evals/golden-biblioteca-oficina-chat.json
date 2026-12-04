@@ -1,0 +1,37 @@
+{
+  "corpus": "biblioteca-oficina",
+  "version": "0.1.0",
+  "fecha": "2026-12-04",
+  "para": "Las preguntas que Juanse le haría al Chat RAG (aprobadas el 2026-12-04). Examen aparte del golden de 32, para no romper la comparación con mediciones anteriores. Las preguntas de «cuánto hay hoy» no están aquí: las responderá el catálogo de indicadores, no el buscador.",
+  "como_se_lee": "Una respuesta acierta si alguno de los trozos devueltos sale de un archivo esperado y contiene su clave.",
+  "preguntas": [
+    {"id": "c01", "categoria": "regla", "pregunta": "¿Cuántas vueltas máximas tiene un loop de corrección y qué pasa a la tercera?", "fuentes": [
+      {"archivo": "3-claude/departamentos/ai-engineering/compartidos/reglas.md", "contiene": "Máximo 3 vueltas"},
+      {"archivo": "3-claude/arnes/motor/LEEME.md", "contiene": "Máximo 3 vueltas"}]},
+    {"id": "c02", "categoria": "regla", "pregunta": "¿Qué pasa si rechazo una aprobación en una corrida?", "fuentes": [
+      {"archivo": "3-claude/arnes/motor/LEEME.md", "contiene": "si_rechaza"}]},
+    {"id": "c03", "categoria": "decision", "pregunta": "¿Por qué el router está en modo sombra y cuándo se activa?", "fuentes": [
+      {"archivo": "DECISIONES.md", "contiene": "A50"},
+      {"archivo": "DECISIONES.md", "contiene": "A57"}]},
+    {"id": "c04", "categoria": "versiones", "pregunta": "¿Quién puede aprobar una versión de un agente y cómo se hace?", "fuentes": [
+      {"archivo": "3-claude/memoria/procedimental/LEEME.md", "contiene": "aprobar"},
+      {"archivo": "DECISIONES.md", "contiene": "A91"}]},
+    {"id": "c05", "categoria": "arnes", "pregunta": "¿Cuándo es obligatorio el sandbox?", "fuentes": [
+      {"archivo": "3-claude/arnes/LEEME.md", "contiene": "Sandbox"},
+      {"archivo": "DECISIONES.md", "contiene": "P57"}]},
+    {"id": "c06", "categoria": "agentes", "pregunta": "¿Qué hace el Revisor de seguridad y costos de IA?", "fuentes": [
+      {"archivo": "3-claude/departamentos/ai-engineering/agentes/revisor-seguridad-costos-ia.md", "contiene": "instrucciones escondidas"}]},
+    {"id": "c07", "categoria": "objetivos", "pregunta": "¿Qué diferencia hay entre el objetivo 1 y el objetivo 2?", "fuentes": [
+      {"archivo": "DECISIONES.md", "contiene": "A90"},
+      {"archivo": "DECISIONES.md", "contiene": "A46"},
+      {"archivo": "3-claude/departamentos/ai-engineering/compartidos/reglas.md", "contiene": "objetivo 2"}]},
+    {"id": "c08", "categoria": "lista", "pregunta": "¿Qué componentes tiene el arnés y cuáles se necesitan?", "fuentes": [
+      {"archivo": "3-claude/arnes/LEEME.md", "contiene": "Se necesita"}]},
+    {"id": "c09", "categoria": "lista", "pregunta": "¿Qué indicadores tiene el dashboard 4 (LLM / LLMOps)?", "fuentes": [
+      {"archivo": "Documentación/LLMOPS - AGENTOPS - MLOPS/LLMOps/Dashboards/listado-para-dashboards_v1.0_2026-11-13.md", "contiene": "4 · LLM / LLMOps"}]},
+    {"id": "c10", "categoria": "lista", "pregunta": "¿Qué pasos tiene el flujo de AI Engineering y quién hace cada uno?", "fuentes": [
+      {"archivo": "3-claude/departamentos/ai-engineering/orquestaciones/ai-engineering.md", "contiene": "Loop principal"}]},
+    {"id": "c11", "categoria": "lista", "pregunta": "¿Qué herramientas puede usar el Ingeniero de arnés?", "fuentes": [
+      {"archivo": "3-claude/departamentos/ai-engineering/agentes/ingeniero-arnes.md", "contiene": "Herramientas del arnés"}]}
+  ]
+}

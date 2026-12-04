@@ -28,7 +28,29 @@ Los agentes llegan a estos textos con `buscar-conocimiento`: el corpus `bibliote
 
 La tabla la trajo Juanse el 2026-12-03 de una fuente externa; la columna «Parte» es la numeración de esa fuente.
 
-## 3. Estado de cada pieza (revisado el 2026-12-03)
+## 3. ¿Se necesita cada pieza?
+
+Revisión del 2026-12-04, pedida por Juanse: lo que importa es si la pieza se necesita y se adapta a este proyecto, no solo si ya está construida. Es para tenerlo en cuenta al hablar del arnés y al construirlo; no obliga a construir. El ahorro de la caché es una estimación, sin confirmar con una corrida real.
+
+| Pieza | ¿Se necesita? | Por qué | Para qué |
+|---|---|---|---|
+| Filesystem (copia aparte por corrida) | Sí | Sin ella, un agente que se equivoca daña el proyecto real | Que nada toque tu código hasta que apruebes |
+| Sandbox (contenedor aislado) | Sí, antes del primer cliente. Para tus repositorios, no | El repositorio de un cliente puede ejecutar código ajeno al instalar dependencias. Los tuyos son de confianza (A32) | Proteger tu computador en el objetivo 2 |
+| Code Interpreter (compilar y correr pruebas) | Sí | Un agente que escribe código sin probarlo entrega cosas rotas | Que el agente compruebe su trabajo antes de entregarlo |
+| Skills | No, por ahora | Las fichas ya cumplen ese papel. Solo ahorrarían si hubiera instrucciones que se usan a veces y se cargan siempre | Bajar tokens, si una medición lo justifica |
+| Memory: documentos (RAG) | Sí | Los agentes tienen que diseñar con las reglas vigentes y citarlas | Que no inventen reglas ni usen decisiones viejas |
+| Memory: versiones aprobadas | Sí | Sin ella no sabes qué versión de cada agente corrió | Volver atrás si una versión empeora, y que no corra nada sin tu aprobación |
+| Memory: trazas de corridas | Sí | Es la única forma de medir costo, calidad y dónde falla | Toda la optimización: sin trazas no hay datos |
+| Summarization (resumen propio) | No, por ahora | Cada paso es una sesión nueva y corta, y Claude Code ya resume si una se alarga | Solo si una corrida real muestra pasos cerca del tope |
+| Context offloading (documentos entre agentes) | Sí | Pasar todo de un agente a otro dispara los tokens y mezcla información | Que cada agente lea solo lo suyo: menos gasto y menos errores |
+| Prompt caching | Útil, no imprescindible | Ahorra entre 5 y 10 % estimado; ya está hecho y no cuesta mantenerlo | Abaratar las repeticiones del mismo agente |
+| Planning (el líder planea) | Sí | Sin plan, los agentes trabajan sin orden ni criterio de terminado | Repartir el encargo y saber cuándo está listo |
+| Subagents (un agente por rol) | Sí, en flujo fijo | Quien escribe no puede revisarse a sí mismo. Agentes que crean otros agentes harían impredecible el gasto | Separar roles con el gasto bajo control |
+| Human-in-the-loop | Sí, lo más importante | Es la regla central: nada se aplica sin la aprobación de Juanse | Que Juanse decida lo que entra |
+
+**Resumen:** 9 se necesitan, 1 solo antes de trabajar con clientes (sandbox), 2 no hacen falta por ahora (skills y resumen propio) y 1 es útil pero no imprescindible (caché, que ya existe). Son 13 filas porque la memoria va en tres.
+
+## 4. Estado de cada pieza (revisado el 2026-12-03)
 
 ✅ construido · ❌ a medias · ⬜ sin construir
 
@@ -46,8 +68,8 @@ La tabla la trajo Juanse el 2026-12-03 de una fuente externa; la columna «Parte
 | Subagents | ✅ | Cada agente es una sesión aparte; no crean otros, para controlar el gasto | — |
 | Human-in-the-loop | ✅ | Aprobaciones, preguntas, pausa, revisores con tope de 3 vueltas y versiones aprobadas (A91) | — |
 
-## 4. Al diseñar el arnés de un departamento
+## 5. Al diseñar el arnés de un departamento
 
-1. Contestar las cuatro preguntas de la sección 2, junto a los 7 puntos de A86.
+1. Contestar las cuatro preguntas de la sección 2, junto a los 7 puntos de A86, y revisar en la sección 3 si cada pieza se necesita en ese departamento.
 2. Usar primero las piezas comunes del motor; lo propio del piso son sus permisos, su grafo y sus rúbricas.
 3. Lo que falte y no se vaya a construir queda en `DECISIONES.md` como aplazado, con su condición.

@@ -28,6 +28,8 @@ th{color:var(--mut);font-weight:600}
 code{font:13px ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
 a{color:var(--acc)}
 nav a{display:inline-block;margin-right:14px}
+#necesidad .e{white-space:normal;border-radius:8px}
+#necesidad td:nth-child(2){min-width:130px}
 .top{position:fixed;right:16px;bottom:16px;background:var(--acc);color:var(--card);text-decoration:none;font-weight:600;padding:10px 14px;border-radius:999px}
 </style>
 </head>
@@ -35,9 +37,9 @@ nav a{display:inline-block;margin-right:14px}
 <main>
 <h1>Arnés: de dónde sale su contexto</h1>
 <p class="sub">Lo que hay que tener en cuenta al construir el arnés de un agente o de un departamento.</p>
-<p class="meta">Versión 1.0 · 3 de diciembre de 2026 · Oficina DevMinus Dubái. Si algo no coincide con el código, manda el código.</p>
+<p class="meta">Versión 1.1 · 4 de diciembre de 2026 · Oficina DevMinus Dubái. Si algo no coincide con el código, manda el código.</p>
 
-<nav id="indice"><a href="#fuentes">1. Fuentes</a><a href="#columnas">2. Las cuatro columnas</a><a href="#estado">3. Estado de cada pieza</a><a href="#usar">4. Cómo usarlo</a></nav>
+<nav id="indice"><a href="#fuentes">1. Fuentes</a><a href="#columnas">2. Las cuatro columnas</a><a href="#necesidad">3. ¿Se necesita?</a><a href="#estado">4. Estado de cada pieza</a><a href="#usar">5. Cómo usarlo</a></nav>
 
 <section id="fuentes">
 <h2>1. Fuentes</h2>
@@ -66,8 +68,30 @@ nav a{display:inline-block;margin-right:14px}
 <p class="meta">Tabla traída por Juanse de una fuente externa; «Parte» es la numeración de esa fuente.</p>
 </section>
 
+<section id="necesidad">
+<h2>3. ¿Se necesita cada pieza?</h2>
+<p class="aviso">Revisión del 2026-12-04, pedida por Juanse: lo que importa es si la pieza se necesita y se adapta a este proyecto, no solo si ya está construida. Es para tenerlo en cuenta al hablar del arnés y al construirlo; no obliga a construir. El ahorro de la caché es una estimación, sin confirmar con una corrida real.</p>
+<div class="tw"><table>
+<tr><th>Pieza</th><th>¿Se necesita?</th><th>Por qué</th><th>Para qué</th></tr>
+<tr><td>Filesystem (copia aparte por corrida)</td><td><span class="e ok">Sí</span></td><td>Sin ella, un agente que se equivoca daña el proyecto real</td><td>Que nada toque tu código hasta que apruebes</td></tr>
+<tr><td>Sandbox (contenedor aislado)</td><td><span class="e med">Sí, antes del primer cliente. Para tus repositorios, no</span></td><td>El repositorio de un cliente puede ejecutar código ajeno al instalar dependencias. Los tuyos son de confianza (A32)</td><td>Proteger tu computador en el objetivo 2</td></tr>
+<tr><td>Code Interpreter (compilar y correr pruebas)</td><td><span class="e ok">Sí</span></td><td>Un agente que escribe código sin probarlo entrega cosas rotas</td><td>Que el agente compruebe su trabajo antes de entregarlo</td></tr>
+<tr><td>Skills</td><td><span class="e no">No, por ahora</span></td><td>Las fichas ya cumplen ese papel. Solo ahorrarían si hubiera instrucciones que se usan a veces y se cargan siempre</td><td>Bajar tokens, si una medición lo justifica</td></tr>
+<tr><td>Memory: documentos (RAG)</td><td><span class="e ok">Sí</span></td><td>Los agentes tienen que diseñar con las reglas vigentes y citarlas</td><td>Que no inventen reglas ni usen decisiones viejas</td></tr>
+<tr><td>Memory: versiones aprobadas</td><td><span class="e ok">Sí</span></td><td>Sin ella no sabes qué versión de cada agente corrió</td><td>Volver atrás si una versión empeora, y que no corra nada sin tu aprobación</td></tr>
+<tr><td>Memory: trazas de corridas</td><td><span class="e ok">Sí</span></td><td>Es la única forma de medir costo, calidad y dónde falla</td><td>Toda la optimización: sin trazas no hay datos</td></tr>
+<tr><td>Summarization (resumen propio)</td><td><span class="e no">No, por ahora</span></td><td>Cada paso es una sesión nueva y corta, y Claude Code ya resume si una se alarga</td><td>Solo si una corrida real muestra pasos cerca del tope</td></tr>
+<tr><td>Context offloading (documentos entre agentes)</td><td><span class="e ok">Sí</span></td><td>Pasar todo de un agente a otro dispara los tokens y mezcla información</td><td>Que cada agente lea solo lo suyo: menos gasto y menos errores</td></tr>
+<tr><td>Prompt caching</td><td><span class="e med">Útil, no imprescindible</span></td><td>Ahorra entre 5 y 10 % estimado; ya está hecho y no cuesta mantenerlo</td><td>Abaratar las repeticiones del mismo agente</td></tr>
+<tr><td>Planning (el líder planea)</td><td><span class="e ok">Sí</span></td><td>Sin plan, los agentes trabajan sin orden ni criterio de terminado</td><td>Repartir el encargo y saber cuándo está listo</td></tr>
+<tr><td>Subagents (un agente por rol)</td><td><span class="e ok">Sí, en flujo fijo</span></td><td>Quien escribe no puede revisarse a sí mismo. Agentes que crean otros agentes harían impredecible el gasto</td><td>Separar roles con el gasto bajo control</td></tr>
+<tr><td>Human-in-the-loop</td><td><span class="e ok">Sí, lo más importante</span></td><td>Es la regla central: nada se aplica sin la aprobación de Juanse</td><td>Que Juanse decida lo que entra</td></tr>
+</table></div>
+<p class="meta"><b>Resumen:</b> 9 se necesitan, 1 solo antes de trabajar con clientes (sandbox), 2 no hacen falta por ahora (skills y resumen propio) y 1 es útil pero no imprescindible (caché, que ya existe). Son 13 filas porque la memoria va en tres.</p>
+</section>
+
 <section id="estado">
-<h2>3. Estado de cada pieza</h2>
+<h2>4. Estado de cada pieza</h2>
 <div class="tw"><table>
 <tr><th>Pieza</th><th>Estado</th><th>Qué hay hoy</th><th>Cuándo volver a mirarla</th></tr>
 <tr><td>Filesystem</td><td><span class="e ok">✅ construido</span></td><td>Cada corrida trabaja en una copia aparte con su rama</td><td>—</td></tr>
@@ -86,9 +110,9 @@ nav a{display:inline-block;margin-right:14px}
 </section>
 
 <section id="usar">
-<h2>4. Cómo usarlo al diseñar un departamento</h2>
+<h2>5. Cómo usarlo al diseñar un departamento</h2>
 <ol>
-<li>Contestar las cuatro preguntas, junto a los 7 puntos de A86.</li>
+<li>Contestar las cuatro preguntas, junto a los 7 puntos de A86, y revisar en la sección 3 si cada pieza se necesita en ese departamento.</li>
 <li>Usar primero las piezas comunes del motor; lo propio del piso son sus permisos, su flujo y sus rúbricas.</li>
 <li>Lo que falte y no se vaya a construir queda en <code>DECISIONES.md</code> como aplazado, con su condición.</li>
 </ol>
