@@ -34,4 +34,4 @@ El arnés debe **hablar solo por el contrato y no depender del modelo**: así su
 - Quien escribe nunca es quien revisa; los agentes que solo revisan, solo leen.
 - Máximo 3 vueltas en cada loop de corrección antes de escalar al dueño.
 - Las llaves nunca se escriben en el código ni en documentos compartidos.
-- El detalle de cada departamento está en `Documentación/Planeación del proyecto/`, secciones 7 y 8 de la planeación v1.9, y en el arnés compartido v1.0.
+- El detalle de cada departamento está en `Documentación/Planeación del proyecto/`, secciones 7 y 8 de la planeación v1.9, y en el arnés compartido v1.1. Para el arnés de hoy, `arnes/LEEME.md`.
