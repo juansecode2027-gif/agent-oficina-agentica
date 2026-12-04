@@ -24,6 +24,13 @@
     "3-claude/memoria/feed/**",
     "3-claude/rag/evals/**",
     "3-claude/arnes/estado-local/**",
+    "Documentación/Pendiente para sincronizar con Gemini/v1.0_2026-11-03_estructura-para-sincronizar-con-gemini.md",
+    "Documentación/Planeación del proyecto/v1.0_2026-11-03_prompts-pendientes-gemini.md",
+    "Documentación/Planeación del proyecto/v1.0_2026-10-30_proms-para-gemini.md",
+    "Documentación/Planeación del proyecto/Resumen del trabajo visual en Gemini.md",
+    "Documentación/Planeación del proyecto/v1.0_2026-10-30_arnes-compartido-oficina-devminus.md",
+    "Documentación/Estado de construcción/checklists-agentes-y-arnes_2026-11-21.md",
+    "Documentación/Prototipos frontend DevMinus/**",
     "3-claude/evals/casos/**",
     "3-claude/evals/repos-de-prueba/**",
     "Documentación/Pendiente para sincronizar con Gemini/datos-ejemplo-memoria/**"

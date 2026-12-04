@@ -1,0 +1,260 @@
+{
+  "corpus": "biblioteca-oficina",
+  "fecha": "2026-12-04T16:02:29",
+  "modo": "mixto",
+  "k": 8,
+  "preguntas": 11,
+  "A_recuperacion": {
+    "hit_rate_at_k": 0.818,
+    "mrr": 0.417,
+    "context_precision": 0.295,
+    "context_recall": 0.758
+  },
+  "B_generacion": "pendiente: necesita el ejecutor real y un juez (fidelidad, exactitud, citas, «no sé»)",
+  "C_operacion": {
+    "latencia_p50_ms": 193.2,
+    "latencia_p95_ms": 228.6,
+    "tokens_por_consulta": 1101.8,
+    "tokens_leyendo_archivos_por_consulta": 14771.9,
+    "ahorro_de_tokens": 0.925,
+    "error_rate": 0.0
+  },
+  "D_usuarios": "pendiente: necesita uso real (feedback y escalaciones)",
+  "prueba_de_valor": {
+    "pasa": true,
+    "regla": "hit rate ≥ 0.8 y ahorro de tokens ≥ 80% frente a leer los archivos completos"
+  },
+  "detalle": [
+    {
+      "id": "c01",
+      "pregunta": "¿Cuántas vueltas máximas tiene un loop de corrección y qué pasa a la tercera?",
+      "acierta": false,
+      "rango": null,
+      "precision": 0.0,
+      "recall": 0.0,
+      "tokens": 440,
+      "tokens_leyendo_archivos": 5864,
+      "no_se": false,
+      "citas": [
+        "3-claude/departamentos/datos-sql/compartidos/reglas.md#Reglas del piso Datos › Trabajo",
+        "3-claude/departamentos/ai-engineering/agentes/lider-ai-engineering.md#Líder AI Engineering y LLMOps › 8. Cuándo escala",
+        "3-claude/departamentos/marketing-digital/orquestaciones/libros.md#Libros › 5. Loops de corrección",
+        "3-claude/departamentos/datos-sql/agentes/lider-datos.md#Líder de datos › 8. Cuándo escala",
+        "3-claude/departamentos/frontend-ux/orquestaciones/frontend.md#Orquestación Frontend › 5. Loops de corrección",
+        "3-claude/departamentos/marketing-digital/orquestaciones/videos.md#Videos y canal › 5. Loops de corrección",
+        "3-claude/departamentos/backend-apis/agentes/lider-backend.md#Líder Backend › 8. Cuándo escala",
+        "3-claude/departamentos/_plantilla/orquestacion.md#<Nombre> › 5. Loops de corrección"
+      ]
+    },
+    {
+      "id": "c02",
+      "pregunta": "¿Qué pasa si rechazo una aprobación en una corrida?",
+      "acierta": true,
+      "rango": 4,
+      "precision": 0.375,
+      "recall": 1.0,
+      "tokens": 1554,
+      "tokens_leyendo_archivos": 4402,
+      "no_se": false,
+      "citas": [
+        "3-claude/arnes/motor/LEEME.md#Motor mínimo del arnés › Reglas que hace cumplir",
+        "3-claude/catalogo-herramientas/solicitudes/LEEME.md#Solicitudes de herramientas y permisos › Cómo se decide",
+        "3-claude/agentes-sdk/LEEME.md#Agentes que llaman a Claude (corren en la máquina local) › Correr la fábrica",
+        "3-claude/arnes/motor/LEEME.md#Motor mínimo del arnés › Reglas que hace cumplir",
+        "3-claude/arnes/motor/LEEME.md#Motor mínimo del arnés",
+        "DECISIONES.md#A42",
+        "Documentación/LLMOPS - AGENTOPS - MLOPS/LLMOps/Dashboards/listado-para-dashboards_v1.0_2026-11-13.md#Listado para dashboards › 2. Dashboard «Inicio» › Indicadores (4) › Esperan tu decisión Objetivos 1 y 2 Listo",
+        "3-claude/catalogo-herramientas/solicitudes/LEEME.md#Solicitudes de herramientas y permisos"
+      ]
+    },
+    {
+      "id": "c03",
+      "pregunta": "¿Por qué el router está en modo sombra y cuándo se activa?",
+      "acierta": true,
+      "rango": 1,
+      "precision": 0.375,
+      "recall": 1.0,
+      "tokens": 1626,
+      "tokens_leyendo_archivos": 33117,
+      "no_se": false,
+      "citas": [
+        "DECISIONES.md#A50",
+        "3-claude/arnes/motor/LEEME.md#Motor mínimo del arnés › Router (decisión A50, en modo sombra)",
+        "DECISIONES.md#A63",
+        "3-claude/arnes/motor/LEEME.md#Motor mínimo del arnés › Router (decisión A50, en modo sombra) › Activarlo con datos y frenarlo solo (decisión A57)",
+        "Documentación/LLMOPS - AGENTOPS - MLOPS/LLMOps/Dashboards/listado-para-dashboards_v1.0_2026-11-13.md#Listado para dashboards › 6. Dashboard «4 · LLM / LLMOps» › Indicadores (7) › Modo y estado del router Objetivo 1 Listo",
+        "DECISIONES.md#A57",
+        "3-claude/arnes/motor/LEEME.md#Motor mínimo del arnés › Router (decisión A50, en modo sombra) › Activarlo con datos y frenarlo solo (decisión A57)",
+        "3-claude/departamentos/frontend-ux/orquestaciones/frontend.md#Orquestación Frontend › 3. Loop principal"
+      ]
+    },
+    {
+      "id": "c04",
+      "pregunta": "¿Quién puede aprobar una versión de un agente y cómo se hace?",
+      "acierta": true,
+      "rango": 1,
+      "precision": 0.5,
+      "recall": 1.0,
+      "tokens": 1687,
+      "tokens_leyendo_archivos": 34029,
+      "no_se": false,
+      "citas": [
+        "DECISIONES.md#A91",
+        "3-claude/memoria/procedimental/LEEME.md#Memoria procedimental › Uso",
+        "DECISIONES.md#P38",
+        "Documentación/Planeación del proyecto/v1.1_2026-11-03_arnes-compartido-oficina-devminus.md#Arnés de agentes: tres niveles y células › 10. Política de versiones y cambios",
+        "Documentación/LLMOPS - AGENTOPS - MLOPS/AgentOps/Dashboards/dashboard-agentops_v1.2_2026-11-27_sin-ejemplos.md#Referencia · Dashboard AgentOps › Trazabilidad de la ejecución › 3. Anota el modelo exacto pedido y el devuelto, y marca los desvíos",
+        "Documentación/Planeación del proyecto/v1.1_2026-11-03_arnes-compartido-oficina-devminus.md#Arnés de agentes: tres niveles y células › 10. Política de versiones y cambios",
+        "Documentación/LLMOPS - AGENTOPS - MLOPS/AgentOps/Documentación/agentops_v1.6_2026-11-27_sin-ejemplos.md#AgentOps › 9. Resumen de las 16 prácticas",
+        "3-claude/memoria/procedimental/LEEME.md#Memoria procedimental"
+      ]
+    },
+    {
+      "id": "c05",
+      "pregunta": "¿Cuándo es obligatorio el sandbox?",
+      "acierta": true,
+      "rango": 4,
+      "precision": 0.375,
+      "recall": 1.0,
+      "tokens": 1641,
+      "tokens_leyendo_archivos": 34828,
+      "no_se": false,
+      "citas": [
+        "Documentación/AI Engineer/checklist-ingenieria-agentica-teoria.md#Checklist completo: ingeniería agéntica (solo teoría) › 12. Capa 5 · Seguridad y gobernanza › S4 · Confirmaciones y sandboxing",
+        "Documentación/LLMOPS - AGENTOPS - MLOPS/LLMOps/Documentación/buenas-practicas-de-llmops_v1.9_sin-ejemplos.md#Escáner automático del pipeline de despliegue › 3. Paso a paso de construcción del escáner › 3.2 Fase 1 · Escáner de obligatorias",
+        "Documentación/Pipelines CI CD/v1.3_2026-11-19_pipeline-ci-cd.md#Pipeline CI/CD › 1. Introducción › 1.2 ¿Es obligatorio en todos los proyectos?",
+        "3-claude/arnes/LEEME.md#Arnés · de dónde sale su contexto › 3. ¿Se necesita cada pieza?",
+        "3-claude/arnes/LEEME.md#Arnés · de dónde sale su contexto › 4. Estado de cada pieza (revisado el 2026-12-03)",
+        "DECISIONES.md#P57",
+        "Documentación/LLMOPS - AGENTOPS - MLOPS/LLMOps/Documentación/buenas-practicas-de-llmops_v1.9_sin-ejemplos.md#Buenas prácticas de LLMOps › 10. Seguridad y guardrails",
+        "Documentación/Evals/almacenamiento-evals_v1.0_2026-11-26.md#Almacenamiento Evals › 10. Flujo local paso a paso › 10.9 Límites de hacerlo todo local"
+      ]
+    },
+    {
+      "id": "c06",
+      "pregunta": "¿Qué hace el Revisor de seguridad y costos de IA?",
+      "acierta": true,
+      "rango": 6,
+      "precision": 0.75,
+      "recall": 1.0,
+      "tokens": 276,
+      "tokens_leyendo_archivos": 510,
+      "no_se": false,
+      "citas": [
+        "3-claude/departamentos/ai-engineering/agentes/revisor-seguridad-costos-ia.md#Revisor de seguridad y costos de IA",
+        "3-claude/departamentos/ai-engineering/rubricas/seguridad-costos.md#Rúbrica · Seguridad, permisos y costos",
+        "3-claude/departamentos/ai-engineering/agentes/revisor-seguridad-costos-ia.md#Revisor de seguridad y costos de IA › 3. Qué entrega",
+        "3-claude/departamentos/ai-engineering/agentes/revisor-seguridad-costos-ia.md#Revisor de seguridad y costos de IA › 2. Qué recibe",
+        "3-claude/departamentos/ai-engineering/agentes/revisor-seguridad-costos-ia.md#Revisor de seguridad y costos de IA › 7. Revisión",
+        "3-claude/departamentos/ai-engineering/agentes/revisor-seguridad-costos-ia.md#Revisor de seguridad y costos de IA › 1. Rol",
+        "3-claude/departamentos/ai-engineering/agentes/revisor-seguridad-costos-ia.md#Revisor de seguridad y costos de IA › 5. Qué no puede hacer",
+        "3-claude/departamentos/ai-engineering/rubricas/seguridad-costos.md#Rúbrica · Seguridad, permisos y costos"
+      ]
+    },
+    {
+      "id": "c07",
+      "pregunta": "¿Qué diferencia hay entre el objetivo 1 y el objetivo 2?",
+      "acierta": true,
+      "rango": 3,
+      "precision": 0.125,
+      "recall": 0.333,
+      "tokens": 1450,
+      "tokens_leyendo_archivos": 34579,
+      "no_se": false,
+      "citas": [
+        "Documentación/LLMOPS - AGENTOPS - MLOPS/LLMOps/Dashboards/listado-para-dashboards_v1.0_2026-11-13.md#Listado para dashboards › 9. Variante «Proyectos» (objetivo 2)",
+        "3-claude/departamentos/ai-engineering/rubricas/enfoques/objetivo/evaluacion.md#Rúbrica · Cumplir el objetivo del repositorio › Criterios del enfoque",
+        "DECISIONES.md#A90",
+        "3-claude/departamentos/ai-engineering/rubricas/enfoques/LEEME.md#Rúbricas por enfoque (objetivo 2: repositorios externos)",
+        "Documentación/LLMOPS - AGENTOPS - MLOPS/MLOps/Dashboards/dashboard-mlops_v1.2_2026-11-27_sin-ejemplos.md#Referencia · Dashboard MLOps › Despliegue y servicio › 14. Mismas transformaciones en entrenamiento y producción",
+        "Documentación/LLMOPS - AGENTOPS - MLOPS/MLOps/Documentación/mlops_v1.2_2026-11-27_sin-ejemplos.md#MLOps › 5. Las 20 prácticas de MLOps › 5.2 Entrenamiento y experimentos",
+        "Documentación/LLMOPS - AGENTOPS - MLOPS/LLMOps/Dashboards/listado-para-dashboards_v1.0_2026-11-13.md#Listado para dashboards › 5. Dashboard «3 · Arnés» › Panel de control de alucinaciones: que lo que afirman los agentes sea verdad (13 indicadores) › Cifras de mejora verificadas Objetivo 2 Por construir",
+        "Documentación/LLMOPS - AGENTOPS - MLOPS/MLOps/Documentación/mlops_v1.2_2026-11-27_sin-ejemplos.md#MLOps › 5. Las 20 prácticas de MLOps › 5.4 Despliegue y servicio"
+      ]
+    },
+    {
+      "id": "c08",
+      "pregunta": "¿Qué componentes tiene el arnés y cuáles se necesitan?",
+      "acierta": true,
+      "rango": 1,
+      "precision": 0.125,
+      "recall": 1.0,
+      "tokens": 1089,
+      "tokens_leyendo_archivos": 1711,
+      "no_se": false,
+      "citas": [
+        "3-claude/arnes/LEEME.md#Arnés · de dónde sale su contexto › 3. ¿Se necesita cada pieza?",
+        "3-claude/departamentos/frontend-ux/agentes/ingeniero-componentes.md#Ingeniero de componentes › 4. Qué puede hacer",
+        "Documentación/Planeación del proyecto/v1.9_2026-10-30_planeacion-oficina-ai-engineer-devminus.md#Planeación del proyecto · Oficina AI Engineer y Torre DevMinus › 8. Pisos de cuartos de herramientas › 8.3Cuarto de máquinas: arnés, loop y grafo",
+        "Documentación/Planeación del proyecto/v1.0_2026-11-11_widget-comunica-frontend-con-backend.md#Widget que comunica el frontend con el backend › 5. Catálogo de conexiones (28)",
+        "Documentación/Loop y trazas/guia-agent-loop-v1.17-2026-11-07.md#Guía de Loop Engineering con LangChain › 13El concepto: qué es el Loop 4 › Qué es el “arnés” del agente › El arnés puede tener piezas compartidas y piezas propias",
+        "3-claude/departamentos/frontend-ux/agentes/analista-interfaz.md#Analista de interfaz › 9. Instrucciones",
+        "Documentación/AI Engineer/checklist-ingenieria-agentica-teoria.md#Checklist completo: ingeniería agéntica (solo teoría) › 9. Capa 2 · Arnés del agente",
+        "Documentación/Planeación del proyecto/claude-replanteo-piso-ai-engineering.md#Mensaje para la sesión de Claude del proyecto de Dubái: replantear el piso AI Engineering › Mensaje para pegar"
+      ]
+    },
+    {
+      "id": "c09",
+      "pregunta": "¿Qué indicadores tiene el dashboard 4 (LLM / LLMOps)?",
+      "acierta": true,
+      "rango": 3,
+      "precision": 0.5,
+      "recall": 1.0,
+      "tokens": 833,
+      "tokens_leyendo_archivos": 12286,
+      "no_se": false,
+      "citas": [
+        "Documentación/LLMOPS - AGENTOPS - MLOPS/LLMOps/Dashboards/LEEME.md#Dashboards de LLMOps",
+        "Documentación/LLMOPS - AGENTOPS - MLOPS/LLMOps/Dashboards/LEEME.md#Dashboards de LLMOps",
+        "Documentación/LLMOPS - AGENTOPS - MLOPS/LLMOps/Dashboards/listado-para-dashboards_v1.0_2026-11-13.md#Listado para dashboards › 6. Dashboard «4 · LLM / LLMOps»",
+        "Documentación/LLMOPS - AGENTOPS - MLOPS/LLMOps/Documentación/buenas-practicas-de-llmops_v1.9_sin-ejemplos.md#Buenas prácticas de LLMOps",
+        "Documentación/LLMOPS - AGENTOPS - MLOPS/LLMOps/Documentación/catalogo-llmops_v1.0.md#Catálogo de buenas prácticas LLM y LLMOps › 6. El dashboard",
+        "Documentación/LLMOPS - AGENTOPS - MLOPS/LLMOps/Dashboards/listado-para-dashboards_v1.0_2026-11-13.md#Listado para dashboards › 6. Dashboard «4 · LLM / LLMOps» › Indicadores (7) › Cobertura de trazas Objetivos 1 y 2 Listo",
+        "Documentación/LLMOPS - AGENTOPS - MLOPS/LLMOps/Dashboards/listado-para-dashboards_v1.0_2026-11-13.md#Listado para dashboards › 6. Dashboard «4 · LLM / LLMOps» › Indicadores (7) › Versiones en uso Objetivos 1 y 2 Con corrida real",
+        "Documentación/LLMOPS - AGENTOPS - MLOPS/LLMOps/Dashboards/listado-para-dashboards_v1.0_2026-11-13.md#Listado para dashboards"
+      ]
+    },
+    {
+      "id": "c10",
+      "pregunta": "¿Qué pasos tiene el flujo de AI Engineering y quién hace cada uno?",
+      "acierta": false,
+      "rango": null,
+      "precision": 0.0,
+      "recall": 0.0,
+      "tokens": 932,
+      "tokens_leyendo_archivos": 635,
+      "no_se": false,
+      "citas": [
+        "Documentación/Evals/indicadores-evals-v1.0-2026-11-11.md#Indicadores Evals › 4. Experimentos para optimizar procesos y costos › 4.1 Catálogo inicial",
+        "Documentación/Estado de construcción/plan-ai-engineering-punta-a-punta_2026-11-23.md#Plan · AI Engineering y LLMOps de punta a punta › Fases",
+        "Documentación/Marketing digital/v1.0_2026-11-06_flujo-marketing-digital.md#Flujo de Marketing digital › Orquestación 1 · Libros (pasos 1 a 8)",
+        "3-claude/departamentos/ai-engineering/proceso.md#Piso AI Engineering y LLMOps · cómo se construye un piso › Primera misión",
+        "3-claude/departamentos/ai-engineering/rubricas/enfoques/procesos/evaluacion.md#Rúbrica · Procesos › Criterios del enfoque",
+        "Documentación/RAG/decisiones-rag/decision-rag-biblioteca-oficina.md#Decisión RAG · Biblioteca de la oficina › El proceso",
+        "Documentación/RAG/rag-manual-vs-frameworks.md#RAG manual vs RAG con frameworks › Índice",
+        "Documentación/Planeación del proyecto/v1.9_2026-10-30_planeacion-oficina-ai-engineer-devminus.md#Planeación del proyecto · Oficina AI Engineer y Torre DevMinus › 6. Planeación del prompt principal y estructura visual › 6.3Recorrido de un repositorio, paso a paso"
+      ]
+    },
+    {
+      "id": "c11",
+      "pregunta": "¿Qué herramientas puede usar el Ingeniero de arnés?",
+      "acierta": true,
+      "rango": 4,
+      "precision": 0.125,
+      "recall": 1.0,
+      "tokens": 592,
+      "tokens_leyendo_archivos": 530,
+      "no_se": false,
+      "citas": [
+        "3-claude/departamentos/frontend-ux/agentes/ingeniero-componentes.md#Ingeniero de componentes › 4. Qué puede hacer",
+        "3-claude/departamentos/backend-apis/agentes/ingeniero-integraciones.md#Ingeniero de integraciones › 4. Qué puede hacer",
+        "3-claude/departamentos/ai-engineering/agentes/ingeniero-herramientas-mcp.md#Ingeniero de herramientas y permisos › 4. Qué puede hacer",
+        "3-claude/departamentos/ai-engineering/agentes/ingeniero-arnes.md#Ingeniero de arnés › 4. Qué puede hacer",
+        "3-claude/departamentos/ai-engineering/agentes/ingeniero-orquestacion.md#Ingeniero de orquestación › 4. Qué puede hacer",
+        "3-claude/departamentos/ai-engineering/agentes/ingeniero-prompts.md#Ingeniero de prompts › 4. Qué puede hacer",
+        "3-claude/departamentos/ai-engineering/agentes/ingeniero-modelo-costo.md#Ingeniero de modelo y costo › 4. Qué puede hacer",
+        "3-claude/departamentos/ai-engineering/agentes/ingeniero-trazas-mejora.md#Ingeniero de trazas y mejora › 4. Qué puede hacer"
+      ]
+    }
+  ]
+}
