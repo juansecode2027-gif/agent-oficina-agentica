@@ -4,7 +4,7 @@ Bitácora: qué se repitió, qué falló, qué se aprendió. Arriba va el **esta
 
 ## Estado actual y siguiente paso
 
-*Actualizado el 2026-12-04. Lo que dice «verificado» se comprobó ese día en `git` y en el código. Si algo no coincide con el código o con `git`, manda el código.*
+*Actualizado el 2026-12-05. Lo que dice «verificado» se comprobó ese día en `git` y en el código. Si algo no coincide con el código o con `git`, manda el código.*
 
 **Qué es:** una oficina virtual 3D con departamentos de agentes en una torre de Dubái; un repositorio entra, un equipo de agentes lo mejora en loops y nada se aplica sin la aprobación de Juanse. Objetivo, zonas y convenciones: `CLAUDE.md`. Decisiones y su porqué: `DECISIONES.md`.
 
@@ -12,25 +12,33 @@ Bitácora: qué se repitió, qué falló, qué se aprendió. Arriba va el **esta
 
 **Cuenta de Claude:** este proyecto se trabaja solo con la cuenta «Juanse». Lo esencial para continuar vive aquí y en la memoria de trabajo del computador. Claude Code usa el plan, sin clave de API en el entorno.
 
-**Qué está en `main` (verificado):** hasta el pull request #116 y, con estas correcciones, el siguiente. Decisiones hasta **A93**; aplazados hasta **P58**. Único pull request abierto aparte: **#90** (contrato de los dashboards accionables), que espera el generador. No hay ramas locales de Gemini sin unir.
+**Repositorio:** `juansecode2027-gif/agent-oficina-agentica`, **público** desde la transferencia a la cuenta 2027. `gh` queda activo en esa cuenta y `CODEOWNERS` apunta a ella. Se revisó el historial público con Gitleaks (281 commits en ese momento): un solo hallazgo, una clave inventada de una prueba. La dirección de correo de la cuenta anterior queda visible como autora de los commits viejos.
 
-**Hecho desde el 21 de noviembre:**
+**Qué está en `main` (verificado):** hasta el pull request #122 y, con estas notas, el siguiente. Decisiones hasta **A93**; aplazados hasta **P58**. Único pull request abierto aparte: **#90** (contrato de los dashboards accionables), que espera el generador. No hay ramas locales de Gemini sin unir.
+
+**Hecho entre el 21 de noviembre y el 4 de diciembre:**
 - Política de versiones de los agentes (A91) en `main`. Se había perdido sin commit en una carpeta temporal y se reconstruyó. **Nada está aprobado:** 86 piezas sin aprobar.
 - Las instrucciones fijas de los agentes se pueden leer de la caché (P57). Medido solo con llamadas mínimas.
-- RAG: índice sin documentos reemplazados ni temporales, **186 documentos y 3.763 fragmentos**; acierto 0,812 en las 32 preguntas y 0,818 en las 11 del chat. El índice se actualiza solo mientras el buscador está encendido.
-- **Chat RAG** en el dashboard general y en el de AI Engineering: muestra fragmentos con su cita, sin redactar. Lo construyó Claude como excepción de zona (A93); Gemini lo rediseña.
+- RAG con índice que se actualiza solo mientras el buscador está encendido, y **Chat RAG** en el dashboard general y en el de AI Engineering: muestra fragmentos con su cita, sin redactar. Lo construyó Claude como excepción de zona (A93); Gemini lo rediseña.
 - Gemini: dashboards solo de AI Engineering, buenas prácticas (19) y AgentOps (20). Sin revisión de código de Claude.
-- Documentos nuevos: arnés (`3-claude/arnes/LEEME.md`, con «¿Se necesita cada pieza?»), guía y dashboard de RAG (`Documentación/RAG/Documentación RAG/`) y la cola de prompts de Gemini (`Documentación/Pendiente para sincronizar con Gemini/`).
+- Documentos: arnés (`3-claude/arnes/LEEME.md`, con «¿Se necesita cada pieza?»), guía y dashboard de RAG (`Documentación/RAG/Documentación RAG/`) y la cola de prompts de Gemini (`Documentación/Pendiente para sincronizar con Gemini/`).
 
-**Estado de los agentes (verificado):** 49 agentes en 6 departamentos (Recepción 4, Frontend 7, Datos 5, Backend 8, AI Engineering 12 y Marketing digital 13). Cinco departamentos tienen permisos por rol; Marketing no. 37 fichas no declaran sus loops. Sin agentes: Costos y eficiencia y DevOps (carpetas vacías), QA y Ciberseguridad. **No hay ninguna corrida real:** el historial está vacío.
+**Hecho el 5 de diciembre:**
+- **Reordenador local (reranker) con la tarjeta gráfica** (#118): `BAAI/bge-reranker-v2-m3` en un entorno aparte (`~/rag-gpu-venv`). Sin GPU el buscador sigue funcionando sin reordenar.
+- **Calidad del índice** (#120): búsqueda sin repetidos, marca `> Reemplazado por:` para documentos vencidos y solapamiento de 100 caracteres. El examen pasó de **35 a 40 de 43 (81,4 % → 93,0 %)** con estos dos cambios; índice de 184 documentos y 3.788 fragmentos.
+- **RAG Observability** (#121): pestañas «Query» y «RAG Observability» en la página local del buscador, con 👍/👎, revisión humana por muestreo y fallos que pasan de abierto a arreglado y a comprobado (comprobado exige un examen posterior). El texto de una pregunta solo se guarda si abre un fallo.
+- **Prompt 3 para Gemini** (#122): la misma pestaña dentro del Chat RAG del dashboard.
 
-**Siguiente paso, en orden** (A86: terminar AI Engineering de punta a punta):
-1. Juanse aprueba el piso AI Engineering (`registro.py resumen --piso ai-engineering` y después `aprobar`; lo ejecuta Juanse).
-2. Guardar en el historial los tokens **escritos** en caché, antes de la primera corrida.
-3. Primera corrida real de AI Engineering: línea base, costo, caché y calidad.
-4. Calibrar las rúbricas con anotaciones de Juanse; reintento de un paso (P37).
-5. RAG: reordenar resultados (reranker local) y medir; después, el catálogo de indicadores para las preguntas de «cuánto hay hoy».
-6. Sandbox antes del primer repositorio de cliente (P57).
+**Estado de los agentes (comprobado el 4 de diciembre):** 49 agentes en 6 departamentos (Recepción 4, Frontend 7, Datos 5, Backend 8, AI Engineering 12 y Marketing digital 13). Cinco departamentos tienen permisos por rol; Marketing no. 37 fichas no declaran sus loops. Sin agentes: Costos y eficiencia y DevOps (carpetas vacías), QA y Ciberseguridad. **No hay ninguna corrida real:** el historial está vacío.
+
+**Siguiente paso, en orden:**
+1. **Catálogo de indicadores** para las preguntas de «cuánto hay hoy», con consulta fija. Falta que Juanse dé unas 10 preguntas reales; se propone antes de construir.
+2. Cuando vuelva Gemini: prompt 2 (rediseño del Chat RAG) y después el 3 (RAG Observability).
+3. Juanse aprueba el piso AI Engineering (`registro.py resumen --piso ai-engineering` y después `aprobar`; lo ejecuta Juanse).
+4. Guardar en el historial los tokens **escritos** en caché, antes de la primera corrida.
+5. Primera corrida real de AI Engineering: línea base, costo, caché y calidad.
+6. Calibrar las rúbricas con anotaciones de Juanse; reintento de un paso (P37).
+7. Antes del primer repositorio de cliente: sandbox (P57), defensa contra instrucciones escondidas y permisos.
 
 **Pendiente de que Juanse decida:** el pull request #90; DevOps como 4 agentes y 2 scripts en vez de 6 agentes; indicadores de repositorios externos con base de datos. **Sin verificar desde el 21 de noviembre:** la elección entre los dos modelos de navegación del campus y el intercambio de 02 Bases de datos y 03 Backend (A83).
 
@@ -80,3 +88,12 @@ Bitácora: qué se repitió, qué falló, qué se aprendió. Arriba va el **esta
 - **Los casos de examen no pueden estar en el índice:** un agente evaluado podría buscarlos.
 - **Un dato de «cuánto hay hoy» no se responde con RAG.** El buscador trae texto parecido, no el valor vigente; para eso hará falta leer el dato por código.
 - **El servidor de desarrollo del dashboard, abierto a la red local, servía cualquier archivo del repositorio por `/@fs`.** Se bloquearon la clave del buscador, el índice, las trazas y `.git`. Sigue con `host: true`, sin decidir.
+
+## 2026-12-05
+
+- **Mirar el equipo antes de descartar una opción.** Claude recomendó trabajar sin tarjeta gráfica sin revisar si había una; sí la había (RTX 3050) y con ella el reordenador es utilizable.
+- **El control de aplicaciones de Windows (Smart App Control) bloqueó una librería de la GPU en la primera carga** y la dejó pasar al reintentar. No se desactivó nada; puede repetirse.
+- **Antes de un pull request con código, correr las 8 carpetas de pruebas de `verificacion.yml`**, no solo la que se tocó: un cambio del RAG rompió el panel de memoria y se vio en GitHub.
+- **Marcar un documento como vencido puede bajar el examen** si es la fuente esperada de una pregunta. `claude-replanteo-piso-ai-engineering.md` no se marca: de 40 baja a 39 de 43.
+- **Con dos cuentas en el administrador de credenciales de Git, hay que fijar el usuario por repositorio**; si no, aceptar el cambio en una reemplaza la credencial de la otra.
+- **Un nombre de traza con fecha y hora no basta como único:** dos indexaciones en el mismo microsegundo chocaban. Ahora lleva un sufijo aleatorio.
