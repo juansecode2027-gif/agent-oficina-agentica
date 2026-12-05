@@ -31,6 +31,7 @@ Los identificadores son por función y **no cambian**. El número es solo la eti
 | `evals` | 5 · Evals | ¿Los agentes mejoran? | L2, L3 |
 | `costos` | 6 · Costos | ¿Cuánto se gasta y dónde? | L4 |
 | `enterprise` | 7 · Claude Enterprise | ¿Cuánto costaría la oficina si cada agente fuera una persona con su asiento de Claude Enterprise? | — (simulación, §13) |
+| `avance` | 16 · Avance de construcción | ¿Qué le falta a cada departamento para estar terminado y cuál es el siguiente paso? | Los 7 puntos de A86 (§16.1) |
 
 ## 4. Dirección (URL)
 
@@ -330,3 +331,140 @@ La tabla de la sección Agentes deja los filtros por atributo («Opus», «Sonne
 ### Corrección de un indicador
 `router-bajaria` (§12) es `null` mientras no haya corridas: el router necesita el tamaño de un encargo para decidir. Antes salía 0, y se leía como «ya está optimizado».
 
+## 16. Dashboards accionables: las cuatro primeras piezas (ampliación del 2026-11-24, decisión A89)
+
+Un dashboard es **accionable** cuando cada cifra tiene un **límite** y una **acción**: si pasa de X, se hace Y. Esta ampliación define las cuatro piezas que ya tienen datos reales, sin esperar corridas. Las demás de A89 se escriben cuando sus datos existan.
+
+| Pieza | Dónde | Fase (A88) | Optimiza |
+|---|---|---|---|
+| Avance de construcción | Ruta nueva `avance` (botón «16 · Avance de construcción») | Build | Proceso |
+| Contexto y prompts | Pestaña de `agentes`, bloque `contexto` | Build | Tokens |
+| Cobertura del examen | Pestaña de `evals`, bloque `cobertura` | Test | Proceso |
+| Presupuesto y alertas | Dentro de `costos`, bloque `presupuesto` | Govern | Gasto |
+
+Reglas comunes:
+- Todo lo que propone una acción trae un campo **`accion`** con un código fijo y un **`accion_texto`** corto. Gemini muestra el texto; el código sirve para filtrar.
+- Los **límites viven en archivos de Claude**, nunca en el dashboard: el dashboard solo pinta el `estado` que ya viene calculado (ok, alerta, error, neutro).
+- Se mantiene la regla de §6: **sin dato es `null`**, nunca cero.
+- Solo existen en el alcance `oficina-ai`: en `proyectos` la ruta `avance` no aparece y los bloques no vienen.
+
+### 16.1 Avance de construcción (`avance`)
+
+Archivo: `3-claude/memoria/feed/dashboard/oficina-ai/avance.json` (ejemplo: `2-contrato/datos-ejemplo/dashboard/oficina-ai/avance.ejemplo.json`). Pregunta: «¿Qué le falta a cada departamento para estar terminado y cuál es el siguiente paso?».
+
+**Indicadores (`kpis`, en este orden)**
+
+| id | Qué dice | Estado |
+|---|---|---|
+| `terminados` | Departamentos con los 7 puntos completos, sobre los que tienen agentes | ok si todos; neutro si no |
+| `puntos-completos` | Porcentaje de puntos completos en todos los departamentos | neutro |
+| `siguiente` | El siguiente paso del departamento en curso (texto) | neutro |
+| `esperan-juanse` | Pasos que no avanzan sin una decisión de Juanse | alerta si hay alguno |
+
+**Bloques**
+- `en_curso`: id del departamento que se está terminando (A86: hoy `ai-engineering`).
+- `departamentos[]`: solo los departamentos con agentes escritos (un `_VACIA.md` no cuenta: hoy quedan fuera Costos y eficiencia, y DevOps y LLMOps de producción). Campos: `id`, `nombre`, `puntos[]`, `siguiente{punto, texto, modelo, necesita_juanse}`, `ruta`.
+- Cada punto: `codigo` (`loops`, `arnes`, `rubricas`, `evals`, `llmops`, `trazas`, `dashboards`), `nombre`, `estado` (`completo`, `parcial`, `falta`, `no-aplica`), `evidencia` (ruta de archivo o null), `falta` (texto corto o null).
+
+**Cómo calcula Claude cada punto**
+
+| Punto | completo | parcial | falta |
+|---|---|---|---|
+| loops | Todas las fichas declaran `**Loops que lleva:**` y existe su grafo | Algunas fichas los declaran | Sin grafo |
+| arnes | Permisos por rol, tabla de modelos, entrada del router y las piezas del arnés común que le tocan (P37, P38, P42, P44) | Hay permisos pero falta algo | Sin permisos |
+| rubricas | Rúbricas propias y un registro de calibración con anotaciones de Juanse | Rúbricas sin calibrar | Sin rúbricas |
+| evals | Casos, al menos una corrida en el historial y línea base guardada | Casos sin corrida | Sin casos |
+| llmops | Tabla de modelos con evidencia de corridas y router con datos | Tabla y router sin evidencia | Sin tabla |
+| trazas | Trazas de una corrida real del departamento | — | Sin corrida real |
+| dashboards | Sus secciones con `estado_datos: real` | Algunas reales | Todas de ejemplo |
+
+**Acción:** `siguiente` es el primer punto no completo, en el orden de la tabla. `modelo` es el sugerido para ese paso (`opus` si hay que decidir o diseñar; `sonnet` si es mecánico) y `necesita_juanse` es verdadero cuando el paso pide su aprobación o sus anotaciones.
+
+### 16.2 Contexto y prompts (pestaña de `agentes`)
+
+Bloque nuevo `contexto` en `agentes.json`:
+- `tope_sistema_caracteres`: 24.000 (lo que el ejecutor acepta, `MAX_SISTEMA`).
+- `agentes[]`: `agente`, `departamento`, `caracteres_sistema`, `tokens_estimados`, `uso_tope` (fracción), `herramientas` (cuántas tiene), `herramientas_sin_uso` (lista, o `null` sin corridas), `tope_tokens_por_llamada`, `estado`, `accion`, `accion_texto`.
+- `kpis[]`: `prompt-mayor` (agente con más caracteres), `cerca-del-tope` (cuántos en alerta o error), `tokens-contexto` (suma estimada de todos), `herramientas-sin-uso` (null sin corridas).
+
+`caracteres_sistema` es el tamaño real de lo que el ejecutor manda como instrucciones fijas: ficha, reglas del piso y documentos compartidos que nombra la ficha. `tokens_estimados` = caracteres ÷ 4, marcado como estimado. Cada llamada del agente paga ese contexto.
+
+| Condición | estado | accion |
+|---|---|---|
+| `uso_tope` menor que 0,60 | ok | — |
+| `uso_tope` de 0,60 a menos de 0,85 | alerta | `revisar-prompt` · «Revisa qué sobra en la ficha» |
+| `uso_tope` de 0,85 o más | error | `recortar-prompt` · «Recorta la ficha: está cerca del límite» |
+| una herramienta sin uso en 3 corridas o más | alerta | `quitar-herramienta` · «Quita las herramientas que no usa» |
+
+### 16.3 Cobertura del examen (pestaña de `evals`)
+
+Bloque nuevo `cobertura` en `evals.json`:
+- `departamentos[]`: `id`, `criterios` (cuántos hay en sus rúbricas), `cubiertos_explicito` (criterios que un caso nombra por su código), `cubiertos_por_enfoque` (criterios de una rúbrica de enfoque que un caso usa con `enfoque:`), `sin_caso[]` (códigos), `casos`, `juez_calibrado` (verdadero o falso), `cobertura` (fracción), `estado`, `accion`, `accion_texto`.
+- `kpis[]`: `cobertura-total` (fracción de criterios cubiertos en todos los departamentos).
+
+Se lee de `3-claude/departamentos/<id>/rubricas/` (filas de criterios con su código) y de `3-claude/evals/casos/<id>/` (códigos que nombra cada caso y su `enfoque`).
+
+| Condición | estado | accion |
+|---|---|---|
+| sin casos | error | `escribir-casos` · «Escribe los primeros casos» |
+| cobertura menor que 0,50 | error | `escribir-caso` · «Escribe un caso para <criterio>» |
+| cobertura de 0,50 a menos de 0,80 | alerta | `escribir-caso` |
+| 0,80 o más y juez sin calibrar | alerta | `calibrar-juez` · «Anota 5 a 10 salidas para calibrar el juez» |
+| 0,80 o más y juez calibrado | ok | — |
+
+### 16.4 Presupuesto y alertas (dentro de `costos`)
+
+Configuración: **`3-claude/arnes/topes/presupuesto.json`**. La fija Juanse; cambiarla es un commit. Hoy: **2.000 USD al mes**, alerta al 80 %.
+
+Bloque nuevo `presupuesto` en `costos.json`:
+- `usd_mes`, `umbral_alerta` (fracción), `mes` (AAAA-MM).
+- `gastado_mes`: suma de las dos fuentes del proyecto en dólares equivalentes de API.
+- `fuentes[]`: `id`, `nombre`, `usd`, `tokens`, `cuenta_en_presupuesto`:
+  - `construccion` («Sesiones de Claude Code en este proyecto»): **cuenta**. Es lo que gasta Juanse construyendo la oficina.
+  - `fabrica` («Corridas de los agentes»): **cuenta**. Si no hubo corridas en el mes es **0 real**, con el detalle «sin corridas este mes».
+  - `equipo` («Todo Claude Code en este computador»): **no cuenta**; se muestra aparte como referencia.
+- `por_modelo[]` (`modelo`, `llamadas`, `usd`) y `por_concepto[]` (`concepto`: `entrada`, `salida`, `lectura-cache`, `escritura-cache`; `usd`).
+- Una corrida de la fábrica que además quede registrada como sesión de Claude Code se cuenta **una sola vez**, en `fabrica`.
+
+**Cómo se miden las sesiones:** Claude Code guarda en el computador (`~/.claude*/projects/<proyecto>/**/*.jsonl`) el uso de cada respuesta. Se suman **solo los contadores** (nunca el texto), una vez por respuesta, y se multiplican por el precio de API del modelo (`enterprise.json`, `precios_api_usd_por_millon`). La escritura de caché cuesta 1,25 veces la entrada (5 minutos) o 2 veces (1 hora). No incluye el chat de claude.ai ni otros computadores. Prototipo: `3-claude/arnes/topes/consumo_claude_code.py`.
+- `uso` (fracción del presupuesto), `proyeccion_mes` (lo gastado ÷ días transcurridos × días del mes; `null` sin corridas), `diario_sugerido` (`usd_mes` ÷ días del mes).
+- `corridas_cerca_tope[]`: corridas del mes con 80 % o más del tope de 720.000 tokens (`corrida`, `tokens`, `uso_tope`).
+- `estado`, `accion`, `accion_texto`.
+
+| Condición | estado | accion |
+|---|---|---|
+| `uso` menor que el umbral y proyección dentro del presupuesto | ok | — |
+| `uso` desde el umbral, o proyección por encima del presupuesto | alerta | `frenar-grandes` · «Abre una sesión nueva por tema y pausa los encargos grandes» |
+| `uso` de 1 o más | error | `presupuesto-agotado` · «Se pasó el presupuesto del mes: decide si lo subes o paras» |
+
+Indicador nuevo en `costos`, al final de los de hoy: `presupuesto` (fracción usada, con el detalle «de 2.000 USD»).
+
+El presupuesto mensual **reemplaza la propuesta** de §10 (`limite.tipo: presupuesto-diario`, `es_propuesta: true`): desde ahora el límite diario y semanal de Inicio sale de `usd_mes` y deja de ser propuesta.
+
+**Ojo:** son dólares **equivalentes de API**, para comparar. El plan de Claude Code no se cobra por token: llegar a 2.000 no genera una factura, pero dice que la oficina gastó lo que costaría ese uso por API.
+
+### 16.5 Clasificación de cada dashboard (qué clase es y qué optimiza)
+
+Cada dashboard, y cada pestaña que se agregue, se muestra con su **clase** (`informativo`, `mixto`, `accionable`) y **qué optimiza** (`agentes`, `proceso`, `tokens`; ninguna si es informativo). `hoy` es lo que ya hace; `previsto` es lo que será cuando existan sus pestañas de A89. **Todo dashboard o pestaña nueva se agrega con estos dos datos.** La etiqueta pasa de `hoy` a `previsto` cuando su pestaña se construya.
+
+| N.º | Dashboard | Clase hoy | Clase prevista | Optimiza (previsto) | Pestañas o piezas previstas |
+|---|---|---|---|---|---|
+| 0 | Inicio | mixto | mixto | proceso | — |
+| 1 | Agentes | informativo | mixto | tokens, agentes | Contexto y prompts · Carga por agente |
+| 2 | Loops | informativo | mixto | proceso | Pasos sin revisor · Pasos sobrantes |
+| 3 | Arnés | informativo | mixto | agentes | Seguridad |
+| 4 | LLM / LLMOps | mixto | mixto | tokens | Desperdicio |
+| 5 | Evals | accionable | accionable | agentes, proceso, tokens | Cobertura del examen · Fallas por agente · Impacto de costo |
+| 6 | Costos | informativo | mixto | tokens | Presupuesto y alertas |
+| 7 | Claude Enterprise | informativo | informativo | — | — |
+| 8 | Panel de agentes | informativo | informativo | — | — |
+| 9 | Archivador general | informativo | informativo | — | — |
+| 10 | Bandeja de decisiones | accionable | accionable | proceso | Aprobaciones lentas |
+| 11 | Tablero de proyectos | informativo | informativo | — | — |
+| 12 | Pipeline CI/CD | accionable | accionable | proceso | Tiempo hasta publicar |
+| 13 | Monitores de Memoria y Evals | informativo | informativo | — | — |
+| 14 | Versiones aprobadas (por crear) | informativo | mixto | agentes | Versiones sin probar |
+| 15 | Trazas y alertas (por crear) | accionable | accionable | proceso | Cuellos de botella |
+| 16 | Avance de construcción (por crear) | accionable | accionable | proceso | — |
+| 17 | Calidad contra costo (por crear) | accionable | accionable | tokens | — |
+| 18 | Eficiencia de agentes (por crear) | accionable | accionable | agentes, tokens | — |

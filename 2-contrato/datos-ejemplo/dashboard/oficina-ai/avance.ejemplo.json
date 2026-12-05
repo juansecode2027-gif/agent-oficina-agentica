@@ -1,0 +1,449 @@
+{
+ "version": 1,
+ "ejemplo": true,
+ "generado": "2026-11-24T22:33:50-05:00",
+ "ruta": "avance",
+ "alcance": {
+  "id": "oficina-ai",
+  "tipo": "oficina",
+  "nombre": "Oficina Artificial Intelligence",
+  "departamento": null,
+  "repo": null
+ },
+ "titulo": "Avance de construcción",
+ "pregunta": "¿Qué le falta a cada departamento para estar terminado y cuál es el siguiente paso?",
+ "estado_datos": "real",
+ "kpis": [
+  {
+   "id": "terminados",
+   "etiqueta": "Departamentos terminados",
+   "valor": 0,
+   "unidad": "n",
+   "formato": "entero",
+   "estado": "neutro",
+   "detalle": "de 6 con agentes"
+  },
+  {
+   "id": "puntos-completos",
+   "etiqueta": "Puntos completos",
+   "valor": 0.024,
+   "unidad": "%",
+   "formato": "porcentaje",
+   "estado": "neutro",
+   "detalle": "1 de 42"
+  },
+  {
+   "id": "siguiente",
+   "etiqueta": "Siguiente paso",
+   "valor": "AI Engineering · Arnés común (P37, P38, P44) y política de versiones",
+   "unidad": "texto",
+   "formato": "texto",
+   "estado": "neutro",
+   "detalle": "Modelo sugerido: Opus"
+  },
+  {
+   "id": "esperan-juanse",
+   "etiqueta": "Esperan tu decisión",
+   "valor": 1,
+   "unidad": "n",
+   "formato": "entero",
+   "estado": "alerta",
+   "detalle": "pasos que necesitan tu aprobación o tus anotaciones"
+  }
+ ],
+ "bloques": {
+  "en_curso": "ai-engineering",
+  "departamentos": [
+   {
+    "id": "ai-engineering",
+    "nombre": "ai-engineering",
+    "puntos": [
+     {
+      "codigo": "loops",
+      "nombre": "Loops",
+      "estado": "completo",
+      "evidencia": "3-claude/arnes/grafo/ai-engineering.json",
+      "falta": null
+     },
+     {
+      "codigo": "arnes",
+      "nombre": "Arnés",
+      "estado": "parcial",
+      "evidencia": "3-claude/arnes/permisos-por-rol/ai-engineering.json",
+      "falta": "Arnés común (P37, P38, P44) y política de versiones"
+     },
+     {
+      "codigo": "rubricas",
+      "nombre": "Rúbricas",
+      "estado": "parcial",
+      "evidencia": "3-claude/departamentos/ai-engineering/rubricas/",
+      "falta": "Calibrar con anotaciones de Juanse"
+     },
+     {
+      "codigo": "evals",
+      "nombre": "Evals",
+      "estado": "parcial",
+      "evidencia": "3-claude/evals/casos/ai-engineering/",
+      "falta": "Primera corrida y línea base"
+     },
+     {
+      "codigo": "llmops",
+      "nombre": "LLMOps",
+      "estado": "parcial",
+      "evidencia": null,
+      "falta": "Evidencia de corridas para modelos y router"
+     },
+     {
+      "codigo": "trazas",
+      "nombre": "Trazas",
+      "estado": "falta",
+      "evidencia": null,
+      "falta": "Trazas de una corrida real"
+     },
+     {
+      "codigo": "dashboards",
+      "nombre": "Dashboards",
+      "estado": "parcial",
+      "evidencia": null,
+      "falta": "Faltan Inicio, Arnés, LLM, Evals y Costos con datos reales"
+     }
+    ],
+    "siguiente": {
+     "punto": "arnes",
+     "texto": "Arnés común (P37, P38, P44) y política de versiones",
+     "modelo": "opus",
+     "necesita_juanse": true
+    },
+    "ruta": {
+     "route": "avance",
+     "departamento": "ai-engineering"
+    }
+   },
+   {
+    "id": "backend-apis",
+    "nombre": "backend-apis",
+    "puntos": [
+     {
+      "codigo": "loops",
+      "nombre": "Loops",
+      "estado": "parcial",
+      "evidencia": "3-claude/arnes/grafo/backend-apis.json",
+      "falta": "8 fichas sin loops declarados"
+     },
+     {
+      "codigo": "arnes",
+      "nombre": "Arnés",
+      "estado": "parcial",
+      "evidencia": "3-claude/arnes/permisos-por-rol/backend-apis.json",
+      "falta": "Arnés común (P37, P38, P44) y política de versiones"
+     },
+     {
+      "codigo": "rubricas",
+      "nombre": "Rúbricas",
+      "estado": "parcial",
+      "evidencia": "3-claude/departamentos/backend-apis/rubricas/",
+      "falta": "Calibrar con anotaciones de Juanse"
+     },
+     {
+      "codigo": "evals",
+      "nombre": "Evals",
+      "estado": "parcial",
+      "evidencia": "3-claude/evals/casos/backend-apis/",
+      "falta": "Primera corrida y línea base"
+     },
+     {
+      "codigo": "llmops",
+      "nombre": "LLMOps",
+      "estado": "parcial",
+      "evidencia": null,
+      "falta": "Evidencia de corridas para modelos y router"
+     },
+     {
+      "codigo": "trazas",
+      "nombre": "Trazas",
+      "estado": "falta",
+      "evidencia": null,
+      "falta": "Trazas de una corrida real"
+     },
+     {
+      "codigo": "dashboards",
+      "nombre": "Dashboards",
+      "estado": "falta",
+      "evidencia": null,
+      "falta": "Todas sus secciones con datos de ejemplo"
+     }
+    ],
+    "siguiente": {
+     "punto": "loops",
+     "texto": "8 fichas sin loops declarados",
+     "modelo": "sonnet",
+     "necesita_juanse": false
+    },
+    "ruta": {
+     "route": "avance",
+     "departamento": "backend-apis"
+    }
+   },
+   {
+    "id": "datos-sql",
+    "nombre": "datos-sql",
+    "puntos": [
+     {
+      "codigo": "loops",
+      "nombre": "Loops",
+      "estado": "parcial",
+      "evidencia": "3-claude/arnes/grafo/datos-sql.json",
+      "falta": "5 fichas sin loops declarados"
+     },
+     {
+      "codigo": "arnes",
+      "nombre": "Arnés",
+      "estado": "parcial",
+      "evidencia": "3-claude/arnes/permisos-por-rol/datos-sql.json",
+      "falta": "Arnés común (P37, P38, P44) y política de versiones"
+     },
+     {
+      "codigo": "rubricas",
+      "nombre": "Rúbricas",
+      "estado": "parcial",
+      "evidencia": "3-claude/departamentos/datos-sql/rubricas/",
+      "falta": "Calibrar con anotaciones de Juanse"
+     },
+     {
+      "codigo": "evals",
+      "nombre": "Evals",
+      "estado": "falta",
+      "evidencia": null,
+      "falta": "Sin casos"
+     },
+     {
+      "codigo": "llmops",
+      "nombre": "LLMOps",
+      "estado": "parcial",
+      "evidencia": null,
+      "falta": "Evidencia de corridas para modelos y router"
+     },
+     {
+      "codigo": "trazas",
+      "nombre": "Trazas",
+      "estado": "falta",
+      "evidencia": null,
+      "falta": "Trazas de una corrida real"
+     },
+     {
+      "codigo": "dashboards",
+      "nombre": "Dashboards",
+      "estado": "falta",
+      "evidencia": null,
+      "falta": "Todas sus secciones con datos de ejemplo"
+     }
+    ],
+    "siguiente": {
+     "punto": "loops",
+     "texto": "5 fichas sin loops declarados",
+     "modelo": "sonnet",
+     "necesita_juanse": false
+    },
+    "ruta": {
+     "route": "avance",
+     "departamento": "datos-sql"
+    }
+   },
+   {
+    "id": "frontend-ux",
+    "nombre": "frontend-ux",
+    "puntos": [
+     {
+      "codigo": "loops",
+      "nombre": "Loops",
+      "estado": "parcial",
+      "evidencia": "3-claude/arnes/grafo/frontend-ux.json",
+      "falta": "7 fichas sin loops declarados"
+     },
+     {
+      "codigo": "arnes",
+      "nombre": "Arnés",
+      "estado": "parcial",
+      "evidencia": "3-claude/arnes/permisos-por-rol/frontend-ux.json",
+      "falta": "Arnés común (P37, P38, P44) y política de versiones"
+     },
+     {
+      "codigo": "rubricas",
+      "nombre": "Rúbricas",
+      "estado": "parcial",
+      "evidencia": "3-claude/departamentos/frontend-ux/rubricas/",
+      "falta": "Calibrar con anotaciones de Juanse"
+     },
+     {
+      "codigo": "evals",
+      "nombre": "Evals",
+      "estado": "parcial",
+      "evidencia": "3-claude/evals/casos/frontend-ux/",
+      "falta": "Primera corrida y línea base"
+     },
+     {
+      "codigo": "llmops",
+      "nombre": "LLMOps",
+      "estado": "parcial",
+      "evidencia": null,
+      "falta": "Evidencia de corridas para modelos y router"
+     },
+     {
+      "codigo": "trazas",
+      "nombre": "Trazas",
+      "estado": "falta",
+      "evidencia": null,
+      "falta": "Trazas de una corrida real"
+     },
+     {
+      "codigo": "dashboards",
+      "nombre": "Dashboards",
+      "estado": "falta",
+      "evidencia": null,
+      "falta": "Todas sus secciones con datos de ejemplo"
+     }
+    ],
+    "siguiente": {
+     "punto": "loops",
+     "texto": "7 fichas sin loops declarados",
+     "modelo": "sonnet",
+     "necesita_juanse": false
+    },
+    "ruta": {
+     "route": "avance",
+     "departamento": "frontend-ux"
+    }
+   },
+   {
+    "id": "marketing-digital",
+    "nombre": "marketing-digital",
+    "puntos": [
+     {
+      "codigo": "loops",
+      "nombre": "Loops",
+      "estado": "parcial",
+      "evidencia": "3-claude/arnes/grafo/marketing-digital.json",
+      "falta": "13 fichas sin loops declarados"
+     },
+     {
+      "codigo": "arnes",
+      "nombre": "Arnés",
+      "estado": "falta",
+      "evidencia": null,
+      "falta": "Sin permisos por rol"
+     },
+     {
+      "codigo": "rubricas",
+      "nombre": "Rúbricas",
+      "estado": "falta",
+      "evidencia": null,
+      "falta": "Sin rúbricas"
+     },
+     {
+      "codigo": "evals",
+      "nombre": "Evals",
+      "estado": "falta",
+      "evidencia": null,
+      "falta": "Sin casos"
+     },
+     {
+      "codigo": "llmops",
+      "nombre": "LLMOps",
+      "estado": "falta",
+      "evidencia": null,
+      "falta": "Sin tabla de modelos"
+     },
+     {
+      "codigo": "trazas",
+      "nombre": "Trazas",
+      "estado": "falta",
+      "evidencia": null,
+      "falta": "Trazas de una corrida real"
+     },
+     {
+      "codigo": "dashboards",
+      "nombre": "Dashboards",
+      "estado": "falta",
+      "evidencia": null,
+      "falta": "Todas sus secciones con datos de ejemplo"
+     }
+    ],
+    "siguiente": {
+     "punto": "loops",
+     "texto": "13 fichas sin loops declarados",
+     "modelo": "sonnet",
+     "necesita_juanse": false
+    },
+    "ruta": {
+     "route": "avance",
+     "departamento": "marketing-digital"
+    }
+   },
+   {
+    "id": "recepcion-triaje",
+    "nombre": "recepcion-triaje",
+    "puntos": [
+     {
+      "codigo": "loops",
+      "nombre": "Loops",
+      "estado": "parcial",
+      "evidencia": "3-claude/arnes/grafo/recepcion-triaje.json",
+      "falta": "4 fichas sin loops declarados"
+     },
+     {
+      "codigo": "arnes",
+      "nombre": "Arnés",
+      "estado": "parcial",
+      "evidencia": "3-claude/arnes/permisos-por-rol/recepcion-triaje.json",
+      "falta": "Arnés común (P37, P38, P44) y política de versiones"
+     },
+     {
+      "codigo": "rubricas",
+      "nombre": "Rúbricas",
+      "estado": "parcial",
+      "evidencia": "3-claude/departamentos/recepcion-triaje/rubricas/",
+      "falta": "Calibrar con anotaciones de Juanse"
+     },
+     {
+      "codigo": "evals",
+      "nombre": "Evals",
+      "estado": "falta",
+      "evidencia": null,
+      "falta": "Sin casos"
+     },
+     {
+      "codigo": "llmops",
+      "nombre": "LLMOps",
+      "estado": "parcial",
+      "evidencia": null,
+      "falta": "Evidencia de corridas para modelos y router"
+     },
+     {
+      "codigo": "trazas",
+      "nombre": "Trazas",
+      "estado": "falta",
+      "evidencia": null,
+      "falta": "Trazas de una corrida real"
+     },
+     {
+      "codigo": "dashboards",
+      "nombre": "Dashboards",
+      "estado": "falta",
+      "evidencia": null,
+      "falta": "Todas sus secciones con datos de ejemplo"
+     }
+    ],
+    "siguiente": {
+     "punto": "loops",
+     "texto": "4 fichas sin loops declarados",
+     "modelo": "sonnet",
+     "necesita_juanse": false
+    },
+    "ruta": {
+     "route": "avance",
+     "departamento": "recepcion-triaje"
+    }
+   }
+  ]
+ }
+}

@@ -2976,6 +2976,205 @@
     ],
     "modelos": []
    }
-  ]
+  ],
+  "contexto": {
+   "tope_sistema_caracteres": 24000,
+   "kpis": [
+    {
+     "id": "prompt-mayor",
+     "etiqueta": "Prompt más grande",
+     "valor": 11081,
+     "unidad": "n",
+     "formato": "entero",
+     "estado": "ok",
+     "detalle": "lider-ai-engineering"
+    },
+    {
+     "id": "cerca-del-tope",
+     "etiqueta": "Cerca del límite",
+     "valor": 0,
+     "unidad": "n",
+     "formato": "entero",
+     "estado": "ok",
+     "detalle": "de 12 agentes"
+    },
+    {
+     "id": "tokens-contexto",
+     "etiqueta": "Tokens de contexto (estimado)",
+     "valor": 27462,
+     "unidad": "tokens",
+     "formato": "entero",
+     "estado": "neutro",
+     "detalle": "Suma de las instrucciones fijas de todos"
+    },
+    {
+     "id": "herramientas-sin-uso",
+     "etiqueta": "Herramientas sin uso",
+     "valor": null,
+     "unidad": "n",
+     "formato": "entero",
+     "estado": "neutro",
+     "detalle": "Necesita corridas"
+    }
+   ],
+   "agentes": [
+    {
+     "agente": "lider-ai-engineering",
+     "departamento": "ai-engineering",
+     "caracteres_sistema": 11081,
+     "tokens_estimados": 2770,
+     "uso_tope": 0.462,
+     "herramientas": 6,
+     "herramientas_sin_uso": null,
+     "tope_tokens_por_llamada": 40000,
+     "estado": "ok",
+     "accion": null,
+     "accion_texto": null
+    },
+    {
+     "agente": "analista-ia",
+     "departamento": "ai-engineering",
+     "caracteres_sistema": 10208,
+     "tokens_estimados": 2552,
+     "uso_tope": 0.425,
+     "herramientas": 5,
+     "herramientas_sin_uso": null,
+     "tope_tokens_por_llamada": 40000,
+     "estado": "ok",
+     "accion": null,
+     "accion_texto": null
+    },
+    {
+     "agente": "ingeniero-trazas-mejora",
+     "departamento": "ai-engineering",
+     "caracteres_sistema": 9554,
+     "tokens_estimados": 2388,
+     "uso_tope": 0.398,
+     "herramientas": 7,
+     "herramientas_sin_uso": null,
+     "tope_tokens_por_llamada": 40000,
+     "estado": "ok",
+     "accion": null,
+     "accion_texto": null
+    },
+    {
+     "agente": "ingeniero-orquestacion",
+     "departamento": "ai-engineering",
+     "caracteres_sistema": 9393,
+     "tokens_estimados": 2348,
+     "uso_tope": 0.391,
+     "herramientas": 8,
+     "herramientas_sin_uso": null,
+     "tope_tokens_por_llamada": 40000,
+     "estado": "ok",
+     "accion": null,
+     "accion_texto": null
+    },
+    {
+     "agente": "evaluador-ia",
+     "departamento": "ai-engineering",
+     "caracteres_sistema": 9284,
+     "tokens_estimados": 2321,
+     "uso_tope": 0.387,
+     "herramientas": 10,
+     "herramientas_sin_uso": null,
+     "tope_tokens_por_llamada": 40000,
+     "estado": "ok",
+     "accion": null,
+     "accion_texto": null
+    },
+    {
+     "agente": "arquitecto-soluciones-ia",
+     "departamento": "ai-engineering",
+     "caracteres_sistema": 9155,
+     "tokens_estimados": 2289,
+     "uso_tope": 0.381,
+     "herramientas": 6,
+     "herramientas_sin_uso": null,
+     "tope_tokens_por_llamada": 40000,
+     "estado": "ok",
+     "accion": null,
+     "accion_texto": null
+    },
+    {
+     "agente": "ingeniero-modelo-costo",
+     "departamento": "ai-engineering",
+     "caracteres_sistema": 8885,
+     "tokens_estimados": 2221,
+     "uso_tope": 0.37,
+     "herramientas": 7,
+     "herramientas_sin_uso": null,
+     "tope_tokens_por_llamada": 40000,
+     "estado": "ok",
+     "accion": null,
+     "accion_texto": null
+    },
+    {
+     "agente": "ingeniero-memoria-rag",
+     "departamento": "ai-engineering",
+     "caracteres_sistema": 8635,
+     "tokens_estimados": 2159,
+     "uso_tope": 0.36,
+     "herramientas": 8,
+     "herramientas_sin_uso": null,
+     "tope_tokens_por_llamada": 40000,
+     "estado": "ok",
+     "accion": null,
+     "accion_texto": null
+    },
+    {
+     "agente": "ingeniero-arnes",
+     "departamento": "ai-engineering",
+     "caracteres_sistema": 8469,
+     "tokens_estimados": 2117,
+     "uso_tope": 0.353,
+     "herramientas": 7,
+     "herramientas_sin_uso": null,
+     "tope_tokens_por_llamada": 40000,
+     "estado": "ok",
+     "accion": null,
+     "accion_texto": null
+    },
+    {
+     "agente": "ingeniero-herramientas-mcp",
+     "departamento": "ai-engineering",
+     "caracteres_sistema": 8446,
+     "tokens_estimados": 2112,
+     "uso_tope": 0.352,
+     "herramientas": 7,
+     "herramientas_sin_uso": null,
+     "tope_tokens_por_llamada": 40000,
+     "estado": "ok",
+     "accion": null,
+     "accion_texto": null
+    },
+    {
+     "agente": "revisor-seguridad-costos-ia",
+     "departamento": "ai-engineering",
+     "caracteres_sistema": 8400,
+     "tokens_estimados": 2100,
+     "uso_tope": 0.35,
+     "herramientas": 7,
+     "herramientas_sin_uso": null,
+     "tope_tokens_por_llamada": 40000,
+     "estado": "ok",
+     "accion": null,
+     "accion_texto": null
+    },
+    {
+     "agente": "ingeniero-prompts",
+     "departamento": "ai-engineering",
+     "caracteres_sistema": 8341,
+     "tokens_estimados": 2085,
+     "uso_tope": 0.348,
+     "herramientas": 7,
+     "herramientas_sin_uso": null,
+     "tope_tokens_por_llamada": 40000,
+     "estado": "ok",
+     "accion": null,
+     "accion_texto": null
+    }
+   ]
+  }
  }
 }
