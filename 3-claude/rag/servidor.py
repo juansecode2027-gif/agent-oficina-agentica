@@ -17,6 +17,8 @@ Qué hace y qué no:
     la clave de la sesión y cuerpos grandes. No manda cabeceras CORS: otra página web no puede leer las respuestas.
   - Cada búsqueda deja su traza (A37) con citas y puntajes, sin el texto de la pregunta, igual que `buscador.py`.
   - La pantalla definitiva la dibuja Gemini en el dashboard; esta página es para probar el puente.
+  - Pestaña «RAG Observability» (`observabilidad.py`): uso, 👍 / 👎, revisión por muestreo, fallos y documentos
+    vencidos. El texto de una pregunta solo se guarda en disco si es un fallo (👎 o revisión incorrecta).
 """
 from __future__ import annotations
 
@@ -37,6 +39,7 @@ sys.path.insert(0, str(AQUI))
 import buscador  # noqa: E402
 import tarjeta  # noqa: E402
 from actualizador import Actualizador  # noqa: E402
+from observabilidad import Observabilidad  # noqa: E402
 from indexador import CARPETA_CORPUS, Trazas, cargar_corpus  # noqa: E402
 from reordenador import reordenador_por_defecto  # noqa: E402
 
@@ -46,6 +49,8 @@ ARCHIVO_SESION = AQUI.parent / "arnes" / "estado-local" / "rag-servidor.json"
 MAX_CUERPO = 4096
 MAX_PREGUNTA = 500
 MAX_K = 10
+RUTAS_POST = {"/api/buscar", "/api/observabilidad"}
+ID_SEGURO = re.compile(r"^[a-z0-9-]{1,40}$")
 ID_CORPUS = re.compile(r"^[a-z0-9][a-z0-9-]{0,63}$")
 
 
@@ -65,11 +70,13 @@ class Servidor(HTTPServer):
     """Un servidor de un hilo: atiende una búsqueda a la vez (el modelo de embeddings no se comparte entre hilos)."""
 
     def __init__(self, puerto: int, *, clave: str | None = None, buscar=buscador.buscar, db=None,
-                 corpus: list[str] | None = None, trazas: Trazas | None = None, actualizador: Actualizador | None = None):
+                 corpus: list[str] | None = None, trazas: Trazas | None = None, actualizador: Actualizador | None = None,
+                 observabilidad: Observabilidad | None = None):
         super().__init__(("127.0.0.1", puerto), Manejador)
         self.puerto = self.server_address[1]
         self.clave = clave or secrets.token_urlsafe(32)
         self.buscar, self.db, self.trazas, self.actualizador = buscar, db, trazas, actualizador
+        self.obs = observabilidad
         self.corpus = corpus if corpus is not None else corpus_activos()
         self.hosts = {f"127.0.0.1:{self.puerto}", f"localhost:{self.puerto}"}
         self.origenes = {f"http://{h}" for h in self.hosts}
@@ -157,7 +164,8 @@ class Manejador(BaseHTTPRequestHandler):
         origen = self.headers.get("Origin")
         if origen is not None and origen not in self.server.origenes:
             return self._error(403, "origen no permitido")
-        if urlsplit(self.path).path != "/api/buscar":
+        ruta = urlsplit(self.path).path
+        if ruta not in RUTAS_POST or (ruta == "/api/observabilidad" and self.server.obs is None):
             return self._error(404, "no existe")
         if not self._clave_valida(self.headers.get("X-Clave")):
             return self._error(403, "clave inválida")
@@ -176,6 +184,8 @@ class Manejador(BaseHTTPRequestHandler):
             return self._error(400, "JSON inválido")
         if not isinstance(pedido, dict):
             return self._error(400, "JSON inválido")
+        if ruta == "/api/observabilidad":
+            return self._observabilidad(pedido)
         pregunta = pedido.get("pregunta")
         if not isinstance(pregunta, str) or not pregunta.strip():
             return self._error(400, "escribe una pregunta")
@@ -195,7 +205,37 @@ class Manejador(BaseHTTPRequestHandler):
                 return self._error(500, "no se pudo buscar; revisa la consola del servidor")
         if self.server.actualizador is not None:
             r = {**r, "indice": self.server.actualizador.estado(corpus)}
+        if self.server.obs is not None:
+            r = {**r, "busqueda_id": self.server.obs.registrar_busqueda(corpus, pregunta.strip(), r)}
         self._json(200, r)
+
+    def _observabilidad(self, pedido: dict):
+        accion, obs = pedido.get("accion"), self.server.obs
+        ident = pedido.get("id")
+        if accion in ("opinar", "revisar", "fallo") and not (isinstance(ident, str) and ID_SEGURO.match(ident)):
+            return self._error(400, "falta un id válido")
+        try:
+            with self.server.lock:
+                if accion == "salud":
+                    return self._json(200, obs.salud())
+                if accion == "opinar":
+                    obs.opinar(ident, pedido.get("voto"))
+                elif accion == "revisar":
+                    if not isinstance(pedido.get("correcta"), bool):
+                        return self._error(400, "«correcta» es verdadero o falso")
+                    obs.revisar(ident, pedido["correcta"])
+                elif accion == "fallo":
+                    obs.mover_fallo(ident, pedido.get("estado"))
+                else:
+                    return self._error(400, "acción desconocida")
+                return self._json(200, {"ok": True, "salud": obs.salud()})
+        except KeyError as e:
+            return self._error(404, str(e.args[0]) if e.args else "no existe")
+        except ValueError as e:
+            return self._error(409, str(e))
+        except OSError as e:
+            sys.stderr.write(f"error al guardar la observabilidad: {type(e).__name__}\n")
+            return self._error(500, "no se pudo guardar; revisa la consola del servidor")
 
 
 def escribir_sesion(srv: Servidor, archivo: Path = ARCHIVO_SESION) -> Path:
@@ -230,7 +270,7 @@ def main(argv=None) -> int:
         return tarjeta.relanzar(otro, str(Path(__file__).resolve()), sys.argv[1:])
     trazas = Trazas(f"rag-servidor-{datetime.now():%Y%m%d-%H%M%S%f}", "ai-engineering", "rag")
     try:
-        srv = Servidor(a.puerto, db=a.db, trazas=trazas)
+        srv = Servidor(a.puerto, db=a.db, trazas=trazas, observabilidad=Observabilidad(db=a.db))
     except OSError as e:
         trazas.cerrar()
         print(f"no pude abrir el puerto {a.puerto}: {e}"); return 1

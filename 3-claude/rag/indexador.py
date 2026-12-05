@@ -25,6 +25,7 @@ import re
 import sqlite3
 import sys
 import time
+import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -410,7 +411,8 @@ def indexar(corpus: str | dict, embebedor="auto", completo: bool = False, db=Non
     c.close()
     st["segundos"] = round(time.time() - t0, 1)
     if con_traza:
-        tr = Trazas(f"rag-indexar-{cp['id']}-{datetime.now():%Y%m%d-%H%M%S%f}", "ai-engineering", "rag", trazas_raiz)
+        # el sufijo evita que dos indexaciones en el mismo microsegundo (reloj de Windows) choquen de nombre
+        tr = Trazas(f"rag-indexar-{cp['id']}-{datetime.now():%Y%m%d-%H%M%S%f}-{uuid.uuid4().hex[:6]}", "ai-engineering", "rag", trazas_raiz)
         tr.emitir("indexacion_terminada", piso="ai-engineering", orquestacion="rag", **st)
         tr.cerrar()
     return st
