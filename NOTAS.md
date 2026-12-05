@@ -4,50 +4,39 @@ Bitácora: qué se repitió, qué falló, qué se aprendió. Arriba va el **esta
 
 ## Estado actual y siguiente paso
 
-*Actualizado el 2026-11-21 por la noche, antes de que el proyecto pase por completo a la cuenta «Juanse». Lo verificado ese día dice «verificado»; lo que viene de la memoria de trabajo lleva su fecha. Si algo no coincide con el código o con `git`, manda el código.*
+*Actualizado el 2026-12-04. Lo que dice «verificado» se comprobó ese día en `git` y en el código. Si algo no coincide con el código o con `git`, manda el código.*
 
 **Qué es:** una oficina virtual 3D con departamentos de agentes en una torre de Dubái; un repositorio entra, un equipo de agentes lo mejora en loops y nada se aplica sin la aprobación de Juanse. Objetivo, zonas y convenciones: `CLAUDE.md`. Decisiones y su porqué: `DECISIONES.md`.
 
-**Cuentas de Claude (decisión de Juanse, 2026-11-21):** **este proyecto se trabaja solo con la cuenta «Juanse»** (la original). La cuenta «Juansecode» queda para construir archivos HTML, capacitaciones y repositorios independientes, y no trabaja en este proyecto. Motivo: al alternar entre las dos se perdía contexto y aparecían alucinaciones.
-- Comparten el repositorio y la memoria de trabajo (una carpeta del computador de Juanse, enlazada). No comparten la conversación, los conectores de claude.ai ni los artefactos publicados.
-- Lo que se haga con Juansecode y valga para el proyecto (un diseño, un prompt, un HTML) se baja al repositorio por pull request; un artefacto que solo vive en esa cuenta se pierde de vista.
-- Para cambiar de cuenta hay dos accesos directos en el escritorio de Juanse, «Ir a Juanse» e «Ir a Juansecode» (usan `C:\Users\juans\.claude-guardia\cambiar_de_cuenta.ps1`, fuera del repositorio). Claude Code usa el plan; la clave de API quedó desconectada del entorno.
-- **La revisión silenciosa de los tres artefactos de Pipelines CI/CD se hace desde Juanse**, que es la dueña: desde Juansecode no se puede leer el almacén de datos del Dashboard. Es una tarea programada de la sesión y no sobrevive al cambio de cuenta ni al cierre; hay que volver a pedirla.
+**Dos objetivos:** (1) los agentes mejoran este mismo proyecto; (2) repositorios externos: mejorar, empezar de cero o convertir un artefacto. Cada departamento trabaja solo en su función (A90).
 
-**Qué está en `main` (verificado):** hasta el pull request #81 y, con este traspaso, el siguiente. Decisiones hasta **A85**; aplazados hasta **P54**.
+**Cuenta de Claude:** este proyecto se trabaja solo con la cuenta «Juanse». Lo esencial para continuar vive aquí y en la memoria de trabajo del computador. Claude Code usa el plan, sin clave de API en el entorno.
 
-**Lo que construyó Gemini (verificado en `git`; es la única rama sin unir a `main`):** la rama local `gemini/concept4-laboratorios-ia`, sin push, con seis commits del 20 y 21 de noviembre:
-- `1be15d5`, `cebc0ab`, `ce96b4b`: la línea «05 · CI/CD» como escena propia, a escala de campus, y dentro del campus.
-- `f4c5471`: el campus reordenado (cinco laboratorios en una columna al oeste; el distrito de Frameworks al este) y la navegación rápida.
-- `27227a6` y `e17207a`: la barra superior con **dos modelos** (`?nav=1` y `?nav=2`) y un selector «Modelo 1 / Modelo 2». El Modelo 1 abre menús grandes y un clic viaja; el Modelo 2 abre una lista con buscador y una vista previa, y se confirma con Enter. Misma barra, mismas pestañas (Campus, Departamentos, Dashboards) y menú «Ver».
-- *Revisado leyendo su código el 2026-11-21:* laboratorios, línea, Frameworks, los 188 m de aire entre la línea y Frameworks y los árboles en x = 740 **cumplen** lo decidido. **02 Bases de datos y 03 Backend siguen sin intercambiarse** (A83): Backend sigue en z = 270 con el letrero 02.
-- *Sin revisar:* que Juanse elija Modelo 1 o 2; que la barra nueva no tape el riel de sectores, el selector de pisos, el minimapa ni el helicóptero; los 60 fps; el vuelo de la cámara; la prueba de acciones para llegar.
-- Mapa de referencia con lo construido: artefacto `https://claude.ai/artifact/BLx99fNqEq8uNgQ1U2sSgA` (cuenta Juansecode, privado). El mapa anterior (`HC8EaAJXJUv8vwi5FGnKy6`) ya no se puede editar y A83, A84 y los prompts todavía lo citan.
-- Concepto A, B y C del panel de navegación (diseños sobre una captura del campus, en la cuenta Juansecode): `https://claude.ai/artifact/4FZyoqPfka9bvrXLKXXAYn`, `https://claude.ai/artifact/HhT1L9EfFCGNEC3NNbiYXs` y `https://claude.ai/artifact/1W6ftrX6zchxatt3DZ5SPB`. El A todavía muestra familias de dashboards; la decisión final es numerarlos sin familias (A85).
+**Qué está en `main` (verificado):** hasta el pull request #116 y, con estas correcciones, el siguiente. Decisiones hasta **A93**; aplazados hasta **P58**. Único pull request abierto aparte: **#90** (contrato de los dashboards accionables), que espera el generador. No hay ramas locales de Gemini sin unir.
 
-**Dashboards (verificado en el código, no abiertos en pantalla):** el dashboard principal (`1-gemini/visual/dashboard/`) es el lugar único y cada sección dentro cuenta como dashboard independiente. Hay 14 con pantalla, numerados del 0 al 13 sin familias (A85). Las 13 páginas de demostración de la plantilla del menú no cuentan. Falta que Juanse conteste dos cosas: si los bloques de Inicio cuentan aparte y si se sacan del menú las 13 páginas de demostración.
-- **Fallo que Juanse reportó:** en el menú lateral del dashboard, los grupos «Forms» y «Account» siempre arrancan desplegados. Causa: `AppSidebar.tsx` (líneas 42 y 43) usa `useState(true)` y `useDashboardStore.ts` (línea 134) arranca con `sidebarOpen: true`; nada se recuerda. El prompt para Gemini está en `2-contrato/prompts-gemini/gemini-dashboard-menu-lateral-cerrado.md`. **No sé si Juanse ya lo pegó en Gemini.**
+**Hecho desde el 21 de noviembre:**
+- Política de versiones de los agentes (A91) en `main`. Se había perdido sin commit en una carpeta temporal y se reconstruyó. **Nada está aprobado:** 86 piezas sin aprobar.
+- Las instrucciones fijas de los agentes se pueden leer de la caché (P57). Medido solo con llamadas mínimas.
+- RAG: índice sin documentos reemplazados ni temporales, **186 documentos y 3.763 fragmentos**; acierto 0,812 en las 32 preguntas y 0,818 en las 11 del chat. El índice se actualiza solo mientras el buscador está encendido.
+- **Chat RAG** en el dashboard general y en el de AI Engineering: muestra fragmentos con su cita, sin redactar. Lo construyó Claude como excepción de zona (A93); Gemini lo rediseña.
+- Gemini: dashboards solo de AI Engineering, buenas prácticas (19) y AgentOps (20). Sin revisión de código de Claude.
+- Documentos nuevos: arnés (`3-claude/arnes/LEEME.md`, con «¿Se necesita cada pieza?»), guía y dashboard de RAG (`Documentación/RAG/Documentación RAG/`) y la cola de prompts de Gemini (`Documentación/Pendiente para sincronizar con Gemini/`).
 
-**Estado de construcción de los agentes (verificado en el repositorio el 2026-11-21; «construido» quiere decir que existe, no que se probó):** 49 agentes en 6 departamentos (Recepción 4, Frontend 7, Datos 5, Backend 8, AI Engineering 12 y Marketing digital 13), todos en «borrador». Los cinco primeros tienen ficha, modelo, herramientas del arnés, permisos por rol, grafo, rúbricas, tabla de modelos y router en sombra; Marketing solo tiene fichas y dos grafos, sin permisos, herramientas, rúbricas, tabla de modelos ni router. El detalle, agente por agente, y el arnés medido contra la documentación de harness están en `Documentación/Estado de construcción/checklists-agentes-y-arnes_2026-11-21.md`.
-- *Hallazgo:* 37 fichas (todas menos las de AI Engineering) no declaran qué loops lleva cada agente, y el panel de agentes del proyecto los marca «pendiente» aunque el Loop 1 y el 2 existen en sus grafos.
-- Sin construir, de todos: el arnés común P37 a P44 (reintento, puerta de calidad, diagnóstico, alertas, datos personales, entorno mínimo, filtro de salida, parada con guía de incidentes), el puente local del widget (P31), la política de versiones del arnés, y los Loops 3 y 4.
-- Sin agentes todavía: Costos y eficiencia, DevOps y LLMOps de producción (carpetas vacías); QA y pruebas y Ciberseguridad (solo existe la oficina 3D).
+**Estado de los agentes (verificado):** 49 agentes en 6 departamentos (Recepción 4, Frontend 7, Datos 5, Backend 8, AI Engineering 12 y Marketing digital 13). Cinco departamentos tienen permisos por rol; Marketing no. 37 fichas no declaran sus loops. Sin agentes: Costos y eficiencia y DevOps (carpetas vacías), QA y Ciberseguridad. **No hay ninguna corrida real:** el historial está vacío.
 
-**Siguiente paso, en orden:**
-1. Juanse prueba y elige Modelo 1 o 2. Claude revisa lo que Gemini entregó (con Opus: hay que comparar el comportamiento con el prompt) y le pide el intercambio de 02 y 03.
-2. Juanse pega en Gemini el prompt del menú lateral y contesta lo de las 13 páginas de demostración y los bloques de Inicio.
-3. Cambiar en el repositorio el enlace viejo del mapa por el nuevo. Como el mapa nuevo es de Juansecode, conviene rehacerlo desde la cuenta Juanse si se necesita editarlo.
-4. Declarar los loops en las 37 fichas que no lo hacen: Opus decide qué loops lleva cada agente (Loop 1 todos; Loop 2 si se puede verificar con una rúbrica) y Sonnet lo escribe.
-5. Arnés del piso Marketing digital (Opus; necesita los ejemplos de video de Juanse y su enfoque de venta).
-6. Arnés común P37 a P44 y política de versiones (Opus).
-7. Respaldar al repositorio los artefactos que solo existen en una cuenta: 17 de 19 se bajaron a una carpeta temporal que puede perderse; faltan los dos acuerdos de dominios (tipo «Docs»). Hacerlo desde la cuenta Juanse, dueña de la mayoría.
-8. Cuatro prompts viejos de Gemini, ya guardados en `2-contrato/prompts-gemini/` el 2026-11-21 (verificado en `git`, rama de Gemini):
-   - **Ciberseguridad (dos prompts): ya aplicados.** Gemini implementó la oficina en dos canvas (`7473c5b`), quitó las referencias a «Galería» y «Bóveda» (`f12cb7d`) y dejó Travertino como diseño definitivo (`531cf21`). Son historia.
-   - **Interior del Archivador (`gemini-archivador-interior-amplio.md`): probablemente sin aplicar.** El interior es del commit `6113ff9` y no ha vuelto a cambiar; el prompt pide monitores de frente e interior más amplio. Falta que Juanse decida si se lo pega a Gemini.
-   - **Cámara de los pisos de la torre (`gemini-camara-pisos-torre.md`): probablemente superado** por el selector de pisos y la navegación nueva; sin verificar en pantalla.
-9. Diseñar los equipos que faltan (QA, Ciberseguridad, Costos) y, al final, aprobar las fichas y hacer las pruebas con repositorios reales.
+**Siguiente paso, en orden** (A86: terminar AI Engineering de punta a punta):
+1. Juanse aprueba el piso AI Engineering (`registro.py resumen --piso ai-engineering` y después `aprobar`; lo ejecuta Juanse).
+2. Guardar en el historial los tokens **escritos** en caché, antes de la primera corrida.
+3. Primera corrida real de AI Engineering: línea base, costo, caché y calidad.
+4. Calibrar las rúbricas con anotaciones de Juanse; reintento de un paso (P37).
+5. RAG: reordenar resultados (reranker local) y medir; después, el catálogo de indicadores para las preguntas de «cuánto hay hoy».
+6. Sandbox antes del primer repositorio de cliente (P57).
 
-**Reglas de trabajo vigentes:** proponer antes de construir y esperar el visto bueno; commit, PR y merge solo con la aprobación de Juanse; decir en cada propuesta si conviene Sonnet u Opus y por qué; nunca hacer push de la rama de Gemini ni editar `1-gemini/`; el contrato y las zonas protegidas solo en ramas `humano/`; primero se construye todo y las pruebas van al final; ninguna clave ni contraseña en documentos.
+**Pendiente de que Juanse decida:** el pull request #90; DevOps como 4 agentes y 2 scripts en vez de 6 agentes; indicadores de repositorios externos con base de datos. **Sin verificar desde el 21 de noviembre:** la elección entre los dos modelos de navegación del campus y el intercambio de 02 Bases de datos y 03 Backend (A83).
+
+**Sin commit en la carpeta de Juanse:** `Documentación/Evals/` (documento nuevo y cambios), `Documentación/Temporal/`, `scratch/` y dos resultados del RAG del 13 de noviembre.
+
+**Reglas de trabajo vigentes:** proponer antes de construir y esperar el visto bueno; commit, PR y merge solo con la aprobación de Juanse; decir en cada propuesta si conviene Sonnet u Opus y por qué; nunca hacer push de una rama de Gemini; `1-gemini/` no se edita salvo excepción expresa (A93 es solo para el Chat RAG); contrato y zonas protegidas solo en ramas `humano/`; **nada sin commit en carpetas de `Temp`**; ninguna clave ni contraseña en documentos.
 
 **Al cerrar cada sesión:** reescribir esta sección y agregar una entrada fechada abajo. La guía está en `Documentación/Contexto entre cuentas/`.
 
@@ -83,3 +72,11 @@ Bitácora: qué se repitió, qué falló, qué se aprendió. Arriba va el **esta
 - **Con la cuenta que no es dueña, el Dashboard de Pipelines no se puede verificar.** Compartir el artefacto con permiso de edición deja leer la Guía y el 3D, pero no su almacén de datos: el sistema lo trata como artefacto de fuera de la organización.
 - **Al crear un lienzo del tipo Design, la página agrega un artboard en blanco** («Artboard 1») además del que se publica; el índice del lienzo (`canvas.json`) hay que leerlo antes de cada publicación para no pisarlo.
 - **Gemini entregó la barra de navegación con dos modelos** (`27227a6` y `e17207a`). Falta que Juanse elija. La diferencia: el Modelo 1 abre menús grandes y viaja con un clic; el Modelo 2 abre lista y vista previa y confirma con Enter.
+
+## 2026-12-04
+
+- **Lo que no tiene commit se pierde.** La política de versiones (A91) estaba construida en una carpeta de trabajo dentro de `Temp` y la limpieza la vació. Se recuperó repitiendo los scripts guardados en la conversación. Las carpetas de trabajo van fuera de `Temp` y con commit desde el principio.
+- **Indexar desde la carpeta de trabajo mete lo que Git ignora.** 26 archivos temporales del arnés entraron al índice del RAG y el acierto bajó de 0,812 a 0,75. Se excluyeron y se agregó una prueba.
+- **Los casos de examen no pueden estar en el índice:** un agente evaluado podría buscarlos.
+- **Un dato de «cuánto hay hoy» no se responde con RAG.** El buscador trae texto parecido, no el valor vigente; para eso hará falta leer el dato por código.
+- **El servidor de desarrollo del dashboard, abierto a la red local, servía cualquier archivo del repositorio por `/@fs`.** Se bloquearon la clave del buscador, el índice, las trazas y `.git`. Sigue con `host: true`, sin decidir.

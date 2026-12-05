@@ -8,7 +8,7 @@ Una oficina virtual 3D con departamentos de agentes dentro de una torre en Dubá
 
 ## Alcance de esta fase
 
-Preparar la estructura y el contrato entre las dos herramientas. La lógica operativa de los loops todavía no está diseñada: no la inventes. El contexto completo está en `Documentación/Planeación del proyecto/` (planeación v1.9, arnés compartido v1.0, prompts de Gemini).
+Preparar la estructura y el contrato entre las dos herramientas. La lógica operativa de los loops todavía no está diseñada: no la inventes. El contexto completo está en `Documentación/Planeación del proyecto/` (planeación v1.9, arnés compartido v1.1, prompts de Gemini).
 
 ## Las tres zonas
 
