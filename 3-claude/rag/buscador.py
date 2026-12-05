@@ -120,22 +120,35 @@ def buscar(corpus: str | dict, pregunta: str, k: int | None = None, oficina: str
         for pos, tid in enumerate(lista):
             puntaje[tid] = puntaje.get(tid, 0.0) + 1.0 / (rrf_k + pos + 1)
     ordenados = sorted(puntaje, key=lambda t: -puntaje[t])
-    elegidos = ordenados[:k]
 
     no_se, motivo = False, ""
-    if not elegidos:
+    if not ordenados:
         no_se, motivo = True, "ningún trozo coincide con la pregunta"
     elif emb is not None and (mejor_coseno or 0) < umbral:  # con embeddings manda el significado: el OR de texto casi siempre encuentra algo
         no_se, motivo = True, f"el trozo más parecido tiene coseno {mejor_coseno:.2f}, bajo el umbral {umbral}"
     resultados = []
+    copias: dict[int, list[str]] = {}
     nota_de: dict[int, float] = {}
     reordenado = False
     if not no_se:
         reo = reordenador_por_defecto(cp) if reordenador == "auto" else reordenador
-        candidatos = ordenados[:max(k, (cp.get("reorden") or {}).get("candidatos", 30))] if reo is not None else elegidos
+        n_reorden = max(k, (cp.get("reorden") or {}).get("candidatos", 30))
+        amplios = ordenados[:max(3 * k, n_reorden)]
         filas = {r["id"]: r for r in c.execute(
-            f"SELECT t.*, d.ruta, d.titulo FROM trozos t JOIN documentos d ON d.id=t.documento_id WHERE t.id IN ({','.join('?' * len(candidatos))})", candidatos)}
+            f"SELECT t.*, d.ruta, d.titulo FROM trozos t JOIN documentos d ON d.id=t.documento_id WHERE t.id IN ({','.join('?' * len(amplios))})", amplios)}
+        # Un mismo texto no ocupa dos puestos: queda el mejor colocado y se anotan las citas de sus copias.
+        primero: dict[str, int] = {}
+        unicos: list[int] = []
+        for t in amplios:
+            igual = " ".join(filas[t]["texto"].split())
+            if igual in primero:
+                copias.setdefault(primero[igual], []).append(f"{filas[t]['ruta']}#{filas[t]['seccion']}")
+            else:
+                primero[igual] = t
+                unicos.append(t)
+        elegidos = unicos[:k]
         if reo is not None:
+            candidatos = unicos[:n_reorden]
             try:
                 notas = reo.puntuar(pregunta, [f"{filas[t]['titulo']} › {filas[t]['seccion']}\n{filas[t]['texto']}" for t in candidatos])
                 nota_de = dict(zip(candidatos, notas))
@@ -151,6 +164,7 @@ def buscar(corpus: str | dict, pregunta: str, k: int | None = None, oficina: str
                 "tipo": r["tipo"], "oficina": r["oficina"], "vigente": bool(r["vigente"]), "fecha": r["fecha"],
                 "puntaje": round(puntaje[tid], 4), "coseno": round(coseno_de[tid], 3) if tid in coseno_de else None,
                 "reorden": round(nota_de[tid], 4) if tid in nota_de else None,
+                "tambien_en": copias.get(tid, []),
                 "por": "ambos" if tid in ranking_texto and tid in ranking_vec else ("texto" if tid in ranking_texto else "significado"),
             })
     c.close()

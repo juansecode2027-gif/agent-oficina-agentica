@@ -50,15 +50,23 @@ _SECRETOS = [
     re.compile(r"gh[pousr]_[A-Za-z0-9]{20,}"),
     re.compile(r"AKIA[0-9A-Z]{12,}"),
     re.compile(r"eyJ[A-Za-z0-9_\-]{10,}\.[A-Za-z0-9_\-]{10,}\.[A-Za-z0-9_\-]{10,}"),
-    re.compile(r"(?i)\b([\w\-]*(?:key|token|secret|password|passwd|contrase[nñ]a)[\w\-]*)\s*[:=]\s*\S+"),
+    re.compile(r"(?i)\b([\w\-]*(?:key|token|secret|password|passwd|contrase[nñ]a)[\w\-]*)\s*[:=]\s*(\S+)"),
 ]
+# Un campo que cuenta «tokens» (en plural) con un número es un tope o una medida, no una clave.
+_CONTEO = re.compile(r"(?i)tokens")
+_SOLO_NUMERO = re.compile(r"\d[\d_.]*[,;)\]}]?")
 
 
 def tapar_secretos(texto: str) -> str:
     """Reemplaza llaves, tokens y contraseñas conocidos por [SECRETO]."""
     for patron in _SECRETOS[:-1]:
         texto = patron.sub("[SECRETO]", texto)
-    return _SECRETOS[-1].sub(lambda m: f"{m.group(1)}=[SECRETO]", texto)
+    def tapar(m):
+        if _CONTEO.search(m.group(1)) and _SOLO_NUMERO.fullmatch(m.group(2)):
+            return m.group(0)
+        return f"{m.group(1)}=[SECRETO]"
+
+    return _SECRETOS[-1].sub(tapar, texto)
 
 
 def _ahora() -> str:

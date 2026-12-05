@@ -32,7 +32,7 @@ RAIZ_CLAUDE = Path(__file__).resolve().parents[1]
 RAIZ_REPO = RAIZ_CLAUDE.parent
 CARPETA_CORPUS = Path(__file__).resolve().parent / "corpus"
 DB_RAG = RAIZ_CLAUDE / "db" / "rag.sqlite"
-VERSION_TROCEADOR = "1"
+VERSION_TROCEADOR = "2"
 
 sys.path.insert(0, str(RAIZ_CLAUDE / "arnes" / "motor"))
 from trazas import Trazas, tapar_secretos  # noqa: E402
@@ -154,7 +154,37 @@ def _partir_bloque(bloque: str, maximo: int) -> list[str]:
     return salida
 
 
-def trocear(texto: str, ruta: str, maximo: int = 1800, fecha_archivo: str | None = None) -> list[dict]:
+# Marca de documento vencido: una línea así entre las primeras del archivo, por ejemplo «> Reemplazado por: otro.md».
+_REEMPLAZADO = re.compile(r"(?i)^\s*(?:>\s*)?\*{0,2}reemplazad[oa] por\*{0,2}\s*:\*{0,2}\s*\S")
+LINEAS_DE_CABECERA = 12
+
+
+def reemplazado(texto: str) -> bool:
+    """¿El documento dice al principio que otro lo reemplazó? No cuenta dentro de un bloque de código."""
+    en_codigo = False
+    for ln in texto.splitlines()[:LINEAS_DE_CABECERA]:
+        if ln.strip().startswith("```"):
+            en_codigo = not en_codigo
+        elif not en_codigo and _REEMPLAZADO.match(ln):
+            return True
+    return False
+
+
+def _cola(texto: str, largo: int) -> str:
+    """El final de un trozo, de unos `largo` caracteres, empezando en una línea o frase completa si se puede."""
+    if largo <= 0:
+        return ""
+    if len(texto) <= largo:
+        return texto
+    fin = texto[-largo:]
+    for corte in (chr(10), ". ", " "):
+        i = fin.find(corte)
+        if 0 <= i < len(fin) - len(corte):
+            return fin[i + len(corte):].strip()
+    return fin.strip()
+
+
+def trocear(texto: str, ruta: str, maximo: int = 1800, fecha_archivo: str | None = None, solape: int = 0) -> list[dict]:
     """Devuelve trozos con su sección, decisión, vigencia y fecha."""
     lineas = texto.replace("\r\n", "\n").split("\n")
     titulo = next((m.group(2) for ln in lineas if (m := _ENC.match(ln)) and len(m.group(1)) == 1), Path(ruta).stem)
@@ -185,7 +215,9 @@ def trocear(texto: str, ruta: str, maximo: int = 1800, fecha_archivo: str | None
             for parte in _partir_bloque(b, maximo):
                 if actual and len(actual) + len(parte) + 2 > maximo:
                     trozos.append({"seccion": sec, "texto": actual, "decision": None, "vigente": 1, "fecha": fecha_archivo})
-                    actual = parte
+                    # solapamiento: el trozo nuevo repite el final del anterior, solo dentro de la misma sección
+                    cola = _cola(actual, solape)
+                    actual = f"{cola}\n\n{parte}" if cola else parte
                 else:
                     actual = f"{actual}\n\n{parte}" if actual else parte
         if actual.strip():
@@ -204,7 +236,10 @@ def trocear(texto: str, ruta: str, maximo: int = 1800, fecha_archivo: str | None
             continue
         seccion_lineas.append(ln)
     volcar()
+    vencido = reemplazado(texto)
     for i, t in enumerate(trozos):
+        if vencido:
+            t["vigente"] = 0
         t["orden"] = i
         t["texto"] = tapar_secretos(t["texto"])
         t["tokens"] = max(1, len(t["texto"]) // 4)
@@ -318,6 +353,7 @@ def indexar(corpus: str | dict, embebedor="auto", completo: bool = False, db=Non
         raise RuntimeError(f"el corpus {cp['id']} no está activo: {cp.get('pendiente', '')}")
     emb = embebedor_por_defecto(cp) if embebedor == "auto" else embebedor
     maximo = cp.get("trozo", {}).get("max_caracteres", 1800)
+    solape = cp.get("trozo", {}).get("solape", 0)
     c = abrir(db)
     modelo_previo = c.execute("SELECT valor FROM meta WHERE clave=?", (f"modelo:{cp['id']}",)).fetchone()
     if emb is not None and modelo_previo and modelo_previo["valor"] != emb.modelo:
@@ -342,7 +378,7 @@ def indexar(corpus: str | dict, embebedor="auto", completo: bool = False, db=Non
             _borrar_documento(c, previos[rel][0])
         tipo, oficina = tipo_y_oficina(rel)
         fecha = datetime.fromtimestamp(f.stat().st_mtime, timezone.utc).strftime("%Y-%m-%d")
-        trozos = trocear(texto, rel, maximo, fecha)
+        trozos = trocear(texto, rel, maximo, fecha, solape)
         titulo = next((m.group(2) for ln in texto.split("\n") if (m := _ENC.match(ln)) and len(m.group(1)) == 1), Path(rel).stem)
         cur = c.execute("INSERT INTO documentos(corpus, ruta, huella, titulo, tipo, oficina, fecha) VALUES (?,?,?,?,?,?,?)",
                         (cp["id"], rel, huella, titulo, tipo, oficina, fecha))
