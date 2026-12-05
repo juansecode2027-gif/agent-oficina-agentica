@@ -8,6 +8,8 @@ Uso (desde la raíz del repositorio):
 Qué hace:
   - Busca por texto (FTS5, con BM25) y, si el índice tiene embeddings, también por significado (coseno).
   - Une las dos listas con Reciprocal Rank Fusion y devuelve los k mejores trozos.
+  - Si el corpus lo activa, un reordenador local (`reordenador.py`) relee los mejores candidatos junto a la pregunta
+    y los reordena antes de quedarse con k. Si falla, se sigue con el orden de la fusión.
   - Cada resultado trae su cita (`archivo#sección`), su tipo, su oficina, su fecha y si está vigente.
   - Por defecto deja fuera las decisiones reemplazadas (tachadas en DECISIONES.md).
   - Si nada supera el umbral, responde «no sé» en vez de inventar.
@@ -29,6 +31,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from indexador import DB_RAG, Trazas, abrir, cargar_corpus, embebedor_por_defecto  # noqa: E402
+from reordenador import reordenador_por_defecto  # noqa: E402
 
 VACIAS = set("""a al algo ante antes como con contra cual cuales cuando de del desde donde dos el ella ellas ellos en entre
 era es esa ese eso esta este esto estos fue ha hace han hasta hay la las le les lo los mas me mi muy no nos o otra otro para
@@ -69,7 +72,8 @@ def _vectores(c, corpus: str, db_key: str):
 
 
 def buscar(corpus: str | dict, pregunta: str, k: int | None = None, oficina: str | None = None,
-           incluir_reemplazadas: bool = False, db=None, embebedor="auto", trazas: Trazas | None = None) -> dict:
+           incluir_reemplazadas: bool = False, db=None, embebedor="auto", trazas: Trazas | None = None,
+           reordenador="auto") -> dict:
     t0 = time.time()
     cp = cargar_corpus(corpus)
     permitidas = cp.get("oficinas", ["*"])
@@ -115,7 +119,8 @@ def buscar(corpus: str | dict, pregunta: str, k: int | None = None, oficina: str
     for lista in (ranking_texto, ranking_vec):
         for pos, tid in enumerate(lista):
             puntaje[tid] = puntaje.get(tid, 0.0) + 1.0 / (rrf_k + pos + 1)
-    elegidos = sorted(puntaje, key=lambda t: -puntaje[t])[:k]
+    ordenados = sorted(puntaje, key=lambda t: -puntaje[t])
+    elegidos = ordenados[:k]
 
     no_se, motivo = False, ""
     if not elegidos:
@@ -123,9 +128,21 @@ def buscar(corpus: str | dict, pregunta: str, k: int | None = None, oficina: str
     elif emb is not None and (mejor_coseno or 0) < umbral:  # con embeddings manda el significado: el OR de texto casi siempre encuentra algo
         no_se, motivo = True, f"el trozo más parecido tiene coseno {mejor_coseno:.2f}, bajo el umbral {umbral}"
     resultados = []
+    nota_de: dict[int, float] = {}
+    reordenado = False
     if not no_se:
+        reo = reordenador_por_defecto(cp) if reordenador == "auto" else reordenador
+        candidatos = ordenados[:max(k, (cp.get("reorden") or {}).get("candidatos", 30))] if reo is not None else elegidos
         filas = {r["id"]: r for r in c.execute(
-            f"SELECT t.*, d.ruta, d.titulo FROM trozos t JOIN documentos d ON d.id=t.documento_id WHERE t.id IN ({','.join('?' * len(elegidos))})", elegidos)}
+            f"SELECT t.*, d.ruta, d.titulo FROM trozos t JOIN documentos d ON d.id=t.documento_id WHERE t.id IN ({','.join('?' * len(candidatos))})", candidatos)}
+        if reo is not None:
+            try:
+                notas = reo.puntuar(pregunta, [f"{filas[t]['titulo']} › {filas[t]['seccion']}\n{filas[t]['texto']}" for t in candidatos])
+                nota_de = dict(zip(candidatos, notas))
+                elegidos = sorted(candidatos, key=lambda t: -nota_de[t])[:k]   # a igual nota, queda el orden de la fusión
+                reordenado = True
+            except Exception as e:  # noqa: BLE001 — sin reordenador se sigue buscando
+                sys.stderr.write(f"aviso: no se pudo reordenar ({type(e).__name__}); se usa el orden de la búsqueda\n")
         for tid in elegidos:
             r = filas[tid]
             ancla = r["decision"] or r["seccion"]
@@ -133,14 +150,15 @@ def buscar(corpus: str | dict, pregunta: str, k: int | None = None, oficina: str
                 "cita": f"{r['ruta']}#{ancla}", "ruta": r["ruta"], "seccion": r["seccion"], "texto": r["texto"],
                 "tipo": r["tipo"], "oficina": r["oficina"], "vigente": bool(r["vigente"]), "fecha": r["fecha"],
                 "puntaje": round(puntaje[tid], 4), "coseno": round(coseno_de[tid], 3) if tid in coseno_de else None,
+                "reorden": round(nota_de[tid], 4) if tid in nota_de else None,
                 "por": "ambos" if tid in ranking_texto and tid in ranking_vec else ("texto" if tid in ranking_texto else "significado"),
             })
     c.close()
-    salida = {"corpus": cp["id"], "pregunta": pregunta, "modo": "mixto" if emb is not None else "texto",
+    salida = {"corpus": cp["id"], "pregunta": pregunta, "modo": "mixto" if emb is not None else "texto", "reordenado": reordenado,
               "no_se": no_se, "motivo": motivo, "resultados": resultados,
               "tokens": sum(max(1, len(r["texto"]) // 4) for r in resultados), "ms": round((time.time() - t0) * 1000, 1)}
     if trazas is not None:
-        trazas.emitir("busqueda", corpus=cp["id"], modo=salida["modo"], k=k, oficina=oficina, no_se=no_se,
+        trazas.emitir("busqueda", corpus=cp["id"], modo=salida["modo"], reordenado=reordenado, k=k, oficina=oficina, no_se=no_se,
                       citas=[r["cita"] for r in resultados], puntajes=[r["puntaje"] for r in resultados],
                       tokens=salida["tokens"], ms=salida["ms"])
     return salida

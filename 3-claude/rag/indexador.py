@@ -224,8 +224,9 @@ class EmbebedorLocal:
         if self._m is None:
             from sentence_transformers import SentenceTransformer  # import tardío: no es obligatorio
             import torch
-            self._m = SentenceTransformer(self.modelo, revision=self.revision,
-                                          device="cuda" if torch.cuda.is_available() else "cpu")
+            gpu = torch.cuda.is_available()  # en la tarjeta, 16 bits: deja sitio para el reordenador en 4 GB
+            self._m = SentenceTransformer(self.modelo, revision=self.revision, device="cuda" if gpu else "cpu",
+                                          model_kwargs={"dtype": torch.float16} if gpu else {})
         return self._m
 
     def vectorizar(self, textos: list[str]):
