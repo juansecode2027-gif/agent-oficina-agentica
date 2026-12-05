@@ -7,6 +7,7 @@ memoria/episodica/casos/
 db/*.sqlite
 db/*.sqlite-wal
 db/*.sqlite-shm
+db/*.lock
 # Datos generados para los monitores del hangar de Memoria (se rehacen con publicar.py)
 memoria/feed/
 __pycache__/

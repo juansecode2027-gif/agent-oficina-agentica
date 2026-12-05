@@ -14,6 +14,8 @@ El sistema que busca en los documentos de la oficina y devuelve los fragmentos q
 | `servidor.py` y `buscador.html` | 6 a 12 | El buscador local en el navegador, de solo lectura (ver abajo) |
 | `actualizador.py` | 2 a 5 | Detecta documentos cambiados y actualiza el índice solo, sobre una copia |
 | `buscador.py` | 6 a 12 | La herramienta `buscar-conocimiento`: búsqueda por texto y por significado, unidas, con cita, vigencia y «no sé» |
+| `reordenador.py` | 9 | El segundo lector (reranker): relee los 30 mejores candidatos junto a la pregunta y los reordena |
+| `tarjeta.py` | — | Pasa el buscador al entorno de Python que usa la tarjeta gráfica, si existe |
 | `indicadores.py` | 14 | Mide con el golden set: recuperación, operación y la prueba de valor |
 | `evals/golden-<corpus>.json` | 14 | Las preguntas de prueba con sus fuentes esperadas |
 | `evals/resultados/` | 14 | Cada medición con su fecha, para comparar versiones (una perilla por ciclo) |
@@ -44,6 +46,30 @@ python -I 3-claude/rag/servidor.py          # imprime un enlace con la clave de 
 - **La búsqueda solo lee** el índice. Escucha solo en `127.0.0.1`, exige la clave de la sesión, rechaza otro `Host` u `Origin` y no manda cabeceras CORS.
 - Deja traza de cada búsqueda con citas y puntajes, sin el texto de la pregunta.
 - `buscador.html` es la página de prueba. La pantalla definitiva la dibuja Gemini en el dashboard; el puente y el formato de respuesta se conservan.
+
+## Reordenador (2026-12-04)
+
+Modelo local `BAAI/bge-reranker-v2-m3` con versión fija en el corpus (`reorden.revision`). No gasta tokens. Medido con 30 candidatos y los dos exámenes (43 preguntas), sobre 186 documentos:
+
+| Configuración | 32 preguntas | Chat (11) | Tiempo por búsqueda (mediana) |
+|---|---|---|---|
+| Sin reordenar | 0,812 | 0,818 | unos 0,3 s |
+| Reordenando en el procesador | 0,906 | 0,909 | 13,9 s |
+| **Reordenando en la tarjeta (RTX 3050, 4 GB)** | **0,906** | **0,909** | **2,6 s** (máximo 9,1) |
+
+- La velocidad en la tarjeta varió entre corridas del mismo día: en la medición guardada (`2026-12-04-2126`) la mediana fue 0,5 s. La causa de la diferencia no se investigó; contar con entre 0,5 y 3 s.
+- Rescata 5 respuestas que no salían entre las 8 primeras y pierde 1 que sí salía. Con 15 candidatos no gana ninguna en total.
+- `solo_gpu`: sin tarjeta no se reordena. Los comandos corridos con un Python sin tarjeta (incluido `buscar-conocimiento` de los agentes) siguen como antes.
+- Ocupa unos 2,2 GB de memoria de video junto con el modelo de búsqueda, ambos en 16 bits.
+
+**Montar el entorno de la tarjeta** (una vez por computador, unos 2,4 GB de descarga; no cambia el Python de siempre):
+
+```
+python -m venv --system-site-packages %USERPROFILE%\rag-gpu-venv
+%USERPROFILE%\rag-gpu-venv\Scripts\python.exe -m pip install "torch==2.13.0+cu126" --index-url https://download.pytorch.org/whl/cu126
+```
+
+`servidor.py` lo encuentra solo. Para medir con reordenador, correr `indicadores.py` con ese Python. En Windows, el Control inteligente de aplicaciones puede bloquear un archivo recién instalado: en ese caso el buscador arranca sin reordenar; no se desactiva la protección.
 
 ## Afinación del 2026-11-13 (decisión A56)
 

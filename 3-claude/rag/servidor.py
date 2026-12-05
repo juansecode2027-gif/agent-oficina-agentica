@@ -5,6 +5,8 @@ Uso (desde la raíz del repositorio):
     python -I 3-claude/rag/servidor.py --puerto 8790
 
 Imprime un enlace con la clave de esta sesión: solo esa página puede buscar. Ctrl+C lo cierra.
+Si existe el entorno de la tarjeta gráfica (`tarjeta.py`), se pasa solo a él para poder reordenar los resultados.
+`--sin-tarjeta` lo evita.
 
 Qué hace y qué no:
   - La API SOLO LEE: usa `buscador.buscar()` sobre el índice local (`3-claude/db/rag.sqlite`). No escribe documentos y
@@ -33,8 +35,10 @@ from urllib.parse import parse_qs, urlsplit
 AQUI = Path(__file__).resolve().parent
 sys.path.insert(0, str(AQUI))
 import buscador  # noqa: E402
+import tarjeta  # noqa: E402
 from actualizador import Actualizador  # noqa: E402
-from indexador import CARPETA_CORPUS, Trazas  # noqa: E402
+from indexador import CARPETA_CORPUS, Trazas, cargar_corpus  # noqa: E402
+from reordenador import reordenador_por_defecto  # noqa: E402
 
 PAGINA = AQUI / "buscador.html"
 # Para el proxy del dashboard (servidor de desarrollo de Vite): puerto y clave de la sesión. Git ignora esta carpeta.
@@ -217,9 +221,13 @@ def main(argv=None) -> int:
     ap.add_argument("--puerto", type=int, default=8787)
     ap.add_argument("--db", help="ruta del índice (por defecto 3-claude/db/rag.sqlite)")
     ap.add_argument("--sin-actualizar", action="store_true", help="no mantener el índice al día solo")
+    ap.add_argument("--sin-tarjeta", action="store_true", help="no pasar al entorno de la tarjeta gráfica")
     a = ap.parse_args(argv)
     if not (1024 <= a.puerto <= 65535):
         print("el puerto va de 1024 a 65535"); return 2
+    if argv is None and not a.sin_tarjeta and (otro := tarjeta.python_con_tarjeta()) is not None:
+        print("Usando el entorno de la tarjeta gráfica…", flush=True)
+        return tarjeta.relanzar(otro, str(Path(__file__).resolve()), sys.argv[1:])
     trazas = Trazas(f"rag-servidor-{datetime.now():%Y%m%d-%H%M%S%f}", "ai-engineering", "rag")
     try:
         srv = Servidor(a.puerto, db=a.db, trazas=trazas)
@@ -231,6 +239,12 @@ def main(argv=None) -> int:
     print("Cargando el modelo de búsqueda (la primera vez tarda unos segundos)…", flush=True)
     try:
         buscador.buscar(srv.corpus[0], "prueba de arranque", 1, db=a.db)
+        reordena = False
+        for c in srv.corpus:  # cargarlo ahora: la primera pregunta no debe pasar del límite de espera del dashboard
+            if (reo := reordenador_por_defecto(cargar_corpus(c))) is not None:
+                reo.puntuar("prueba", ["arranque"])
+                reordena = True
+        print("Reordenador encendido." if reordena else "Sin reordenador: los resultados salen en el orden de la búsqueda.", flush=True)
     except Exception as e:  # noqa: BLE001
         print(f"aviso: el arranque de prueba falló ({type(e).__name__}); se intentará en la primera búsqueda")
     escribir_sesion(srv)
