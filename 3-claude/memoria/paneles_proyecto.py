@@ -64,7 +64,8 @@ def _rubricas(raiz_claude: Path, perfiles: dict) -> list[dict]:
 def _rag(raiz_claude: Path) -> dict | None:
     """El último resultado medido del RAG (hit rate, ahorro y preguntas de oro que fallan)."""
     carpeta = raiz_claude / "rag" / "evals" / "resultados"
-    archivos = sorted(carpeta.glob("*.json")) if carpeta.is_dir() else []
+    # El panel sigue el examen principal; el del chat (`-chat.json`) se mide aparte y no debe tomar su lugar.
+    archivos = sorted(f for f in carpeta.glob("*.json") if not f.stem.endswith("-chat")) if carpeta.is_dir() else []
     if not archivos:
         return None
     r = _json(archivos[-1])
