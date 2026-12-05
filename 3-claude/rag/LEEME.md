@@ -71,6 +71,21 @@ python -m venv --system-site-packages %USERPROFILE%\rag-gpu-venv
 
 `servidor.py` lo encuentra solo. Para medir con reordenador, correr `indicadores.py` con ese Python. En Windows, el Control inteligente de aplicaciones puede bloquear un archivo recién instalado: en ese caso el buscador arranca sin reordenar; no se desactiva la protección.
 
+## Calidad del índice (2026-12-04)
+
+- **Limpieza.** Un texto repetido en varios archivos ocupa un solo puesto; las otras citas van en `tambien_en`. Quedan fuera las dos plantillas de relleno de `departamentos/_plantilla/`. Se corrigió el filtro de claves, que tapaba los topes de tokens (50 fragmentos).
+- **Documentos vencidos.** Una línea entre las 12 primeras del archivo, `> Reemplazado por: <documento>`, deja todo el documento fuera de la búsqueda (sale con `--incluir-reemplazadas`). No detecta contradicciones: respeta las que se marquen.
+- **Solapamiento de 100 caracteres** (`trozo.solape`): cada trozo repite el final del anterior de su misma sección. Cambiar `trozo` en el corpus exige reindexar con `--completo`.
+
+| Solapamiento | Sin reordenar (de 43) | Reordenando (de 43) |
+|---|---|---|
+| Sin solapamiento | 35 | 39 |
+| **100** | **35** | **40** |
+| 150 | 34 | 39 |
+| 250 | 33 | 38 |
+
+La ventaja de 100 es de una sola pregunta sobre 43: hay que volver a medirla cuando crezca el examen. Reconstruir el índice completo tarda unos 65 segundos en la tarjeta.
+
 ## Afinación del 2026-11-13 (decisión A56)
 
 El acierto había caído a **0,75** (de 0,781) porque el corpus creció: más documentos compiten por los mismos cinco lugares. Se movió **una perilla por ciclo** y se midió cada una con el mismo golden set de 32 preguntas:
