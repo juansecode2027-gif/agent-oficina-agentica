@@ -1,0 +1,143 @@
+"""Pruebas de RAG Observability: privacidad de las preguntas, ciclo de un fallo y la ruta del servidor."""
+import json
+import random
+import sys
+import tempfile
+import threading
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import servidor  # noqa: E402
+from observabilidad import Observabilidad  # noqa: E402
+from test_servidor import RESPUESTA, Base, BuscadorFalso  # noqa: E402
+
+SECRETA = "pregunta privada sobre el cliente"
+
+
+class Reloj:
+    def __init__(self):
+        self.t = "2026-12-05T10:00:00"
+
+    def __call__(self):
+        return self.t
+
+
+class Modulo(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        base = Path(self.tmp.name)
+        self.res = base / "resultados"
+        self.res.mkdir()
+        self.reloj = Reloj()
+        self.obs = Observabilidad(carpeta=base / "obs", resultados=self.res, db=base / "no-existe.sqlite",
+                                  reloj=self.reloj, azar=random.Random(1))
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def medir(self, nombre, fecha, aciertos=3, total=4):
+        det = [{"id": f"q{i}", "acierta": i < aciertos} for i in range(total)]
+        (self.res / nombre).write_text(json.dumps({"fecha": fecha, "detalle": det, "A_recuperacion": {"hit_rate_at_k": aciertos / total}}), encoding="utf-8")
+
+    def disco(self):
+        return "".join(f.read_text(encoding="utf-8") for f in (Path(self.tmp.name) / "obs").glob("*"))
+
+    def test_una_busqueda_normal_no_deja_la_pregunta_en_disco(self):
+        bid = self.obs.registrar_busqueda("c", SECRETA, RESPUESTA)
+        self.obs.opinar(bid, "si")
+        self.assertNotIn(SECRETA, self.disco())
+        s = self.obs.salud()
+        self.assertEqual((s["uso"]["busquedas"], s["opinion"]["si"], s["opinion"]["util_pct"]), (1, 1, 100))
+
+    def test_un_pulgar_abajo_abre_un_fallo_con_la_pregunta(self):
+        bid = self.obs.registrar_busqueda("c", SECRETA, RESPUESTA)
+        self.obs.opinar(bid, "no")
+        f = self.obs.salud()["fallos"]["lista"]
+        self.assertEqual((len(f), f[0]["estado"], f[0]["pregunta"], f[0]["origen"]), (1, "abierto", SECRETA, "👎"))
+        with self.assertRaises(ValueError):
+            self.obs.opinar(bid, "no")  # una sola opinión por búsqueda
+
+    def test_la_revision_incorrecta_abre_un_fallo(self):
+        for i in range(4):
+            self.obs.registrar_busqueda("c", f"pregunta {i}", RESPUESTA)
+        pend = self.obs.salud()["revision"]["pendientes"]
+        self.assertEqual(len(pend), 3)
+        self.obs.revisar(pend[0]["id"], False)
+        s = self.obs.salud()
+        self.assertEqual((s["revision"]["revisadas"], s["fallos"]["por_estado"]["abierto"]), (1, 1))
+        with self.assertRaises(KeyError):
+            self.obs.revisar(pend[0]["id"], True)
+
+    def test_comprobar_exige_una_medicion_posterior_al_arreglo(self):
+        self.medir("2026-12-04-1000-x.json", "2026-12-04T10:00:00")
+        self.obs.opinar(self.obs.registrar_busqueda("c", "p", RESPUESTA), "no")
+        fid = self.obs.salud()["fallos"]["lista"][0]["id"]
+        with self.assertRaises(ValueError):
+            self.obs.mover_fallo(fid, "comprobado")  # no se salta «arreglado»
+        self.obs.mover_fallo(fid, "arreglado")
+        with self.assertRaises(ValueError):
+            self.obs.mover_fallo(fid, "comprobado")  # la medición es anterior al arreglo
+        self.medir("2026-12-05-1100-x.json", "2026-12-05T11:00:00")
+        self.medir("2026-12-05-1200-x-chat.json", "2026-12-05T12:00:00")  # el del chat no cuenta como principal
+        f = self.obs.mover_fallo(fid, "comprobado")
+        self.assertEqual((f["estado"], f["medicion"]), ("comprobado", "2026-12-05-1100-x.json"))
+        self.assertEqual(self.obs.salud()["calidad"]["principal"]["aciertos"], 3)
+
+    def test_solo_se_recuerdan_las_ultimas_busquedas(self):
+        primera = self.obs.registrar_busqueda("c", "vieja", RESPUESTA)
+        for i in range(60):
+            self.obs.registrar_busqueda("c", f"p{i}", RESPUESTA)
+        with self.assertRaises(KeyError):
+            self.obs.opinar(primera, "si")
+
+
+class Ruta(Base):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.falso = BuscadorFalso()
+        self.obs = Observabilidad(carpeta=Path(self.tmp.name) / "obs", resultados=Path(self.tmp.name), db=Path(self.tmp.name) / "x.sqlite")
+        self.srv = servidor.Servidor(0, clave="clave-de-prueba", buscar=self.falso, corpus=["biblioteca-oficina"], observabilidad=self.obs)
+        self.hilo = threading.Thread(target=self.srv.serve_forever, daemon=True)
+        self.hilo.start()
+        self.host = f"127.0.0.1:{self.srv.puerto}"
+
+    def tearDown(self):
+        super().tearDown()
+        self.tmp.cleanup()
+
+    def obs_pedir(self, cuerpo, clave="clave-de-prueba"):
+        r, t = self.pedir("POST", "/api/observabilidad", cuerpo, {"Content-Type": "application/json", "X-Clave": clave})
+        return r.status, json.loads(t)
+
+    def test_buscar_devuelve_un_id_y_se_puede_opinar(self):
+        r, t = self.buscar({"pregunta": "hola"})
+        bid = json.loads(t)["busqueda_id"]
+        st, d = self.obs_pedir({"accion": "opinar", "id": bid, "voto": "no"})
+        self.assertEqual(st, 200)
+        self.assertEqual(d["salud"]["fallos"]["por_estado"]["abierto"], 1)
+        self.assertEqual(self.obs_pedir({"accion": "opinar", "id": bid, "voto": "no"})[0], 409)
+
+    def test_exige_la_clave_y_valida_lo_que_recibe(self):
+        self.assertEqual(self.obs_pedir({"accion": "salud"}, clave="otra")[0], 403)
+        self.assertEqual(self.obs_pedir({"accion": "borrar-todo"})[0], 400)
+        self.assertEqual(self.obs_pedir({"accion": "opinar", "id": "../../x", "voto": "si"})[0], 400)
+        self.assertEqual(self.obs_pedir({"accion": "opinar", "id": "b99-000000", "voto": "si"})[0], 404)
+        self.assertEqual(self.obs_pedir({"accion": "salud"})[0], 200)
+
+    def test_sin_observabilidad_la_ruta_no_existe(self):
+        self.srv.obs = None
+        self.assertEqual(self.obs_pedir({"accion": "salud"})[0], 404)
+
+
+class Git(unittest.TestCase):
+    def test_la_carpeta_de_observabilidad_la_ignora_git(self):
+        import subprocess
+        from observabilidad import CARPETA
+        r = subprocess.run(["git", "check-ignore", "-q", str(CARPETA / "fallos.json")], cwd=CARPETA.parents[2])
+        self.assertEqual(r.returncode, 0)
+
+
+if __name__ == "__main__":
+    unittest.main()

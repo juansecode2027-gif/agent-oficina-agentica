@@ -15,6 +15,7 @@ El sistema que busca en los documentos de la oficina y devuelve los fragmentos q
 | `actualizador.py` | 2 a 5 | Detecta documentos cambiados y actualiza el índice solo, sobre una copia |
 | `buscador.py` | 6 a 12 | La herramienta `buscar-conocimiento`: búsqueda por texto y por significado, unidas, con cita, vigencia y «no sé» |
 | `reordenador.py` | 9 | El segundo lector (reranker): relee los 30 mejores candidatos junto a la pregunta y los reordena |
+| `observabilidad.py` | 14 | RAG Observability: uso, 👍 / 👎, revisión por muestreo, fallos y documentos vencidos |
 | `tarjeta.py` | — | Pasa el buscador al entorno de Python que usa la tarjeta gráfica, si existe |
 | `indicadores.py` | 14 | Mide con el golden set: recuperación, operación y la prueba de valor |
 | `evals/golden-<corpus>.json` | 14 | Las preguntas de prueba con sus fuentes esperadas |
@@ -46,6 +47,24 @@ python -I 3-claude/rag/servidor.py          # imprime un enlace con la clave de 
 - **La búsqueda solo lee** el índice. Escucha solo en `127.0.0.1`, exige la clave de la sesión, rechaza otro `Host` u `Origin` y no manda cabeceras CORS.
 - Deja traza de cada búsqueda con citas y puntajes, sin el texto de la pregunta.
 - `buscador.html` es la página de prueba. La pantalla definitiva la dibuja Gemini en el dashboard; el puente y el formato de respuesta se conservan.
+
+## RAG Observability (2026-12-05)
+
+La pestaña **RAG Observability** del buscador local muestra la evidencia de que el RAG se usa y se corrige:
+
+| Sección | En simple | De dónde sale |
+|---|---|---|
+| Retrieval Quality | Aciertos del examen | Último resultado de `evals/resultados/` (principal y chat) |
+| Usage | Búsquedas de los últimos 7 días, «no sé» y tiempo | `uso.jsonl`, una línea por búsqueda |
+| User Feedback | 👍 / 👎 debajo de cada búsqueda | `opiniones.jsonl` |
+| Human Review | Hasta 3 búsquedas recientes al azar para marcar Correcta o Incorrecta | `revisiones.jsonl` |
+| Improvement Loop | Fallos: abierto → arreglado → comprobado | `fallos.json` |
+| Versioning | Documentos con «Reemplazado por:» | El índice |
+
+- Todo vive en `3-claude/arnes/estado-local/rag-observabilidad/`, que Git ignora.
+- **Privacidad:** el texto de una pregunta solo se guarda en `fallos.json` (un 👎 o una revisión incorrecta). Las demás preguntas viven en la memoria del buscador (las últimas 50) y se pierden al cerrarlo. Nada pasa al examen sin aprobación de Juanse.
+- **Comprobado** solo se acepta si hay una medición del examen posterior al arreglo.
+- En el dashboard (panel Chat RAG) lo dibuja Gemini: es su zona.
 
 ## Reordenador (2026-12-04)
 
