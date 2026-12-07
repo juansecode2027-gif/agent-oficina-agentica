@@ -1,5 +1,7 @@
 # Listado para dashboards
 
+> **Nota (2026-12-07):** esta fue la primera lista, de 7 dashboards. Hoy el proyecto tiene **22 dashboards**: ver `Documentación/Estado de construcción/catalogo-dashboards_v1.0_2026-12-06.md`. Los indicadores de estos 7 siguen siendo la referencia.
+
 Qué indicadores muestra cada dashboard, por qué medirlos y cómo impactan los costos y la optimización de procesos
 
 Versión 1.0 2026-11-13 7 dashboards 70 indicadores Decisión A51
