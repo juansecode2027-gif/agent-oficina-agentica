@@ -479,163 +479,163 @@ Son doce piezas. Cada una dice lo mismo en el mismo orden: palabras simples, té
 
 **1 · Evento y disparador (event trigger) lo que arranca todo**
 
-En palabras simplesUn evento es algo que pasó: llegó un mensaje, se cumplió una hora, se creó un lead. El disparador es el timbre que suena y despierta al agente sin que nadie se lo pida.
+**En palabras simples:** Un evento es algo que pasó: llegó un mensaje, se cumplió una hora, se creó un lead. El disparador es el timbre que suena y despierta al agente sin que nadie se lo pida.
 
-Término técnicoEvento = registro de un hecho con tipo, fuente, hora e id. Event trigger = regla que une un tipo de evento con una ejecución (*run*) del agente. En LangGraph cada evento crea una ejecución con su propio estado.
+**Término técnico:** Evento = registro de un hecho con tipo, fuente, hora e id. Event trigger = regla que une un tipo de evento con una ejecución (*run*) del agente. En LangGraph cada evento crea una ejecución con su propio estado.
 
-Para qué sirveQue el agente trabaje donde y cuando ocurre el trabajo, no cuando alguien se acuerde de abrirlo.
+**Para qué sirve:** Que el agente trabaje donde y cuando ocurre el trabajo, no cuando alguien se acuerde de abrirlo.
 
-Qué pasaría si no estuvieraEl agente solo existe si alguien lo abre: es una herramienta y no un empleado automático. El trabajo espera.
+**Qué pasaría si no estuviera:** El agente solo existe si alguien lo abre: es una herramienta y no un empleado automático. El trabajo espera.
 
-Qué información nos daCuántos eventos llegan, de qué fuente, a qué horas hay picos y cuánto tardan en arrancar el agente.
+**Qué información nos da:** Cuántos eventos llegan, de qué fuente, a qué horas hay picos y cuánto tardan en arrancar el agente.
 
-EjemploEntra un lead nuevo al CRM: ese hecho es el evento y el aviso que lo comunica es el disparador.
+**Ejemplo:** Entra un lead nuevo al CRM: ese hecho es el evento y el aviso que lo comunica es el disparador.
 
 **2 · Reloj programado (schedule trigger / cron) disparador [01]**
 
-En palabras simplesUna alarma: “todos los lunes a las 7 a.m. prepara el resumen”.
+**En palabras simples:** Una alarma: “todos los lunes a las 7 a.m. prepara el resumen”.
 
-Término técnicoSchedule trigger (*cron job*): expresión cron como `0 7 * * 1` (lunes 7:00). Ojo con la zona horaria: muchos programadores trabajan en UTC y Medellín es UTC-5.
+**Término técnico:** Schedule trigger (*cron job*): expresión cron como `0 7 * * 1` (lunes 7:00). Ojo con la zona horaria: muchos programadores trabajan en UTC y Medellín es UTC-5.
 
-Para qué sirveTrabajo periódico: resumen semanal, revisión de cotizaciones pendientes, reportes.
+**Para qué sirve:** Trabajo periódico: resumen semanal, revisión de cotizaciones pendientes, reportes.
 
-Qué pasaría si no estuvieraAlguien tendría que acordarse de pedir el resumen cada lunes. Si se olvida, no hay resumen.
+**Qué pasaría si no estuviera:** Alguien tendría que acordarse de pedir el resumen cada lunes. Si se olvida, no hay resumen.
 
-Qué información nos daSi corre a tiempo, cuánto dura, si una ejecución se solapa con la anterior y cuánto cuesta cada corrida programada.
+**Qué información nos da:** Si corre a tiempo, cuánto dura, si una ejecución se solapa con la anterior y cuánto cuesta cada corrida programada.
 
-EjemploCada lunes a las 7:00 el agente lista las cotizaciones sin respuesta y le avisa al equipo.
+**Ejemplo:** Cada lunes a las 7:00 el agente lista las cotizaciones sin respuesta y le avisa al equipo.
 
 **3 · Webhook disparador [01]**
 
-En palabras simplesUn aviso automático que manda otro sistema cuando algo pasa: “llegó un lead”, “se aprobó un pago”.
+**En palabras simples:** Un aviso automático que manda otro sistema cuando algo pasa: “llegó un lead”, “se aprobó un pago”.
 
-Término técnicoWebhook: petición HTTP (normalmente *POST*) que otro sistema envía a una URL tuya. Se protege con firma (por ejemplo *HMAC*) y un secreto compartido. Buena práctica: responder 200 enseguida y procesar en una cola.
+**Término técnico:** Webhook: petición HTTP (normalmente *POST*) que otro sistema envía a una URL tuya. Se protege con firma (por ejemplo *HMAC*) y un secreto compartido. Buena práctica: responder 200 enseguida y procesar en una cola.
 
-Para qué sirveConectar el agente con el CRM, el ERP (vía integración), pagos o GitHub sin tener que preguntar cada rato.
+**Para qué sirve:** Conectar el agente con el CRM, el ERP (vía integración), pagos o GitHub sin tener que preguntar cada rato.
 
-Qué pasaría si no estuvieraHabría que hacer *polling* (preguntar cada minuto “¿hay algo nuevo?”): más lento, más caro y se pierden avisos entre consulta y consulta.
+**Qué pasaría si no estuviera:** Habría que hacer *polling* (preguntar cada minuto “¿hay algo nuevo?”): más lento, más caro y se pierden avisos entre consulta y consulta.
 
-Qué información nos daCuántos webhooks llegan, cuántos se rechazan por firma inválida, cuántos vienen repetidos y cuánto pasa entre el aviso y la respuesta.
+**Qué información nos da:** Cuántos webhooks llegan, cuántos se rechazan por firma inválida, cuántos vienen repetidos y cuánto pasa entre el aviso y la respuesta.
 
-EjemploEl CRM avisa “lead nuevo” y el agente prepara la primera respuesta en segundos.
+**Ejemplo:** El CRM avisa “lead nuevo” y el agente prepara la primera respuesta en segundos.
 
 **4 · Mensaje de canal (Slack / GitHub) disparador [02]**
 
-En palabras simplesAlguien le escribe al agente en el canal donde el equipo ya conversa. La oradora lo resume como usar los agentes en Slack y en GitHub.
+**En palabras simples:** Alguien le escribe al agente en el canal donde el equipo ya conversa. La oradora lo resume como usar los agentes en Slack y en GitHub.
 
-Término técnicoChannel message trigger: un evento de mensajería (por ejemplo la *Slack Events API* o webhooks de GitHub) dispara una ejecución y la respuesta vuelve al mismo hilo (*thread*).
+**Término técnico:** Channel message trigger: un evento de mensajería (por ejemplo la *Slack Events API* o webhooks de GitHub) dispara una ejecución y la respuesta vuelve al mismo hilo (*thread*).
 
-Para qué sirveQue el equipo no cambie de herramienta: el agente aparece donde ya trabajan.
+**Para qué sirve:** Que el equipo no cambie de herramienta: el agente aparece donde ya trabajan.
 
-Qué pasaría si no estuvieraEs otra pantalla a la que nadie entra, y el agente casi no se usa.
+**Qué pasaría si no estuviera:** Es otra pantalla a la que nadie entra, y el agente casi no se usa.
 
-Qué información nos daTiempo hasta la primera respuesta, porcentaje que se resuelve sin persona y qué canales y pedidos son más frecuentes.
+**Qué información nos da:** Tiempo hasta la primera respuesta, porcentaje que se resuelve sin persona y qué canales y pedidos son más frecuentes.
 
 **5 · Asistente siempre activo / trabajo en segundo plano disparadores [03] y [04]**
 
-En palabras simplesUn asistente encendido todo el tiempo que atiende lo que llegue, y trabajo largo que se hace sin que nadie espere.
+**En palabras simples:** Un asistente encendido todo el tiempo que atiende lo que llegue, y trabajo largo que se hace sin que nadie espere.
 
-Término técnicoAlways-on assistant y *background workflow*: servicio de larga duración o *worker* que consume una cola de eventos con ejecuciones asíncronas y concurrencia limitada.
+**Término técnico:** Always-on assistant y *background workflow*: servicio de larga duración o *worker* que consume una cola de eventos con ejecuciones asíncronas y concurrencia limitada.
 
-Para qué sirveTareas largas o continuas: revisar la bandeja, vigilar el inventario, procesar lotes.
+**Para qué sirve:** Tareas largas o continuas: revisar la bandeja, vigilar el inventario, procesar lotes.
 
-Qué pasaría si no estuvieraUna tarea larga dejaría a alguien esperando frente a la pantalla, o simplemente no se haría.
+**Qué pasaría si no estuviera:** Una tarea larga dejaría a alguien esperando frente a la pantalla, o simplemente no se haría.
 
-Qué información nos daTamaño de la cola, tiempo que esperan los eventos, costo por hora encendido y ejecuciones fallidas.
+**Qué información nos da:** Tamaño de la cola, tiempo que esperan los eventos, costo por hora encendido y ejecuciones fallidas.
 
-EjemploCada noche el agente recorre el inventario y avisa qué precio o disponibilidad cambió.
+**Ejemplo:** Cada noche el agente recorre el inventario y avisa qué precio o disponibilidad cambió.
 
 **6 · Receptor con validación (event handler) pieza de ingeniería · no está en la diapositiva**
 
-En palabras simplesEl portero que revisa cada aviso antes de dejarlo pasar: ¿es auténtico?, ¿ya lo atendí?, ¿es para mí?
+**En palabras simples:** El portero que revisa cada aviso antes de dejarlo pasar: ¿es auténtico?, ¿ya lo atendí?, ¿es para mí?
 
-Término técnicoEvent handler o capa de ingesta: verificación de firma, *idempotencia* (usar el id del evento como llave para no repetir trabajo), deduplicación, filtrado, *rate limiting* y envío a una cola (*queue*).
+**Término técnico:** Event handler o capa de ingesta: verificación de firma, *idempotencia* (usar el id del evento como llave para no repetir trabajo), deduplicación, filtrado, *rate limiting* y envío a una cola (*queue*).
 
-Para qué sirveEvitar trabajo repetido, avisos falsos y avalanchas de eventos.
+**Para qué sirve:** Evitar trabajo repetido, avisos falsos y avalanchas de eventos.
 
-Qué pasaría si no estuvieraUn aviso que llega dos veces cotiza dos veces. Cualquiera que conozca la URL puede disparar el agente y gastar tu presupuesto.
+**Qué pasaría si no estuviera:** Un aviso que llega dos veces cotiza dos veces. Cualquiera que conozca la URL puede disparar el agente y gastar tu presupuesto.
 
-Qué información nos daCuántos eventos se descartan por duplicados, cuántas firmas inválidas hay y qué tan grandes son los picos.
+**Qué información nos da:** Cuántos eventos se descartan por duplicados, cuántas firmas inválidas hay y qué tan grandes son los picos.
 
-EjemploEl mismo aviso del CRM llega dos veces: el receptor reconoce el id y descarta el segundo.
+**Ejemplo:** El mismo aviso del CRM llega dos veces: el receptor reconoce el id y descarta el segundo.
 
 **7 · Tarea y estado (task, state) la libreta del caso**
 
-En palabras simplesEl aviso se convierte en un pedido claro, con su libreta donde se anota todo lo que pasa en ese caso.
+**En palabras simples:** El aviso se convierte en un pedido claro, con su libreta donde se anota todo lo que pasa en ese caso.
 
 Término técnico`HumanMessage` + *State* con un `thread_id` por caso o conversación, `intentos = 0` y metadatos (fuente, `event_id`, `tipo_tarea`). Con un *checkpointer* el estado se guarda y se puede retomar.
 
-Para qué sirveQue los Loops 1 y 2 tengan todo lo necesario y que el hilo no se pierda entre mensajes.
+**Para qué sirve:** Que los Loops 1 y 2 tengan todo lo necesario y que el hilo no se pierda entre mensajes.
 
-Qué pasaría si no estuvieraEl agente no recordaría la conversación: cada mensaje del cliente empezaría de cero.
+**Qué pasaría si no estuviera:** El agente no recordaría la conversación: cada mensaje del cliente empezaría de cero.
 
-Qué información nos daEl tipo de tarea, la fuente y la duración. Con eso se segmenta.
+**Qué información nos da:** El tipo de tarea, la fuente y la duración. Con eso se segmenta.
 
 **8 · Los Loops 1 y 2 por dentro el trabajo y la revisión de siempre**
 
-En palabras simplesLo que ya conoces: el agente trabaja (Loop 1) y un revisor califica y devuelve notas (Loop 2). Ahora arrancan solos con el evento.
+**En palabras simples:** Lo que ya conoces: el agente trabaja (Loop 1) y un revisor califica y devuelve notas (Loop 2). Ahora arrancan solos con el evento.
 
-Término técnicoAgent loop (modelo ⇄ tools) y verification loop (grader, rúbrica, reintento, escalación) como nodos del mismo grafo.
+**Término técnico:** Agent loop (modelo ⇄ tools) y verification loop (grader, rúbrica, reintento, escalación) como nodos del mismo grafo.
 
-Para qué sirveHacer y controlar la calidad del trabajo, igual que antes.
+**Para qué sirve:** Hacer y controlar la calidad del trabajo, igual que antes.
 
-Qué pasaría si no estuvieraUn agente automático que entrega sin revisión comete los mismos errores, pero solos, de noche y a escala. Automatizar sin Loop 2 amplifica los errores.
+**Qué pasaría si no estuviera:** Un agente automático que entrega sin revisión comete los mismos errores, pero solos, de noche y a escala. Automatizar sin Loop 2 amplifica los errores.
 
-Qué información nos daFirst-pass, aprobación final y escalación, ahora segmentados por fuente de evento: puede que Slack apruebe a la primera más que el CRM.
+**Qué información nos da:** First-pass, aprobación final y escalación, ahora segmentados por fuente de evento: puede que Slack apruebe a la primera más que el CRM.
 
 **9 · Registro (tracing, feedback scores, metadata) la caja negra**
 
-En palabras simplesUn cuaderno donde queda todo: qué evento llegó, qué hizo el agente, cuánto costó y si aprobó.
+**En palabras simples:** Un cuaderno donde queda todo: qué evento llegó, qué hizo el agente, cuánto costó y si aprobó.
 
-Término técnicoTracing y *feedback scores* en LangSmith (Ruta A) o la tabla `intentos_agente` en Supabase (Ruta B), ahora con `evento_id`, `fuente` y `version_agente`.
+**Término técnico:** Tracing y *feedback scores* en LangSmith (Ruta A) o la tabla `intentos_agente` en Supabase (Ruta B), ahora con `evento_id`, `fuente` y `version_agente`.
 
-Para qué sirveSer la materia prima del Loop 4: sin trazas no hay nada que analizar.
+**Para qué sirve:** Ser la materia prima del Loop 4: sin trazas no hay nada que analizar.
 
-Qué pasaría si no estuvieraEl sistema trabajaría solo pero a ciegas: nadie sabría por qué falla, y el Loop 4 no tendría datos.
+**Qué pasaría si no estuviera:** El sistema trabajaría solo pero a ciegas: nadie sabría por qué falla, y el Loop 4 no tendría datos.
 
-Qué información nos daTodos los indicadores de la sección 12: tiempo evento a respuesta, porcentaje sin persona, costo por evento y duplicados. La mejora entre versiones se mide en el Loop 4.
+**Qué información nos da:** Todos los indicadores de la sección 12: tiempo evento a respuesta, porcentaje sin persona, costo por evento y duplicados. La mejora entre versiones se mide en el Loop 4.
 
-EjemploCada ejecución queda con su `evento_id`: se puede seguir un caso desde el aviso hasta la respuesta.
+**Ejemplo:** Cada ejecución queda con su `evento_id`: se puede seguir un caso desde el aviso hasta la respuesta.
 
 **10 · System update (“service improves”) el resultado se aplica**
 
-En palabras simplesEl resultado verificado se aplica en el sistema real: se actualiza el CRM, se cierra el ticket, se envía el mensaje. Es lo que el cliente nota: el servicio funciona.
+**En palabras simples:** El resultado verificado se aplica en el sistema real: se actualiza el CRM, se cierra el ticket, se envía el mensaje. Es lo que el cliente nota: el servicio funciona.
 
-Término técnicoSystem update: escritura del resultado en el sistema de registro (CRM, ERP, ticket, canal) mediante una tool de acción. En el diagrama del Loop 4, de aquí sale la flecha “traces” hacia el análisis. Lectura corregida en la versión 1.9 (ver la nota de la sección 9).
+**Término técnico:** System update: escritura del resultado en el sistema de registro (CRM, ERP, ticket, canal) mediante una tool de acción. En el diagrama del Loop 4, de aquí sale la flecha “traces” hacia el análisis. Lectura corregida en la versión 1.9 (ver la nota de la sección 9).
 
-Para qué sirveQue el evento termine con algo hecho en el lugar donde vive el trabajo, no con un texto suelto.
+**Para qué sirve:** Que el evento termine con algo hecho en el lugar donde vive el trabajo, no con un texto suelto.
 
-Qué pasaría si no estuvieraEl agente respondería, pero nadie actualizaría el CRM ni el ticket: alguien tendría que pasar el resultado a mano.
+**Qué pasaría si no estuviera:** El agente respondería, pero nadie actualizaría el CRM ni el ticket: alguien tendría que pasar el resultado a mano.
 
-Qué información nos daQué acciones se ejecutaron, cuáles fallaron y cuánto tardaron. Una acción que cambia datos reales pide permisos mínimos y, si es irreversible, aprobación humana.
+**Qué información nos da:** Qué acciones se ejecutaron, cuáles fallaron y cuánto tardaron. Una acción que cambia datos reales pide permisos mínimos y, si es irreversible, aprobación humana.
 
-EjemploEl lead queda actualizado en el CRM con la cotización enviada y el estado “cotizado”.
+**Ejemplo:** El lead queda actualizado en el CRM con la cotización enviada y el estado “cotizado”.
 
 **11 · Nuevos eventos (new events) cierra el círculo**
 
-En palabras simplesLo que sigue llegando: nuevos mensajes y avisos. También pueden ser avisos que genera el propio sistema, como una alarma.
+**En palabras simples:** Lo que sigue llegando: nuevos mensajes y avisos. También pueden ser avisos que genera el propio sistema, como una alarma.
 
-Término técnicoNew events: la flecha de retroalimentación hacia el event trigger. El ciclo continúa, y cada ejecución nueva vuelve a dejar trazas.
+**Término técnico:** New events: la flecha de retroalimentación hacia el event trigger. El ciclo continúa, y cada ejecución nueva vuelve a dejar trazas.
 
-Para qué sirveMantener el ciclo vivo: cada evento pasa por los loops internos y suma datos que el Loop 4 puede usar para mejorarlos.
+**Para qué sirve:** Mantener el ciclo vivo: cada evento pasa por los loops internos y suma datos que el Loop 4 puede usar para mejorarlos.
 
-Qué pasaría si no estuvieraEl ciclo se corta: cada evento sería un trabajo aislado. El riesgo contrario también existe: si los nuevos eventos los genera el propio agente, puede dispararse a sí mismo en círculo.
+**Qué pasaría si no estuviera:** El ciclo se corta: cada evento sería un trabajo aislado. El riesgo contrario también existe: si los nuevos eventos los genera el propio agente, puede dispararse a sí mismo en círculo.
 
-Qué información nos daEl volumen de eventos en el tiempo y cuántos vienen de personas, de otros sistemas o del propio agente.
+**Qué información nos da:** El volumen de eventos en el tiempo y cuántos vienen de personas, de otros sistemas o del propio agente.
 
-EjemploEl siguiente cliente escribe y lo atiende la versión vigente. Si el agente publicara un mensaje que lo vuelve a disparar, sería un bucle.
+**Ejemplo:** El siguiente cliente escribe y lo atiende la versión vigente. Si el agente publicara un mensaje que lo vuelve a disparar, sería un bucle.
 
 **12 · Frenos del Loop 3 (guardrails) pieza de ingeniería · no está en la diapositiva**
 
-En palabras simplesLos frenos de emergencia del sistema completo, para que un fallo no se convierta en una factura enorme ni en spam a clientes.
+**En palabras simples:** Los frenos de emergencia del sistema completo, para que un fallo no se convierta en una factura enorme ni en spam a clientes.
 
-Término técnicoGuardrails: tope de presupuesto diario (*budget cap*), concurrencia máxima, profundidad máxima de eventos encadenados (*anti-loop*), ignorar eventos propios, *circuit breaker*, interruptor de apagado (*kill switch*) y alarma.
+**Término técnico:** Guardrails: tope de presupuesto diario (*budget cap*), concurrencia máxima, profundidad máxima de eventos encadenados (*anti-loop*), ignorar eventos propios, *circuit breaker*, interruptor de apagado (*kill switch*) y alarma.
 
-Para qué sirveProteger todo el sistema, no solo una tarea. Los límites del Loop 1 y 2 (`recursion_limit`, `max_retries`) protegen una ejecución; estos protegen el conjunto.
+**Para qué sirve:** Proteger todo el sistema, no solo una tarea. Los límites del Loop 1 y 2 (`recursion_limit`, `max_retries`) protegen una ejecución; estos protegen el conjunto.
 
-Qué pasaría si no estuvieraUn webhook mal configurado dispara miles de ejecuciones. Un agente que responde en un canal puede contestarse a sí mismo. El gasto no tiene techo.
+**Qué pasaría si no estuviera:** Un webhook mal configurado dispara miles de ejecuciones. Un agente que responde en un canal puede contestarse a sí mismo. El gasto no tiene techo.
 
-Qué información nos daCuántas veces se activó cada freno. Si se activan seguido, es una señal de que algo está mal diseñado.
+**Qué información nos da:** Cuántas veces se activó cada freno. Si se activan seguido, es una señal de que algo está mal diseñado.
 
 Ejemplo`if evento.origen == "agente": ignorar` y `if costo_del_dia > TOPE: pausar y avisar`.
 
@@ -767,7 +767,7 @@ El loop que mejora a los otros tres usando lo que pasó de verdad en producción
 
 ### Hill climbing: escalar la colina con niebla
 
-En palabras simplesImagina que subes una colina con niebla y no ves la cima. Das un paso y miras si quedaste más alto. Si sí, te quedas ahí; si no, vuelves al punto anterior. Paso a paso, llegas arriba.
+**En palabras simples:** Imagina que subes una colina con niebla y no ves la cima. Das un paso y miras si quedaste más alto. Si sí, te quedas ahí; si no, vuelves al punto anterior. Paso a paso, llegas arriba.
 
 Término técnico*Hill climbing* es una técnica de optimización iterativa: aplicar un cambio pequeño, medir con una métrica, conservarlo solo si mejora y repetir. Es exactamente el “un cambio por versión” de esta guía.
  **Sus dos trampas:** (1) *óptimo local*: puedes llegar a la cima de una colina pequeña y creer que es la montaña, porque ningún paso pequeño sube más. (2) *optimizar la métrica equivocada*: si la métrica es el grader y el grader está mal, el sistema “sube” en la dirección incorrecta. Por eso hacen falta calificaciones humanas de vez en cuando.
@@ -784,7 +784,7 @@ Término técnico*Hill climbing* es una técnica de optimización iterativa: apl
 
 ### Qué es el “arnés” del agente
 
-En palabras simplesTodo lo que rodea al modelo y lo hace útil: sus reglas, sus herramientas, su revisor y sus frenos. Término técnico*Agent harness*. El Loop 4 no reentrena el modelo: mejora lo que está a su alrededor.
+**En palabras simples:** Todo lo que rodea al modelo y lo hace útil: sus reglas, sus herramientas, su revisor y sus frenos. Término técnico*Agent harness*. El Loop 4 no reentrena el modelo: mejora lo que está a su alrededor.
 
 | Pieza del arnés | En simple |
 |---|---|
@@ -796,9 +796,9 @@ En palabras simplesTodo lo que rodea al modelo y lo hace útil: sus reglas, sus 
 
 #### El arnés puede tener piezas compartidas y piezas propias
 
-En palabras simplesSi tienes varios agentes, no todas las piezas del arnés tienen que ser distintas. Algunas se comparten (una herramienta que usan varios, el revisor, la política de modelos) y otras son propias de cada agente (su prompt, sus límites). El Loop 4 mejora las dos, pero una mejora a una pieza compartida beneficia a todos los agentes que la usan.
+**En palabras simples:** Si tienes varios agentes, no todas las piezas del arnés tienen que ser distintas. Algunas se comparten (una herramienta que usan varios, el revisor, la política de modelos) y otras son propias de cada agente (su prompt, sus límites). El Loop 4 mejora las dos, pero una mejora a una pieza compartida beneficia a todos los agentes que la usan.
 
-Término técnicoArnés compartido (*shared harness*): la configuración común que varios agentes heredan, más una capa de excepciones por agente. Se explica en la sección 19.
+**Término técnico:** Arnés compartido (*shared harness*): la configuración común que varios agentes heredan, más una capa de excepciones por agente. Se explica en la sección 19.
 
 ### Los cuatro puntos de la diapositiva
 
@@ -880,139 +880,139 @@ Son once piezas, con el mismo orden de siempre: palabras simples, término técn
 
 **1 · Trazas de producción (production traces) la materia prima · [01]**
 
-En palabras simplesEl cuaderno de cada caso real: qué llegó, qué pensó el agente, qué herramientas usó, qué dijo el revisor y cuánto costó.
+**En palabras simples:** El cuaderno de cada caso real: qué llegó, qué pensó el agente, qué herramientas usó, qué dijo el revisor y cuánto costó.
 
-Término técnicoProduction traces: registro completo de cada ejecución (mensajes, *tool calls*, observaciones, tokens, costo, veredictos del grader y metadata como `evento_id` y `version_agente`), en LangSmith o en tu base. En el dibujo es la flecha “traces”.
+**Término técnico:** Production traces: registro completo de cada ejecución (mensajes, *tool calls*, observaciones, tokens, costo, veredictos del grader y metadata como `evento_id` y `version_agente`), en LangSmith o en tu base. En el dibujo es la flecha “traces”.
 
-Para qué sirveSer la señal de qué funciona, qué falla y qué debería cambiar, como dice la diapositiva.
+**Para qué sirve:** Ser la señal de qué funciona, qué falla y qué debería cambiar, como dice la diapositiva.
 
-Qué pasaría si no estuvieraSe mejoraría con anécdotas y no con datos: “un cliente se quejó” en vez de “el 60 % de las fallas es esta”.
+**Qué pasaría si no estuviera:** Se mejoraría con anécdotas y no con datos: “un cliente se quejó” en vez de “el 60 % de las fallas es esta”.
 
-Qué información nos daQué casos fallaron, en qué paso, con qué herramienta y a qué costo. También los que salieron bien, para saber qué no tocar.
+**Qué información nos da:** Qué casos fallaron, en qué paso, con qué herramienta y a qué costo. También los que salieron bien, para saber qué no tocar.
 
 **2 · Señal de calidad (quality signal) qué es bueno y qué es malo**
 
-En palabras simplesLa nota que dice si cada caso salió bien o mal. Sin nota, las trazas son un diario sin calificar.
+**En palabras simples:** La nota que dice si cada caso salió bien o mal. Sin nota, las trazas son un diario sin calificar.
 
-Término técnicoQuality signal: veredictos del grader (*feedback scores*), reacciones de usuarios, escaladas a personas y calificaciones humanas. Mejor varias señales que una sola.
+**Término técnico:** Quality signal: veredictos del grader (*feedback scores*), reacciones de usuarios, escaladas a personas y calificaciones humanas. Mejor varias señales que una sola.
 
-Para qué sirveDistinguir éxitos de fallas y medir si un cambio mejoró.
+**Para qué sirve:** Distinguir éxitos de fallas y medir si un cambio mejoró.
 
-Qué pasaría si no estuvieraEl analista no sabría qué es “mejor” y podría mejorar en una dirección que el negocio no quiere.
+**Qué pasaría si no estuviera:** El analista no sabría qué es “mejor” y podría mejorar en una dirección que el negocio no quiere.
 
-Qué información nos daTasa de éxito por tipo de caso, por criterio y por fuente; y si el grader coincide con las personas.
+**Qué información nos da:** Tasa de éxito por tipo de caso, por criterio y por fuente; y si el grader coincide con las personas.
 
 **3 · Agente analista (engine analysis) “agent over traces”**
 
-En palabras simplesUn agente que no atiende clientes: lee muchos cuadernos y te cuenta qué se repite.
+**En palabras simples:** Un agente que no atiende clientes: lee muchos cuadernos y te cuenta qué se repite.
 
-Término técnicoEngine analysis: meta-agente que recibe trazas, las agrupa y resume, y produce hallazgos y cambios propuestos. Corre fuera del loop de eventos, por lotes. LangSmith puede ofrecer herramientas para analizar trazas en bloque; revisa qué incluye tu versión.
+**Término técnico:** Engine analysis: meta-agente que recibe trazas, las agrupa y resume, y produce hallazgos y cambios propuestos. Corre fuera del loop de eventos, por lotes. LangSmith puede ofrecer herramientas para analizar trazas en bloque; revisa qué incluye tu versión.
 
-Para qué sirveHacer a escala lo que una persona haría leyendo trazas a mano.
+**Para qué sirve:** Hacer a escala lo que una persona haría leyendo trazas a mano.
 
-Qué pasaría si no estuvieraAlguien tendría que leer cientos de trazas. Con volumen eso no se hace y los problemas quedan escondidos.
+**Qué pasaría si no estuviera:** Alguien tendría que leer cientos de trazas. Con volumen eso no se hace y los problemas quedan escondidos.
 
-Qué información nos daUn informe: patrones, frecuencia, un ejemplo de cada uno y una hipótesis de causa.
+**Qué información nos da:** Un informe: patrones, frecuencia, un ejemplo de cada uno y una hipótesis de causa.
 
 **4 · Problemas recurrentes (recurring issues) qué arreglar primero · [02]**
 
-En palabras simplesSeparar los accidentes de los patrones: un error aislado casi no importa; el que se repite, sí.
+**En palabras simples:** Separar los accidentes de los patrones: un error aislado casi no importa; el que se repite, sí.
 
-Término técnicoRecurring issue detection: agrupar fallos (*clustering*) por criterio, tool, tipo de tarea o fuente, y ordenarlos por frecuencia e impacto en costo (un Pareto).
+**Término técnico:** Recurring issue detection: agrupar fallos (*clustering*) por criterio, tool, tipo de tarea o fuente, y ordenarlos por frecuencia e impacto en costo (un Pareto).
 
-Para qué sirveElegir el arreglo de mayor impacto: lo que más se repite y más cuesta.
+**Para qué sirve:** Elegir el arreglo de mayor impacto: lo que más se repite y más cuesta.
 
-Qué pasaría si no estuvieraSe arreglaría lo más llamativo y no lo más frecuente.
+**Qué pasaría si no estuviera:** Se arreglaría lo más llamativo y no lo más frecuente.
 
-Qué información nos daCuántas fallas explica cada patrón y cuánto dinero o calidad se pierde por él.
+**Qué información nos da:** Cuántas fallas explica cada patrón y cuánto dinero o calidad se pierde por él.
 
 **5 · Cambios al prompt (update prompts) mejora al arnés · [03]**
 
-En palabras simplesAgregar, quitar o aclarar una regla en las instrucciones del agente.
+**En palabras simples:** Agregar, quitar o aclarar una regla en las instrucciones del agente.
 
-Término técnicoPrompt update: reglas de negocio, formato de salida y ejemplos (*few-shot*) en el system prompt. Cada cambio lleva una nueva `version_agente`.
+**Término técnico:** Prompt update: reglas de negocio, formato de salida y ejemplos (*few-shot*) en el system prompt. Cada cambio lleva una nueva `version_agente`.
 
-Para qué sirveCorregir lo que el agente hace mal porque no conocía una regla.
+**Para qué sirve:** Corregir lo que el agente hace mal porque no conocía una regla.
 
-Qué pasaría si no estuvieraEl agente seguiría ignorando reglas que el negocio da por obvias.
+**Qué pasaría si no estuviera:** El agente seguiría ignorando reglas que el negocio da por obvias.
 
-Qué información nos daSi baja la falla del criterio relacionado, y si sube algún otro.
+**Qué información nos da:** Si baja la falla del criterio relacionado, y si sube algún otro.
 
 **6 · Cambios a las tools (update tools) mejora al arnés · [03]**
 
-En palabras simplesAclarar qué hace cada herramienta y qué trae, o recortar lo que devuelve.
+**En palabras simples:** Aclarar qué hace cada herramienta y qué trae, o recortar lo que devuelve.
 
-Término técnicoTool update: reescribir la descripción (*docstring*), ajustar argumentos o recortar la salida (campos, paginación). El modelo conoce una tool solo por su descripción.
+**Término técnico:** Tool update: reescribir la descripción (*docstring*), ajustar argumentos o recortar la salida (campos, paginación). El modelo conoce una tool solo por su descripción.
 
-Para qué sirveQue el agente use bien sus herramientas y reciba solo lo necesario.
+**Para qué sirve:** Que el agente use bien sus herramientas y reciba solo lo necesario.
 
-Qué pasaría si no estuvieraDescripciones vagas llevan a tools mal usadas; salidas gigantes cuestan tokens por nada.
+**Qué pasaría si no estuviera:** Descripciones vagas llevan a tools mal usadas; salidas gigantes cuestan tokens por nada.
 
-Qué información nos daQué tools fallan más, con qué argumentos y cuántos tokens consume cada una.
+**Qué información nos da:** Qué tools fallan más, con qué argumentos y cuántos tokens consume cada una.
 
 **7 · Cambios al grader (update graders) mejora al arnés · [03]**
 
-En palabras simplesMejorar al revisor: criterios más claros, comprobaciones exactas, notas más útiles.
+**En palabras simples:** Mejorar al revisor: criterios más claros, comprobaciones exactas, notas más útiles.
 
-Término técnicoGrader update: reescribir la rúbrica, pasar un criterio de LLM-as-judge a código determinista, mejorar el feedback y recalibrar contra calificaciones humanas.
+**Término técnico:** Grader update: reescribir la rúbrica, pasar un criterio de LLM-as-judge a código determinista, mejorar el feedback y recalibrar contra calificaciones humanas.
 
-Para qué sirveQue el revisor deje de aprobar lo malo o rechazar lo bueno, y que sus notas sirvan para reintentar.
+**Para qué sirve:** Que el revisor deje de aprobar lo malo o rechazar lo bueno, y que sus notas sirvan para reintentar.
 
-Qué pasaría si no estuvieraSi el revisor se equivoca, todos los números mienten, incluida la señal que usa el propio Loop 4.
+**Qué pasaría si no estuviera:** Si el revisor se equivoca, todos los números mienten, incluida la señal que usa el propio Loop 4.
 
-Qué información nos daAcuerdo grader–humano, falsos aprobados y falsos rechazados, antes y después.
+**Qué información nos da:** Acuerdo grader–humano, falsos aprobados y falsos rechazados, antes y después.
 
 **8 · Evaluación antes de activar (regression evaluation) pieza de ingeniería · no está en la diapositiva**
 
-En palabras simplesEl examen del cambio: se prueba con casos ya calificados antes de ponerlo en producción.
+**En palabras simples:** El examen del cambio: se prueba con casos ya calificados antes de ponerlo en producción.
 
-Término técnicoDataset de regresión + *experiment*: se corre la versión nueva y la anterior sobre los mismos casos. Regla de aceptación: conservar solo si mejora la métrica objetivo sin bajar las demás más allá de una tolerancia.
+**Término técnico:** Dataset de regresión + *experiment*: se corre la versión nueva y la anterior sobre los mismos casos. Regla de aceptación: conservar solo si mejora la métrica objetivo sin bajar las demás más allá de una tolerancia.
 
-Para qué sirveEvitar que un arreglo rompa otra cosa. Es lo que hace seguro el hill climbing.
+**Para qué sirve:** Evitar que un arreglo rompa otra cosa. Es lo que hace seguro el hill climbing.
 
-Qué pasaría si no estuvieraCada cambio sería una apuesta: un arreglo puede empeorar otro criterio sin que nadie lo note.
+**Qué pasaría si no estuviera:** Cada cambio sería una apuesta: un arreglo puede empeorar otro criterio sin que nadie lo note.
 
-Qué información nos daPara cada variante, qué métrica mejora o empeora, y la decisión de aceptar o descartar.
+**Qué información nos da:** Para cada variante, qué métrica mejora o empeora, y la decisión de aceptar o descartar.
 
 **9 · Aprobación y despliegue gradual pieza de ingeniería**
 
-En palabras simplesAntes de cambiar el sistema real, una persona revisa el cambio y se activa poco a poco.
+**En palabras simples:** Antes de cambiar el sistema real, una persona revisa el cambio y se activa poco a poco.
 
-Término técnicoAprobación humana (*human approval*) + versionado (`version_agente`) + *canary* (un porcentaje del tráfico) + *rollback* (volver atrás sin redesplegar).
+**Término técnico:** Aprobación humana (*human approval*) + versionado (`version_agente`) + *canary* (un porcentaje del tráfico) + *rollback* (volver atrás sin redesplegar).
 
-Para qué sirveMantener el control: la mejora automática propone y una persona decide.
+**Para qué sirve:** Mantener el control: la mejora automática propone y una persona decide.
 
-Qué pasaría si no estuvieraUn cambio automático equivocado llegaría a todos los clientes a la vez.
+**Qué pasaría si no estuviera:** Un cambio automático equivocado llegaría a todos los clientes a la vez.
 
-Qué información nos daCuántos cambios se aprueban o rechazan, cuánto tardan y si algún canary se revirtió.
+**Qué información nos da:** Cuántos cambios se aprueban o rechazan, cuánto tardan y si algún canary se revirtió.
 
-EjemploEl cambio se activa para el 10 % de los eventos durante una semana, con alarma si el first-pass cae.
+**Ejemplo:** El cambio se activa para el 10 % de los eventos durante una semana, con alarma si el first-pass cae.
 
 **10 · El regreso a los loops internos (harness improvements) más efectividad · [04]**
 
-En palabras simplesLas mejoras aprobadas vuelven a los loops que trabajan y los dejan más efectivos.
+**En palabras simples:** Las mejoras aprobadas vuelven a los loops que trabajan y los dejan más efectivos.
 
-Término técnicoLa flecha “harness improvements” del dibujo: el Loop 1 usa mejores tools y prompt; el Loop 2, un grader más preciso; el Loop 3, mejores disparadores o frenos (esto último es mi lectura). El modelo no cambia: cambia su arnés.
+**Término técnico:** La flecha “harness improvements” del dibujo: el Loop 1 usa mejores tools y prompt; el Loop 2, un grader más preciso; el Loop 3, mejores disparadores o frenos (esto último es mi lectura). El modelo no cambia: cambia su arnés.
 
-Para qué sirveCerrar el círculo: sin este regreso, el análisis sería un informe que nadie aplica.
+**Para qué sirve:** Cerrar el círculo: sin este regreso, el análisis sería un informe que nadie aplica.
 
-Qué pasaría si no estuvieraHabría hallazgos sin acción: el análisis se archiva y el sistema sigue igual.
+**Qué pasaría si no estuviera:** Habría hallazgos sin acción: el análisis se archiva y el sistema sigue igual.
 
-Qué información nos daEl *lift* entre versiones: cambio en first-pass, intentos, escalación y costo por evento.
+**Qué información nos da:** El *lift* entre versiones: cambio en first-pass, intentos, escalación y costo por evento.
 
 **11 · Frenos y privacidad del Loop 4 pieza de ingeniería**
 
-En palabras simplesReglas para que la mejora automática no se descontrole ni exponga datos de clientes.
+**En palabras simples:** Reglas para que la mejora automática no se descontrole ni exponga datos de clientes.
 
-Término técnicoGuardrails: un cambio por versión, tope de cambios por ciclo, mínimo de casos antes de actuar sobre un patrón, protección contra optimizar solo la métrica (*reward hacking*), anonimización de datos personales (*PII redaction*), acceso de solo lectura para el analista y registro de cada decisión.
+**Término técnico:** Guardrails: un cambio por versión, tope de cambios por ciclo, mínimo de casos antes de actuar sobre un patrón, protección contra optimizar solo la métrica (*reward hacking*), anonimización de datos personales (*PII redaction*), acceso de solo lectura para el analista y registro de cada decisión.
 
-Para qué sirveProteger la calidad, el presupuesto y la información de tus clientes.
+**Para qué sirve:** Proteger la calidad, el presupuesto y la información de tus clientes.
 
-Qué pasaría si no estuvieraEl analista podría aprender a complacer al grader sin servir al cliente, actuar sobre un patrón de tres casos o ver datos personales que no debería.
+**Qué pasaría si no estuviera:** El analista podría aprender a complacer al grader sin servir al cliente, actuar sobre un patrón de tres casos o ver datos personales que no debería.
 
-Qué información nos daCambios frenados por las pruebas, trazas anonimizadas y costo del propio análisis.
+**Qué información nos da:** Cambios frenados por las pruebas, trazas anonimizadas y costo del propio análisis.
 
-EjemploEl analista recibe las trazas con nombres, teléfonos y correos reemplazados por marcas.
+**Ejemplo:** El analista recibe las trazas con nombres, teléfonos y correos reemplazados por marcas.
 
 ## 15Paso a paso: cómo viaja una mejora por los cuatro loops
 
@@ -1045,9 +1045,9 @@ El Loop 4 no corre en cada evento: corre por lotes, con un disparador propio y u
 
 ### La idea central
 
-En palabras simplesEl Loop 3 es la máquina que produce el historial: cada evento deja una traza. El Loop 4 es la persona que, de vez en cuando, se sienta a revisar ese historial para encontrar qué arreglar. No revisa caso por caso mientras ocurren: espera a tener suficiente historial para ver patrones y no casos sueltos.
+**En palabras simples:** El Loop 3 es la máquina que produce el historial: cada evento deja una traza. El Loop 4 es la persona que, de vez en cuando, se sienta a revisar ese historial para encontrar qué arreglar. No revisa caso por caso mientras ocurren: espera a tener suficiente historial para ver patrones y no casos sueltos.
 
-Término técnicoEl Loop 3 alimenta al Loop 4 con trazas de producción (*production traces*), pero el Loop 4 se activa por un disparador propio (*trigger*) que corre por lotes (*batch*). Con pocas trazas el analista solo ve casos aislados y “mejora” por ruido; con un historial suficiente ve causas que se repiten.
+**Término técnico:** El Loop 3 alimenta al Loop 4 con trazas de producción (*production traces*), pero el Loop 4 se activa por un disparador propio (*trigger*) que corre por lotes (*batch*). Con pocas trazas el analista solo ve casos aislados y “mejora” por ruido; con un historial suficiente ve causas que se repiten.
 
 ### Los tres disparadores
 
@@ -1061,45 +1061,45 @@ Término técnicoEl Loop 3 alimenta al Loop 4 con trazas de producción (*produc
 
 **17.1 · Disparador por tiempo Base**
 
-En palabras simplesUn reloj marca el día y la hora, y ese día el analista revisa las trazas acumuladas desde la última vez.
+**En palabras simples:** Un reloj marca el día y la hora, y ese día el analista revisa las trazas acumuladas desde la última vez.
 
-Término técnicoDisparador programado (*scheduled trigger*, *cron*) que procesa un lote (*batch*) con una ventana de tiempo, por ejemplo los últimos 7 días.
+**Término técnico:** Disparador programado (*scheduled trigger*, *cron*) que procesa un lote (*batch*) con una ventana de tiempo, por ejemplo los últimos 7 días.
 
-Para qué sirveDar un ritmo constante de mejora sin que nadie tenga que acordarse, y hacer comparables las semanas entre sí.
+**Para qué sirve:** Dar un ritmo constante de mejora sin que nadie tenga que acordarse, y hacer comparables las semanas entre sí.
 
-Qué pasaría si no estuvieraEl Loop 4 depende de la memoria de alguien: se revisa cuando hay tiempo, o nunca.
+**Qué pasaría si no estuviera:** El Loop 4 depende de la memoria de alguien: se revisa cuando hay tiempo, o nunca.
 
-Qué información nos daFecha del último ciclo, trazas revisadas en la ventana y tiempo entre ciclos.
+**Qué información nos da:** Fecha del último ciclo, trazas revisadas en la ventana y tiempo entre ciclos.
 
-EjemploCada lunes a las 6:00 se toman las trazas de los 7 días anteriores (por ejemplo, 2.000 eventos) y se genera el informe de problemas recurrentes.
+**Ejemplo:** Cada lunes a las 6:00 se toman las trazas de los 7 días anteriores (por ejemplo, 2.000 eventos) y se genera el informe de problemas recurrentes.
 
 **17.2 · Disparador por volumen Muestra**
 
-En palabras simplesSe cuentan los casos nuevos desde la última revisión; cuando se llega a la cifra acordada, se revisa.
+**En palabras simples:** Se cuentan los casos nuevos desde la última revisión; cuando se llega a la cifra acordada, se revisa.
 
-Término técnicoUmbral de volumen (*volume threshold*): el análisis arranca al acumular N trazas nuevas, con N definido por ti (por ejemplo 500).
+**Término técnico:** Umbral de volumen (*volume threshold*): el análisis arranca al acumular N trazas nuevas, con N definido por ti (por ejemplo 500).
 
-Para qué sirveAsegurar que el análisis siempre tenga suficiente material para ver patrones, y no gastar análisis en periodos casi vacíos.
+**Para qué sirve:** Asegurar que el análisis siempre tenga suficiente material para ver patrones, y no gastar análisis en periodos casi vacíos.
 
-Qué pasaría si no estuvieraEn una semana de poco tráfico se analizan 30 casos y se “arregla” algo por azar; en una semana muy intensa se espera de más.
+**Qué pasaría si no estuviera:** En una semana de poco tráfico se analizan 30 casos y se “arregla” algo por azar; en una semana muy intensa se espera de más.
 
-Qué información nos daTrazas nuevas acumuladas desde el último ciclo y tiempo que tardó en llegar al umbral.
+**Qué información nos da:** Trazas nuevas acumuladas desde el último ciclo y tiempo que tardó en llegar al umbral.
 
-EjemploMientras no haya 500 trazas nuevas no se analiza; al llegar a 500 el lote se cierra y arranca el análisis, aunque sea miércoles.
+**Ejemplo:** Mientras no haya 500 trazas nuevas no se analiza; al llegar a 500 el lote se cierra y arranca el análisis, aunque sea miércoles.
 
 **17.3 · Disparador por alerta Urgencia**
 
-En palabras simplesUna luz de alarma: si un indicador cae de golpe, no se espera al lunes; se revisa en seguida.
+**En palabras simples:** Una luz de alarma: si un indicador cae de golpe, no se espera al lunes; se revisa en seguida.
 
-Término técnicoAlerta sobre una métrica (*metric alert*) con un umbral, por ejemplo cuando el porcentaje de aprobación al primer intento (*first-pass rate*) baja de un valor durante varios días seguidos, o suben las escalaciones o el costo por tarea.
+**Término técnico:** Alerta sobre una métrica (*metric alert*) con un umbral, por ejemplo cuando el porcentaje de aprobación al primer intento (*first-pass rate*) baja de un valor durante varios días seguidos, o suben las escalaciones o el costo por tarea.
 
-Para qué sirveDetectar rápido las degradaciones y dar prioridad al análisis de esos casos, que suelen tener una causa nueva y concreta.
+**Para qué sirve:** Detectar rápido las degradaciones y dar prioridad al análisis de esos casos, que suelen tener una causa nueva y concreta.
 
-Qué pasaría si no estuvieraUna degradación puede pasar una semana entera dañando casos antes de que llegue el siguiente lunes.
+**Qué pasaría si no estuviera:** Una degradación puede pasar una semana entera dañando casos antes de que llegue el siguiente lunes.
 
-Qué información nos daLa métrica que se movió, desde cuándo y qué trazas cayeron en ese periodo.
+**Qué información nos da:** La métrica que se movió, desde cuándo y qué trazas cayeron en ese periodo.
 
-EjemploSi el porcentaje de aprobación al primer intento baja de 80 % dos días seguidos (cuando lo normal es 85 %), se lanza un análisis solo de esos días.
+**Ejemplo:** Si el porcentaje de aprobación al primer intento baja de 80 % dos días seguidos (cuando lo normal es 85 %), se lanza un análisis solo de esos días.
  **Un disparador no despliega nada:** solo despierta al analista. Lo que viene después (proponer, probar contra el dataset de regresión, decidir, aprobar una persona, *canary*) es igual en los tres casos, también cuando el disparo fue una alerta urgente.
 
 ### Cómo combinarlos
@@ -1135,9 +1135,9 @@ Una estrategia razonable es tomar un lote de unas 100 trazas, buscar qué patró
 
 **Lote** (últimas trazas) → **Agrupar** (por causa e impacto) → **Cambiar una sola pieza** → **Probar** (dataset de regresión) → **Decidir** (conservar o descartar) → siguiente lote
 
-En palabras simplesSi cambias cinco cosas a la vez y mejora, no sabes cuál ayudó. Una por una te dice qué funcionó.
+**En palabras simples:** Si cambias cinco cosas a la vez y mejora, no sabes cuál ayudó. Una por una te dice qué funcionó.
 
-Término técnicoEs el paso del hill climbing: una modificación por iteración, medida contra una línea base (*baseline*).
+**Término técnico:** Es el paso del hill climbing: una modificación por iteración, medida contra una línea base (*baseline*).
  **Cuidado al optimizar costo contra calidad:** si solo buscas bajar el costo, puedes reducir el modelo o los reintentos y perder calidad sin notarlo. La regla de aceptación debe tener las dos condiciones a la vez: “el costo baja *y* la calidad no cae más de 1 punto”. Ese 1 punto es un ejemplo: defínelo tú.
 
 ## 17Quién es quién: el agente (o rol) de cada loop, su tarea y su objetivo
@@ -1147,9 +1147,9 @@ Cuatro loops no son cuatro agentes: son tres roles con agente, algo de código y
 
 ### La regla
 
-En palabras simplesCada loop tiene un trabajo, pero no hace falta un agente nuevo por cada loop. Lo que sí conviene es que **quien hace, quien califica y quien analiza sean tres roles separados**. El Loop 1 y el Loop 3 comparten al mismo trabajador.
+**En palabras simples:** Cada loop tiene un trabajo, pero no hace falta un agente nuevo por cada loop. Lo que sí conviene es que **quien hace, quien califica y quien analiza sean tres roles separados**. El Loop 1 y el Loop 3 comparten al mismo trabajador.
 
-Término técnicoSeparación de roles (*separation of concerns*): agente ejecutor (*worker*), revisor (*grader* o *evaluator*) y agente analista (*analysis agent* o *agent over traces*). Los tres con prompt, contexto y, si es posible, modelo distintos.
+**Término técnico:** Separación de roles (*separation of concerns*): agente ejecutor (*worker*), revisor (*grader* o *evaluator*) y agente analista (*analysis agent* o *agent over traces*). Los tres con prompt, contexto y, si es posible, modelo distintos.
 
 ### Tabla: qué agente le corresponde a cada loop
 
@@ -1167,9 +1167,9 @@ Término técnicoSeparación de roles (*separation of concerns*): agente ejecuto
 
 ### Por qué el analista debe ser independiente
 
-En palabras simplesSi el mismo agente que trabajó revisa su propio trabajo, tiende a justificarse y comparte sus mismos puntos ciegos. Para que vea algo diferente a lo que ya se ve dentro del proceso, debe mirar desde afuera.
+**En palabras simples:** Si el mismo agente que trabajó revisa su propio trabajo, tiende a justificarse y comparte sus mismos puntos ciegos. Para que vea algo diferente a lo que ya se ve dentro del proceso, debe mirar desde afuera.
 
-Término técnicoSesgo de autopreferencia (*self-preference bias*): los modelos tienden a calificar mejor las salidas que se parecen a las suyas. La defensa es la independencia entre ejecutor, revisor y analista.
+**Término técnico:** Sesgo de autopreferencia (*self-preference bias*): los modelos tienden a calificar mejor las salidas que se parecen a las suyas. La defensa es la independencia entre ejecutor, revisor y analista.
 
 #### Cuatro separaciones (más una condición)
 
@@ -1185,9 +1185,9 @@ Término técnicoSesgo de autopreferencia (*self-preference bias*): los modelos 
 
 ### ¿Cada agente interno necesita sus propios cuatro loops? Vigilancia mínima
 
-En palabras simplesNo hace falta darle los cuatro loops al revisor y al analista: sería demasiado y redundante. Tampoco conviene confiar en ellos al 100 %. El punto medio es **vigilarlos con poco**: una muestra revisada por personas y una prueba con datos.
+**En palabras simples:** No hace falta darle los cuatro loops al revisor y al analista: sería demasiado y redundante. Tampoco conviene confiar en ellos al 100 %. El punto medio es **vigilarlos con poco**: una muestra revisada por personas y una prueba con datos.
 
-Término técnicoLos agentes internos (*grader* y *analysis agent*) también son componentes que pueden fallar. Se los monitorea con una muestra calificada por humanos (*human-labeled sample*), con la evaluación de regresión (*regression eval*) y con aprobación humana (*human-in-the-loop*), sin construirles un verification loop, un event-driven loop y un hill climbing loop completos.
+**Término técnico:** Los agentes internos (*grader* y *analysis agent*) también son componentes que pueden fallar. Se los monitorea con una muestra calificada por humanos (*human-labeled sample*), con la evaluación de regresión (*regression eval*) y con aprobación humana (*human-in-the-loop*), sin construirles un verification loop, un event-driven loop y un hill climbing loop completos.
 
 #### Qué loops tiene cada agente interno
 
@@ -1242,447 +1242,447 @@ Qué significa cada resultado, para qué se usa, qué hacer con él y cómo mejo
 
 **1 · Tasa de aprobación al primer intento first-pass rate**
 
-En palabras simplesDe cada 100 casos, cuántos salen bien a la primera, sin que el revisor tenga que mandarlos a rehacer.
+**En palabras simples:** De cada 100 casos, cuántos salen bien a la primera, sin que el revisor tenga que mandarlos a rehacer.
 
 Término técnico*First-pass rate*: casos aprobados por el grader en el primer intento / casos totales.
 
-Qué significa el resultadoAlta: el prompt, las herramientas y la rúbrica funcionan. Baja: el agente se equivoca seguido y el sistema se salva con reintentos. Si baja de golpe, apareció algo nuevo (un tipo de mensaje, un cambio en un sistema, una versión mala).
+**Qué significa el resultado:** Alta: el prompt, las herramientas y la rúbrica funcionan. Baja: el agente se equivoca seguido y el sistema se salva con reintentos. Si baja de golpe, apareció algo nuevo (un tipo de mensaje, un cambio en un sistema, una versión mala).
 
-Para qué se usaEs el termómetro principal de calidad y de ahorro: cada primer intento fallido cuesta otro intento completo.
+**Para qué se usa:** Es el termómetro principal de calidad y de ahorro: cada primer intento fallido cuesta otro intento completo.
 
-Qué podemos hacer con élCompárala con las semanas anteriores. Si cayó, revisa qué cambió. Si siempre fue baja, agrupa las causas de fallo (parámetro 4).
+**Qué podemos hacer con él:** Compárala con las semanas anteriores. Si cayó, revisa qué cambió. Si siempre fue baja, agrupa las causas de fallo (parámetro 4).
 
 Ejemplo68 de cada 100 salen bien a la primera; los otros 32 pasan por un reintento y cuestan más.
 
-Cómo mejorar el resultadoAclarar el prompt, mejorar la descripción y la salida de las herramientas, agregar ejemplos de casos bien resueltos (*few-shot*) y darle al agente el dato que le falta. Mide de nuevo después de cada cambio.
+**Cómo mejorar el resultado:** Aclarar el prompt, mejorar la descripción y la salida de las herramientas, agregar ejemplos de casos bien resueltos (*few-shot*) y darle al agente el dato que le falta. Mide de nuevo después de cada cambio.
 
 **2 · Tasa final de aprobación final pass rate**
 
-En palabras simplesDespués de todos los reintentos, cuántos casos terminan bien.
+**En palabras simples:** Después de todos los reintentos, cuántos casos terminan bien.
 
 Término técnico*Final pass rate*: casos aprobados al final del verification loop / casos totales.
 
-Qué significa el resultadoAlta con primer intento bajo: hay un defecto que se está tapando con reintentos, y eso es caro. Baja: ni con reintentos se resuelve; hay que escalar o rediseñar.
+**Qué significa el resultado:** Alta con primer intento bajo: hay un defecto que se está tapando con reintentos, y eso es caro. Baja: ni con reintentos se resuelve; hay que escalar o rediseñar.
 
-Para qué se usaMide la calidad que realmente ve el cliente.
+**Para qué se usa:** Mide la calidad que realmente ve el cliente.
 
-Qué podemos hacer con élMírala junto al parámetro 1. Una brecha grande entre las dos es una oportunidad de ahorro.
+**Qué podemos hacer con él:** Mírala junto al parámetro 1. Una brecha grande entre las dos es una oportunidad de ahorro.
 
-Cómo mejorar el resultadoArreglar la causa del primer intento. Subir el tope de reintentos solo si los datos muestran que el tercer intento sí ayuda, y mejorar el motivo que el grader le devuelve al agente.
+**Cómo mejorar el resultado:** Arreglar la causa del primer intento. Subir el tope de reintentos solo si los datos muestran que el tercer intento sí ayuda, y mejorar el motivo que el grader le devuelve al agente.
 
 **3 · Tasa de escalación escalation rate**
 
-En palabras simplesCuántos casos terminan en manos de una persona porque el agente no pudo.
+**En palabras simples:** Cuántos casos terminan en manos de una persona porque el agente no pudo.
 
 Término técnico*Escalation rate*: casos enviados a revisión humana (*human-in-the-loop*) / casos totales.
 
-Qué significa el resultadoSube: el agente perdió capacidad o están llegando más casos raros. Baja demasiado: cuidado, puede que el revisor esté dejando pasar errores.
+**Qué significa el resultado:** Sube: el agente perdió capacidad o están llegando más casos raros. Baja demasiado: cuidado, puede que el revisor esté dejando pasar errores.
 
-Para qué se usaMide el costo humano y la calidad al mismo tiempo.
+**Para qué se usa:** Mide el costo humano y la calidad al mismo tiempo.
 
-Qué podemos hacer con élMira qué tipos de caso escalan. Si son siempre los mismos, ataca ese tipo.
+**Qué podemos hacer con él:** Mira qué tipos de caso escalan. Si son siempre los mismos, ataca ese tipo.
 
-EjemploEscalan 30 de 2.000 casos (1,5 %); 20 de ellos son contratos con anexos.
+**Ejemplo:** Escalan 30 de 2.000 casos (1,5 %); 20 de ellos son contratos con anexos.
 
-Cómo mejorar el resultadoDarle al agente la herramienta o el dato que falta para ese tipo de caso, escribir instrucciones específicas y definir reglas claras de cuándo escalar.
+**Cómo mejorar el resultado:** Darle al agente la herramienta o el dato que falta para ese tipo de caso, escribir instrucciones específicas y definir reglas claras de cuándo escalar.
 
 **4 · Causa de fallo agrupada failure clustering y Pareto**
 
-En palabras simplesJuntar los fallos por motivo y ordenarlos del que más se repite al que menos.
+**En palabras simples:** Juntar los fallos por motivo y ordenarlos del que más se repite al que menos.
 
 Término técnico*Failure clustering* + análisis de Pareto: agrupar fallos por causa raíz y ordenar por frecuencia e impacto.
 
-Qué significa el resultadoCasi siempre 2 o 3 causas explican la mayoría de los fallos. Esas son tus primeras palancas.
+**Qué significa el resultado:** Casi siempre 2 o 3 causas explican la mayoría de los fallos. Esas son tus primeras palancas.
 
-Para qué se usaDecidir qué arreglar primero, en lugar de arreglar lo que parezca más llamativo.
+**Para qué se usa:** Decidir qué arreglar primero, en lugar de arreglar lo que parezca más llamativo.
 
-Qué podemos hacer con élAtaca la causa de mayor impacto, una sola pieza a la vez (prompt, herramienta o rúbrica).
+**Qué podemos hacer con él:** Ataca la causa de mayor impacto, una sola pieza a la vez (prompt, herramienta o rúbrica).
 
-Cómo mejorar el resultadoQue el grader devuelva el motivo del fallo con etiquetas claras, que el analista agrupe y que una persona revise una muestra de los grupos para confirmar que están bien formados.
+**Cómo mejorar el resultado:** Que el grader devuelva el motivo del fallo con etiquetas claras, que el analista agrupe y que una persona revise una muestra de los grupos para confirmar que están bien formados.
 
 **5 · Fallos por tipo de caso segmentación**
 
-En palabras simplesSeparar los resultados por tipo de caso, porque el promedio puede esconder que un solo tipo falla casi siempre.
+**En palabras simples:** Separar los resultados por tipo de caso, porque el promedio puede esconder que un solo tipo falla casi siempre.
 
 Término técnico*Segmentación*: calcular las métricas por cliente, canal, tipo de documento o tamaño de caso.
 
-Qué significa el resultadoUn 85 % general puede esconder un segmento con 50 %. El promedio engaña.
+**Qué significa el resultado:** Un 85 % general puede esconder un segmento con 50 %. El promedio engaña.
 
-Para qué se usaEncontrar el rincón donde el agente realmente tiene problemas.
+**Para qué se usa:** Encontrar el rincón donde el agente realmente tiene problemas.
 
-Qué podemos hacer con élCorrige ese segmento sin tocar lo que ya funciona.
+**Qué podemos hacer con él:** Corrige ese segmento sin tocar lo que ya funciona.
 
-Cómo mejorar el resultadoInstrucciones y ejemplos propios para ese segmento, una herramienta específica, mandarlo a un modelo más potente o dirigirlo a una persona.
+**Cómo mejorar el resultado:** Instrucciones y ejemplos propios para ese segmento, una herramienta específica, mandarlo a un modelo más potente o dirigirlo a una persona.
 
 **6 · Falsos aprobados y falsos rechazados del grader false approved / false rejected**
 
-En palabras simplesFalso aprobado: el revisor dijo “está bien” y estaba mal. Falso rechazado: dijo “está mal” y estaba bien.
+**En palabras simples:** Falso aprobado: el revisor dijo “está bien” y estaba mal. Falso rechazado: dijo “está mal” y estaba bien.
 
 Término técnico*False approved* y *false rejected*: errores del grader contra una muestra calificada por personas.
 
-Qué significa el resultadoLos falsos aprobados son errores que llegan al cliente. Los falsos rechazados son reintentos y costo que no hacían falta.
+**Qué significa el resultado:** Los falsos aprobados son errores que llegan al cliente. Los falsos rechazados son reintentos y costo que no hacían falta.
 
-Para qué se usaMedir si el revisor es confiable.
+**Para qué se usa:** Medir si el revisor es confiable.
 
-Qué podemos hacer con élSi son altos, repara el grader antes que el agente: sin un buen revisor, todas las demás métricas mienten.
+**Qué podemos hacer con él:** Si son altos, repara el grader antes que el agente: sin un buen revisor, todas las demás métricas mienten.
 
-EjemploEn 120 casos revisados por personas: 10 falsos aprobados y 5 falsos rechazados.
+**Ejemplo:** En 120 casos revisados por personas: 10 falsos aprobados y 5 falsos rechazados.
 
-Cómo mejorar el resultadoCambiar juicios vagos por comparaciones exactas (por ejemplo, contra el ERP), escribir una rúbrica con criterios concretos y ejemplos, usar un modelo revisor más fuerte y recalibrar con casos etiquetados.
+**Cómo mejorar el resultado:** Cambiar juicios vagos por comparaciones exactas (por ejemplo, contra el ERP), escribir una rúbrica con criterios concretos y ejemplos, usar un modelo revisor más fuerte y recalibrar con casos etiquetados.
 
 **7 · Acuerdo grader–humano grader–human agreement**
 
-En palabras simplesQué tan seguido el revisor automático opina lo mismo que una persona.
+**En palabras simples:** Qué tan seguido el revisor automático opina lo mismo que una persona.
 
 Término técnico*Agreement rate*: casos en que grader y humano coinciden / casos revisados por ambos.
 
-Qué significa el resultadoSi baja, no puedes confiar en las demás métricas ni en las decisiones que se tomen con ellas.
+**Qué significa el resultado:** Si baja, no puedes confiar en las demás métricas ni en las decisiones que se tomen con ellas.
 
-Para qué se usaCalibrar la señal de calidad que usa todo el Loop 4.
+**Para qué se usa:** Calibrar la señal de calidad que usa todo el Loop 4.
 
-Qué podemos hacer con élRevisa una muestra cada cierto tiempo y mira los casos donde discrepan: ahí está lo que el revisor no entiende.
+**Qué podemos hacer con él:** Revisa una muestra cada cierto tiempo y mira los casos donde discrepan: ahí está lo que el revisor no entiende.
 
 Ejemplo105 de 120 casos coinciden: 87,5 %.
 
-Cómo mejorar el resultadoAmpliar el número de casos etiquetados por personas, estudiar los desacuerdos, ajustar la rúbrica y agregar los casos difíciles como ejemplos.
+**Cómo mejorar el resultado:** Ampliar el número de casos etiquetados por personas, estudiar los desacuerdos, ajustar la rúbrica y agregar los casos difíciles como ejemplos.
 
 **8 · Resultado real vs. lo que dijo el agente ground truth check**
 
-En palabras simplesComparar lo que el agente dijo que hizo con lo que realmente quedó escrito en el sistema.
+**En palabras simples:** Comparar lo que el agente dijo que hizo con lo que realmente quedó escrito en el sistema.
 
 Término técnico*Ground truth check*: verificación determinista contra el sistema de registro (ERP, CRM).
 
-Qué significa el resultadoSi no coinciden, el agente afirmó algo falso o ejecutó mal una acción.
+**Qué significa el resultado:** Si no coinciden, el agente afirmó algo falso o ejecutó mal una acción.
 
-Para qué se usaEs la señal de calidad más confiable, porque no depende de opiniones.
+**Para qué se usa:** Es la señal de calidad más confiable, porque no depende de opiniones.
 
-Qué podemos hacer con élAutomatiza la comparación para cada caso y manda los desacuerdos a una cola de revisión.
+**Qué podemos hacer con él:** Automatiza la comparación para cada caso y manda los desacuerdos a una cola de revisión.
 
-Cómo mejorar el resultadoQue una herramienta lea el dato del ERP en vez de inferirlo, verificar en código y no permitir que el agente “recuerde” valores por su cuenta.
+**Cómo mejorar el resultado:** Que una herramienta lea el dato del ERP en vez de inferirlo, verificar en código y no permitir que el agente “recuerde” valores por su cuenta.
 
 ### B · Costo: ¿estamos gastando de más?
 
 **9 · Intentos por caso retries per task**
 
-En palabras simplesCuántas vueltas da, en promedio, cada tipo de caso hasta quedar bien.
+**En palabras simples:** Cuántas vueltas da, en promedio, cada tipo de caso hasta quedar bien.
 
 Término técnico*Retries per task* (promedio de intentos por tarea, por tipo de caso).
 
-Qué significa el resultadoMás intentos significa más retrabajo y más costo; un tipo de caso con muchos reintentos suele tener una instrucción ambigua.
+**Qué significa el resultado:** Más intentos significa más retrabajo y más costo; un tipo de caso con muchos reintentos suele tener una instrucción ambigua.
 
-Para qué se usaVer dónde se está pagando por repetir trabajo.
+**Para qué se usa:** Ver dónde se está pagando por repetir trabajo.
 
-Qué podemos hacer con élMide por tipo de caso y revisa los que más reintentan.
+**Qué podemos hacer con él:** Mide por tipo de caso y revisa los que más reintentan.
 
-Cómo mejorar el resultadoQue el feedback del grader sea específico (“falta el campo X”), arreglar la causa raíz del fallo y bajar el tope de reintentos cuando el tercer intento casi nunca ayuda (con datos).
+**Cómo mejorar el resultado:** Que el feedback del grader sea específico (“falta el campo X”), arreglar la causa raíz del fallo y bajar el tope de reintentos cuando el tercer intento casi nunca ayuda (con datos).
 
 **10 · Tokens y costo por tarea cost per task**
 
-En palabras simplesCuánto cuesta resolver un caso, sumando todo: agente, revisor, herramientas y reintentos.
+**En palabras simples:** Cuánto cuesta resolver un caso, sumando todo: agente, revisor, herramientas y reintentos.
 
 Término técnico*Cost per task*: tokens de entrada y salida por modelo × precio, más herramientas y revisión humana.
 
-Qué significa el resultadoMuestra dónde se va el dinero y qué tipo de caso es el más caro.
+**Qué significa el resultado:** Muestra dónde se va el dinero y qué tipo de caso es el más caro.
 
-Para qué se usaDecidir qué optimizar y comprobar que un cambio realmente ahorró.
+**Para qué se usa:** Decidir qué optimizar y comprobar que un cambio realmente ahorró.
 
-Qué podemos hacer con élOrdena por tipo de caso y compara antes y después de cada cambio.
+**Qué podemos hacer con él:** Ordena por tipo de caso y compara antes y después de cada cambio.
 
-EjemploUnos $0,07 por caso: $140 por 2.000 eventos a la semana (cifras hipotéticas).
+**Ejemplo:** Unos $0,07 por caso: $140 por 2.000 eventos a la semana (cifras hipotéticas).
 
-Cómo mejorar el resultadoUsar un modelo pequeño para casos simples, recortar el contexto que se envía, usar caché y reducir reintentos.
+**Cómo mejorar el resultado:** Usar un modelo pequeño para casos simples, recortar el contexto que se envía, usar caché y reducir reintentos.
 
 **11 · Modelo usado según la dificultad routing**
 
-En palabras simplesSi las tareas fáciles las está haciendo el modelo caro, estás pagando de más; si las difíciles las hace el barato, vas a tener fallos.
+**En palabras simples:** Si las tareas fáciles las está haciendo el modelo caro, estás pagando de más; si las difíciles las hace el barato, vas a tener fallos.
 
 Término técnico*Routing* o enrutamiento entre modelos según la complejidad del caso.
 
-Qué significa el resultadoTareas simples con modelo potente: desperdicio. Tareas complejas con modelo débil: calidad baja.
+**Qué significa el resultado:** Tareas simples con modelo potente: desperdicio. Tareas complejas con modelo débil: calidad baja.
 
-Para qué se usaDecidir qué modelo le toca a cada tipo de caso.
+**Para qué se usa:** Decidir qué modelo le toca a cada tipo de caso.
 
-Qué podemos hacer con élPrueba el modelo barato en los casos simples con el dataset de regresión y cámbialo si la calidad no cae más de lo que aceptaste (por ejemplo, 1 punto).
+**Qué podemos hacer con él:** Prueba el modelo barato en los casos simples con el dataset de regresión y cámbialo si la calidad no cae más de lo que aceptaste (por ejemplo, 1 punto).
 
-EjemploUn intento cuesta $0,065 con el modelo potente y $0,011 con el pequeño (cifras hipotéticas): en tareas simples, la diferencia se multiplica por miles de casos.
+**Ejemplo:** Un intento cuesta $0,065 con el modelo potente y $0,011 con el pequeño (cifras hipotéticas): en tareas simples, la diferencia se multiplica por miles de casos.
 
-Cómo mejorar el resultadoCrear un clasificador de dificultad (reglas simples o un modelo pequeño) y definir cuándo se sube al modelo potente.
+**Cómo mejorar el resultado:** Crear un clasificador de dificultad (reglas simples o un modelo pequeño) y definir cuándo se sube al modelo potente.
 
 **12 · Tamaño de las salidas de las herramientas tool output size**
 
-En palabras simplesAlgunas herramientas devuelven textos larguísimos que el modelo tiene que leer completos, y cada palabra se cobra.
+**En palabras simples:** Algunas herramientas devuelven textos larguísimos que el modelo tiene que leer completos, y cada palabra se cobra.
 
 Término técnico*Tool output size*: tokens que devuelve cada herramienta y que entran al contexto.
 
-Qué significa el resultadoSalidas enormes inflan los tokens, el costo y la latencia, y además distraen al modelo.
+**Qué significa el resultado:** Salidas enormes inflan los tokens, el costo y la latencia, y además distraen al modelo.
 
-Para qué se usaEncontrar un ahorro que casi nunca toca la calidad.
+**Para qué se usa:** Encontrar un ahorro que casi nunca toca la calidad.
 
-Qué podemos hacer con élRevisa las herramientas con mayor promedio de tokens devueltos.
+**Qué podemos hacer con él:** Revisa las herramientas con mayor promedio de tokens devueltos.
 
-EjemploUna herramienta que devuelve la ficha completa de un cliente (4.000 tokens) cuando el agente solo necesita tres campos.
+**Ejemplo:** Una herramienta que devuelve la ficha completa de un cliente (4.000 tokens) cuando el agente solo necesita tres campos.
 
-Cómo mejorar el resultadoFiltrar los campos que devuelve, paginar y resumir antes de entregar al agente.
+**Cómo mejorar el resultado:** Filtrar los campos que devuelve, paginar y resumir antes de entregar al agente.
 
 **13 · Costo de las escalaciones human cost**
 
-En palabras simplesCuando interviene una persona, su tiempo también es un costo, y suele ser más caro que el del modelo.
+**En palabras simples:** Cuando interviene una persona, su tiempo también es un costo, y suele ser más caro que el del modelo.
 
 Término técnico*Human cost per escalation*: minutos de revisión × costo de la hora de la persona.
 
-Qué significa el resultadoUna escalación puede costar mucho más que decenas de casos resueltos por el agente.
+**Qué significa el resultado:** Una escalación puede costar mucho más que decenas de casos resueltos por el agente.
 
-Para qué se usaVer el costo total real, no solo la factura del modelo.
+**Para qué se usa:** Ver el costo total real, no solo la factura del modelo.
 
-Qué podemos hacer con élSúmalo al costo por tarea para comparar opciones honestamente.
+**Qué podemos hacer con él:** Súmalo al costo por tarea para comparar opciones honestamente.
 
-EjemploSi una persona gasta 10 minutos y su hora cuesta $12, cada escalación cuesta $2,00; el modelo cuesta $0,07 por caso (cifras hipotéticas).
+**Ejemplo:** Si una persona gasta 10 minutos y su hora cuesta $12, cada escalación cuesta $2,00; el modelo cuesta $0,07 por caso (cifras hipotéticas).
 
-Cómo mejorar el resultadoBajar las escalaciones atacando su causa, y hacer que el agente le entregue a la persona un resumen del caso para que revise en menos tiempo.
+**Cómo mejorar el resultado:** Bajar las escalaciones atacando su causa, y hacer que el agente le entregue a la persona un resumen del caso para que revise en menos tiempo.
 
 ### C · Proceso: ¿cómo trabaja el agente por dentro?
 
 **14 · Pasos y llamadas a herramientas por caso steps per task**
 
-En palabras simplesCuántas vueltas y cuántas herramientas usa el agente para resolver un caso.
+**En palabras simples:** Cuántas vueltas y cuántas herramientas usa el agente para resolver un caso.
 
 Término técnico*Steps per task* y *tool calls per task*: iteraciones del agent loop por ejecución.
 
-Qué significa el resultadoUn caso que da 15 vueltas cuando lo normal son 4 indica un bucle, una herramienta confusa o un agente perdido.
+**Qué significa el resultado:** Un caso que da 15 vueltas cuando lo normal son 4 indica un bucle, una herramienta confusa o un agente perdido.
 
-Para qué se usaDetectar ineficiencia y atascos.
+**Para qué se usa:** Detectar ineficiencia y atascos.
 
-Qué podemos hacer con élLee las trazas de los casos más largos para ver dónde se enredan.
+**Qué podemos hacer con él:** Lee las trazas de los casos más largos para ver dónde se enredan.
 
-EjemploPromedio de 4 pasos; un caso llegó a 15 porque repetía la misma consulta.
+**Ejemplo:** Promedio de 4 pasos; un caso llegó a 15 porque repetía la misma consulta.
 
-Cómo mejorar el resultadoDescribir mejor las herramientas, poner un límite de pasos, pedir un plan en el prompt y quitar las herramientas que no se usan.
+**Cómo mejorar el resultado:** Describir mejor las herramientas, poner un límite de pasos, pedir un plan en el prompt y quitar las herramientas que no se usan.
 
 **15 · Herramienta equivocada o mal usada tool selection errors**
 
-En palabras simplesEl agente elige la herramienta que no era, o la llama con datos incorrectos.
+**En palabras simples:** El agente elige la herramienta que no era, o la llama con datos incorrectos.
 
 Término técnico*Tool selection errors* y errores de argumentos (esquema de entrada inválido).
 
-Qué significa el resultadoLa descripción de la herramienta no es clara, o hay demasiadas herramientas parecidas.
+**Qué significa el resultado:** La descripción de la herramienta no es clara, o hay demasiadas herramientas parecidas.
 
-Para qué se usaSaber si el problema está en las herramientas y no en el modelo.
+**Para qué se usa:** Saber si el problema está en las herramientas y no en el modelo.
 
-Qué podemos hacer con élRevisa qué herramienta se eligió en cada fallo y compárala con la correcta.
+**Qué podemos hacer con él:** Revisa qué herramienta se eligió en cada fallo y compárala con la correcta.
 
-EjemploEl agente consulta “buscar_cliente” cuando debía usar “buscar_contrato”.
+**Ejemplo:** El agente consulta “buscar_cliente” cuando debía usar “buscar_contrato”.
 
-Cómo mejorar el resultadoMejorar los nombres y las descripciones, tener pocas herramientas (de 2 a 5), poner ejemplos de uso y exigir un esquema estricto de argumentos.
+**Cómo mejorar el resultado:** Mejorar los nombres y las descripciones, tener pocas herramientas (de 2 a 5), poner ejemplos de uso y exigir un esquema estricto de argumentos.
 
 **16 · Errores de herramientas tool errors**
 
-En palabras simplesLa herramienta falló por sí sola: se demoró, el sistema externo no respondió o no hubo permiso.
+**En palabras simples:** La herramienta falló por sí sola: se demoró, el sistema externo no respondió o no hubo permiso.
 
 Término técnico*Tool errors*: *timeouts*, errores 5xx, permisos y respuestas inválidas.
 
-Qué significa el resultadoEl defecto no es del modelo sino del sistema externo; arreglarlo es distinto.
+**Qué significa el resultado:** El defecto no es del modelo sino del sistema externo; arreglarlo es distinto.
 
-Para qué se usaNo gastar tiempo cambiando el prompt cuando la causa está en otro lado.
+**Para qué se usa:** No gastar tiempo cambiando el prompt cuando la causa está en otro lado.
 
-Qué podemos hacer con élSepáralos en la clasificación de fallos y avisa al dueño del sistema.
+**Qué podemos hacer con él:** Sepáralos en la clasificación de fallos y avisa al dueño del sistema.
 
-EjemploEl ERP respondió con error 503 en 25 casos entre las 2 y 3 de la tarde.
+**Ejemplo:** El ERP respondió con error 503 en 25 casos entre las 2 y 3 de la tarde.
 
-Cómo mejorar el resultadoReintentos con espera creciente (*backoff*), tiempos máximos claros, mensajes de error entendibles para el agente y alertas al responsable del sistema.
+**Cómo mejorar el resultado:** Reintentos con espera creciente (*backoff*), tiempos máximos claros, mensajes de error entendibles para el agente y alertas al responsable del sistema.
 
 **17 · Casos que chocan con el límite recursion limit hits**
 
-En palabras simplesCuántos casos se cortan porque el agente llegó al tope de vueltas permitido.
+**En palabras simples:** Cuántos casos se cortan porque el agente llegó al tope de vueltas permitido.
 
 Término técnico*Recursion limit* o tope de iteraciones alcanzado.
 
-Qué significa el resultadoSi son muchos, el diseño tiene un bucle; subir el tope solo esconde el problema.
+**Qué significa el resultado:** Si son muchos, el diseño tiene un bucle; subir el tope solo esconde el problema.
 
-Para qué se usaDetectar bucles y casos imposibles.
+**Para qué se usa:** Detectar bucles y casos imposibles.
 
-Qué podemos hacer con élRevisa esas trazas antes de tocar el límite.
+**Qué podemos hacer con él:** Revisa esas trazas antes de tocar el límite.
 
 Ejemplo12 casos de 2.000 se cortaron por límite; en todos el agente repetía la misma búsqueda.
 
-Cómo mejorar el resultadoCorregir la herramienta o la instrucción que causa el bucle, agregar una condición de parada y escalar a una persona al llegar al límite.
+**Cómo mejorar el resultado:** Corregir la herramienta o la instrucción que causa el bucle, agregar una condición de parada y escalar a una persona al llegar al límite.
 
 **18 · Tiempo de respuesta latency**
 
-En palabras simplesCuánto tarda cada caso desde que llega hasta que termina.
+**En palabras simples:** Cuánto tarda cada caso desde que llega hasta que termina.
 
 Término técnico*Latency*, normalmente medida en percentiles (p50 y p95).
 
-Qué significa el resultadoUn p95 alto significa que algunos casos tardan mucho más que el promedio; importa cuando el cliente espera.
+**Qué significa el resultado:** Un p95 alto significa que algunos casos tardan mucho más que el promedio; importa cuando el cliente espera.
 
-Para qué se usaCuidar la experiencia de quien espera la respuesta.
+**Para qué se usa:** Cuidar la experiencia de quien espera la respuesta.
 
-Qué podemos hacer con élMira el p95, no solo el promedio.
+**Qué podemos hacer con él:** Mira el p95, no solo el promedio.
 
 Ejemplop50 de 8 segundos y p95 de 45 segundos: uno de cada 20 clientes espera casi un minuto.
 
-Cómo mejorar el resultadoUsar un modelo más rápido, reducir pasos, ejecutar llamadas en paralelo, mostrar avances al usuario o mover el trabajo a segundo plano.
+**Cómo mejorar el resultado:** Usar un modelo más rápido, reducir pasos, ejecutar llamadas en paralelo, mostrar avances al usuario o mover el trabajo a segundo plano.
 
 ### D · Patrones en los datos: ¿qué tienen en común los casos que fallan?
 
 **19 · Campo o paso que siempre falla fallo sistemático**
 
-En palabras simplesCuando el mismo campo o el mismo paso aparece mal una y otra vez.
+**En palabras simples:** Cuando el mismo campo o el mismo paso aparece mal una y otra vez.
 
-Término técnicoFallo sistemático (*systematic failure*) localizado en un campo o paso.
+**Término técnico:** Fallo sistemático (*systematic failure*) localizado en un campo o paso.
 
-Qué significa el resultadoCasi siempre es un defecto de prompt o de herramienta, no mala suerte.
+**Qué significa el resultado:** Casi siempre es un defecto de prompt o de herramienta, no mala suerte.
 
-Para qué se usaEs el hallazgo más fácil de corregir y suele dar la mayor mejora.
+**Para qué se usa:** Es el hallazgo más fácil de corregir y suele dar la mayor mejora.
 
-Qué podemos hacer con élCorrige esa pieza y mide.
+**Qué podemos hacer con él:** Corrige esa pieza y mide.
 
-Cómo mejorar el resultadoUna instrucción explícita sobre ese campo, un ejemplo, una validación en código y, si hace falta, una herramienta que lo entregue.
+**Cómo mejorar el resultado:** Una instrucción explícita sobre ese campo, un ejemplo, una validación en código y, si hace falta, una herramienta que lo entregue.
 
 **20 · Entradas fuera de lo normal distribution shift o drift**
 
-En palabras simplesLlegan mensajes, formatos o idiomas que antes no llegaban.
+**En palabras simples:** Llegan mensajes, formatos o idiomas que antes no llegaban.
 
 Término técnico*Distribution shift* o *drift*: cambio en la distribución de las entradas.
 
-Qué significa el resultadoEl mundo cambió y el agente fue ajustado para otro mundo.
+**Qué significa el resultado:** El mundo cambió y el agente fue ajustado para otro mundo.
 
-Para qué se usaAnticiparse antes de que las fallas se acumulen.
+**Para qué se usa:** Anticiparse antes de que las fallas se acumulen.
 
-Qué podemos hacer con élCompara los tipos de entrada del lote actual con los de periodos anteriores.
+**Qué podemos hacer con él:** Compara los tipos de entrada del lote actual con los de periodos anteriores.
 
-EjemploDe repente 15 % de los mensajes llegan con audios transcritos; antes eran casi cero.
+**Ejemplo:** De repente 15 % de los mensajes llegan con audios transcritos; antes eran casi cero.
 
-Cómo mejorar el resultadoAgregar esos casos al dataset de regresión, ajustar las instrucciones y crear una ruta propia para ese tipo de entrada.
+**Cómo mejorar el resultado:** Agregar esos casos al dataset de regresión, ajustar las instrucciones y crear una ruta propia para ese tipo de entrada.
 
 **21 · Horas o días con más fallos patrón temporal**
 
-En palabras simplesLos errores se concentran en ciertas horas o días.
+**En palabras simples:** Los errores se concentran en ciertas horas o días.
 
 Término técnico*Temporal pattern*: correlación de fallos con hora, día o periodo.
 
-Qué significa el resultadoSuele apuntar a una dependencia externa que se cae a esas horas, o a picos de carga.
+**Qué significa el resultado:** Suele apuntar a una dependencia externa que se cae a esas horas, o a picos de carga.
 
-Para qué se usaEncontrar causas que el agente no controla.
+**Para qué se usa:** Encontrar causas que el agente no controla.
 
-Qué podemos hacer con élCruza los fallos con la hora y con los errores de herramientas (parámetro 16).
+**Qué podemos hacer con él:** Cruza los fallos con la hora y con los errores de herramientas (parámetro 16).
 
-EjemploLos fallos suben los lunes entre 8 y 9 de la mañana, cuando el ERP hace respaldos.
+**Ejemplo:** Los fallos suben los lunes entre 8 y 9 de la mañana, cuando el ERP hace respaldos.
 
-Cómo mejorar el resultadoReintentos con espera, mover tareas programadas a otra hora o coordinar con el equipo del sistema externo.
+**Cómo mejorar el resultado:** Reintentos con espera, mover tareas programadas a otra hora o coordinar con el equipo del sistema externo.
 
 **22 · Cambios tras una versión regresión**
 
-En palabras simplesAparecen fallos justo después de cambiar el prompt, una herramienta o el modelo.
+**En palabras simples:** Aparecen fallos justo después de cambiar el prompt, una herramienta o el modelo.
 
 Término técnico*Regression*: empeoramiento de una métrica asociado a una nueva versión (`version_agente`).
 
-Qué significa el resultadoEl último cambio probablemente rompió algo.
+**Qué significa el resultado:** El último cambio probablemente rompió algo.
 
-Para qué se usaDecidir si hay que volver atrás.
+**Para qué se usa:** Decidir si hay que volver atrás.
 
-Qué podemos hacer con élCompara las versiones sobre las mismas métricas.
+**Qué podemos hacer con él:** Compara las versiones sobre las mismas métricas.
 
-EjemploEl primer intento pasó de 85 % a 79 % el día después de cambiar el prompt.
+**Ejemplo:** El primer intento pasó de 85 % a 79 % el día después de cambiar el prompt.
 
-Cómo mejorar el resultadoGuardar la versión en cada traza, tener rollback listo, activar cambios poco a poco (*canary*) y mantener un dataset de regresión.
+**Cómo mejorar el resultado:** Guardar la versión en cada traza, tener rollback listo, activar cambios poco a poco (*canary*) y mantener un dataset de regresión.
 
 ### E · Señales de usuarios: lo que el revisor no vio
 
 **23 · Feedback de usuarios y correcciones manuales user feedback y edits**
 
-En palabras simplesCuando una persona corrige lo que hizo el agente, o dice que estuvo mal.
+**En palabras simples:** Cuando una persona corrige lo que hizo el agente, o dice que estuvo mal.
 
 Término técnico*User feedback* (pulgar arriba o abajo, comentarios) y *manual edits*.
 
-Qué significa el resultadoEs una señal real de error, a veces de uno que el grader dio por bueno.
+**Qué significa el resultado:** Es una señal real de error, a veces de uno que el grader dio por bueno.
 
-Para qué se usaDescubrir lo que el revisor automático no ve.
+**Para qué se usa:** Descubrir lo que el revisor automático no ve.
 
-Qué podemos hacer con élCompara estas correcciones con las notas del grader: los casos donde discrepan son oro.
+**Qué podemos hacer con él:** Compara estas correcciones con las notas del grader: los casos donde discrepan son oro.
 
-EjemploEl grader aprobó una respuesta, pero el usuario cambió el valor del anticipo.
+**Ejemplo:** El grader aprobó una respuesta, pero el usuario cambió el valor del anticipo.
 
-Cómo mejorar el resultadoFacilitar el botón de feedback, guardar qué corrigió la persona y convertir esas correcciones en casos del dataset.
+**Cómo mejorar el resultado:** Facilitar el botón de feedback, guardar qué corrigió la persona y convertir esas correcciones en casos del dataset.
 
 **24 · Reclamos y casos reabiertos customer complaints y reopens**
 
-En palabras simplesCasos que el cliente reclamó o que se volvieron a abrir después de darlos por cerrados.
+**En palabras simples:** Casos que el cliente reclamó o que se volvieron a abrir después de darlos por cerrados.
 
 Término técnico*Complaints* y *reopened cases*: fallos que pasaron todos los filtros.
 
-Qué significa el resultadoSon los errores más costosos: pasaron al agente, al revisor y llegaron al cliente.
+**Qué significa el resultado:** Son los errores más costosos: pasaron al agente, al revisor y llegaron al cliente.
 
-Para qué se usaEntender qué se le escapa a todo el sistema.
+**Para qué se usa:** Entender qué se le escapa a todo el sistema.
 
-Qué podemos hacer con élRevisa la traza de cada reclamo y pregunta por qué el grader no lo detectó.
+**Qué podemos hacer con él:** Revisa la traza de cada reclamo y pregunta por qué el grader no lo detectó.
 
-EjemploUn cliente reclama una cotización con un valor equivocado que el grader había aprobado.
+**Ejemplo:** Un cliente reclama una cotización con un valor equivocado que el grader había aprobado.
 
-Cómo mejorar el resultadoAgregar cada reclamo como caso al dataset, mejorar la rúbrica y añadir una verificación en código para ese tipo de error.
+**Cómo mejorar el resultado:** Agregar cada reclamo como caso al dataset, mejorar la rúbrica y añadir una verificación en código para ese tipo de error.
 
 ### F · Salud del propio ciclo de mejora
 
 **25 · Mejora entre versiones version-over-version lift**
 
-En palabras simplesCuánto mejoró la versión nueva respecto a la anterior.
+**En palabras simples:** Cuánto mejoró la versión nueva respecto a la anterior.
 
 Término técnico*Version-over-version lift*: diferencia de una métrica entre versiones, en el mismo dataset y en producción.
 
-Qué significa el resultadoSi es positiva y estable, el ciclo funciona; si es cero o negativa, los cambios no ayudan.
+**Qué significa el resultado:** Si es positiva y estable, el ciclo funciona; si es cero o negativa, los cambios no ayudan.
 
-Para qué se usaComprobar que el Loop 4 realmente mejora el sistema.
+**Para qué se usa:** Comprobar que el Loop 4 realmente mejora el sistema.
 
-Qué podemos hacer con élRegistra cada cambio con su antes y su después.
+**Qué podemos hacer con él:** Registra cada cambio con su antes y su después.
 
-Cómo mejorar el resultadoCambiar una sola pieza por versión, usar el mismo dataset de comparación y aumentar el tamaño de la muestra.
+**Cómo mejorar el resultado:** Cambiar una sola pieza por versión, usar el mismo dataset de comparación y aumentar el tamaño de la muestra.
 
 **26 · Cobertura del análisis coverage**
 
-En palabras simplesQué parte de las trazas realmente se analizó.
+**En palabras simples:** Qué parte de las trazas realmente se analizó.
 
 Término técnico*Coverage*: trazas analizadas / trazas totales.
 
-Qué significa el resultadoSi es muy baja, puedes estar ignorando problemas que están en lo que no miraste.
+**Qué significa el resultado:** Si es muy baja, puedes estar ignorando problemas que están en lo que no miraste.
 
-Para qué se usaSaber qué tan confiable es el hallazgo.
+**Para qué se usa:** Saber qué tan confiable es el hallazgo.
 
-Qué podemos hacer con élPrioriza analizar todos los fallos y una muestra de los aciertos.
+**Qué podemos hacer con él:** Prioriza analizar todos los fallos y una muestra de los aciertos.
 
-EjemploSe analizaron 400 de 2.000 trazas (20 %), pero las 400 se eligieron al azar.
+**Ejemplo:** Se analizaron 400 de 2.000 trazas (20 %), pero las 400 se eligieron al azar.
 
-Cómo mejorar el resultadoMuestreo que priorice fallos, casos caros y escalaciones; presupuesto de análisis suficiente.
+**Cómo mejorar el resultado:** Muestreo que priorice fallos, casos caros y escalaciones; presupuesto de análisis suficiente.
 
 **27 · Tamaño de muestra por patrón sample size**
 
-En palabras simplesCuántos casos respaldan cada hallazgo.
+**En palabras simples:** Cuántos casos respaldan cada hallazgo.
 
 Término técnico*Sample size* por patrón; umbral mínimo antes de actuar (*minimum support*).
 
-Qué significa el resultadoCon 2 o 3 casos es una anécdota, no un patrón; actuar con tan poco es cambiar el sistema por ruido.
+**Qué significa el resultado:** Con 2 o 3 casos es una anécdota, no un patrón; actuar con tan poco es cambiar el sistema por ruido.
 
-Para qué se usaEvitar sobreajustar a casos sueltos.
+**Para qué se usa:** Evitar sobreajustar a casos sueltos.
 
-Qué podemos hacer con élDefine un mínimo (por ejemplo, 20 casos o el 1 % del lote) y respétalo.
+**Qué podemos hacer con él:** Define un mínimo (por ejemplo, 20 casos o el 1 % del lote) y respétalo.
 
-EjemploUn patrón aparece en 3 casos de 100: se anota y se espera al siguiente lote.
+**Ejemplo:** Un patrón aparece en 3 casos de 100: se anota y se espera al siguiente lote.
 
-Cómo mejorar el resultadoEsperar más trazas, juntar varios lotes o buscar casos parecidos en lotes anteriores.
+**Cómo mejorar el resultado:** Esperar más trazas, juntar varios lotes o buscar casos parecidos en lotes anteriores.
 
 **28 · Datos personales en las trazas PII**
 
-En palabras simplesLas trazas pueden traer nombres, teléfonos y correos de clientes que el analista no necesita.
+**En palabras simples:** Las trazas pueden traer nombres, teléfonos y correos de clientes que el analista no necesita.
 
 Término técnico*PII* (*personally identifiable information*) en trazas.
 
-Qué significa el resultadoSi el analista ve datos personales hay riesgo de privacidad y de incumplir normas de protección de datos.
+**Qué significa el resultado:** Si el analista ve datos personales hay riesgo de privacidad y de incumplir normas de protección de datos.
 
-Para qué se usaCuidar a los clientes y a tu empresa.
+**Para qué se usa:** Cuidar a los clientes y a tu empresa.
 
-Qué podemos hacer con élRevisa qué campos de la traza contienen datos personales antes de analizarla.
+**Qué podemos hacer con él:** Revisa qué campos de la traza contienen datos personales antes de analizarla.
 
-EjemploUna traza guarda el teléfono completo del cliente.
+**Ejemplo:** Una traza guarda el teléfono completo del cliente.
 
-Cómo mejorar el resultadoReemplazar los datos por marcas antes del análisis, dar al analista acceso de solo lectura y limitar el tiempo que se guardan las trazas.
+**Cómo mejorar el resultado:** Reemplazar los datos por marcas antes del análisis, dar al analista acceso de solo lectura y limitar el tiempo que se guardan las trazas.
 
 ### Cómo se convierten en decisiones
 
@@ -1707,9 +1707,9 @@ Un grupo de agentes puede compartir el revisor, el disparador y el analista, sin
 
 ### La regla en una frase
 
-En palabras simplesSe puede compartir casi todo lo que está alrededor del trabajo (el revisor, el disparador, el analista). Lo que no se comparte es el trabajo en sí, y el que hace no debe ser el que se califica.
+**En palabras simples:** Se puede compartir casi todo lo que está alrededor del trabajo (el revisor, el disparador, el analista). Lo que no se comparte es el trabajo en sí, y el que hace no debe ser el que se califica.
 
-Término técnicoComponentes compartidos (*shared components*) con separación de roles: el agente ejecutor es propio de cada agente, y el revisor, el receptor de eventos y el analista pueden ser multiagente si las trazas están etiquetadas por agente y versión.
+**Término técnico:** Componentes compartidos (*shared components*) con separación de roles: el agente ejecutor es propio de cada agente, y el revisor, el receptor de eventos y el analista pueden ser multiagente si las trazas están etiquetadas por agente y versión.
 
 ### Qué se comparte y qué no, loop por loop
 
@@ -1755,9 +1755,9 @@ Término técnicoComponentes compartidos (*shared components*) con separación d
 
 ### Cómo compartir ayuda a optimizar costos: calcularlo con las trazas
 
-En palabras simplesCada vez que corre el analista paga un costo fijo (preparar el análisis, escribir el informe, el tiempo de una persona que lo revisa) y un costo variable que crece con la cantidad de trazas. Compartir un analista entre varios agentes paga el costo fijo una sola vez en vez de varias. El variable no cambia, porque las trazas son las mismas.
+**En palabras simples:** Cada vez que corre el analista paga un costo fijo (preparar el análisis, escribir el informe, el tiempo de una persona que lo revisa) y un costo variable que crece con la cantidad de trazas. Compartir un analista entre varios agentes paga el costo fijo una sola vez en vez de varias. El variable no cambia, porque las trazas son las mismas.
 
-Término técnicoCosto por ciclo = costo fijo por corrida + costo variable por traza × número de trazas. El ahorro de compartir es (n − 1) × costo fijo, menos lo que cueste la revisión humana más larga de un informe más grande.
+**Término técnico:** Costo por ciclo = costo fijo por corrida + costo variable por traza × número de trazas. El ahorro de compartir es (n − 1) × costo fijo, menos lo que cueste la revisión humana más larga de un informe más grande.
 
 #### Ejemplo hipotético: tres agentes, 700 trazas por semana cada uno
 
@@ -1773,9 +1773,9 @@ El ahorro es $10,00 por semana, cerca de 38 %. Sale de tres cosas: dos corridas 
 
 ### La traza cuando varios agentes comparten componentes
 
-En palabras simplesSi varios agentes comparten el mismo Loop 4, todos mandan sus trazas a un mismo sistema. Es una vista global de la arquitectura, que sirve para analizar, comparar y mejorar el conjunto. Pero la traza global no reemplaza a la de cada agente: va por encima de ellas.
+**En palabras simples:** Si varios agentes comparten el mismo Loop 4, todos mandan sus trazas a un mismo sistema. Es una vista global de la arquitectura, que sirve para analizar, comparar y mejorar el conjunto. Pero la traza global no reemplaza a la de cada agente: va por encima de ellas.
 
-Término técnicoTrazas jerárquicas (*parent–child traces*): una traza raíz por caso, de punta a punta, con trazas hijas por agente, unidas por un identificador común (`caso_id` o `thread_id`), y con etiquetas de agente y de versión.
+**Término técnico:** Trazas jerárquicas (*parent–child traces*): una traza raíz por caso, de punta a punta, con trazas hijas por agente, unidas por un identificador común (`caso_id` o `thread_id`), y con etiquetas de agente y de versión.
 
 #### Cómo se ve un caso que pasa por varios agentes
 
@@ -1839,7 +1839,7 @@ Si solo tienes la vista global, no sabes a quién corregir. Si solo tienes la in
 
 ### Riesgo: que los agentes se parezcan demasiado
 
-En palabras simplesCompartir el Loop 4 no hace que los agentes den el mismo resultado: cada uno conserva su prompt, su tarea y su respuesta. Lo que se vuelve común es la vara con que se mide. El riesgo está en cómo se aplican los cambios.
+**En palabras simples:** Compartir el Loop 4 no hace que los agentes den el mismo resultado: cada uno conserva su prompt, su tarea y su respuesta. Lo que se vuelve común es la vara con que se mide. El riesgo está en cómo se aplican los cambios.
 
 | Riesgo | Qué pasa | Cómo evitarlo |
 |---|---|---|
@@ -1852,7 +1852,7 @@ Los cambios compartidos se prueban contra los casos de cada agente que afectan y
 
 ### Piezas compartidas y piezas propias
 
-En palabras simplesUn loop es un conjunto de piezas, y cada pieza puede ser compartida o propia. Dos agentes pueden compartir el mismo Loop 2 y tener, aun así, distinto tope de reintentos o distinta rúbrica.
+**En palabras simples:** Un loop es un conjunto de piezas, y cada pieza puede ser compartida o propia. Dos agentes pueden compartir el mismo Loop 2 y tener, aun así, distinto tope de reintentos o distinta rúbrica.
 
 | Pieza del Loop 2 | Agente A (contratos) | Agente B (cotizaciones) | Agente C (correos) |
 |---|---|---|---|
@@ -1921,9 +1921,9 @@ Tres agentes usan la herramienta compartida `buscar_cliente`, que devuelve la fi
 
 ### El arnés compartido: qué es, qué beneficios da y cómo optimiza los procesos
 
-En palabras simplesEs la parte común de la configuración que varios agentes usan juntos: las mismas herramientas, el mismo revisor, la misma política de modelos. Cada agente le suma encima lo suyo. Los loops son los procesos que mantienen y mejoran ese arnés; el Loop 4 mejora una pieza común y todos los agentes que la usan se benefician.
+**En palabras simples:** Es la parte común de la configuración que varios agentes usan juntos: las mismas herramientas, el mismo revisor, la misma política de modelos. Cada agente le suma encima lo suyo. Los loops son los procesos que mantienen y mejoran ese arnés; el Loop 4 mejora una pieza común y todos los agentes que la usan se benefician.
 
-Término técnicoArnés compartido (*shared harness*) con herencia de configuración (*configuration inheritance*): una capa común versionada más una capa de excepciones por agente.
+**Término técnico:** Arnés compartido (*shared harness*) con herencia de configuración (*configuration inheritance*): una capa común versionada más una capa de excepciones por agente.
 
 #### Qué piezas del arnés se pueden compartir
 

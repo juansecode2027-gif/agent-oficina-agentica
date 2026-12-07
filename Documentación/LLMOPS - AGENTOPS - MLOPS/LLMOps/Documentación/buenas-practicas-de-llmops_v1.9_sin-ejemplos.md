@@ -160,51 +160,51 @@ Si un agente tuviera que usar estas prácticas (por ejemplo, el revisor con LLM 
 
       **Por qué:** Sin una definición de éxito no puedes evaluar ni saber si el sistema funciona.
 
-      **Dónde se guarda:** [📍 Documentación del equipo] [📍 LangSmith / Langfuse] <br>Ficha del proyecto con entradas, salidas y criterio de éxito; ese criterio se vuelve el dataset y los evaluadores.
+      **Dónde se guarda:** [📍 Documentación del equipo] [📍 LangSmith / Langfuse] — Ficha del proyecto con entradas, salidas y criterio de éxito; ese criterio se vuelve el dataset y los evaluadores.
 
-      **Memoria:** [🧠 Semántica] [🧠 Procedimental] <br>Qué es y por qué → semántica. Cómo se verifica → una regla fija del escáner (un procedimiento que siempre se ejecuta igual).
+      **Memoria:** [🧠 Semántica] [🧠 Procedimental] — Qué es y por qué → semántica. Cómo se verifica → una regla fija del escáner (un procedimiento que siempre se ejecuta igual).
 2. [Recomendada] **Empieza simple (cadena antes que agente).** Si un flujo fijo de pasos (*chain*) resuelve el problema, no montes un agente (*agent*) autónomo. Úsalo solo cuando el camino cambia según el caso.
 
       **Por qué:** Los agentes son más caros, lentos e impredecibles; empezar simple reduce errores. Hay casos que sí exigen agente.
 
-      **Dónde se guarda:** [📍 Código (repositorio)] <br>Es una decisión de arquitectura: queda en la estructura del código.
+      **Dónde se guarda:** [📍 Código (repositorio)] — Es una decisión de arquitectura: queda en la estructura del código.
 
-      **Memoria:** [🧠 Semántica] [🧠 Episódica] <br>Qué es y por qué → semántica. Cómo se verifica → una confirmación humana fechada y con vencimiento.
+      **Memoria:** [🧠 Semántica] [🧠 Episódica] — Qué es y por qué → semántica. Cómo se verifica → una confirmación humana fechada y con vencimiento.
 3. [Obligatoria] **Separa la lógica del prompt.** El prompt es configuración, no va dentro del código. Va en archivos o en un *prompt registry* (LangSmith Hub, Langfuse Prompts).
 
       **Por qué:** Sin esto no puedes versionar, evaluar ni ajustar el prompt sin volver a desplegar el código.
 
-      **Dónde se guarda:** [📍 Prompt registry] <br>LangSmith Hub o Langfuse Prompts; como mínimo, archivos `.txt`/`.yaml` separados en el repositorio.
+      **Dónde se guarda:** [📍 Prompt registry] — LangSmith Hub o Langfuse Prompts; como mínimo, archivos `.txt`/`.yaml` separados en el repositorio.
 
-      **Memoria:** [🧠 Semántica] [🧠 Procedimental] <br>Qué es y por qué → semántica. Cómo se verifica → una regla fija del escáner (un procedimiento que siempre se ejecuta igual).
+      **Memoria:** [🧠 Semántica] [🧠 Procedimental] — Qué es y por qué → semántica. Cómo se verifica → una regla fija del escáner (un procedimiento que siempre se ejecuta igual).
 4. [Recomendada] **Diseña con estado explícito.** Define qué datos viajan entre nodos.
 
       **Por qué:** Evita que los datos se pierdan o mezclen entre pasos. Imprescindible en flujos largos; irrelevante en una llamada única.
 
-      **Dónde se guarda:** [📍 Grafo de LangGraph] <br>La clase `State` (TypedDict o Pydantic) del grafo.
+      **Dónde se guarda:** [📍 Grafo de LangGraph] — La clase `State` (TypedDict o Pydantic) del grafo.
 
-      **Memoria:** [🧠 Semántica] [🧠 Procedimental] <br>Qué es y por qué → semántica. Cómo se verifica → una regla fija del escáner (un procedimiento que siempre se ejecuta igual).
+      **Memoria:** [🧠 Semántica] [🧠 Procedimental] — Qué es y por qué → semántica. Cómo se verifica → una regla fija del escáner (un procedimiento que siempre se ejecuta igual).
 5. [Obligatoria] **Pide salidas estructuradas.** Exige JSON validado con esquema (*structured output*, Pydantic) en lugar de texto libre.
 
       **Por qué:** El texto libre rompe la integración con otros sistemas; un JSON validado es lo que permite automatizar.
 
-      **Dónde se guarda:** [📍 Código (repositorio)] <br>Esquemas Pydantic usados con `with_structured_output`.
+      **Dónde se guarda:** [📍 Código (repositorio)] — Esquemas Pydantic usados con `with_structured_output`.
 
-      **Memoria:** [🧠 Semántica] [🧠 Procedimental] <br>Qué es y por qué → semántica. Cómo se verifica → una regla fija del escáner (un procedimiento que siempre se ejecuta igual).
+      **Memoria:** [🧠 Semántica] [🧠 Procedimental] — Qué es y por qué → semántica. Cómo se verifica → una regla fija del escáner (un procedimiento que siempre se ejecuta igual).
 6. [Recomendada] **Que cada pieza haga una sola cosa.** Un nodo clasifica, otro busca, otro redacta: así se prueba y depura por separado.
 
       **Por qué:** Facilita probar y depurar; en sistemas pequeños una pieza puede hacer varias cosas sin problema.
 
-      **Dónde se guarda:** [📍 Código (repositorio)] [📍 Grafo de LangGraph] <br>Cada responsabilidad es un nodo o una función distinta.
+      **Dónde se guarda:** [📍 Código (repositorio)] [📍 Grafo de LangGraph] — Cada responsabilidad es un nodo o una función distinta.
 
-      **Memoria:** [🧠 Semántica] [🧠 Episódica] <br>Qué es y por qué → semántica. Cómo se verifica → una confirmación humana fechada y con vencimiento.
+      **Memoria:** [🧠 Semántica] [🧠 Episódica] — Qué es y por qué → semántica. Cómo se verifica → una confirmación humana fechada y con vencimiento.
 7. [Según el proyecto] **Abstrae al proveedor.** Cambiar de OpenAI a Anthropic debe ser cambiar una línea (*model-agnostic*).
 
       **Por qué:** Solo vale la pena si prevés cambiar de proveedor o usar varios; si no, es complejidad extra.
 
-      **Dónde se guarda:** [📍 Código (repositorio)] <br>Configuración del modelo (`init_chat_model`) leída de un archivo de config o variable de entorno.
+      **Dónde se guarda:** [📍 Código (repositorio)] — Configuración del modelo (`init_chat_model`) leída de un archivo de config o variable de entorno.
 
-      **Memoria:** [🧠 Semántica] [🧠 Procedimental] <br>Qué es y por qué → semántica. Cómo se verifica → una regla fija del escáner (un procedimiento que siempre se ejecuta igual).
+      **Memoria:** [🧠 Semántica] [🧠 Procedimental] — Qué es y por qué → semántica. Cómo se verifica → una regla fija del escáner (un procedimiento que siempre se ejecuta igual).
 
 <a id="p1s5"></a>
 
@@ -216,44 +216,44 @@ Ingeniería de prompts (*prompt engineering*) y gestión de prompts (*prompt man
 
       **Por qué:** Si algo empeora necesitas saber qué cambió y volver atrás rápido.
 
-      **Dónde se guarda:** [📍 Prompt registry] <br>El historial de versiones del prompt en LangSmith Hub o Langfuse Prompts (o el historial de git si son archivos).
+      **Dónde se guarda:** [📍 Prompt registry] — El historial de versiones del prompt en LangSmith Hub o Langfuse Prompts (o el historial de git si son archivos).
 
-      **Memoria:** [🧠 Semántica] [🧠 Episódica] <br>Qué es y por qué → semántica. Cómo se verifica → eventos con fecha en LangSmith o Langfuse: experiments, trazas, versiones de prompt.
+      **Memoria:** [🧠 Semántica] [🧠 Episódica] — Qué es y por qué → semántica. Cómo se verifica → eventos con fecha en LangSmith o Langfuse: experiments, trazas, versiones de prompt.
 2. [Recomendada] **Etiqueta los entornos.** La misma versión pasa por `dev`, `staging` y `production` (*labels*). Nada llega a producción sin evaluación.
 
       **Por qué:** Protege producción de cambios sin probar; con un solo desarrollador puede bastar un versionado simple.
 
-      **Dónde se guarda:** [📍 Prompt registry] <br>Las etiquetas `production`/`staging` del prompt registry; el código pide la etiqueta, no una versión fija.
+      **Dónde se guarda:** [📍 Prompt registry] — Las etiquetas `production`/`staging` del prompt registry; el código pide la etiqueta, no una versión fija.
 
-      **Memoria:** [🧠 Semántica] [🧠 Episódica] <br>Qué es y por qué → semántica. Cómo se verifica → eventos con fecha en LangSmith o Langfuse: experiments, trazas, versiones de prompt.
+      **Memoria:** [🧠 Semántica] [🧠 Episódica] — Qué es y por qué → semántica. Cómo se verifica → eventos con fecha en LangSmith o Langfuse: experiments, trazas, versiones de prompt.
 3. [Recomendada] **Usa plantillas con variables.** `{variable}` en vez de concatenar textos (*prompt templates*).
 
       **Por qué:** Evita errores de concatenación y permite probar el mismo prompt con datos distintos.
 
-      **Dónde se guarda:** [📍 Prompt registry] <br>La plantilla con sus variables vive en el registry; el código solo pasa los valores.
+      **Dónde se guarda:** [📍 Prompt registry] — La plantilla con sus variables vive en el registry; el código solo pasa los valores.
 
-      **Memoria:** [🧠 Semántica] [🧠 Episódica] <br>Qué es y por qué → semántica. Cómo se verifica → eventos con fecha en LangSmith o Langfuse: experiments, trazas, versiones de prompt.
+      **Memoria:** [🧠 Semántica] [🧠 Episódica] — Qué es y por qué → semántica. Cómo se verifica → eventos con fecha en LangSmith o Langfuse: experiments, trazas, versiones de prompt.
 4. [Recomendada] **Da ejemplos dentro del prompt (*few-shot*).** Dos o tres ejemplos buenos enseñan el formato mejor que diez líneas de instrucciones.
 
       **Por qué:** Es la forma más barata de mejorar formato y precisión; no hace falta si el modelo ya acierta.
 
-      **Dónde se guarda:** [📍 Prompt registry] <br>Dentro del mismo prompt (o en un dataset de ejemplos que el prompt consulta).
+      **Dónde se guarda:** [📍 Prompt registry] — Dentro del mismo prompt (o en un dataset de ejemplos que el prompt consulta).
 
-      **Memoria:** [🧠 Semántica] [🧠 Episódica] <br>Qué es y por qué → semántica. Cómo se verifica → una confirmación humana fechada y con vencimiento.
+      **Memoria:** [🧠 Semántica] [🧠 Episódica] — Qué es y por qué → semántica. Cómo se verifica → una confirmación humana fechada y con vencimiento.
 5. [Recomendada] **Separa instrucciones de datos.** Delimita el contenido del usuario con etiquetas (`<mensaje>...</mensaje>`) para que el modelo no confunda datos con órdenes.
 
       **Por qué:** Es la primera barrera contra el prompt injection y la confusión de datos con órdenes, y cuesta casi nada.
 
-      **Dónde se guarda:** [📍 Prompt registry] <br>Dentro del prompt (etiquetas delimitadoras).
+      **Dónde se guarda:** [📍 Prompt registry] — Dentro del prompt (etiquetas delimitadoras).
 
-      **Memoria:** [🧠 Semántica] [🧠 Episódica] <br>Qué es y por qué → semántica. Cómo se verifica → eventos con fecha en LangSmith o Langfuse: experiments, trazas, versiones de prompt.
+      **Memoria:** [🧠 Semántica] [🧠 Episódica] — Qué es y por qué → semántica. Cómo se verifica → eventos con fecha en LangSmith o Langfuse: experiments, trazas, versiones de prompt.
 6. [Recomendada] **Documenta el porqué de cada regla.** El modelo obedece mejor y el equipo entiende el prompt.
 
       **Por qué:** Mejora la obediencia del modelo y el mantenimiento, pero no bloquea el funcionamiento.
 
-      **Dónde se guarda:** [📍 Prompt registry] [📍 Documentación del equipo] <br>Comentarios o la descripción de la versión en el registry, y decisiones de fondo en la documentación.
+      **Dónde se guarda:** [📍 Prompt registry] [📍 Documentación del equipo] — Comentarios o la descripción de la versión en el registry, y decisiones de fondo en la documentación.
 
-      **Memoria:** [🧠 Semántica] [🧠 Episódica] <br>Qué es y por qué → semántica. Cómo se verifica → una confirmación humana fechada y con vencimiento.
+      **Memoria:** [🧠 Semántica] [🧠 Episódica] — Qué es y por qué → semántica. Cómo se verifica → una confirmación humana fechada y con vencimiento.
 
 <a id="p1s6"></a>
 
@@ -265,65 +265,65 @@ El corazón de LLMOps: sin evaluación, cada cambio se decide «a ojo».
 
       **Por qué:** Es la única forma objetiva de saber si un cambio mejora o empeora el sistema. Bastan 20 o 30 casos para empezar.
 
-      **Dónde se guarda:** [📍 LangSmith / Langfuse] <br>*Datasets* de LangSmith o Langfuse.
+      **Dónde se guarda:** [📍 LangSmith / Langfuse] — *Datasets* de LangSmith o Langfuse.
 
-      **Memoria:** [🧠 Semántica] [🧠 Episódica] <br>Qué es y por qué → semántica. Cómo se verifica → eventos con fecha en LangSmith o Langfuse: experiments, trazas, versiones de prompt.
+      **Memoria:** [🧠 Semántica] [🧠 Episódica] — Qué es y por qué → semántica. Cómo se verifica → eventos con fecha en LangSmith o Langfuse: experiments, trazas, versiones de prompt.
 2. [Recomendada] **Incluye casos difíciles (*edge cases*).** Mensajes ambiguos, groserías, otro idioma, datos incompletos, intentos de manipulación.
 
       **Por qué:** Los errores graves están en los casos raros; un dataset solo de casos fáciles da falsa confianza.
 
-      **Dónde se guarda:** [📍 LangSmith / Langfuse] <br>El mismo dataset, idealmente marcado con una etiqueta `edge_case`.
+      **Dónde se guarda:** [📍 LangSmith / Langfuse] — El mismo dataset, idealmente marcado con una etiqueta `edge_case`.
 
-      **Memoria:** [🧠 Semántica] [🧠 Episódica] <br>Qué es y por qué → semántica. Cómo se verifica → eventos con fecha en LangSmith o Langfuse: experiments, trazas, versiones de prompt.
+      **Memoria:** [🧠 Semántica] [🧠 Episódica] — Qué es y por qué → semántica. Cómo se verifica → eventos con fecha en LangSmith o Langfuse: experiments, trazas, versiones de prompt.
 3. [Recomendada] **Combina tipos de evaluador.** *Heurísticos* (reglas de código), *LLM-as-a-judge* (otro modelo califica con rúbrica) y *humanos* (muestra manual).
 
       **Por qué:** Cada evaluador detecta lo que otro no ve; al inicio pueden bastar heurísticos y revisión humana.
 
-      **Dónde se guarda:** [📍 LangSmith / Langfuse] [📍 Código (repositorio)] <br>Los evaluadores heurísticos son funciones en código; el juez es un prompt; la revisión humana usa *annotation queues*.
+      **Dónde se guarda:** [📍 LangSmith / Langfuse] [📍 Código (repositorio)] — Los evaluadores heurísticos son funciones en código; el juez es un prompt; la revisión humana usa *annotation queues*.
 
-      **Memoria:** [🧠 Semántica] [🧠 Episódica] <br>Qué es y por qué → semántica. Cómo se verifica → eventos con fecha en LangSmith o Langfuse: experiments, trazas, versiones de prompt.
+      **Memoria:** [🧠 Semántica] [🧠 Episódica] — Qué es y por qué → semántica. Cómo se verifica → eventos con fecha en LangSmith o Langfuse: experiments, trazas, versiones de prompt.
 4. [Recomendada] **Usa rúbricas concretas.** «¿Extrajo el presupuesto correcto? sí/no» en lugar de «¿es buena la respuesta?». Las métricas binarias son más fiables.
 
       **Por qué:** Las preguntas vagas dan notas inconsistentes; las binarias son repetibles.
 
-      **Dónde se guarda:** [📍 LangSmith / Langfuse] [📍 Prompt registry] <br>La rúbrica es el prompt del juez, guardado y versionado como cualquier prompt.
+      **Dónde se guarda:** [📍 LangSmith / Langfuse] [📍 Prompt registry] — La rúbrica es el prompt del juez, guardado y versionado como cualquier prompt.
 
-      **Memoria:** [🧠 Semántica] [🧠 Episódica] <br>Qué es y por qué → semántica. Cómo se verifica → una confirmación humana fechada y con vencimiento.
+      **Memoria:** [🧠 Semántica] [🧠 Episódica] — Qué es y por qué → semántica. Cómo se verifica → una confirmación humana fechada y con vencimiento.
 5. [Según el proyecto] **Calibra al juez.** Compara las notas del *LLM-as-a-judge* con las de un humano en ~50 casos; si no coinciden, ajústalo antes de confiar en él.
 
       **Por qué:** Solo aplica si usas LLM-as-a-judge.
 
-      **Dónde se guarda:** [📍 LangSmith / Langfuse] <br>Comparación entre *annotation queues* (notas humanas) y las notas del juez.
+      **Dónde se guarda:** [📍 LangSmith / Langfuse] — Comparación entre *annotation queues* (notas humanas) y las notas del juez.
 
-      **Memoria:** [🧠 Semántica] [🧠 Episódica] <br>Qué es y por qué → semántica. Cómo se verifica → eventos con fecha en LangSmith o Langfuse: experiments, trazas, versiones de prompt.
+      **Memoria:** [🧠 Semántica] [🧠 Episódica] — Qué es y por qué → semántica. Cómo se verifica → eventos con fecha en LangSmith o Langfuse: experiments, trazas, versiones de prompt.
 6. [Según el proyecto] **Evalúa offline y online.** *Offline*: corres el dataset antes de desplegar. *Online*: evalúas tráfico real en producción.
 
       **Por qué:** La parte offline ya la cubren la 14 y la 20; la online solo tiene sentido con tráfico real suficiente.
 
-      **Dónde se guarda:** [📍 LangSmith / Langfuse] <br>Offline: *Experiments*. Online: evaluadores automáticos configurados sobre las trazas de producción.
+      **Dónde se guarda:** [📍 LangSmith / Langfuse] — Offline: *Experiments*. Online: evaluadores automáticos configurados sobre las trazas de producción.
 
-      **Memoria:** [🧠 Semántica] [🧠 Episódica] <br>Qué es y por qué → semántica. Cómo se verifica → eventos con fecha en LangSmith o Langfuse: experiments, trazas, versiones de prompt.
+      **Memoria:** [🧠 Semántica] [🧠 Episódica] — Qué es y por qué → semántica. Cómo se verifica → eventos con fecha en LangSmith o Langfuse: experiments, trazas, versiones de prompt.
 7. [Obligatoria] **Pruebas de regresión en cada cambio (*regression testing*).** Cambiaste prompt o modelo: corres el dataset y comparas con la versión anterior (*experiments* en LangSmith o Langfuse).
 
       **Por qué:** Los LLM son impredecibles: arreglar un caso suele romper otro sin que lo notes.
 
-      **Dónde se guarda:** [📍 LangSmith / Langfuse] [📍 Pipeline CI/CD] <br>Cada corrida queda como un *Experiment* comparable con el anterior.
+      **Dónde se guarda:** [📍 LangSmith / Langfuse] [📍 Pipeline CI/CD] — Cada corrida queda como un *Experiment* comparable con el anterior.
 
-      **Memoria:** [🧠 Semántica] [🧠 Episódica] <br>Qué es y por qué → semántica. Cómo se verifica → eventos con fecha en LangSmith o Langfuse: experiments, trazas, versiones de prompt.
+      **Memoria:** [🧠 Semántica] [🧠 Episódica] — Qué es y por qué → semántica. Cómo se verifica → eventos con fecha en LangSmith o Langfuse: experiments, trazas, versiones de prompt.
 8. [Según el proyecto] **Evalúa la trayectoria de los agentes (*trajectory evaluation*).** Revisa qué herramientas llamó, en qué orden y cuántos pasos dio, no solo la respuesta final.
 
       **Por qué:** Solo con agentes que usan herramientas; en una cadena fija no hay trayectoria que evaluar.
 
-      **Dónde se guarda:** [📍 LangSmith / Langfuse] <br>Evaluadores que leen el árbol de la traza (herramientas llamadas y orden).
+      **Dónde se guarda:** [📍 LangSmith / Langfuse] — Evaluadores que leen el árbol de la traza (herramientas llamadas y orden).
 
-      **Memoria:** [🧠 Semántica] [🧠 Episódica] <br>Qué es y por qué → semántica. Cómo se verifica → eventos con fecha en LangSmith o Langfuse: experiments, trazas, versiones de prompt.
+      **Memoria:** [🧠 Semántica] [🧠 Episódica] — Qué es y por qué → semántica. Cómo se verifica → eventos con fecha en LangSmith o Langfuse: experiments, trazas, versiones de prompt.
 9. [Recomendada] **Haz crecer el dataset con producción (*data flywheel*).** Cada error real detectado se vuelve un caso nuevo.
 
       **Por qué:** Mantiene el dataset al día con los problemas reales; requiere tener tráfico.
 
-      **Dónde se guarda:** [📍 LangSmith / Langfuse] <br>Desde una traza se añade el caso al dataset con un clic («Add to dataset»).
+      **Dónde se guarda:** [📍 LangSmith / Langfuse] — Desde una traza se añade el caso al dataset con un clic («Add to dataset»).
 
-      **Memoria:** [🧠 Semántica] [🧠 Episódica] <br>Qué es y por qué → semántica. Cómo se verifica → eventos con fecha en LangSmith o Langfuse: experiments, trazas, versiones de prompt.
+      **Memoria:** [🧠 Semántica] [🧠 Episódica] — Qué es y por qué → semántica. Cómo se verifica → eventos con fecha en LangSmith o Langfuse: experiments, trazas, versiones de prompt.
 
 <a id="p1s7"></a>
 
@@ -333,44 +333,44 @@ El corazón de LLMOps: sin evaluación, cada cambio se decide «a ojo».
 
       **Por qué:** Sin trazas no puedes depurar ni explicar por qué el sistema hizo algo.
 
-      **Dónde se guarda:** [📍 LangSmith / Langfuse] <br>Sección *Traces*; se activa con variables de entorno (`LANGSMITH_TRACING` o las keys de Langfuse).
+      **Dónde se guarda:** [📍 LangSmith / Langfuse] — Sección *Traces*; se activa con variables de entorno (`LANGSMITH_TRACING` o las keys de Langfuse).
 
-      **Memoria:** [🧠 Semántica] [🧠 Episódica] <br>Qué es y por qué → semántica. Cómo se verifica → eventos con fecha en LangSmith o Langfuse: experiments, trazas, versiones de prompt.
+      **Memoria:** [🧠 Semántica] [🧠 Episódica] — Qué es y por qué → semántica. Cómo se verifica → eventos con fecha en LangSmith o Langfuse: experiments, trazas, versiones de prompt.
 2. [Recomendada] **Usa trazas anidadas (*spans*).** Ver el árbol completo: usuario → agente → herramienta → LLM → respuesta, para saber en qué paso falló.
 
       **Por qué:** Necesario para ubicar el fallo en flujos de varios pasos; en una sola llamada aporta poco.
 
-      **Dónde se guarda:** [📍 LangSmith / Langfuse] <br>Se generan solas con el callback o el decorador; se ven como árbol en la traza.
+      **Dónde se guarda:** [📍 LangSmith / Langfuse] — Se generan solas con el callback o el decorador; se ven como árbol en la traza.
 
-      **Memoria:** [🧠 Semántica] [🧠 Episódica] <br>Qué es y por qué → semántica. Cómo se verifica → eventos con fecha en LangSmith o Langfuse: experiments, trazas, versiones de prompt.
+      **Memoria:** [🧠 Semántica] [🧠 Episódica] — Qué es y por qué → semántica. Cómo se verifica → eventos con fecha en LangSmith o Langfuse: experiments, trazas, versiones de prompt.
 3. [Recomendada] **Agrega metadatos.** `user_id`, `session_id`, versión del prompt, entorno y usuario.
 
       **Por qué:** Permite filtrar por usuario o versión cuando algo falla, y agregarlo cuesta muy poco.
 
-      **Dónde se guarda:** [📍 Código (repositorio)] [📍 LangSmith / Langfuse] <br>Se pasan en el código (`config={'metadata': ...}`) y se filtran en la plataforma.
+      **Dónde se guarda:** [📍 Código (repositorio)] [📍 LangSmith / Langfuse] — Se pasan en el código (`config={'metadata': ...}`) y se filtran en la plataforma.
 
-      **Memoria:** [🧠 Semántica] [🧠 Episódica] <br>Qué es y por qué → semántica. Cómo se verifica → eventos con fecha en LangSmith o Langfuse: experiments, trazas, versiones de prompt.
+      **Memoria:** [🧠 Semántica] [🧠 Episódica] — Qué es y por qué → semántica. Cómo se verifica → eventos con fecha en LangSmith o Langfuse: experiments, trazas, versiones de prompt.
 4. [Recomendada] **Agrupa por sesión (*sessions / threads*).** Una conversación de varios turnos se ve como una unidad.
 
       **Por qué:** En conversaciones de varios turnos, sin la sesión completa no entiendes el contexto del error.
 
-      **Dónde se guarda:** [📍 Código (repositorio)] [📍 LangSmith / Langfuse] <br>El `thread_id`/`session_id` se pasa en el código; la plataforma agrupa por él.
+      **Dónde se guarda:** [📍 Código (repositorio)] [📍 LangSmith / Langfuse] — El `thread_id`/`session_id` se pasa en el código; la plataforma agrupa por él.
 
-      **Memoria:** [🧠 Semántica] [🧠 Episódica] <br>Qué es y por qué → semántica. Cómo se verifica → eventos con fecha en LangSmith o Langfuse: experiments, trazas, versiones de prompt.
+      **Memoria:** [🧠 Semántica] [🧠 Episódica] — Qué es y por qué → semántica. Cómo se verifica → eventos con fecha en LangSmith o Langfuse: experiments, trazas, versiones de prompt.
 5. [Según el proyecto] **Captura feedback del usuario (*user feedback scores*).** Un 👍/👎 o una señal implícita asociada a la traza.
 
       **Por qué:** Útil si hay un usuario final que califique o una señal de negocio medible; no siempre existe.
 
-      **Dónde se guarda:** [📍 Código (repositorio)] [📍 LangSmith / Langfuse] <br>El frontend o el backend captura la señal y la envía como *score*/*feedback* a la traza.
+      **Dónde se guarda:** [📍 Código (repositorio)] [📍 LangSmith / Langfuse] — El frontend o el backend captura la señal y la envía como *score*/*feedback* a la traza.
 
-      **Memoria:** [🧠 Semántica] [🧠 Episódica] <br>Qué es y por qué → semántica. Cómo se verifica → eventos con fecha en LangSmith o Langfuse: experiments, trazas, versiones de prompt.
+      **Memoria:** [🧠 Semántica] [🧠 Episódica] — Qué es y por qué → semántica. Cómo se verifica → eventos con fecha en LangSmith o Langfuse: experiments, trazas, versiones de prompt.
 6. [Recomendada] **Arma un dashboard de métricas clave.** Latencia p50/p95, costo por conversación, tasa de error, tasa de éxito y tokens por petición.
 
       **Por qué:** Te avisa de los problemas antes que el usuario; en un piloto puede bastar con revisar trazas.
 
-      **Dónde se guarda:** [📍 LangSmith / Langfuse] <br>*Dashboards* de LangSmith o Langfuse (o Grafana si quieres algo propio).
+      **Dónde se guarda:** [📍 LangSmith / Langfuse] — *Dashboards* de LangSmith o Langfuse (o Grafana si quieres algo propio).
 
-      **Memoria:** [🧠 Semántica] [🧠 Episódica] <br>Qué es y por qué → semántica. Cómo se verifica → una confirmación humana fechada y con vencimiento.
+      **Memoria:** [🧠 Semántica] [🧠 Episódica] — Qué es y por qué → semántica. Cómo se verifica → una confirmación humana fechada y con vencimiento.
 
 <a id="p1s8"></a>
 
@@ -380,51 +380,51 @@ El corazón de LLMOps: sin evaluación, cada cambio se decide «a ojo».
 
       **Por qué:** El costo crece con el uso; elegir el modelo justo evita pagar de más desde el primer día.
 
-      **Dónde se guarda:** [📍 Código (repositorio)] [📍 LangSmith / Langfuse] <br>El modelo elegido queda en la config; la evidencia para elegirlo, en los *Experiments*.
+      **Dónde se guarda:** [📍 Código (repositorio)] [📍 LangSmith / Langfuse] — El modelo elegido queda en la config; la evidencia para elegirlo, en los *Experiments*.
 
-      **Memoria:** [🧠 Semántica] [🧠 Episódica] <br>Qué es y por qué → semántica. Cómo se verifica → una confirmación humana fechada y con vencimiento.
+      **Memoria:** [🧠 Semántica] [🧠 Episódica] — Qué es y por qué → semántica. Cómo se verifica → una confirmación humana fechada y con vencimiento.
 2. [Según el proyecto] **Enruta por dificultad (*model routing*).** Un modelo barato clasifica y uno potente resuelve solo los casos complejos.
 
       **Por qué:** Es una optimización que solo compensa con volumen alto o costos que ya duelen.
 
-      **Dónde se guarda:** [📍 Grafo de LangGraph] <br>Un nodo enrutador con aristas condicionales (`add_conditional_edges`).
+      **Dónde se guarda:** [📍 Grafo de LangGraph] — Un nodo enrutador con aristas condicionales (`add_conditional_edges`).
 
-      **Memoria:** [🧠 Semántica] [🧠 Procedimental] <br>Qué es y por qué → semántica. Cómo se verifica → una regla fija del escáner (un procedimiento que siempre se ejecuta igual).
+      **Memoria:** [🧠 Semántica] [🧠 Procedimental] — Qué es y por qué → semántica. Cómo se verifica → una regla fija del escáner (un procedimiento que siempre se ejecuta igual).
 3. [Según el proyecto] **Cachea.** Reutiliza respuestas repetidas (*semantic cache*) y aprovecha el *prompt caching* del proveedor en prompts largos y fijos.
 
       **Por qué:** Solo aporta si hay preguntas repetidas o prompts largos y fijos.
 
-      **Dónde se guarda:** [📍 Infraestructura / proveedor] <br>Redis u otra caché para la caché semántica; el *prompt caching* lo hace el proveedor.
+      **Dónde se guarda:** [📍 Infraestructura / proveedor] — Redis u otra caché para la caché semántica; el *prompt caching* lo hace el proveedor.
 
-      **Memoria:** [🧠 Semántica] [🧠 Procedimental] <br>Qué es y por qué → semántica. Cómo se verifica → una regla fija del escáner (un procedimiento que siempre se ejecuta igual).
+      **Memoria:** [🧠 Semántica] [🧠 Procedimental] — Qué es y por qué → semántica. Cómo se verifica → una regla fija del escáner (un procedimiento que siempre se ejecuta igual).
 4. [Recomendada] **Controla el contexto (*context window management*).** No mandes todo el historial: resume o recorta. Más tokens es más costo y a veces peor respuesta.
 
       **Por qué:** Los historiales largos encarecen y empeoran las respuestas en conversaciones extensas.
 
-      **Dónde se guarda:** [📍 Grafo de LangGraph] [📍 Código (repositorio)] <br>El *checkpointer* de LangGraph guarda el historial; el recorte o resumen es un paso en código.
+      **Dónde se guarda:** [📍 Grafo de LangGraph] [📍 Código (repositorio)] — El *checkpointer* de LangGraph guarda el historial; el recorte o resumen es un paso en código.
 
-      **Memoria:** [🧠 Semántica] [🧠 Procedimental] <br>Qué es y por qué → semántica. Cómo se verifica → una regla fija del escáner (un procedimiento que siempre se ejecuta igual).
+      **Memoria:** [🧠 Semántica] [🧠 Procedimental] — Qué es y por qué → semántica. Cómo se verifica → una regla fija del escáner (un procedimiento que siempre se ejecuta igual).
 5. [Recomendada] **Pon presupuestos y alertas.** Límite de gasto por usuario o por día, y alerta si el costo por conversación se dispara.
 
       **Por qué:** Un bucle o un abuso puede generar una factura enorme en pocas horas.
 
-      **Dónde se guarda:** [📍 Infraestructura / proveedor] [📍 LangSmith / Langfuse] <br>Límites de gasto en la consola del proveedor; alertas de costo en la plataforma.
+      **Dónde se guarda:** [📍 Infraestructura / proveedor] [📍 LangSmith / Langfuse] — Límites de gasto en la consola del proveedor; alertas de costo en la plataforma.
 
-      **Memoria:** [🧠 Semántica] [🧠 Episódica] <br>Qué es y por qué → semántica. Cómo se verifica → una confirmación humana fechada y con vencimiento.
+      **Memoria:** [🧠 Semántica] [🧠 Episódica] — Qué es y por qué → semántica. Cómo se verifica → una confirmación humana fechada y con vencimiento.
 6. [Según el proyecto] **Usa *streaming*.** Mostrar la respuesta mientras se genera baja la latencia percibida.
 
       **Por qué:** Solo en interfaces de chat con un usuario esperando; en procesos de fondo no aplica.
 
-      **Dónde se guarda:** [📍 Código (repositorio)] <br>Backend (`.stream()`/`astream`) y frontend que pinta los fragmentos.
+      **Dónde se guarda:** [📍 Código (repositorio)] — Backend (`.stream()`/`astream`) y frontend que pinta los fragmentos.
 
-      **Memoria:** [🧠 Semántica] [🧠 Procedimental] <br>Qué es y por qué → semántica. Cómo se verifica → una regla fija del escáner (un procedimiento que siempre se ejecuta igual).
+      **Memoria:** [🧠 Semántica] [🧠 Procedimental] — Qué es y por qué → semántica. Cómo se verifica → una regla fija del escáner (un procedimiento que siempre se ejecuta igual).
 7. [Según el proyecto] **Procesa en lote lo no urgente (*batch API*).** Puede costar alrededor de 50 % menos en tareas nocturnas o masivas.
 
       **Por qué:** Solo para tareas masivas que no son urgentes.
 
-      **Dónde se guarda:** [📍 Código (repositorio)] [📍 Infraestructura / proveedor] <br>Un script o tarea programada que usa la Batch API del proveedor.
+      **Dónde se guarda:** [📍 Código (repositorio)] [📍 Infraestructura / proveedor] — Un script o tarea programada que usa la Batch API del proveedor.
 
-      **Memoria:** [🧠 Semántica] [🧠 Procedimental] <br>Qué es y por qué → semántica. Cómo se verifica → una regla fija del escáner (un procedimiento que siempre se ejecuta igual).
+      **Memoria:** [🧠 Semántica] [🧠 Procedimental] — Qué es y por qué → semántica. Cómo se verifica → una regla fija del escáner (un procedimiento que siempre se ejecuta igual).
 
 <a id="p1s9"></a>
 
@@ -434,44 +434,44 @@ El corazón de LLMOps: sin evaluación, cada cambio se decide «a ojo».
 
       **Por qué:** Las APIs de LLM fallan y tocan rate limits con frecuencia; sin reintentos el sistema se cae.
 
-      **Dónde se guarda:** [📍 Código (repositorio)] <br>Parámetros del cliente del modelo (`max_retries`) o `.with_retry()`.
+      **Dónde se guarda:** [📍 Código (repositorio)] — Parámetros del cliente del modelo (`max_retries`) o `.with_retry()`.
 
-      **Memoria:** [🧠 Semántica] [🧠 Procedimental] <br>Qué es y por qué → semántica. Cómo se verifica → una regla fija del escáner (un procedimiento que siempre se ejecuta igual).
+      **Memoria:** [🧠 Semántica] [🧠 Procedimental] — Qué es y por qué → semántica. Cómo se verifica → una regla fija del escáner (un procedimiento que siempre se ejecuta igual).
 2. [Recomendada] **Ten un modelo de respaldo (*fallbacks*).** Si cae el proveedor A, pasas al B automáticamente.
 
       **Por qué:** Protege de caídas del proveedor; pasa a crítica si el servicio no puede detenerse.
 
-      **Dónde se guarda:** [📍 Código (repositorio)] <br>`.with_fallbacks([...])` en la definición del modelo.
+      **Dónde se guarda:** [📍 Código (repositorio)] — `.with_fallbacks([...])` en la definición del modelo.
 
-      **Memoria:** [🧠 Semántica] [🧠 Procedimental] <br>Qué es y por qué → semántica. Cómo se verifica → una regla fija del escáner (un procedimiento que siempre se ejecuta igual).
+      **Memoria:** [🧠 Semántica] [🧠 Procedimental] — Qué es y por qué → semántica. Cómo se verifica → una regla fija del escáner (un procedimiento que siempre se ejecuta igual).
 3. [Obligatoria] **Pon *timeouts* y máximo de pasos.** Un agente sin límite de iteraciones puede entrar en bucle y quemar dinero.
 
       **Por qué:** Un agente en bucle quema dinero y deja al usuario esperando indefinidamente.
 
-      **Dónde se guarda:** [📍 Grafo de LangGraph] [📍 Código (repositorio)] <br>`recursion_limit` del grafo y `timeout` del cliente del modelo.
+      **Dónde se guarda:** [📍 Grafo de LangGraph] [📍 Código (repositorio)] — `recursion_limit` del grafo y `timeout` del cliente del modelo.
 
-      **Memoria:** [🧠 Semántica] [🧠 Procedimental] <br>Qué es y por qué → semántica. Cómo se verifica → una regla fija del escáner (un procedimiento que siempre se ejecuta igual).
+      **Memoria:** [🧠 Semántica] [🧠 Procedimental] — Qué es y por qué → semántica. Cómo se verifica → una regla fija del escáner (un procedimiento que siempre se ejecuta igual).
 4. [Recomendada] **Valida la salida y repárala (*output parsing + retry*).** Si el JSON llega mal, reenvíalo al modelo con el error para que lo corrija.
 
       **Por qué:** Reduce los fallos de formato sin intervención humana; complementa la 5.
 
-      **Dónde se guarda:** [📍 Código (repositorio)] <br>El parser de salida o un nodo de reparación en el grafo.
+      **Dónde se guarda:** [📍 Código (repositorio)] — El parser de salida o un nodo de reparación en el grafo.
 
-      **Memoria:** [🧠 Semántica] [🧠 Procedimental] <br>Qué es y por qué → semántica. Cómo se verifica → una regla fija del escáner (un procedimiento que siempre se ejecuta igual).
+      **Memoria:** [🧠 Semántica] [🧠 Procedimental] — Qué es y por qué → semántica. Cómo se verifica → una regla fija del escáner (un procedimiento que siempre se ejecuta igual).
 5. [Obligatoria] **Fija la versión del modelo (*model pinning*).** Usa `modelo-2026-05-01` y no un alias «latest», que puede cambiar sin aviso.
 
       **Por qué:** Si el proveedor actualiza el modelo, tu sistema cambia de comportamiento sin que hayas tocado nada.
 
-      **Dónde se guarda:** [📍 Variables de entorno / secret manager] [📍 Código (repositorio)] <br>Nombre exacto con fecha en una variable de entorno o archivo de config.
+      **Dónde se guarda:** [📍 Variables de entorno / secret manager] [📍 Código (repositorio)] — Nombre exacto con fecha en una variable de entorno o archivo de config.
 
-      **Memoria:** [🧠 Semántica] [🧠 Procedimental] <br>Qué es y por qué → semántica. Cómo se verifica → una regla fija del escáner (un procedimiento que siempre se ejecuta igual).
+      **Memoria:** [🧠 Semántica] [🧠 Procedimental] — Qué es y por qué → semántica. Cómo se verifica → una regla fija del escáner (un procedimiento que siempre se ejecuta igual).
 6. [Recomendada] **Degrada con gracia (*graceful degradation*).** Si el modelo falla: mensaje amable y paso a un humano.
 
       **Por qué:** El usuario nunca debe quedarse sin respuesta; muy importante cuando hay usuarios finales.
 
-      **Dónde se guarda:** [📍 Código (repositorio)] [📍 Grafo de LangGraph] <br>Bloque de manejo de errores o un nodo de escalamiento a humano.
+      **Dónde se guarda:** [📍 Código (repositorio)] [📍 Grafo de LangGraph] — Bloque de manejo de errores o un nodo de escalamiento a humano.
 
-      **Memoria:** [🧠 Semántica] [🧠 Procedimental] <br>Qué es y por qué → semántica. Cómo se verifica → una regla fija del escáner (un procedimiento que siempre se ejecuta igual).
+      **Memoria:** [🧠 Semántica] [🧠 Procedimental] — Qué es y por qué → semántica. Cómo se verifica → una regla fija del escáner (un procedimiento que siempre se ejecuta igual).
 
 <a id="p1s10"></a>
 
@@ -481,51 +481,51 @@ El corazón de LLMOps: sin evaluación, cada cambio se decide «a ojo».
 
       **Por qué:** Cualquier texto externo puede traer órdenes maliciosas; es el ataque más común contra sistemas con LLM.
 
-      **Dónde se guarda:** [📍 Prompt registry] [📍 Código (repositorio)] <br>Delimitadores en el prompt y validaciones en el código antes de ejecutar herramientas.
+      **Dónde se guarda:** [📍 Prompt registry] [📍 Código (repositorio)] — Delimitadores en el prompt y validaciones en el código antes de ejecutar herramientas.
 
-      **Memoria:** [🧠 Semántica] [🧠 Procedimental] [🧠 Episódica] <br>Qué es y por qué → semántica. Cómo se verifica → una regla fija más una confirmación fechada.
+      **Memoria:** [🧠 Semántica] [🧠 Procedimental] [🧠 Episódica] — Qué es y por qué → semántica. Cómo se verifica → una regla fija más una confirmación fechada.
 2. [Obligatoria] **Mínimo privilegio en herramientas.** Cada herramienta puede hacer solo lo necesario.
 
       **Por qué:** Limita el daño máximo si el agente se equivoca o lo manipulan.
 
-      **Dónde se guarda:** [📍 Código (repositorio)] [📍 Infraestructura / proveedor] <br>Definición de las herramientas en el código y un usuario de API con permisos limitados en el sistema destino.
+      **Dónde se guarda:** [📍 Código (repositorio)] [📍 Infraestructura / proveedor] — Definición de las herramientas en el código y un usuario de API con permisos limitados en el sistema destino.
 
-      **Memoria:** [🧠 Semántica] [🧠 Episódica] <br>Qué es y por qué → semántica. Cómo se verifica → una confirmación humana fechada y con vencimiento.
+      **Memoria:** [🧠 Semántica] [🧠 Episódica] — Qué es y por qué → semántica. Cómo se verifica → una confirmación humana fechada y con vencimiento.
 3. [Obligatoria] **Humano en el bucle para acciones sensibles (*human-in-the-loop*).** Enviar correos, cobrar o borrar requiere aprobación (en LangGraph, `interrupt`).
 
       **Por qué:** Obligatoria si el agente ejecuta acciones: una alucinación al cobrar, borrar o enviar no tiene vuelta atrás.
 
-      **Dónde se guarda:** [📍 Grafo de LangGraph] <br>`interrupt()` en el nodo sensible + un *checkpointer* que guarda el estado mientras espera aprobación.
+      **Dónde se guarda:** [📍 Grafo de LangGraph] — `interrupt()` en el nodo sensible + un *checkpointer* que guarda el estado mientras espera aprobación.
 
-      **Memoria:** [🧠 Semántica] [🧠 Procedimental] <br>Qué es y por qué → semántica. Cómo se verifica → una regla fija del escáner (un procedimiento que siempre se ejecuta igual).
+      **Memoria:** [🧠 Semántica] [🧠 Procedimental] — Qué es y por qué → semántica. Cómo se verifica → una regla fija del escáner (un procedimiento que siempre se ejecuta igual).
 4. [Recomendada] **Filtra entrada y salida (*input/output guardrails*).** Detecta datos personales (PII), toxicidad, temas fuera de alcance y fugas del prompt de sistema.
 
       **Por qué:** Protege datos y reputación; pasa a obligatoria si el sistema es público o maneja datos personales.
 
-      **Dónde se guarda:** [📍 Código (repositorio)] <br>Nodos o funciones de guardrail antes y después del modelo (o una librería como Guardrails AI).
+      **Dónde se guarda:** [📍 Código (repositorio)] — Nodos o funciones de guardrail antes y después del modelo (o una librería como Guardrails AI).
 
-      **Memoria:** [🧠 Semántica] [🧠 Procedimental] <br>Qué es y por qué → semántica. Cómo se verifica → una regla fija del escáner (un procedimiento que siempre se ejecuta igual).
+      **Memoria:** [🧠 Semántica] [🧠 Procedimental] — Qué es y por qué → semántica. Cómo se verifica → una regla fija del escáner (un procedimiento que siempre se ejecuta igual).
 5. [Obligatoria] **Protege datos sensibles en las trazas (*masking / redaction*).** Enmascara cédulas, teléfonos y tarjetas antes de enviarlos a la herramienta de observabilidad.
 
       **Por qué:** Las trazas guardan conversaciones completas; sin enmascarar expones datos personales e incumples la protección de datos (según la normativa que aplique).
 
-      **Dónde se guarda:** [📍 Código (repositorio)] [📍 LangSmith / Langfuse] <br>Función de enmascarado que corre antes de enviar la traza (Langfuse y LangSmith permiten configurarla).
+      **Dónde se guarda:** [📍 Código (repositorio)] [📍 LangSmith / Langfuse] — Función de enmascarado que corre antes de enviar la traza (Langfuse y LangSmith permiten configurarla).
 
-      **Memoria:** [🧠 Semántica] [🧠 Procedimental] <br>Qué es y por qué → semántica. Cómo se verifica → una regla fija del escáner (un procedimiento que siempre se ejecuta igual).
+      **Memoria:** [🧠 Semántica] [🧠 Procedimental] — Qué es y por qué → semántica. Cómo se verifica → una regla fija del escáner (un procedimiento que siempre se ejecuta igual).
 6. [Obligatoria] **Gestiona bien los secretos.** API keys en variables de entorno o *secret manager*, nunca en el código ni en el repositorio.
 
       **Por qué:** Una API key filtrada en un repositorio se usa en minutos y genera costos o fuga de datos.
 
-      **Dónde se guarda:** [📍 Variables de entorno / secret manager] <br>Archivo `.env` fuera del repositorio (en `.gitignore`) o un secret manager en la nube.
+      **Dónde se guarda:** [📍 Variables de entorno / secret manager] — Archivo `.env` fuera del repositorio (en `.gitignore`) o un secret manager en la nube.
 
-      **Memoria:** [🧠 Semántica] [🧠 Procedimental] <br>Qué es y por qué → semántica. Cómo se verifica → una regla fija del escáner (un procedimiento que siempre se ejecuta igual).
+      **Memoria:** [🧠 Semántica] [🧠 Procedimental] — Qué es y por qué → semántica. Cómo se verifica → una regla fija del escáner (un procedimiento que siempre se ejecuta igual).
 7. [Según el proyecto] **Haz *red teaming*.** Intenta romper tu propio sistema antes que un usuario malicioso.
 
       **Por qué:** Pasa a obligatoria si el agente es público o toca datos sensibles; en herramientas internas bastan pruebas básicas.
 
-      **Dónde se guarda:** [📍 LangSmith / Langfuse] [📍 Documentación del equipo] <br>Un dataset de ataques en la plataforma y un informe de hallazgos.
+      **Dónde se guarda:** [📍 LangSmith / Langfuse] [📍 Documentación del equipo] — Un dataset de ataques en la plataforma y un informe de hallazgos.
 
-      **Memoria:** [🧠 Semántica] [🧠 Episódica] <br>Qué es y por qué → semántica. Cómo se verifica → eventos con fecha en LangSmith o Langfuse: experiments, trazas, versiones de prompt.
+      **Memoria:** [🧠 Semántica] [🧠 Episódica] — Qué es y por qué → semántica. Cómo se verifica → eventos con fecha en LangSmith o Langfuse: experiments, trazas, versiones de prompt.
 
 <a id="p1s11"></a>
 
@@ -537,37 +537,37 @@ Aplica si tu sistema recupera documentos para responder.
 
       **Por qué:** Solo con RAG, y ahí es obligatoria: sin separarlas no sabes si el fallo está en la búsqueda o en la redacción.
 
-      **Dónde se guarda:** [📍 LangSmith / Langfuse] <br>Evaluadores de recuperación (recall, precision) separados de los de respuesta.
+      **Dónde se guarda:** [📍 LangSmith / Langfuse] — Evaluadores de recuperación (recall, precision) separados de los de respuesta.
 
-      **Memoria:** [🧠 Semántica] [🧠 Episódica] <br>Qué es y por qué → semántica. Cómo se verifica → eventos con fecha en LangSmith o Langfuse: experiments, trazas, versiones de prompt.
+      **Memoria:** [🧠 Semántica] [🧠 Episódica] — Qué es y por qué → semántica. Cómo se verifica → eventos con fecha en LangSmith o Langfuse: experiments, trazas, versiones de prompt.
 2. [Según el proyecto] **Cuida el *chunking*.** Tamaño y solapamiento de los fragmentos cambian mucho los resultados; pruébalos con evals, no por intuición.
 
       **Por qué:** Solo con RAG: el chunking es lo que más afecta la calidad de la búsqueda.
 
-      **Dónde se guarda:** [📍 Código (repositorio)] <br>El pipeline de ingesta (*text splitter*) en el código.
+      **Dónde se guarda:** [📍 Código (repositorio)] — El pipeline de ingesta (*text splitter*) en el código.
 
-      **Memoria:** [🧠 Semántica] [🧠 Episódica] <br>Qué es y por qué → semántica. Cómo se verifica → una confirmación humana fechada y con vencimiento.
+      **Memoria:** [🧠 Semántica] [🧠 Episódica] — Qué es y por qué → semántica. Cómo se verifica → una confirmación humana fechada y con vencimiento.
 3. [Según el proyecto] **Mide la fidelidad (*faithfulness / groundedness*).** Verifica que la respuesta salga de los documentos y no sea alucinación.
 
       **Por qué:** Solo con RAG, y ahí es obligatoria: una alucinación con apariencia de fuente es el error más peligroso.
 
-      **Dónde se guarda:** [📍 LangSmith / Langfuse] <br>Evaluadores de *faithfulness* en la plataforma.
+      **Dónde se guarda:** [📍 LangSmith / Langfuse] — Evaluadores de *faithfulness* en la plataforma.
 
-      **Memoria:** [🧠 Semántica] [🧠 Episódica] <br>Qué es y por qué → semántica. Cómo se verifica → eventos con fecha en LangSmith o Langfuse: experiments, trazas, versiones de prompt.
+      **Memoria:** [🧠 Semántica] [🧠 Episódica] — Qué es y por qué → semántica. Cómo se verifica → eventos con fecha en LangSmith o Langfuse: experiments, trazas, versiones de prompt.
 4. [Según el proyecto] **Mantén el índice actualizado.** Si cambian las fuentes, reindexa. Versiona el índice igual que el prompt.
 
       **Por qué:** Solo con RAG: un índice viejo responde con información desactualizada.
 
-      **Dónde se guarda:** [📍 Base vectorial] [📍 Código (repositorio)] <br>La base vectorial (pgvector en Supabase, Pinecone…) y el script de reindexado.
+      **Dónde se guarda:** [📍 Base vectorial] [📍 Código (repositorio)] — La base vectorial (pgvector en Supabase, Pinecone…) y el script de reindexado.
 
-      **Memoria:** [🧠 Semántica] [🧠 Episódica] <br>Qué es y por qué → semántica. Cómo se verifica → una confirmación humana fechada y con vencimiento.
+      **Memoria:** [🧠 Semántica] [🧠 Episódica] — Qué es y por qué → semántica. Cómo se verifica → una confirmación humana fechada y con vencimiento.
 5. [Según el proyecto] **Cita las fuentes en la respuesta.** Genera confianza y facilita la auditoría.
 
       **Por qué:** Solo con RAG: permite verificar la respuesta; importante en temas legales o técnicos.
 
-      **Dónde se guarda:** [📍 Prompt registry] [📍 Código (repositorio)] <br>La instrucción va en el prompt; los metadatos de la fuente, en el código de recuperación.
+      **Dónde se guarda:** [📍 Prompt registry] [📍 Código (repositorio)] — La instrucción va en el prompt; los metadatos de la fuente, en el código de recuperación.
 
-      **Memoria:** [🧠 Semántica] [🧠 Episódica] <br>Qué es y por qué → semántica. Cómo se verifica → una confirmación humana fechada y con vencimiento.
+      **Memoria:** [🧠 Semántica] [🧠 Episódica] — Qué es y por qué → semántica. Cómo se verifica → una confirmación humana fechada y con vencimiento.
 
 <a id="p1s12"></a>
 
@@ -577,37 +577,37 @@ Aplica si tu sistema recupera documentos para responder.
 
       **Por qué:** Automatiza la regresión (20) para que no dependa de acordarse; con un solo desarrollador se puede correr a mano.
 
-      **Dónde se guarda:** [📍 Pipeline CI/CD] <br>Un workflow de GitHub Actions (u otro CI) que corre los evals en cada pull request.
+      **Dónde se guarda:** [📍 Pipeline CI/CD] — Un workflow de GitHub Actions (u otro CI) que corre los evals en cada pull request.
 
-      **Memoria:** [🧠 Semántica] [🧠 Procedimental] <br>Qué es y por qué → semántica. Cómo se verifica → una regla fija del escáner (un procedimiento que siempre se ejecuta igual).
+      **Memoria:** [🧠 Semántica] [🧠 Procedimental] — Qué es y por qué → semántica. Cómo se verifica → una regla fija del escáner (un procedimiento que siempre se ejecuta igual).
 2. [Según el proyecto] **Despliegue gradual (*canary / A/B testing*).** El prompt nuevo arranca con 10 % del tráfico, comparas métricas y luego pasa al 100 %.
 
       **Por qué:** Requiere tráfico alto para que la comparación entre versiones sea significativa.
 
-      **Dónde se guarda:** [📍 Prompt registry] [📍 Infraestructura / proveedor] <br>Etiquetas de prompt más una regla de reparto de tráfico en el backend.
+      **Dónde se guarda:** [📍 Prompt registry] [📍 Infraestructura / proveedor] — Etiquetas de prompt más una regla de reparto de tráfico en el backend.
 
-      **Memoria:** [🧠 Semántica] [🧠 Procedimental] <br>Qué es y por qué → semántica. Cómo se verifica → una regla fija del escáner (un procedimiento que siempre se ejecuta igual).
+      **Memoria:** [🧠 Semántica] [🧠 Procedimental] — Qué es y por qué → semántica. Cómo se verifica → una regla fija del escáner (un procedimiento que siempre se ejecuta igual).
 3. [Obligatoria] **Separa los entornos.** Dev, staging y prod, con claves, datos y proyectos de observabilidad distintos.
 
       **Por qué:** Probar en producción con datos reales de usuarios es un riesgo directo.
 
-      **Dónde se guarda:** [📍 Variables de entorno / secret manager] [📍 LangSmith / Langfuse] <br>Un `.env` por entorno y un proyecto separado por entorno en LangSmith o Langfuse.
+      **Dónde se guarda:** [📍 Variables de entorno / secret manager] [📍 LangSmith / Langfuse] — Un `.env` por entorno y un proyecto separado por entorno en LangSmith o Langfuse.
 
-      **Memoria:** [🧠 Semántica] [🧠 Episódica] <br>Qué es y por qué → semántica. Cómo se verifica → eventos con fecha en LangSmith o Langfuse: experiments, trazas, versiones de prompt.
+      **Memoria:** [🧠 Semántica] [🧠 Episódica] — Qué es y por qué → semántica. Cómo se verifica → eventos con fecha en LangSmith o Langfuse: experiments, trazas, versiones de prompt.
 4. [Recomendada] **Versiona todo junto (*reproducibility*).** Código, prompt, modelo, dataset e índice: debes poder reconstruir lo que respondió el sistema un martes concreto.
 
       **Por qué:** Necesario para auditar y reproducir errores; crítico cuando hay obligaciones contractuales.
 
-      **Dónde se guarda:** [📍 Código (repositorio)] [📍 Prompt registry] [📍 LangSmith / Langfuse] <br>Git para el código, el registry para los prompts y la plataforma para datasets y experiments, enlazados por número de versión.
+      **Dónde se guarda:** [📍 Código (repositorio)] [📍 Prompt registry] [📍 LangSmith / Langfuse] — Git para el código, el registry para los prompts y la plataforma para datasets y experiments, enlazados por número de versión.
 
-      **Memoria:** [🧠 Semántica] [🧠 Procedimental] <br>Qué es y por qué → semántica. Cómo se verifica → una regla fija del escáner (un procedimiento que siempre se ejecuta igual).
+      **Memoria:** [🧠 Semántica] [🧠 Procedimental] — Qué es y por qué → semántica. Cómo se verifica → una regla fija del escáner (un procedimiento que siempre se ejecuta igual).
 5. [Según el proyecto] **Vigila la deriva (*drift monitoring*).** Los usuarios cambian lo que preguntan: revisa si aparecen temas nuevos que el sistema no cubre.
 
       **Por qué:** Solo tiene sentido con tráfico continuo durante meses.
 
-      **Dónde se guarda:** [📍 LangSmith / Langfuse] <br>Dashboards y análisis de temas sobre las trazas.
+      **Dónde se guarda:** [📍 LangSmith / Langfuse] — Dashboards y análisis de temas sobre las trazas.
 
-      **Memoria:** [🧠 Semántica] [🧠 Episódica] <br>Qué es y por qué → semántica. Cómo se verifica → eventos con fecha en LangSmith o Langfuse: experiments, trazas, versiones de prompt.
+      **Memoria:** [🧠 Semántica] [🧠 Episódica] — Qué es y por qué → semántica. Cómo se verifica → eventos con fecha en LangSmith o Langfuse: experiments, trazas, versiones de prompt.
 
 <a id="p1s13"></a>
 
@@ -617,37 +617,37 @@ Aplica si tu sistema recupera documentos para responder.
 
       **Por qué:** Ahí aparecen los errores que ningún eval anticipó.
 
-      **Dónde se guarda:** [📍 Rutina del equipo] <br>Es un hábito semanal que se hace dentro de la plataforma, no algo que se guarde.
+      **Dónde se guarda:** [📍 Rutina del equipo] — Es un hábito semanal que se hace dentro de la plataforma, no algo que se guarde.
 
-      **Memoria:** [🧠 Semántica] [🧠 Episódica] <br>Qué es y por qué → semántica. Cómo se verifica → eventos con fecha en LangSmith o Langfuse: experiments, trazas, versiones de prompt.
+      **Memoria:** [🧠 Semántica] [🧠 Episódica] — Qué es y por qué → semántica. Cómo se verifica → eventos con fecha en LangSmith o Langfuse: experiments, trazas, versiones de prompt.
 2. [Recomendada] **Clasifica los errores por tipo.** Alucinación, formato, herramienta equivocada, tono… Ataca primero el más frecuente.
 
       **Por qué:** Ordena la mejora atacando primero lo más frecuente.
 
-      **Dónde se guarda:** [📍 Documentación del equipo] [📍 LangSmith / Langfuse] <br>Una hoja de errores o etiquetas (*tags*) sobre las trazas.
+      **Dónde se guarda:** [📍 Documentación del equipo] [📍 LangSmith / Langfuse] — Una hoja de errores o etiquetas (*tags*) sobre las trazas.
 
-      **Memoria:** [🧠 Semántica] [🧠 Episódica] <br>Qué es y por qué → semántica. Cómo se verifica → una confirmación humana fechada y con vencimiento.
+      **Memoria:** [🧠 Semántica] [🧠 Episódica] — Qué es y por qué → semántica. Cómo se verifica → una confirmación humana fechada y con vencimiento.
 3. [Según el proyecto] **Documenta las decisiones.** Por qué elegiste ese modelo, ese umbral o esa regla del prompt.
 
       **Por qué:** Depende del tamaño del equipo; vital cuando hay varias personas o el proyecto dura mucho.
 
-      **Dónde se guarda:** [📍 Documentación del equipo] <br>Notion, un doc o archivos de decisión (ADR) en el repositorio.
+      **Dónde se guarda:** [📍 Documentación del equipo] — Notion, un doc o archivos de decisión (ADR) en el repositorio.
 
-      **Memoria:** [🧠 Semántica] [🧠 Procedimental] <br>Qué es y por qué → semántica. Cómo se verifica → una regla fija del escáner (un procedimiento que siempre se ejecuta igual).
+      **Memoria:** [🧠 Semántica] [🧠 Procedimental] — Qué es y por qué → semántica. Cómo se verifica → una regla fija del escáner (un procedimiento que siempre se ejecuta igual).
 4. [Según el proyecto] **Define dueños.** Alguien responsable de los evals, alguien del costo y alguien de las alertas.
 
       **Por qué:** En un equipo de dos los dueños son implícitos; se vuelve necesario cuando el equipo crece.
 
-      **Dónde se guarda:** [📍 Documentación del equipo] <br>Tabla de responsables en la documentación del proyecto.
+      **Dónde se guarda:** [📍 Documentación del equipo] — Tabla de responsables en la documentación del proyecto.
 
-      **Memoria:** [🧠 Semántica] [🧠 Procedimental] <br>Qué es y por qué → semántica. Cómo se verifica → una regla fija del escáner (un procedimiento que siempre se ejecuta igual).
+      **Memoria:** [🧠 Semántica] [🧠 Procedimental] — Qué es y por qué → semántica. Cómo se verifica → una regla fija del escáner (un procedimiento que siempre se ejecuta igual).
 5. [Recomendada] **Mide el impacto de negocio, no solo métricas técnicas.** Métricas de resultado del negocio, no solo de la respuesta.
 
       **Por qué:** El valor se mide en resultados de negocio; sin esta métrica es difícil justificar el proyecto.
 
-      **Dónde se guarda:** [📍 LangSmith / Langfuse] [📍 Documentación del equipo] <br>Scores de negocio en la plataforma y el reporte periódico a los interesados.
+      **Dónde se guarda:** [📍 LangSmith / Langfuse] [📍 Documentación del equipo] — Scores de negocio en la plataforma y el reporte periódico a los interesados.
 
-      **Memoria:** [🧠 Semántica] [🧠 Episódica] <br>Qué es y por qué → semántica. Cómo se verifica → eventos con fecha en LangSmith o Langfuse: experiments, trazas, versiones de prompt.
+      **Memoria:** [🧠 Semántica] [🧠 Episódica] — Qué es y por qué → semántica. Cómo se verifica → eventos con fecha en LangSmith o Langfuse: experiments, trazas, versiones de prompt.
 
 <a id="p1s14"></a>
 
@@ -727,11 +727,7 @@ Se evalúa solo si el perfil la activa.
 
 1.2.4
 
-Excepción (
-
-waiver
-
-)
+Excepción (waiver)
 
 Exige razón, responsable y fecha de vencimiento. Cuando vence, la práctica vuelve a evaluarse y puede bloquear.
 
@@ -745,21 +741,13 @@ Exige razón, responsable y fecha de vencimiento. Cuando vence, la práctica vue
 
 2.1.1
 
-Catálogo de prácticas (
-
-practices.yaml
-
-)
+Catálogo de prácticas (practices.yaml)
 
 Fuente única de verdad: número, nombre, familia, prioridad, tipo de verificación y condición de aplicabilidad de las 63 prácticas. Este documento se puede generar desde ahí.
 
 2.1.2
 
-Política del proyecto (
-
-llmops.yaml
-
-)
+Política del proyecto (llmops.yaml)
 
 Vive en cada repositorio: perfil del proyecto, herramientas sensibles y excepciones.
 
@@ -793,11 +781,7 @@ Por ejemplo Postgres en Supabase: proyectos, escaneos, resultados por práctica,
 
 Disparadores
 
-El pipeline de CI en cada pull request y un escaneo programado semanal (
-
-cron
-
-).
+El pipeline de CI en cada pull request y un escaneo programado semanal (cron).
 
 <a id="p2h2-2"></a>
 
@@ -901,11 +885,7 @@ Herramientas:
 
 🛠 SemVer
 
-Versionado semántico (1.0.0 → 1.1.0) en ambos archivos y etiquetas (
-
-tags
-
-) de git.
+Versionado semántico (1.0.0 → 1.1.0) en ambos archivos y etiquetas (tags) de git.
 
 3.1.4
 
@@ -975,11 +955,7 @@ gestiona el entorno y las dependencias;
 
 Typer
 
-crea la línea de comandos (
-
-llmops-scan
-
-).
+crea la línea de comandos (llmops-scan).
 
 3.2.2
 
@@ -2040,11 +2016,7 @@ Prácticas 46 y 47.
 
 Usar casos parecidos al revisar
 
-Antes de comentar, el revisor busca los 3 casos pasados más parecidos y los usa como ejemplos (
-
-few-shot
-
-): «esto mismo ya se rechazó por este motivo».
+Antes de comentar, el revisor busca los 3 casos pasados más parecidos y los usa como ejemplos (few-shot): «esto mismo ya se rechazó por este motivo».
 
 Herramientas:
 

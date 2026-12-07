@@ -135,55 +135,55 @@ Sigue este orden. Cada paso indica qué haces, con qué herramienta y qué debes
 
 ### Definir los riesgos y las líneas rojas
 
-  Qué hacesLista qué no puede pasar jamás (borrar datos, filtrar PII, inventar cifras, mezclar clientes) y ordénalo por costo del error. HerramientaMatriz de riesgos en una hoja de cálculo o documento; reunión con el cliente y su equipo legal o de TI. EntregableLista priorizada de riesgos, cada uno con su gravedad.
+  **Qué haces:** Lista qué no puede pasar jamás (borrar datos, filtrar PII, inventar cifras, mezclar clientes) y ordénalo por costo del error. **Herramienta:** Matriz de riesgos en una hoja de cálculo o documento; reunión con el cliente y su equipo legal o de TI. **Entregable:** Lista priorizada de riesgos, cada uno con su gravedad.
 
 2
 
 ### Mapear el flujo y los puntos de enganche
 
-  Qué hacesDibuja el recorrido del agente (entrada, loop, herramientas, salida) y revisa qué hooks o puntos de intercepción ofrece tu harness. HerramientaDiagrama (pizarra, Mermaid) y la documentación de hooks de tu framework. EntregableMapa con los puntos donde se puede interceptar: input, antes y después de cada tool, output y parada.
+  **Qué haces:** Dibuja el recorrido del agente (entrada, loop, herramientas, salida) y revisa qué hooks o puntos de intercepción ofrece tu harness. **Herramienta:** Diagrama (pizarra, Mermaid) y la documentación de hooks de tu framework. **Entregable:** Mapa con los puntos donde se puede interceptar: input, antes y después de cada tool, output y parada.
 
 3
 
 ### Asignar un tipo de guardrail a cada riesgo
 
-  Qué hacesPara cada riesgo del paso 1, elige el tipo que lo cubre (input, tool/acción, output, control del loop, política o datos/acceso). HerramientaLa tabla de tipos de la sección 4. EntregableTabla "riesgo → tipo de guardrail → punto de enganche".
+  **Qué haces:** Para cada riesgo del paso 1, elige el tipo que lo cubre (input, tool/acción, output, control del loop, política o datos/acceso). **Herramienta:** La tabla de tipos de la sección 4. **Entregable:** Tabla "riesgo → tipo de guardrail → punto de enganche".
 
 4
 
 ### Elegir el método: de lo barato a lo caro
 
-  Qué hacesEmpieza con reglas determinísticas; usa un modelo solo donde las reglas no alcanzan; reserva al humano para lo crítico o irreversible. HerramientaRegex y listas de bloqueo; JSON Schema o Pydantic para validar formato; Microsoft Presidio para PII; LLM-juez o Llama Guard para contenido y matices; aprobación humana para acciones críticas. EntregableDecisión por guardrail: método, umbral y qué pasa al fallar.
+  **Qué haces:** Empieza con reglas determinísticas; usa un modelo solo donde las reglas no alcanzan; reserva al humano para lo crítico o irreversible. **Herramienta:** Regex y listas de bloqueo; JSON Schema o Pydantic para validar formato; Microsoft Presidio para PII; LLM-juez o Llama Guard para contenido y matices; aprobación humana para acciones críticas. **Entregable:** Decisión por guardrail: método, umbral y qué pasa al fallar.
 
 5
 
 ### Implementar el guardrail en el harness
 
-  Qué hacesEscribe la función de verificación y engánchala en el punto elegido (hook, middleware o decorador). HerramientaSegún tu stack: hooks del Claude Agent SDK, guardrails del OpenAI Agents SDK, NeMo Guardrails, Guardrails AI o LLM Guard (ver sección 8). EntregableGuardrail funcionando en local, con un ejemplo que se bloquea y otro que pasa (ver el ejemplo de la sección 9).
+  **Qué haces:** Escribe la función de verificación y engánchala en el punto elegido (hook, middleware o decorador). **Herramienta:** Según tu stack: hooks del Claude Agent SDK, guardrails del OpenAI Agents SDK, NeMo Guardrails, Guardrails AI o LLM Guard (ver sección 8). **Entregable:** Guardrail funcionando en local, con un ejemplo que se bloquea y otro que pasa (ver el ejemplo de la sección 9).
 
 6
 
 ### Definir el fallback
 
-  Qué hacesDecide qué ocurre al bloquear: devolver un mensaje claro al agente para que corrija, reintentar con límite, o escalar a un humano. HerramientaLa lógica de respuesta de tu hook (por ejemplo, deny con motivo) y un canal de escalamiento (correo, Slack, cola de revisión). EntregableComportamiento definido para cada tipo de fallo; nunca un bloqueo silencioso.
+  **Qué haces:** Decide qué ocurre al bloquear: devolver un mensaje claro al agente para que corrija, reintentar con límite, o escalar a un humano. **Herramienta:** La lógica de respuesta de tu hook (por ejemplo, deny con motivo) y un canal de escalamiento (correo, Slack, cola de revisión). **Entregable:** Comportamiento definido para cada tipo de fallo; nunca un bloqueo silencioso.
 
 7
 
 ### Probar con casos buenos y malos
 
-  Qué hacesArma un conjunto de casos que deben pasar y casos que deben bloquearse (incluidos ataques). Mide falsos positivos y falsos negativos. HerramientaTu dataset de evals y un corredor de pruebas (por ejemplo pytest). EntregableTasas de falsos positivos y negativos, y umbrales ajustados.
+  **Qué haces:** Arma un conjunto de casos que deben pasar y casos que deben bloquearse (incluidos ataques). Mide falsos positivos y falsos negativos. **Herramienta:** Tu dataset de evals y un corredor de pruebas (por ejemplo pytest). **Entregable:** Tasas de falsos positivos y negativos, y umbrales ajustados.
 
 8
 
 ### Desplegar con registro y trazabilidad
 
-  Qué hacesRegistra cada decisión del guardrail: qué se evaluó, qué se decidió y por qué. HerramientaLogs estructurados y trazas (por ejemplo OpenTelemetry o la herramienta de observabilidad de tu stack). EntregableUn registro consultable de todos los bloqueos y aprobaciones.
+  **Qué haces:** Registra cada decisión del guardrail: qué se evaluó, qué se decidió y por qué. **Herramienta:** Logs estructurados y trazas (por ejemplo OpenTelemetry o la herramienta de observabilidad de tu stack). **Entregable:** Un registro consultable de todos los bloqueos y aprobaciones.
 
 9
 
 ### Monitorear y ajustar
 
-  Qué hacesRevisa los bloqueos reales cada cierto tiempo, pasa los casos nuevos a tus evals y afloja o endurece umbrales con evidencia. HerramientaDashboard o revisión periódica de los logs del paso 8. EntregableGuardrails que mejoran con el uso y un dataset de evals que crece.
+  **Qué haces:** Revisa los bloqueos reales cada cierto tiempo, pasa los casos nuevos a tus evals y afloja o endurece umbrales con evidencia. **Herramienta:** Dashboard o revisión periódica de los logs del paso 8. **Entregable:** Guardrails que mejoran con el uso y un dataset de evals que crece.
  **Ojo con acumular guardrails** Cada guardrail adicional suma latencia y también falsos positivos. Usa el conjunto mínimo que cubra tu lista de riesgos real. En la práctica, las reglas determinísticas responden en milisegundos, mientras que las verificaciones con LLM pueden tardar de medio segundo a varios segundos.
 
 ## 8Herramientas según el tipo de guardrail
