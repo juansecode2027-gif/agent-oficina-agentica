@@ -125,6 +125,7 @@ $("f").addEventListener("submit", async e => {
     const nota = i.actualizando ? " · actualizando el índice…" : i.pendientes ? ` · ${i.pendientes} documentos por actualizar` : "";
     $("estado").textContent = `${d.resultados.length} fragmentos · ${d.ms} ms · ${d.tokens} tokens si un agente los leyera · modo ${d.modo}${d.reordenado ? " · reordenado" : ""}${al}${nota}`;
     if (d.no_se) { const n = nodo("div", "res nose"); n.append(nodo("strong", null, "No sé"), nodo("div", "meta", d.motivo)); $("lista").append(n); }
+    (d.avisos || []).forEach(av => { const n = nodo("div", "res nose"); n.append(nodo("strong", null, "⚠ Contradicción sin resolver"), nodo("div", "meta", av.mensaje), nodo("div", "meta", "Choca con: " + (av.choca_con.join(" · ") || "—"))); $("lista").append(n); });
     d.resultados.forEach((x, i) => {
       const n = nodo("div", "res");
       n.append(nodo("div", "cita", `${i + 1}. ${x.cita}${x.vigente ? "" : "  [REEMPLAZADA]"}`),
