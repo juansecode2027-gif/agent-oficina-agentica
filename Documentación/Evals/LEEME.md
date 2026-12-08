@@ -1,10 +1,13 @@
 # Evals
 
-Aquí viven dos documentos. `evals-teoria.md` es la **teoría** de cómo evaluar agentes de IA (qué es una eval, 4 ejes de tipos, 10 categorías, 16 fórmulas, cómo medir, herramientas y glosario). Es lo que muestra el hangar **Evals** y lo que se consulta cuando diseñemos nuestros propios evals.
+Para saber **qué medir y cómo** manda la guía de criterios v2.6 (5 tipos de eval, 39 indicadores y el pipeline de punta a punta), traída el 2026-12-08 de los artefactos de Juanse. `evals-teoria.md` se conserva como complemento: trae las 16 fórmulas, los loops y el glosario, que la guía nueva no tiene.
 
 | Archivo | Qué es |
 |---|---|
-| `evals-teoria.md` | La teoría de evals: lo general, sin ejemplos de otros contextos |
+| `teoria-criterios-evals_v2.6_2026-12-08_sin-ejemplos.md` | **La guía vigente** de criterios y pipeline, en texto y sin los recuadros de ejemplo. Es la que se lee y la que busca el RAG |
+| `dashboard-indicadores-evals_v1.9_2026-12-08_sin-ejemplos.md` | Los 39 indicadores, qué hacer con cada resultado y cómo se arma la tabla de calificación |
+| `criterios-evaluacion-evals-v2.6_2026-12-08.html` y `dashboard-indicadores-evals-v1.9_2026-12-08.html` | Los originales con formato, **con ejemplos de un CRM de ventas inventado**: son para Juanse, los agentes no los leen (el RAG excluye los HTML). Se les quitó el «Historial de prompts» (el repositorio es público; sigue en los artefactos originales); lo demás no se edita aquí |
+| `evals-teoria.md` | Complemento: fórmulas, loops y glosario. Es lo que cita el panel de memoria |
 | `indicadores-evals-v1.0-2026-11-11.md` y `.html` | **Nuestros** indicadores para los experimentos que optimizan procesos y costos, empezando por el costo por tarea completada con calidad sostenida. Es una definición para decidir; ningún experimento se ha corrido todavía |
 
 ## Por qué no está el documento original

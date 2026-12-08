@@ -1,4 +1,6 @@
 > Extracto de **solo teoría** del documento «evals-adicional» (versión 1.5, 5 de noviembre de 2026), para el hangar «Evals». No lleva ejemplos ni contextos de caso, para que no se confundan con los de nuestros propios evals. El documento original, con ejemplos, se guardó **fuera del proyecto a propósito** y no hay que leerlo: aquí está todo lo que el proyecto necesita.
+>
+> **Desde el 2026-12-08**, para criterios, indicadores y pipeline manda la [guía de criterios v2.6](teoria-criterios-evals_v2.6_2026-12-08_sin-ejemplos.md). Este documento sigue valiendo para lo que ella no trae: las 16 fórmulas, los loops y el glosario.
 
 # Evals · teoría
 
