@@ -4,6 +4,7 @@
   "para": "Documentación, decisiones, reglas, fichas y orquestaciones de la oficina. La consultan los agentes para diseñar con las reglas vigentes y citar de dónde sale cada decisión.",
   "activo": true,
   "oficinas": ["*"],
+  "acceso": {"por_oficina": true, "ven_todo": ["ai-engineering", "centro"], "regla": "Una oficina ve los documentos generales y los de su piso (3-claude/departamentos/<piso>/). AI Engineering construye los agentes de todos (A39) y el Centro de operaciones ve todo (P15). Sin oficina (Juanse) se ve todo."},
   "incluye": [
     "Documentación/**/*.md",
     "DECISIONES.md",

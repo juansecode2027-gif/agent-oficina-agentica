@@ -85,6 +85,13 @@ def buscar(corpus: str | dict, pregunta: str, k: int | None = None, oficina: str
     n_cand, rrf_k, umbral = b.get("candidatos", 30), b.get("rrf_k", 60), b.get("umbral_coseno", 0.42)
     c = abrir(db)
     filtro_vigente = "" if incluir_reemplazadas else " AND t.vigente=1"
+    # Permisos por fragmento: una oficina ve los documentos generales (sin oficina) y los de su piso; las de
+    # `ven_todo` y las búsquedas sin oficina (Juanse) ven todo. El filtro va en SQL: lo prohibido nunca es candidato.
+    acceso = cp.get("acceso") or {}
+    params_acceso: tuple = ()
+    if oficina and acceso.get("por_oficina") and oficina not in acceso.get("ven_todo", []):
+        filtro_vigente += " AND (t.oficina IS NULL OR t.oficina=?)"
+        params_acceso = (oficina,)
 
     # --- búsqueda por texto
     ranking_texto: list[int] = []
@@ -92,7 +99,7 @@ def buscar(corpus: str | dict, pregunta: str, k: int | None = None, oficina: str
     if q:
         ranking_texto = [r["id"] for r in c.execute(
             f"SELECT t.id FROM trozos_fts JOIN trozos t ON t.id=trozos_fts.rowid WHERE trozos_fts MATCH ? AND t.corpus=?{filtro_vigente} "
-            "ORDER BY bm25(trozos_fts, 1.0, 0.6) LIMIT ?", (q, cp["id"], n_cand))]
+            "ORDER BY bm25(trozos_fts, 1.0, 0.6) LIMIT ?", (q, cp["id"], *params_acceso, n_cand))]
 
     # --- búsqueda por significado
     ranking_vec: list[int] = []
@@ -107,7 +114,7 @@ def buscar(corpus: str | dict, pregunta: str, k: int | None = None, oficina: str
         import numpy as np
         qv = emb.vectorizar([pregunta])[0]
         sims = M @ qv
-        validos = set(r["id"] for r in c.execute(f"SELECT t.id FROM trozos t WHERE t.corpus=?{filtro_vigente}", (cp["id"],)))
+        validos = set(r["id"] for r in c.execute(f"SELECT t.id FROM trozos t WHERE t.corpus=?{filtro_vigente}", (cp["id"], *params_acceso)))
         orden = [i for i in np.argsort(-sims) if int(ids[i]) in validos][:n_cand]
         ranking_vec = [int(ids[i]) for i in orden]
         mejor_coseno = float(sims[orden[0]]) if orden else None
