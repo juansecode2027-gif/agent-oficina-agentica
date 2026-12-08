@@ -105,6 +105,31 @@ python -m venv --system-site-packages %USERPROFILE%\rag-gpu-venv
 
 La ventaja de 100 es de una sola pregunta sobre 43: hay que volver a medirla cuando crezca el examen. Reconstruir el índice completo tarda unos 65 segundos en la tarjeta.
 
+## Permisos por fragmento (2026-12-07)
+
+Cada fragmento guarda la oficina de su documento (`3-claude/departamentos/<piso>/…` → ese piso; el resto, ninguna). Con `"acceso": {"por_oficina": true}` en el corpus, una búsqueda con `--oficina <piso>` solo ve:
+
+- los documentos **generales** (Documentación, DECISIONES, CLAUDE, arnés, LEEME…), y
+- los de **su piso**.
+
+Ven todo las oficinas de `ven_todo` (`ai-engineering`, que construye los agentes de todos los pisos por A39, y `centro`, el Centro de operaciones por P15) y las búsquedas **sin oficina** (Juanse, la página del buscador, la línea de comandos). El filtro va en la consulta SQL, antes de buscar: lo prohibido nunca llega a ser candidato, ni por texto ni por significado.
+
+Prueba con el índice real (46 preguntas del examen, 368 fragmentos por oficina): Frontend, Backend, Datos, Recepción y Marketing reciben **0** fragmentos de otro piso.
+
+Hoy todos los documentos son de Juanse y de confianza (A32): el filtro sirve para que cada piso reciba solo su contexto. Cuando entre un repositorio de cliente, este mismo mecanismo es el que lo aísla.
+
+## Tamaño de los fragmentos (2026-12-07)
+
+Paso 4 del checklist del RAG. Mismo corpus (troceador v3), mismo examen (46 preguntas con respuesta y 36 sin respuesta), reordenador encendido:
+
+| Tamaño (solape) | Fragmentos | Acierto en 5 | Acierto en 8 | MRR | Rechazo | Tokens en los 5 primeros |
+|---|---|---|---|---|---|---|
+| **900 (100), el actual** | 3.592 | **38/46 (82,6 %)** | **42/46 (91,3 %)** | 0,604 | 31/36 | **861** |
+| 1.300 (150) | 2.979 | 37/46 (80,4 %) | 40/46 (87,0 %) | 0,585 | 31/36 | 1.046 |
+| 1.800 (200) | 2.720 | 38/46 (82,6 %) | 40/46 (87,0 %) | 0,610 | 31/36 | 1.163 |
+
+**Se queda en 900.** Los fragmentos grandes no suben el acierto en 5 (empatan) y bajan el acierto en 8, con un 35 % más de tokens por consulta. La regla era cambiar solo si subía el acierto en los 5 primeros.
+
 ## Afinación del 2026-11-13 (decisión A56)
 
 El acierto había caído a **0,75** (de 0,781) porque el corpus creció: más documentos compiten por los mismos cinco lugares. Se movió **una perilla por ciclo** y se midió cada una con el mismo golden set de 32 preguntas:
