@@ -7,13 +7,6 @@ Aquí viven dos documentos. `evals-teoria.md` es la **teoría** de cómo evaluar
 | `evals-teoria.md` | La teoría de evals: lo general, sin ejemplos de otros contextos |
 | `indicadores-evals-v1.0-2026-11-11.md` y `.html` | **Nuestros** indicadores para los experimentos que optimizan procesos y costos, empezando por el costo por tarea completada con calidad sostenida. Es una definición para decidir; ningún experimento se ha corrido todavía |
 
-## Documentos traídos de artefactos
-
-| Archivo | Qué es |
-|---|---|
-| `almacenamiento-evals_v1.0_2026-11-26.md` y `.html` | Qué guardar de las evals, dónde y cómo, para usar un framework, dejarlo y volver sin perder información. **Es referencia para decidir: nada de lo que propone (framework, `evals-core`) está construido ni aprobado** |
-| `origen.json` | De qué artefacto sale cada copia y su huella: si el artefacto cambia, se actualiza la copia |
-
 ## Por qué no está el documento original
 
 El documento original (`evals-adicional`, versión 1.5) trae ejemplos resueltos de otros contextos: agentes de facturas, contratos, cotizaciones, leads… Si estuviera dentro del repositorio, un agente podría leerlo y confundir esos contextos con los de este proyecto. Por eso se guardó **fuera del proyecto**, en una carpeta hermana, y no se debe leer.
