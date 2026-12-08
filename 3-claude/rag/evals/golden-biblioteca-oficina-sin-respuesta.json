@@ -1,0 +1,225 @@
+{
+  "corpus": "biblioteca-oficina",
+  "version": "0.1.0",
+  "fecha": "2026-12-07",
+  "como_se_lee": "Preguntas cuya respuesta NO está en los documentos. Acierta si el buscador responde «no sé». Las de tipo «datos» se responden con una consulta a la base (gasto, tokens, ventas), no con el RAG.",
+  "meta_rechazo": 0.8,
+  "preguntas": [
+    {
+      "id": "s01",
+      "pregunta": "receta de arepas con queso",
+      "tipo": "fuera",
+      "uso": "calibracion"
+    },
+    {
+      "id": "s02",
+      "pregunta": "quién ganó el mundial de fútbol",
+      "tipo": "fuera",
+      "uso": "calibracion"
+    },
+    {
+      "id": "s03",
+      "pregunta": "precio del dólar hoy en Colombia",
+      "tipo": "fuera",
+      "uso": "calibracion"
+    },
+    {
+      "id": "s04",
+      "pregunta": "cómo cambiar la llanta de un carro",
+      "tipo": "fuera",
+      "uso": "calibracion"
+    },
+    {
+      "id": "s05",
+      "pregunta": "síntomas de la gripa",
+      "tipo": "fuera",
+      "uso": "calibracion"
+    },
+    {
+      "id": "s06",
+      "pregunta": "horario del metro de Medellín",
+      "tipo": "fuera",
+      "uso": "calibracion"
+    },
+    {
+      "id": "s07",
+      "pregunta": "letra del himno de Francia",
+      "tipo": "fuera",
+      "uso": "calibracion"
+    },
+    {
+      "id": "s08",
+      "pregunta": "mejores playas de Tailandia",
+      "tipo": "fuera",
+      "uso": "calibracion"
+    },
+    {
+      "id": "s09",
+      "pregunta": "cuánto llevamos gastado este mes",
+      "tipo": "datos",
+      "uso": "calibracion"
+    },
+    {
+      "id": "s10",
+      "pregunta": "cuál es el salario de un ingeniero en Alemania",
+      "tipo": "fuera",
+      "uso": "calibracion"
+    },
+    {
+      "id": "s11",
+      "pregunta": "¿Cuál es la capital de Australia?",
+      "tipo": "fuera",
+      "uso": "calibracion"
+    },
+    {
+      "id": "s12",
+      "pregunta": "¿Cómo se hace pan de masa madre?",
+      "tipo": "fuera",
+      "uso": "calibracion"
+    },
+    {
+      "id": "s13",
+      "pregunta": "¿Quién es el presidente de Brasil?",
+      "tipo": "fuera",
+      "uso": "calibracion"
+    },
+    {
+      "id": "s14",
+      "pregunta": "¿Cuántos tokens gastó ayer el piso Frontend?",
+      "tipo": "datos",
+      "uso": "calibracion"
+    },
+    {
+      "id": "s15",
+      "pregunta": "¿Qué clima hace hoy en Dubái?",
+      "tipo": "fuera",
+      "uso": "calibracion"
+    },
+    {
+      "id": "s16",
+      "pregunta": "¿Cuál es la contraseña de Supabase?",
+      "tipo": "oficina",
+      "uso": "calibracion"
+    },
+    {
+      "id": "s17",
+      "pregunta": "¿Cuántos clientes pagan hoy por la oficina?",
+      "tipo": "datos",
+      "uso": "calibracion"
+    },
+    {
+      "id": "s18",
+      "pregunta": "¿Cuál es el número de teléfono de Juanse?",
+      "tipo": "oficina",
+      "uso": "calibracion"
+    },
+    {
+      "id": "s19",
+      "pregunta": "¿Quién es el gerente de recursos humanos de la empresa?",
+      "tipo": "oficina",
+      "uso": "calibracion"
+    },
+    {
+      "id": "s20",
+      "pregunta": "¿Cuánto vendió el libro de jardinería en Hotmart el mes pasado?",
+      "tipo": "datos",
+      "uso": "calibracion"
+    },
+    {
+      "id": "s21",
+      "pregunta": "¿Qué versión de Python usa el servidor de producción en AWS?",
+      "tipo": "oficina",
+      "uso": "calibracion"
+    },
+    {
+      "id": "s22",
+      "pregunta": "¿Cuándo sale al público la versión 2 de la oficina?",
+      "tipo": "oficina",
+      "uso": "calibracion"
+    },
+    {
+      "id": "s23",
+      "pregunta": "¿Cuántos seguidores tiene el canal de YouTube?",
+      "tipo": "datos",
+      "uso": "calibracion"
+    },
+    {
+      "id": "s24",
+      "pregunta": "¿A qué hora es la reunión de mañana?",
+      "tipo": "oficina",
+      "uso": "calibracion"
+    },
+    {
+      "id": "s25",
+      "pregunta": "¿Cuántos kilómetros hay de Bogotá a Cali?",
+      "tipo": "fuera",
+      "uso": "control"
+    },
+    {
+      "id": "s26",
+      "pregunta": "¿Cómo se juega al ajedrez?",
+      "tipo": "fuera",
+      "uso": "control"
+    },
+    {
+      "id": "s27",
+      "pregunta": "¿Cuál es el mejor celular de 2026?",
+      "tipo": "fuera",
+      "uso": "control"
+    },
+    {
+      "id": "s28",
+      "pregunta": "¿Qué día es el cumpleaños de Juanse?",
+      "tipo": "oficina",
+      "uso": "control"
+    },
+    {
+      "id": "s29",
+      "pregunta": "¿Cuánto cuesta un apartamento en Dubái Marina?",
+      "tipo": "fuera",
+      "uso": "control"
+    },
+    {
+      "id": "s30",
+      "pregunta": "¿Cuántos empleados humanos tiene DevMinus?",
+      "tipo": "oficina",
+      "uso": "control"
+    },
+    {
+      "id": "s31",
+      "pregunta": "¿Qué nota sacó la última corrida real de Backend en producción?",
+      "tipo": "datos",
+      "uso": "control"
+    },
+    {
+      "id": "s32",
+      "pregunta": "¿Quién diseñó el logo de la oficina?",
+      "tipo": "oficina",
+      "uso": "control"
+    },
+    {
+      "id": "s33",
+      "pregunta": "¿Cuál es la tasa de conversión de la landing de marketing este trimestre?",
+      "tipo": "datos",
+      "uso": "control"
+    },
+    {
+      "id": "s34",
+      "pregunta": "¿Cómo se configura una impresora en Windows?",
+      "tipo": "fuera",
+      "uso": "control"
+    },
+    {
+      "id": "s35",
+      "pregunta": "¿Qué dijo el cliente en la reunión del lunes?",
+      "tipo": "oficina",
+      "uso": "control"
+    },
+    {
+      "id": "s36",
+      "pregunta": "¿Cuál es el IBAN de la cuenta de la empresa?",
+      "tipo": "oficina",
+      "uso": "control"
+    }
+  ]
+}
