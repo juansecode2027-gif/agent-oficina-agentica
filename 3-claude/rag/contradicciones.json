@@ -1,0 +1,37 @@
+{
+  "version": "1.0.0",
+  "fecha": "2026-12-07",
+  "como_se_lee": "Contradicciones entre documentos del RAG. Mientras una esté «pendiente», el buscador avisa cada vez que devuelve un trozo de uno de sus documentos que contiene la clave. Al resolverla se marca «resuelta» con cuál manda y qué se hizo; queda como historial y deja de avisar.",
+  "contradicciones": [
+    {
+      "id": "C1",
+      "corpus": "biblioteca-oficina",
+      "tema": "Cantidad de agentes del piso AI Engineering",
+      "clave": "agentes",
+      "documentos": ["DECISIONES.md", "Documentación/Planeación del proyecto/v1.1_2026-11-03_arnes-compartido-oficina-devminus.md", "3-claude/departamentos/ai-engineering/LEEME.md"],
+      "estado": "resuelta",
+      "manda": "DECISIONES.md#A39 (12 agentes)",
+      "como": "Arnés compartido v1.1 marcado «Reemplazado por:»; nota en A14 «hoy son 12, por A39» (PR #125)."
+    },
+    {
+      "id": "C2",
+      "corpus": "biblioteca-oficina",
+      "tema": "Cantidad de dashboards del proyecto",
+      "clave": "dashboards",
+      "documentos": ["Documentación/LLMOPS - AGENTOPS - MLOPS/LLMOps/Dashboards/listado-para-dashboards_v1.0_2026-11-13.md", "Documentación/Estado de construcción/catalogo-dashboards_v1.0_2026-12-06.md"],
+      "estado": "resuelta",
+      "manda": "Documentación/Estado de construcción/catalogo-dashboards_v1.0_2026-12-06.md (22 dashboards)",
+      "como": "Nota al inicio del listado v1.0, que sigue siendo la referencia de los indicadores de sus 7 dashboards (PR #125)."
+    },
+    {
+      "id": "C3",
+      "corpus": "biblioteca-oficina",
+      "tema": "Cantidad de indicadores del dashboard del RAG",
+      "clave": "indicadores",
+      "documentos": ["Documentación/LLMOPS - AGENTOPS - MLOPS/LLMOps/Dashboards/LEEME.md", "Documentación/RAG/Documentación RAG/dashboard-rag_v2.1_2026-12-03.md"],
+      "estado": "resuelta",
+      "manda": "Documentación/RAG/Documentación RAG/dashboard-rag_v2.1_2026-12-03.md (92 indicadores)",
+      "como": "Cifra del LEEME de Dashboards actualizada con enlace a la v2.1 (PR #125)."
+    }
+  ]
+}

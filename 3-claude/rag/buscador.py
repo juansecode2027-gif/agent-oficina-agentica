@@ -46,6 +46,30 @@ class SinPermiso(PermissionError):
     pass
 
 
+CONTRADICCIONES = Path(__file__).resolve().parent / "contradicciones.json"
+
+
+def avisos_de_contradiccion(corpus: str, resultados: list[dict], archivo: Path | str | None = None) -> list[dict]:
+    """Contradicciones pendientes que tocan a los resultados: documento listado y trozo con la clave del tema."""
+    ruta = Path(archivo or CONTRADICCIONES)
+    try:
+        registro = json.loads(ruta.read_text(encoding="utf-8")).get("contradicciones", [])
+    except (OSError, ValueError):
+        return []
+    avisos = []
+    for c in registro:
+        if c.get("estado") != "pendiente" or c.get("corpus", corpus) != corpus:
+            continue
+        clave = (c.get("clave") or "").lower()
+        tocados = [r["cita"] for r in resultados if r["ruta"] in c.get("documentos", []) and clave in r["texto"].lower()]
+        if tocados:
+            otros = [d for d in c["documentos"] if not any(t.startswith(d + "#") for t in tocados)]
+            avisos.append({"id": c["id"], "tema": c.get("tema", ""), "citas": tocados, "choca_con": otros,
+                           "mensaje": f"Contradicción sin resolver ({c['id']}): «{c.get('tema', '')}». "
+                                      f"Estos documentos dan datos distintos; confirma cuál manda antes de usar la cifra."})
+    return avisos
+
+
 def _consulta_fts(pregunta: str) -> str | None:
     palabras = [w for w in re.findall(r"\w+", pregunta.lower()) if len(w) > 2 and w not in VACIAS]
     if not palabras:
@@ -74,7 +98,7 @@ def _vectores(c, corpus: str, db_key: str):
 
 def buscar(corpus: str | dict, pregunta: str, k: int | None = None, oficina: str | None = None,
            incluir_reemplazadas: bool = False, db=None, embebedor="auto", trazas: Trazas | None = None,
-           reordenador="auto") -> dict:
+           reordenador="auto", contradicciones: Path | str | None = None) -> dict:
     t0 = time.time()
     cp = cargar_corpus(corpus)
     permitidas = cp.get("oficinas", ["*"])
@@ -176,13 +200,14 @@ def buscar(corpus: str | dict, pregunta: str, k: int | None = None, oficina: str
                 "por": "ambos" if tid in ranking_texto and tid in ranking_vec else ("texto" if tid in ranking_texto else "significado"),
             })
     c.close()
+    avisos = avisos_de_contradiccion(cp["id"], resultados, contradicciones)
     salida = {"corpus": cp["id"], "pregunta": pregunta, "modo": "mixto" if emb is not None else "texto", "reordenado": reordenado,
-              "no_se": no_se, "motivo": motivo, "resultados": resultados,
+              "no_se": no_se, "motivo": motivo, "resultados": resultados, "avisos": avisos,
               "tokens": sum(max(1, len(r["texto"]) // 4) for r in resultados), "ms": round((time.time() - t0) * 1000, 1)}
     if trazas is not None:
         trazas.emitir("busqueda", corpus=cp["id"], modo=salida["modo"], reordenado=reordenado, k=k, oficina=oficina, no_se=no_se,
                       citas=[r["cita"] for r in resultados], puntajes=[r["puntaje"] for r in resultados],
-                      tokens=salida["tokens"], ms=salida["ms"])
+                      tokens=salida["tokens"], ms=salida["ms"], avisos=[a["id"] for a in avisos])
     return salida
 
 
@@ -208,6 +233,8 @@ def main(argv=None) -> int:
     print(f"Modo: {r['modo']} · {r['ms']} ms · {r['tokens']} tokens devueltos")
     if r["no_se"]:
         print(f"No sé: {r['motivo']}"); return 0
+    for av in r["avisos"]:
+        print(f"⚠ {av['mensaje']} Choca con: {', '.join(av['choca_con']) or '—'}")
     for i, x in enumerate(r["resultados"], 1):
         estado = "" if x["vigente"] else " [REEMPLAZADA]"
         print(f"\n{i}. {x['cita']}{estado}  (por {x['por']}, puntaje {x['puntaje']})")
