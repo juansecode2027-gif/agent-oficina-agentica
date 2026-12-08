@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Catálogo de dashboards</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+:root{--bg:#f5f6f9;--card:#fff;--fg:#161c28;--mut:#5a6577;--line:#dde2ea;--acc:#b45309;--accbg:#fff4e0;
+--eA:#15803d;--eB:#1d4ed8;--eC:#b45309;--eD:#6b7280;--eAbg:#e7f6ec;--eBbg:#e5eefc;--eCbg:#fff1dc;--eDbg:#eceef2}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e131c;--card:#161e2b;--fg:#e9eff8;--mut:#9aa7bb;--line:#273245;--acc:#f5b942;--accbg:#2b2311;
+--eA:#4ade80;--eB:#7aa7ff;--eC:#f5b942;--eD:#9ca3af;--eAbg:#10281a;--eBbg:#13233f;--eCbg:#2b2311;--eDbg:#1f2733;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e131c;--card:#161e2b;--fg:#e9eff8;--mut:#9aa7bb;--line:#273245;--acc:#f5b942;--accbg:#2b2311;
+--eA:#4ade80;--eB:#7aa7ff;--eC:#f5b942;--eD:#9ca3af;--eAbg:#10281a;--eBbg:#13233f;--eCbg:#2b2311;--eDbg:#1f2733;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.6 Inter,system-ui,Segoe UI,sans-serif;
+padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 90px}
+main{max-width:1080px;margin:0 auto}
+h1,h2,h3{font-family:"Space Grotesk",Inter,system-ui,sans-serif;text-wrap:balance;margin:0}
+h1{font-size:clamp(26px,5vw,38px);line-height:1.15}
+h2{font-size:22px;margin-top:38px}
+h3{font-size:17px}
+.lead{color:var(--mut);max-width:70ch;margin:8px 0 0}
+.meta{font-size:13px;color:var(--mut);margin-top:6px}
+.sub{color:var(--mut);margin:2px 0 14px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:22px}
+.kpi{background:var(--card);border:1px solid var(--line);border-left:5px solid currentColor;border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.kpi b{font:700 30px "Space Grotesk",sans-serif;line-height:1}
+.kpi span{font-weight:600;font-size:13px}
+.kpi small{color:var(--mut);font-size:12.5px;line-height:1.4}
+.eA{color:var(--eA)}.eB{color:var(--eB)}.eC{color:var(--eC)}.eD{color:var(--eD)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:18px}
+.herr{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:18px}
+input[type=search]{flex:1 1 220px;font:inherit;padding:9px 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg)}
+.chip{font:500 13px Inter,sans-serif;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--acc);color:var(--card);border-color:var(--acc)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mut);font-weight:600;font-size:12.5px;text-transform:uppercase;letter-spacing:.04em}
+td.n{font-weight:700;font-family:"Space Grotesk",sans-serif;width:2.2em}
+a{color:var(--acc)}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;border:1px solid currentColor;white-space:nowrap}
+.tag.neutro{color:var(--mut);font-weight:500}
+.tag.eA{background:var(--eAbg)}.tag.eB{background:var(--eBbg)}.tag.eC{background:var(--eCbg)}.tag.eD{background:var(--eDbg)}
+.rejilla{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,470px),1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;scroll-margin-top:16px}
+.card header{display:flex;gap:12px;align-items:flex-start}
+.num{flex:none;min-width:2.1em;height:2.1em;border-radius:9px;background:var(--accbg);color:var(--acc);display:grid;place-items:center;font:700 16px "Space Grotesk",sans-serif;padding:0 4px}
+.preg{margin:3px 0 0;color:var(--mut);font-size:14px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px}
+dt{font:600 12px Inter,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);margin-top:10px}
+dd{margin:2px 0 0}
+details{margin-top:12px;border-top:1px solid var(--line);padding-top:8px}
+summary{cursor:pointer;font-weight:600;font-size:14px}
+ul{margin:6px 0 0;padding-left:20px}
+.oculta{display:none}
+.vacio{color:var(--mut);margin-top:18px}
+.nota{background:var(--accbg);border:1px solid var(--acc);border-radius:10px;padding:10px 14px;margin-top:14px;font-size:14px}
+.top{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));background:var(--acc);color:var(--card);text-decoration:none;font-weight:600;padding:10px 14px;border-radius:999px}
+</style>
+</head>
+<body>
+<main id="inicio">
+<h1>Catálogo de dashboards de la oficina</h1>
+<p class="lead">Los 22 dashboards del Atlas de AI Engineering (el 0 «Inicio», del 1 al 20 y el Σ «Esfuerzo»), cada uno con la pregunta que responde y su teoría en palabras simples sincronizadas con las técnicas.</p>
+<p class="meta">v1.0 · 2026-12-06 · verificado en el código de <code>1-gemini/visual/dashboard/</code> y <code>3-claude/memoria/</code></p>
+
+<div class="kpis" aria-label="Resumen por estado de los datos"><div class="kpi eA"><b>5</b><span>Datos del proyecto · 23 %</span><small>Tiene generador de Claude y un archivo con datos del proyecto. Es una instantánea del 2026-11-27: hay que volver a generarla.</small></div><div class="kpi eB"><b>4</b><span>Generador propio · 18 %</span><small>Claude ya tiene el programa que lo alimenta; no verifiqué si hoy hay datos publicados.</small></div><div class="kpi eC"><b>12</b><span>Solo ejemplo · 55 %</span><small>La pantalla existe y se llena con datos de ejemplo del contrato. Falta el generador real.</small></div><div class="kpi eD"><b>1</b><span>Sin verificar · 5 %</span><small>No comprobé de dónde salen sus datos hoy.</small></div></div>
+<p class="nota">Todos tienen pantalla. Pero solo <b>5 de 22 (23 %)</b> se alimentan hoy de datos del proyecto, y esa es una instantánea del 27 de noviembre. El resto se ve con datos de ejemplo del contrato o espera su generador.</p>
+
+<div class="herr">
+<input type="search" id="q" placeholder="Buscar un dashboard o un término…" aria-label="Buscar">
+<button class="chip" data-f="A" aria-pressed="false">Datos del proyecto</button><button class="chip" data-f="B" aria-pressed="false">Generador propio</button><button class="chip" data-f="C" aria-pressed="false">Solo ejemplo</button><button class="chip" data-f="D" aria-pressed="false">Sin verificar</button>
+</div>
+<p class="vacio oculta" id="vacio">Ningún dashboard coincide.</p>
+
+<div class="panel" id="indice"><h2 style="margin-top:0">Índice</h2>
+<div class="tw"><table><thead><tr><th>N.º</th><th>Dashboard</th><th>Fase</th><th>Clase</th><th>Datos</th></tr></thead><tbody><tr data-id="d0" data-estado="C"><td class="n">0</td><td><a href="#d0">Inicio</a></td><td>Vista general</td><td>Mixto</td><td><span class="tag eC">Solo ejemplo</span></td></tr><tr data-id="d1" data-estado="A"><td class="n">1</td><td><a href="#d1">Agentes</a></td><td>Build</td><td>Mixto</td><td><span class="tag eA">Datos del proyecto</span></td></tr><tr data-id="d2" data-estado="A"><td class="n">2</td><td><a href="#d2">Loops</a></td><td>Build</td><td>Mixto</td><td><span class="tag eA">Datos del proyecto</span></td></tr><tr data-id="d3" data-estado="C"><td class="n">3</td><td><a href="#d3">Arnés</a></td><td>Build</td><td>Mixto</td><td><span class="tag eC">Solo ejemplo</span></td></tr><tr data-id="d4" data-estado="C"><td class="n">4</td><td><a href="#d4">LLM / LLMOps</a></td><td>Monitor</td><td>Mixto</td><td><span class="tag eC">Solo ejemplo</span></td></tr><tr data-id="d5" data-estado="C"><td class="n">5</td><td><a href="#d5">Evals</a></td><td>Test</td><td>Accionable</td><td><span class="tag eC">Solo ejemplo</span></td></tr><tr data-id="d6" data-estado="C"><td class="n">6</td><td><a href="#d6">Costos</a></td><td>Govern</td><td>Mixto</td><td><span class="tag eC">Solo ejemplo</span></td></tr><tr data-id="d7" data-estado="A"><td class="n">7</td><td><a href="#d7">Claude Enterprise (simulación)</a></td><td>Govern</td><td>Informativo</td><td><span class="tag eA">Datos del proyecto</span></td></tr><tr data-id="d8" data-estado="B"><td class="n">8</td><td><a href="#d8">Panel de agentes</a></td><td>Monitor</td><td>Informativo</td><td><span class="tag eB">Generador propio</span></td></tr><tr data-id="d9" data-estado="B"><td class="n">9</td><td><a href="#d9">Archivador</a></td><td>Vista general</td><td>Informativo</td><td><span class="tag eB">Generador propio</span></td></tr><tr data-id="d10" data-estado="D"><td class="n">10</td><td><a href="#d10">Decisiones</a></td><td>Govern</td><td>Accionable</td><td><span class="tag eD">Sin verificar</span></td></tr><tr data-id="d11" data-estado="B"><td class="n">11</td><td><a href="#d11">Tablero</a></td><td>Vista general</td><td>Informativo</td><td><span class="tag eB">Generador propio</span></td></tr><tr data-id="d12" data-estado="C"><td class="n">12</td><td><a href="#d12">Pipeline CI/CD</a></td><td>Deploy</td><td>Accionable</td><td><span class="tag eC">Solo ejemplo</span></td></tr><tr data-id="d13" data-estado="B"><td class="n">13</td><td><a href="#d13">Memoria y Evals</a></td><td>Test</td><td>Informativo</td><td><span class="tag eB">Generador propio</span></td></tr><tr data-id="d14" data-estado="C"><td class="n">14</td><td><a href="#d14">Versiones</a></td><td>Deploy</td><td>Informativo</td><td><span class="tag eC">Solo ejemplo</span></td></tr><tr data-id="d15" data-estado="C"><td class="n">15</td><td><a href="#d15">Trazas y alertas</a></td><td>Monitor</td><td>Accionable</td><td><span class="tag eC">Solo ejemplo</span></td></tr><tr data-id="d16" data-estado="C"><td class="n">16</td><td><a href="#d16">Avance</a></td><td>Build</td><td>Accionable</td><td><span class="tag eC">Solo ejemplo</span></td></tr><tr data-id="d17" data-estado="C"><td class="n">17</td><td><a href="#d17">Calidad contra costo</a></td><td>Test</td><td>Accionable</td><td><span class="tag eC">Solo ejemplo</span></td></tr><tr data-id="d18" data-estado="C"><td class="n">18</td><td><a href="#d18">Eficiencia</a></td><td>Monitor</td><td>Accionable</td><td><span class="tag eC">Solo ejemplo</span></td></tr><tr data-id="d19" data-estado="A"><td class="n">19</td><td><a href="#d19">LLMOps · 63 buenas prácticas</a></td><td>Govern</td><td>Accionable</td><td><span class="tag eA">Datos del proyecto</span></td></tr><tr data-id="d20" data-estado="A"><td class="n">20</td><td><a href="#d20">AgentOps · 16 prácticas</a></td><td>Monitor</td><td>Accionable</td><td><span class="tag eA">Datos del proyecto</span></td></tr><tr data-id="dΣ" data-estado="C"><td class="n">Σ</td><td><a href="#dΣ">Esfuerzo: sin y con framework</a></td><td>Vista general</td><td>Informativo</td><td><span class="tag eC">Solo ejemplo</span></td></tr></tbody></table></div>
+<p class="meta"><b>Clase:</b> Informativo = se mira · Accionable = pide una decisión · Mixto = ambas. El menú del dashboard general muestra 11 (Inicio, 1 a 7, 12, 19 y 20); los otros 11 viven solo en el Atlas de AI Engineering.</p></div>
+
+<section id="f-general"><h2>Vista general</h2><p class="sub">Dónde empezar: cómo va todo y qué te espera.</p><div class="rejilla"><article class="card" id="d0" data-estado="C" data-fase="general" data-texto="0 inicio ¿cómo va todo hoy y qué espera mi decisión? es la portada del tablero de un avión: de un vistazo ves si algo está en rojo y qué te toca decidir a ti. *command center* o resumen ejecutivo, con la cola de aprobaciones humanas (*human-in-the-loop*) arriba y los indicadores de gasto debajo.">
+<header><span class="num">0</span><div><h3>Inicio</h3><p class="preg">¿Cómo va todo hoy y qué espera mi decisión?</p></div></header>
+<p class="tags"><span class="tag eC">Solo ejemplo</span><span class="tag neutro">Mixto</span><span class="tag neutro">General y AI Engineering</span></p>
+<dl>
+<dt>En palabras simples</dt><dd>Es la portada del tablero de un avión: de un vistazo ves si algo está en rojo y qué te toca decidir a ti.</dd>
+<dt>En términos técnicos</dt><dd><i>Command center</i> o resumen ejecutivo, con la cola de aprobaciones humanas (<i>human-in-the-loop</i>) arriba y los indicadores de gasto debajo.</dd>
+<dt>Para qué sirve</dt><dd>Que lo primero que veas cada día sea lo que necesita una persona, no una lista de todo lo que existe.</dd>
+</dl>
+<details><summary>Qué muestra</summary><ul><li>Cuatro indicadores: decisiones pendientes, fichas y rúbricas sin aprobar, alertas activas y gasto de hoy</li><li>Bandeja de decisiones del piso</li><li>Balance de gasto en tokens y dólares</li><li>Actividad reciente de los agentes</li><li>Tokens de cada corrida frente al tope</li></ul></details>
+</article><article class="card" id="d9" data-estado="B" data-fase="general" data-texto="9 archivador ¿dónde están los documentos del piso? el archivo del edificio: cada trabajo deja sus papeles y aquí se ve cuáles son el entregable y cuáles son borradores. registro de artefactos (*artifact registry*) por corrida. solo lee nombres, tamaños y fechas; nunca abre el contenido, porque puede traer datos de repositorios.">
+<header><span class="num">9</span><div><h3>Archivador</h3><p class="preg">¿Dónde están los documentos del piso?</p></div></header>
+<p class="tags"><span class="tag eB">Generador propio</span><span class="tag neutro">Informativo</span><span class="tag neutro">Solo AI Engineering</span></p>
+<dl>
+<dt>En palabras simples</dt><dd>El archivo del edificio: cada trabajo deja sus papeles y aquí se ve cuáles son el entregable y cuáles son borradores.</dd>
+<dt>En términos técnicos</dt><dd>Registro de artefactos (<i>artifact registry</i>) por corrida. Solo lee nombres, tamaños y fechas; nunca abre el contenido, porque puede traer datos de repositorios.</dd>
+<dt>Para qué sirve</dt><dd>Encontrar lo que produjo cada corrida sin abrir carpetas a mano.</dd>
+</dl>
+<details><summary>Qué muestra</summary><ul><li>Árbol por oficina y orquestación</li><li>Archivos de cada corrida, marcados como entregable o interno</li><li>Archivos que esperan aprobación</li></ul></details>
+</article><article class="card" id="d11" data-estado="B" data-fase="general" data-texto="11 tablero ¿en qué fase va el plan de ai engineering? el tablero de obra: en qué etapa va el proyecto y qué cambió en cada repositorio. tablero de proyecto de dos puertas: la fábrica (objetivo 1) y los repositorios externos (objetivo 2), con comparación antes/después.">
+<header><span class="num">11</span><div><h3>Tablero</h3><p class="preg">¿En qué fase va el plan de AI Engineering?</p></div></header>
+<p class="tags"><span class="tag eB">Generador propio</span><span class="tag neutro">Informativo</span><span class="tag neutro">Solo AI Engineering</span></p>
+<dl>
+<dt>En palabras simples</dt><dd>El tablero de obra: en qué etapa va el proyecto y qué cambió en cada repositorio.</dd>
+<dt>En términos técnicos</dt><dd>Tablero de proyecto de dos puertas: la fábrica (objetivo 1) y los repositorios externos (objetivo 2), con comparación antes/después.</dd>
+<dt>Para qué sirve</dt><dd>Ver el avance del plan y el efecto real sobre cada repositorio.</dd>
+</dl>
+<details><summary>Qué muestra</summary><ul><li>Resumen de la fábrica</li><li>Repositorio en trabajo</li><li>Antes y después por repositorio</li></ul></details>
+</article><article class="card" id="dΣ" data-estado="C" data-fase="general" data-texto="σ esfuerzo: sin y con framework ¿cuánto esfuerzo falta para tener todo medido sin framework, y cuánto se ahorraría con langfuse? una calculadora de «¿lo construyo yo o lo compro hecho?»: suma el trabajo que falta y muestra cuánto se evitaría con un framework. comparación construir contra comprar (*build vs buy*) entre la réplica propia y langfuse, la plataforma de observabilidad (trazas, costo por llamada, anotación, comparación de experimentos, buscador, alertas), con tallas de esfuerzo en puntos.">
+<header><span class="num">Σ</span><div><h3>Esfuerzo: sin y con framework</h3><p class="preg">¿Cuánto esfuerzo falta para tener todo medido sin framework, y cuánto se ahorraría con Langfuse?</p></div></header>
+<p class="tags"><span class="tag eC">Solo ejemplo</span><span class="tag neutro">Informativo</span><span class="tag neutro">Solo AI Engineering</span></p>
+<dl>
+<dt>En palabras simples</dt><dd>Una calculadora de «¿lo construyo yo o lo compro hecho?»: suma el trabajo que falta y muestra cuánto se evitaría con un framework.</dd>
+<dt>En términos técnicos</dt><dd>Comparación construir contra comprar (<i>build vs buy</i>) entre la réplica propia y Langfuse, la plataforma de observabilidad (trazas, costo por llamada, anotación, comparación de experimentos, buscador, alertas), con tallas de esfuerzo en puntos.</dd>
+<dt>Para qué sirve</dt><dd>Decidir si compensa seguir construyendo la réplica o conectar un framework.</dd>
+</dl>
+<details><summary>Qué muestra</summary><ul><li>Piezas por construir sin framework, cada una con talla S, M o L (1, 3 y 8 puntos)</li><li>Cuáles de esas piezas ya las da Langfuse</li><li>Lo que ya existe y no suma</li></ul></details>
+</article></div></section><section id="f-build"><h2>Build · construir</h2><p class="sub">Qué agentes hay, cómo trabajan y qué los protege.</p><div class="rejilla"><article class="card" id="d1" data-estado="A" data-fase="build" data-texto="1 agentes ¿quién hace qué en el piso, con qué modelo y cuánto contexto paga? la nómina del equipo: quién trabaja, qué cargo tiene, cuánto cobra (en tokens) y si su contrato (la ficha) está aprobado. inventario de agentes (*agent registry*) con asignación de modelo (*right-sizing*: el modelo más barato que alcanza), versión de prompt y costo por agente.">
+<header><span class="num">1</span><div><h3>Agentes</h3><p class="preg">¿Quién hace qué en el piso, con qué modelo y cuánto contexto paga?</p></div></header>
+<p class="tags"><span class="tag eA">Datos del proyecto</span><span class="tag neutro">Mixto</span><span class="tag neutro">General y AI Engineering</span></p>
+<dl>
+<dt>En palabras simples</dt><dd>La nómina del equipo: quién trabaja, qué cargo tiene, cuánto cobra (en tokens) y si su contrato (la ficha) está aprobado.</dd>
+<dt>En términos técnicos</dt><dd>Inventario de agentes (<i>agent registry</i>) con asignación de modelo (<i>right-sizing</i>: el modelo más barato que alcanza), versión de prompt y costo por agente.</dd>
+<dt>Para qué sirve</dt><dd>Decidir qué agente optimizar primero y cuáles pueden bajar a un modelo más barato.</dd>
+</dl>
+<details><summary>Qué muestra</summary><ul><li>Lista de agentes con rol, modelo, versión de su ficha y estado de aprobación</li><li>Gasto por agente y qué parte del total se lleva</li><li>Filtros de decisión: Opus sin probar, agentes caros con errores, herramientas que nunca usa</li><li>Costo de cada llamada por agente</li></ul></details>
+</article><article class="card" id="d2" data-estado="A" data-fase="build" data-texto="2 loops ¿cómo corre un encargo por la fábrica y cómo fueron las corridas? el plano de la línea de montaje: por qué estaciones pasa el trabajo, dónde lo revisan y cuántas veces se devuelve para corregirlo. orquestación de agentes como grafo, con ciclo de corrección entre quien escribe y quien revisa (*generator–evaluator loop*); máximo 3 vueltas. indicador clave: aprobadas al primer intento (*first-pass yield*).">
+<header><span class="num">2</span><div><h3>Loops</h3><p class="preg">¿Cómo corre un encargo por la fábrica y cómo fueron las corridas?</p></div></header>
+<p class="tags"><span class="tag eA">Datos del proyecto</span><span class="tag neutro">Mixto</span><span class="tag neutro">General y AI Engineering (también uno por departamento)</span></p>
+<dl>
+<dt>En palabras simples</dt><dd>El plano de la línea de montaje: por qué estaciones pasa el trabajo, dónde lo revisan y cuántas veces se devuelve para corregirlo.</dd>
+<dt>En términos técnicos</dt><dd>Orquestación de agentes como grafo, con ciclo de corrección entre quien escribe y quien revisa (<i>generator–evaluator loop</i>); máximo 3 vueltas. Indicador clave: aprobadas al primer intento (<i>first-pass yield</i>).</dd>
+<dt>Para qué sirve</dt><dd>Ver si el trabajo sale bien a la primera o gasta tokens dando vueltas.</dd>
+</dl>
+<details><summary>Qué muestra</summary><ul><li>Grafo de la orquestación: pasos y vueltas de corrección</li><li>Loops del piso con su estado (construido, diseñado, pendiente, no aplica)</li><li>Pasos sin revisor y pasos que sobran</li><li>Corridas y la trayectoria de cada decisión por dentro</li></ul></details>
+</article><article class="card" id="d3" data-estado="C" data-fase="build" data-texto="3 arnés ¿qué topes y permisos protegen a los agentes? los frenos, el cinturón y las barreras: lo que impide que un agente gaste de más, toque lo que no debe o se descontrole. *harness* / *guardrails*: topes (*budgets*), mínimo privilegio (*least privilege*), guardia que niega y deshace, y tres memorias (episódica = lo que pasó, semántica = lo que se sabe, procedimental = cómo se hace).">
+<header><span class="num">3</span><div><h3>Arnés</h3><p class="preg">¿Qué topes y permisos protegen a los agentes?</p></div></header>
+<p class="tags"><span class="tag eC">Solo ejemplo</span><span class="tag neutro">Mixto</span><span class="tag neutro">General y AI Engineering</span></p>
+<dl>
+<dt>En palabras simples</dt><dd>Los frenos, el cinturón y las barreras: lo que impide que un agente gaste de más, toque lo que no debe o se descontrole.</dd>
+<dt>En términos técnicos</dt><dd><i>Harness</i> / <i>guardrails</i>: topes (<i>budgets</i>), mínimo privilegio (<i>least privilege</i>), guardia que niega y deshace, y tres memorias (episódica = lo que pasó, semántica = lo que se sabe, procedimental = cómo se hace).</dd>
+<dt>Para qué sirve</dt><dd>Confiar en que un agente falla de forma segura, no de forma cara.</dd>
+</dl>
+<details><summary>Qué muestra</summary><ul><li>Topes de gasto</li><li>Permisos por agente</li><li>Guardia: acciones negadas y cambios deshechos fuera de ruta</li><li>Memoria episódica, semántica y procedimental</li><li>Checklist del arnés (13 puntos)</li></ul></details>
+</article><article class="card" id="d16" data-estado="C" data-fase="build" data-texto="16 avance ¿qué le falta al piso para estar terminado? la lista de «qué falta para entregar»: siete puntos que el piso debe cumplir antes de dar el siguiente. tablero de progreso contra una definición de terminado (*definition of done*) de siete puntos.">
+<header><span class="num">16</span><div><h3>Avance</h3><p class="preg">¿Qué le falta al piso para estar terminado?</p></div></header>
+<p class="tags"><span class="tag eC">Solo ejemplo</span><span class="tag neutro">Accionable</span><span class="tag neutro">Solo AI Engineering</span></p>
+<dl>
+<dt>En palabras simples</dt><dd>La lista de «qué falta para entregar»: siete puntos que el piso debe cumplir antes de dar el siguiente.</dd>
+<dt>En términos técnicos</dt><dd>Tablero de progreso contra una definición de terminado (<i>definition of done</i>) de siete puntos.</dd>
+<dt>Para qué sirve</dt><dd>Saber qué construir primero y no abrir un frente nuevo sin cerrar el anterior.</dd>
+</dl>
+<details><summary>Qué muestra</summary><ul><li>Los 7 puntos de la decisión A86</li><li>Departamentos terminados y puntos completos</li><li>Qué sigue y qué espera a Juanse</li></ul></details>
+</article></div></section><section id="f-test"><h2>Test · probar</h2><p class="sub">¿Lo que se construyó funciona y no empeora?</p><div class="rejilla"><article class="card" id="d5" data-estado="C" data-fase="test" data-texto="5 evals ¿el piso pasa su examen y no empeora con cada cambio? el boletín de notas: cada cambio se examina antes de aceptarlo, y se compara con la nota anterior para no retroceder. evaluaciones (*evals*): rúbricas, conjunto de examen (*golden set*), calificador (*llm-as-judge*), línea base y prueba de regresión como puerta de calidad (*quality gate*). costo por tarea completada con calidad.">
+<header><span class="num">5</span><div><h3>Evals</h3><p class="preg">¿El piso pasa su examen y no empeora con cada cambio?</p></div></header>
+<p class="tags"><span class="tag eC">Solo ejemplo</span><span class="tag neutro">Accionable</span><span class="tag neutro">General y AI Engineering</span></p>
+<dl>
+<dt>En palabras simples</dt><dd>El boletín de notas: cada cambio se examina antes de aceptarlo, y se compara con la nota anterior para no retroceder.</dd>
+<dt>En términos técnicos</dt><dd>Evaluaciones (<i>evals</i>): rúbricas, conjunto de examen (<i>golden set</i>), calificador (<i>LLM-as-judge</i>), línea base y prueba de regresión como puerta de calidad (<i>quality gate</i>). Costo por tarea completada con calidad.</dd>
+<dt>Para qué sirve</dt><dd>Saber si un cambio mejora o empeora, con un número y no con una impresión.</dd>
+</dl>
+<details><summary>Qué muestra</summary><ul><li>Rúbricas del piso</li><li>Cobertura del examen</li><li>Experimentos</li><li>Calidad por corrida y línea base</li><li>Puerta: versión nueva contra la vigente</li><li>Calificar trabajo real en pantalla</li></ul></details>
+</article><article class="card" id="d13" data-estado="B" data-fase="test" data-texto="13 memoria y evals ¿cómo responde el rag del piso? el examen de la biblioteca: se hacen preguntas con respuesta conocida y se mide cuántas veces el buscador trae el documento correcto. monitor de *rag* (retrieval-augmented generation): tasa de acierto de recuperación (*hit rate@k*) sobre un conjunto de preguntas de examen, más la memoria episódica de las corridas.">
+<header><span class="num">13</span><div><h3>Memoria y Evals</h3><p class="preg">¿Cómo responde el RAG del piso?</p></div></header>
+<p class="tags"><span class="tag eB">Generador propio</span><span class="tag neutro">Informativo</span><span class="tag neutro">Solo AI Engineering</span></p>
+<dl>
+<dt>En palabras simples</dt><dd>El examen de la biblioteca: se hacen preguntas con respuesta conocida y se mide cuántas veces el buscador trae el documento correcto.</dd>
+<dt>En términos técnicos</dt><dd>Monitor de <i>RAG</i> (Retrieval-Augmented Generation): tasa de acierto de recuperación (<i>hit rate@k</i>) sobre un conjunto de preguntas de examen, más la memoria episódica de las corridas.</dd>
+<dt>Para qué sirve</dt><dd>Saber si el buscador sigue encontrando lo que debe cuando crece la documentación.</dd>
+</dl>
+<details><summary>Qué muestra</summary><ul><li>Monitor del RAG: acierto de recuperación frente a la meta</li><li>Preguntas que fallan</li><li>Búsquedas con citas por corrida</li><li>Fragmentos recuperados</li></ul></details>
+</article><article class="card" id="d17" data-estado="C" data-fase="test" data-texto="17 calidad contra costo ¿cuál es el modelo más barato que pasa el examen? comparar precio y nota: no siempre el modelo caro es necesario; aquí se ve el más barato que aun así aprueba. frontera calidad–costo (*pareto*): cada modelo y versión se ubica por nota y por tokens para elegir el más barato que supera el umbral.">
+<header><span class="num">17</span><div><h3>Calidad contra costo</h3><p class="preg">¿Cuál es el modelo más barato que pasa el examen?</p></div></header>
+<p class="tags"><span class="tag eC">Solo ejemplo</span><span class="tag neutro">Accionable</span><span class="tag neutro">Solo AI Engineering</span></p>
+<dl>
+<dt>En palabras simples</dt><dd>Comparar precio y nota: no siempre el modelo caro es necesario; aquí se ve el más barato que aun así aprueba.</dd>
+<dt>En términos técnicos</dt><dd>Frontera calidad–costo (<i>Pareto</i>): cada modelo y versión se ubica por nota y por tokens para elegir el más barato que supera el umbral.</dd>
+<dt>Para qué sirve</dt><dd>Bajar de modelo solo donde la calidad lo permite, con evidencia.</dd>
+</dl>
+<details><summary>Qué muestra</summary><ul><li>Nota contra tokens por versión y modelo</li><li>Modelo más barato que aprueba</li><li>Ahorro posible</li><li>Respuestas lado a lado</li></ul></details>
+</article></div></section><section id="f-deploy"><h2>Deploy · publicar</h2><p class="sub">Qué versión está vigente y si las pruebas pasan antes de publicar.</p><div class="rejilla"><article class="card" id="d12" data-estado="C" data-fase="deploy" data-texto="12 pipeline ci/cd ¿pasan las pruebas que tocan al piso antes de publicar? la inspección antes de salir de fábrica: cada cambio pasa una serie de revisiones y solo sale si todas dan verde. *ci/cd*: integración continua (compila y prueba) y entrega continua (publica), con puertas de evals y métricas de entrega (frecuencia de despliegue, tiempo de entrega).">
+<header><span class="num">12</span><div><h3>Pipeline CI/CD</h3><p class="preg">¿Pasan las pruebas que tocan al piso antes de publicar?</p></div></header>
+<p class="tags"><span class="tag eC">Solo ejemplo</span><span class="tag neutro">Accionable</span><span class="tag neutro">General y AI Engineering</span></p>
+<dl>
+<dt>En palabras simples</dt><dd>La inspección antes de salir de fábrica: cada cambio pasa una serie de revisiones y solo sale si todas dan verde.</dd>
+<dt>En términos técnicos</dt><dd><i>CI/CD</i>: integración continua (compila y prueba) y entrega continua (publica), con puertas de evals y métricas de entrega (frecuencia de despliegue, tiempo de entrega).</dd>
+<dt>Para qué sirve</dt><dd>Publicar con frecuencia sin romper lo que ya funciona.</dd>
+</dl>
+<details><summary>Qué muestra</summary><ul><li>Pasos del pipeline</li><li>Pruebas que tocan al piso</li><li>Cumplimiento LLMOps</li><li>Despliegues por semana y tiempo hasta publicar</li><li>Evals en línea sobre lo publicado</li></ul></details>
+</article><article class="card" id="d14" data-estado="C" data-fase="deploy" data-texto="14 versiones ¿qué versión de cada pieza del piso está vigente? el control de versiones de la receta: qué receta usa cada cocinero hoy y quién la aprobó. versionado de prompts, fichas y rúbricas (*prompt versioning*) con aprobación humana y trazabilidad de qué versión corrió en cada ejecución.">
+<header><span class="num">14</span><div><h3>Versiones</h3><p class="preg">¿Qué versión de cada pieza del piso está vigente?</p></div></header>
+<p class="tags"><span class="tag eC">Solo ejemplo</span><span class="tag neutro">Informativo</span><span class="tag neutro">Solo AI Engineering</span></p>
+<dl>
+<dt>En palabras simples</dt><dd>El control de versiones de la receta: qué receta usa cada cocinero hoy y quién la aprobó.</dd>
+<dt>En términos técnicos</dt><dd>Versionado de prompts, fichas y rúbricas (<i>prompt versioning</i>) con aprobación humana y trazabilidad de qué versión corrió en cada ejecución.</dd>
+<dt>Para qué sirve</dt><dd>Reproducir una corrida y volver atrás si una versión nueva empeora.</dd>
+</dl>
+<details><summary>Qué muestra</summary><ul><li>Fichas y rúbricas con su versión</li><li>Qué se aprobó y qué está sin probar</li><li>Versión usada en cada corrida</li><li>Versiones de prompt en el framework</li></ul></details>
+</article></div></section><section id="f-monitor"><h2>Monitor · vigilar</h2><p class="sub">Qué está pasando ahora y qué falló.</p><div class="rejilla"><article class="card" id="d4" data-estado="C" data-fase="monitor" data-texto="4 llm / llmops ¿qué modelo usa cada paso y dónde se van los tokens? el cuadro de mandos del motor: qué modelo se usa en cada paso, cuánto tarda y cuánto gasta. *llmops*: enrutamiento de modelos (*routing*), latencia p50/p95, uso de tokens, aciertos de caché (*cache hits*) y observabilidad por llamada.">
+<header><span class="num">4</span><div><h3>LLM / LLMOps</h3><p class="preg">¿Qué modelo usa cada paso y dónde se van los tokens?</p></div></header>
+<p class="tags"><span class="tag eC">Solo ejemplo</span><span class="tag neutro">Mixto</span><span class="tag neutro">General y AI Engineering</span></p>
+<dl>
+<dt>En palabras simples</dt><dd>El cuadro de mandos del motor: qué modelo se usa en cada paso, cuánto tarda y cuánto gasta.</dd>
+<dt>En términos técnicos</dt><dd><i>LLMOps</i>: enrutamiento de modelos (<i>routing</i>), latencia p50/p95, uso de tokens, aciertos de caché (<i>cache hits</i>) y observabilidad por llamada.</dd>
+<dt>Para qué sirve</dt><dd>Bajar el costo sin bajar la calidad, y detectar pasos lentos.</dd>
+</dl>
+<details><summary>Qué muestra</summary><ul><li>Modelo por agente y versión de su ficha</li><li>Router: pasos que sobran y su costo</li><li>Latencia por paso (mediana y p95)</li><li>Aciertos de caché por llamada</li><li>Versionado</li><li>Checklist LLMOps</li></ul></details>
+</article><article class="card" id="d8" data-estado="B" data-fase="monitor" data-texto="8 panel de agentes ¿qué agente trabaja ahora y en qué paso? la pantalla de la sala de control: quién está ocupado, en qué paso va y qué le sigue. tablero de estado en vivo (*live status board*): agentes → loops → pasos, con arnés, modelo y prompt de cada uno.">
+<header><span class="num">8</span><div><h3>Panel de agentes</h3><p class="preg">¿Qué agente trabaja ahora y en qué paso?</p></div></header>
+<p class="tags"><span class="tag eB">Generador propio</span><span class="tag neutro">Informativo</span><span class="tag neutro">Solo AI Engineering</span></p>
+<dl>
+<dt>En palabras simples</dt><dd>La pantalla de la sala de control: quién está ocupado, en qué paso va y qué le sigue.</dd>
+<dt>En términos técnicos</dt><dd>Tablero de estado en vivo (<i>live status board</i>): agentes → loops → pasos, con arnés, modelo y prompt de cada uno.</dd>
+<dt>Para qué sirve</dt><dd>Entender de un vistazo qué está pasando en el piso mientras corre.</dd>
+</dl>
+<details><summary>Qué muestra</summary><ul><li>Puestos del piso</li><li>Orquestación con sus pasos</li><li>Detalle de lo que hace cada agente por dentro</li><li>Repositorios en cola</li></ul></details>
+</article><article class="card" id="d15" data-estado="C" data-fase="monitor" data-texto="15 trazas y alertas ¿qué falló en el piso y cuándo se disparó el gasto? la caja negra del avión: queda el registro paso a paso de cada corrida, y suena una alarma si algo se sale de lo normal. observabilidad: trazas (*traces*) con sus pasos (*spans*), búsqueda y alertas por umbral (corridas sobre el tope, pasos fallidos).">
+<header><span class="num">15</span><div><h3>Trazas y alertas</h3><p class="preg">¿Qué falló en el piso y cuándo se disparó el gasto?</p></div></header>
+<p class="tags"><span class="tag eC">Solo ejemplo</span><span class="tag neutro">Accionable</span><span class="tag neutro">Solo AI Engineering</span></p>
+<dl>
+<dt>En palabras simples</dt><dd>La caja negra del avión: queda el registro paso a paso de cada corrida, y suena una alarma si algo se sale de lo normal.</dd>
+<dt>En términos técnicos</dt><dd>Observabilidad: trazas (<i>traces</i>) con sus pasos (<i>spans</i>), búsqueda y alertas por umbral (corridas sobre el tope, pasos fallidos).</dd>
+<dt>Para qué sirve</dt><dd>Investigar un fallo sin adivinar y enterarte antes de que salga caro.</dd>
+</dl>
+<details><summary>Qué muestra</summary><ul><li>Corridas sobre el tope y pasos fallidos</li><li>Cuello de botella</li><li>Árbol de cada traza con buscador</li><li>Alertas automáticas</li></ul></details>
+</article><article class="card" id="d18" data-estado="C" data-fase="monitor" data-texto="18 eficiencia ¿qué agente gasta más por trabajo aprobado? no importa cuánto gasta un agente, sino cuánto gasta por cada trabajo que quedó bien. costo por tarea exitosa (*cost per successful task*): tokens divididos por trabajos aprobados, por agente y por herramienta.">
+<header><span class="num">18</span><div><h3>Eficiencia</h3><p class="preg">¿Qué agente gasta más por trabajo aprobado?</p></div></header>
+<p class="tags"><span class="tag eC">Solo ejemplo</span><span class="tag neutro">Accionable</span><span class="tag neutro">Solo AI Engineering</span></p>
+<dl>
+<dt>En palabras simples</dt><dd>No importa cuánto gasta un agente, sino cuánto gasta por cada trabajo que quedó bien.</dd>
+<dt>En términos técnicos</dt><dd>Costo por tarea exitosa (<i>cost per successful task</i>): tokens divididos por trabajos aprobados, por agente y por herramienta.</dd>
+<dt>Para qué sirve</dt><dd>Encontrar dónde se desperdicia: agentes que gastan mucho y entregan poco.</dd>
+</dl>
+<details><summary>Qué muestra</summary><ul><li>Tokens por trabajo aprobado y por agente</li><li>El que más gasta y el que más devuelve</li><li>Gasto por herramienta</li></ul></details>
+</article><article class="card" id="d20" data-estado="A" data-fase="monitor" data-texto="20 agentops · 16 prácticas ¿qué hace cada agente, con qué permiso, cuánto cuesta y se puede investigar cuando falla? lo mismo que llmops pero para agentes que actúan: permisos, rastro de lo que hicieron y costo por acción. *agentops*: 16 prácticas en 5 familias. las que son «iguales» a llmops toman su estado de allí (cambia en un lado, cambia en el otro); las «relacionadas» tienen estado propio; las «solo agentops» no existen en llmops.">
+<header><span class="num">20</span><div><h3>AgentOps · 16 prácticas</h3><p class="preg">¿Qué hace cada agente, con qué permiso, cuánto cuesta y se puede investigar cuando falla?</p></div></header>
+<p class="tags"><span class="tag eA">Datos del proyecto</span><span class="tag neutro">Accionable</span><span class="tag neutro">General (8 departamentos) y AI Engineering</span></p>
+<dl>
+<dt>En palabras simples</dt><dd>Lo mismo que LLMOps pero para agentes que actúan: permisos, rastro de lo que hicieron y costo por acción.</dd>
+<dt>En términos técnicos</dt><dd><i>AgentOps</i>: 16 prácticas en 5 familias. Las que son «iguales» a LLMOps toman su estado de allí (cambia en un lado, cambia en el otro); las «relacionadas» tienen estado propio; las «solo AgentOps» no existen en LLMOps.</dd>
+<dt>Para qué sirve</dt><dd>Gobernar agentes que ejecutan acciones, no solo responden.</dd>
+</dl>
+<details><summary>Qué muestra</summary><ul><li>Prácticas construidas y evaluadas</li><li>Indicadores medidos y puntaje de indicadores</li><li>Obligatorias sin construir</li><li>Compartidas con LLMOps</li><li>Familias, capas y catálogo</li></ul></details>
+</article></div></section><section id="f-govern"><h2>Govern · gobernar</h2><p class="sub">Gasto, reglas y decisiones que solo toma una persona.</p><div class="rejilla"><article class="card" id="d6" data-estado="C" data-fase="govern" data-texto="6 costos ¿cuánto se gasta y cuánto queda del presupuesto? el extracto bancario de los agentes: en qué se fue la plata y si vas a llegar a fin de mes. costo = tokens de entrada y salida × precio del modelo, desglosado por agente, loop y modelo (*cost attribution*), con presupuesto y alertas.">
+<header><span class="num">6</span><div><h3>Costos</h3><p class="preg">¿Cuánto se gasta y cuánto queda del presupuesto?</p></div></header>
+<p class="tags"><span class="tag eC">Solo ejemplo</span><span class="tag neutro">Mixto</span><span class="tag neutro">General y AI Engineering</span></p>
+<dl>
+<dt>En palabras simples</dt><dd>El extracto bancario de los agentes: en qué se fue la plata y si vas a llegar a fin de mes.</dd>
+<dt>En términos técnicos</dt><dd>Costo = tokens de entrada y salida × precio del modelo, desglosado por agente, loop y modelo (<i>cost attribution</i>), con presupuesto y alertas.</dd>
+<dt>Para qué sirve</dt><dd>Frenar un gasto antes de que se dispare y decidir dónde optimizar.</dd>
+</dl>
+<details><summary>Qué muestra</summary><ul><li>Tokens, costo estimado y costo por corrida</li><li>Presupuesto y alertas</li><li>Por agente, por loop y por modelo</li><li>Serie en el tiempo</li><li>Escenarios de modelo</li><li>Costo de cada llamada</li></ul></details>
+</article><article class="card" id="d7" data-estado="A" data-fase="govern" data-texto="7 claude enterprise (simulación) ¿cuánto costaría la oficina si cada agente fuera una persona con su asiento de claude enterprise? una calculadora «¿y si contratáramos personas?»: no es plata gastada, es una comparación para decidir qué plan conviene. simulación (*what-if*): asientos de plan por persona más uso a precio de api, con topes por organización y por departamento. está marcada como simulación y no es gasto real.">
+<header><span class="num">7</span><div><h3>Claude Enterprise (simulación)</h3><p class="preg">¿Cuánto costaría la oficina si cada agente fuera una persona con su asiento de Claude Enterprise?</p></div></header>
+<p class="tags"><span class="tag eA">Datos del proyecto</span><span class="tag neutro">Informativo</span><span class="tag neutro">General y AI Engineering</span></p>
+<dl>
+<dt>En palabras simples</dt><dd>Una calculadora «¿y si contratáramos personas?»: no es plata gastada, es una comparación para decidir qué plan conviene.</dd>
+<dt>En términos técnicos</dt><dd>Simulación (<i>what-if</i>): asientos de plan por persona más uso a precio de API, con topes por organización y por departamento. Está marcada como SIMULACIÓN y no es gasto real.</dd>
+<dt>Para qué sirve</dt><dd>Decidir si conviene pagar por asientos o solo por uso de API.</dd>
+</dl>
+<details><summary>Qué muestra</summary><ul><li>Costo del mes con Enterprise</li><li>Parte que son asientos y vacantes ociosas</li><li>Costo por vacante usada</li><li>Proyección al cierre del mes</li><li>Agentes en sus puestos de trabajo</li></ul></details>
+</article><article class="card" id="d10" data-estado="D" data-fase="govern" data-texto="10 decisiones ¿qué del piso espera mi aprobación? la bandeja de «pendientes de firma»: nada se aplica hasta que una persona lo apruebe aquí. cola de aprobación humana (*human-in-the-loop gate*) con antigüedad y urgencia; mide cuánto tarda cada decisión.">
+<header><span class="num">10</span><div><h3>Decisiones</h3><p class="preg">¿Qué del piso espera mi aprobación?</p></div></header>
+<p class="tags"><span class="tag eD">Sin verificar</span><span class="tag neutro">Accionable</span><span class="tag neutro">Solo AI Engineering</span></p>
+<dl>
+<dt>En palabras simples</dt><dd>La bandeja de «pendientes de firma»: nada se aplica hasta que una persona lo apruebe aquí.</dd>
+<dt>En términos técnicos</dt><dd>Cola de aprobación humana (<i>human-in-the-loop gate</i>) con antigüedad y urgencia; mide cuánto tarda cada decisión.</dd>
+<dt>Para qué sirve</dt><dd>Que ningún cambio avance sin tu visto bueno y que nada se quede olvidado.</dd>
+</dl>
+<details><summary>Qué muestra</summary><ul><li>Pendientes y cuáles bloquean el trabajo</li><li>Avisos</li><li>Historial de decisiones del piso</li><li>Aprobaciones lentas</li></ul></details>
+</article><article class="card" id="d19" data-estado="A" data-fase="govern" data-texto="19 llmops · 63 buenas prácticas ¿cuántas de las 63 buenas prácticas de llmops cumple el piso? la lista de chequeo del mecánico: 63 puntos de buenas prácticas y cuántos están cumplidos. los obligatorios pesan más. cumplimiento ponderado: obligatoria vale 3, recomendada 2; «parcial» vale 0; no cuentan las que no aplican ni las que tienen excepción vigente. un departamento sin evaluación sale «sin datos todavía», nunca en verde.">
+<header><span class="num">19</span><div><h3>LLMOps · 63 buenas prácticas</h3><p class="preg">¿Cuántas de las 63 buenas prácticas de LLMOps cumple el piso?</p></div></header>
+<p class="tags"><span class="tag eA">Datos del proyecto</span><span class="tag neutro">Accionable</span><span class="tag neutro">General (8 departamentos) y AI Engineering</span></p>
+<dl>
+<dt>En palabras simples</dt><dd>La lista de chequeo del mecánico: 63 puntos de buenas prácticas y cuántos están cumplidos. Los obligatorios pesan más.</dd>
+<dt>En términos técnicos</dt><dd>Cumplimiento ponderado: obligatoria vale 3, recomendada 2; «parcial» vale 0; no cuentan las que no aplican ni las que tienen excepción vigente. Un departamento sin evaluación sale «sin datos todavía», nunca en verde.</dd>
+<dt>Para qué sirve</dt><dd>Saber qué falta para operar bien un sistema con modelos de lenguaje y en qué orden resolverlo.</dd>
+</dl>
+<details><summary>Qué muestra</summary><ul><li>Cumplimiento ponderado</li><li>Obligatorias en falla, parciales y que no aplican hoy</li><li>Las 63 por familia (10 familias)</li><li>Qué resolver primero</li><li>Escáner en cada cambio</li></ul></details>
+</article></div></section>
+
+<section id="otros"><h2>Lo que existe pero no es un dashboard numerado</h2>
+<div class="panel tw"><table><thead><tr><th>Qué</th><th>Tipo</th><th>Qué es</th><th>Estado</th></tr></thead><tbody><tr><td><b>Chat RAG</b></td><td>Herramienta, no dashboard</td><td>Panel lateral del dashboard (general y AI Engineering) que busca en la documentación y muestra fragmentos con su cita; no redacta ni gasta tokens. Construido por Claude (A93); Gemini lo rediseña.</td><td>En main</td></tr><tr><td><b>RAG Observability</b></td><td>Pestaña del buscador</td><td>Mide la salud del RAG: calidad de recuperación, uso, 👍/👎, revisión humana por muestreo, ciclo de mejora y versionado de documentos. Hoy en la página local del buscador; prompt 3 de la cola para llevarla al Chat RAG.</td><td>Servidor en main (PR #121); falta la pantalla del dashboard</td></tr><tr><td><b>Dashboard del RAG (92 indicadores)</b></td><td>Documentado, sin pantalla</td><td>Documento con 92 indicadores por tipo de RAG; a este proyecto le corresponden los 44 de documentos (ver Documentación/Estado de construcción/checklist-rag-del-proyecto_v1.0_2026-12-07.md). Fuente: Documentación/RAG/Documentación RAG/dashboard-rag_v2.1_2026-12-03.md.</td><td>Solo documento</td></tr><tr><td><b>Control de alucinaciones (13 indicadores)</b></td><td>Documentado, sin pantalla</td><td>Indicadores para medir cuánto afirma un agente sin respaldo en una fuente.</td><td>Idea; sin pantalla</td></tr><tr><td><b>Dashboard de MLOps</b></td><td>Documentado, sin pantalla</td><td>Documento de indicadores de MLOps en Documentación/LLMOPS - AGENTOPS - MLOPS/MLOps/Dashboards/.</td><td>Solo documento</td></tr><tr><td><b>Cuentas, frameworks y gastos</b></td><td>Idea aplazada</td><td>Un solo lugar con los frameworks en uso, las cuentas de pago activas y su costo.</td><td>Idea; sin construir</td></tr><tr><td><b>Alcance «Proyectos»</b></td><td>Contrato, sin generador</td><td>El mismo recorrido para los repositorios externos (objetivo 2), con vista conjunta de todos. El generador dice que falta.</td><td>Falta</td></tr></tbody></table></div>
+<p class="meta"><b>No cuentan:</b> 13 «páginas demo» de la plantilla Shadcn en el menú (workspaces, product, users, kanban, chat, ai-chat, 4 formularios, react-query, icons, pro). No son dashboards del proyecto.</p></section>
+</main>
+<a class="top" href="#inicio">Subir</a>
+<script>
+(function(){
+  var q=document.getElementById('q'),chips=[].slice.call(document.querySelectorAll('.chip')),
+      cards=[].slice.call(document.querySelectorAll('.card')),rows=[].slice.call(document.querySelectorAll('#indice tbody tr')),
+      secs=[].slice.call(document.querySelectorAll('main > section[id^="f-"]')),vacio=document.getElementById('vacio');
+  function aplicar(){
+    var t=q.value.trim().toLowerCase(),on=chips.filter(function(c){return c.getAttribute('aria-pressed')==='true'}).map(function(c){return c.dataset.f}),vis=0;
+    cards.forEach(function(c){
+      var ok=(!t||c.dataset.texto.indexOf(t)>-1)&&(!on.length||on.indexOf(c.dataset.estado)>-1);
+      c.classList.toggle('oculta',!ok);if(ok)vis++;
+      var r=document.querySelector('#indice tr[data-id="'+c.id+'"]');if(r)r.classList.toggle('oculta',!ok);
+    });
+    secs.forEach(function(s){s.classList.toggle('oculta',!s.querySelector('.card:not(.oculta)'))});
+    vacio.classList.toggle('oculta',vis>0);
+  }
+  q.addEventListener('input',aplicar);
+  chips.forEach(function(c){c.addEventListener('click',function(){c.setAttribute('aria-pressed',c.getAttribute('aria-pressed')==='true'?'false':'true');aplicar()})});
+})();
+</script>
+</body>
+</html>

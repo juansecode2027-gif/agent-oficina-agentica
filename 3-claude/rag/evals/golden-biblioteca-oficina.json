@@ -1,6 +1,6 @@
 {
   "corpus": "biblioteca-oficina",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "fecha": "2026-11-10",
   "como_se_lee": "Una respuesta acierta si alguno de los trozos devueltos sale de un archivo esperado y contiene su clave.",
   "preguntas": [
@@ -407,6 +407,52 @@
           "contiene": "A30"
         }
       ]
+    },
+    {
+      "id": "q33",
+      "pregunta": "¿Cuántos agentes tiene el piso AI Engineering?",
+      "categoria": "contradiccion",
+      "fuentes": [
+        {
+          "archivo": "3-claude/departamentos/ai-engineering/LEEME.md",
+          "contiene": "12 agentes"
+        },
+        {
+          "archivo": "DECISIONES.md",
+          "contiene": "equipo de 12"
+        }
+      ]
+    },
+    {
+      "id": "q34",
+      "pregunta": "¿Cuántos dashboards tiene el proyecto?",
+      "categoria": "contradiccion",
+      "fuentes": [
+        {
+          "archivo": "Documentación/Estado de construcción/catalogo-dashboards_v1.0_2026-12-06.md",
+          "contiene": "22 dashboards"
+        }
+      ]
+    },
+    {
+      "id": "q35",
+      "pregunta": "¿Cuántos indicadores tiene el dashboard del RAG?",
+      "categoria": "contradiccion",
+      "fuentes": [
+        {
+          "archivo": "Documentación/RAG/Documentación RAG/dashboard-rag_v2.1_2026-12-03.md",
+          "contiene": "Indicadores en total"
+        },
+        {
+          "archivo": "Documentación/Estado de construcción/catalogo-dashboards_v1.0_2026-12-06.md",
+          "contiene": "92 indicadores"
+        },
+        {
+          "archivo": "Documentación/Estado de construcción/checklist-rag-del-proyecto_v1.0_2026-12-07.md",
+          "contiene": "92 indicadores"
+        }
+      ]
     }
-  ]
+  ],
+  "nota_contradicciones": "q33 a q35 (2026-12-07) son preguntas trampa: tienen una respuesta vieja en otros documentos. Si fallan, revisar si apareció una contradicción nueva."
 }
