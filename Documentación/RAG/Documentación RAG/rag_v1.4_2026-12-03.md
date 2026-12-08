@@ -1,4 +1,4 @@
-# RAC
+# RAG
 
 > Copia sin los ejemplos que traen nombres o datos puntuales, para que no se confundan con este proyecto. El original completo está en el HTML de al lado.
 
