@@ -33,7 +33,7 @@ RAIZ_CLAUDE = Path(__file__).resolve().parents[1]
 RAIZ_REPO = RAIZ_CLAUDE.parent
 CARPETA_CORPUS = Path(__file__).resolve().parent / "corpus"
 DB_RAG = RAIZ_CLAUDE / "db" / "rag.sqlite"
-VERSION_TROCEADOR = "2"
+VERSION_TROCEADOR = "3"  # 3: sin anclas <a id>, <br> como separador, solape sin filas de tabla, secciones cortas juntas
 
 sys.path.insert(0, str(RAIZ_CLAUDE / "arnes" / "motor"))
 from trazas import Trazas, tapar_secretos  # noqa: E402
@@ -175,27 +175,100 @@ def _cola(texto: str, largo: int) -> str:
     """El final de un trozo, de unos `largo` caracteres, empezando en una línea o frase completa si se puede."""
     if largo <= 0:
         return ""
+    if texto.rstrip().split("\n")[-1].lstrip().startswith("|"):
+        return ""  # termina en tabla: repetir un pedazo daría filas cortadas (las tablas ya repiten su cabecera)
     if len(texto) <= largo:
-        return texto
-    fin = texto[-largo:]
-    for corte in (chr(10), ". ", " "):
-        i = fin.find(corte)
-        if 0 <= i < len(fin) - len(corte):
-            return fin[i + len(corte):].strip()
-    return fin.strip()
+        cola = texto
+    else:
+        fin = texto[-largo:]
+        cola = fin.strip()
+        for corte in (chr(10), ". ", " "):
+            i = fin.find(corte)
+            if 0 <= i < len(fin) - len(corte):
+                cola = fin[i + len(corte):].strip()
+                break
+    lineas = cola.split("\n")
+    ultima_tabla = max((i for i, ln in enumerate(lineas) if ln.lstrip().startswith("|")), default=-1)
+    return "\n".join(lineas[ultima_tabla + 1:]).strip()
 
 
-def trocear(texto: str, ruta: str, maximo: int = 1800, fecha_archivo: str | None = None, solape: int = 0) -> list[dict]:
-    """Devuelve trozos con su sección, decisión, vigencia y fecha."""
-    lineas = texto.replace("\r\n", "\n").split("\n")
+_ANCLA = re.compile(r"^\s*<a\s+(?:id|name)=\"[^\"]*\"\s*>\s*</a>\s*$", re.I)
+_BR = re.compile(r"[ \t]*<br\s*/?>[ \t]*", re.I)
+
+
+def _sin_marcas(lineas: list[str]) -> list[str]:
+    """Quita las anclas <a id> sueltas y cambia <br> por un separador; no toca los bloques de código."""
+    salida, en_codigo = [], False
+    for ln in lineas:
+        if ln.strip().startswith("```"):
+            en_codigo = not en_codigo
+        elif not en_codigo:
+            if _ANCLA.match(ln):
+                continue
+            ln = _BR.sub(" · ", ln)
+        salida.append(ln)
+    return salida
+
+
+def _juntar(piezas: list[tuple[str, str]]) -> tuple[str, str]:
+    """Une secciones cortas seguidas: la sección común queda como sección y el resto del camino como subtítulo."""
+    partes = [s.split(" › ") for s, _ in piezas]
+    comun = []
+    for nivel in zip(*partes):
+        if len(set(nivel)) != 1:
+            break
+        comun.append(nivel[0])
+    textos = []
+    for p, (_, txt) in zip(partes, piezas):
+        resto = " › ".join(p[len(comun):])
+        textos.append(f"**{resto}**\n{txt}" if resto else txt)
+    return " › ".join(comun) or piezas[0][0], "\n\n".join(textos)
+
+
+def trocear(texto: str, ruta: str, maximo: int = 1800, fecha_archivo: str | None = None, solape: int = 0,
+            minimo: int = 0) -> list[dict]:
+    """Devuelve trozos con su sección, decisión, vigencia y fecha.
+
+    minimo > 0: una sección que cabe entera en menos de `minimo` caracteres no sale sola; se junta con las
+    secciones cortas que la siguen (o con el primer trozo de la siguiente, si cabe) para que ningún trozo
+    sea una frase suelta sin contexto.
+    """
+    lineas = _sin_marcas(texto.replace("\r\n", "\n").split("\n"))
     titulo = next((m.group(2) for ln in lineas if (m := _ENC.match(ln)) and len(m.group(1)) == 1), Path(ruta).stem)
     trozos: list[dict] = []
     pila: list[tuple[int, str]] = []
     seccion_lineas: list[str] = []
     en_codigo = False
+    cortas: list[tuple[str, str]] = []  # secciones cortas que esperan juntarse
 
     def ruta_seccion() -> str:
         return " › ".join(t for _, t in pila) or titulo
+
+    def nuevo(sec: str, txt: str) -> dict:
+        return {"seccion": sec, "texto": txt, "decision": None, "vigente": 1, "fecha": fecha_archivo}
+
+    def soltar_cortas():
+        if cortas:
+            trozos.append(nuevo(*_juntar(cortas)))
+            cortas.clear()
+
+    def emitir(sec: str, propios: list[str]):
+        if not propios:
+            return
+        if minimo and len(propios) == 1 and len(propios[0]) < minimo:
+            if cortas and len(_juntar(cortas + [(sec, propios[0])])[1]) > maximo:
+                soltar_cortas()
+            cortas.append((sec, propios[0]))
+            if len(_juntar(cortas)[1]) >= minimo:
+                soltar_cortas()
+            return
+        if cortas:
+            junto = _juntar(cortas + [(sec, propios[0])])
+            if len(junto[1]) <= maximo:
+                trozos.append(nuevo(*junto)); cortas.clear(); propios = propios[1:]
+            else:
+                soltar_cortas()
+        trozos.extend(nuevo(sec, p) for p in propios)
 
     def volcar():
         if not seccion_lineas:
@@ -205,24 +278,26 @@ def trocear(texto: str, ruta: str, maximo: int = 1800, fecha_archivo: str | None
         for ln in seccion_lineas:
             m = _FILA_DECISION.match(ln) if ruta == "DECISIONES.md" else None
             if m:
+                soltar_cortas()
                 celdas = [c.strip() for c in ln.strip().strip("|").split("|")]
                 fecha = next((c for c in celdas if _FECHA.fullmatch(c or "")), None) or (_FECHA.search(ln).group(1) if _FECHA.search(ln) else fecha_archivo)
                 trozos.append({"seccion": f"{sec} › {m.group(1)}", "texto": ln.strip(), "decision": m.group(1),
                                "vigente": 0 if "~~" in ln else 1, "fecha": fecha})
             else:
                 normales.append(ln)
-        actual = ""
+        actual, propios = "", []
         for b in _bloques(normales):
             for parte in _partir_bloque(b, maximo):
                 if actual and len(actual) + len(parte) + 2 > maximo:
-                    trozos.append({"seccion": sec, "texto": actual, "decision": None, "vigente": 1, "fecha": fecha_archivo})
+                    propios.append(actual)
                     # solapamiento: el trozo nuevo repite el final del anterior, solo dentro de la misma sección
                     cola = _cola(actual, solape)
                     actual = f"{cola}\n\n{parte}" if cola else parte
                 else:
                     actual = f"{actual}\n\n{parte}" if actual else parte
         if actual.strip():
-            trozos.append({"seccion": sec, "texto": actual, "decision": None, "vigente": 1, "fecha": fecha_archivo})
+            propios.append(actual)
+        emitir(sec, propios)
 
     for ln in lineas:
         if ln.strip().startswith("```"):
@@ -237,6 +312,7 @@ def trocear(texto: str, ruta: str, maximo: int = 1800, fecha_archivo: str | None
             continue
         seccion_lineas.append(ln)
     volcar()
+    soltar_cortas()
     vencido = reemplazado(texto)
     for i, t in enumerate(trozos):
         if vencido:
@@ -355,6 +431,7 @@ def indexar(corpus: str | dict, embebedor="auto", completo: bool = False, db=Non
     emb = embebedor_por_defecto(cp) if embebedor == "auto" else embebedor
     maximo = cp.get("trozo", {}).get("max_caracteres", 1800)
     solape = cp.get("trozo", {}).get("solape", 0)
+    minimo = cp.get("trozo", {}).get("minimo", 0)
     c = abrir(db)
     modelo_previo = c.execute("SELECT valor FROM meta WHERE clave=?", (f"modelo:{cp['id']}",)).fetchone()
     if emb is not None and modelo_previo and modelo_previo["valor"] != emb.modelo:
@@ -379,7 +456,7 @@ def indexar(corpus: str | dict, embebedor="auto", completo: bool = False, db=Non
             _borrar_documento(c, previos[rel][0])
         tipo, oficina = tipo_y_oficina(rel)
         fecha = datetime.fromtimestamp(f.stat().st_mtime, timezone.utc).strftime("%Y-%m-%d")
-        trozos = trocear(texto, rel, maximo, fecha, solape)
+        trozos = trocear(texto, rel, maximo, fecha, solape, minimo)
         titulo = next((m.group(2) for ln in texto.split("\n") if (m := _ENC.match(ln)) and len(m.group(1)) == 1), Path(rel).stem)
         cur = c.execute("INSERT INTO documentos(corpus, ruta, huella, titulo, tipo, oficina, fecha) VALUES (?,?,?,?,?,?,?)",
                         (cp["id"], rel, huella, titulo, tipo, oficina, fecha))
