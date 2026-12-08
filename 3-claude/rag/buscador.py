@@ -12,7 +12,8 @@ Qué hace:
     y los reordena antes de quedarse con k. Si falla, se sigue con el orden de la fusión.
   - Cada resultado trae su cita (`archivo#sección`), su tipo, su oficina, su fecha y si está vigente.
   - Por defecto deja fuera las decisiones reemplazadas (tachadas en DECISIONES.md).
-  - Si nada supera el umbral, responde «no sé» en vez de inventar.
+  - Si nada supera el umbral, responde «no sé» en vez de inventar. Con reordenador hay una segunda puerta:
+    si su mejor nota queda bajo `reorden.umbral_nota`, también «no sé» (el tema se parece, pero nada responde).
   - Cada oficina solo puede buscar en los corpus que la incluyen.
   - Cada búsqueda deja su traza (decisión A37).
 
@@ -154,6 +155,13 @@ def buscar(corpus: str | dict, pregunta: str, k: int | None = None, oficina: str
                 nota_de = dict(zip(candidatos, notas))
                 elegidos = sorted(candidatos, key=lambda t: -nota_de[t])[:k]   # a igual nota, queda el orden de la fusión
                 reordenado = True
+                # Segunda puerta del «no sé»: el coseno mide el tema; el reordenador lee pregunta y trozo juntos y
+                # dice si alguno la responde. Si ni el mejor llega a la nota mínima, no hay respuesta en los documentos.
+                umbral_nota = (cp.get("reorden") or {}).get("umbral_nota")
+                mejor_nota = max(notas) if notas else None
+                if umbral_nota is not None and mejor_nota is not None and mejor_nota < umbral_nota:
+                    no_se, elegidos = True, []
+                    motivo = f"ningún trozo responde la pregunta según el reordenador (mejor nota {mejor_nota:.3f}, bajo {umbral_nota})"
             except Exception as e:  # noqa: BLE001 — sin reordenador se sigue buscando
                 sys.stderr.write(f"aviso: no se pudo reordenar ({type(e).__name__}); se usa el orden de la búsqueda\n")
         for tid in elegidos:

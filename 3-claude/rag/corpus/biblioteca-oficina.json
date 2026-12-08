@@ -40,5 +40,5 @@
   "trozo": {"max_caracteres": 900, "solape": 100},
   "embeddings": {"modelo": "BAAI/bge-m3", "revision": "5617a9f61b028005a4858fdac845db406aefb181"},
   "busqueda": {"k": 8, "candidatos": 30, "rrf_k": 60, "umbral_coseno": 0.42},
-  "reorden": {"activo": true, "solo_gpu": true, "modelo": "BAAI/bge-reranker-v2-m3", "revision": "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e", "candidatos": 30}
+  "reorden": {"activo": true, "solo_gpu": true, "modelo": "BAAI/bge-reranker-v2-m3", "revision": "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e", "candidatos": 30, "umbral_nota": 0.05}
 }

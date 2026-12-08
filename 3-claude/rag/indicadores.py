@@ -42,8 +42,30 @@ def _acierta(resultado: dict, fuente: dict) -> bool:
     return resultado["ruta"] == fuente["archivo"] and (clave in resultado["texto"].lower() or clave in resultado["seccion"].lower())
 
 
+def medir_rechazo(corpus: str, archivo: Path, k: int = 5, db=None, embebedor="auto", trazas: Trazas | None = None) -> dict:
+    """Preguntas sin respuesta en los documentos: acierta si el buscador dice «no sé»."""
+    g = json.loads(Path(archivo).read_text(encoding="utf-8"))
+    detalle = []
+    for q in g["preguntas"]:
+        r = buscar(corpus, q["pregunta"], k=k, db=db, embebedor=embebedor, trazas=trazas)
+        detalle.append({"id": q["id"], "pregunta": q["pregunta"], "tipo": q.get("tipo"), "no_se": r["no_se"]})
+    n = len(detalle) or 1
+    por_tipo = {}
+    for t in sorted({d["tipo"] for d in detalle if d["tipo"]}):
+        grupo = [d for d in detalle if d["tipo"] == t]
+        por_tipo[t] = round(sum(d["no_se"] for d in grupo) / len(grupo), 3)
+    return {"preguntas": len(detalle), "tasa_rechazo": round(sum(d["no_se"] for d in detalle) / n, 3),
+            "meta": g.get("meta_rechazo"), "por_tipo": por_tipo,
+            "no_rechazadas": [d["pregunta"] for d in detalle if not d["no_se"]]}
+
+
 def medir(corpus: str, golden: Path | None = None, k: int = 5, db=None, embebedor="auto", raiz: Path = RAIZ_REPO,
-          trazas: Trazas | None = None) -> dict:
+          trazas: Trazas | None = None, sin_respuesta: Path | None = None) -> dict:
+    """sin_respuesta: examen de preguntas sin respuesta. Por defecto, golden-<corpus>-sin-respuesta.json si existe
+    y se mide el examen principal (no cuando se pasa otro golden)."""
+    if sin_respuesta is None and golden is None:
+        defecto = CARPETA_EVALS / f"golden-{corpus}-sin-respuesta.json"
+        sin_respuesta = defecto if defecto.exists() else None
     g = json.loads(Path(golden or CARPETA_EVALS / f"golden-{corpus}.json").read_text(encoding="utf-8"))
     c = abrir(db)
     tokens_archivo = {r["ruta"]: r["t"] for r in c.execute("SELECT d.ruta, SUM(t.tokens) t FROM trozos t JOIN documentos d ON d.id=t.documento_id WHERE t.corpus=? GROUP BY d.ruta", (corpus,))}
@@ -88,6 +110,11 @@ def medir(corpus: str, golden: Path | None = None, k: int = 5, db=None, embebedo
                             "regla": f"hit rate ≥ {UMBRAL_HIT} y ahorro de tokens ≥ {UMBRAL_AHORRO:.0%} frente a leer los archivos completos"},
         "detalle": filas,
     }
+    if sin_respuesta:
+        rechazo = medir_rechazo(corpus, sin_respuesta, k=k, db=db, embebedor=embebedor, trazas=trazas)
+        # el otro lado de la balanza: preguntas que sí tienen respuesta y aun así salieron con «no sé»
+        rechazo["falsos_no_se"] = sum(1 for f in validas if f["no_se"])
+        informe["rechazo"] = rechazo
     return informe
 
 
