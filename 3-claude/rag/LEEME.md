@@ -12,6 +12,7 @@ El sistema que busca en los documentos de la oficina y devuelve los fragmentos q
 | `corpus/<id>.json` | 2 | Qué entra a cada corpus y qué no. Cada corpus tiene su índice y no se mezcla con otros |
 | `indexador.py` | 2 a 5 | Carga solo `.md`, trocea por sección, guarda metadatos (tipo, oficina, fecha, vigencia), calcula embeddings locales y arma el índice |
 | `servidor.py` y `buscador.html` | 6 a 12 | El buscador local en el navegador, de solo lectura (ver abajo) |
+| `herramienta_buscar.py` | 6 | La herramienta `buscar` de los agentes en el arnés: le pregunta a `servidor.py` con la oficina que fija el arnés (ver abajo) |
 | `actualizador.py` | 2 a 5 | Detecta documentos cambiados y actualiza el índice solo, sobre una copia |
 | `buscador.py` | 6 a 12 | La herramienta `buscar-conocimiento`: búsqueda por texto y por significado, unidas, con cita, vigencia y «no sé» |
 | `reordenador.py` | 9 | El segundo lector (reranker): relee los 30 mejores candidatos junto a la pregunta y los reordena |
@@ -117,6 +118,16 @@ Ven todo las oficinas de `ven_todo` (`ai-engineering`, que construye los agentes
 Prueba con el índice real (46 preguntas del examen, 368 fragmentos por oficina): Frontend, Backend, Datos, Recepción y Marketing reciben **0** fragmentos de otro piso.
 
 Hoy todos los documentos son de Juanse y de confianza (A32): el filtro sirve para que cada piso reciba solo su contexto. Cuando entre un repositorio de cliente, este mismo mecanismo es el que lo aísla.
+
+## Los agentes buscan desde el arnés (2026-12-08)
+
+Cada agente que tiene `buscar-conocimiento` en su permiso recibe la herramienta `buscar` (servidor MCP `herramienta_buscar.py`, que el ejecutor lanza con `--mcp-config`).
+
+- **El agente solo manda la pregunta.** El arnés lanza la herramienta con `--oficina <piso>`, y la guardia niega cualquier otro campo: un agente no puede pedir la biblioteca de otro piso.
+- **Hay un solo buscador encendido** (`servidor.py`) y todos le preguntan a él, en lugar de cargar los modelos en cada agente. Si está apagado, la herramienta devuelve un error que el agente declara en `solicitudes`. Antes de una corrida real hay que encenderlo.
+- La guardia anota cada pregunta en el registro de la corrida, y el verificador de fuentes acepta las citas de la biblioteca aunque el agente trabaje en otro repositorio.
+- Medido con el servidor real: alrededor de 1 s por pregunta; Frontend no ve las fichas de Backend y AI Engineering sí.
+- Pendiente: la primera corrida real con un agente (gasta tokens). Las búsquedas de los agentes también cuentan en «RAG Observability» junto con las de Juanse.
 
 ## Tamaño de los fragmentos (2026-12-07)
 

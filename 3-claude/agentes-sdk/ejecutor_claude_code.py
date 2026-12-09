@@ -36,7 +36,7 @@ sys.path.insert(0, str(RAIZ_CLAUDE / "memoria" / "procedimental"))
 from comprobaciones import Contexto, comprobar  # noqa: E402
 from copia import Copia, cambios, revertir  # noqa: E402
 from ejecutor import EjecutorFallo, Resultado  # noqa: E402
-from guardia import tools_sdk  # noqa: E402
+from guardia import tools_mcp, tools_sdk  # noqa: E402
 from perfil import Perfil  # noqa: E402
 from registro import sin_encabezado  # noqa: E402
 from verificador_fuentes import resumen as resumen_fuentes, verificar as verificar_fuentes  # noqa: E402
@@ -253,6 +253,16 @@ class EjecutorClaudeCode:
                 for c in self.catalogo[h].get("comandos", [])]
         return [f"Bash({re.sub(r'<[a-z_]+>', '*', c)})" for c in cmds]
 
+    def _mcp(self, agente: str) -> dict | None:
+        """Las herramientas propias (MCP) de este agente, lanzadas con la oficina de su piso: el agente no la elige.
+        Devuelve la configuración para `--mcp-config`, o None si no tiene ninguna."""
+        servidores = {}
+        for entrada in tools_mcp(self.catalogo, self._herramientas(agente)).values():
+            programa = (self.raiz_claude.parent / entrada["mcp"]["programa"]).as_posix()
+            servidores[entrada["mcp"]["servidor"]] = {"command": Path(self.python).as_posix(),
+                                                      "args": ["-I", programa, "--oficina", self.piso]}
+        return {"mcpServers": servidores} if servidores else None
+
     def _compartidos_de(self, ficha: str) -> list[str]:
         """Los documentos de `compartidos/` que la ficha nombra (menos `reglas.md`, que va aparte), con su texto (A82).
         Viven fuera de la copia y de la carpeta de documentos, así que la guardia no deja leerlos: llegan en el contexto, como las reglas (A75)."""
@@ -275,6 +285,9 @@ class EjecutorClaudeCode:
             "- Cada herramienta que uses pasa por una guardia que niega lo que no está en tu permiso. Si algo se niega, no insistas: "
             "sigue con lo que sí puedes y cuéntalo en tu resumen.",
             "- Nunca leas ni escribas archivos `.env`. Nunca pegues secretos en documentos o resultados.",
+            *(["- Antes de suponer una regla, una decisión o cómo se hace algo en la oficina, pregúntale a la herramienta `buscar` "
+               "(la biblioteca de la oficina). Usa la cita que devuelve en `fuentes` con tipo `cita`. Si responde «no sé», no lo supongas."]
+              if tools_mcp(self.catalogo, self._herramientas(perfil.id)) else []),
             "\n# Cómo terminas\nTu última respuesta es SOLO el resultado en el formato pedido: `resumen`, `documento` (nombre del archivo "
             "que dejaste en tu carpeta), `hallazgos` (solo si revisas), `preguntas` (lo que le falta saber a Juanse), `activar`, `fuentes` y `solicitudes`.",
             "\n# Solo afirmas lo que puedes citar\nResponde solo con datos que leíste en un archivo, una medición o una herramienta, nunca de memoria. "
@@ -397,7 +410,8 @@ class EjecutorClaudeCode:
         hook = (f'"{Path(self.python).as_posix()}" -I "{guardia}" --piso {self.piso} --agente {perfil.id} '
                 f'--copia "{self.copia.ruta.as_posix()}" --docs "{self.docs.as_posix()}" --registro "{registro.as_posix()}"')
         ajustes = {"hooks": {"PreToolUse": [{"matcher": "*", "hooks": [{"type": "command", "command": hook}]}]}}
-        permitidas = [t for t in tools if t != "Bash"] + self._reglas_bash(perfil.id)
+        permitidas = [t for t in tools if t != "Bash"] + self._reglas_bash(perfil.id) + sorted(tools_mcp(self.catalogo, self._herramientas(perfil.id)))
+        mcp = self._mcp(perfil.id)
         argv = [self.claude_exe, "-p", "--output-format", "json", "--model", perfil.modelo, "--max-turns", str(self.max_turnos),
                 "--tools", ",".join(tools), "--permission-mode", "dontAsk",
                 "--allowedTools", *permitidas,
@@ -405,7 +419,9 @@ class EjecutorClaudeCode:
                 "--setting-sources", self.setting_sources, "--settings", json.dumps(ajustes),
                 "--append-system-prompt", sistema,
                 "--add-dir", self.docs.as_posix(),
-                "--json-schema", json.dumps(ESQUEMA_RESULTADO), "--no-session-persistence",
+                "--json-schema", json.dumps(ESQUEMA_RESULTADO),
+                *(["--mcp-config", json.dumps(mcp)] if mcp else []),
+                "--no-session-persistence",
                 "--disable-slash-commands", "--strict-mcp-config",
                 "--exclude-dynamic-system-prompt-sections"]  # P57: la carpeta y el estado de git van en el mensaje, no en lo cacheado
         env = entorno_minimo(extra=self.entorno_extra)  # P42: solo lo permitido
@@ -446,7 +462,10 @@ class EjecutorClaudeCode:
         solicitudes = self._solicitudes(orden.registro, perfil, paso, entrega)
         # control de alucinaciones (A7): cada fuente que el agente citó se comprueba contra los datos reales, en código
         fuentes = entrega.get("fuentes") if isinstance(entrega.get("fuentes"), list) else []
-        veri = verificar_fuentes(fuentes, [self.copia.ruta, self.docs]) if fuentes else []
+        raices = [self.copia.ruta, self.docs]
+        if tools_mcp(self.catalogo, self._herramientas(perfil.id)):   # las citas de `buscar` apuntan a la biblioteca de la oficina
+            raices.append(self.raiz_claude.parent)
+        veri = verificar_fuentes(fuentes, raices) if fuentes else []
         if veri:
             eventos.append({"tipo": "fuentes_verificadas", **resumen_fuentes(veri)})   # solo cantidades e índices; el motor agrega paso y agente
             (orden.docs_agente / f"verificacion-fuentes-{paso['id']}-{intento}.json").write_text(json.dumps(

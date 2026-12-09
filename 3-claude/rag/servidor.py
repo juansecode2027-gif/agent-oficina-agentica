@@ -197,9 +197,12 @@ class Manejador(BaseHTTPRequestHandler):
         k = pedido.get("k")
         if k is not None and (not isinstance(k, int) or isinstance(k, bool) or not 1 <= k <= MAX_K):
             return self._error(400, f"k va de 1 a {MAX_K}")
+        oficina = pedido.get("oficina")   # la pone el arnés para un agente (herramienta_buscar.py); la página no la manda y ve todo
+        if oficina is not None and not (isinstance(oficina, str) and ID_SEGURO.match(oficina)):
+            return self._error(400, "oficina inválida")
         with self.server.lock:
             try:
-                r = self.server.buscar(corpus, pregunta.strip(), k, db=self.server.db, trazas=self.server.trazas)
+                r = self.server.buscar(corpus, pregunta.strip(), k, oficina=oficina, db=self.server.db, trazas=self.server.trazas)
             except Exception as e:  # noqa: BLE001 — no se expone el detalle interno a la página
                 sys.stderr.write(f"error al buscar: {type(e).__name__}\n")
                 return self._error(500, "no se pudo buscar; revisa la consola del servidor")

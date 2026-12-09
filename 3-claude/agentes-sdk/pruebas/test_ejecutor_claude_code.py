@@ -189,6 +189,32 @@ class Armado(Base):
                                    catalogo=self.catalogo, copia=self.copia, docs=self.docs, encargo="", grafo=self.grafo)
 
 
+class HerramientaBuscar(Base):
+    def test_cada_agente_recibe_buscar_con_la_oficina_de_su_piso(self):
+        falso = ClaudeCodeFalso()
+        self.ejecutor(falso).ejecutar(self.perfiles["analista-ia"], self.paso("escaneo"), 1)
+        argv = falso.llamadas[0][0]
+        mcp = json.loads(valor_de(argv, "--mcp-config"))["mcpServers"]["biblioteca"]
+        self.assertEqual(mcp["args"][-2:], ["--oficina", "ai-engineering"])   # la pone el arnés, no el agente
+        self.assertTrue(mcp["args"][1].endswith("3-claude/rag/herramienta_buscar.py"))
+        self.assertIn("--strict-mcp-config", argv)   # ningún otro servidor MCP
+        permitidas = argv[argv.index("--allowedTools") + 1:argv.index("--disallowedTools")]
+        self.assertIn("mcp__biblioteca__buscar", permitidas)
+        self.assertNotIn("mcp__biblioteca__buscar", valor_de(argv, "--tools"))   # --tools es solo para las de fábrica
+        self.assertIn("herramienta `buscar`", valor_de(argv, "--append-system-prompt"))
+
+    def test_sin_la_herramienta_no_hay_servidor_mcp(self):
+        permisos = json.loads(json.dumps(self.permisos))
+        permisos["agentes"]["analista-ia"]["herramientas"].remove("buscar-conocimiento")
+        falso = ClaudeCodeFalso()
+        ecc.EjecutorClaudeCode(claude_exe="claude-falso", piso="ai-engineering", perfiles=self.perfiles, permisos=permisos,
+                               catalogo=self.catalogo, copia=self.copia, docs=self.docs, encargo="Mejora el RAG",
+                               grafo=self.grafo, runner=falso).ejecutar(self.perfiles["analista-ia"], self.paso("escaneo"), 1)
+        argv = falso.llamadas[0][0]
+        self.assertNotIn("--mcp-config", argv)
+        self.assertNotIn("herramienta `buscar`", valor_de(argv, "--append-system-prompt"))
+
+
 class Resultados(Base):
     def test_cuenta_tokens_nuevos_y_deja_la_lectura_de_cache_aparte(self):
         res = self.ejecutor(ClaudeCodeFalso()).ejecutar(self.perfiles["analista-ia"], self.paso("escaneo"), 1)

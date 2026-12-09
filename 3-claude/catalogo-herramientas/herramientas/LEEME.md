@@ -7,7 +7,7 @@ Las acciones concretas que un agente puede hacer cuando corre de verdad. Qué he
 | `leer-archivo` | Leer archivo | Abre un archivo para leerlo. | copia, corrida | — |
 | `buscar-archivos` | Buscar archivos | Encuentra archivos por nombre o patrón. | copia, corrida | — |
 | `buscar-texto` | Buscar texto | Busca palabras o patrones dentro de los archivos. | copia, corrida | — |
-| `buscar-conocimiento` | Buscar conocimiento | Busca en la biblioteca de la oficina (RAG) y devuelve fragmentos con su cita `archivo#sección`, su fecha y si siguen vigentes; sin fuente, «no sé». Con `--oficina` solo ve lo general y lo de su piso. | corpus | `python -I 3-claude/rag/buscador.py <corpus> "<pregunta>" --oficina <piso>` |
+| `buscar-conocimiento` | Buscar conocimiento | Busca en la biblioteca de la oficina (RAG) y devuelve fragmentos con su cita `archivo#sección`, su fecha y si siguen vigentes; sin fuente, «no sé». El agente solo manda la pregunta; el arnés fija la oficina, así que ve lo general y lo de su piso. | corpus | Herramienta propia `buscar` (MCP, `3-claude/rag/herramienta_buscar.py`); no usa la terminal |
 | `escribir-documento` | Escribir documento | Crea o reescribe los documentos de su paso (diagnóstico, plan, maqueta, cambios, reportes, resumen). | carpeta-propia | — |
 | `editar-codigo` | Editar código | Crea o cambia archivos de la aplicación, solo en las rutas de su especialidad. | copia, rutas | — |
 | `editar-pruebas` | Editar pruebas | Crea o cambia archivos de prueba y la configuración de Vitest; nunca el código de la aplicación. | copia, rutas | — |

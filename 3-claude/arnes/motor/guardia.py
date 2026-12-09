@@ -9,7 +9,8 @@ Dos usos:
     entrada estándar la herramienta que el agente quiere usar y responde con código 0 (permite) o 2 (niega, y
     el motivo sale por el error estándar para que el agente lo lea). Cada decisión queda en el registro.
 
-Reglas: lo que no está permitido explícitamente se niega; nunca `.env` ni `.git`; la terminal solo acepta los
+Reglas: lo que no está permitido explícitamente se niega; las herramientas propias (MCP, como `buscar`) solo reciben
+la pregunta; nunca `.env` ni `.git`; la terminal solo acepta los
 comandos exactos del catálogo, sin `;`, `&&`, `|`, redirecciones ni sustituciones.
 """
 from __future__ import annotations
@@ -48,6 +49,13 @@ def tools_sdk(catalogo: dict[str, dict], herramientas: list[str]) -> set[str]:
             if n in LECTURA | ESCRITURA | {"Bash"}:
                 nombres.add(n)
     return nombres
+
+
+def tools_mcp(catalogo: dict[str, dict], herramientas: list[str]) -> dict[str, dict]:
+    """Herramientas propias (servidores MCP) de este agente: {nombre en Claude Code: entrada del catálogo}.
+    En el catálogo se reconocen por un `sdk` que empieza con `mcp__` y un bloque `mcp` con el programa a lanzar."""
+    return {str(catalogo[h]["sdk"]): catalogo[h] for h in herramientas
+            if str(catalogo.get(h, {}).get("sdk", "")).startswith("mcp__") and catalogo[h].get("mcp")}
 
 
 def _plantilla_a_regex(plantilla: str) -> re.Pattern:
@@ -94,6 +102,15 @@ def decidir(permisos: dict, catalogo: dict[str, dict], agente: str, herramienta:
     if herramienta == "StructuredOutput":  # con --json-schema, así entrega Claude Code el resultado; no toca archivos ni comandos
         return True, "entrega del resultado"
     hs = a["herramientas"]
+    propias = tools_mcp(catalogo, hs)
+    if herramienta in propias:
+        # la herramienta propia recibe solo la pregunta: la oficina la fija el arnés al lanzarla, no el agente
+        if set(entrada) - {"pregunta"}:
+            return False, "la búsqueda solo recibe la pregunta"
+        pregunta = entrada.get("pregunta")
+        if not isinstance(pregunta, str) or not pregunta.strip() or len(pregunta) > 500:
+            return False, "la pregunta va de 1 a 500 caracteres"
+        return True, "búsqueda en la biblioteca de su piso"
     disponibles = tools_sdk(catalogo, hs)
     if herramienta not in disponibles:
         return False, f"{agente} no tiene la herramienta {herramienta}"
@@ -159,7 +176,8 @@ def decidir(permisos: dict, catalogo: dict[str, dict], agente: str, herramienta:
 def _registrar(ruta: str | None, agente: str, herramienta: str, permitido: bool, motivo: str, entrada: dict) -> None:
     if not ruta:
         return
-    destino = entrada.get("file_path") or entrada.get("command") or entrada.get("path") or entrada.get("pattern") or ""
+    destino = (entrada.get("file_path") or entrada.get("command") or entrada.get("path") or entrada.get("pattern")
+               or entrada.get("pregunta") or "")
     linea = {"ts": datetime.now(timezone.utc).isoformat(timespec="seconds"), "agente": agente, "herramienta": herramienta,
              "permitido": permitido, "motivo": motivo, "objetivo": str(destino)[:200]}
     Path(ruta).parent.mkdir(parents=True, exist_ok=True)
@@ -191,6 +209,8 @@ def main(argv: list[str] | None = None) -> int:
 
 if __name__ == "__main__":
     # con `python -I` Python ignora PYTHONUTF8: se fija a mano para que el motivo de la negativa llegue sin deformarse
+    # (y la entrada: Claude Code manda el JSON en UTF-8; leído con la página de códigos de Windows, «Documentación» llega deformada)
+    sys.stdin.reconfigure(encoding="utf-8")
     sys.stdout.reconfigure(encoding="utf-8")
     sys.stderr.reconfigure(encoding="utf-8")
     raise SystemExit(main())
