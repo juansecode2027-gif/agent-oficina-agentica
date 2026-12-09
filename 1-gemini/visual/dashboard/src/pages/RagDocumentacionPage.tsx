@@ -631,35 +631,71 @@ export const RagDocumentacionPage: React.FC<{ isAiEngMode?: boolean }> = ({ isAi
               </div>
               <p className="text-[11px] text-text-muted">Mostrando {filasGolden.length} de {golden.filas.length} preguntas</p>
 
-              <Desplazable className="rounded-xl border border-border bg-surface">
-                <table className="w-full text-xs whitespace-nowrap">
-                  <thead>
-                    <tr className="text-left text-text-muted bg-surface-2/60">
-                      {['id', 'pregunta', 'tema', 'origen', 'tipo', 'fuente esperada'].map((c, idx) => (
-                        <th key={c} className={cn('px-3 py-2 font-mono font-semibold', idx === 0 && 'sticky left-0 bg-surface-2')}>
-                          {c}
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {filasGolden.map((f) => (
-                      <tr key={f.id} className="border-t border-border align-top">
-                        <td className="px-3 py-2 sticky left-0 bg-surface font-mono">{f.id}</td>
-                        <td className="px-3 py-2 max-w-96 overflow-hidden text-ellipsis" title={f.pregunta}>{f.pregunta}</td>
-                        <td className="px-3 py-2">{f.tema || '—'}</td>
-                        <td className="px-3 py-2">{f.origen}</td>
-                        <td className="px-3 py-2">
-                          <span className="rounded-md border border-border bg-surface-2 px-2 py-0.5">{f.tipo}</span>
-                        </td>
-                        <td className="px-3 py-2 max-w-96 overflow-hidden text-ellipsis" title={f.fuentes.join(' · ')}>
-                          {f.fuentes.length ? f.fuentes.join(' · ') : '—'}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </Desplazable>
+              {([
+                ['con respuesta', 'Preguntas con respuesta', 'El fragmento de la fuente esperada debe aparecer entre los primeros.', 'border-l-teal-500'],
+                ['sin respuesta', 'Preguntas sin respuesta', 'La respuesta no está en los documentos: el buscador debe decir «no sé».', 'border-l-amber-500'],
+              ] as const).map(([tipo, titulo, ayuda, color]) => {
+                const items = filasGolden.filter((f) => f.tipo === tipo);
+                if (items.length === 0) return null;
+                const conFuente = tipo === 'con respuesta';
+                const corto = (ruta: string) => ruta.split('/').pop() || ruta;
+                return (
+                  <div key={tipo} className={cn('rounded-xl border border-border border-l-4 bg-surface overflow-hidden', color)}>
+                    <div className="flex flex-wrap items-baseline justify-between gap-2 px-4 py-3 bg-surface-2/60">
+                      <h3 className="text-sm font-bold text-text">
+                        {titulo} <span className="ml-1 font-normal text-text-muted">· {items.length}</span>
+                      </h3>
+                      <p className="text-[11px] text-text-muted">{ayuda}</p>
+                    </div>
+                    <Desplazable>
+                      <table className="w-full text-sm">
+                        <thead>
+                          <tr className="text-left text-[11px] uppercase tracking-wider text-text-muted">
+                            <th className="px-4 py-2 font-semibold w-16">Id</th>
+                            <th className="px-4 py-2 font-semibold">Pregunta</th>
+                            <th className="px-4 py-2 font-semibold w-36">Tema</th>
+                            {conFuente && <th className="px-4 py-2 font-semibold">Fuente esperada</th>}
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {items.map((f) => (
+                            <tr key={f.id} className="border-t border-border align-top">
+                              <td className="px-4 py-2.5 font-mono text-xs text-text-muted whitespace-nowrap">{f.id}</td>
+                              <td className="px-4 py-2.5 text-text min-w-72">
+                                {f.pregunta}
+                                {f.origen === 'chat' && (
+                                  <span className="ml-2 rounded-full border border-sky-500/40 bg-sky-500/10 px-2 py-0.5 text-[10px] font-semibold text-sky-500">
+                                    chat
+                                  </span>
+                                )}
+                              </td>
+                              <td className="px-4 py-2.5 whitespace-nowrap">
+                                <span className="rounded-md bg-surface-2 px-2 py-0.5 text-xs text-text-muted">{f.tema || '—'}</span>
+                              </td>
+                              {conFuente && (
+                                <td className="px-4 py-2.5">
+                                  <div className="flex flex-wrap gap-1">
+                                    {f.fuentes.map((ruta) => (
+                                      <span
+                                        key={ruta}
+                                        title={ruta}
+                                        className="rounded-md border border-border px-2 py-0.5 font-mono text-[11px] text-text whitespace-nowrap"
+                                      >
+                                        {corto(ruta)}
+                                      </span>
+                                    ))}
+                                  </div>
+                                </td>
+                              )}
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </Desplazable>
+                  </div>
+                );
+              })}
+              <p className="text-[11px] text-text-muted">Pasa el cursor sobre una fuente para ver su ruta completa.</p>
             </>
           )}
         </section>
