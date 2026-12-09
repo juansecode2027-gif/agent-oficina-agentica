@@ -29,6 +29,7 @@ export type RouteId =
   | 'practicas'
   | 'buenas-practicas'
   | 'agentops'
+  | 'rag-documentacion'
   | 'esfuerzo'
   | 'overview'
   | 'workspaces'
@@ -104,6 +105,7 @@ const GENERAL_VALID_ROUTES = new Set<string>([
   'cicd',
   'buenas-practicas',
   'agentops',
+  'rag-documentacion',
   'overview',
   'workspaces',
   'product',

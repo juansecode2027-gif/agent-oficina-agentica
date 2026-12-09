@@ -332,6 +332,17 @@ export const DASHBOARDS_POR_FASE = [
       'Compartidas con LLMOps'
     ]
   },
+  {
+    fase: 'monitor',
+    numero: 21,
+    tipo: 'casa',
+    enfoque: null,
+    enfoqueId: null,
+    queMirar: [
+      'Acierto de la búsqueda',
+      'Indicadores pendientes'
+    ]
+  },
 
   // 6. GOVERN · GOBERNAR (TRANSVERSAL)
   {
@@ -523,6 +534,12 @@ export const CLASIFICACION_DASHBOARDS = {
     clasePrevista: 'accionable',
     optimiza: ['agentes', 'proceso', 'tokens'],
     previsto: ['Medición en vivo con las primeras corridas reales']
+  },
+  21: {
+    claseHoy: 'accionable',
+    clasePrevista: 'accionable',
+    optimiza: ['proceso'],
+    previsto: ['Medir fidelidad y alucinaciones de las respuestas redactadas']
   }
 };
 
