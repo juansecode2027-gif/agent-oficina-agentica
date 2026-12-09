@@ -11,7 +11,7 @@ El motor del arnés (`3-claude/arnes/motor/`) no llama a Claude: recibe un **eje
 | `EjecutorSimulado` (en el motor) | Agentes de mentira, sin gastar tokens | Hecho, para las pruebas |
 | `ejecutor_claude_code.py` | Claude Code (`claude -p`) con la sesión del plan de Juanse | **Hecho y verificado con Claude Code de verdad:** los 12 agentes de AI Engineering pasan la prueba de humo (decisión A41) |
 | `correr_fabrica.py` | **El lanzador por terminal:** crea la copia de trabajo, corre el piso con Claude Code de verdad, muestra cada paso en vivo, pide tus aprobaciones y califica la corrida contra los criterios de éxito | Hecho y probado con un Claude Code de mentira. La primera corrida real está por hacer (decisión A43) |
-| `redactor_rag.py` | **En prueba (2026-12-08):** el botón «Redactar respuesta» del buscador. Claude Code sin herramientas lee los fragmentos y contesta con citas; lo llama `3-claude/rag/servidor.py` solo al pulsar el botón | Probado con un Claude Code de mentira |
+| `redactor_rag.py` | El botón «Redactar respuesta» del buscador. Claude Code sin herramientas lee los fragmentos y contesta con citas; lo llama `3-claude/rag/servidor.py` solo al pulsar el botón | Probado con un Claude Code de mentira |
 | `ejecutor_sdk.py` | `claude_agent_sdk` con clave de API | Aplazado (P29) |
 
 ## Cómo corre un paso con Claude Code

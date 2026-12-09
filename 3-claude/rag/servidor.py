@@ -55,7 +55,7 @@ ID_CORPUS = re.compile(r"^[a-z0-9][a-z0-9-]{0,63}$")
 
 
 def redactar_con_claude(pregunta: str, resultados: list[dict]) -> dict:
-    """El botón «Redactar respuesta» (EN PRUEBA, 2026-12-08). El redactor es un agente: vive en `agentes-sdk/` y se
+    """El botón «Redactar respuesta» (decisión A94). El redactor es un agente: vive en `agentes-sdk/` y se
     carga solo cuando alguien lo pide, para que buscar siga sin tocar Claude."""
     sys.path.insert(0, str(AQUI.parent / "agentes-sdk"))
     import redactor_rag

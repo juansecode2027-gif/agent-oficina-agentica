@@ -34,6 +34,6 @@
     {"id": "c11", "categoria": "lista", "pregunta": "¿Qué herramientas puede usar el Ingeniero de arnés?", "fuentes": [
       {"archivo": "3-claude/departamentos/ai-engineering/agentes/ingeniero-arnes.md", "contiene": "Herramientas del arnés"}]},
     {"id": "c12", "categoria": "estado", "pregunta": "¿Qué falta por construir del RAG?", "fuentes": [
-      {"archivo": "Documentación/Estado de construcción/checklist-rag-del-proyecto_v1.2_2026-12-08.md", "contiene": "Preguntas reales"}]}
+      {"archivo": "Documentación/Estado de construcción/checklist-rag-del-proyecto_v1.3_2026-12-08.md", "contiene": "Preguntas reales"}]}
   ]
 }

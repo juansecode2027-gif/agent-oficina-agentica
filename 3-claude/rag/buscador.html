@@ -34,6 +34,9 @@ button:disabled{opacity:.55;cursor:default}
 .nose{border-color:var(--acc)}
 .redaccion{border:2px solid var(--acc)}
 .redaccion .texto{font-size:15px;margin:6px 0}
+.redaccion ul{margin:6px 0;padding-left:20px;font-size:14px}
+.redaccion li{margin:3px 0;overflow-wrap:anywhere}
+.ojo{background:var(--warnbg);color:var(--warn);border-radius:8px;padding:8px 10px;margin:6px 0;font-size:13px}
 .fila{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .opinion{margin-top:12px;justify-content:space-between}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
@@ -51,7 +54,7 @@ meter{width:100%;height:14px}
 <body>
 <main>
 <h1>Buscador de la oficina</h1>
-<p class="sub">Busca en la documentación indexada y muestra los fragmentos con su archivo y sección. Buscar es gratis y local. «Redactar respuesta» (en prueba) le pide a Claude un resumen con citas y gasta tokens solo cuando lo pulsas.</p>
+<p class="sub">Busca en la documentación indexada y muestra los fragmentos con su archivo y sección. Buscar es gratis y local. «Redactar respuesta» le pide a Claude un resumen con citas y gasta tokens solo cuando lo pulsas.</p>
 <div class="pestanas" role="tablist">
   <button id="t-query" role="tab" aria-selected="true" aria-controls="p-query">Query</button>
   <button id="t-obs" role="tab" aria-selected="false" aria-controls="p-obs">RAG Observability<span id="insignia" class="insignia" hidden></span></button>
@@ -117,12 +120,18 @@ function opinion(id) {
 }
 function redactor(pregunta, corpus) {
   const caja = nodo("div", "res redaccion"), b = boton("✍ Redactar respuesta (gasta tokens)", null, "pri");
-  caja.append(b, nodo("div", "meta", "En prueba: Claude resume los fragmentos de abajo en pocas frases y dice de cuáles sale."));
+  caja.append(b, nodo("div", "meta", "Claude resume los fragmentos de abajo y dice de cuáles sale."));
   b.addEventListener("click", async () => {
     b.disabled = true; b.textContent = "Redactando… (10 a 30 s)";
     try {
       const d = await api("/api/redactar", { pregunta, corpus });
-      caja.replaceChildren(nodo("strong", null, d.no_se ? "No sé" : "Respuesta redactada"), nodo("div", "texto", d.respuesta));
+      caja.replaceChildren(nodo("strong", null, d.no_se ? "No sé" : "Respuesta redactada"), nodo("div", "texto", d.resumen || d.respuesta));
+      if (d.puntos && d.puntos.length) {
+        const ul = nodo("ul");
+        d.puntos.forEach(q => ul.append(nodo("li", null, `${q.texto} ${q.citas.map(n => `[${n}]`).join("")}`)));
+        caja.append(ul);
+      }
+      if (d.aviso) caja.append(nodo("div", "ojo", "Ojo: " + d.aviso));
       (d.citas || []).forEach(c => caja.append(nodo("div", "cita", `[${c.n}] ${c.cita}`)));
       if (d.revisar) caja.append(nodo("div", "meta", "⚠ No citó ningún fragmento válido: no confíes en esta respuesta."));
       if (d.descartadas) caja.append(nodo("div", "meta", `⚠ Se descartaron ${d.descartadas} citas que no existían.`));

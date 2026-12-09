@@ -1,5 +1,7 @@
 # Checklist del RAG de este proyecto · v1.2 · 2026-12-08
 
+> **Reemplazado por:** [checklist-rag-del-proyecto_v1.3_2026-12-08.md](checklist-rag-del-proyecto_v1.3_2026-12-08.md)
+
 Reemplaza a la v1.1: el buscador ya está conectado al arnés. Trae **los 92 indicadores** del [Dashboard RAG v2.2](../RAG/Documentación%20RAG/dashboard-rag_v2.2_2026-12-08.md), pero solo cuentan los **44** de un RAG de documentos. Los números de la columna «N.º» son los de ese documento.
 
 ## Qué falta por construir del RAG
