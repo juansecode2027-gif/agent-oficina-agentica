@@ -1,6 +1,7 @@
 // Panel lateral del Chat RAG: pregunta a la documentación y muestra los fragmentos con su cita.
-// No redacta respuestas ni llama a ningún modelo. El navegador nunca ve la clave: habla con /__rag/buscar (vite.config.ts).
-// El texto de los fragmentos se pinta como texto, nunca como HTML.
+// Buscar no llama a ningún modelo. «Redactar respuesta» (en prueba) sí, y solo al pulsarlo.
+// El navegador nunca ve la clave: habla con /__rag/buscar y /__rag/redactar (vite.config.ts).
+// El texto de los fragmentos y de la respuesta se pinta como texto, nunca como HTML.
 import React, { useEffect, useRef, useState } from 'react';
 import { X, Send } from 'lucide-react';
 import { useChatRagStore } from './chatRagStore';
@@ -28,7 +29,87 @@ interface Mensaje {
   error?: string;
 }
 
+interface Redaccion {
+  respuesta: string;
+  no_se: boolean;
+  citas: { n: number; cita: string }[];
+  revisar?: boolean;
+  descartadas?: number;
+  modelo?: string;
+  tokens_entrada?: number;
+  tokens_salida?: number;
+  costo_usd?: number | null;
+  ms?: number;
+}
+
 const MAXIMO = 500;
+
+async function pedir<T>(ruta: string, pregunta: string): Promise<T> {
+  const r = await fetch(ruta, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ pregunta, corpus: 'biblioteca-oficina' }),
+  });
+  // En un build estático no existe el puente: la respuesta no es JSON.
+  const d = await r.json().catch(() => {
+    throw new Error('El Chat RAG está disponible solo en local.');
+  });
+  if (!r.ok) throw new Error(d.error || `Error ${r.status}`);
+  return d as T;
+}
+
+const Redactor: React.FC<{ pregunta: string }> = ({ pregunta }) => {
+  const [dato, setDato] = useState<Redaccion>();
+  const [error, setError] = useState('');
+  const [esperando, setEsperando] = useState(false);
+
+  const redactar = async () => {
+    setEsperando(true);
+    setError('');
+    try {
+      setDato(await pedir<Redaccion>('/__rag/redactar', pregunta));
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'No se pudo redactar');
+    } finally {
+      setEsperando(false);
+    }
+  };
+
+  if (!dato) {
+    return (
+      <div className="space-y-1">
+        <button
+          type="button"
+          onClick={redactar}
+          disabled={esperando}
+          className="w-full rounded-md bg-action text-white text-xs font-semibold py-2 cursor-pointer disabled:opacity-50 disabled:cursor-default"
+        >
+          {esperando ? 'Redactando…' : error ? '✍ Reintentar' : '✍ Redactar respuesta (gasta tokens)'}
+        </button>
+        {error && <p className="text-[11px] text-text-muted" role="alert">No se pudo redactar: {error}</p>}
+      </div>
+    );
+  }
+
+  return (
+    <div className="rounded-lg border-2 border-action bg-surface p-3 space-y-2">
+      <p className="text-xs font-semibold">{dato.no_se ? 'No sé' : 'Respuesta redactada'}</p>
+      <p className="text-sm text-text whitespace-pre-wrap break-words">{dato.respuesta}</p>
+      {dato.citas.map((c) => (
+        <div key={c.n} className="font-mono text-[11px] text-action break-all">[{c.n}] {c.cita}</div>
+      ))}
+      {dato.revisar && <p className="text-[11px] font-semibold">⚠ No citó ningún fragmento válido: no confíes en esta respuesta.</p>}
+      {!!dato.descartadas && <p className="text-[11px] font-semibold">⚠ Se descartaron {dato.descartadas} citas que no existían.</p>}
+      <p className="text-[11px] text-text-muted">
+        {dato.modelo
+          ? `${dato.modelo} · ${dato.tokens_entrada} tokens de entrada, ${dato.tokens_salida} de salida` +
+            (dato.costo_usd != null ? ` · ${dato.costo_usd.toFixed(4)} USD` : '') +
+            ` · ${((dato.ms ?? 0) / 1000).toFixed(1)} s · puede equivocarse: revisa las citas`
+          : 'no se llamó a Claude: 0 tokens'}
+      </p>
+    </div>
+  );
+};
 
 const Tarjeta: React.FC<{ f: Fragmento }> = ({ f }) => {
   const [todo, setTodo] = useState(false);
@@ -76,17 +157,7 @@ const Contenido: React.FC<{ cerrar: () => void }> = ({ cerrar }) => {
     setBuscando(true);
     const completar = (cambio: Partial<Mensaje>) => setMensajes((m) => m.map((x) => (x.id === id ? { ...x, ...cambio } : x)));
     try {
-      const r = await fetch('/__rag/buscar', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ pregunta: limpia, corpus: 'biblioteca-oficina' }),
-      });
-      // En un build estático no existe el puente: la respuesta no es JSON.
-      const d = await r.json().catch(() => {
-        throw new Error('El Chat RAG está disponible solo en local.');
-      });
-      if (!r.ok) throw new Error(d.error || `Error ${r.status}`);
-      completar({ respuesta: d as Respuesta });
+      completar({ respuesta: await pedir<Respuesta>('/__rag/buscar', limpia) });
     } catch (e) {
       completar({ error: e instanceof Error ? e.message : 'No se pudo buscar' });
     } finally {
@@ -104,7 +175,7 @@ const Contenido: React.FC<{ cerrar: () => void }> = ({ cerrar }) => {
         <div className="flex-1 min-w-0">
           <h2 className="text-base font-semibold leading-tight">Chat RAG</h2>
           <p className="text-xs text-text-muted mt-0.5">Retrieval-Augmented Generation · busca en la documentación de la oficina</p>
-          <p className="text-[11px] text-text-muted mt-1">Muestra fragmentos con su cita; no redacta respuestas (cero tokens).</p>
+          <p className="text-[11px] text-text-muted mt-1">Buscar es gratis; redactar gasta tokens y solo ocurre al pulsar el botón.</p>
         </div>
         <button type="button" onClick={cerrar} aria-label="Cerrar Chat RAG" className="p-2 rounded-md hover:bg-surface-2 cursor-pointer">
           <X className="w-4 h-4" />
@@ -135,6 +206,7 @@ const Contenido: React.FC<{ cerrar: () => void }> = ({ cerrar }) => {
             )}
             {m.respuesta && !m.respuesta.no_se && (
               <>
+                {m.respuesta.resultados.length > 0 && <Redactor pregunta={m.pregunta} />}
                 {m.respuesta.resultados.map((f, i) => (
                   <Tarjeta key={`${m.id}-${i}`} f={f} />
                 ))}
