@@ -45,7 +45,7 @@ ul,ol{padding-left:20px;margin:6px 0}
 <tr><td>1</td><td><a href="#p1">Indicador de caché en los dashboards</a></td><td><span class="tag">Escrito · faltan los datos de Claude</span></td></tr>
 <tr><td>2</td><td><a href="#p2">Rediseñar el «Chat RAG» con el branding</a></td><td><span class="tag">Escrito · Claude ya lo construyó</span></td></tr>
 <tr><td>3</td><td><a href="#p3">Pestaña «RAG Observability» en el Chat RAG</a></td><td><span class="tag">Escrito · el servidor ya está en main</span></td></tr>
-<tr><td>4</td><td><a href="#p4">Botón «Redactar respuesta» en el Chat RAG</a></td><td><span class="tag">Escrito · falta unir el servidor</span></td></tr>
+<tr><td>4</td><td><a href="#p4">Botón «Redactar respuesta» en el Chat RAG</a></td><td><span class="tag">Escrito · Claude ya lo construyó</span></td></tr>
 </table></div>
 <p class="meta">Cómo usarlo: ejecuta en orden, un prompt a la vez, en una rama <code>gemini/…</code> creada desde <code>main</code>. Marca la casilla al terminar (se guarda en este navegador). Claude revisa el resultado antes de pasar al siguiente.</p>
 </nav>
@@ -389,6 +389,10 @@ La respuesta llega así:
 - Si `descartadas` es mayor que 0: «Se descartaron N citas que no existían».
 - Línea de costo: modelo · tokens de entrada y salida · USD · segundos · «puede equivocarse: revisa las citas».
 - Si no viene `modelo` (el buscador no encontró nada), la línea dice «no se llamó a Claude: 0 tokens».
+
+### 3 bis. Respuesta ordenada (agregado el 2026-12-08)
+
+La respuesta trae además `resumen` (una frase), `puntos` (lista de `{ "texto": "...", "citas": [1] }`) y `aviso` (texto, puede venir vacío). Pinta el resumen destacado, los puntos como lista con sus números `[n]` y el aviso en una caja de advertencia. `respuesta` es lo mismo en texto corrido: úsalo solo si no vienen esos campos. Todo como texto, nunca como HTML.
 
 ### 4. Mejoras del panel
 
