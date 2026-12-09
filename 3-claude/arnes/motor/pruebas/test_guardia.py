@@ -133,6 +133,19 @@ class Guardia(unittest.TestCase):
         self.assertIn("Edit", tools_sdk(self.cat, self.ai["agentes"]["ingeniero-memoria-rag"]["herramientas"]))
 
 
+    # ----- herramienta propia `buscar` (MCP): solo la pregunta; la oficina la fija el arnés
+    def test_buscar_en_la_biblioteca_solo_con_la_pregunta(self):
+        b = "mcp__biblioteca__buscar"
+        self.assertTrue(self.d("analista-ia", b, {"pregunta": "¿quién aplica las migraciones?"}))
+        self.assertTrue(self.d("lider-frontend", b, {"pregunta": "¿qué tokens usa el diseño?"}, self.fe))
+        self.assertFalse(self.d("analista-ia", b, {"pregunta": "x", "oficina": "backend-apis"}))   # no puede elegir oficina
+        self.assertFalse(self.d("analista-ia", b, {"pregunta": ""}))
+        self.assertFalse(self.d("analista-ia", b, {"pregunta": "x" * 501}))
+        sin = {"agentes": {"x": {"herramientas": ["leer-archivo"]}}}
+        self.assertFalse(self.d("x", b, {"pregunta": "x"}, sin))   # quien no tiene la herramienta no la usa
+        self.assertFalse(self.d("analista-ia", "mcp__otro__buscar", {"pregunta": "x"}))   # otra herramienta propia, no
+
+
 class HookComoProceso(unittest.TestCase):
     """El hook real: lee la herramienta por la entrada estándar y responde con 0 (permite) o 2 (niega)."""
 
@@ -152,6 +165,16 @@ class HookComoProceso(unittest.TestCase):
             self.assertIn("Denegado por el arnés", error)
             lineas = [json.loads(x) for x in reg.read_text(encoding="utf-8").splitlines()]
             self.assertEqual([x["permitido"] for x in lineas], [True, False])
+
+    def test_las_tildes_llegan_sin_deformarse(self):
+        # Claude Code manda el JSON en UTF-8 sin escapar; antes se leía con la página de códigos de Windows
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
+            reg = Path(d) / "g.jsonl"
+            r = subprocess.run([sys.executable, "-I", str(MOTOR / "guardia.py"), "--piso", "ai-engineering", "--agente", "analista-ia",
+                                "--copia", d, "--registro", str(reg)], capture_output=True, encoding="utf-8",
+                               input=json.dumps({"tool_name": "mcp__biblioteca__buscar", "tool_input": {"pregunta": "¿quién aplica las migraciones?"}}, ensure_ascii=False))
+            self.assertEqual(r.returncode, 0)
+            self.assertEqual(json.loads(reg.read_text(encoding="utf-8"))["objetivo"], "¿quién aplica las migraciones?")
 
     def test_ante_una_entrada_rota_niega(self):
         with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:

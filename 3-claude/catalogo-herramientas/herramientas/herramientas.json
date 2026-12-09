@@ -61,13 +61,11 @@
       "id": "buscar-conocimiento",
       "nombre": "Buscar conocimiento",
       "tipo": "lectura",
-      "sdk": "Herramienta propia (3-claude/rag/buscador.py)",
-      "hace": "Busca en la biblioteca de la oficina (RAG) y devuelve los fragmentos que responden una pregunta, cada uno con su cita archivo#sección, su fecha y si sigue vigente; si no hay fuente, responde «no sé». Con --oficina solo ve los documentos generales y los de su piso (permisos por fragmento, 2026-12-07).",
+      "sdk": "mcp__biblioteca__buscar",
+      "mcp": {"servidor": "biblioteca", "programa": "3-claude/rag/herramienta_buscar.py"},
+      "hace": "Busca en la biblioteca de la oficina (RAG) y devuelve los fragmentos que responden una pregunta, cada uno con su cita archivo#sección, su fecha y si sigue vigente; si no hay fuente, responde «no sé». El agente solo manda la pregunta: el arnés fija la oficina al lanzar la herramienta, así que ve los documentos generales y los de su piso (permisos por fragmento, 2026-12-07). Le pregunta al único buscador encendido (servidor.py); si está apagado, devuelve un error.",
       "alcance": [
         "corpus"
-      ],
-      "comandos": [
-        "python -I 3-claude/rag/buscador.py <corpus> \"<pregunta>\" --oficina <piso>"
       ],
       "tiempo_max_s": 60
     },

@@ -13,7 +13,7 @@ Puerta de entrada para quien diseñe o cambie el arnés de un agente o de un dep
 | Decisiones | `DECISIONES.md` | Lo aceptado y lo aplazado; P57 resume las columnas de abajo |
 | Lo construido | `motor/`, `grafo/`, `permisos-por-rol/`, `topes/` (cada una con su `LEEME.md` cuando lo tiene) y `../agentes-sdk/` | El arnés real |
 
-Los agentes llegan a estos textos con `buscar-conocimiento`: el corpus `biblioteca-oficina` del RAG incluye `Documentación/**/*.md` y `3-claude/**/*.md`. Un documento nuevo aparece ahí después de reindexar.
+Los agentes llegan a estos textos con `buscar-conocimiento` (la herramienta `buscar`, con la oficina fijada por el arnés; ver `3-claude/rag/LEEME.md`): el corpus `biblioteca-oficina` del RAG incluye `Documentación/**/*.md` y `3-claude/**/*.md`. Un documento nuevo aparece ahí después de reindexar.
 
 ## 2. Las cuatro columnas a tener en cuenta
 
