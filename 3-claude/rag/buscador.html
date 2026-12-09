@@ -34,6 +34,9 @@ button:disabled{opacity:.55;cursor:default}
 .nose{border-color:var(--acc)}
 .redaccion{border:2px solid var(--acc)}
 .redaccion .texto{font-size:15px;margin:6px 0}
+.redaccion ul{margin:6px 0;padding-left:20px;font-size:14px}
+.redaccion li{margin:3px 0;overflow-wrap:anywhere}
+.ojo{background:var(--warnbg);color:var(--warn);border-radius:8px;padding:8px 10px;margin:6px 0;font-size:13px}
 .fila{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .opinion{margin-top:12px;justify-content:space-between}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
@@ -122,7 +125,13 @@ function redactor(pregunta, corpus) {
     b.disabled = true; b.textContent = "Redactando… (10 a 30 s)";
     try {
       const d = await api("/api/redactar", { pregunta, corpus });
-      caja.replaceChildren(nodo("strong", null, d.no_se ? "No sé" : "Respuesta redactada"), nodo("div", "texto", d.respuesta));
+      caja.replaceChildren(nodo("strong", null, d.no_se ? "No sé" : "Respuesta redactada"), nodo("div", "texto", d.resumen || d.respuesta));
+      if (d.puntos && d.puntos.length) {
+        const ul = nodo("ul");
+        d.puntos.forEach(q => ul.append(nodo("li", null, `${q.texto} ${q.citas.map(n => `[${n}]`).join("")}`)));
+        caja.append(ul);
+      }
+      if (d.aviso) caja.append(nodo("div", "ojo", "Ojo: " + d.aviso));
       (d.citas || []).forEach(c => caja.append(nodo("div", "cita", `[${c.n}] ${c.cita}`)));
       if (d.revisar) caja.append(nodo("div", "meta", "⚠ No citó ningún fragmento válido: no confíes en esta respuesta."));
       if (d.descartadas) caja.append(nodo("div", "meta", `⚠ Se descartaron ${d.descartadas} citas que no existían.`));
