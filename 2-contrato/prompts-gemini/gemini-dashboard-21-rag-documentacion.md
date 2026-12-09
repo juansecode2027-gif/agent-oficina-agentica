@@ -29,6 +29,8 @@ QUÉ MEJORAR
 4. Un panel lateral al tocar un indicador o una fila de la tabla, con todos sus campos (como el del dashboard 19).
 5. Estados vacíos y de carga cuidados. Un null se muestra «sin calificar» o «—», nunca 0 ni rojo.
 6. Accesibilidad: foco visible, tablas con encabezados y contraste suficiente.
+7. El Chat RAG: hoy es una capa fija de 440 px y Claude hizo que la página se estreche cuando está abierto (DashboardLayout.tsx). Mejóralo: que el panel se pueda arrastrar, achicar o anclar, y que la página siga usable en pantallas angostas.
+8. Las tablas anchas ya tienen botones ‹ › y barra de desplazamiento; refínalos con el branding y deja la primera columna fija.
 
 REGLAS
 - No cambies la forma de los datos ni el contrato (2-contrato/dashboard.md §16). Si algo hace falta, pídelo.

@@ -4,6 +4,7 @@ import { AppSidebar } from './AppSidebar';
 import { AppHeader } from './AppHeader';
 import { CommandPalette } from './CommandPalette';
 import { ChatRagPanel } from '../chat-rag/ChatRagPanel';
+import { useChatRagStore } from '../chat-rag/chatRagStore';
 import { InicioPage } from '../../pages/InicioPage';
 import { AgentesPage } from '../../pages/AgentesPage';
 import { LoopsPage } from '../../pages/LoopsPage';
@@ -37,6 +38,7 @@ import { cn } from '../../lib/utils';
 export const DashboardLayout: React.FC = () => {
   const { activeRoute, theme, modo, departamento, loadAlcances } = useDashboardStore();
   const isAiEngMode = departamento === 'ai-engineering' && activeRoute !== 'buenas-practicas';
+  const chatAbierto = useChatRagStore((s) => s.abierto);
 
   useEffect(() => {
     loadAlcances();
@@ -159,7 +161,8 @@ export const DashboardLayout: React.FC = () => {
       <AppSidebar />
 
       {/* Main Content Area */}
-      <div className="flex-1 flex flex-col min-w-0">
+      {/* Con el Chat RAG abierto la página se estrecha el ancho del panel (440 px) para que no tape nada */}
+      <div className={cn('flex-1 flex flex-col min-w-0 transition-[padding] duration-200', chatAbierto && 'sm:pr-[440px]')}>
         <AppHeader />
 
         <main className="flex-1 p-6 overflow-y-auto max-w-7xl w-full mx-auto">

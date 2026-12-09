@@ -1,8 +1,8 @@
 // Dashboard 21 · RAG Documentación (BORRADOR hecho por Claude como excepción de zona; Gemini lo mejora con el branding).
 // Solo números: los 44 indicadores del RAG de documentos y la tabla de calificación. La teoría vive en
 // Documentación/RAG/Documentación RAG/. Contrato: 2-contrato/dashboard.md §16. Todo texto se pinta como texto, nunca como HTML.
-import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowLeft } from 'lucide-react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { ArrowLeft, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useDashboardStore } from '../store/useDashboardStore';
 import { EmptyState } from '../components/common/EmptyState';
 import { cn } from '../lib/utils';
@@ -95,6 +95,28 @@ const Select: React.FC<{ etiqueta: string; valor: string; opciones: [string, str
     </select>
   </label>
 );
+
+// Caja con desplazamiento horizontal: barra visible más botones ‹ › para moverse a la derecha o a la izquierda.
+const Desplazable: React.FC<{ children: React.ReactNode; className?: string }> = ({ children, className }) => {
+  const caja = useRef<HTMLDivElement>(null);
+  const mover = (dx: number) => caja.current?.scrollBy({ left: dx, behavior: 'smooth' });
+  const boton = 'rounded-md border border-border bg-surface p-1 text-text hover:bg-surface-2 cursor-pointer';
+  return (
+    <div className={className}>
+      <div className="flex justify-end gap-1 px-2 py-1">
+        <button type="button" aria-label="Mover a la izquierda" onClick={() => mover(-360)} className={boton}>
+          <ChevronLeft className="w-4 h-4" />
+        </button>
+        <button type="button" aria-label="Mover a la derecha" onClick={() => mover(360)} className={boton}>
+          <ChevronRight className="w-4 h-4" />
+        </button>
+      </div>
+      <div ref={caja} className="overflow-x-scroll">
+        {children}
+      </div>
+    </div>
+  );
+};
 
 export const RagDocumentacionPage: React.FC<{ isAiEngMode?: boolean }> = ({ isAiEngMode = false }) => {
   const { setActiveRoute } = useDashboardStore();
@@ -256,7 +278,7 @@ export const RagDocumentacionPage: React.FC<{ isAiEngMode?: boolean }> = ({ isAi
                 <summary className="cursor-pointer px-4 py-3 text-sm font-semibold text-text">
                   {f.id}. {f.nombre} <span className="text-text-muted font-normal">· {items.length}</span>
                 </summary>
-                <div className="overflow-x-auto">
+                <Desplazable>
                   <table className="w-full text-xs">
                     <thead>
                       <tr className="text-left text-text-muted border-t border-border">
@@ -288,7 +310,7 @@ export const RagDocumentacionPage: React.FC<{ isAiEngMode?: boolean }> = ({ isAi
                       })}
                     </tbody>
                   </table>
-                </div>
+                </Desplazable>
               </details>
             );
           })}
@@ -322,7 +344,7 @@ export const RagDocumentacionPage: React.FC<{ isAiEngMode?: boolean }> = ({ isAi
           </div>
           <p className="text-[11px] text-text-muted">Mostrando {filas.length} de {bloques.tabla.filas.length} filas</p>
 
-          <div className="overflow-x-auto rounded-xl border border-border bg-surface">
+          <Desplazable className="rounded-xl border border-border bg-surface">
             <table className="w-full text-xs whitespace-nowrap">
               <thead>
                 <tr className="text-left text-text-muted bg-surface-2/60">
@@ -360,7 +382,7 @@ export const RagDocumentacionPage: React.FC<{ isAiEngMode?: boolean }> = ({ isAi
                 ))}
               </tbody>
             </table>
-          </div>
+          </Desplazable>
         </section>
       )}
 
