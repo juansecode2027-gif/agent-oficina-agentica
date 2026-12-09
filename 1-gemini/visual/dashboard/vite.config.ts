@@ -85,12 +85,19 @@ function ragProxyPlugin(): Plugin {
   const SESION = path.resolve(__dirname, '../../../3-claude/arnes/estado-local/rag-servidor.json');
   const MAXIMO = 4096;
   const LOCALES = ['127.0.0.1', '::1', '::ffff:127.0.0.1'];
+  // Lista fija: el navegador no elige a qué ruta del buscador se llega. Redactar llama a Claude y tarda más.
+  const RUTAS: Record<string, { destino: string; espera: number }> = {
+    '/__rag/buscar': { destino: '/api/buscar', espera: 60000 },
+    '/__rag/redactar': { destino: '/api/redactar', espera: 150000 },
+  };
 
   return {
     name: 'devminus-rag-proxy-plugin',
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
-        if (!req.url || req.url.split('?')[0] !== '/__rag/buscar') return next();
+        const nombre = req.url?.split('?')[0] ?? '';
+        if (!Object.prototype.hasOwnProperty.call(RUTAS, nombre)) return next();
+        const ruta = RUTAS[nombre];
         const responder = (codigo: number, cuerpo: string) => {
           res.statusCode = codigo;
           res.setHeader('Content-Type', 'application/json; charset=utf-8');
@@ -129,10 +136,10 @@ function ragProxyPlugin(): Plugin {
             {
               host: '127.0.0.1',
               port: sesion.puerto,
-              path: '/api/buscar',
+              path: ruta.destino,
               method: 'POST',
               headers: { 'Content-Type': 'application/json', 'Content-Length': cuerpo.length, 'X-Clave': sesion.clave },
-              timeout: 60000,
+              timeout: ruta.espera,
             },
             (r) => {
               const salida: Buffer[] = [];
