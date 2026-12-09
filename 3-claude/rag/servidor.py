@@ -49,9 +49,17 @@ ARCHIVO_SESION = AQUI.parent / "arnes" / "estado-local" / "rag-servidor.json"
 MAX_CUERPO = 4096
 MAX_PREGUNTA = 500
 MAX_K = 10
-RUTAS_POST = {"/api/buscar", "/api/observabilidad"}
+RUTAS_POST = {"/api/buscar", "/api/redactar", "/api/observabilidad"}
 ID_SEGURO = re.compile(r"^[a-z0-9-]{1,40}$")
 ID_CORPUS = re.compile(r"^[a-z0-9][a-z0-9-]{0,63}$")
+
+
+def redactar_con_claude(pregunta: str, resultados: list[dict]) -> dict:
+    """El botón «Redactar respuesta» (EN PRUEBA, 2026-12-08). El redactor es un agente: vive en `agentes-sdk/` y se
+    carga solo cuando alguien lo pide, para que buscar siga sin tocar Claude."""
+    sys.path.insert(0, str(AQUI.parent / "agentes-sdk"))
+    import redactor_rag
+    return redactor_rag.redactar(pregunta, resultados)
 
 
 def corpus_activos(carpeta: Path = CARPETA_CORPUS) -> list[str]:
@@ -71,12 +79,13 @@ class Servidor(HTTPServer):
 
     def __init__(self, puerto: int, *, clave: str | None = None, buscar=buscador.buscar, db=None,
                  corpus: list[str] | None = None, trazas: Trazas | None = None, actualizador: Actualizador | None = None,
-                 observabilidad: Observabilidad | None = None):
+                 observabilidad: Observabilidad | None = None, redactar=redactar_con_claude):
         super().__init__(("127.0.0.1", puerto), Manejador)
         self.puerto = self.server_address[1]
         self.clave = clave or secrets.token_urlsafe(32)
         self.buscar, self.db, self.trazas, self.actualizador = buscar, db, trazas, actualizador
         self.obs = observabilidad
+        self.redactar = redactar
         self.corpus = corpus if corpus is not None else corpus_activos()
         self.hosts = {f"127.0.0.1:{self.puerto}", f"localhost:{self.puerto}"}
         self.origenes = {f"http://{h}" for h in self.hosts}
@@ -206,11 +215,33 @@ class Manejador(BaseHTTPRequestHandler):
             except Exception as e:  # noqa: BLE001 — no se expone el detalle interno a la página
                 sys.stderr.write(f"error al buscar: {type(e).__name__}\n")
                 return self._error(500, "no se pudo buscar; revisa la consola del servidor")
+        if ruta == "/api/redactar":
+            return self._redactar(corpus, pregunta.strip(), r)
         if self.server.actualizador is not None:
             r = {**r, "indice": self.server.actualizador.estado(corpus)}
         if self.server.obs is not None:
             r = {**r, "busqueda_id": self.server.obs.registrar_busqueda(corpus, pregunta.strip(), r)}
         self._json(200, r)
+
+    def _redactar(self, corpus: str, pregunta: str, r: dict):
+        """Rehace la búsqueda en el servidor (no se confía en fragmentos que mande la página) y le pasa lo hallado al
+        redactor. Si el buscador ya dijo «no sé», no se llama a Claude: cero tokens."""
+        resultados = r.get("resultados") or []
+        if r.get("no_se") or not resultados:
+            return self._json(200, {"no_se": True, "respuesta": "No encontré fragmentos que respondan esto; no gasté tokens.",
+                                    "citas": [], "costo_usd": 0})
+        try:
+            d = self.server.redactar(pregunta, resultados)
+        except Exception as e:  # noqa: BLE001 — el motivo del redactor es seguro de mostrar; lo demás, no
+            motivo = str(e) if type(e).__name__ == "RedactorFallo" else "falló el redactor; revisa la consola del servidor"
+            sys.stderr.write(f"error al redactar: {type(e).__name__}\n")
+            return self._error(502, motivo)
+        if self.server.trazas is not None:   # sin el texto de la pregunta ni de la respuesta (A37: solo lo que se mide)
+            self.server.trazas.emitir("redaccion", corpus=corpus, modelo=d.get("modelo"), no_se=d.get("no_se"),
+                                      citas=len(d.get("citas") or []), revisar=d.get("revisar"),
+                                      tokens_entrada=d.get("tokens_entrada"), tokens_salida=d.get("tokens_salida"),
+                                      costo_usd=d.get("costo_usd"), ms=d.get("ms"))
+        self._json(200, d)
 
     def _observabilidad(self, pedido: dict):
         accion, obs = pedido.get("accion"), self.server.obs

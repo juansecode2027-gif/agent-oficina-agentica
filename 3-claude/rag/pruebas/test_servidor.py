@@ -176,3 +176,55 @@ class LosCorpus(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class RedactorFalso:
+    def __init__(self, error=None):
+        self.llamadas, self.error = [], error
+
+    def __call__(self, pregunta, resultados):
+        self.llamadas.append((pregunta, resultados))
+        if self.error:
+            raise self.error
+        return {"respuesta": "Sí.", "no_se": False, "citas": [{"n": 1, "cita": resultados[0]["cita"]}], "revisar": False,
+                "descartadas": 0, "modelo": "sonnet", "tokens_entrada": 900, "tokens_salida": 40, "costo_usd": 0.004, "ms": 10}
+
+
+class Redactar(Base):
+    def redactar(self, cuerpo, falso):
+        self.srv.redactar = falso
+        return self.pedir("POST", "/api/redactar", cuerpo, {"Content-Type": "application/json", "X-Clave": "clave-de-prueba"})
+
+    def test_rehace_la_busqueda_y_pasa_lo_hallado_al_redactor(self):
+        falso = RedactorFalso()
+        r, texto = self.redactar({"pregunta": "¿P57?", "resultados": [{"cita": "inventada", "texto": "mentira"}]}, falso)
+        self.assertEqual(r.status, 200)
+        self.assertEqual(json.loads(texto)["citas"][0]["cita"], "DECISIONES.md#P57")
+        self.assertEqual(len(self.falso.llamadas), 1)
+        self.assertEqual(falso.llamadas[0][1][0]["cita"], "DECISIONES.md#P57")   # lo del servidor, no lo que mandó la página
+
+    def test_si_el_buscador_no_sabe_no_llama_a_claude(self):
+        self.falso.__call__ = None
+        self.srv.buscar = lambda *a, **k: dict(RESPUESTA, no_se=True, resultados=[])
+        falso = RedactorFalso()
+        r, texto = self.redactar({"pregunta": "algo raro"}, falso)
+        self.assertEqual(r.status, 200)
+        self.assertTrue(json.loads(texto)["no_se"])
+        self.assertEqual(falso.llamadas, [])
+
+    def test_sin_clave_no_redacta(self):
+        falso = RedactorFalso()
+        self.srv.redactar = falso
+        r, _ = self.pedir("POST", "/api/redactar", {"pregunta": "x"}, {"Content-Type": "application/json"})
+        self.assertEqual(r.status, 403)
+        self.assertEqual(falso.llamadas, [])
+
+    def test_un_fallo_del_redactor_no_tumba_el_servidor_ni_filtra_detalles(self):
+        r, texto = self.redactar({"pregunta": "x"}, RedactorFalso(error=RuntimeError("C:/ruta/secreta")))
+        self.assertEqual(r.status, 502)
+        self.assertNotIn("secreta", texto)
+        r2, _ = self.buscar({"pregunta": "x"})
+        self.assertEqual(r2.status, 200)
+
+    def test_la_pagina_tiene_el_boton(self):
+        self.assertIn("/api/redactar", servidor.PAGINA.read_text(encoding="utf-8"))
