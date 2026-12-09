@@ -1,5 +1,7 @@
 # Checklist del RAG de este proyecto · v1.1 · 2026-12-07
 
+> **Reemplazado por:** [checklist-rag-del-proyecto_v1.2_2026-12-08.md](checklist-rag-del-proyecto_v1.2_2026-12-08.md)
+
 Reemplaza a la v1.0 del mismo día. Trae **los 92 indicadores** del [Dashboard RAG v2.2](../RAG/Documentación%20RAG/dashboard-rag_v2.2_2026-12-08.md), pero solo cuentan los **44** de un RAG de documentos. Los números de la columna «N.º» son los de ese documento.
 
 ## 1. Qué tipo de RAG es este
