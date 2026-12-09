@@ -74,5 +74,55 @@ class Golden(unittest.TestCase):
         self.assertEqual([f["fuentes"] for f in g["filas"]], [["A.md"], ["B.md"], []])
 
 
+def registro(fecha, **cambios):
+    cfg = {p[0]: 1 for p in d.PERILLAS}
+    cfg.update(cambios.pop("cfg", {}))
+    return {"fecha": fecha, "configuracion": cfg, "huella_documentos": cambios.pop("docs", "aaa"), "kpis": cambios}
+
+
+class Configuracion(unittest.TestCase):
+    def test_la_lista_de_perillas_sale_del_corpus_sin_inventar(self):
+        v = d.leer_configuracion({"busqueda": {"k": 8}})
+        self.assertEqual(v["busqueda.k"], 8)
+        self.assertIsNone(v["busqueda.umbral_coseno"])
+        self.assertEqual(v["troceador"], d.VERSION_TROCEADOR)
+
+    def test_sin_historial_no_hay_anterior_ni_efecto(self):
+        t = d.tabla_configuracion({p[0]: 1 for p in d.PERILLAS}, "aaa", {}, [], "2026-12-09T10:00:00")
+        self.assertTrue(all(f["valor_anterior"] is None and f["efecto"] is None for f in t["filas"]))
+        self.assertIsNone(t["medicion_anterior"])
+
+    def test_una_sola_perilla_se_atribuye_con_su_efecto(self):
+        antes = registro("2026-12-01T10:00:00", **{"acierto-5": 80.0, "no-se": 70.0})
+        ahora = registro("2026-12-02T10:00:00", cfg={"busqueda.k": 8}, **{"acierto-5": 83.0, "no-se": 70.0})
+        t = d.tabla_configuracion(ahora["configuracion"], "aaa", ahora["kpis"], [antes], ahora["fecha"])
+        f = {x["id"]: x for x in t["filas"]}["busqueda.k"]
+        self.assertEqual((f["valor_anterior"], f["cambio_el"]), (1, "2026-12-02"))
+        self.assertEqual(f["efecto"], {"acierto_5": 3.0, "no_se": 0.0, "atribuible": True, "motivo": None})
+        self.assertIsNone({x["id"]: x for x in t["filas"]}["busqueda.rrf_k"]["efecto"])
+
+    def test_varias_perillas_o_documentos_distintos_no_se_atribuyen(self):
+        antes = registro("2026-12-01T10:00:00", **{"acierto-5": 80.0})
+        dos = registro("2026-12-02T10:00:00", cfg={"busqueda.k": 8, "reorden.activo": 0}, **{"acierto-5": 85.0})
+        t = d.tabla_configuracion(dos["configuracion"], "aaa", dos["kpis"], [antes], dos["fecha"])
+        e = {x["id"]: x for x in t["filas"]}["busqueda.k"]["efecto"]
+        self.assertFalse(e["atribuible"])
+        self.assertIn("2 perillas", e["motivo"])
+        una = registro("2026-12-02T10:00:00", cfg={"busqueda.k": 8}, docs="bbb", **{"acierto-5": 85.0})
+        t = d.tabla_configuracion(una["configuracion"], "bbb", una["kpis"], [antes], una["fecha"])
+        self.assertIn("documentos", {x["id"]: x for x in t["filas"]}["busqueda.k"]["efecto"]["motivo"])
+
+    def test_se_guarda_una_medicion_con_fecha_sin_las_filas(self):
+        datos = {"generado": "2026-12-09T11:55:12", "corpus": "x", "version_indice": "v", "kpis": [{"id": "acierto-5", "valor": 83.0}],
+                 "bloques": {"configuracion": {"valores": {"busqueda.k": 8}, "huella": "h", "huella_documentos": "hd"}}}
+        with tempfile.TemporaryDirectory() as t:
+            ruta = d.guardar_medicion(datos, Path(t))
+            self.assertEqual(ruta.name, "2026-12-09-115512-x-tablero.json")
+            r = json.loads(ruta.read_text(encoding="utf-8"))
+            self.assertEqual(d.leer_historial("x", Path(t))[0]["kpis"], {"acierto-5": 83.0})
+        self.assertEqual(r["configuracion"], {"busqueda.k": 8})
+        self.assertNotIn("filas", r)
+
+
 if __name__ == "__main__":
     unittest.main()

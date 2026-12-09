@@ -42,6 +42,22 @@ interface Datos {
     familias: { id: number; nombre: string }[];
     indicadores: Indicador[];
     tabla: { columnas: string[]; filas: Fila[]; filtros: Record<string, string[]> };
+    configuracion?: {
+      filas: {
+        id: string;
+        perilla: string;
+        valor: string | number | boolean | null;
+        valor_anterior: string | number | boolean | null;
+        cambio_el: string | null;
+        efecto: { acierto_5: number | null; no_se: number | null; atribuible: boolean; motivo: string | null } | null;
+        alimenta: string;
+        donde_vive: string;
+      }[];
+      huella: string;
+      huella_documentos: string | null;
+      medicion_anterior: string | null;
+      mediciones: number;
+    };
     golden?: {
       resumen: {
         con_respuesta: number;
@@ -134,7 +150,7 @@ export const RagDocumentacionPage: React.FC<{ isAiEngMode?: boolean }> = ({ isAi
   const alcance = isAiEngMode ? 'ai-engineering' : 'oficina-ai';
   const [datos, setDatos] = useState<Datos | null>(null);
   const [cargando, setCargando] = useState(true);
-  const [pestana, setPestana] = useState<'indicadores' | 'tabla' | 'golden'>('indicadores');
+  const [pestana, setPestana] = useState<'indicadores' | 'tabla' | 'golden' | 'configuracion'>('indicadores');
   const [gTema, setGTema] = useState('');
   const [gTipo, setGTipo] = useState('');
   const [gOrigen, setGOrigen] = useState('');
@@ -247,24 +263,26 @@ export const RagDocumentacionPage: React.FC<{ isAiEngMode?: boolean }> = ({ isAi
       </section>
 
       <div role="tablist" className="flex gap-3 rounded-2xl border border-border bg-surface-2/50 p-2">
-        {(['indicadores', 'tabla', 'golden'] as const).map((p) => (
+        {(['indicadores', 'tabla', 'golden', 'configuracion'] as const).map((p) => (
           <button
             key={p}
             role="tab"
             aria-selected={pestana === p}
             onClick={() => setPestana(p)}
             className={cn(
-              'flex-1 rounded-xl px-4 py-4 text-base sm:text-xl font-extrabold tracking-wide cursor-pointer transition-all',
+              'flex-1 rounded-xl px-3 py-4 text-sm sm:text-lg font-extrabold tracking-wide cursor-pointer transition-all',
               pestana === p
                 ? p === 'indicadores'
                   ? 'bg-gradient-to-r from-fuchsia-500 to-violet-600 text-white shadow-lg shadow-fuchsia-500/40 ring-2 ring-white/30'
                   : p === 'tabla'
                     ? 'bg-gradient-to-r from-amber-400 to-orange-500 text-black shadow-lg shadow-orange-500/40 ring-2 ring-white/30'
-                    : 'bg-gradient-to-r from-emerald-400 to-teal-500 text-black shadow-lg shadow-teal-500/40 ring-2 ring-white/30'
+                    : p === 'golden'
+                      ? 'bg-gradient-to-r from-emerald-400 to-teal-500 text-black shadow-lg shadow-teal-500/40 ring-2 ring-white/30'
+                      : 'bg-gradient-to-r from-sky-400 to-blue-600 text-white shadow-lg shadow-blue-500/40 ring-2 ring-white/30'
                 : 'bg-surface text-text border border-border hover:scale-[1.02] hover:border-white/40'
             )}
           >
-            {p === 'indicadores' ? '📊 Indicadores' : p === 'tabla' ? '📋 Resultados del examen' : '🏆 Golden set'}
+            {p === 'indicadores' ? '📊 Indicadores' : p === 'tabla' ? '📋 Resultados del examen' : p === 'golden' ? '🏆 Golden set' : '⚙️ Configuración del pipeline'}
           </button>
         ))}
       </div>
@@ -419,6 +437,79 @@ export const RagDocumentacionPage: React.FC<{ isAiEngMode?: boolean }> = ({ isAi
               </tbody>
             </table>
           </Desplazable>
+        </section>
+      )}
+
+      {pestana === 'configuracion' && (
+        <section className="space-y-4">
+          <div className="rounded-xl border border-blue-500/40 bg-blue-500/10 p-3 space-y-1">
+            <h2 className="text-base font-bold text-text">Configuración del pipeline</h2>
+            <p className="text-xs text-text-muted">
+              Los ajustes (hiperparámetros) con los que se midió. Cada resultado solo se entiende con la configuración que tenía. Se mueve una
+              perilla por vez: si cambiaron varias entre dos mediciones, el efecto no se puede atribuir.
+            </p>
+          </div>
+          {!bloques.configuracion ? (
+            <EmptyState titulo="Sin datos todavía" mensaje="Los datos de ejemplo no traen la configuración; aparece con los datos reales." />
+          ) : (
+            <>
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                {[
+                  ['Mediciones guardadas', String(bloques.configuracion.mediciones), 'Contando la de hoy'],
+                  ['Medición anterior', bloques.configuracion.medicion_anterior ? bloques.configuracion.medicion_anterior.slice(0, 10) : '—', bloques.configuracion.medicion_anterior ? 'Contra esta se compara' : 'Sin medición anterior: esta es la línea base'],
+                  ['Huella de la configuración', bloques.configuracion.huella, 'Cambia si se mueve cualquier perilla'],
+                  ['Huella de los documentos', bloques.configuracion.huella_documentos || '—', 'Cambia si cambia cualquier documento'],
+                ].map(([t, v, d]) => (
+                  <div key={t} className="rounded-xl border border-border bg-surface p-4 space-y-1">
+                    <p className="text-[11px] text-text-muted">{t}</p>
+                    <p className="text-lg font-bold text-text font-mono break-all">{v}</p>
+                    <p className="text-[11px] text-text-muted">{d}</p>
+                  </div>
+                ))}
+              </div>
+
+              <Desplazable className="rounded-xl border border-border bg-surface">
+                <table className="w-full text-xs">
+                  <thead>
+                    <tr className="text-left text-text-muted bg-surface-2/60">
+                      {['Perilla', 'Valor actual', 'Valor anterior', 'Cambió el', 'Efecto en el acierto', 'Indicador que mueve', 'Dónde vive'].map((c, idx) => (
+                        <th key={c} className={cn('px-3 py-2 font-semibold whitespace-nowrap', idx === 0 && 'sticky left-0 bg-surface-2')}>
+                          {c}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {bloques.configuracion.filas.map((f) => {
+                      const mostrar = (v: string | number | boolean | null) => (v == null ? '—' : typeof v === 'boolean' ? (v ? 'sí' : 'no') : String(v));
+                      const pts = (n: number | null) => (n == null ? '—' : `${n > 0 ? '+' : ''}${n} pts`);
+                      return (
+                        <tr key={f.id} className="border-t border-border align-top">
+                          <td className="px-3 py-2 sticky left-0 bg-surface font-semibold text-text">{f.perilla}</td>
+                          <td className="px-3 py-2 font-mono whitespace-nowrap">{mostrar(f.valor)}</td>
+                          <td className="px-3 py-2 font-mono whitespace-nowrap text-text-muted">{mostrar(f.valor_anterior)}</td>
+                          <td className="px-3 py-2 whitespace-nowrap text-text-muted">{f.cambio_el || '—'}</td>
+                          <td className="px-3 py-2">
+                            {!f.efecto ? (
+                              <span className="text-text-muted">—</span>
+                            ) : f.efecto.atribuible ? (
+                              <span className="whitespace-nowrap">
+                                Acierto 5: <b>{pts(f.efecto.acierto_5)}</b> · «No sé»: <b>{pts(f.efecto.no_se)}</b>
+                              </span>
+                            ) : (
+                              <span className="text-amber-500">No se puede atribuir: {f.efecto.motivo}</span>
+                            )}
+                          </td>
+                          <td className="px-3 py-2 whitespace-nowrap">{f.alimenta}</td>
+                          <td className="px-3 py-2 font-mono text-text-muted whitespace-nowrap">{f.donde_vive}</td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </Desplazable>
+            </>
+          )}
         </section>
       )}
 
