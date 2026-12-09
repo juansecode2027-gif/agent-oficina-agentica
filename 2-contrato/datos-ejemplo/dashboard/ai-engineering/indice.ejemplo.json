@@ -149,6 +149,13 @@
    "titulo": "AgentOps",
    "fase": "monitor",
    "clase": "accionable"
+  },
+  {
+   "numero": 21,
+   "ruta": "rag-documentacion",
+   "titulo": "Dashboard RAG Documentación",
+   "fase": "monitor",
+   "clase": "accionable"
   }
  ]
 }
