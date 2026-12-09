@@ -53,6 +53,10 @@ La respuesta llega así:
 - Línea de costo: modelo · tokens de entrada y salida · USD · segundos · «puede equivocarse: revisa las citas».
 - Si no viene `modelo` (el buscador no encontró nada), la línea dice «no se llamó a Claude: 0 tokens».
 
+### 3 bis. Respuesta ordenada (agregado el 2026-12-08)
+
+La respuesta trae además `resumen` (una frase), `puntos` (lista de `{ "texto": "...", "citas": [1] }`) y `aviso` (texto, puede venir vacío). Pinta el resumen destacado, los puntos como lista con sus números `[n]` y el aviso en una caja de advertencia. `respuesta` es lo mismo en texto corrido: úsalo solo si no vienen esos campos. Todo como texto, nunca como HTML.
+
 ### 4. Mejoras del panel
 
 - **El primer fragmento destacado**; es el que más probablemente responde.
