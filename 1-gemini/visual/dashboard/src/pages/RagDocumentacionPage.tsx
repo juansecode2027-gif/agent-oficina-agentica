@@ -164,6 +164,7 @@ export const RagDocumentacionPage: React.FC<{ isAiEngMode?: boolean }> = ({ isAi
   const [tEstrato, setTEstrato] = useState('');
   const [tVeredicto, setTVeredicto] = useState('');
   const [tFallo, setTFallo] = useState('');
+  const [vistaCompleta, setVistaCompleta] = useState(false);
 
   useEffect(() => {
     let vivo = true;
@@ -397,9 +398,19 @@ export const RagDocumentacionPage: React.FC<{ isAiEngMode?: boolean }> = ({ isAi
               Limpiar filtros
             </button>
           </div>
-          <p className="text-[11px] text-text-muted">Mostrando {filas.length} de {bloques.tabla.filas.length} filas</p>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-[11px] text-text-muted">Mostrando {filas.length} de {bloques.tabla.filas.length} filas</p>
+            <button
+              type="button"
+              onClick={() => setVistaCompleta((v) => !v)}
+              className="rounded-md border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-text cursor-pointer hover:bg-surface-2"
+            >
+              {vistaCompleta ? 'Ver la vista resumida' : `Ver las ${bloques.tabla.columnas.length} columnas`}
+            </button>
+          </div>
 
-          <Desplazable className="rounded-xl border border-border bg-surface">
+          {vistaCompleta ? (
+            <Desplazable className="rounded-xl border border-border bg-surface">
             <table className="w-full text-xs whitespace-nowrap">
               <thead>
                 <tr className="text-left text-text-muted bg-surface-2/60">
@@ -438,6 +449,133 @@ export const RagDocumentacionPage: React.FC<{ isAiEngMode?: boolean }> = ({ isAi
               </tbody>
             </table>
           </Desplazable>
+          ) : (
+            <div className="space-y-3">
+              {([
+                ['chunk_correcto_en_top_k', '¿Encontró la fuente correcta?', 'Preguntas con respuesta: el fragmento esperado debe salir entre los 5 primeros.', 'border-l-sky-500'],
+                ['abstencion', '¿Dijo «no sé» cuando debía?', 'Preguntas sin respuesta en los documentos.', 'border-l-amber-500'],
+              ] as const).map(([campo, titulo, ayuda, color]) => {
+                const items = filas.filter((f) => f.campo === campo);
+                if (items.length === 0) return null;
+                const bien = items.filter((f) => f.veredicto_final === 'correcto').length;
+                const pct = Math.round((100 * bien) / items.length);
+                const corto = (r: string) => (r.split(' · ')[0].split('#')[0].split('/').pop() || r).trim();
+                return (
+                  <div key={campo} className={cn('rounded-xl border border-border border-l-4 bg-surface overflow-hidden', color)}>
+                    <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 bg-surface-2/60">
+                      <div>
+                        <h3 className="text-sm font-bold text-text">
+                          <span className="font-mono text-text-muted mr-2">6</span>
+                          {titulo}
+                        </h3>
+                        <p className="text-[11px] text-text-muted">{ayuda}</p>
+                      </div>
+                      <div className="flex items-center gap-3 text-xs">
+                        <span className="text-emerald-500 font-semibold">{bien} correctas</span>
+                        <span className="text-red-500 font-semibold">{items.length - bien} incorrectas</span>
+                        <div className="h-2 w-28 rounded-full bg-red-500/30 overflow-hidden" aria-label={`${pct} % correctas`}>
+                          <div className="h-full bg-emerald-500" style={{ width: `${pct}%` }} />
+                        </div>
+                        <span className="font-bold text-text">{pct} %</span>
+                      </div>
+                    </div>
+                    <Desplazable>
+                      <table className="w-full text-sm">
+                        <thead>
+                          <tr className="text-left text-[11px] uppercase tracking-wider text-text-muted">
+                            <th className="px-4 py-2 font-semibold w-16">Id</th>
+                            <th className="px-4 py-2 font-semibold">Pregunta</th>
+                            <th className="px-4 py-2 font-semibold w-32">Veredicto</th>
+                            <th className="px-4 py-2 font-semibold w-28">Dónde falló</th>
+                            {campo === 'chunk_correcto_en_top_k' && <th className="px-4 py-2 font-semibold">Fuente esperada</th>}
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {items.map((f) => {
+                            const ok = f.veredicto_final === 'correcto';
+                            const recuperados = Array.isArray(f.chunks_recuperados) ? f.chunks_recuperados : [];
+                            const esperadas = String(f.chunk_esperado || '').split(' · ').filter(Boolean);
+                            return (
+                              <tr
+                                key={String(f.n_orden)}
+                                className={cn('border-t border-border align-top', !ok && 'bg-red-500/5')}
+                                title={recuperados.length ? `Recuperados:\n${recuperados.join('\n')}` : undefined}
+                              >
+                                <td className="px-4 py-2.5 font-mono text-xs text-text-muted whitespace-nowrap">{String(f.id_caso)}</td>
+                                <td className="px-4 py-2.5 text-text min-w-72">
+                                  {String(f.pregunta)}
+                                  {f.origen === 'chat' && (
+                                    <span className="ml-2 rounded-full border border-sky-500/40 bg-sky-500/10 px-2 py-0.5 text-[10px] font-semibold text-sky-500">
+                                      chat
+                                    </span>
+                                  )}
+                                </td>
+                                <td className="px-4 py-2.5 whitespace-nowrap">
+                                  <span className={cn('rounded-md border px-2 py-0.5 text-xs font-semibold', ok ? ESTADOS.cumplido.clase : ESTADOS.pendiente.clase)}>
+                                    {ok ? '✓ correcto' : '✕ incorrecto'}
+                                  </span>
+                                </td>
+                                <td className="px-4 py-2.5 whitespace-nowrap text-xs">
+                                  {f.donde_fallo ? (
+                                    <span className="rounded-md bg-surface-2 px-2 py-0.5 text-text">{FALLO[String(f.donde_fallo)] || String(f.donde_fallo)}</span>
+                                  ) : (
+                                    <span className="text-text-muted">—</span>
+                                  )}
+                                </td>
+                                {campo === 'chunk_correcto_en_top_k' && (
+                                  <td className="px-4 py-2.5">
+                                    <div className="flex flex-wrap gap-1">
+                                      {esperadas.map((r) => (
+                                        <span key={r} title={r} className="rounded-md border border-border px-2 py-0.5 font-mono text-[11px] text-text whitespace-nowrap">
+                                          {corto(r)}
+                                        </span>
+                                      ))}
+                                    </div>
+                                  </td>
+                                )}
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+                    </Desplazable>
+                  </div>
+                );
+              })}
+
+              {filas.some((f) => f.veredicto_final == null) && (
+                <div className="rounded-xl border border-dashed border-border border-l-4 border-l-slate-400 bg-surface overflow-hidden">
+                  <div className="px-4 py-3 bg-surface-2/60">
+                    <h3 className="text-sm font-bold text-text">Fases que todavía no se miden</h3>
+                    <p className="text-[11px] text-text-muted">Se ven para que se note lo que falta. Ninguna tiene nota inventada.</p>
+                  </div>
+                  <table className="w-full text-sm">
+                    <thead>
+                      <tr className="text-left text-[11px] uppercase tracking-wider text-text-muted">
+                        <th className="px-4 py-2 font-semibold">Fase</th>
+                        <th className="px-4 py-2 font-semibold">Qué se medirá</th>
+                        <th className="px-4 py-2 font-semibold">Quién califica</th>
+                        <th className="px-4 py-2 font-semibold">Indicador</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {filas
+                        .filter((f) => f.veredicto_final == null)
+                        .map((f) => (
+                          <tr key={String(f.n_orden)} className="border-t border-border">
+                            <td className="px-4 py-2.5 whitespace-nowrap text-text">{String(f.fase_del_pipeline)}</td>
+                            <td className="px-4 py-2.5 text-text-muted">{String(f.variante)}</td>
+                            <td className="px-4 py-2.5 whitespace-nowrap text-text-muted">{CALIFICADOR[String(f.tipo_de_calificador)] || '—'}</td>
+                            <td className="px-4 py-2.5 whitespace-nowrap text-text-muted">{String(f.alimenta)}</td>
+                          </tr>
+                        ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+              <p className="text-[11px] text-text-muted">Pasa el cursor sobre una fila para ver los fragmentos que recuperó el buscador.</p>
+            </div>
+          )}
         </section>
       )}
 
