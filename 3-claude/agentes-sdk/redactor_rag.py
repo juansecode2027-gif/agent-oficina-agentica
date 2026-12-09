@@ -1,7 +1,6 @@
 """Redactor del Chat RAG: lee los fragmentos que encontró el buscador y contesta la pregunta en pocas líneas, con citas.
 
-EN PRUEBA (2026-12-08). Juanse pidió el botón «Redactar respuesta» para probarlo; la decisión A40 (el RAG no redacta)
-sigue vigente hasta que él decida con lo que vea. Solo corre cuando alguien pulsa el botón: buscar sigue gratis.
+Decisión A94 (2026-12-08): redacta solo cuando alguien pulsa «Redactar respuesta»; buscar sigue gratis.
 
 Es un agente (llama a Claude), por eso vive en `agentes-sdk/` y no junto al buscador. Lo usa `3-claude/rag/servidor.py`.
 

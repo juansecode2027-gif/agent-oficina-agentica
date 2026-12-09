@@ -1,6 +1,6 @@
 # Decisión RAG · Biblioteca de la oficina
 
-> Decisión por proceso, con el criterio de `Documentación/Planeación del proyecto/claude-replanteo-piso-ai-engineering.md`. Fecha: 2026-11-10. Estado: **sí, construido y medido** (decisión A40). Escrita por el rol de Arquitecto; la aprueba Juanse.
+> Decisión por proceso, con el criterio de `Documentación/Planeación del proyecto/claude-replanteo-piso-ai-engineering.md`. Fecha: 2026-11-10. Estado: **sí, construido y medido** (decisión A40). Desde el 2026-12-08 el buscador además redacta una respuesta cuando se le pide (decisión A94). Escrita por el rol de Arquitecto; la aprueba Juanse.
 
 ## El proceso
 
