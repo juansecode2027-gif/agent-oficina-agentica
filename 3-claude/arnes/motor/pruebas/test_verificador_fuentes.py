@@ -129,6 +129,13 @@ class Citas(Base):
         self.assertIs(self.uno(tipo="cita", referencia="3-claude/arnes/motor/LEEME.md#Seccion inventada")["ok"], False)
         self.assertIs(self.uno(tipo="cita", referencia="nada/no.md#Router")["ok"], False)
 
+    def test_la_cita_del_rag_con_sus_titulos_padres(self):
+        # el RAG cita «archivo#Padre › Hijo»: cada título de la ruta tiene que existir
+        (self.raiz / "reglas.md").write_text("# Reglas del piso Datos\n\n## Seguridad\n\n## Trabajo\n\nTexto.\n", encoding="utf-8")
+        ref = "reglas.md#Reglas del piso Datos › Trabajo"
+        self.assertTrue(self.uno(tipo="cita", referencia=ref)["ok"])
+        self.assertIs(self.uno(tipo="cita", referencia=ref.replace("Trabajo", "Sección inventada"))["ok"], False)
+
     def test_una_cita_a_una_decision_se_reconoce_por_su_id(self):
         self.assertTrue(self.uno(tipo="cita", referencia="DECISIONES.md#A47")["ok"])
 

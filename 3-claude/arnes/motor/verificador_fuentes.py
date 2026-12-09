@@ -182,7 +182,12 @@ def _cita(f: dict, raices: list[Path]) -> Veredicto:
     buscada = _plano(seccion)
     encabezados = [_plano(l.lstrip("#").strip()) for l in texto.splitlines() if l.lstrip().startswith("#")]
     filas = [_plano(l) for l in texto.splitlines() if re.match(r"^\|\s*[A-Z]\d+\s*\|", l)]    # decisiones y criterios: `A47`, `E1`
-    ok = any(buscada in e for e in encabezados) or any(re.match(rf"^\|\s*{re.escape(buscada)}\s*\|", fl) for fl in filas)
+    # El RAG cita la sección con sus títulos padres: «Reglas del piso Datos › Trabajo». Cada título de la ruta tiene que
+    # existir; se comparan sin espacios porque el troceador quita marcas entre palabras («7.5 Departamento» → «7.5Departamento»).
+    junto = [e.replace(" ", "") for e in encabezados]
+    partes = [_plano(p).replace(" ", "") for p in seccion.split("›") if p.strip()]   # se separa antes: _plano borra el «›»
+    ruta_ok = len(partes) > 1 and all(any(p in e for e in junto) for p in partes)
+    ok = ruta_ok or any(buscada in e for e in encabezados) or any(re.match(rf"^\|\s*{re.escape(buscada)}\s*\|", fl) for fl in filas)
     return Veredicto(True, "el archivo y la sección existen") if ok else Veredicto(False, f"«{archivo}» existe, pero no tiene la sección «{seccion}»")
 
 
