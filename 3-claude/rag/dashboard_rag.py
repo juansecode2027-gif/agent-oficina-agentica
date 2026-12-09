@@ -111,9 +111,9 @@ HISTORIAL = CARPETA_EVALS / "resultados"
 CORPUS_JSON = "3-claude/rag/corpus/biblioteca-oficina.json"
 PERILLAS = [
     ("troceador", "Versión del troceador", None, "3-claude/rag/indexador.py · VERSION_TROCEADOR", "22 Chunking con solapamiento"),
-    ("trozo.max_caracteres", "Tamaño máximo del fragmento (caracteres)", ("trozo", "max_caracteres"), CORPUS_JSON, "22 Chunking con solapamiento"),
-    ("trozo.solape", "Solape entre fragmentos (caracteres)", ("trozo", "solape"), CORPUS_JSON, "22 Chunking con solapamiento"),
-    ("trozo.minimo", "Tamaño mínimo del fragmento (caracteres)", ("trozo", "minimo"), CORPUS_JSON, "22 Chunking con solapamiento"),
+    ("trozo.max_caracteres", "Tamaño máximo del fragmento", ("trozo", "max_caracteres"), CORPUS_JSON, "22 Chunking con solapamiento"),
+    ("trozo.solape", "Solape entre fragmentos", ("trozo", "solape"), CORPUS_JSON, "22 Chunking con solapamiento"),
+    ("trozo.minimo", "Tamaño mínimo del fragmento", ("trozo", "minimo"), CORPUS_JSON, "22 Chunking con solapamiento"),
     ("embeddings.modelo", "Modelo que convierte el texto en significado", ("embeddings", "modelo"), CORPUS_JSON, "24 Modelo de embeddings"),
     ("busqueda.k", "Fragmentos que se entregan (k)", ("busqueda", "k"), CORPUS_JSON, "62 Acierto en los 5 primeros"),
     ("busqueda.candidatos", "Candidatos antes de reordenar", ("busqueda", "candidatos"), CORPUS_JSON, "62 Acierto en los 5 primeros"),
@@ -124,6 +124,10 @@ PERILLAS = [
     ("reorden.candidatos", "Candidatos que relee el reordenador", ("reorden", "candidatos"), CORPUS_JSON, "41 Aporte del reordenador"),
     ("reorden.umbral_nota", "Umbral de nota del reordenador (segundo «no sé»)", ("reorden", "umbral_nota"), CORPUS_JSON, "45 «No sé» cuando no hay respuesta"),
 ]
+
+
+UNIDADES = {"trozo.max_caracteres": "caracteres", "trozo.solape": "caracteres", "trozo.minimo": "caracteres",
+            "busqueda.k": "fragmentos", "busqueda.candidatos": "fragmentos", "reorden.candidatos": "fragmentos"}
 
 
 def leer_configuracion(cp: dict) -> dict:
@@ -179,7 +183,7 @@ def tabla_configuracion(valores: dict, huella_docs: str | None, kpis: dict, hist
     cadena = historial + [actual]
     filas = []
     for id_, nombre, _ruta, donde, alimenta in PERILLAS:
-        fila = {"id": id_, "perilla": nombre, "valor": valores.get(id_), "valor_anterior": None, "cambio_el": None,
+        fila = {"id": id_, "perilla": nombre, "valor": valores.get(id_), "unidad": UNIDADES.get(id_), "valor_anterior": None, "cambio_el": None,
                 "efecto": None, "alimenta": alimenta, "donde_vive": donde}
         for i in range(len(cadena) - 1, 0, -1):
             antes, ahora = cadena[i - 1], cadena[i]

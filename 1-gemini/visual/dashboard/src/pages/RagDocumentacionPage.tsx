@@ -47,6 +47,7 @@ interface Datos {
         id: string;
         perilla: string;
         valor: string | number | boolean | null;
+        unidad?: string | null;
         valor_anterior: string | number | boolean | null;
         cambio_el: string | null;
         efecto: { acierto_5: number | null; no_se: number | null; atribuible: boolean; motivo: string | null } | null;
@@ -442,73 +443,130 @@ export const RagDocumentacionPage: React.FC<{ isAiEngMode?: boolean }> = ({ isAi
 
       {pestana === 'configuracion' && (
         <section className="space-y-4">
-          <div className="rounded-xl border border-blue-500/40 bg-blue-500/10 p-3 space-y-1">
+          <div className="rounded-xl border border-blue-500/40 bg-blue-500/10 p-4 space-y-1">
             <h2 className="text-base font-bold text-text">Configuración del pipeline</h2>
             <p className="text-xs text-text-muted">
-              Los ajustes (hiperparámetros) con los que se midió. Cada resultado solo se entiende con la configuración que tenía. Se mueve una
-              perilla por vez: si cambiaron varias entre dos mediciones, el efecto no se puede atribuir.
+              Los ajustes (hiperparámetros) con los que se midió, en el orden del pipeline. Se mueve una perilla por vez: si cambian varias
+              entre dos mediciones, el efecto no se puede atribuir.
             </p>
           </div>
           {!bloques.configuracion ? (
             <EmptyState titulo="Sin datos todavía" mensaje="Los datos de ejemplo no traen la configuración; aparece con los datos reales." />
           ) : (
-            <>
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-                {[
-                  ['Mediciones guardadas', String(bloques.configuracion.mediciones), 'Contando la de hoy'],
-                  ['Medición anterior', bloques.configuracion.medicion_anterior ? bloques.configuracion.medicion_anterior.slice(0, 10) : '—', bloques.configuracion.medicion_anterior ? 'Contra esta se compara' : 'Sin medición anterior: esta es la línea base'],
-                  ['Huella de la configuración', bloques.configuracion.huella, 'Cambia si se mueve cualquier perilla'],
-                  ['Huella de los documentos', bloques.configuracion.huella_documentos || '—', 'Cambia si cambia cualquier documento'],
-                ].map(([t, v, d]) => (
-                  <div key={t} className="rounded-xl border border-border bg-surface p-4 space-y-1">
-                    <p className="text-[11px] text-text-muted">{t}</p>
-                    <p className="text-lg font-bold text-text font-mono break-all">{v}</p>
-                    <p className="text-[11px] text-text-muted">{d}</p>
+            (() => {
+              const cfg = bloques.configuracion;
+              const fmt = (v: string | number | boolean | null) =>
+                v == null ? '—' : typeof v === 'boolean' ? (v ? 'Sí' : 'No') : typeof v === 'number' ? v.toLocaleString('es') : String(v);
+              const pts = (n: number | null) => (n == null ? '—' : `${n > 0 ? '▲ +' : n < 0 ? '▼ ' : ''}${n.toLocaleString('es')} pts`);
+              const ETAPAS: { n: string; titulo: string; color: string }[] = [
+                { n: '22', titulo: 'Troceo de los documentos', color: 'border-l-fuchsia-500' },
+                { n: '24', titulo: 'Significado (embeddings)', color: 'border-l-violet-500' },
+                { n: '62', titulo: 'Búsqueda', color: 'border-l-sky-500' },
+                { n: '41', titulo: 'Reordenador', color: 'border-l-emerald-500' },
+                { n: '45', titulo: 'Umbrales del «no sé»', color: 'border-l-amber-500' },
+              ];
+              const numero = (a: string) => a.split(' ')[0];
+              const conteo: Record<string, number> = {};
+              cfg.filas.forEach((f) => (conteo[f.donde_vive] = (conteo[f.donde_vive] || 0) + 1));
+              const principal = Object.entries(conteo).sort((a, b) => b[1] - a[1])[0]?.[0];
+              const excepciones = cfg.filas.filter((f) => f.donde_vive !== principal);
+              const cambiadas = cfg.filas.filter((f) => f.efecto).length;
+              return (
+                <>
+                  <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                    {[
+                      ['Perillas', String(cfg.filas.length), `${cambiadas} cambiaron desde la medición anterior`],
+                      ['Mediciones guardadas', String(cfg.mediciones), 'Contando la de hoy'],
+                      [
+                        'Medición anterior',
+                        cfg.medicion_anterior ? cfg.medicion_anterior.slice(0, 10) : 'Ninguna',
+                        cfg.medicion_anterior ? 'Contra esta se compara' : 'La de hoy es la línea base',
+                      ],
+                      ['Huellas', cfg.huella, `Documentos: ${cfg.huella_documentos || '—'}`],
+                    ].map(([t, v, d]) => (
+                      <div key={t} className="rounded-xl border border-border bg-surface p-4 space-y-1">
+                        <p className="text-[11px] uppercase tracking-wider text-text-muted">{t}</p>
+                        <p className="text-xl font-bold text-text">{v}</p>
+                        <p className="text-[11px] text-text-muted">{d}</p>
+                      </div>
+                    ))}
                   </div>
-                ))}
-              </div>
 
-              <Desplazable className="rounded-xl border border-border bg-surface">
-                <table className="w-full text-xs">
-                  <thead>
-                    <tr className="text-left text-text-muted bg-surface-2/60">
-                      {['Perilla', 'Valor actual', 'Valor anterior', 'Cambió el', 'Efecto en el acierto', 'Indicador que mueve', 'Dónde vive'].map((c, idx) => (
-                        <th key={c} className={cn('px-3 py-2 font-semibold whitespace-nowrap', idx === 0 && 'sticky left-0 bg-surface-2')}>
-                          {c}
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {bloques.configuracion.filas.map((f) => {
-                      const mostrar = (v: string | number | boolean | null) => (v == null ? '—' : typeof v === 'boolean' ? (v ? 'sí' : 'no') : String(v));
-                      const pts = (n: number | null) => (n == null ? '—' : `${n > 0 ? '+' : ''}${n} pts`);
+                  <div className="space-y-3">
+                    {ETAPAS.map((e, k) => {
+                      const items = cfg.filas.filter((f) => numero(f.alimenta) === e.n);
+                      if (items.length === 0) return null;
+                      const indicador = items[0].alimenta.slice(e.n.length + 1);
                       return (
-                        <tr key={f.id} className="border-t border-border align-top">
-                          <td className="px-3 py-2 sticky left-0 bg-surface font-semibold text-text">{f.perilla}</td>
-                          <td className="px-3 py-2 font-mono whitespace-nowrap">{mostrar(f.valor)}</td>
-                          <td className="px-3 py-2 font-mono whitespace-nowrap text-text-muted">{mostrar(f.valor_anterior)}</td>
-                          <td className="px-3 py-2 whitespace-nowrap text-text-muted">{f.cambio_el || '—'}</td>
-                          <td className="px-3 py-2">
-                            {!f.efecto ? (
-                              <span className="text-text-muted">—</span>
-                            ) : f.efecto.atribuible ? (
-                              <span className="whitespace-nowrap">
-                                Acierto 5: <b>{pts(f.efecto.acierto_5)}</b> · «No sé»: <b>{pts(f.efecto.no_se)}</b>
-                              </span>
-                            ) : (
-                              <span className="text-amber-500">No se puede atribuir: {f.efecto.motivo}</span>
-                            )}
-                          </td>
-                          <td className="px-3 py-2 whitespace-nowrap">{f.alimenta}</td>
-                          <td className="px-3 py-2 font-mono text-text-muted whitespace-nowrap">{f.donde_vive}</td>
-                        </tr>
+                        <div key={e.n} className={cn('rounded-xl border border-border border-l-4 bg-surface overflow-hidden', e.color)}>
+                          <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 bg-surface-2/60">
+                            <h3 className="text-sm font-bold text-text">
+                              <span className="text-text-muted font-mono mr-2">{k + 1}</span>
+                              {e.titulo}
+                            </h3>
+                            <span className="rounded-full border border-border bg-surface px-2.5 py-0.5 text-[11px] text-text-muted">
+                              Mueve el indicador <b className="text-text">{e.n}</b> · {indicador}
+                            </span>
+                          </div>
+                          <table className="w-full text-sm">
+                            <colgroup>
+                              <col className="w-[44%]" />
+                              <col className="w-[22%]" />
+                              <col />
+                            </colgroup>
+                            <thead>
+                              <tr className="text-left text-[11px] uppercase tracking-wider text-text-muted">
+                                <th className="px-4 py-2 font-semibold">Perilla</th>
+                                <th className="px-4 py-2 font-semibold">Valor</th>
+                                <th className="px-4 py-2 font-semibold">Último cambio</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {items.map((f) => (
+                                <tr key={f.id} className={cn('border-t border-border', f.efecto && 'bg-blue-500/5')} title={`Dónde vive: ${f.donde_vive}`}>
+                                  <td className="px-4 py-2.5 text-text">{f.perilla}</td>
+                                  <td className="px-4 py-2.5">
+                                    <span className="inline-block rounded-md bg-surface-2 px-2 py-0.5 font-mono text-text">{fmt(f.valor)}</span>
+                                    {f.unidad && <span className="ml-1.5 text-xs text-text-muted">{f.unidad}</span>}
+                                  </td>
+                                  <td className="px-4 py-2.5 text-xs">
+                                    {!f.efecto ? (
+                                      <span className="text-text-muted">Sin cambios</span>
+                                    ) : (
+                                      <div className="space-y-0.5">
+                                        <p className="text-text">
+                                          <span className="font-mono">{fmt(f.valor_anterior)}</span> → <span className="font-mono">{fmt(f.valor)}</span>
+                                          <span className="text-text-muted"> · {f.cambio_el}</span>
+                                        </p>
+                                        {f.efecto.atribuible ? (
+                                          <p className="text-text-muted">
+                                            Acierto 5: <b className="text-text">{pts(f.efecto.acierto_5)}</b> · «No sé»:{' '}
+                                            <b className="text-text">{pts(f.efecto.no_se)}</b>
+                                          </p>
+                                        ) : (
+                                          <p className="text-amber-500">No se puede atribuir: {f.efecto.motivo}</p>
+                                        )}
+                                      </div>
+                                    )}
+                                  </td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
                       );
                     })}
-                  </tbody>
-                </table>
-              </Desplazable>
-            </>
+                  </div>
+
+                  <p className="text-[11px] text-text-muted">
+                    Dónde viven: <span className="font-mono">{principal}</span>
+                    {excepciones.length > 0 &&
+                      `, salvo ${excepciones.map((f) => `«${f.perilla}» (${f.donde_vive})`).join(', ')}`}
+                    . Pasa el cursor sobre una fila para ver la suya.
+                  </p>
+                </>
+              );
+            })()
           )}
         </section>
       )}
