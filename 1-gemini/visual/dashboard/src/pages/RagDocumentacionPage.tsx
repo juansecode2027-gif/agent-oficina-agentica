@@ -1,5 +1,5 @@
 // Dashboard 21 · RAG Documentación (BORRADOR hecho por Claude como excepción de zona; Gemini lo mejora con el branding).
-// Solo números: los 44 indicadores del RAG de documentos y la tabla de calificación. La teoría vive en
+// Solo números: los 44 indicadores del RAG de documentos y los resultados del examen y el Golden set. La teoría vive en
 // Documentación/RAG/Documentación RAG/. Contrato: 2-contrato/dashboard.md §16. Todo texto se pinta como texto, nunca como HTML.
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, ChevronLeft, ChevronRight } from 'lucide-react';
@@ -42,6 +42,17 @@ interface Datos {
     familias: { id: number; nombre: string }[];
     indicadores: Indicador[];
     tabla: { columnas: string[]; filas: Fila[]; filtros: Record<string, string[]> };
+    golden?: {
+      resumen: {
+        con_respuesta: number;
+        sin_respuesta: number;
+        del_chat: number;
+        reales_de_juanse: number | null;
+        meta_con_fuente: number;
+        meta_reales: number;
+      };
+      filas: { id: string; pregunta: string; tema: string | null; origen: string; tipo: string; fuentes: string[] }[];
+    };
     fuente?: { teoria?: string; estado?: string };
   };
   fuente?: 'real' | 'ejemplo';
@@ -123,7 +134,10 @@ export const RagDocumentacionPage: React.FC<{ isAiEngMode?: boolean }> = ({ isAi
   const alcance = isAiEngMode ? 'ai-engineering' : 'oficina-ai';
   const [datos, setDatos] = useState<Datos | null>(null);
   const [cargando, setCargando] = useState(true);
-  const [pestana, setPestana] = useState<'indicadores' | 'tabla'>('indicadores');
+  const [pestana, setPestana] = useState<'indicadores' | 'tabla' | 'golden'>('indicadores');
+  const [gTema, setGTema] = useState('');
+  const [gTipo, setGTipo] = useState('');
+  const [gOrigen, setGOrigen] = useState('');
   const [fEstado, setFEstado] = useState('');
   const [fPrioridad, setFPrioridad] = useState('');
   const [fFamilia, setFFamilia] = useState('');
@@ -170,6 +184,15 @@ export const RagDocumentacionPage: React.FC<{ isAiEngMode?: boolean }> = ({ isAi
           (!tFallo || f.donde_fallo === tFallo)
       ),
     [datos, tCalif, tEstrato, tVeredicto, tFallo]
+  );
+
+  const golden = datos?.bloques.golden;
+  const filasGolden = useMemo(
+    () =>
+      (golden?.filas || []).filter(
+        (f) => (!gTema || f.tema === gTema) && (!gTipo || f.tipo === gTipo) && (!gOrigen || f.origen === gOrigen)
+      ),
+    [golden, gTema, gTipo, gOrigen]
   );
 
   if (cargando) {
@@ -223,19 +246,25 @@ export const RagDocumentacionPage: React.FC<{ isAiEngMode?: boolean }> = ({ isAi
         ))}
       </section>
 
-      <div role="tablist" className="flex gap-1 border-b border-border">
-        {(['indicadores', 'tabla'] as const).map((p) => (
+      <div role="tablist" className="flex gap-3 rounded-2xl border border-border bg-surface-2/50 p-2">
+        {(['indicadores', 'tabla', 'golden'] as const).map((p) => (
           <button
             key={p}
             role="tab"
             aria-selected={pestana === p}
             onClick={() => setPestana(p)}
             className={cn(
-              'px-4 py-2 text-sm font-semibold border-b-2 -mb-px cursor-pointer',
-              pestana === p ? 'border-action text-text' : 'border-transparent text-text-muted hover:text-text'
+              'flex-1 rounded-xl px-4 py-4 text-base sm:text-xl font-extrabold tracking-wide cursor-pointer transition-all',
+              pestana === p
+                ? p === 'indicadores'
+                  ? 'bg-gradient-to-r from-fuchsia-500 to-violet-600 text-white shadow-lg shadow-fuchsia-500/40 ring-2 ring-white/30'
+                  : p === 'tabla'
+                    ? 'bg-gradient-to-r from-amber-400 to-orange-500 text-black shadow-lg shadow-orange-500/40 ring-2 ring-white/30'
+                    : 'bg-gradient-to-r from-emerald-400 to-teal-500 text-black shadow-lg shadow-teal-500/40 ring-2 ring-white/30'
+                : 'bg-surface text-text border border-border hover:scale-[1.02] hover:border-white/40'
             )}
           >
-            {p === 'indicadores' ? 'Indicadores' : 'Tabla'}
+            {p === 'indicadores' ? '📊 Indicadores' : p === 'tabla' ? '📋 Resultados del examen' : '🏆 Golden set'}
           </button>
         ))}
       </div>
@@ -319,6 +348,13 @@ export const RagDocumentacionPage: React.FC<{ isAiEngMode?: boolean }> = ({ isAi
 
       {pestana === 'tabla' && (
         <section className="space-y-4">
+          <div className="rounded-xl border border-border bg-surface-2/50 p-3 space-y-1">
+            <h2 className="text-base font-bold text-text">Resultados del examen</h2>
+            <p className="text-xs text-text-muted">
+              Cada pregunta del Golden set con la nota que sacó hoy, calificada por código (búsqueda). Las fases 7, 8 y 10 aparecen
+              «sin calificar» porque todavía no se miden.
+            </p>
+          </div>
           <div className="flex flex-wrap items-end gap-3 rounded-xl border border-border bg-surface-2/50 p-3">
             <Select etiqueta="Tipo de calificador" valor={tCalif} onChange={setTCalif} opciones={Object.entries(CALIFICADOR)} />
             <Select etiqueta="Estrato" valor={tEstrato} onChange={setTEstrato} opciones={estratos.map((e) => [e, e])} />
@@ -383,6 +419,100 @@ export const RagDocumentacionPage: React.FC<{ isAiEngMode?: boolean }> = ({ isAi
               </tbody>
             </table>
           </Desplazable>
+        </section>
+      )}
+
+      {pestana === 'golden' && (
+        <section className="space-y-4">
+          <div className="rounded-xl border border-teal-500/40 bg-teal-500/10 p-3 space-y-1">
+            <h2 className="text-base font-bold text-text">Golden set · evaluación de recuperación</h2>
+            <p className="text-xs text-text-muted">
+              El examen fijo con el que se mide el buscador, antes de calificarlo. Versión inicial: preguntas escritas por Claude,
+              todavía no son de uso real.
+            </p>
+          </div>
+          {!golden ? (
+            <EmptyState titulo="Sin datos todavía" mensaje="Los datos de ejemplo no traen el Golden set; aparece con los datos reales." />
+          ) : (
+            <>
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                {[
+                  ['Con respuesta', String(golden.resumen.con_respuesta), `Meta ${golden.resumen.meta_con_fuente} con fuente`],
+                  ['Sin respuesta', String(golden.resumen.sin_respuesta), 'Para probar el «no sé»'],
+                  ['Del chat', String(golden.resumen.del_chat), 'Incluidas en las de arriba'],
+                  [
+                    'Reales de Juanse',
+                    golden.resumen.reales_de_juanse == null ? '—' : String(golden.resumen.reales_de_juanse),
+                    `Meta ${golden.resumen.meta_reales} · sin marcar todavía`,
+                  ],
+                ].map(([t, v, d]) => (
+                  <div key={t} className="rounded-xl border border-border bg-surface p-4 space-y-1">
+                    <p className="text-[11px] text-text-muted">{t}</p>
+                    <p className="text-2xl font-bold text-text">{v}</p>
+                    <p className="text-[11px] text-text-muted">{d}</p>
+                  </div>
+                ))}
+              </div>
+
+              <div className="flex flex-wrap items-end gap-3 rounded-xl border border-border bg-surface-2/50 p-3">
+                <Select
+                  etiqueta="Tema"
+                  valor={gTema}
+                  onChange={setGTema}
+                  opciones={Array.from(new Set(golden.filas.map((f) => String(f.tema)))).map((t) => [t, t])}
+                />
+                <Select
+                  etiqueta="Tipo"
+                  valor={gTipo}
+                  onChange={setGTipo}
+                  opciones={[['con respuesta', 'Con respuesta'], ['sin respuesta', 'Sin respuesta']]}
+                />
+                <Select etiqueta="Origen" valor={gOrigen} onChange={setGOrigen} opciones={[['examen', 'Examen'], ['chat', 'Chat']]} />
+                <button
+                  type="button"
+                  onClick={() => {
+                    setGTema('');
+                    setGTipo('');
+                    setGOrigen('');
+                  }}
+                  className="rounded-md border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-text cursor-pointer"
+                >
+                  Limpiar filtros
+                </button>
+              </div>
+              <p className="text-[11px] text-text-muted">Mostrando {filasGolden.length} de {golden.filas.length} preguntas</p>
+
+              <Desplazable className="rounded-xl border border-border bg-surface">
+                <table className="w-full text-xs whitespace-nowrap">
+                  <thead>
+                    <tr className="text-left text-text-muted bg-surface-2/60">
+                      {['id', 'pregunta', 'tema', 'origen', 'tipo', 'fuente esperada'].map((c, idx) => (
+                        <th key={c} className={cn('px-3 py-2 font-mono font-semibold', idx === 0 && 'sticky left-0 bg-surface-2')}>
+                          {c}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {filasGolden.map((f) => (
+                      <tr key={f.id} className="border-t border-border align-top">
+                        <td className="px-3 py-2 sticky left-0 bg-surface font-mono">{f.id}</td>
+                        <td className="px-3 py-2 max-w-96 overflow-hidden text-ellipsis" title={f.pregunta}>{f.pregunta}</td>
+                        <td className="px-3 py-2">{f.tema || '—'}</td>
+                        <td className="px-3 py-2">{f.origen}</td>
+                        <td className="px-3 py-2">
+                          <span className="rounded-md border border-border bg-surface-2 px-2 py-0.5">{f.tipo}</span>
+                        </td>
+                        <td className="px-3 py-2 max-w-96 overflow-hidden text-ellipsis" title={f.fuentes.join(' · ')}>
+                          {f.fuentes.length ? f.fuentes.join(' · ') : '—'}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </Desplazable>
+            </>
+          )}
         </section>
       )}
 
