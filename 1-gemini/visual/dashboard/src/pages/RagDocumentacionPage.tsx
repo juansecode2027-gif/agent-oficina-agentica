@@ -146,12 +146,382 @@ const Desplazable: React.FC<{ children: React.ReactNode; className?: string }> =
   );
 };
 
+// ---------------------------------------------------------------- Manual de uso (texto fijo; los números viven en las otras pestañas)
+interface PasoManual {
+  titulo: string;
+  hacer: string;
+  porque: string;
+  para: string;
+}
+interface SeccionManual {
+  id: string;
+  icono: string;
+  titulo: string;
+  subtitulo: string;
+  color: string;
+  pasos: PasoManual[];
+}
+
+const MANUAL: SeccionManual[] = [
+  {
+    id: 'm-indicadores',
+    icono: '📊',
+    titulo: 'Pestaña Indicadores',
+    subtitulo: 'El estado del checklist: los 44 indicadores de un RAG de documentos, en 8 familias.',
+    color: 'border-l-fuchsia-500',
+    pasos: [
+      {
+        titulo: 'Lee las tarjetas de arriba (KPI)',
+        hacer: 'Mira los seis números principales (KPI, Key Performance Indicator: indicador clave) y compáralos con su meta.',
+        porque: 'Son el resumen de la salud del buscador. Una tarjeta lejos de su meta es el primer aviso de un problema.',
+        para: 'Saber en segundos si hay que actuar o si todo va bien.',
+      },
+      {
+        titulo: 'Revisa el conteo por estado',
+        hacer: 'Mira cuántos indicadores están Cumplido, Pendiente, Puede esperar o Antes de un cliente.',
+        porque: 'Muestra cuánto falta del checklist. «Pendiente» es lo que se necesita hoy; lo demás puede esperar.',
+        para: 'Ordenar el trabajo: primero lo pendiente de hoy.',
+      },
+      {
+        titulo: 'Filtra «Solo pendientes» y prioridad crítica',
+        hacer: 'Activa «Solo pendientes» y elige la prioridad «crítica».',
+        porque: 'No todos los indicadores pesan igual: un crítico sin cumplir rompe la confianza en el buscador.',
+        para: 'Tener una lista corta de trabajo, de lo más importante a lo menos.',
+      },
+      {
+        titulo: 'Abre las familias en orden',
+        hacer: 'Recorre las familias de la 1 a la 8. Cada una es una etapa del pipeline (la cadena de pasos: definir, preparar datos, buscar, responder…).',
+        porque: 'Un problema en una etapa temprana arrastra a las siguientes: si los datos están mal, la búsqueda falla aunque esté bien hecha.',
+        para: 'Arreglar en el orden correcto, desde la entrada hasta la salida.',
+      },
+      {
+        titulo: 'Lee el detalle de cada estado',
+        hacer: 'Bajo cada estado hay una frase con lo que falta exactamente.',
+        porque: 'El estado dice «pendiente»; el detalle dice qué hacer.',
+        para: 'Convertir el indicador en una tarea concreta.',
+      },
+    ],
+  },
+  {
+    id: 'm-resultados',
+    icono: '📋',
+    titulo: 'Pestaña Resultados del examen',
+    subtitulo: 'La nota de hoy, pregunta por pregunta, calificada por código.',
+    color: 'border-l-orange-500',
+    pasos: [
+      {
+        titulo: 'Mira la barra de cada bloque',
+        hacer: 'Compara el porcentaje de «¿Encontró la fuente correcta?» y de «¿Dijo «no sé» cuando debía?».',
+        porque: 'Son las dos habilidades del buscador: encontrar lo que existe (hit rate@k: acierto entre los k primeros) y no inventar lo que no existe (abstención).',
+        para: 'Saber cuál de las dos está fallando antes de buscar la causa.',
+      },
+      {
+        titulo: 'Busca las filas en rojo',
+        hacer: 'Las preguntas incorrectas tienen fondo rojo suave. Usa el filtro «Veredicto final: Incorrecto» para verlas solas.',
+        porque: 'El porcentaje no dice por qué se falla; cada fila roja es un caso real que sí lo muestra.',
+        para: 'Pasar del número al caso concreto.',
+      },
+      {
+        titulo: 'Lee «Dónde falló»',
+        hacer: 'Cada fila roja dice si falló en la Búsqueda, en los Datos o en la Respuesta.',
+        porque: 'La causa decide el arreglo: un dato viejo se corrige en el documento; una búsqueda mal ordenada se corrige con una perilla.',
+        para: 'Elegir entre mover una perilla o corregir un documento.',
+      },
+      {
+        titulo: 'Pasa el cursor sobre la fila',
+        hacer: 'Verás los fragmentos (chunks: trozos de documento) que trajo el buscador en lugar del correcto.',
+        porque: 'Lo que trajo muestra el patrón: documentos viejos, documentos muy parecidos o fragmentos cortados a la mitad.',
+        para: 'Formular una hipótesis antes de mover nada.',
+      },
+      {
+        titulo: 'Revisa las fases que todavía no se miden',
+        hacer: 'Mira el bloque gris punteado: generación (7), juez LLM (8) y revisión humana (10).',
+        porque: 'Hoy solo se mide la búsqueda. La respuesta redactada (fidelidad, relevancia, alucinaciones) aún no tiene nota.',
+        para: 'No confundir «busca bien» con «responde bien».',
+      },
+      {
+        titulo: 'Abre las 25 columnas cuando necesites todo',
+        hacer: 'El botón «Ver las 25 columnas» muestra la tabla de calificación completa del documento original.',
+        porque: 'La vista resumida oculta columnas para leer rápido; la completa sirve para auditar.',
+        para: 'Revisar un caso a fondo o compararlo con la teoría.',
+      },
+    ],
+  },
+  {
+    id: 'm-golden',
+    icono: '🏆',
+    titulo: 'Pestaña Golden set',
+    subtitulo: 'El examen fijo (golden set) con el que se mide el buscador, antes de calificarlo.',
+    color: 'border-l-teal-500',
+    pasos: [
+      {
+        titulo: 'Mira el resumen de arriba',
+        hacer: 'Cuenta las preguntas con respuesta, sin respuesta, del chat y reales.',
+        porque: 'Un examen es tan bueno como sus preguntas. La meta es 50 con fuente y 30 reales.',
+        para: 'Saber cuánto puedes confiar en los porcentajes de las otras pestañas.',
+      },
+      {
+        titulo: 'Revisa las preguntas con respuesta y su fuente',
+        hacer: 'Comprueba que la fuente esperada sea el documento vigente que de verdad responde.',
+        porque: 'Si la fuente esperada está mal o es un documento viejo, el examen castiga al buscador sin razón.',
+        para: 'Mantener un examen correcto: un examen con errores mide mal.',
+      },
+      {
+        titulo: 'Revisa las preguntas sin respuesta',
+        hacer: 'Son preguntas cuya respuesta no está en los documentos.',
+        porque: 'Prueban que el buscador no invente. Sin ellas, un buscador que responde todo parecería perfecto.',
+        para: 'Medir la abstención: que diga «no sé» cuando corresponde.',
+      },
+      {
+        titulo: 'Filtra por tema',
+        hacer: 'Elige un tema y mira cuántas preguntas tiene.',
+        porque: 'Un tema con pocas preguntas da un resultado poco confiable; un tema que falla entero apunta a esos documentos.',
+        para: 'Detectar huecos y agregar preguntas donde faltan.',
+      },
+      {
+        titulo: 'Suma preguntas reales',
+        hacer: 'Agrega las preguntas que de verdad le harías al buscador.',
+        porque: 'Las preguntas escritas por Claude no reflejan cómo preguntas tú. Ajustar el buscador a ellas es sobreajuste (overfitting).',
+        para: 'Que mejorar el examen signifique mejorar el uso real.',
+      },
+      {
+        titulo: 'No cambies el examen a mitad de un ciclo',
+        hacer: 'Agrega o corrige preguntas en un ciclo propio, sin mover perillas a la vez.',
+        porque: 'Si cambian el examen y una perilla juntos, no sabes cuál movió el resultado.',
+        para: 'Que cada comparación sea justa.',
+      },
+    ],
+  },
+  {
+    id: 'm-configuracion',
+    icono: '⚙️',
+    titulo: 'Pestaña Configuración del pipeline',
+    subtitulo: 'Las perillas (hiperparámetros) con las que se midió y qué pasó al moverlas.',
+    color: 'border-l-blue-500',
+    pasos: [
+      {
+        titulo: 'Mira la medición anterior',
+        hacer: 'La tarjeta «Medición anterior» dice contra qué se compara. Si dice «Ninguna», la de hoy es la línea base (baseline: el punto de partida).',
+        porque: 'Un número solo significa algo comparado con otro.',
+        para: 'Saber contra qué estás comparando.',
+      },
+      {
+        titulo: 'Recorre las etapas en orden',
+        hacer: 'Troceo → Significado (embeddings) → Búsqueda → Reordenador → Umbrales del «no sé».',
+        porque: 'Es el orden del pipeline: cada etapa recibe lo que produjo la anterior.',
+        para: 'Entender dónde actúa cada perilla y a qué indicador mueve.',
+      },
+      {
+        titulo: 'Lee «Último cambio»',
+        hacer: 'Muestra el valor anterior → el actual, la fecha y el efecto en el acierto (▲ sube, ▼ baja).',
+        porque: 'Es la prueba de si el cambio ayudó o no.',
+        para: 'Decidir si el cambio se queda o se revierte.',
+      },
+      {
+        titulo: 'Si dice «No se puede atribuir», no concluyas',
+        hacer: 'Mira el motivo: cambiaron varias perillas o cambiaron también los documentos.',
+        porque: 'El efecto está mezclado y no se puede saber cuál causa lo produjo.',
+        para: 'No quedarte con un cambio que en realidad no ayudó.',
+      },
+      {
+        titulo: 'Usa las huellas',
+        hacer: 'Una huella es un código corto que cambia si cambia cualquier perilla o cualquier documento.',
+        porque: 'Dos mediciones con la misma huella se hicieron en las mismas condiciones.',
+        para: 'Comprobar de un vistazo si una comparación es justa.',
+      },
+    ],
+  },
+  {
+    id: 'm-ciclo',
+    icono: '🔁',
+    titulo: 'El ciclo de mejora: una perilla por vez',
+    subtitulo: 'Cómo se usan las cuatro pestañas juntas para mejorar el buscador.',
+    color: 'border-l-indigo-500',
+    pasos: [
+      {
+        titulo: 'Mira qué indicador está bajo la meta',
+        hacer: 'En Indicadores, busca la tarjeta o el indicador más lejos de su meta.',
+        porque: 'Se trabaja sobre un problema medido, no sobre una impresión.',
+        para: 'Elegir el objetivo de este ciclo.',
+      },
+      {
+        titulo: 'Ve qué preguntas fallan y dónde',
+        hacer: 'En Resultados del examen, filtra las incorrectas y lee «Dónde falló».',
+        porque: 'El síntoma está en los casos concretos, no en el porcentaje.',
+        para: 'Diagnosticar la causa.',
+      },
+      {
+        titulo: 'Elige una sola perilla según el síntoma',
+        hacer: 'Usa la tabla «Qué perilla mover según el síntoma» de abajo.',
+        porque: 'Cambiar una sola cosa (ablación) es la única forma de saber qué produjo el efecto.',
+        para: 'Saber con certeza qué funcionó.',
+      },
+      {
+        titulo: 'Cámbiala y vuelve a medir',
+        hacer:
+          'Edita el valor en 3-claude/rag/corpus/biblioteca-oficina.json y corre ~/rag-gpu-venv/Scripts/python.exe -I 3-claude/rag/dashboard_rag.py. Si tocaste el troceo o el modelo de embeddings, reindexa antes: el actualizador no detecta el cambio de tamaño de fragmento.',
+        porque: 'La medición nueva queda guardada con fecha, perillas y huellas.',
+        para: 'Tener el antes y el después lado a lado.',
+      },
+      {
+        titulo: 'Compara y decide',
+        hacer: 'En Configuración del pipeline: si el acierto subió, el cambio se queda; si bajó o quedó igual, vuelve al valor anterior.',
+        porque: 'Un cambio que no mejora agrega complejidad sin beneficio.',
+        para: 'Que el buscador solo acumule mejoras probadas.',
+      },
+    ],
+  },
+];
+
+const SINTOMAS: [string, string, string, string][] = [
+  ['El fragmento correcto está entre los 8 pero no entre los 5', 'Reordenador (candidatos) o mezcla RRF', 'Más candidatos; ajustar la mezcla', 'Más lento'],
+  ['El fragmento correcto no aparece ni entre los 8', 'Troceo (tamaño o solape) o modelo de embeddings', 'Fragmentos más grandes u otro modelo', 'Reindexar; puede empeorar otras preguntas'],
+  ['Falla una pregunta con un código exacto (A39, P58)', 'Mezcla RRF', 'Más peso a las palabras exactas', 'Pierde preguntas dichas con otras palabras'],
+  ['Responde cuando debía decir «no sé»', 'Umbral de parecido o de nota del reordenador', 'Subirlo', 'Dice «no sé» en preguntas que sí sabía'],
+  ['Dice «no sé» en preguntas con respuesta', 'Los mismos umbrales', 'Bajarlo', 'Vuelve a responder lo que no sabe'],
+  ['Falla por un documento viejo («Datos»)', 'Ninguna perilla', 'Corregir el documento o marcarlo como reemplazado', '—'],
+];
+
+const GLOSARIO: [string, string][] = [
+  ['RAG (Retrieval-Augmented Generation)', 'Buscar primero en los documentos y responder con lo encontrado, citando la fuente.'],
+  ['Chunk (fragmento)', 'Trozo de documento que se guarda y se busca por separado.'],
+  ['Embeddings', 'Números que representan el significado de un texto; permiten buscar por sentido y no solo por palabras.'],
+  ['Hit rate@k', 'Porcentaje de preguntas cuyo fragmento correcto sale entre los k primeros.'],
+  ['Reordenador (reranker)', 'Segundo lector que relee los mejores candidatos y los ordena de nuevo.'],
+  ['RRF (Reciprocal Rank Fusion)', 'Forma de mezclar la búsqueda por palabras y la búsqueda por significado.'],
+  ['Abstención («no sé»)', 'Que el buscador no responda cuando la respuesta no está en los documentos.'],
+  ['Golden set', 'El examen fijo: preguntas con su respuesta o fuente esperada.'],
+  ['Hiperparámetro (perilla)', 'Ajuste que fija el ingeniero antes de medir.'],
+  ['Ablación', 'Cambiar una sola perilla y medir qué pasa.'],
+  ['Línea base (baseline)', 'La primera medición, contra la que se compara todo.'],
+  ['Sobreajuste (overfitting)', 'Ajustar el buscador a las preguntas del examen y no a las reales.'],
+  ['Huella', 'Código corto que cambia si cambia cualquier perilla o documento.'],
+];
+
+const ManualDeUso: React.FC = () => {
+  const ir = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const indice = [...MANUAL.map((m) => [m.id, `${m.icono} ${m.titulo}`]), ['m-sintomas', '🎛️ Qué perilla mover'], ['m-glosario', '📖 Glosario']];
+  return (
+    <section className="space-y-6">
+      <div className="rounded-xl border border-indigo-500/40 bg-indigo-500/10 p-5 space-y-2">
+        <h2 className="text-lg font-bold text-text">Manual de uso</h2>
+        <p className="text-sm text-text-muted max-w-3xl">
+          Guía paso a paso para leer este dashboard y mejorar el buscador. Cada paso dice <b className="text-text">qué hacer</b>,{' '}
+          <b className="text-text">por qué importa</b> y <b className="text-text">para qué sirve</b>. Los términos técnicos van con su explicación entre
+          paréntesis.
+        </p>
+        <nav aria-label="Índice del manual" className="flex flex-wrap gap-2 pt-2">
+          {indice.map(([id, t]) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => ir(id)}
+              className="rounded-full border border-border bg-surface px-3 py-1 text-xs font-semibold text-text hover:bg-surface-2 cursor-pointer"
+            >
+              {t}
+            </button>
+          ))}
+        </nav>
+      </div>
+
+      {MANUAL.map((m, k) => (
+        <article key={m.id} id={m.id} className={cn('scroll-mt-24 rounded-xl border border-border border-l-4 bg-surface overflow-hidden', m.color)}>
+          <header className="px-5 py-4 bg-surface-2/60">
+            <p className="text-[11px] font-mono uppercase tracking-wider text-text-muted">Parte {k + 1}</p>
+            <h3 className="text-base font-bold text-text">
+              {m.icono} {m.titulo}
+            </h3>
+            <p className="text-xs text-text-muted">{m.subtitulo}</p>
+          </header>
+          <ol className="divide-y divide-border">
+            {m.pasos.map((p, i) => (
+              <li key={p.titulo} className="flex gap-4 px-5 py-4">
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-surface-2 text-xs font-bold text-text">{i + 1}</span>
+                <div className="space-y-2 min-w-0">
+                  <h4 className="text-sm font-semibold text-text">{p.titulo}</h4>
+                  <dl className="grid gap-1.5 text-xs sm:grid-cols-[8.5rem_1fr]">
+                    <dt className="font-semibold text-text-muted">Qué hacer</dt>
+                    <dd className="text-text break-words">{p.hacer}</dd>
+                    <dt className="font-semibold text-amber-500">Por qué importa</dt>
+                    <dd className="text-text break-words">{p.porque}</dd>
+                    <dt className="font-semibold text-emerald-500">Para qué sirve</dt>
+                    <dd className="text-text break-words">{p.para}</dd>
+                  </dl>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </article>
+      ))}
+
+      <article id="m-sintomas" className="scroll-mt-24 rounded-xl border border-border border-l-4 border-l-violet-500 bg-surface overflow-hidden">
+        <header className="px-5 py-4 bg-surface-2/60">
+          <p className="text-[11px] font-mono uppercase tracking-wider text-text-muted">Referencia</p>
+          <h3 className="text-base font-bold text-text">🎛️ Qué perilla mover según el síntoma</h3>
+          <p className="text-xs text-text-muted">El síntoma lo ves en Resultados del examen; la perilla, en Configuración del pipeline.</p>
+        </header>
+        <Desplazable>
+          <table className="w-full text-xs">
+            <thead>
+              <tr className="text-left text-[11px] uppercase tracking-wider text-text-muted">
+                {['Lo que ves', 'Perilla que se prueba', 'Hacia dónde', 'Qué se arriesga'].map((c) => (
+                  <th key={c} className="px-5 py-2 font-semibold">
+                    {c}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {SINTOMAS.map((f) => (
+                <tr key={f[0]} className="border-t border-border align-top">
+                  <td className="px-5 py-2.5 text-text font-medium min-w-56">{f[0]}</td>
+                  <td className="px-5 py-2.5 text-text min-w-44">{f[1]}</td>
+                  <td className="px-5 py-2.5 text-text-muted min-w-40">{f[2]}</td>
+                  <td className="px-5 py-2.5 text-text-muted min-w-40">{f[3]}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </Desplazable>
+        <p className="px-5 py-3 border-t border-border text-xs text-text-muted">
+          Los dos umbrales del «no sé» tiran en sentidos opuestos: si subes uno, vigila los «falsos no sé» (preguntas con respuesta que salieron
+          con «no sé»).
+        </p>
+      </article>
+
+      <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-5 space-y-1">
+        <h3 className="text-sm font-bold text-text">⚠️ La advertencia más importante: no ajustes a la medida del examen</h3>
+        <p className="text-xs text-text max-w-3xl">
+          Hoy las preguntas las escribió Claude. Si mueves perillas hasta que este examen dé 95 %, puedes estar ajustando el buscador a estas
+          preguntas y no a las tuyas (sobreajuste). Por eso el primer paso del checklist es juntar 30 preguntas reales; después se mueven
+          perillas.
+        </p>
+      </div>
+
+      <article id="m-glosario" className="scroll-mt-24 rounded-xl border border-border border-l-4 border-l-slate-400 bg-surface overflow-hidden">
+        <header className="px-5 py-4 bg-surface-2/60">
+          <p className="text-[11px] font-mono uppercase tracking-wider text-text-muted">Referencia</p>
+          <h3 className="text-base font-bold text-text">📖 Glosario</h3>
+        </header>
+        <dl className="divide-y divide-border">
+          {GLOSARIO.map(([t, d]) => (
+            <div key={t} className="grid gap-1 px-5 py-2.5 text-xs sm:grid-cols-[16rem_1fr]">
+              <dt className="font-semibold text-text">{t}</dt>
+              <dd className="text-text-muted">{d}</dd>
+            </div>
+          ))}
+        </dl>
+      </article>
+    </section>
+  );
+};
+
 export const RagDocumentacionPage: React.FC<{ isAiEngMode?: boolean }> = ({ isAiEngMode = false }) => {
   const { setActiveRoute } = useDashboardStore();
   const alcance = isAiEngMode ? 'ai-engineering' : 'oficina-ai';
   const [datos, setDatos] = useState<Datos | null>(null);
   const [cargando, setCargando] = useState(true);
-  const [pestana, setPestana] = useState<'indicadores' | 'tabla' | 'golden' | 'configuracion'>('indicadores');
+  const [pestana, setPestana] = useState<'indicadores' | 'tabla' | 'golden' | 'configuracion' | 'manual'>('indicadores');
   const [gTema, setGTema] = useState('');
   const [gTipo, setGTipo] = useState('');
   const [gOrigen, setGOrigen] = useState('');
@@ -264,15 +634,15 @@ export const RagDocumentacionPage: React.FC<{ isAiEngMode?: boolean }> = ({ isAi
         ))}
       </section>
 
-      <div role="tablist" className="flex gap-3 rounded-2xl border border-border bg-surface-2/50 p-2">
-        {(['indicadores', 'tabla', 'golden', 'configuracion'] as const).map((p) => (
+      <div role="tablist" className="flex flex-wrap gap-3 rounded-2xl border border-border bg-surface-2/50 p-2">
+        {(['indicadores', 'tabla', 'golden', 'configuracion', 'manual'] as const).map((p) => (
           <button
             key={p}
             role="tab"
             aria-selected={pestana === p}
             onClick={() => setPestana(p)}
             className={cn(
-              'flex-1 rounded-xl px-3 py-4 text-sm sm:text-lg font-extrabold tracking-wide cursor-pointer transition-all',
+              'flex-1 min-w-40 rounded-xl px-3 py-4 text-sm sm:text-lg font-extrabold tracking-wide cursor-pointer transition-all',
               pestana === p
                 ? p === 'indicadores'
                   ? 'bg-gradient-to-r from-fuchsia-500 to-violet-600 text-white shadow-lg shadow-fuchsia-500/40 ring-2 ring-white/30'
@@ -280,11 +650,13 @@ export const RagDocumentacionPage: React.FC<{ isAiEngMode?: boolean }> = ({ isAi
                     ? 'bg-gradient-to-r from-amber-400 to-orange-500 text-black shadow-lg shadow-orange-500/40 ring-2 ring-white/30'
                     : p === 'golden'
                       ? 'bg-gradient-to-r from-emerald-400 to-teal-500 text-black shadow-lg shadow-teal-500/40 ring-2 ring-white/30'
-                      : 'bg-gradient-to-r from-sky-400 to-blue-600 text-white shadow-lg shadow-blue-500/40 ring-2 ring-white/30'
+                      : p === 'configuracion'
+                        ? 'bg-gradient-to-r from-sky-400 to-blue-600 text-white shadow-lg shadow-blue-500/40 ring-2 ring-white/30'
+                        : 'bg-gradient-to-r from-indigo-500 to-slate-700 text-white shadow-lg shadow-indigo-500/40 ring-2 ring-white/30'
                 : 'bg-surface text-text border border-border hover:scale-[1.02] hover:border-white/40'
             )}
           >
-            {p === 'indicadores' ? '📊 Indicadores' : p === 'tabla' ? '📋 Resultados del examen' : p === 'golden' ? '🏆 Golden set' : '⚙️ Configuración del pipeline'}
+            {p === 'indicadores' ? '📊 Indicadores' : p === 'tabla' ? '📋 Resultados del examen' : p === 'golden' ? '🏆 Golden set' : p === 'configuracion' ? '⚙️ Configuración del pipeline' : '📖 Manual de uso'}
           </button>
         ))}
       </div>
@@ -585,7 +957,10 @@ export const RagDocumentacionPage: React.FC<{ isAiEngMode?: boolean }> = ({ isAi
             <h2 className="text-base font-bold text-text">Configuración del pipeline</h2>
             <p className="text-xs text-text-muted">
               Los ajustes (hiperparámetros) con los que se midió, en el orden del pipeline. Se mueve una perilla por vez: si cambian varias
-              entre dos mediciones, el efecto no se puede atribuir.
+              entre dos mediciones, el efecto no se puede atribuir.{' '}
+              <button type="button" onClick={() => setPestana('manual')} className="font-semibold text-blue-500 underline cursor-pointer">
+                ¿Cómo se usa? Ver el manual
+              </button>
             </p>
           </div>
           {!bloques.configuracion ? (
@@ -838,6 +1213,8 @@ export const RagDocumentacionPage: React.FC<{ isAiEngMode?: boolean }> = ({ isAi
           )}
         </section>
       )}
+
+      {pestana === 'manual' && <ManualDeUso />}
 
       <p className="text-[11px] text-text-muted">
         Teoría: {bloques.fuente?.teoria || '—'} · Estado: {bloques.fuente?.estado || '—'}
