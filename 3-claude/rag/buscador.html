@@ -32,6 +32,8 @@ button:disabled{opacity:.55;cursor:default}
 .meta{font-size:12px;color:var(--mut)}
 .texto{white-space:pre-wrap;margin-top:6px;font-size:14px}
 .nose{border-color:var(--acc)}
+.redaccion{border:2px solid var(--acc)}
+.redaccion .texto{font-size:15px;margin:6px 0}
 .fila{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .opinion{margin-top:12px;justify-content:space-between}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
@@ -49,7 +51,7 @@ meter{width:100%;height:14px}
 <body>
 <main>
 <h1>Buscador de la oficina</h1>
-<p class="sub">Busca en la documentación indexada y muestra los fragmentos con su archivo y sección. No redacta respuestas: cero tokens, todo local.</p>
+<p class="sub">Busca en la documentación indexada y muestra los fragmentos con su archivo y sección. Buscar es gratis y local. «Redactar respuesta» (en prueba) le pide a Claude un resumen con citas y gasta tokens solo cuando lo pulsas.</p>
 <div class="pestanas" role="tablist">
   <button id="t-query" role="tab" aria-selected="true" aria-controls="p-query">Query</button>
   <button id="t-obs" role="tab" aria-selected="false" aria-controls="p-obs">RAG Observability<span id="insignia" class="insignia" hidden></span></button>
@@ -113,6 +115,23 @@ function opinion(id) {
   botones.append(si, no); caja.append(msj, botones);
   return caja;
 }
+function redactor(pregunta, corpus) {
+  const caja = nodo("div", "res redaccion"), b = boton("✍ Redactar respuesta (gasta tokens)", null, "pri");
+  caja.append(b, nodo("div", "meta", "En prueba: Claude resume los fragmentos de abajo en pocas frases y dice de cuáles sale."));
+  b.addEventListener("click", async () => {
+    b.disabled = true; b.textContent = "Redactando… (10 a 30 s)";
+    try {
+      const d = await api("/api/redactar", { pregunta, corpus });
+      caja.replaceChildren(nodo("strong", null, d.no_se ? "No sé" : "Respuesta redactada"), nodo("div", "texto", d.respuesta));
+      (d.citas || []).forEach(c => caja.append(nodo("div", "cita", `[${c.n}] ${c.cita}`)));
+      if (d.revisar) caja.append(nodo("div", "meta", "⚠ No citó ningún fragmento válido: no confíes en esta respuesta."));
+      if (d.descartadas) caja.append(nodo("div", "meta", `⚠ Se descartaron ${d.descartadas} citas que no existían.`));
+      const costo = d.costo_usd != null ? ` · ${Number(d.costo_usd).toFixed(4)} USD` : "";
+      caja.append(nodo("div", "meta", d.modelo ? `${d.modelo} · ${d.tokens_entrada} tokens de entrada, ${d.tokens_salida} de salida${costo} · ${(d.ms / 1000).toFixed(1)} s · puede equivocarse: revisa las citas` : "no se llamó a Claude: 0 tokens"));
+    } catch (err) { b.disabled = false; b.textContent = "✍ Reintentar"; caja.append(nodo("div", "meta", "No se pudo redactar: " + err.message)); }
+  });
+  return caja;
+}
 $("f").addEventListener("submit", async e => {
   e.preventDefault();
   const pregunta = $("q").value.trim();
@@ -125,6 +144,7 @@ $("f").addEventListener("submit", async e => {
     const nota = i.actualizando ? " · actualizando el índice…" : i.pendientes ? ` · ${i.pendientes} documentos por actualizar` : "";
     $("estado").textContent = `${d.resultados.length} fragmentos · ${d.ms} ms · ${d.tokens} tokens si un agente los leyera · modo ${d.modo}${d.reordenado ? " · reordenado" : ""}${al}${nota}`;
     if (d.no_se) { const n = nodo("div", "res nose"); n.append(nodo("strong", null, "No sé"), nodo("div", "meta", d.motivo)); $("lista").append(n); }
+    if (!d.no_se && d.resultados.length) $("lista").append(redactor(pregunta, $("c").value));
     (d.avisos || []).forEach(av => { const n = nodo("div", "res nose"); n.append(nodo("strong", null, "⚠ Contradicción sin resolver"), nodo("div", "meta", av.mensaje), nodo("div", "meta", "Choca con: " + (av.choca_con.join(" · ") || "—"))); $("lista").append(n); });
     d.resultados.forEach((x, i) => {
       const n = nodo("div", "res");
