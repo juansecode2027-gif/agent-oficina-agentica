@@ -605,6 +605,8 @@ Se eligió k=8 sobre k=5 por margen: con k=5 el acierto es 26 de 32 y basta fall
 **Objetivo 2 (los repositorios externos):** Cada repositorio externo tiene su propio índice en su propio repositorio. En el alcance Proyectos el mismo panel se repetiría por repositorio, para compararlos: un repositorio sin buscador gasta más para entenderse.
 
 #### Qué falta construir
+> Esta lista es del panel del dashboard y es del 2026-11-13. El estado actual del RAG está en el [checklist del RAG](../../../Estado%20de%20construcci%C3%B3n/checklist-rag-del-proyecto_v1.2_2026-12-08.md).
+
 - Un monitor `` que publique al dashboard lo que ya existe (mediciones y trazas); no gasta tokens.
 - El indicador de índice desactualizado, que es lo único nuevo de verdad.
 - Ampliar el contrato (el bloque `` de Arnés) y escribir el prompt para Gemini.
