@@ -1,6 +1,6 @@
 # Carpeta vacía — pendiente
 
-**Para:** Piso devops-cloud: 6 agentes: CI/CD, despliegue, infraestructura y monitoreo. Lleva lider.md, loops.md, preguntas-stack.md, agentes/ y compartidos/
+**Para:** Piso devops-cloud (A96): 4 agentes (líder, ingeniero de plataforma, revisor de despliegue y diagnosticador de incidentes) y 2 scripts (desplegar y verificar-salud). Lleva lider.md, loops.md, preguntas-stack.md, agentes/ y compartidos/
 
 Esta carpeta forma parte de la estructura full stack del proyecto y se deja
 creada a propósito, aunque todavía no tenga contenido.
