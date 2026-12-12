@@ -17,11 +17,11 @@
   {
    "id": "agentes",
    "etiqueta": "Agentes",
-   "valor": 49,
+   "valor": 53,
    "unidad": "n",
    "formato": "entero",
    "estado": "neutro",
-   "detalle": "En 6 departamentos · 16 Opus / 33 Sonnet"
+   "detalle": "En 7 departamentos · 18 Opus / 35 Sonnet"
   },
   {
    "id": "gasto-opus",
@@ -57,7 +57,7 @@
    "unidad": "n",
    "formato": "entero",
    "estado": "alerta",
-   "detalle": "49 de 49 sin aprobar o cambiadas"
+   "detalle": "53 de 53 sin aprobar o cambiadas"
   }
  ],
  "bloques": {
@@ -178,13 +178,13 @@
     "id": "devops-cloud",
     "nombre": "DevOps y LLMOps de producción",
     "activo": false,
-    "agentes_total": 0,
-    "opus": 0,
-    "sonnet": 0,
+    "agentes_total": 4,
+    "opus": 2,
+    "sonnet": 2,
     "haiku": 0,
     "fichas_aprobadas": 0,
     "gasto_porcentaje": null,
-    "estado": "sin-agentes",
+    "estado": "con-agentes",
     "ruta": {
      "route": "agentes",
      "departamento": "devops-cloud"
@@ -2804,6 +2804,210 @@
      "departamento": "recepcion-triaje",
      "agente": "revisor-ruta"
     }
+   },
+   {
+    "id": "diagnosticador-incidentes",
+    "numero": 1,
+    "nombre": "Diagnosticador de incidentes",
+    "rol": "solo-lectura",
+    "tipo_rol": "constructor",
+    "departamento": {
+     "id": "devops-cloud",
+     "nombre": "DevOps y LLMOps de producción"
+    },
+    "modelo": "sonnet",
+    "modelo_router": "sonnet",
+    "modelo_evidencia": {
+     "estado": "por-regla",
+     "calidad_delta": null,
+     "n_casos": null
+    },
+    "puede_editar": null,
+    "ficha": {
+     "version": "0.1.0",
+     "estado": "borrador",
+     "aprobacion": "sin aprobar",
+     "caracteres": 2853,
+     "uso_limite_sistema": 0.119
+    },
+    "pasos": [],
+    "gasto": {
+     "corridas": 0,
+     "tokens": null,
+     "tokens_mediana_corrida": null,
+     "usd_mediana_corrida": null,
+     "porcentaje": null
+    },
+    "calidad": {
+     "devoluciones": null,
+     "tasa_devolucion": null,
+     "fuentes_citadas": null,
+     "fuentes_falsas": null
+    },
+    "topes": {
+     "tokens_max_paso": null,
+     "uso_tope_paso": null,
+     "turnos_max": null,
+     "uso_turnos": null
+    },
+    "ruta": {
+     "route": "agentes",
+     "departamento": "devops-cloud",
+     "agente": "diagnosticador-incidentes"
+    }
+   },
+   {
+    "id": "ingeniero-plataforma",
+    "numero": 2,
+    "nombre": "Ingeniero de plataforma",
+    "rol": "configuracion",
+    "tipo_rol": "constructor",
+    "departamento": {
+     "id": "devops-cloud",
+     "nombre": "DevOps y LLMOps de producción"
+    },
+    "modelo": "sonnet",
+    "modelo_router": "sonnet",
+    "modelo_evidencia": {
+     "estado": "por-regla",
+     "calidad_delta": null,
+     "n_casos": null
+    },
+    "puede_editar": null,
+    "ficha": {
+     "version": "0.1.0",
+     "estado": "borrador",
+     "aprobacion": "sin aprobar",
+     "caracteres": 3761,
+     "uso_limite_sistema": 0.157
+    },
+    "pasos": [],
+    "gasto": {
+     "corridas": 0,
+     "tokens": null,
+     "tokens_mediana_corrida": null,
+     "usd_mediana_corrida": null,
+     "porcentaje": null
+    },
+    "calidad": {
+     "devoluciones": null,
+     "tasa_devolucion": null,
+     "fuentes_citadas": null,
+     "fuentes_falsas": null
+    },
+    "topes": {
+     "tokens_max_paso": null,
+     "uso_tope_paso": null,
+     "turnos_max": null,
+     "uso_turnos": null
+    },
+    "ruta": {
+     "route": "agentes",
+     "departamento": "devops-cloud",
+     "agente": "ingeniero-plataforma"
+    }
+   },
+   {
+    "id": "lider-devops",
+    "numero": 3,
+    "nombre": "Líder DevOps",
+    "rol": "lider",
+    "tipo_rol": "lider",
+    "departamento": {
+     "id": "devops-cloud",
+     "nombre": "DevOps y LLMOps de producción"
+    },
+    "modelo": "opus",
+    "modelo_router": "opus",
+    "modelo_evidencia": {
+     "estado": "por-regla",
+     "calidad_delta": null,
+     "n_casos": null
+    },
+    "puede_editar": null,
+    "ficha": {
+     "version": "0.1.0",
+     "estado": "borrador",
+     "aprobacion": "sin aprobar",
+     "caracteres": 3882,
+     "uso_limite_sistema": 0.162
+    },
+    "pasos": [],
+    "gasto": {
+     "corridas": 0,
+     "tokens": null,
+     "tokens_mediana_corrida": null,
+     "usd_mediana_corrida": null,
+     "porcentaje": null
+    },
+    "calidad": {
+     "devoluciones": null,
+     "tasa_devolucion": null,
+     "fuentes_citadas": null,
+     "fuentes_falsas": null
+    },
+    "topes": {
+     "tokens_max_paso": null,
+     "uso_tope_paso": null,
+     "turnos_max": null,
+     "uso_turnos": null
+    },
+    "ruta": {
+     "route": "agentes",
+     "departamento": "devops-cloud",
+     "agente": "lider-devops"
+    }
+   },
+   {
+    "id": "revisor-despliegue",
+    "numero": 4,
+    "nombre": "Revisor de despliegue",
+    "rol": "solo-lectura",
+    "tipo_rol": "constructor",
+    "departamento": {
+     "id": "devops-cloud",
+     "nombre": "DevOps y LLMOps de producción"
+    },
+    "modelo": "opus",
+    "modelo_router": "opus",
+    "modelo_evidencia": {
+     "estado": "por-regla",
+     "calidad_delta": null,
+     "n_casos": null
+    },
+    "puede_editar": null,
+    "ficha": {
+     "version": "0.1.0",
+     "estado": "borrador",
+     "aprobacion": "sin aprobar",
+     "caracteres": 2979,
+     "uso_limite_sistema": 0.124
+    },
+    "pasos": [],
+    "gasto": {
+     "corridas": 0,
+     "tokens": null,
+     "tokens_mediana_corrida": null,
+     "usd_mediana_corrida": null,
+     "porcentaje": null
+    },
+    "calidad": {
+     "devoluciones": null,
+     "tasa_devolucion": null,
+     "fuentes_citadas": null,
+     "fuentes_falsas": null
+    },
+    "topes": {
+     "tokens_max_paso": null,
+     "uso_tope_paso": null,
+     "turnos_max": null,
+     "uso_turnos": null
+    },
+    "ruta": {
+     "route": "agentes",
+     "departamento": "devops-cloud",
+     "agente": "revisor-despliegue"
+    }
    }
   ],
   "lentes": [
@@ -2852,7 +3056,7 @@
     "accion": "Candidatos al experimento E01: el mismo trabajo con Sonnet, y comparar.",
     "necesita_corridas": false,
     "disponible": true,
-    "conteo": 16,
+    "conteo": 18,
     "agentes": [
      "lider-ai-engineering",
      "arquitecto-soluciones-ia",
@@ -2869,7 +3073,9 @@
      "revisor-cumplimiento",
      "estratega-contenido",
      "revisor-guion",
-     "lider-recepcion"
+     "lider-recepcion",
+     "lider-devops",
+     "revisor-despliegue"
     ]
    },
    {
@@ -2879,7 +3085,7 @@
     "accion": "¿Sobra, se fusiona o falta darle trabajo? Es una decisión de arquitectura.",
     "necesita_corridas": false,
     "disponible": true,
-    "conteo": 41,
+    "conteo": 45,
     "agentes": [
      "ingeniero-modelo-costo",
      "ingeniero-herramientas-mcp",
@@ -2921,7 +3127,11 @@
      "lider-recepcion",
      "analista-repositorio",
      "redactor-encargo",
-     "revisor-ruta"
+     "revisor-ruta",
+     "diagnosticador-incidentes",
+     "ingeniero-plataforma",
+     "lider-devops",
+     "revisor-despliegue"
     ]
    },
    {
