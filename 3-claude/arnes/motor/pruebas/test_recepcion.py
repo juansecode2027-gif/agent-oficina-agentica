@@ -168,11 +168,12 @@ class PisosDisponibles(unittest.TestCase):
 
     def test_marketing_y_recepcion_no_se_programan_y_los_pisos_sin_equipo_tampoco(self):
         d = C.pisos_disponibles()
-        self.assertFalse({"marketing-digital", "recepcion-triaje", "costos-eficiencia", "devops-cloud"} & set(d))
-        self.assertEqual(set(d), {"frontend-ux", "datos-sql", "backend-apis", "ai-engineering"})
+        self.assertFalse({"marketing-digital", "recepcion-triaje", "costos-eficiencia"} & set(d))
+        self.assertEqual(set(d), {"frontend-ux", "datos-sql", "backend-apis", "ai-engineering", "devops-cloud"})
 
     def test_los_topes_salen_de_cada_orquestacion(self):
-        self.assertEqual(C.pisos_disponibles(), {"frontend-ux": 520_000, "datos-sql": 440_000, "backend-apis": 560_000, "ai-engineering": 720_000})
+        self.assertEqual(C.pisos_disponibles(), {"frontend-ux": 520_000, "datos-sql": 440_000, "backend-apis": 560_000, "ai-engineering": 720_000,
+                                                 "devops-cloud": 360_000})
 
 
 class Comprobaciones(unittest.TestCase):
@@ -221,10 +222,10 @@ class Comprobaciones(unittest.TestCase):
         self.assertIn("Entregas entre pisos", v.evidencia)
 
     def test_f2_un_piso_que_no_existe_o_marketing_no_se_programan(self):
-        self.ficha("| 2 | backend-apis |", "| 2 | devops-cloud |")
+        self.ficha("| 2 | backend-apis |", "| 2 | costos-eficiencia |")
         v = C.ruta_con_pisos_disponibles(self.ctx())
         self.assertFalse(v.cumple)
-        self.assertIn("devops-cloud", v.evidencia)
+        self.assertIn("costos-eficiencia", v.evidencia)
         self.ficha("| 2 | backend-apis |", "| 2 | `marketing-digital` |")
         self.assertFalse(C.ruta_con_pisos_disponibles(self.ctx()).cumple)
 

@@ -14,9 +14,9 @@ Para repositorios que publican en **Vercel con Supabase** (A98), con la tubería
 
 ## Cuenta
 
-15 criterios: 10 de código y 5 de juez; 13 bloquean. Las comprobaciones de código se agregan a `3-claude/arnes/motor/comprobaciones.py` en la parte 2 de la construcción; hasta entonces llegan «sin comprobar» y las califica el Revisor.
+14 criterios: 9 de código y 5 de juez; 12 bloquean. Las comprobaciones de código están en `3-claude/arnes/motor/comprobaciones.py`.
 
-Las letras son de DevOps: **C** (configuración), **P** (plan) y **G** (general).
+Los prefijos son de DevOps y tienen dos letras, porque las 26 letras sueltas ya las usan otros pisos: **CF** (configuración), **PD** (plan de despliegue) y **GD** (general).
 
 ## Lo que todavía no se comprueba
 

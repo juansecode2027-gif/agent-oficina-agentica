@@ -453,7 +453,7 @@ class Rubricas(Base):
             self.assertIn(f"**{meta['version']}**", historial, f"{f.name}: la versión vigente no está en su historial")
             ids = []
             for linea in texto.splitlines():
-                if re.match(r"^\| [A-Z]\d+ \|", linea):
+                if re.match(r"^\| [A-Z]{1,2}\d+ \|", linea):
                     celdas = [c.strip() for c in linea.strip("|").split("|")]
                     self.assertEqual(len(celdas), 6, linea)
                     ids.append(celdas[0])

@@ -22,7 +22,7 @@ Se dispara cuando `verificar-salud` deja una alerta. Termina en un diagnóstico 
 ## 2. Entrada
 
 - La alerta que dejó `verificar-salud` (archivo y dashboard, A98): qué falló, en qué entorno, desde cuándo.
-- Los registros de los scripts en el Archivador: el último despliegue, la última migración y las últimas comprobaciones.
+- Los registros de los scripts: el último despliegue, la última migración y las últimas comprobaciones. Llegan como documentos de la corrida, sin una herramienta aparte.
 - El plan de despliegue vigente del repositorio.
 
 Hoy el disparo es manual: Juanse ve la alerta y arranca la orquestación. El disparo automático desde el script queda para la parte 3 de la construcción.
@@ -30,7 +30,7 @@ Hoy el disparo es manual: Juanse ve la alerta y arranca la orquestación. El dis
 ## 3. Loop principal
 
 1. **Diagnóstico.** El Diagnosticador lee la alerta y los registros, compara con el último despliegue y escribe `diagnostico-incidente.md`: qué pasó, desde cuándo, la causa más probable con su evidencia, y una propuesta: **volver atrás** (con el comando exacto) o **corregir** (y qué piso debe hacerlo).
-2. **Resumen.** El Líder revisa que la propuesta tenga evidencia y escribe `resumen-aprobacion.md`.
+2. **Resumen.** El Líder revisa que la propuesta tenga evidencia y escribe `resumen-aprobacion.md`. Si falta evidencia, lo dice al principio del resumen.
 3. **Aprobación.** Juanse decide. Si vuelve atrás, corre él el comando. Si se corrige, el arnés abre un encargo al piso responsable.
 
 ## 4. Paralelo
@@ -41,8 +41,7 @@ Ninguno.
 
 | Loop | Quién detecta | Vuelve a | Máximo | Si no se resuelve |
 |---|---|---|---|---|
-| Evidencia | Líder | Diagnosticador (paso 1) | 3 vueltas | El Líder escala con lo que haya |
-| Rechazo | Juanse | Diagnosticador (paso 1) | 3 vueltas | Se cierra con el motivo |
+| Rechazo | Juanse (también cuando el Líder marcó «falta evidencia») | Diagnosticador (paso 1) | 3 vueltas | Se cierra con el motivo |
 
 ## 6. Aprobación
 

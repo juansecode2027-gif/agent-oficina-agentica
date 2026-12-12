@@ -1,0 +1,66 @@
+{
+  "piso": "devops-cloud",
+  "version": "0.1.0",
+  "fecha": "2026-12-12",
+  "estado": "borrador",
+  "credenciales": "Ningún agente tiene credenciales de Vercel, Supabase ni GitHub, y ninguna herramienta del catálogo se conecta a una plataforma ni a una base (A96). Publicar, migrar y volver atrás lo hacen los scripts del piso, que corre Juanse.",
+  "variables_de_entorno": "`.env.example` es la única variante de `.env` que se lee y se escribe, y solo lleva nombres (A97 y A99). Los valores los carga Juanse en la plataforma.",
+  "registros": "Los registros de los scripts (alertas, despliegues, migraciones) llegan como documentos de la corrida de incidentes: se leen con leer-archivo, sin una herramienta aparte.",
+  "agentes": {
+    "lider-devops": {
+      "herramientas": [
+        "leer-archivo",
+        "buscar-archivos",
+        "buscar-texto",
+        "buscar-conocimiento",
+        "escribir-documento",
+        "ver-cambios"
+      ],
+      "por_que": "Junta las preguntas, escribe el plan y los resúmenes y mira qué cambió. No edita configuración ni corre nada."
+    },
+    "ingeniero-plataforma": {
+      "herramientas": [
+        "leer-archivo",
+        "buscar-archivos",
+        "buscar-texto",
+        "buscar-conocimiento",
+        "escribir-documento",
+        "editar-codigo",
+        "ver-cambios",
+        "guardar-cambios"
+      ],
+      "rutas": {
+        "incluye": [
+          ".github/workflows/**",
+          "vercel.json",
+          ".env.example",
+          ".gitignore"
+        ],
+        "excluye": []
+      },
+      "por_que": "Ajusta la tubería, la configuración de Vercel, la lista de nombres de variables y que Git ignore `.env`. No toca el código de la aplicación, ni las migraciones, ni `package.json`, ni instala nada."
+    },
+    "revisor-despliegue": {
+      "herramientas": [
+        "leer-archivo",
+        "buscar-archivos",
+        "buscar-texto",
+        "buscar-conocimiento",
+        "escribir-documento",
+        "ver-cambios"
+      ],
+      "por_que": "Lee el plan y los cambios y escribe su reporte. No modifica nada: quien escribe nunca verifica."
+    },
+    "diagnosticador-incidentes": {
+      "herramientas": [
+        "leer-archivo",
+        "buscar-archivos",
+        "buscar-texto",
+        "buscar-conocimiento",
+        "escribir-documento",
+        "ver-cambios"
+      ],
+      "por_que": "Lee la alerta, los registros que llegan como documentos de la corrida y el historial de Git de la copia, y escribe su diagnóstico. No cambia nada ni vuelve atrás."
+    }
+  }
+}

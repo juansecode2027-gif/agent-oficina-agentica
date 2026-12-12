@@ -1,0 +1,27 @@
+{
+  "id": "devops-cloud/incidentes",
+  "piso": "devops-cloud",
+  "version": "0.1.0",
+  "version_arnes": "1.1",
+  "vueltas_maximas": 3,
+  "fuente": "3-claude/departamentos/devops-cloud/orquestaciones/incidentes.md",
+  "pasos": [
+    {
+      "id": "diagnostico",
+      "agente": "diagnosticador-incidentes"
+    },
+    {
+      "id": "resumen",
+      "agente": "lider-devops"
+    },
+    {
+      "id": "aprobacion",
+      "aprobacion": "Aprobar la propuesta ante el incidente",
+      "detalle": "Juanse ve qué pasó, la causa más probable con su evidencia y la propuesta: volver atrás (con el comando exacto, que corre él) o corregir (y en qué piso).",
+      "si_rechaza": {
+        "vuelve": "diagnostico",
+        "max": 3
+      }
+    }
+  ]
+}

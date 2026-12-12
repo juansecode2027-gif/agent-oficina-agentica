@@ -493,7 +493,7 @@ class Grafo(Base):
 class Publicar(Base):
     def test_escribe_los_tres_archivos_y_se_pueden_leer(self):
         rutas = D.publicar(self.t / "feed", historial=self.hist, vigente=self.vig)
-        con_grafo = ["ai-engineering", "backend-apis", "datos-sql", "frontend-ux", "marketing-digital", "recepcion-triaje"]
+        con_grafo = ["ai-engineering", "backend-apis", "datos-sql", "devops-cloud", "frontend-ux", "marketing-digital", "recepcion-triaje"]
         esperado = ["alcances.json", "oficina-ai/agentes.json", "oficina-ai/enterprise.json", "oficina-ai/loops.json"] + [f"oficina-ai/loops--{p}.json" for p in con_grafo]
         esperado += ["oficina-ai/buenas-practicas.json", "ai-engineering/practicas.json"]   # dashboard 19
         esperado += ["oficina-ai/agentops.json", "ai-engineering/agentops.json"]          # dashboard 20
@@ -510,7 +510,7 @@ class LoopsPorDepartamento(Base):
         rutas = {r.relative_to(self.t / "feed").as_posix(): r for r in D.publicar(self.t / "feed", historial=self.hist, vigente=self.vig)}
         fe = json.loads(rutas["oficina-ai/loops--frontend-ux.json"].read_text(encoding="utf-8"))
         self.assertEqual((fe["alcance"]["departamento"], fe["bloques"]["grafo"]["orquestacion"], len(fe["bloques"]["grafo"]["nodos"])), ("frontend-ux", "frontend-ux", 12))
-        self.assertNotIn("oficina-ai/loops--devops-cloud.json", rutas)
+        self.assertIn("oficina-ai/loops--devops-cloud.json", rutas)
         self.assertNotIn("oficina-ai/loops--costos-eficiencia.json", rutas)
 
     def test_el_de_ai_engineering_es_igual_al_archivo_de_siempre(self):
@@ -521,8 +521,8 @@ class LoopsPorDepartamento(Base):
 
     def test_los_alcances_dicen_que_departamentos_tienen_loops(self):
         deps = {d["id"]: d for d in D.alcances(historial=self.hist)["alcances"][0]["departamentos"]}
-        self.assertTrue(deps["frontend-ux"]["con_loops"] and deps["ai-engineering"]["con_loops"])
-        self.assertFalse(deps["devops-cloud"]["con_loops"] or deps["costos-eficiencia"]["con_loops"])
+        self.assertTrue(deps["frontend-ux"]["con_loops"] and deps["ai-engineering"]["con_loops"] and deps["devops-cloud"]["con_loops"])
+        self.assertFalse(deps["costos-eficiencia"]["con_loops"])
 
     def test_el_de_frontend_tiene_el_formato_del_ejemplo(self):
         real = D.loops(historial=self.hist, piso="frontend-ux")
