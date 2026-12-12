@@ -128,20 +128,20 @@ class SinDatos(Base):
 class TodosLosDepartamentos(Base):
     """El contrato A59: los agentes de todos los departamentos, numerados dentro de cada uno."""
 
-    def test_salen_los_ocho_departamentos_con_sus_conteos_y_los_49_agentes(self):
+    def test_salen_los_ocho_departamentos_con_sus_conteos_y_los_53_agentes(self):
         b = self.ag()["bloques"]
         deps = {d["id"]: d for d in b["departamentos"]}
         self.assertEqual([d["id"] for d in b["departamentos"]], [d for d, _ in D.DEPARTAMENTOS])
         self.assertEqual({k: v["agentes_total"] for k, v in deps.items()},
-                         {"ai-engineering": 12, "frontend-ux": 7, "backend-apis": 8, "datos-sql": 5, "marketing-digital": 13, "recepcion-triaje": 4, "costos-eficiencia": 0, "devops-cloud": 0})
-        self.assertEqual(len(b["agentes"]), 49)
-        self.assertEqual(sum(d["agentes_total"] for d in deps.values()), 49)
+                         {"ai-engineering": 12, "frontend-ux": 7, "backend-apis": 8, "datos-sql": 5, "marketing-digital": 13, "recepcion-triaje": 4, "costos-eficiencia": 0, "devops-cloud": 4})
+        self.assertEqual(len(b["agentes"]), 53)
+        self.assertEqual(sum(d["agentes_total"] for d in deps.values()), 53)
         for d in deps.values():
             self.assertEqual(d["opus"] + d["sonnet"] + d["haiku"], d["agentes_total"])
 
     def test_los_departamentos_sin_agentes_se_marcan_asi(self):
         deps = {d["id"]: d for d in self.ag()["bloques"]["departamentos"]}
-        for i in ("costos-eficiencia", "devops-cloud"):
+        for i in ("costos-eficiencia",):
             self.assertEqual((deps[i]["estado"], deps[i]["agentes_total"], deps[i]["activo"]), ("sin-agentes", 0, False))
         self.assertEqual(deps["frontend-ux"]["estado"], "con-agentes")
 
@@ -181,8 +181,8 @@ class TodosLosDepartamentos(Base):
 
     def test_los_indicadores_cuentan_todos_los_agentes(self):
         k = {x["id"]: x for x in self.ag()["kpis"]}
-        self.assertEqual(k["agentes"]["valor"], 49)
-        self.assertIn("6 departamentos", k["agentes"]["detalle"])
+        self.assertEqual(k["agentes"]["valor"], 53)
+        self.assertIn("7 departamentos", k["agentes"]["detalle"])
 
     def test_las_fichas_de_otros_departamentos_tambien_se_pueden_aprobar(self):
         registro.aprobar(["ficha:frontend-ux/lider-frontend"], "Juanse", ruta=self.vig)
@@ -354,7 +354,7 @@ class Filtros(Base):
             self.assertEqual((l[i]["disponible"], l[i]["conteo"], l[i]["agentes"]), (False, None, []))
         opus = sum(1 for a in self.ag()["bloques"]["agentes"] if a["modelo"] == "opus")
         self.assertEqual(l["opus-sin-probar"]["conteo"], opus)          # sin E01, todos los Opus están por regla
-        self.assertEqual(l["sin-corridas"]["conteo"], 49)
+        self.assertEqual(l["sin-corridas"]["conteo"], 53)
 
     def test_con_corridas_los_filtros_de_datos_se_calculan(self):
         self.corrida_con("c1", [{"paso": "diseno", "agente": "arquitecto-soluciones-ia", "modelo": "opus", "intento": 1, "tokens": 110_000, "turnos": 12,
