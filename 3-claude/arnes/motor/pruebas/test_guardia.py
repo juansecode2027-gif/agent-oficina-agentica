@@ -63,6 +63,18 @@ class Guardia(unittest.TestCase):
         self.assertTrue(self.d("analista-ia", "Grep", {"pattern": "def "}))
         self.assertTrue(self.d("analista-ia", "Read", {"file_path": str(self.docs / "lider-ai-engineering" / "plan.md")}))
 
+    def test_los_documentos_de_entrada_los_lee_quien_recibe_el_encargo(self):
+        """A101: `documentos/entrada/` es parte del encargo. Lo lee quien recibe el encargo, aunque su lista `documentos_de` no lo nombre;
+        quien no recibe el encargo tampoco lo lee; y nadie escribe ahí."""
+        rec = cargar_permisos("recepcion-triaje")
+        issue = str(self.docs / "entrada" / "issue-12.md")
+        self.assertTrue(self.d("analista-ia", "Read", {"file_path": issue}))                          # piso sin `ve`: como siempre
+        self.assertTrue(self.d("redactor-encargo", "Read", {"file_path": issue}, rec))                # recibe el encargo; su lista solo nombra al Líder
+        self.assertFalse(self.d("redactor-encargo", "Read", {"file_path": str(self.docs / "analista-repositorio" / "x.md")}, rec))
+        self.assertFalse(self.d("analista-repositorio", "Read", {"file_path": issue}, rec))            # no recibe el encargo, a propósito
+        self.assertFalse(self.d("analista-ia", "Write", {"file_path": issue}))
+        self.assertFalse(self.d("analista-ia", "Edit", {"file_path": issue}))
+
     def test_cada_agente_escribe_documentos_solo_en_su_carpeta(self):
         propia = self.docs / "analista-ia" / "diagnostico-ia.md"
         ajena = self.docs / "lider-ai-engineering" / "plan.md"

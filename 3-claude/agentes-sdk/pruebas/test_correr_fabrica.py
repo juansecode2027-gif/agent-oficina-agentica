@@ -175,6 +175,101 @@ class Interfaz(unittest.TestCase):
         with self.assertRaisesRegex(EjecutorFallo, "tope de 12 turnos"):
             ecc.interpretar_salida(salida(is_error=True, subtype="error_max_turns", structured_output=None), 12)
 
+    def _main(self, argv):
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            codigo = cf.main(argv)
+        return codigo, buf.getvalue()
+
+    def test_sin_real_muestra_la_otra_orquestacion_y_sus_documentos(self):
+        with tempfile.TemporaryDirectory() as t:
+            issue = Path(t) / "issue-12.md"
+            issue.write_text("500 en /login\n", encoding="utf-8")
+            codigo, texto = self._main(["devops-cloud", "--orquestacion", "devops-cloud/incidentes", "--encargo", "Diagnostica el issue",
+                                        "--documento", str(issue)])
+        self.assertEqual(codigo, 0)
+        self.assertIn("Orquestación devops-cloud/incidentes", texto)
+        self.assertIn("Documentos de entrada: issue-12.md", texto)
+        self.assertIn("2 agentes, 3 pasos", texto)                      # Incidentes, no Despliegue (8 pasos)
+        self.assertIn("diagnostico", texto)
+
+    def test_una_orquestacion_que_no_existe_lista_las_del_piso(self):
+        codigo, texto = self._main(["devops-cloud", "--orquestacion", "devops-cloud/no-existe", "--encargo", "x"])
+        self.assertEqual(codigo, 2)
+        self.assertIn("devops-cloud, devops-cloud/incidentes", texto)
+        codigo, _ = self._main(["devops-cloud", "--orquestacion", "ai-engineering", "--encargo", "x"])   # de otro piso: no
+        self.assertEqual(codigo, 2)
+
+    def test_un_documento_que_no_existe_no_deja_correr(self):
+        codigo, texto = self._main(["devops-cloud", "--encargo", "x", "--documento", "no-existe.md"])
+        self.assertEqual(codigo, 2)
+        self.assertIn("no-existe.md", texto)
+
+    def test_al_reanudar_no_se_cambia_la_orquestacion_ni_los_documentos(self):
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+            cf.main(["--reanudar", "fab-x", "--orquestacion", "devops-cloud/incidentes"])
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+            cf.main(["--reanudar", "fab-x", "--documento", "a.md"])
+
+
+class Orquestaciones(Base):
+    """A101: correr otra orquestación del piso (Incidentes) y pasarle documentos de entrada."""
+
+    def setUp(self):
+        super().setUp()
+        self.issue = self.raiz / "issue-12.md"
+        self.issue.write_text("# Incidente\nproduccion: 500 en /login desde las 10:05\n", encoding="utf-8")
+
+    def correr_incidentes(self, **kw):
+        base = dict(repo=self.repo, claude_exe="claude-falso", aprobador=AprobadorFijo(True), raiz_corridas=self.raiz / "corridas",
+                    raiz_trazas=self.raiz / "trazas", carpeta_solicitudes=self.raiz / "solicitudes", correr_pruebas=False,
+                    salida=self.lineas.append, sembrar=(), prueba=True, orquestacion="devops-cloud/incidentes", documentos=(self.issue,))
+        base.update(kw)
+        return cf.correr("devops-cloud", "Diagnostica el incidente del issue", **base)
+
+    def test_elige_la_orquestacion_del_piso_y_sin_ella_la_que_se_llama_como_el_piso(self):
+        self.assertEqual(cf.cargar_orquestacion("devops-cloud")["id"], "devops-cloud")
+        self.assertEqual(cf.cargar_orquestacion("devops-cloud", "devops-cloud/incidentes")["id"], "devops-cloud/incidentes")
+        with self.assertRaises(StopIteration):
+            cf.cargar_orquestacion("devops-cloud", "ai-engineering")            # de otro piso: sus agentes no son estos
+        self.assertIn("devops-cloud/incidentes", cf.orquestaciones_del_piso("devops-cloud"))
+
+    def test_incidentes_corre_con_el_issue_como_documento_de_entrada(self):
+        falso = ClaudeCodeFalso()
+        res = self.correr_incidentes(runner=falso)
+        self.assertEqual(res["estado"], "aprobada")
+        self.assertEqual(len(falso.llamadas), 2)                              # diagnóstico y resumen; la aprobación es de Juanse
+        self.assertTrue(res["corrida"].startswith("fab-devops-cloud-incidentes-"))
+        copiado = Path(res["documentos"]) / "entrada" / "issue-12.md"
+        self.assertEqual(copiado.read_text(encoding="utf-8"), self.issue.read_text(encoding="utf-8"))
+        diagnostico = falso.llamadas[0][1]["input"]
+        self.assertIn("`issue-12.md`", diagnostico)                          # el Diagnosticador sabe que está y dónde
+        meta = json.loads((Path(res["documentos"]).parent / "puntos-de-control" / "meta.json").read_text(encoding="utf-8"))
+        self.assertEqual(meta["orquestacion"], "devops-cloud/incidentes")
+        self.assertEqual(meta["documentos"], ["issue-12.md"])
+        evento = next(e for e in res["eventos"] if e["tipo"] == "documentos_de_entrada")
+        self.assertEqual(evento["documentos"], [{"nombre": "issue-12.md", "bytes": self.issue.stat().st_size}])
+        self.assertNotIn("500 en /login", json.dumps(res["eventos"], ensure_ascii=False))   # A100: en la traza, nombre y tamaño; nunca el contenido
+
+    def test_reanudar_vuelve_a_armar_la_misma_orquestacion(self):
+        res = self.correr_incidentes(runner=ClaudeCodeFalso(), corrida="inc-1")
+        # con la orquestación del piso (Despliegue) la huella no coincidiría y diría «el grafo cambió»; con la guardada llega a la regla de estados
+        with self.assertRaisesRegex(cf.NoSePuedeReanudar, "ya es una decisión"):
+            cf.plan_de_reanudacion("inc-1", raiz_corridas=self.raiz / "corridas", raiz_trazas=self.raiz / "trazas")
+        self.assertEqual(res["estado"], "aprobada")
+
+    def test_si_falta_un_documento_no_se_crea_nada(self):
+        with self.assertRaisesRegex(ValueError, "no encuentro"):
+            self.correr_incidentes(runner=ClaudeCodeFalso(), corrida="inc-2", documentos=(self.raiz / "no-existe.md",))
+        self.assertFalse((self.raiz / "corridas" / "inc-2" / "copia").exists())
+
+    def test_dos_documentos_con_el_mismo_nombre_no_se_pisan(self):
+        otro = self.raiz / "otra" / "issue-12.md"
+        otro.parent.mkdir()
+        otro.write_text("otro\n", encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "se llaman igual"):
+            cf.copiar_documentos(self.raiz / "docs", (self.issue, otro))
+
 
 if __name__ == "__main__":
     unittest.main()

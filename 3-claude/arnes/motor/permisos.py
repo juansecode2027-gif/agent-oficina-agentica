@@ -149,8 +149,14 @@ def ve(permisos: dict, agente: str) -> dict:
     return {"encargo": v.get("encargo", True), "copia": v.get("copia", True), "documentos_de": v.get("documentos_de")}
 
 
+ENTRADA = "entrada"   # `documentos/entrada/`: lo que Juanse le pasa a una corrida con `--documento` (A101). Ningún agente se llama así
+
+
 def ve_documentos_de(permisos: dict, agente: str, otro: str) -> bool:
-    """¿Puede `agente` leer los documentos (y ver el resumen) de `otro`? Los suyos, siempre."""
+    """¿Puede `agente` leer los documentos (y ver el resumen) de `otro`? Los suyos, siempre.
+    Los de entrada (`otro == ENTRADA`) son parte del encargo: los lee quien recibe el encargo, aunque su lista `documentos_de` no los nombre."""
+    if otro == ENTRADA:
+        return ve(permisos, agente)["encargo"]
     lista = ve(permisos, agente)["documentos_de"]
     return otro == agente or lista is None or otro in lista
 
