@@ -1,0 +1,137 @@
+# Publicar · kit de operación de la oficina DevMinus (A101). Plantilla: el Ingeniero de plataforma la adapta con ops/parametros.yaml.
+#
+# Pruebas → entorno de pruebas (migraciones con respaldo, publicación y verificación) → ensayo de la vuelta atrás
+# (la versión que hoy está en producción, publicada en pruebas sobre la base ya migrada) → aprobación de Juanse en el
+# entorno «produccion» de GitHub → migraciones y publicación en producción → verificación → vuelta atrás automática si falla.
+# Es siempre el MISMO commit: cada trabajo espera al anterior (needs) y todos corren sobre la misma versión.
+name: publicar
+
+on:
+  push:
+    branches: [<<RAMA_PRINCIPAL>>]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publicar
+  cancel-in-progress: false
+
+env:
+  NODE_VERSION: "<<VERSION_NODE>>"
+  VERCEL_CLI_VERSION: "<<VERSION_VERCEL_CLI>>"
+  SUPABASE_CLI_VERSION: "<<VERSION_SUPABASE_CLI>>"
+  URL_PRODUCCION: "<<URL_PRODUCCION>>"
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: Instalar
+        run: <<COMANDO_INSTALAR>>
+      - name: Compilar
+        run: <<COMANDO_COMPILAR>>
+      - name: Pruebas
+        run: <<COMANDO_PRUEBAS>>
+
+  entorno-pruebas:
+    needs: pruebas
+    runs-on: ubuntu-latest
+    environment: pruebas
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: Migraciones en pruebas (con respaldo antes)
+        run: bash ops/aplicar-migraciones.sh --entorno pruebas
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      - name: Guardar el respaldo en el proyecto
+        if: always() && hashFiles('respaldos/*') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: respaldo-pruebas-${{ github.sha }}
+          path: respaldos/
+          retention-days: <<DIAS_RESPALDO>>
+      - name: Publicar en pruebas
+        id: desplegar
+        run: bash ops/desplegar.sh --entorno pruebas
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      - name: Verificar pruebas
+        run: bash ops/verificar-salud.sh --url "${{ steps.desplegar.outputs.url }}" --intentos 3
+
+  ensayo:
+    needs: entorno-pruebas
+    runs-on: ubuntu-latest
+    environment: pruebas
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: Publicar en pruebas la versión que hoy está en producción
+        id: anterior
+        run: bash ops/desplegar.sh --entorno pruebas --version-anterior
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      - name: Verificar que la versión anterior funciona con la base ya migrada
+        if: steps.anterior.outputs.url != ''
+        run: bash ops/verificar-salud.sh --url "${{ steps.anterior.outputs.url }}" --intentos 3
+
+  produccion:
+    needs: ensayo
+    runs-on: ubuntu-latest
+    environment: produccion   # exige la aprobación de Juanse: se configura en el montaje inicial
+    permissions:
+      contents: write         # solo para mover la etiqueta «produccion» a la versión publicada
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: Migraciones en producción (con respaldo antes)
+        run: bash ops/aplicar-migraciones.sh --entorno produccion
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      - name: Guardar el respaldo en el proyecto
+        if: always() && hashFiles('respaldos/*') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: respaldo-produccion-${{ github.sha }}
+          path: respaldos/
+          retention-days: <<DIAS_RESPALDO>>
+      - name: Publicar en producción
+        run: bash ops/desplegar.sh --entorno produccion
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      - name: Verificar producción
+        id: verificar
+        run: bash ops/verificar-salud.sh --url "$URL_PRODUCCION" --intentos 3
+      - name: Vuelta atrás automática
+        if: failure() && steps.verificar.outcome == 'failure'
+        run: bash ops/desplegar.sh --entorno produccion --volver-atras
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      - name: Marcar la versión publicada
+        run: |
+          git tag -f produccion
+          git push -f origin refs/tags/produccion

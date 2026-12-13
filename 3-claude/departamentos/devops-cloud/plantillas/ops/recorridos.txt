@@ -1,0 +1,6 @@
+# Recorridos críticos: una línea por recorrido, con la ruta y el código HTTP que se espera.
+# Los usa ops/verificar-salud.sh después de cada publicación y en la vigilancia.
+# Solo rutas que se pueden abrir sin iniciar sesión ni datos de nadie: la verificación nunca guarda lo que responde la página.
+# ruta    codigo
+/         200
+<<RUTA_CRITICA>>    <<CODIGO>>

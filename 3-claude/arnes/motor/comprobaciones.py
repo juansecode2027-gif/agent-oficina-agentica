@@ -1151,6 +1151,178 @@ def plan_con_secciones(ctx: Contexto) -> Veredicto:
                      ("lider-devops",) if faltan else ())
 
 
+# ---------- DevOps (A101): el kit de operación que el Ingeniero de plataforma entrega al proyecto ----------
+# Los flujos se leen por su forma, sin interpretar YAML (la oficina no instala PyYAML): trabajos a dos espacios bajo `jobs:`,
+# pasos que empiezan con `- `. Alcanza para la forma de las plantillas y para la de casi cualquier flujo escrito a mano.
+PUBLICA_EN_PRODUCCION = re.compile(r"(?:desplegar|aplicar-migraciones)\.sh[^\n]*--entorno[ =]+produccion|\bvercel\b[^\n]*\s--prod\b")
+MARCADOR = re.compile(r"<<(?:[^<>\s]|[^<>\s][^<>\n]{0,58}[^<>\s])>>")   # `<<URL_PRODUCCION>>`; un heredoc (`<<EOF`) no cierra con `>>`
+CLAVES_PARAMETROS = ("version", "proyecto", "plataforma", "entornos", "recorridos_criticos", "respaldos", "vuelta_atras",
+                     "vigilancia", "alertas", "aprobacion", "secretos")
+PARAMETROS = "ops/parametros.yaml"
+
+
+def _trabajos(texto: str) -> dict[str, str]:
+    """Nombre → bloque de cada trabajo del flujo (las líneas a dos espacios bajo `jobs:`)."""
+    m = re.search(r"^jobs\s*:\s*$", texto, re.M)
+    if not m:
+        return {}
+    cuerpo = re.split(r"^\S", texto[m.end():], maxsplit=1, flags=re.M)[0]
+    partes = re.split(r"^  ([A-Za-z0-9_-]+)\s*:\s*(?:#.*)?$", cuerpo, flags=re.M)
+    return {partes[i]: partes[i + 1] for i in range(1, len(partes) - 1, 2)}
+
+
+def _necesita(bloque: str) -> list[str]:
+    """Los trabajos de `needs:`, en sus tres formas: `needs: a`, `needs: [a, b]` y la lista con guiones."""
+    m = re.search(r"^    needs\s*:[ \t]*([^\n#]*)", bloque, re.M)
+    if not m:
+        return []
+    linea = m.group(1).strip()
+    if linea:
+        return [n.strip(" '\"") for n in linea.strip("[]").split(",") if n.strip(" '\"")]
+    resto = bloque[m.end():]
+    return re.findall(r"^\s{6,}-\s*['\"]?([A-Za-z0-9_-]+)", re.split(r"^    \S", resto, maxsplit=1, flags=re.M)[0], re.M)
+
+
+def _antecesores(trabajos: dict[str, str], nombre: str) -> set[str]:
+    vistos: set[str] = set()
+    pendientes = list(_necesita(trabajos.get(nombre, "")))
+    while pendientes:
+        n = pendientes.pop()
+        if n not in vistos and n in trabajos:
+            vistos.add(n)
+            pendientes.extend(_necesita(trabajos[n]))
+    return vistos
+
+
+def _pasos(bloque: str) -> list[str]:
+    return re.split(r"^\s*- (?=[A-Za-z_-]+\s*:)", bloque, flags=re.M)[1:]
+
+
+def _publican_en_produccion(ctx: Contexto) -> list[tuple[str, str, dict[str, str]]]:
+    """(flujo, trabajo, todos los trabajos) por cada trabajo de un flujo tocado que publica o migra en producción.
+    Volver atrás no cuenta como publicar: es lo que se hace cuando la publicación falla."""
+    out = []
+    for r in _flujos_tocados(ctx):
+        trabajos = _trabajos(_leer(ctx, r))
+        for nombre, bloque in trabajos.items():
+            if any(PUBLICA_EN_PRODUCCION.search(l) and "--volver-atras" not in l for l in bloque.splitlines()):
+                out.append((r, nombre, trabajos))
+    return out
+
+
+def produccion_con_ensayo(ctx: Contexto) -> Veredicto:
+    """OP1: cada trabajo que publica en producción corre en el entorno `produccion` de GitHub (el que exige la aprobación de
+    Juanse) y depende, por sus `needs`, de un trabajo que ensaya la vuelta atrás (`--version-anterior`) y la verifica."""
+    publican = _publican_en_produccion(ctx)
+    if not publican:
+        return Veredicto(True, "ningún flujo tocado publica en producción")
+    malos = []
+    for r, nombre, trabajos in publican:
+        if not re.search(r"^    environment\s*:\s*(?:name\s*:\s*)?['\"]?produccion\b|^      name\s*:\s*['\"]?produccion\b", trabajos[nombre], re.M):
+            malos.append(f"{r} › {nombre}: no corre en el entorno `produccion` (sin él nadie aprueba)")
+        if not any("--version-anterior" in trabajos[a] and "verificar-salud" in trabajos[a] for a in _antecesores(trabajos, nombre)):
+            malos.append(f"{r} › {nombre}: no depende de un ensayo verificado de la vuelta atrás (`--version-anterior` + `verificar-salud`)")
+    return Veredicto(not malos, "; ".join(malos[:6]) if malos else
+                     f"los {len(publican)} trabajo(s) que publican en producción piden aprobación y esperan el ensayo del mismo commit")
+
+
+def produccion_verificada_y_reversible(ctx: Contexto) -> Veredicto:
+    """OP2: cada trabajo que publica en producción verifica después de publicar y tiene un paso `--volver-atras` que corre
+    solo si algo falla (`if:` con `failure()`)."""
+    publican = _publican_en_produccion(ctx)
+    if not publican:
+        return Veredicto(True, "ningún flujo tocado publica en producción")
+    malos = []
+    for r, nombre, trabajos in publican:
+        pasos = _pasos(trabajos[nombre])
+        if not any("verificar-salud" in p for p in pasos):
+            malos.append(f"{r} › {nombre}: no verifica después de publicar")
+        if not any("--volver-atras" in p and re.search(r"^\s*if\s*:[^\n]*failure\(\)", p, re.M) for p in pasos):
+            malos.append(f"{r} › {nombre}: no vuelve atrás sola si falla (falta un paso `--volver-atras` con `if: failure()`)")
+    return Veredicto(not malos, "; ".join(malos[:6]) if malos else
+                     f"los {len(publican)} trabajo(s) que publican en producción verifican y vuelven atrás solos si falla")
+
+
+def una_alerta_por_problema(ctx: Contexto) -> Veredicto:
+    """OP3: un flujo programado (`schedule:`) declara `concurrency:` para que dos vigilancias no se pisen, y todo archivo que
+    abre issues busca antes uno abierto (`gh issue list`): un issue por problema, no uno por cada revisión."""
+    tocados = [r for r in _vivos(ctx) if FLUJO.match(r) or (r.startswith("ops/") and r.endswith(".sh"))]
+    malos, revisados = [], 0
+    for r in tocados:
+        texto = _leer(ctx, r)
+        if FLUJO.match(r) and re.search(r"^\s*schedule\s*:", texto, re.M):
+            revisados += 1
+            if not re.search(r"^concurrency\s*:", texto, re.M):
+                malos.append(f"{r}: es programado y no declara `concurrency:`")
+        if "gh issue create" in texto:
+            revisados += 1
+            if "gh issue list" not in texto:
+                malos.append(f"{r}: abre issues sin buscar antes uno abierto (`gh issue list`)")
+    if not revisados:
+        return Veredicto(True, "ningún archivo tocado vigila ni abre issues")
+    return Veredicto(not malos, "; ".join(malos[:6]) if malos else "la vigilancia no se pisa y abre un solo issue por problema")
+
+
+def _kit_tocado(ctx: Contexto) -> list[str]:
+    return [r for r in _vivos(ctx) if FLUJO.match(r) or r.startswith("ops/")]
+
+
+def parametros_completos(ctx: Contexto) -> Veredicto:
+    """OP4: si se tocó el kit, existe `ops/parametros.yaml` con sus claves de primer nivel, y en lo tocado del kit no quedó
+    ningún marcador `<<...>>` de las plantillas sin reemplazar."""
+    kit = _kit_tocado(ctx)
+    if not kit:
+        return Veredicto(True, "no se tocó el kit de operación")
+    partes = []
+    f = ctx.copia.ruta / PARAMETROS
+    if not f.is_file():
+        partes.append(f"falta `{PARAMETROS}`: es la fuente de lo que el kit adapta")
+    else:
+        claves = set(re.findall(r"^([a-z_]+)\s*:", f.read_text(encoding="utf-8", errors="replace"), re.M))
+        faltan = [c for c in CLAVES_PARAMETROS if c not in claves]
+        if faltan:
+            partes.append(f"a `{PARAMETROS}` le faltan: {_lista(faltan)}")
+    con_marcador = sorted({r for r in kit + ([PARAMETROS] if f.is_file() else []) if MARCADOR.search(_leer(ctx, r))})
+    if con_marcador:
+        partes.append(f"quedan marcadores `<<...>>` sin reemplazar en: {_lista(con_marcador)}")
+    return Veredicto(not partes, "; ".join(partes) if partes else
+                     f"`{PARAMETROS}` está completo y los {len(kit)} archivo(s) del kit tocados no tienen marcadores")
+
+
+def _bash_dice_error(texto: str) -> str | None:
+    """`bash -n` sobre el texto, si hay bash: solo cuenta un error de sintaxis (un bash que no arranca no es culpa del script)."""
+    if not shutil.which("bash"):
+        return None
+    try:
+        r = subprocess.run(["bash", "-n"], input=texto, capture_output=True, text=True, timeout=15, encoding="utf-8", errors="replace")
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return r.stderr.strip().splitlines()[0] if r.returncode != 0 and "syntax error" in r.stderr else None
+
+
+def scripts_con_ensayo(ctx: Contexto) -> Veredicto:
+    """OP5: cada `ops/*.sh` tocado se detiene ante el primer error (`set -euo pipefail`), tiene modo ensayo (`--ensayo`)
+    y, si hay bash, no tiene errores de sintaxis."""
+    scripts = [r for r in _vivos(ctx) if re.match(r"^ops/[^/]+\.sh$", r)]
+    if not scripts:
+        return Veredicto(True, "no se tocó ningún script del kit")
+    malos = []
+    # con `core.autocrlf` en true o input, Git guarda LF al hacer el commit aunque el archivo en disco tenga CRLF (Windows)
+    git_normaliza = _git(ctx.copia.ruta, "config", "--get", "core.autocrlf", check=False).stdout.strip().lower() in ("true", "input")
+    for r in scripts:
+        texto = _leer(ctx, r)
+        if not git_normaliza and b"\r\n" in (ctx.copia.ruta / r).read_bytes():
+            malos.append(f"{r}: termina sus líneas con CRLF (bash en Linux no lo corre)")
+        if not re.search(r"^\s*set -euo pipefail\b", texto, re.M):
+            malos.append(f"{r}: sin `set -euo pipefail`")
+        if "--ensayo" not in texto:
+            malos.append(f"{r}: sin modo `--ensayo`")
+        error = _bash_dice_error(texto)
+        if error:
+            malos.append(f"{r}: bash dice «{error[:120]}»")
+    return Veredicto(not malos, "; ".join(malos[:6]) if malos else f"los {len(scripts)} script(s) del kit paran ante un error y tienen modo ensayo")
+
+
 COMPROBACIONES: dict[str, Callable[[Contexto], Veredicto]] = {
     "E3": pruebas, "B2": pruebas,
     "E5": rutas_del_dueno, "B3": rutas_del_dueno,
@@ -1181,6 +1353,9 @@ COMPROBACIONES: dict[str, Callable[[Contexto], Veredicto]] = {
     # DevOps (A98): rúbrica `revision` del piso devops-cloud; prefijos de dos letras porque las 26 sueltas ya tienen dueño
     "CF1": secretos, "CF2": env_ignorado, "CF3": env_example_completo, "CF4": configuracion_legible, "CF5": flujos_con_permisos,
     "CF6": acciones_con_version, "PD1": plan_con_secciones, "GD1": rutas_del_dueno, "GD2": antes_y_despues,
+    # DevOps (A101): el kit de operación
+    "OP1": produccion_con_ensayo, "OP2": produccion_verificada_y_reversible, "OP3": una_alerta_por_problema,
+    "OP4": parametros_completos, "OP5": scripts_con_ensayo,
 }
 
 
