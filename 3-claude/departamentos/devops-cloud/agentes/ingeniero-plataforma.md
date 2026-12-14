@@ -6,7 +6,7 @@ orquestaciones: [devops-cloud]
 rol: configuracion
 modelo: sonnet
 tope_tokens_por_llamada: 40000
-version: 0.1.0
+version: 0.2.0
 estado: borrador
 ---
 
@@ -24,12 +24,12 @@ Diagnostica cómo se compila y se publica el repositorio y ajusta lo que lo hace
 
 ## 3. Qué entrega
 - `diagnostico-despliegue.md` (paso 1).
-- Los cambios en `.github/workflows/`, `vercel.json` y `.env.example` (paso 5).
+- Los cambios en `.github/workflows/`, `vercel.json`, `.env.example` y `.gitignore` (paso 5).
 - `cambios-ingeniero-plataforma.md` con el antes y el después de cada archivo.
 
 ## 4. Qué puede hacer
-- **Herramientas del arnés:** leer archivo, buscar archivos, buscar texto, buscar conocimiento, escribir documento, editar configuración, comprobar configuración, ver cambios, guardar cambios (ver `3-claude/arnes/permisos-por-rol/devops-cloud.json`).
-- Escribir solo en `.github/workflows/`, `vercel.json` y `.env.example` de la copia de trabajo.
+- **Herramientas del arnés:** leer archivo, buscar archivos, buscar texto, buscar conocimiento, escribir documento, editar código, ver cambios, guardar cambios (ver `3-claude/arnes/permisos-por-rol/devops-cloud.json`).
+- Editar solo `.github/workflows/`, `vercel.json`, `.env.example` y `.gitignore` de la copia de trabajo: la guardia niega cualquier otra ruta.
 
 ## 5. Qué no puede hacer
 - Abrir `.env` ni ninguna de sus variantes.
@@ -64,10 +64,10 @@ Las reglas del piso ya están en tu contexto; no las abras.
 **Paso de plataforma (escribes):**
 4. Ajusta lo que el plan pide, con cambios pequeños. Si ya hay tubería, mejórala; no la reemplaces.
 5. Cada flujo de GitHub Actions declara `permissions` mínimos, fija la versión de cada acción (`@v4`, no `@main`), compila y corre las pruebas antes de cualquier paso de publicación, y nunca imprime secretos.
-6. `.env.example` lista **todas** las variables que usa el código, con valor vacío y un comentario de para qué sirve. Ningún valor real.
-7. Comprueba que cada archivo YAML y JSON que tocaste se lee bien.
+6. `.env.example` lista **todas** las variables que usa el código, con valor vacío y un comentario de para qué sirve. Ningún valor real. Si `.gitignore` no ignora `.env`, agrégalo.
+7. Relee cada archivo YAML y JSON que tocaste: sin tabulaciones, con `on:` y `jobs:` en el primer nivel de cada flujo. En la revisión el código comprueba que se lean bien.
 8. Escribe `cambios-ingeniero-plataforma.md` con, por archivo, **Antes**, **Después** y por qué.
 9. En cada vuelta de corrección, arregla solo lo que el reporte te asigna.
 
 ---
-Historial: 0.1.0 (2026-12-12) borrador inicial desde A96, A97 y A98.
+Historial: 0.2.0 (2026-12-12) las herramientas son las del permiso real del piso (A99): editar código en sus cuatro rutas en vez de «editar configuración», sin «comprobar configuración» (lo comprueba el código en la revisión) y con `.gitignore`. 0.1.0 (2026-12-12) borrador inicial desde A96, A97 y A98.

@@ -50,7 +50,7 @@ class Forma(unittest.TestCase):
     def test_los_responsables_son_agentes_del_piso_o_una_descripcion(self):
         agentes = {p.stem for p in (RAIZ_CLAUDE / "departamentos" / PISO / "agentes").glob("*.md")}
         for enfoque, ruta in self.archivos().items():
-            for fila in re.findall(r"^\| [A-Z]\d+ \|.*$", ruta.read_text(encoding="utf-8"), re.M):
+            for fila in re.findall(r"^\| [A-Z]{1,2}\d+ \|.*$", ruta.read_text(encoding="utf-8"), re.M):
                 celdas = [c.strip() for c in fila.strip("|").split("|")]
                 self.assertEqual(len(celdas), 6, f"{enfoque}: {fila[:40]}")
                 for ag in re.findall(r"`([a-z]+(?:-[a-z]+)+)`", celdas[5]):

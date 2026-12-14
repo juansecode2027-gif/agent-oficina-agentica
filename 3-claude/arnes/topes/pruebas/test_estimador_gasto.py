@@ -125,7 +125,7 @@ class TablaPorDepartamento(unittest.TestCase):
 
     def test_los_cinco_departamentos_tienen_sus_agentes_y_modelos(self):
         cuenta = {p: (len(E.agentes(piso=p)), sum(1 for a in E.agentes(piso=p) if a["modelo"] == "opus")) for p in E.PISOS}
-        self.assertEqual(cuenta, {"ai-engineering": (12, 3), "frontend-ux": (7, 1), "backend-apis": (8, 3), "datos-sql": (5, 3), "recepcion-triaje": (4, 1)})
+        self.assertEqual(cuenta, {"ai-engineering": (12, 3), "frontend-ux": (7, 1), "backend-apis": (8, 3), "datos-sql": (5, 3), "recepcion-triaje": (4, 1), "devops-cloud": (4, 2)})
 
     def test_sin_corridas_costo_y_latencia_salen_de_la_prueba_de_humo_y_el_acierto_sin_datos(self):
         f = self.fila(E.tabla_modelos(piso="frontend-ux", historial=self.hist), "ingeniero-componentes")

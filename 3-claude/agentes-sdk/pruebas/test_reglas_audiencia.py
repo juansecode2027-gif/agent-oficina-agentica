@@ -120,7 +120,7 @@ class ElEncabezadoDeVersionNoLlegaAlAgente(Base):
                 self.assertTrue(reglas.startswith("# Reglas del piso"), f"{piso}/{perfil.id}: {reglas[:60]!r}")
                 self.assertNotIn("id: reglas", sistema, f"{piso}/{perfil.id}")
                 vistos += 1
-        self.assertEqual(vistos, 36)   # los 5 pisos con permisos
+        self.assertEqual(vistos, 40)   # los 6 pisos con permisos
 
 
 class ElEncabezadoDeLosCompartidosNoLlegaAlAgente(Base):
@@ -141,7 +141,7 @@ class ElEncabezadoDeLosCompartidosNoLlegaAlAgente(Base):
                     self.assertTrue(cuerpo.startswith("# "), f"{perfil.id}: {cuerpo[:50]!r}")
                     self.assertNotRegex(cuerpo, r"(?m)^version: ")
                     vistos.add(encabezado)
-        self.assertEqual(len(vistos), 4, vistos)
+        self.assertEqual(len(vistos), 5, vistos)   # con montaje-inicial.md del Líder DevOps (A99)
 
 
 class EnElPromptDelAgente(Base):

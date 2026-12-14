@@ -6,7 +6,7 @@ orquestaciones: [devops-cloud, devops-cloud/incidentes]
 rol: lider
 modelo: opus
 tope_tokens_por_llamada: 40000
-version: 0.1.0
+version: 0.2.0
 estado: borrador
 ---
 
@@ -62,7 +62,7 @@ Las reglas del piso ya están en tu contexto; no las abras.
 3. Las migraciones van antes que el código que las necesita, y nunca una que borra datos en la misma publicación que el código que deja de usarlos.
 4. Si el Revisor devuelve el plan, corrige solo lo que señala y confirma cada punto.
 5. Escribe `resumen-aprobacion.md`: qué se publica, qué cambió en la configuración, migraciones (marcando las que borran o cambian datos), lo que dijo el Revisor, los comandos que correrá Juanse en orden y los riesgos.
-6. En incidentes, comprueba que el diagnóstico cita registros concretos y que la propuesta trae el comando exacto o el piso responsable. Si no, devuélvelo con lo que falta.
+6. En incidentes, comprueba que el diagnóstico cita registros concretos y que la propuesta trae el comando exacto o el piso responsable. Si falta algo, no lo completes tú: dilo al principio de `resumen-aprobacion.md` como **falta evidencia**, para que Juanse lo rechace y vuelva al Diagnosticador.
 
 ---
-Historial: 0.1.0 (2026-12-12) borrador inicial desde A96, A97 y A98.
+Historial: 0.2.0 (2026-12-12) las herramientas son las del permiso real del piso (A99): en incidentes marca la falta de evidencia en su resumen en vez de devolver el diagnóstico (el grafo no tiene ese loop). 0.1.0 (2026-12-12) borrador inicial desde A96, A97 y A98.

@@ -32,7 +32,7 @@ Por el arnés del proyecto: la copia de trabajo, la ficha de ruta y el resumen a
 2. **Preguntas.** El Líder junta lo que el repositorio no dice (dominio, entornos, plataforma si no es Vercel) en una sola pregunta para Juanse.
 3. **Respuestas.** Juanse responde; se pausa solo la parte que depende de la respuesta.
 4. **Plan.** El Líder escribe `plan-despliegue.md`: si es la primera vez, la lista de montaje inicial; el orden de migraciones y código; los comandos exactos de los scripts en pruebas y en producción; el ensayo de la vuelta atrás y cómo revertir las migraciones.
-5. **Plataforma.** El Ingeniero de plataforma ajusta la tubería (`.github/workflows/`), la configuración de la plataforma (`vercel.json`) y la lista de nombres (`.env.example`), y lo explica en `cambios-ingeniero-plataforma.md`.
+5. **Plataforma.** El Ingeniero de plataforma ajusta la tubería (`.github/workflows/`), la configuración de la plataforma (`vercel.json`), la lista de nombres (`.env.example`) y que Git ignore `.env` (`.gitignore`), y lo explica en `cambios-ingeniero-plataforma.md`.
 6. **Revisión.** El Revisor de despliegue califica el plan y los cambios con `rubricas/revision.md` y escribe `reporte-revision.md`.
 7. **Resumen.** El Líder escribe `resumen-aprobacion.md` con los comandos exactos que correrá Juanse.
 8. **Aprobación.** Juanse aprueba el plan.

@@ -73,10 +73,15 @@ def _como_windows(ruta: str) -> list[str]:
     return [x.split(":")[0].rstrip(" .").casefold() for x in posixpath.normpath(ruta.replace("\\", "/")).split("/")]
 
 
+ENV_EJEMPLO = ".env.example"   # la lista de nombres de variables, sin valores (A97): la única variante que sí se lee y se escribe
+
+
 def prohibida(ruta: str) -> bool:
-    """¿Es un `.env` (o `.env.algo`) o algo dentro de `.git`? Nadie los lee ni los escribe, se escriban como se escriban."""
+    """¿Es un `.env` (o `.env.algo`) o algo dentro de `.git`? Nadie los lee ni los escribe, se escriban como se escriban.
+    La excepción es exactamente `.env.example` (A99): solo lleva nombres; que no traiga valores lo comprueban la rúbrica y la revisión."""
     partes = _como_windows(ruta)
-    return partes[-1] == ".env" or partes[-1].startswith(".env.") or ".git" in partes
+    nombre = partes[-1]
+    return (nombre == ".env" or (nombre.startswith(".env.") and nombre != ENV_EJEMPLO)) or ".git" in partes
 
 
 def protegida(ruta: str) -> bool:

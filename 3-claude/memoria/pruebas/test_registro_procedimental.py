@@ -209,7 +209,7 @@ class ReglasYPermisos(PisoCompleto):
     def test_en_el_repositorio_real_estan_los_siete_pisos_y_todo_lleva_numero(self):
         inv = R.inventario(REAL)
         self.assertEqual(sum(1 for v in inv.values() if v["tipo"] == "reglas"), 7)
-        self.assertEqual(sum(1 for v in inv.values() if v["tipo"] == "permisos"), 5)   # Marketing y DevOps todavía no tienen
+        self.assertEqual(sum(1 for v in inv.values() if v["tipo"] == "permisos"), 6)   # Marketing todavía no tiene
         self.assertEqual(sorted(k for k, v in inv.items() if v["tipo"] == "compartido"), [
             "compartido:backend-apis/frontera-con-datos", "compartido:devops-cloud/montaje-inicial", "compartido:recepcion-triaje/encargo",
             "compartido:recepcion-triaje/ficha-de-ruta", "compartido:recepcion-triaje/pisos-disponibles"])   # sin los marcadores de carpeta vacía

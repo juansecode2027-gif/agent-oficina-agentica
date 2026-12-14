@@ -2822,15 +2822,17 @@
      "calidad_delta": null,
      "n_casos": null
     },
-    "puede_editar": null,
+    "puede_editar": false,
     "ficha": {
-     "version": "0.1.0",
+     "version": "0.2.0",
      "estado": "borrador",
      "aprobacion": "sin aprobar",
-     "caracteres": 2853,
-     "uso_limite_sistema": 0.119
+     "caracteres": 3077,
+     "uso_limite_sistema": 0.128
     },
-    "pasos": [],
+    "pasos": [
+     "diagnostico"
+    ],
     "gasto": {
      "corridas": 0,
      "tokens": null,
@@ -2857,59 +2859,8 @@
     }
    },
    {
-    "id": "ingeniero-plataforma",
-    "numero": 2,
-    "nombre": "Ingeniero de plataforma",
-    "rol": "configuracion",
-    "tipo_rol": "constructor",
-    "departamento": {
-     "id": "devops-cloud",
-     "nombre": "DevOps y LLMOps de producción"
-    },
-    "modelo": "sonnet",
-    "modelo_router": "sonnet",
-    "modelo_evidencia": {
-     "estado": "por-regla",
-     "calidad_delta": null,
-     "n_casos": null
-    },
-    "puede_editar": null,
-    "ficha": {
-     "version": "0.1.0",
-     "estado": "borrador",
-     "aprobacion": "sin aprobar",
-     "caracteres": 3761,
-     "uso_limite_sistema": 0.157
-    },
-    "pasos": [],
-    "gasto": {
-     "corridas": 0,
-     "tokens": null,
-     "tokens_mediana_corrida": null,
-     "usd_mediana_corrida": null,
-     "porcentaje": null
-    },
-    "calidad": {
-     "devoluciones": null,
-     "tasa_devolucion": null,
-     "fuentes_citadas": null,
-     "fuentes_falsas": null
-    },
-    "topes": {
-     "tokens_max_paso": null,
-     "uso_tope_paso": null,
-     "turnos_max": null,
-     "uso_turnos": null
-    },
-    "ruta": {
-     "route": "agentes",
-     "departamento": "devops-cloud",
-     "agente": "ingeniero-plataforma"
-    }
-   },
-   {
     "id": "lider-devops",
-    "numero": 3,
+    "numero": 2,
     "nombre": "Líder DevOps",
     "rol": "lider",
     "tipo_rol": "lider",
@@ -2924,15 +2875,19 @@
      "calidad_delta": null,
      "n_casos": null
     },
-    "puede_editar": null,
+    "puede_editar": false,
     "ficha": {
-     "version": "0.1.0",
+     "version": "0.2.0",
      "estado": "borrador",
      "aprobacion": "sin aprobar",
-     "caracteres": 3882,
-     "uso_limite_sistema": 0.162
+     "caracteres": 4204,
+     "uso_limite_sistema": 0.175
     },
-    "pasos": [],
+    "pasos": [
+     "resumen",
+     "preguntas",
+     "plan"
+    ],
     "gasto": {
      "corridas": 0,
      "tokens": null,
@@ -2959,11 +2914,65 @@
     }
    },
    {
+    "id": "ingeniero-plataforma",
+    "numero": 3,
+    "nombre": "Ingeniero de plataforma",
+    "rol": "configuracion",
+    "tipo_rol": "constructor",
+    "departamento": {
+     "id": "devops-cloud",
+     "nombre": "DevOps y LLMOps de producción"
+    },
+    "modelo": "sonnet",
+    "modelo_router": "sonnet",
+    "modelo_evidencia": {
+     "estado": "por-regla",
+     "calidad_delta": null,
+     "n_casos": null
+    },
+    "puede_editar": true,
+    "ficha": {
+     "version": "0.2.0",
+     "estado": "borrador",
+     "aprobacion": "sin aprobar",
+     "caracteres": 4174,
+     "uso_limite_sistema": 0.174
+    },
+    "pasos": [
+     "diagnostico",
+     "plataforma"
+    ],
+    "gasto": {
+     "corridas": 0,
+     "tokens": null,
+     "tokens_mediana_corrida": null,
+     "usd_mediana_corrida": null,
+     "porcentaje": null
+    },
+    "calidad": {
+     "devoluciones": null,
+     "tasa_devolucion": null,
+     "fuentes_citadas": null,
+     "fuentes_falsas": null
+    },
+    "topes": {
+     "tokens_max_paso": null,
+     "uso_tope_paso": null,
+     "turnos_max": null,
+     "uso_turnos": null
+    },
+    "ruta": {
+     "route": "agentes",
+     "departamento": "devops-cloud",
+     "agente": "ingeniero-plataforma"
+    }
+   },
+   {
     "id": "revisor-despliegue",
     "numero": 4,
     "nombre": "Revisor de despliegue",
     "rol": "solo-lectura",
-    "tipo_rol": "constructor",
+    "tipo_rol": "revisor",
     "departamento": {
      "id": "devops-cloud",
      "nombre": "DevOps y LLMOps de producción"
@@ -2975,15 +2984,17 @@
      "calidad_delta": null,
      "n_casos": null
     },
-    "puede_editar": null,
+    "puede_editar": false,
     "ficha": {
-     "version": "0.1.0",
+     "version": "0.2.0",
      "estado": "borrador",
      "aprobacion": "sin aprobar",
-     "caracteres": 2979,
-     "uso_limite_sistema": 0.124
+     "caracteres": 3166,
+     "uso_limite_sistema": 0.132
     },
-    "pasos": [],
+    "pasos": [
+     "revision"
+    ],
     "gasto": {
      "corridas": 0,
      "tokens": null,
@@ -3129,8 +3140,8 @@
      "redactor-encargo",
      "revisor-ruta",
      "diagnosticador-incidentes",
-     "ingeniero-plataforma",
      "lider-devops",
+     "ingeniero-plataforma",
      "revisor-despliegue"
     ]
    },

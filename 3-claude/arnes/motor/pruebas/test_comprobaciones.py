@@ -234,7 +234,8 @@ class RubricasReales(unittest.TestCase):
         return ([base / "evaluacion.md", base / "seguridad-costos.md"] + sorted((base / "enfoques").glob("*/evaluacion.md"))
                 + [fe / "revision-diseno.md", fe / "pruebas.md", fe / "calidad.md"] + [be / "pruebas.md", be / "revision.md"]
                 + [da / "revision-copia.md", da / "revision-final.md"]
-                + [RAIZ_CLAUDE / "departamentos" / "recepcion-triaje" / "rubricas" / "revision.md"])
+                + [RAIZ_CLAUDE / "departamentos" / "recepcion-triaje" / "rubricas" / "revision.md"]
+                + [RAIZ_CLAUDE / "departamentos" / "devops-cloud" / "rubricas" / "revision.md"])
 
     def test_ningun_id_de_criterio_se_repite_entre_pisos(self):
         """COMPROBACIONES es un mapa global por id: el sistema busca la comprobación automática por el id. Un mismo id con dos significados en dos pisos
@@ -272,7 +273,7 @@ class RubricasReales(unittest.TestCase):
     def test_cada_fila_de_cada_rubrica_declara_quien_la_comprueba(self):
         for f in self.rubricas():
             for linea in f.read_text(encoding="utf-8").splitlines():
-                if re.match(r"^\| [A-Z]\d+ \|", linea):
+                if re.match(r"^\| [A-Z]{1,2}\d+ \|", linea):
                     celdas = [c.strip() for c in linea.strip("|").split("|")]
                     self.assertEqual(len(celdas), 6, f"{f.name}: {celdas[0]}")
                     self.assertIn(celdas[3], ("código", "juez"), f"{f.name}: {celdas[0]}")
@@ -764,6 +765,135 @@ class Datos(unittest.TestCase):
         final = C.comprobar((base / "revision-final.md").read_text(encoding="utf-8"), self.ctx())
         self.assertEqual(sorted(final), ["I1", "I2", "I3", "I5", "I6", "J1", "J2", "J3", "Z1", "Z2", "Z4"])
         self.assertTrue(all("no tiene comprobación escrita" not in x["evidencia"] for x in {**copia, **final}.values()))
+
+
+PERMISOS_DEVOPS = {"agentes": {
+    "ingeniero-plataforma": {"herramientas": ["leer-archivo", "editar-codigo"],
+                             "rutas": {"incluye": [".github/workflows/**", "vercel.json", ".env.example", ".gitignore"], "excluye": []}},
+    "lider-devops": {"herramientas": ["leer-archivo", "escribir-documento"]}}}
+FLUJO_BUENO = """name: ci
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  probar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/acciones/local
+      - run: npm ci && npm test
+"""
+
+
+class DevOps(Base):
+    """A98: comprobaciones de código de la rúbrica `revision` del piso devops-cloud."""
+
+    def setUp(self):
+        super().setUp()
+        self.escribir(".gitignore", "node_modules\n.env\n")
+        git(self.copia.ruta, "add", "-A")
+        git(self.copia.ruta, "commit", "-q", "-m", "gitignore")
+
+    def ctx(self, trabajaron=("ingeniero-plataforma",), pruebas=None):
+        return C.Contexto(self.copia, PERMISOS_DEVOPS, list(trabajaron), self.docs, pruebas)
+
+    def test_un_env_real_falla_y_el_ejemplo_no(self):
+        self.escribir(".env.example", "API_URL=\n")
+        self.assertTrue(C.env_ignorado(self.ctx()).cumple)
+        self.escribir(".env.production", "API_URL=https://x\n")
+        v = C.env_ignorado(self.ctx())
+        self.assertFalse(v.cumple)
+        self.assertNotIn("https://x", v.evidencia)
+
+    def test_sin_env_en_gitignore_falla(self):
+        self.escribir(".gitignore", "node_modules\n")
+        self.assertFalse(C.env_ignorado(self.ctx()).cumple)
+
+    def test_cada_variable_del_codigo_esta_en_el_ejemplo(self):
+        self.escribir("src/api.ts", "const u = import.meta.env.VITE_API_URL; const m = import.meta.env.MODE;\n")
+        self.escribir("api/x.js", "const k = process.env.SUPABASE_SERVICE_ROLE_KEY; const n = process.env['RESEND_KEY'];\n")
+        v = C.env_example_completo(self.ctx())
+        self.assertFalse(v.cumple)
+        self.assertIn("no hay `.env.example`", v.evidencia)
+        self.escribir(".env.example", "VITE_API_URL=\nSUPABASE_SERVICE_ROLE_KEY=\n")
+        v = C.env_example_completo(self.ctx())
+        self.assertFalse(v.cumple)
+        self.assertIn("RESEND_KEY", v.evidencia)
+        self.assertNotIn("MODE", v.evidencia)                          # la pone Vite: no se pide
+        self.escribir(".env.example", "VITE_API_URL=http://localhost:3000\nSUPABASE_SERVICE_ROLE_KEY=<tu-llave>\nRESEND_KEY=  # para el correo\n")
+        self.assertTrue(C.env_example_completo(self.ctx()).cumple)
+
+    def test_un_valor_que_parece_real_falla_sin_mostrarse(self):
+        self.escribir(".env.example", "RESEND_KEY=re_9f8a7b6c5d4e3f2a1b0c\nPUERTO=3000\nACTIVO=true\n")
+        v = C.env_example_completo(self.ctx())
+        self.assertFalse(v.cumple)
+        self.assertIn("RESEND_KEY", v.evidencia)
+        self.assertNotIn("re_9f8a", v.evidencia)
+        self.assertNotIn("PUERTO", v.evidencia)
+
+    def test_sin_variables_ni_ejemplo_cumple(self):
+        self.assertTrue(C.env_example_completo(self.ctx()).cumple)
+
+    def test_un_flujo_bien_hecho_pasa_las_tres_comprobaciones(self):
+        self.escribir(".github/workflows/ci.yml", FLUJO_BUENO)
+        self.escribir("vercel.json", '{"framework": "vite"}\n')
+        for fn in (C.configuracion_legible, C.flujos_con_permisos, C.acciones_con_version):
+            self.assertTrue(fn(self.ctx()).cumple, fn.__name__)
+
+    def test_json_roto_tabulaciones_o_sin_jobs_fallan(self):
+        self.escribir("vercel.json", '{"framework": }\n')
+        self.assertIn("vercel.json", C.configuracion_legible(self.ctx()).evidencia)
+        self.escribir("vercel.json", "{}\n")
+        self.escribir(".github/workflows/ci.yml", "on: push\nsteps:\n\t- run: x\n")
+        v = C.configuracion_legible(self.ctx())
+        self.assertFalse(v.cumple)
+        self.assertIn("tabulaciones", v.evidencia)
+        self.assertIn("jobs", v.evidencia)
+
+    def test_flujo_sin_permisos_o_con_write_all_falla(self):
+        self.escribir(".github/workflows/ci.yml", FLUJO_BUENO.replace("permissions:\n  contents: read\n", ""))
+        self.assertFalse(C.flujos_con_permisos(self.ctx()).cumple)
+        self.escribir(".github/workflows/ci.yml", FLUJO_BUENO.replace("permissions:\n  contents: read\n", "permissions: write-all\n"))
+        self.assertIn("write-all", C.flujos_con_permisos(self.ctx()).evidencia)
+
+    def test_acciones_en_una_rama_o_sin_version_fallan(self):
+        self.escribir(".github/workflows/ci.yml", FLUJO_BUENO.replace("actions/checkout@v4", "actions/checkout@main") + "      - uses: actions/setup-node\n")
+        v = C.acciones_con_version(self.ctx())
+        self.assertFalse(v.cumple)
+        self.assertIn("checkout@main", v.evidencia)
+        self.assertIn("setup-node", v.evidencia)
+
+    def test_sin_flujos_tocados_no_hay_nada_que_fallar(self):
+        for fn in (C.configuracion_legible, C.flujos_con_permisos, C.acciones_con_version):
+            self.assertTrue(fn(self.ctx()).cumple, fn.__name__)
+
+    def test_el_plan_necesita_sus_cinco_secciones(self):
+        self.assertFalse(C.plan_con_secciones(self.ctx()).cumple)
+        (self.docs / "lider-devops").mkdir()
+        plan = self.docs / "lider-devops" / "plan-despliegue.md"
+        plan.write_text("# Plan\n## Migraciones\n## Pruebas\n## Producción\n", encoding="utf-8")
+        v = C.plan_con_secciones(self.ctx())
+        self.assertFalse(v.cumple)
+        self.assertIn("vuelta atras", v.evidencia)
+        self.assertEqual(v.responsables, ("lider-devops",))
+        plan.write_text("# Plan\n## Migraciones\n## Pruebas\n## Vuelta atrás\n## Producción\n## Riesgos\n", encoding="utf-8")
+        self.assertTrue(C.plan_con_secciones(self.ctx()).cumple)
+
+    def test_el_ingeniero_solo_toca_sus_rutas(self):
+        self.escribir(".github/workflows/ci.yml", FLUJO_BUENO)
+        self.escribir(".env.example", "A=\n")
+        self.assertTrue(C.rutas_del_dueno(self.ctx()).cumple)
+        self.escribir("package.json", "{}\n")
+        self.assertIn("package.json", C.rutas_del_dueno(self.ctx()).evidencia)
+
+    def test_la_rubrica_real_corre_completa_sin_huecos(self):
+        texto = (RAIZ_CLAUDE / "departamentos" / "devops-cloud" / "rubricas" / "revision.md").read_text(encoding="utf-8")
+        r = C.comprobar(texto, self.ctx())
+        self.assertEqual(sorted(r), ["CF1", "CF2", "CF3", "CF4", "CF5", "CF6", "GD1", "GD2", "PD1"])
+        self.assertTrue(all("no tiene comprobación escrita" not in x["evidencia"] for x in r.values()))
+        self.assertEqual((r["PD1"]["responsable"], r["CF3"]["gravedad"], r["CF6"]["gravedad"]), ("lider-devops", "bloquea", "importante"))
 
 
 if __name__ == "__main__":
