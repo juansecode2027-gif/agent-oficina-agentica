@@ -3,7 +3,7 @@ id: revision
 nombre: Configuración y plan de despliegue
 paso: revision
 revisor: revisor-despliegue
-version: 1.1.0
+version: 1.2.0
 fecha: 2026-12-12
 estado: borrador
 ---
@@ -33,6 +33,19 @@ La usa el **Revisor de despliegue** en el paso `revision`. Mira dos cosas: que l
 | CF6 | **Acciones con versión fija:** ningún `uses:` apunta a una rama (`@main`, `@master`, `@HEAD`) ni va sin versión | Leer cada flujo tocado | código | `importante` | `ingeniero-plataforma` |
 | CF7 | **Pruebas antes de publicar:** si un flujo publica, compila y corre las pruebas antes, y no imprime secretos | Leer el orden de los pasos del flujo | juez | `bloquea` | `ingeniero-plataforma` |
 
+### Kit de operación
+
+Lo que el Ingeniero de plataforma entrega al proyecto, adaptado de las plantillas del piso (decisión A101): `ops/parametros.yaml`, `ops/*.sh` y los flujos `publicar.yml`, `volver-atras.yml` y `vigilar.yml`.
+
+| Id | Qué se mira | Cómo se comprueba | Comprueba | Si falla | Responsable habitual |
+|---|---|---|---|---|---|
+| OP1 | **Producción pide aprobación y espera el ensayo:** cada trabajo que publica o migra en producción corre en el entorno `produccion` de GitHub y depende, por sus `needs`, de un trabajo que publica la versión anterior en pruebas (`--version-anterior`) y la verifica | Leer los trabajos y sus `needs` en cada flujo tocado; volver atrás no cuenta como publicar | código | `bloquea` | `ingeniero-plataforma` |
+| OP2 | **Producción se verifica y vuelve atrás sola:** el trabajo de producción corre `verificar-salud` y tiene un paso `--volver-atras` con `if:` y `failure()` | Leer los pasos del trabajo | código | `bloquea` | `ingeniero-plataforma` |
+| OP3 | **Una alerta por problema:** un flujo programado declara `concurrency:`, y todo lo que abre issues busca antes uno abierto (`gh issue list`) | Leer los flujos y los `ops/*.sh` tocados | código | `importante` | `ingeniero-plataforma` |
+| OP4 | **Parámetros completos y sin marcadores:** existe `ops/parametros.yaml` con sus claves, y no queda ningún `<<...>>` de las plantillas en lo tocado del kit | Leer las claves de primer nivel y buscar marcadores | código | `bloquea` | `ingeniero-plataforma` |
+| OP5 | **Scripts que paran ante un error y se pueden ensayar:** cada `ops/*.sh` tocado tiene `set -euo pipefail` y `--ensayo`, y bash no encuentra errores de sintaxis | Leer cada script; `bash -n` si hay bash | código | `bloquea` | `ingeniero-plataforma` |
+| OP6 | **El kit dice lo mismo que los parámetros:** la rama, las URL, las versiones, el cron, la etiqueta y los días de respaldo de los flujos coinciden con `ops/parametros.yaml`; `ops/recorridos.txt` trae los recorridos críticos que nombró Juanse; los secretos se cargan por entorno y nunca se imprimen | Comparar cada flujo con los parámetros | juez | `importante` | `ingeniero-plataforma` |
+
 ### Plan
 
 | Id | Qué se mira | Cómo se comprueba | Comprueba | Si falla | Responsable habitual |
@@ -47,7 +60,7 @@ La usa el **Revisor de despliegue** en el paso `revision`. Mira dos cosas: que l
 
 | Id | Qué se mira | Cómo se comprueba | Comprueba | Si falla | Responsable habitual |
 |---|---|---|---|---|---|
-| GD1 | **Cada cambio está en la ruta de su dueño:** solo `.github/workflows/`, `vercel.json`, `.env.example` y `.gitignore`. Por eso tampoco cambian `package.json` ni las dependencias | Los cambios contra los permisos por rol del piso | código | `bloquea` | `ingeniero-plataforma` |
+| GD1 | **Cada cambio está en la ruta de su dueño:** solo `.github/workflows/`, `ops/`, `vercel.json`, `.env.example` y `.gitignore`. Por eso tampoco cambian `package.json` ni las dependencias | Los cambios contra los permisos por rol del piso | código | `bloquea` | `ingeniero-plataforma` |
 | GD2 | **El antes y el después quedan documentados** en `cambios-ingeniero-plataforma.md` | Buscar «Antes» y «Después» | código | `importante` | `ingeniero-plataforma` |
 
 ## Qué entrega el revisor
@@ -56,5 +69,6 @@ La usa el **Revisor de despliegue** en el paso `revision`. Mira dos cosas: que l
 
 ## Historial
 
+- **1.2.0** (2026-12-12): sección «Kit de operación» con OP1 a OP6 (decisión A101): producción con aprobación y ensayo, verificación y vuelta atrás automática, una alerta por problema, parámetros sin marcadores y scripts con modo ensayo. GD1 suma `ops/`.
 - **1.1.0** (2026-12-12): los ids pasan a dos letras (`CF`, `PD`, `GD`) porque las 26 letras ya las usan otros pisos y las comprobaciones se buscan por id en toda la torre; sale G3 (dependencias), que ya cubre GD1; CF2 pide además que `.gitignore` ignore `.env`.
 - **1.0.0** (2026-12-12): primera versión (decisión A98).

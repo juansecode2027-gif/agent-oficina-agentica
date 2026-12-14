@@ -270,6 +270,31 @@ class Orquestaciones(Base):
         with self.assertRaisesRegex(ValueError, "se llaman igual"):
             cf.copiar_documentos(self.raiz / "docs", (self.issue, otro))
 
+    def test_las_plantillas_del_piso_llegan_como_entrada_y_no_a_la_copia(self):
+        falso = ClaudeCodeFalso()
+        res = self.correr_incidentes(runner=falso)
+        plantillas = Path(res["documentos"]) / "entrada" / "plantillas"
+        origen = cf.RAIZ_CLAUDE / "departamentos" / "devops-cloud" / "plantillas"
+        for rel in ("LEEME.md", "ops/parametros.yaml", ".github/workflows/publicar.yml", "ops/desplegar.sh"):
+            copiado = (plantillas / rel).read_bytes()
+            self.assertEqual(copiado, (origen / rel).read_bytes().replace(b"\r\n", b"\n"), rel)
+            self.assertNotIn(b"\r\n", copiado, rel)                         # bash en Linux no corre un script con CRLF
+        self.assertFalse((Path(res["copia"]) / "ops").exists())                # la copia es del proyecto: el kit lo adapta el Ingeniero
+        self.assertIn("Las plantillas de tu piso", falso.llamadas[0][1]["input"])
+        evento = next(e for e in res["eventos"] if e["tipo"] == "plantillas_del_piso")
+        self.assertEqual(evento["archivos"], sum(1 for f in origen.rglob("*") if f.is_file()))
+        self.assertNotIn("<<URL_PRODUCCION>>", json.dumps(res["eventos"], ensure_ascii=False))   # en la traza, cuántos y cuánto pesan
+
+    def test_un_piso_sin_plantillas_no_recibe_nada(self):
+        self.assertIsNone(cf.copiar_plantillas("backend-apis", self.raiz / "docs"))
+        self.assertFalse((self.raiz / "docs").exists())
+
+    def test_un_documento_llamado_plantillas_no_se_mezcla_con_el_kit(self):
+        (self.raiz / "docs" / "entrada").mkdir(parents=True)
+        (self.raiz / "docs" / "entrada" / "plantillas").write_text("x", encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "choca"):
+            cf.copiar_plantillas("devops-cloud", self.raiz / "docs")
+
 
 if __name__ == "__main__":
     unittest.main()

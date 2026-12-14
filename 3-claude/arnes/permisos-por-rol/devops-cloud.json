@@ -1,11 +1,11 @@
 {
   "piso": "devops-cloud",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "fecha": "2026-12-12",
   "estado": "borrador",
-  "credenciales": "Ningún agente tiene credenciales de Vercel, Supabase ni GitHub, y ninguna herramienta del catálogo se conecta a una plataforma ni a una base (A96). Publicar, migrar y volver atrás lo hacen los scripts del piso, que corre Juanse.",
+  "credenciales": "Ningún agente tiene credenciales de Vercel, Supabase ni GitHub, y ninguna herramienta del catálogo se conecta a una plataforma ni a una base (A96). Publicar, migrar y volver atrás lo hacen los flujos del kit de operación que el Ingeniero entrega al proyecto (A101): corren en GitHub Actions, con los secretos que Juanse carga por entorno y con su aprobación para producción.",
   "variables_de_entorno": "`.env.example` es la única variante de `.env` que se lee y se escribe, y solo lleva nombres (A97 y A99). Los valores los carga Juanse en la plataforma.",
-  "registros": "Los registros de los scripts (alertas, despliegues, migraciones) llegan como documentos de la corrida de incidentes: se leen con leer-archivo, sin una herramienta aparte.",
+  "registros": "Lo que pasa en producción queda en el proyecto (A100): la vigilancia abre un issue allí. A la corrida de incidentes llega el texto del issue como documento de entrada (`--documento`), y se lee con leer-archivo, sin una herramienta aparte.",
   "agentes": {
     "lider-devops": {
       "herramientas": [
@@ -32,13 +32,14 @@
       "rutas": {
         "incluye": [
           ".github/workflows/**",
+          "ops/**",
           "vercel.json",
           ".env.example",
           ".gitignore"
         ],
         "excluye": []
       },
-      "por_que": "Ajusta la tubería, la configuración de Vercel, la lista de nombres de variables y que Git ignore `.env`. No toca el código de la aplicación, ni las migraciones, ni `package.json`, ni instala nada."
+      "por_que": "Adapta el kit de operación (los flujos y `ops/`) con los parámetros del proyecto, la configuración de Vercel, la lista de nombres de variables y que Git ignore `.env`. No toca el código de la aplicación, ni las migraciones, ni `package.json`, ni instala nada."
     },
     "revisor-despliegue": {
       "herramientas": [
@@ -60,7 +61,7 @@
         "escribir-documento",
         "ver-cambios"
       ],
-      "por_que": "Lee la alerta, los registros que llegan como documentos de la corrida y el historial de Git de la copia, y escribe su diagnóstico. No cambia nada ni vuelve atrás."
+      "por_que": "Lee el issue que abrió la vigilancia (llega como documento de entrada), el kit del proyecto y el historial de Git de la copia, y escribe su diagnóstico. No cambia nada ni vuelve atrás: eso es `volver-atras.yml`, con un botón de Juanse."
     }
   }
 }

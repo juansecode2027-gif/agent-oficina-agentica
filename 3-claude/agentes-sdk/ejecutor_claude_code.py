@@ -333,6 +333,10 @@ class EjecutorClaudeCode:
             if nombres:   # A101: lo que Juanse adjuntó al encargo (por ejemplo, el texto de un issue)
                 lineas.append(f"- Juanse adjuntó al encargo estos documentos, en `{entrada.as_posix()}/` (solo lectura): "
                               + ", ".join(f"`{n}`" for n in nombres) + ". Léelos antes de empezar.")
+            plantillas = entrada / "plantillas"
+            if plantillas.is_dir():   # A101: el kit de operación del piso, que el lanzador copia en cada corrida
+                lineas.append(f"- Las plantillas de tu piso están en `{plantillas.as_posix()}/` (solo lectura; empieza por su `LEEME.md`). "
+                              "Se adaptan dentro de la copia, nunca se editan allí.")
         return lineas
 
     def _tarea(self, paso: dict, intento: int, historial: list[dict], correcciones: list[dict], rubrica: tuple | None = None,

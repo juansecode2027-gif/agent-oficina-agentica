@@ -769,7 +769,7 @@ class Datos(unittest.TestCase):
 
 PERMISOS_DEVOPS = {"agentes": {
     "ingeniero-plataforma": {"herramientas": ["leer-archivo", "editar-codigo"],
-                             "rutas": {"incluye": [".github/workflows/**", "vercel.json", ".env.example", ".gitignore"], "excluye": []}},
+                             "rutas": {"incluye": [".github/workflows/**", "ops/**", "vercel.json", ".env.example", ".gitignore"], "excluye": []}},
     "lider-devops": {"herramientas": ["leer-archivo", "escribir-documento"]}}}
 FLUJO_BUENO = """name: ci
 on:
@@ -891,9 +891,129 @@ class DevOps(Base):
     def test_la_rubrica_real_corre_completa_sin_huecos(self):
         texto = (RAIZ_CLAUDE / "departamentos" / "devops-cloud" / "rubricas" / "revision.md").read_text(encoding="utf-8")
         r = C.comprobar(texto, self.ctx())
-        self.assertEqual(sorted(r), ["CF1", "CF2", "CF3", "CF4", "CF5", "CF6", "GD1", "GD2", "PD1"])
+        self.assertEqual(sorted(r), ["CF1", "CF2", "CF3", "CF4", "CF5", "CF6", "GD1", "GD2", "OP1", "OP2", "OP3", "OP4", "OP5", "PD1"])
         self.assertTrue(all("no tiene comprobación escrita" not in x["evidencia"] for x in r.values()))
         self.assertEqual((r["PD1"]["responsable"], r["CF3"]["gravedad"], r["CF6"]["gravedad"]), ("lider-devops", "bloquea", "importante"))
+        self.assertEqual((r["OP1"]["gravedad"], r["OP3"]["gravedad"], r["OP4"]["responsable"]), ("bloquea", "importante", "ingeniero-plataforma"))
+
+
+KIT = RAIZ_CLAUDE / "departamentos" / "devops-cloud" / "plantillas"
+RELLENO = {"RAMA_PRINCIPAL": "main", "DIAS_RESPALDO": "14", "MINUTOS_MAXIMOS": "10", "INTENTOS": "2", "CRON_VIGILANCIA": "*/15 * * * *",
+           "COMANDO_INSTALAR": "npm ci", "COMANDO_COMPILAR": "npm run build", "COMANDO_PRUEBAS": "npm test", "CODIGO": "200",
+           "RUTA_CRITICA": "/precios", "URL_PRODUCCION": "https://crm.example.com", "URL_PRUEBAS": "https://pruebas.example.com"}
+
+
+class KitDeOperacion(Base):
+    """A101: comprobaciones del kit de operación sobre las plantillas reales del piso."""
+
+    def setUp(self):
+        super().setUp()
+        self.escribir(".gitignore", "node_modules\n.env\n")
+        git(self.copia.ruta, "add", "-A")
+        git(self.copia.ruta, "commit", "-q", "-m", "gitignore")
+
+    ctx = DevOps.ctx
+
+    def poner_kit(self, rellenar=True):
+        archivos = [f for f in KIT.rglob("*") if f.is_file() and f.name != "LEEME.md"]
+        self.assertGreaterEqual(len(archivos), 9)
+        for f in archivos:
+            texto = f.read_text(encoding="utf-8")
+            if rellenar:
+                texto = C.MARCADOR.sub(lambda m: RELLENO.get(m.group(0)[2:-2], "relleno"), texto)
+            destino = self.copia.ruta / f.relative_to(KIT)
+            destino.parent.mkdir(parents=True, exist_ok=True)
+            destino.write_bytes(texto.encode("utf-8"))      # con LF, como lo entrega el lanzador (`write_text` en Windows pondría CRLF)
+
+    def cambiar(self, ruta, antes, despues):
+        f = self.copia.ruta / ruta
+        texto = f.read_text(encoding="utf-8")
+        self.assertIn(antes, texto)
+        f.write_text(texto.replace(antes, despues), encoding="utf-8")
+
+    def test_el_kit_relleno_pasa_todas_sus_comprobaciones(self):
+        self.poner_kit()
+        for fn in (C.produccion_con_ensayo, C.produccion_verificada_y_reversible, C.una_alerta_por_problema, C.parametros_completos,
+                   C.scripts_con_ensayo, C.configuracion_legible, C.flujos_con_permisos, C.acciones_con_version, C.rutas_del_dueno, C.secretos):
+            v = fn(self.ctx())
+            self.assertTrue(v.cumple, f"{fn.__name__}: {v.evidencia}")
+        self.assertIn("1 trabajo(s)", C.produccion_con_ensayo(self.ctx()).evidencia)   # solo `produccion` publica allí
+
+    def test_el_kit_sin_rellenar_falla_por_sus_marcadores(self):
+        self.poner_kit(rellenar=False)
+        v = C.parametros_completos(self.ctx())
+        self.assertFalse(v.cumple)
+        self.assertIn("ops/parametros.yaml", v.evidencia)
+        self.assertIn("publicar.yml", v.evidencia)
+
+    def test_sin_parametros_o_con_claves_de_menos_falla(self):
+        self.poner_kit()
+        self.cambiar("ops/parametros.yaml", "vuelta_atras:", "volver:")
+        self.assertIn("vuelta_atras", C.parametros_completos(self.ctx()).evidencia)
+        (self.copia.ruta / "ops" / "parametros.yaml").unlink()
+        self.assertIn("falta `ops/parametros.yaml`", C.parametros_completos(self.ctx()).evidencia)
+
+    def test_produccion_sin_aprobacion_o_sin_ensayo_falla(self):
+        self.poner_kit()
+        self.cambiar(".github/workflows/publicar.yml", "    environment: produccion   #", "    #")
+        self.assertIn("entorno `produccion`", C.produccion_con_ensayo(self.ctx()).evidencia)
+        self.poner_kit()
+        self.cambiar(".github/workflows/publicar.yml", "    needs: ensayo\n", "    needs: [pruebas]\n")
+        v = C.produccion_con_ensayo(self.ctx())
+        self.assertFalse(v.cumple)
+        self.assertIn("ensayo", v.evidencia)
+
+    def test_el_ensayo_cuenta_aunque_este_varios_trabajos_atras(self):
+        self.poner_kit()
+        self.cambiar(".github/workflows/publicar.yml", "    needs: ensayo\n", "    needs:\n      - entorno-pruebas\n      - ensayo\n")
+        self.assertTrue(C.produccion_con_ensayo(self.ctx()).cumple)
+
+    def test_produccion_sin_vuelta_atras_automatica_falla(self):
+        self.poner_kit()
+        self.cambiar(".github/workflows/publicar.yml", "if: failure() && steps.verificar.outcome == 'failure'", "if: steps.verificar.outcome == 'failure'")
+        v = C.produccion_verificada_y_reversible(self.ctx())
+        self.assertFalse(v.cumple)
+        self.assertIn("vuelve atrás", v.evidencia)
+
+    def test_un_vercel_prod_a_mano_tambien_se_revisa(self):
+        self.escribir(".github/workflows/rapido.yml", FLUJO_BUENO + "      - run: npx vercel@39 deploy --prod --token x\n")
+        self.assertFalse(C.produccion_con_ensayo(self.ctx()).cumple)
+        self.assertFalse(C.produccion_verificada_y_reversible(self.ctx()).cumple)
+
+    def test_volver_atras_a_mano_no_cuenta_como_publicar(self):
+        self.escribir(".github/workflows/volver-atras.yml", (KIT / ".github" / "workflows" / "volver-atras.yml").read_text(encoding="utf-8"))
+        self.assertIn("ningún flujo tocado publica", C.produccion_con_ensayo(self.ctx()).evidencia)
+
+    def test_vigilancia_que_se_pisa_o_abre_un_issue_por_revision_falla(self):
+        self.poner_kit()
+        self.cambiar(".github/workflows/vigilar.yml", "concurrency:", "# concurrency:")
+        self.assertIn("concurrency", C.una_alerta_por_problema(self.ctx()).evidencia)
+        self.poner_kit()
+        self.cambiar("ops/alertar.sh", "gh issue list", "gh issue view")
+        self.assertIn("ops/alertar.sh", C.una_alerta_por_problema(self.ctx()).evidencia)
+
+    def test_un_script_sin_freno_o_sin_ensayo_falla(self):
+        self.escribir("ops/migrar.sh", "#!/usr/bin/env bash\nnpx supabase db push\n")
+        v = C.scripts_con_ensayo(self.ctx())
+        self.assertFalse(v.cumple)
+        self.assertIn("set -euo pipefail", v.evidencia)
+        self.assertIn("--ensayo", v.evidencia)
+        (self.copia.ruta / "ops" / "migrar.sh").write_bytes(b"#!/usr/bin/env bash\r\nset -euo pipefail\r\n# --ensayo\r\n")
+        git(self.copia.ruta, "config", "core.autocrlf", "false")          # así Git lo guardaría con CRLF
+        v = C.scripts_con_ensayo(self.ctx())
+        self.assertEqual(v.evidencia, "ops/migrar.sh: termina sus líneas con CRLF (bash en Linux no lo corre)")
+        git(self.copia.ruta, "config", "core.autocrlf", "true")           # Git lo pasa a LF al hacer el commit
+        self.assertTrue(C.scripts_con_ensayo(self.ctx()).cumple)
+
+    def test_un_heredoc_no_cuenta_como_marcador(self):
+        self.assertIsNone(C.MARCADOR.search("cat <<EOF >> salida.md\nhola\nEOF\n"))
+        self.assertIsNotNone(C.MARCADOR.search('url: "<<URL_PRODUCCION>>"'))
+
+    def test_un_script_que_no_se_puede_leer_falla_si_hay_bash(self):
+        if not C.shutil.which("bash") or C._bash_dice_error("if true; then echo x\n") is None:
+            self.skipTest("no hay un bash que revise la sintaxis")
+        self.escribir("ops/roto.sh", "#!/usr/bin/env bash\nset -euo pipefail\n# --ensayo\nif true; then echo x\n")
+        self.assertIn("bash dice", C.scripts_con_ensayo(self.ctx()).evidencia)
 
 
 if __name__ == "__main__":

@@ -184,6 +184,29 @@ def copiar_documentos(docs: Path, documentos: tuple[str | Path, ...] | list) -> 
     return copiados
 
 
+PLANTILLAS = "plantillas"
+
+
+def copiar_plantillas(piso: str, docs: Path, raiz_claude: Path = RAIZ_CLAUDE) -> dict | None:
+    """A101: si el piso tiene `plantillas/` (DevOps: el kit de operación), las copia enteras a `docs/entrada/plantillas/`. La copia de trabajo
+    es del proyecto, no de la oficina: así le llegan al agente sin mezclarlas con el repositorio. Devuelve cuántos archivos y bytes, o None."""
+    origen = raiz_claude / "departamentos" / piso / PLANTILLAS
+    if not origen.is_dir():
+        return None
+    destino = Path(docs) / ENTRADA / PLANTILLAS
+    if destino.exists() and not destino.is_dir():
+        raise ValueError(f"un documento de entrada se llama «{PLANTILLAS}» y choca con las plantillas del piso (cámbiale el nombre)")
+    archivos = [f for f in sorted(origen.rglob("*")) if f.is_file() and "__pycache__" not in f.parts]
+    total = 0
+    for f in archivos:
+        d = destino / f.relative_to(origen)
+        d.parent.mkdir(parents=True, exist_ok=True)
+        contenido = f.read_bytes().replace(b"\r\n", b"\n")   # Git en Windows las saca con CRLF, y bash en Linux no corre un script así
+        d.write_bytes(contenido)
+        total += len(contenido)
+    return {"carpeta": PLANTILLAS, "archivos": len(archivos), "bytes": total}
+
+
 def nombre_de_corrida(grafo: dict) -> str:
     return f"fab-{grafo['id'].replace('/', '-')}-{datetime.now():%Y%m%d-%H%M%S}"
 
@@ -238,10 +261,13 @@ def correr(piso: str, encargo: str, *, repo: Path = RAIZ_REPO, claude_exe: str |
     base = (raiz_corridas or raiz_corridas_por_defecto()) / corrida
     docs = base / "documentos"
     entrada = copiar_documentos(docs, documentos)   # antes de la copia: si falta un documento, no se crea nada más
+    plantillas = copiar_plantillas(piso, docs)
     copia = crear_copia(repo, base / "copia", f"corrida/{corrida}", sembrar=sembrar)
     salida(f"Copia de trabajo: {copia.ruta}\nRama: {copia.rama}\nDocumentos de los agentes: {docs}\n")
     if entrada:
         salida("Documentos de entrada (solo lectura, en documentos/entrada/): " + ", ".join(d["nombre"] for d in entrada) + "\n")
+    if plantillas:
+        salida(f"Plantillas del piso (solo lectura, en documentos/entrada/{PLANTILLAS}/): {plantillas['archivos']} archivo(s)\n")
     puntos = PuntosDeControl(base / "puntos-de-control", foto=lambda nombre: instantanea(copia, nombre))
     # cómo se lanzó: con esto `--reanudar` la vuelve a armar igual (el encargo queda local, junto a la copia, nunca en Git)
     puntos.guardar_meta({"piso": piso, "encargo": encargo, "repo": str(Path(repo).resolve()), "copia": str(copia.ruta), "rama": copia.rama,
@@ -253,6 +279,8 @@ def correr(piso: str, encargo: str, *, repo: Path = RAIZ_REPO, claude_exe: str |
     trazas.emitir("versiones_comprobadas", piso=piso, orquestacion=grafo["id"], **versiones)
     if entrada:   # en la traza, solo nombre y tamaño: el contenido se queda en la carpeta de la corrida (A100)
         trazas.emitir("documentos_de_entrada", cantidad=len(entrada), documentos=entrada)
+    if plantillas:
+        trazas.emitir("plantillas_del_piso", **plantillas)
     return _correr_motor(piso=piso, encargo=encargo, perfiles=perfiles, grafo=grafo, corrida=corrida, copia=copia, docs=docs, trazas=trazas,
                          puntos=puntos, reanudacion=None, pendiente=None, repo=repo, claude_exe=claude_exe, aprobador=aprobador, max_turnos=max_turnos,
                          timeout=timeout, raiz_trazas=raiz_trazas, carpeta_solicitudes=carpeta_solicitudes, correr_pruebas=correr_pruebas, runner=runner,

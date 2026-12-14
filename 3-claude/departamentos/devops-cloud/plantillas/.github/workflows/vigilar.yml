@@ -1,0 +1,43 @@
+# Vigilar · kit de operación de la oficina DevMinus (A96 y A101).
+#
+# Cada pocos minutos revisa los recorridos críticos de producción. Si alguno falla varias veces seguidas, abre UN issue
+# en este repositorio (o comenta en el que ya está abierto) con rutas, códigos y horas: sin datos personales.
+# Vigilar lo hace este flujo, gratis; razonar sobre la falla, el Diagnosticador de la oficina, solo si Juanse lo pide.
+name: vigilar
+
+on:
+  schedule:
+    - cron: "<<CRON_VIGILANCIA>>"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: vigilar
+  cancel-in-progress: true
+
+env:
+  URL_PRODUCCION: "<<URL_PRODUCCION>>"
+  ETIQUETA: "<<ETIQUETA_ALERTA>>"
+
+jobs:
+  vigilar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Revisar los recorridos críticos
+        id: salud
+        continue-on-error: true
+        run: bash ops/verificar-salud.sh --url "$URL_PRODUCCION" --intentos <<INTENTOS>> --espera 30 --resumen salud.md
+      - name: Abrir o actualizar el issue (uno por problema)
+        if: steps.salud.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash ops/alertar.sh --resumen salud.md --etiqueta "$ETIQUETA"
+      - name: Avisar si se recuperó
+        if: steps.salud.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash ops/alertar.sh --resumen salud.md --etiqueta "$ETIQUETA" --recuperado
