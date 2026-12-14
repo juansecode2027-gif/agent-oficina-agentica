@@ -10,7 +10,12 @@ estado: borrador
 
 # Incidentes
 
-Se dispara cuando `verificar-salud` deja una alerta. Termina en un diagnóstico con una propuesta que Juanse aprueba o rechaza; nadie arregla nada en producción desde aquí.
+La arranca Juanse cuando quiere que la oficina mire un incidente de un proyecto: el flujo `vigilar.yml` del proyecto abrió un issue (A101). Termina en un diagnóstico con una propuesta que Juanse aprueba o rechaza; nadie arregla nada en producción desde aquí.
+
+```
+python -I 3-claude/agentes-sdk/correr_fabrica.py devops-cloud --orquestacion devops-cloud/incidentes \
+    --encargo "Diagnostica el incidente del issue" --documento issue-12.md --repo <ruta del proyecto> --real
+```
 
 ## 1. Equipo
 
@@ -21,15 +26,15 @@ Se dispara cuando `verificar-salud` deja una alerta. Termina en un diagnóstico 
 
 ## 2. Entrada
 
-- La alerta que dejó `verificar-salud` (archivo y dashboard, A98): qué falló, en qué entorno, desde cuándo.
-- Los registros de los scripts: el último despliegue, la última migración y las últimas comprobaciones. Llegan como documentos de la corrida, sin una herramienta aparte.
-- El plan de despliegue vigente del repositorio.
+- **El texto del issue**, que Juanse pasa con `--documento`: queda en `documentos/entrada/` de la corrida, de solo lectura. Dice qué recorrido falló, en qué entorno, desde cuándo y cuántas veces. Se escribe sin datos personales desde el origen (A101), por eso puede entrar a la oficina. En la traza queda solo su nombre y su tamaño (A100).
+- Si Juanse los adjunta, otros documentos con el mismo cuidado: por ejemplo, el resumen del último despliegue que muestra GitHub Actions. Nunca registros completos de producción.
+- El repositorio del proyecto, en la copia de trabajo: el kit de operación (`ops/`, flujos) y el historial de Git.
 
-Hoy el disparo es manual: Juanse ve la alerta y arranca la orquestación. El disparo automático desde el script queda para la parte 3 de la construcción.
+El disparo es manual, a propósito: el proyecto ya se protege solo con su vuelta atrás automática y su issue. Que el issue arranque el diagnóstico sin Juanse sería un diagnosticador propio del proyecto (aplazado, P64).
 
 ## 3. Loop principal
 
-1. **Diagnóstico.** El Diagnosticador lee la alerta y los registros, compara con el último despliegue y escribe `diagnostico-incidente.md`: qué pasó, desde cuándo, la causa más probable con su evidencia, y una propuesta: **volver atrás** (con el comando exacto) o **corregir** (y qué piso debe hacerlo).
+1. **Diagnóstico.** El Diagnosticador lee el issue y lo demás que llegó como documento de entrada, compara con el último despliegue y escribe `diagnostico-incidente.md`: qué pasó, desde cuándo, la causa más probable con su evidencia, y una propuesta: **volver atrás** (con el comando exacto) o **corregir** (y qué piso debe hacerlo).
 2. **Resumen.** El Líder revisa que la propuesta tenga evidencia y escribe `resumen-aprobacion.md`. Si falta evidencia, lo dice al principio del resumen.
 3. **Aprobación.** Juanse decide. Si vuelve atrás, corre él el comando. Si se corrige, el arnés abre un encargo al piso responsable.
 
@@ -45,11 +50,11 @@ Ninguno.
 
 ## 6. Aprobación
 
-Una, de Juanse, sobre la propuesta. Si la producción está caída, la vuelta atrás automática de `verificar-salud` ya actuó antes (A97): este diagnóstico explica por qué y qué sigue.
+Una, de Juanse, sobre la propuesta. Si la producción está caída, la vuelta atrás automática de `publicar.yml` ya actuó antes (A97 y A101): este diagnóstico explica por qué y qué sigue.
 
 ## 7. Salida
 
-Al arnés del proyecto: el diagnóstico aprobado y, si toca, el encargo al piso responsable. El cierre del incidente (qué se aprendió) está aplazado (P63).
+El diagnóstico aprobado vuelve al proyecto: Juanse lo pega como comentario del issue (A101). En la oficina queda solo el resumen en números de la corrida (A100). Si toca corregir, el encargo al piso responsable. El cierre del incidente (qué se aprendió) está aplazado (P63).
 
 ## 8. Topes
 
@@ -58,4 +63,4 @@ Al arnés del proyecto: el diagnóstico aprobado y, si toca, el encargo al piso 
 - 3 vueltas por loop de corrección.
 
 ---
-Historial: 0.1.0 (2026-12-12) borrador inicial desde A96, A97 y A98.
+Historial: 0.1.0 (2026-12-12) borrador inicial desde A96, A97 y A98 · 0.2.0 (2026-12-12) parte 3 (A101): se arranca a pedido con `--orquestacion` y recibe el issue con `--documento`.

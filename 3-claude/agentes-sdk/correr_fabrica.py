@@ -14,6 +14,13 @@ Con `--prueba` corre igual (gasta del plan), queda marcada y no cuenta para la l
     python -I 3-claude/agentes-sdk/correr_fabrica.py ai-engineering --encargo-de-prueba          # muestra el plan
     python -I 3-claude/agentes-sdk/correr_fabrica.py ai-engineering --encargo-de-prueba --real   # corre de verdad
     python -I 3-claude/agentes-sdk/correr_fabrica.py ai-engineering --encargo "Mejora ..." --real
+
+**Otra orquestación del piso y documentos de entrada (A101):** `--orquestacion` corre un grafo del piso que no se llama como él
+(por ejemplo `devops-cloud/incidentes`), y `--documento` (se puede repetir) copia un archivo a `documentos/entrada/` de la corrida,
+de solo lectura y solo para los agentes que reciben el encargo. Sirve para pasarle al Diagnosticador el texto del issue:
+
+    python -I 3-claude/agentes-sdk/correr_fabrica.py devops-cloud --orquestacion devops-cloud/incidentes \\
+        --encargo "Diagnostica el incidente del issue" --documento issue-12.md --repo D:/proyectos/crm --real
 """
 from __future__ import annotations
 
@@ -46,7 +53,7 @@ from motor import Motor, cargar_grafo  # noqa: E402
 from perfil import cargar_perfiles  # noqa: E402
 import registro as registro_versiones  # noqa: E402
 from router import cargar_router  # noqa: E402
-from permisos import cargar_catalogo, cargar_permisos  # noqa: E402
+from permisos import ENTRADA, cargar_catalogo, cargar_permisos  # noqa: E402
 from topes import tope_por_trabajo  # noqa: E402
 from trazas import Trazas, leer  # noqa: E402
 
@@ -139,10 +146,46 @@ def en_temporal(ruta: Path) -> bool:
         return False
 
 
-def _piso(piso: str, tope_paso: int) -> tuple[dict, dict]:
+def orquestaciones_del_piso(piso: str) -> list[str]:
+    return sorted(g["id"] for g in (cargar_grafo(f) for f in sorted((RAIZ_CLAUDE / "arnes" / "grafo").glob("*.json"))) if g["piso"] == piso)
+
+
+def cargar_orquestacion(piso: str, orquestacion: str | None = None) -> dict:
+    """El grafo de la orquestación pedida; sin ella, la que se llama como el piso. Solo del mismo piso: sus agentes y permisos son los del piso.
+    StopIteration si no existe."""
+    orquestacion = orquestacion or piso
+    return next(g for g in (cargar_grafo(f) for f in sorted((RAIZ_CLAUDE / "arnes" / "grafo").glob("*.json")))
+                if g["piso"] == piso and g["id"] == orquestacion)
+
+
+def _piso(piso: str, tope_paso: int, orquestacion: str | None = None) -> tuple[dict, dict]:
     perfiles = {k: replace(v, tope_tokens_por_llamada=tope_paso) for k, v in cargar_perfiles(RAIZ_CLAUDE / "departamentos" / piso / "agentes").items()}
-    grafo = next(g for g in (cargar_grafo(f) for f in sorted((RAIZ_CLAUDE / "arnes" / "grafo").glob("*.json"))) if g["piso"] == piso and g["id"] == piso)
-    return perfiles, grafo
+    return perfiles, cargar_orquestacion(piso, orquestacion)
+
+
+def copiar_documentos(docs: Path, documentos: tuple[str | Path, ...] | list) -> list[dict]:
+    """Copia los documentos de entrada a `docs/entrada/` antes de que corra nada. Falla (ValueError) si alguno no existe o si dos se llaman igual:
+    mejor no empezar que correr con la mitad de la evidencia. Devuelve nombre y tamaño de cada uno, para la traza (nunca el contenido)."""
+    fuentes = [Path(d) for d in documentos]
+    faltan = [str(f) for f in fuentes if not f.is_file()]
+    if faltan:
+        raise ValueError("no encuentro estos documentos: " + ", ".join(faltan))
+    nombres = [f.name for f in fuentes]
+    repetidos = sorted({n for n in nombres if nombres.count(n) > 1})
+    if repetidos:
+        raise ValueError("dos documentos se llaman igual: " + ", ".join(repetidos) + " (cámbiale el nombre a uno)")
+    destino = Path(docs) / ENTRADA
+    if fuentes:
+        destino.mkdir(parents=True, exist_ok=True)
+    copiados = []
+    for f in fuentes:
+        (destino / f.name).write_bytes(f.read_bytes())
+        copiados.append({"nombre": f.name, "bytes": f.stat().st_size})
+    return copiados
+
+
+def nombre_de_corrida(grafo: dict) -> str:
+    return f"fab-{grafo['id'].replace('/', '-')}-{datetime.now():%Y%m%d-%H%M%S}"
 
 
 def huella_grafo(grafo: dict) -> str:
@@ -187,22 +230,29 @@ def correr(piso: str, encargo: str, *, repo: Path = RAIZ_REPO, claude_exe: str |
            raiz_trazas: Path | None = None, carpeta_solicitudes: Path | None = None, correr_pruebas: bool = True, runner=subprocess.run,
            salida=print, estado: Estado | None = None, sembrar: tuple[str, ...] = ("3-claude/db/rag.sqlite",),
            carpeta_historial: Path | None = None, usar_router: bool = True, reglas_router: Path | None = None, enfoque: str | None = None,
-           caso: str | None = None, prueba: bool = False, registro_vigente: Path | None = None) -> dict:
-    perfiles, grafo = _piso(piso, tope_paso)
+           caso: str | None = None, prueba: bool = False, registro_vigente: Path | None = None, orquestacion: str | None = None,
+           documentos: tuple[str | Path, ...] = ()) -> dict:
+    perfiles, grafo = _piso(piso, tope_paso, orquestacion)
     versiones = comprobar_versiones(piso, prueba, registro_vigente, salida)   # el candado (A91): antes de crear nada
-    corrida = corrida or f"fab-{piso}-{datetime.now():%Y%m%d-%H%M%S}"
+    corrida = corrida or nombre_de_corrida(grafo)
     base = (raiz_corridas or raiz_corridas_por_defecto()) / corrida
-    copia = crear_copia(repo, base / "copia", f"corrida/{corrida}", sembrar=sembrar)
     docs = base / "documentos"
+    entrada = copiar_documentos(docs, documentos)   # antes de la copia: si falta un documento, no se crea nada más
+    copia = crear_copia(repo, base / "copia", f"corrida/{corrida}", sembrar=sembrar)
     salida(f"Copia de trabajo: {copia.ruta}\nRama: {copia.rama}\nDocumentos de los agentes: {docs}\n")
+    if entrada:
+        salida("Documentos de entrada (solo lectura, en documentos/entrada/): " + ", ".join(d["nombre"] for d in entrada) + "\n")
     puntos = PuntosDeControl(base / "puntos-de-control", foto=lambda nombre: instantanea(copia, nombre))
     # cómo se lanzó: con esto `--reanudar` la vuelve a armar igual (el encargo queda local, junto a la copia, nunca en Git)
     puntos.guardar_meta({"piso": piso, "encargo": encargo, "repo": str(Path(repo).resolve()), "copia": str(copia.ruta), "rama": copia.rama,
                          "base": copia.base, "tope_paso": tope_paso, "max_turnos": max_turnos, "timeout": timeout, "correr_pruebas": correr_pruebas,
                          "usar_router": usar_router, "reglas_router": str(reglas_router) if reglas_router else None, "enfoque": enfoque,
-                         "caso": caso, "prueba": prueba, "grafo": huella_grafo(grafo), "inicio": datetime.now().isoformat(timespec="seconds")})
+                         "caso": caso, "prueba": prueba, "grafo": huella_grafo(grafo), "orquestacion": grafo["id"],
+                         "documentos": [d["nombre"] for d in entrada], "inicio": datetime.now().isoformat(timespec="seconds")})
     trazas = Trazas.de_grafo(grafo, corrida, raiz_trazas)
     trazas.emitir("versiones_comprobadas", piso=piso, orquestacion=grafo["id"], **versiones)
+    if entrada:   # en la traza, solo nombre y tamaño: el contenido se queda en la carpeta de la corrida (A100)
+        trazas.emitir("documentos_de_entrada", cantidad=len(entrada), documentos=entrada)
     return _correr_motor(piso=piso, encargo=encargo, perfiles=perfiles, grafo=grafo, corrida=corrida, copia=copia, docs=docs, trazas=trazas,
                          puntos=puntos, reanudacion=None, pendiente=None, repo=repo, claude_exe=claude_exe, aprobador=aprobador, max_turnos=max_turnos,
                          timeout=timeout, raiz_trazas=raiz_trazas, carpeta_solicitudes=carpeta_solicitudes, correr_pruebas=correr_pruebas, runner=runner,
@@ -229,9 +279,9 @@ def plan_de_reanudacion(corrida: str, *, raiz_corridas: Path | None = None, raiz
         raise NoSePuedeReanudar(f"no encuentro la traza de {corrida} (¿estaba en otra carpeta? usa --raiz-trazas)") from None
     previo = estado_previo(eventos)
     try:
-        _, grafo = _piso(meta["piso"], meta["tope_paso"])
+        _, grafo = _piso(meta["piso"], meta["tope_paso"], meta.get("orquestacion"))   # sin la clave (corridas de antes de A101): la del piso
     except (FileNotFoundError, StopIteration):
-        raise NoSePuedeReanudar(f"el piso {meta['piso']} ya no tiene agentes o grafo") from None
+        raise NoSePuedeReanudar(f"el piso {meta['piso']} ya no tiene agentes o la orquestación {meta.get('orquestacion') or meta['piso']}") from None
     if huella_grafo(grafo) != meta.get("grafo"):
         raise NoSePuedeReanudar("el grafo del piso cambió desde que empezó la corrida: reanudarla mezclaría dos procesos distintos. Lánzala de nuevo")
     if not Path(meta["copia"]).is_dir():
@@ -295,7 +345,7 @@ def reanudar(corrida: str, *, completar: str | None = None, claude_exe: str | No
     versiones = comprobar_versiones(meta["piso"], prueba, registro_vigente, salida)   # el candado (A91): antes de tocar nada
     if prueba and not meta.get("prueba"):
         puntos.guardar_meta({**meta, "prueba": True})
-    perfiles, grafo = _piso(meta["piso"], meta["tope_paso"])
+    perfiles, grafo = _piso(meta["piso"], meta["tope_paso"], meta.get("orquestacion"))
     copia = Copia(Path(meta["copia"]), Path(meta["repo"]), meta["rama"], meta["base"])
     if plan["reemplazar"]:   # P30: los puntos de después del paso quedan guardados aparte (no se borran) y ya no se recorren
         aparte = puntos.carpeta / f"reemplazados-{datetime.now():%Y%m%d-%H%M%S}"
@@ -388,6 +438,9 @@ def main(argv: list[str] | None = None) -> int:
     g.add_argument("--encargo", help="qué construir o mejorar, en palabras simples")
     g.add_argument("--encargo-archivo", help="un archivo .md con el encargo")
     g.add_argument("--encargo-de-prueba", action="store_true", help="el encargo de la primera prueba: las 6 preguntas que falla el RAG")
+    ap.add_argument("--orquestacion", help="otra orquestación del mismo piso, por ejemplo devops-cloud/incidentes (por defecto, la que se llama como el piso)")
+    ap.add_argument("--documento", action="append", default=[], metavar="ARCHIVO",
+                    help="archivo que se copia a documentos/entrada/ de la corrida (se puede repetir); lo leen solo los agentes que reciben el encargo")
     ap.add_argument("--real", action="store_true", help="llama a Claude Code de verdad (gasta del plan)")
     ap.add_argument("--auto", action="store_true", help="aprueba sin preguntar (solo para pruebas)")
     ap.add_argument("--prueba", action="store_true", help="corre aunque haya versiones sin aprobar; queda marcada y no cuenta para comparar (A91)")
@@ -409,21 +462,39 @@ def main(argv: list[str] | None = None) -> int:
     if args.completar and not args.reanudar:
         ap.error("--completar va con --reanudar <corrida>")
     if args.reanudar:
+        if args.orquestacion or args.documento:
+            ap.error("--orquestacion y --documento no van con --reanudar: la corrida ya sabe cuál es su orquestación y ya tiene sus documentos")
         return _main_reanudar(args)
     if not args.piso or not (args.encargo or args.encargo_archivo or args.encargo_de_prueba):
         ap.error("falta el piso y el encargo (--encargo, --encargo-archivo o --encargo-de-prueba), o usa --reanudar <corrida>")
     encargo =ENCARGO_DE_PRUEBA if args.encargo_de_prueba else (Path(args.encargo_archivo).read_text(encoding="utf-8") if args.encargo_archivo else args.encargo)
     try:
         perfiles = cargar_perfiles(RAIZ_CLAUDE / "departamentos" / args.piso / "agentes")
-        grafo = next(g for g in (cargar_grafo(f) for f in sorted((RAIZ_CLAUDE / "arnes" / "grafo").glob("*.json"))) if g["piso"] == args.piso and g["id"] == args.piso)
         permisos = cargar_permisos(args.piso)
-    except (FileNotFoundError, StopIteration):
+    except FileNotFoundError:
         print(f"El piso «{args.piso}» no tiene agentes, grafo o permisos escritos todavía: no se puede correr.")
+        return 2
+    try:
+        grafo = cargar_orquestacion(args.piso, args.orquestacion)
+    except StopIteration:
+        hay = orquestaciones_del_piso(args.piso)
+        if not args.orquestacion:
+            print(f"El piso «{args.piso}» no tiene agentes, grafo o permisos escritos todavía: no se puede correr.")
+        else:
+            print(f"La orquestación «{args.orquestacion}» no existe en {args.piso}. Hay: {', '.join(hay) or 'ninguna'}.")
+        return 2
+    faltan_docs = [d for d in args.documento if not Path(d).is_file()]
+    if faltan_docs:
+        print("No encuentro estos documentos: " + ", ".join(faltan_docs))
         return 2
     if args.enfoque and args.enfoque not in enfoques_disponibles(args.piso):
         print(f"El enfoque «{args.enfoque}» no existe en {args.piso}. Hay: {', '.join(enfoques_disponibles(args.piso)) or 'ninguno'}.")
         return 2
     agentes = {p["agente"] for p in grafo["pasos"] if p.get("agente")}
+    if grafo["id"] != args.piso:
+        print(f"Orquestación {grafo['id']}.")
+    if args.documento:
+        print("Documentos de entrada: " + ", ".join(Path(d).name for d in args.documento))
     print(f"Piso {args.piso}: {len(agentes)} agentes, {len(grafo['pasos'])} pasos. Tope por paso {miles(args.tope_paso)} tokens, {args.max_turnos} turnos; "
           f"por trabajo {miles(tope_por_trabajo(len(agentes)))} tokens.")
     print(f"\nEncargo:\n{encargo}\n")
@@ -451,15 +522,19 @@ def main(argv: list[str] | None = None) -> int:
               "Si de verdad quieres seguir, agrega --permitir-temporal.")
         return 2
     estado = Estado() if args.por_estado else None
-    corrida = f"fab-{args.piso}-{datetime.now():%Y%m%d-%H%M%S}"   # se fija aquí porque la aprobación por estado necesita conocerlo
+    corrida = nombre_de_corrida(grafo)   # se fija aquí porque la aprobación por estado necesita conocerlo
     aprobador = AprobadorFijo(True) if args.auto else (AprobadorEstado(estado, corrida, args.piso, espera_max=3600) if estado else AprobadorTerminal())
     try:
         res = correr(args.piso, encargo, repo=Path(args.repo), aprobador=aprobador, tope_paso=args.tope_paso, max_turnos=args.max_turnos,
                      timeout=args.timeout, correr_pruebas=not args.sin_pruebas, estado=estado, corrida=corrida, raiz_trazas=raiz_trazas,
                      raiz_corridas=raiz_corridas, carpeta_historial=None if args.sin_historial else CARPETA_HISTORIAL,
-                     usar_router=not args.sin_router, enfoque=args.enfoque, caso=args.caso, prueba=args.prueba)
+                     usar_router=not args.sin_router, enfoque=args.enfoque, caso=args.caso, prueba=args.prueba,
+                     orquestacion=args.orquestacion, documentos=tuple(args.documento))
     except SinAprobar as e:
         describir_faltantes(e.piso, e.faltan)
+        return 2
+    except ValueError as e:   # copiar_documentos: un nombre repetido (lo que falta ya se revisó arriba)
+        print(f"No se puede correr: {e}")
         return 2
     finally:
         if estado:
