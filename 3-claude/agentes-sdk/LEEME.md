@@ -61,8 +61,8 @@ python -I 3-claude/agentes-sdk/correr_fabrica.py devops-cloud --repo ../crm-vent
 python -I 3-claude/agentes-sdk/correr_fabrica.py devops-cloud --repo ../crm-ventas --parametros ../crm-ventas/ops/parametros.yaml --encargo "..." --real
 ```
 
-- `--parametros` revisa el archivo de parámetros del piso **antes de gastar**: si falta algo obligatorio o quedan marcadores `<<…>>`, no arranca (sale con código 2) y dice qué falta. Si sirve, llega a los agentes en `documentos/entrada/`; la traza anota solo los nombres de los campos, nunca los valores. No se combina con `--reanudar`.
-- La copia de trabajo de un repositorio externo va junto a su clon (`<clon>-obra/<corrida>/`), o donde diga `--raiz-copias`; nunca dentro de la oficina. Los documentos de los agentes sí se quedan en la oficina, en la carpeta de la corrida, y la corrida lleva el nombre del proyecto al final.
+- `--parametros` revisa el archivo de parámetros del piso (hoy solo DevOps tiene formato; los demás departamentos lo tendrán cuando se construyan de punta a punta) **antes de gastar**: si falta algo obligatorio o quedan marcadores `<<…>>`, no arranca (sale con código 2) y dice qué falta. Si sirve, llega a los agentes en `documentos/entrada/`; la traza anota solo los nombres de los campos, nunca los valores. No se combina con `--reanudar`.
+- La copia de trabajo de un repositorio externo va dentro del propio proyecto (`<proyecto>/.obra/<corrida>/`), o donde diga `--raiz-copias`; nunca dentro de la oficina. El lanzador anota `/.obra/` en el `.git/info/exclude` del clon (local, no se sube), para que Git del proyecto no la vea. Los documentos de los agentes sí se quedan en la oficina, en la carpeta de la corrida, y la corrida lleva el nombre del proyecto al final.
 - Al cerrar cualquier corrida, de cualquier piso, se revisan los documentos de los agentes: se tapan llaves y correos, y en un proyecto externo se avisa de los bloques de código largos (citar archivo y línea, no copiar). El informe queda en `documentos/revision-documentos.json`.
 
 ### Retomar una corrida cortada (decisión A68)

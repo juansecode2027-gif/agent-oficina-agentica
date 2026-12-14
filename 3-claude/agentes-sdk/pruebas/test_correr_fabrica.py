@@ -336,15 +336,23 @@ class ObraExterna(Base):
         self.assertTrue(cf.es_externo(self.repo))
         self.assertEqual((cf.proyecto_de(cf.RAIZ_REPO), cf.proyecto_de(self.repo)), ("oficina", "repo"))
 
-    def test_la_copia_de_un_externo_va_junto_a_su_clon_nunca_en_la_oficina(self):
+    def test_la_copia_de_un_externo_va_dentro_del_proyecto_nunca_en_la_oficina(self):
         base = self.raiz / "corridas" / "c1"
         self.assertEqual(cf.ruta_de_copia(cf.RAIZ_REPO, base, "c1"), base / "copia")
-        self.assertEqual(cf.ruta_de_copia(self.repo, base, "c1"), self.repo.resolve().parent / "repo-obra" / "c1")
+        self.assertEqual(cf.ruta_de_copia(self.repo, base, "c1"), self.repo.resolve() / ".obra" / "c1")
         self.assertEqual(cf.ruta_de_copia(self.repo, base, "c1", junto_al_proyecto=False), base / "copia")
         with self.assertRaisesRegex(ValueError, "dentro de la oficina"):
             cf.ruta_de_copia(self.repo, base, "c1", raiz_copias=cf.RAIZ_CLAUDE / "arnes" / "estado-local")
         with self.assertRaisesRegex(ValueError, "dentro de la oficina"):
             cf.ruta_de_copia(self.repo, cf.RAIZ_CLAUDE / "arnes" / "estado-local" / "corridas" / "c1", "c1", junto_al_proyecto=False)
+
+    def test_la_copia_dentro_del_proyecto_no_ensucia_su_git(self):
+        self.assertTrue(cf.excluir_obra(self.repo))
+        self.assertFalse(cf.excluir_obra(self.repo))   # no la repite
+        (self.repo / ".obra" / "c1").mkdir(parents=True)
+        (self.repo / ".obra" / "c1" / "x.txt").write_text("x", encoding="utf-8")
+        estado = subprocess.run(["git", "-C", str(self.repo), "status", "--porcelain"], capture_output=True, text=True).stdout
+        self.assertNotIn(".obra", estado)
 
     def test_la_corrida_lleva_el_nombre_del_proyecto_y_se_encuentra_por_el(self):
         grafo = cf.cargar_orquestacion("devops-cloud")

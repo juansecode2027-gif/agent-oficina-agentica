@@ -230,22 +230,42 @@ def _dentro_de(ruta: Path, carpeta: Path) -> bool:
         return False
 
 
+OBRA = ".obra"   # carpeta, dentro del proyecto externo, donde viven las copias de trabajo de sus corridas (A104)
+
+
 def ruta_de_copia(repo: Path, base: Path, corrida: str, *, raiz_copias: Path | None = None, junto_al_proyecto: bool = True) -> Path:
-    """Dónde se crea la copia del código (A103). De la oficina: dentro de la corrida, como siempre. De un proyecto externo:
-    junto a su clon, en `<carpeta-del-proyecto>-obra/<corrida>`, para que su código nunca quede dentro de la oficina; con
-    `raiz_copias`, donde se pida. Lanza ValueError si la copia de un proyecto externo quedaría dentro de la oficina."""
+    """Dónde se crea la copia del código (A103, corregido en A104). De la oficina: dentro de la corrida, como siempre. De un
+    proyecto externo: **dentro del propio proyecto**, en `<proyecto>/.obra/<corrida>`, para que su código nunca entre a la
+    oficina; con `raiz_copias`, donde se pida. Lanza ValueError si la copia de un proyecto externo quedaría dentro de la oficina."""
     if not es_externo(repo):
         return base / "copia"
     if raiz_copias is not None:
         ruta = Path(raiz_copias) / corrida
     elif junto_al_proyecto:
-        clon = Path(repo).resolve()
-        ruta = clon.parent / f"{clon.name}-obra" / corrida
+        ruta = Path(repo).resolve() / OBRA / corrida
     else:
         ruta = base / "copia"
     if _dentro_de(ruta, RAIZ_REPO):
         raise ValueError(f"la copia del proyecto externo quedaría dentro de la oficina ({ruta}); A103 lo prohíbe. Usa --raiz-copias fuera de la oficina")
     return ruta
+
+
+def excluir_obra(repo: Path) -> bool:
+    """Anota `/.obra/` en el `.git/info/exclude` del proyecto, para que Git no vea las copias que viven dentro de él.
+    Es un archivo local del clon: no se sube ni cambia nada del repositorio del proyecto. Devuelve True si lo agregó."""
+    r = subprocess.run(["git", "-C", str(repo), "rev-parse", "--git-path", "info/exclude"], capture_output=True, text=True, encoding="utf-8")
+    if r.returncode != 0:
+        return False
+    exclude = Path(r.stdout.strip())
+    if not exclude.is_absolute():
+        exclude = Path(repo) / exclude
+    linea = f"/{OBRA}/"
+    actual = exclude.read_text(encoding="utf-8") if exclude.is_file() else ""
+    if linea in actual.splitlines():
+        return False
+    exclude.parent.mkdir(parents=True, exist_ok=True)
+    exclude.write_text(actual + ("" if not actual or actual.endswith("\n") else "\n") + linea + "\n", encoding="utf-8")
+    return True
 
 
 def corridas_del_proyecto(proyecto: str, raiz_corridas: Path | None = None) -> list[str]:
@@ -328,6 +348,8 @@ def correr(piso: str, encargo: str, *, repo: Path = RAIZ_REPO, claude_exe: str |
     ruta_copia = ruta_de_copia(repo, base, corrida, raiz_copias=raiz_copias, junto_al_proyecto=raiz_corridas is None)
     entrada = copiar_documentos(docs, documentos)   # antes de la copia: si falta un documento, no se crea nada más
     plantillas = copiar_plantillas(piso, docs)
+    if _dentro_de(ruta_copia, Path(repo) / OBRA):
+        excluir_obra(repo)
     copia = crear_copia(repo, ruta_copia, f"corrida/{corrida}", sembrar=sembrar)
     salida(f"Copia de trabajo: {copia.ruta}\nRama: {copia.rama}\nDocumentos de los agentes: {docs}\n")
     if entrada:
