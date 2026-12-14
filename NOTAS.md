@@ -40,7 +40,7 @@ Bitácora: qué se repitió, qué falló, qué se aprendió. Arriba va el **esta
 6. Calibrar las rúbricas con anotaciones de Juanse; reintento de un paso (P37).
 7. Antes del primer repositorio de cliente: sandbox (P57), defensa contra instrucciones escondidas y permisos.
 
-**Pendiente de que Juanse decida:** el pull request #90; DevOps como 4 agentes y 2 scripts en vez de 6 agentes; indicadores de repositorios externos con base de datos. **Sin verificar desde el 21 de noviembre:** la elección entre los dos modelos de navegación del campus y el intercambio de 02 Bases de datos y 03 Backend (A83).
+**Pendiente de que Juanse decida:** el pull request #90; indicadores de repositorios externos con base de datos. **Sin verificar desde el 21 de noviembre:** la elección entre los dos modelos de navegación del campus y el intercambio de 02 Bases de datos y 03 Backend (A83).
 
 **Sin commit en la carpeta de Juanse:** `Documentación/Evals/` (documento nuevo y cambios), `Documentación/Temporal/`, `scratch/` y dos resultados del RAG del 13 de noviembre.
 
