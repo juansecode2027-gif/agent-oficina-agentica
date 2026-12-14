@@ -58,10 +58,11 @@ class Procedimental(unittest.TestCase):
         p = publicar.procedimental()
         pisos = {x["piso"]: x for x in p["pisos"]}
         self.assertEqual({k: v["agentes_total"] for k, v in pisos.items() if v["agentes_total"]},
-                         {"recepcion-triaje": 4, "frontend-ux": 7, "backend-apis": 8, "datos-sql": 5, "marketing-digital": 13, "ai-engineering": 12})
-        self.assertEqual(p["agentes_total"], 49)
+                         {"recepcion-triaje": 4, "frontend-ux": 7, "backend-apis": 8, "datos-sql": 5, "marketing-digital": 13, "ai-engineering": 12, "devops-cloud": 4})
+        self.assertEqual(p["agentes_total"], 53)
         self.assertEqual(pisos["ai-engineering"]["por_modelo"], {"opus": 3, "sonnet": 9})
-        self.assertEqual(pisos["devops-cloud"]["estado"], "sin construir")
+        self.assertEqual(pisos["costos-eficiencia"]["estado"], "sin construir")
+        self.assertEqual([o["id"] for o in pisos["devops-cloud"]["orquestaciones"]], ["devops-cloud", "devops-cloud/incidentes"])
         self.assertEqual(pisos["backend-apis"]["por_modelo"], {"opus": 3, "sonnet": 5})
         self.assertEqual(pisos["recepcion-triaje"]["grafo"], "3-claude/arnes/grafo/recepcion-triaje.json")
         self.assertEqual([o["id"] for o in pisos["backend-apis"]["orquestaciones"]], ["backend-apis"])

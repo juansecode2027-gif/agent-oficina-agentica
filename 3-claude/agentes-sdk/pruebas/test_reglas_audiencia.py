@@ -93,7 +93,7 @@ class ElEncabezadoDeVersionNoLlegaAlAgente(Base):
 
     def test_todas_las_reglas_tienen_numero_de_version(self):
         archivos = sorted((RAIZ_CLAUDE / "departamentos").glob("*/compartidos/reglas.md"))
-        self.assertEqual(len(archivos), 6)
+        self.assertEqual(len(archivos), 7)   # con DevOps (A98)
         for f in archivos:
             self.assertRegex(f.read_text(encoding="utf-8"), r"\A---\nid: reglas\nversion: \d+\.\d+\.\d+\n", f.parts[-3])
 
@@ -126,7 +126,7 @@ class ElEncabezadoDeVersionNoLlegaAlAgente(Base):
 class ElEncabezadoDeLosCompartidosNoLlegaAlAgente(Base):
     def test_todos_los_documentos_compartidos_tienen_numero_de_version(self):
         archivos = [f for f in sorted((RAIZ_CLAUDE / "departamentos").glob("*/compartidos/*.md")) if f.name != "reglas.md" and not f.name.startswith("_")]
-        self.assertEqual(len(archivos), 4)
+        self.assertEqual(len(archivos), 5)   # con montaje-inicial.md de DevOps (A98)
         for f in archivos:
             self.assertRegex(f.read_text(encoding="utf-8"), rf"\A---\nid: {f.stem}\nversion: \d+\.\d+\.\d+\n", f.name)
 
