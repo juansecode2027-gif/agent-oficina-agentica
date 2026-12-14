@@ -36,23 +36,24 @@ class Base(unittest.TestCase):
 
 
 class Asientos(Base):
-    def test_cada_agente_es_un_asiento_de_20_dolares_y_49_pasan_el_minimo(self):
+    def test_cada_agente_es_un_asiento_de_20_dolares_y_53_pasan_el_minimo(self):
         o = self.ce()["bloques"]["organizacion"]
-        self.assertEqual((o["asientos"], o["asientos_cobrados"], o["asientos_por_minimo"]), (49, 49, 0))
-        self.assertEqual((o["asientos_usd_mes"], o["asientos_usd_ano"]), (980, 11760))
-        self.assertAlmostEqual(o["asientos_usd_dia"], 980 * 12 / 365, places=3)
+        self.assertEqual((o["asientos"], o["asientos_cobrados"], o["asientos_por_minimo"]), (53, 53, 0))
+        self.assertEqual((o["asientos_usd_mes"], o["asientos_usd_ano"]), (1060, 12720))
+        self.assertAlmostEqual(o["asientos_usd_dia"], 1060 * 12 / 365, places=3)
 
     def test_con_menos_agentes_que_el_minimo_se_cobra_el_minimo(self):
         cfg = {**D._config_enterprise(), "minimo_asientos": 60}
         o = self.ce(config=cfg)["bloques"]["organizacion"]
-        self.assertEqual((o["asientos_cobrados"], o["asientos_por_minimo"], o["asientos_usd_mes"]), (60, 11, 1200))
+        self.assertEqual((o["asientos_cobrados"], o["asientos_por_minimo"], o["asientos_usd_mes"]), (60, 7, 1200))
 
     def test_los_asientos_por_departamento_suman_los_de_la_organizacion(self):
         b = self.ce()["bloques"]
         deps = {d["departamento"]["id"]: d for d in b["por_departamento"]}
-        self.assertEqual(sum(d["asientos"] for d in deps.values()), 49)
+        self.assertEqual(sum(d["asientos"] for d in deps.values()), 53)
         self.assertEqual((deps["ai-engineering"]["asientos_usd_mes"], deps["marketing-digital"]["asientos_usd_mes"]), (240, 260))
-        self.assertEqual((deps["devops-cloud"]["asientos"], deps["devops-cloud"]["estado"]), (0, "sin-agentes"))
+        self.assertEqual((deps["devops-cloud"]["asientos"], deps["devops-cloud"]["estado"]), (4, "con-agentes"))
+        self.assertEqual((deps["costos-eficiencia"]["asientos"], deps["costos-eficiencia"]["estado"]), (0, "sin-agentes"))
 
     def test_los_supuestos_traen_precio_fuentes_y_aviso_de_simulacion(self):
         d = self.ce()
@@ -82,7 +83,7 @@ class Uso(Base):
         d = self.ce()
         dia = d["bloques"]["periodos"]["dia"]
         self.assertEqual(dia["total"]["uso_usd"], 0.5)
-        self.assertAlmostEqual(dia["total"]["total_usd"], 0.5 + 980 * 12 / 365, places=2)
+        self.assertAlmostEqual(dia["total"]["total_usd"], 0.5 + 1060 * 12 / 365, places=2)
         self.assertEqual(dia["solo_api"]["total_usd"], 0.5)
         self.assertEqual(dia["serie"][0]["corrida"], "c1")
         self.assertEqual(dia["total"]["tokens"], 15_000)
@@ -125,7 +126,7 @@ class VacantesYTopes(Base):
         self.corrida("c1", "2026-11-18T10:00:00", [paso("evaluador-ia", 1000, 0.1), paso("analista-ia", 1000, 0.1)])
         d = self.ce()
         k = {x["id"]: x for x in d["kpis"]}
-        self.assertEqual(k["vacantes-ociosas"]["valor"], 47)
+        self.assertEqual(k["vacantes-ociosas"]["valor"], 51)
         deps = {x["departamento"]["id"]: x for x in d["bloques"]["por_departamento"]}
         self.assertEqual((deps["ai-engineering"]["agentes_activos"], deps["ai-engineering"]["vacantes_ociosas"]), (2, 10))
         a = {x["agente"]: x for x in d["bloques"]["por_agente"]}
@@ -135,10 +136,10 @@ class VacantesYTopes(Base):
     def test_los_indicadores_del_mes(self):
         self.corrida("c1", "2026-11-18T10:00:00", [paso("evaluador-ia", 1000, 9.0)])
         k = {x["id"]: x for x in self.ce()["kpis"]}
-        self.assertEqual(k["costo-mes"]["valor"], 989.0)
-        self.assertEqual(k["peso-asientos"]["valor"], round(100 * 980 / 989, 1))
-        self.assertEqual(k["costo-por-vacante-usada"]["valor"], 989.0)
-        self.assertEqual(k["proyeccion-mes"]["valor"], round(980 + 9.0 / 18 * 30, 2))
+        self.assertEqual(k["costo-mes"]["valor"], 1069.0)
+        self.assertEqual(k["peso-asientos"]["valor"], round(100 * 1060 / 1069, 1))
+        self.assertEqual(k["costo-por-vacante-usada"]["valor"], 1069.0)
+        self.assertEqual(k["proyeccion-mes"]["valor"], round(1060 + 9.0 / 18 * 30, 2))
 
     def test_el_tope_del_departamento_es_propuesta_y_mide_su_uso(self):
         self.corrida("c1", "2026-11-18T10:00:00", [paso("evaluador-ia", 1000, 240.0)])

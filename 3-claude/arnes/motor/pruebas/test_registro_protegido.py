@@ -31,7 +31,7 @@ def todos():
 
 class NadieEscribeElRegistro(unittest.TestCase):
     def test_se_revisan_los_agentes_de_todos_los_pisos_con_permisos(self):
-        self.assertEqual(len(list(todos())), 36)
+        self.assertEqual(len(list(todos())), 40)   # con DevOps (A99)
 
     def test_ningun_permiso_deja_editar_la_memoria_procedimental(self):
         for piso, permisos, agente in todos():

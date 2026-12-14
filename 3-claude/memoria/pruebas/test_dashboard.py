@@ -128,20 +128,20 @@ class SinDatos(Base):
 class TodosLosDepartamentos(Base):
     """El contrato A59: los agentes de todos los departamentos, numerados dentro de cada uno."""
 
-    def test_salen_los_ocho_departamentos_con_sus_conteos_y_los_49_agentes(self):
+    def test_salen_los_ocho_departamentos_con_sus_conteos_y_los_53_agentes(self):
         b = self.ag()["bloques"]
         deps = {d["id"]: d for d in b["departamentos"]}
         self.assertEqual([d["id"] for d in b["departamentos"]], [d for d, _ in D.DEPARTAMENTOS])
         self.assertEqual({k: v["agentes_total"] for k, v in deps.items()},
-                         {"ai-engineering": 12, "frontend-ux": 7, "backend-apis": 8, "datos-sql": 5, "marketing-digital": 13, "recepcion-triaje": 4, "costos-eficiencia": 0, "devops-cloud": 0})
-        self.assertEqual(len(b["agentes"]), 49)
-        self.assertEqual(sum(d["agentes_total"] for d in deps.values()), 49)
+                         {"ai-engineering": 12, "frontend-ux": 7, "backend-apis": 8, "datos-sql": 5, "marketing-digital": 13, "recepcion-triaje": 4, "costos-eficiencia": 0, "devops-cloud": 4})
+        self.assertEqual(len(b["agentes"]), 53)
+        self.assertEqual(sum(d["agentes_total"] for d in deps.values()), 53)
         for d in deps.values():
             self.assertEqual(d["opus"] + d["sonnet"] + d["haiku"], d["agentes_total"])
 
     def test_los_departamentos_sin_agentes_se_marcan_asi(self):
         deps = {d["id"]: d for d in self.ag()["bloques"]["departamentos"]}
-        for i in ("costos-eficiencia", "devops-cloud"):
+        for i in ("costos-eficiencia",):
             self.assertEqual((deps[i]["estado"], deps[i]["agentes_total"], deps[i]["activo"]), ("sin-agentes", 0, False))
         self.assertEqual(deps["frontend-ux"]["estado"], "con-agentes")
 
@@ -181,8 +181,8 @@ class TodosLosDepartamentos(Base):
 
     def test_los_indicadores_cuentan_todos_los_agentes(self):
         k = {x["id"]: x for x in self.ag()["kpis"]}
-        self.assertEqual(k["agentes"]["valor"], 49)
-        self.assertIn("6 departamentos", k["agentes"]["detalle"])
+        self.assertEqual(k["agentes"]["valor"], 53)
+        self.assertIn("7 departamentos", k["agentes"]["detalle"])
 
     def test_las_fichas_de_otros_departamentos_tambien_se_pueden_aprobar(self):
         registro.aprobar(["ficha:frontend-ux/lider-frontend"], "Juanse", ruta=self.vig)
@@ -354,7 +354,7 @@ class Filtros(Base):
             self.assertEqual((l[i]["disponible"], l[i]["conteo"], l[i]["agentes"]), (False, None, []))
         opus = sum(1 for a in self.ag()["bloques"]["agentes"] if a["modelo"] == "opus")
         self.assertEqual(l["opus-sin-probar"]["conteo"], opus)          # sin E01, todos los Opus están por regla
-        self.assertEqual(l["sin-corridas"]["conteo"], 49)
+        self.assertEqual(l["sin-corridas"]["conteo"], 53)
 
     def test_con_corridas_los_filtros_de_datos_se_calculan(self):
         self.corrida_con("c1", [{"paso": "diseno", "agente": "arquitecto-soluciones-ia", "modelo": "opus", "intento": 1, "tokens": 110_000, "turnos": 12,
@@ -493,7 +493,7 @@ class Grafo(Base):
 class Publicar(Base):
     def test_escribe_los_tres_archivos_y_se_pueden_leer(self):
         rutas = D.publicar(self.t / "feed", historial=self.hist, vigente=self.vig)
-        con_grafo = ["ai-engineering", "backend-apis", "datos-sql", "frontend-ux", "marketing-digital", "recepcion-triaje"]
+        con_grafo = ["ai-engineering", "backend-apis", "datos-sql", "devops-cloud", "frontend-ux", "marketing-digital", "recepcion-triaje"]
         esperado = ["alcances.json", "oficina-ai/agentes.json", "oficina-ai/enterprise.json", "oficina-ai/loops.json"] + [f"oficina-ai/loops--{p}.json" for p in con_grafo]
         esperado += ["oficina-ai/buenas-practicas.json", "ai-engineering/practicas.json"]   # dashboard 19
         esperado += ["oficina-ai/agentops.json", "ai-engineering/agentops.json"]          # dashboard 20
@@ -510,7 +510,7 @@ class LoopsPorDepartamento(Base):
         rutas = {r.relative_to(self.t / "feed").as_posix(): r for r in D.publicar(self.t / "feed", historial=self.hist, vigente=self.vig)}
         fe = json.loads(rutas["oficina-ai/loops--frontend-ux.json"].read_text(encoding="utf-8"))
         self.assertEqual((fe["alcance"]["departamento"], fe["bloques"]["grafo"]["orquestacion"], len(fe["bloques"]["grafo"]["nodos"])), ("frontend-ux", "frontend-ux", 12))
-        self.assertNotIn("oficina-ai/loops--devops-cloud.json", rutas)
+        self.assertIn("oficina-ai/loops--devops-cloud.json", rutas)
         self.assertNotIn("oficina-ai/loops--costos-eficiencia.json", rutas)
 
     def test_el_de_ai_engineering_es_igual_al_archivo_de_siempre(self):
@@ -521,8 +521,8 @@ class LoopsPorDepartamento(Base):
 
     def test_los_alcances_dicen_que_departamentos_tienen_loops(self):
         deps = {d["id"]: d for d in D.alcances(historial=self.hist)["alcances"][0]["departamentos"]}
-        self.assertTrue(deps["frontend-ux"]["con_loops"] and deps["ai-engineering"]["con_loops"])
-        self.assertFalse(deps["devops-cloud"]["con_loops"] or deps["costos-eficiencia"]["con_loops"])
+        self.assertTrue(deps["frontend-ux"]["con_loops"] and deps["ai-engineering"]["con_loops"] and deps["devops-cloud"]["con_loops"])
+        self.assertFalse(deps["costos-eficiencia"]["con_loops"])
 
     def test_el_de_frontend_tiene_el_formato_del_ejemplo(self):
         real = D.loops(historial=self.hist, piso="frontend-ux")

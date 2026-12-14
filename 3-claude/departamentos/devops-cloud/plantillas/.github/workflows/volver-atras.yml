@@ -1,0 +1,48 @@
+# Volver atrás · kit de operación de la oficina DevMinus (A101).
+#
+# Un botón en GitHub (Actions → volver-atras → Run workflow) que vuelve producción a la versión anterior y la verifica.
+# Las migraciones NO se deshacen: la versión anterior ya se probó con la base migrada en el ensayo de `publicar`.
+name: volver-atras
+
+on:
+  workflow_dispatch:
+    inputs:
+      motivo:
+        description: "Por qué se vuelve atrás (queda en el registro del flujo)"
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publicar           # el mismo grupo que `publicar`: nunca corren a la vez
+  cancel-in-progress: false
+
+env:
+  NODE_VERSION: "<<VERSION_NODE>>"
+  VERCEL_CLI_VERSION: "<<VERSION_VERCEL_CLI>>"
+  URL_PRODUCCION: "<<URL_PRODUCCION>>"
+
+jobs:
+  volver-atras:
+    runs-on: ubuntu-latest
+    environment: produccion
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: Motivo
+        env:
+          MOTIVO: ${{ inputs.motivo }}   # por variable, nunca dentro del comando: lo escrito no se ejecuta
+          QUIEN: ${{ github.actor }}
+        run: |
+          echo "Vuelta atrás pedida por $QUIEN: $MOTIVO"
+      - name: Volver a la versión anterior
+        run: bash ops/desplegar.sh --entorno produccion --volver-atras
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      - name: Verificar producción
+        run: bash ops/verificar-salud.sh --url "$URL_PRODUCCION" --intentos 3

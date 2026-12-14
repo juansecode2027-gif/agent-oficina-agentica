@@ -100,6 +100,43 @@ class Recepcion(Base):
         self.assertEqual(Path(kw["cwd"]), self.docs / "lider-recepcion")
 
 
+class DocumentosDeEntrada(Base):
+    """A101: lo que Juanse adjunta con `--documento` queda en `documentos/entrada/` y se le anuncia solo a quien recibe el encargo."""
+
+    def setUp(self):
+        super().setUp()
+        (self.docs / "entrada").mkdir(parents=True)
+        (self.docs / "entrada" / "issue-12.md").write_text("# Incidente\nproduccion: 500 en /login desde las 10:05\n", encoding="utf-8")
+
+    def test_quien_recibe_el_encargo_sabe_que_hay_documentos_y_donde(self):
+        falso = Falso()
+        e = self.ejecutor("backend-apis", falso)
+        paso = next(p for p in e.grafo["pasos"] if p["id"] == "servicios")
+        e.ejecutar(e.perfiles["ingeniero-servicios"], paso, 1)
+        entrada = falso.llamadas[0][1]["input"]
+        self.assertIn("Juanse adjuntó al encargo", entrada)
+        self.assertIn("`issue-12.md`", entrada)
+        self.assertIn((self.docs / "entrada").as_posix(), entrada)
+        self.assertNotIn("500 en /login", entrada)   # se anuncia el archivo, no se pega su contenido
+
+    def test_quien_no_recibe_el_encargo_no_se_entera(self):
+        falso = Falso()
+        e = self.ejecutor("recepcion-triaje", falso)
+        grafo = {p["id"]: p for p in e.grafo["pasos"]}
+        for p in ("entrada", "analisis"):
+            e.ejecutar(e.perfiles[grafo[p]["agente"]], grafo[p], 1)
+        self.assertIn("Juanse adjuntó al encargo", falso.llamadas[0][1]["input"])   # el Líder sí
+        self.assertNotIn("issue-12.md", falso.llamadas[1][1]["input"])              # el analista no recibe el encargo
+
+    def test_sin_documentos_no_aparece_la_linea(self):
+        (self.docs / "entrada" / "issue-12.md").unlink()
+        falso = Falso()
+        e = self.ejecutor("backend-apis", falso)
+        paso = next(p for p in e.grafo["pasos"] if p["id"] == "servicios")
+        e.ejecutar(e.perfiles["ingeniero-servicios"], paso, 1)
+        self.assertNotIn("Juanse adjuntó al encargo", falso.llamadas[0][1]["input"])
+
+
 class TodosLosPisos(Base):
     def test_ningun_agente_pasa_el_tamano_maximo_del_contexto(self):
         """Los documentos compartidos que nombra la ficha ahora llegan en el contexto: nadie puede pasar de MAX_SISTEMA (la línea de comandos de Windows)."""

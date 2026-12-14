@@ -1,0 +1,57 @@
+{
+  "id": "devops-cloud",
+  "piso": "devops-cloud",
+  "version": "0.1.1",
+  "version_arnes": "1.1",
+  "vueltas_maximas": 3,
+  "fuente": "3-claude/departamentos/devops-cloud/orquestaciones/despliegue.md",
+  "pasos": [
+    {
+      "id": "diagnostico",
+      "agente": "ingeniero-plataforma"
+    },
+    {
+      "id": "preguntas",
+      "agente": "lider-devops"
+    },
+    {
+      "id": "responder-preguntas",
+      "aprobacion": "Responder las preguntas del piso",
+      "si_preguntas": true,
+      "detalle": "Juanse responde lo que el repositorio no dice: dominio, entornos y plataforma si no es Vercel con Supabase."
+    },
+    {
+      "id": "plan",
+      "agente": "lider-devops"
+    },
+    {
+      "id": "plataforma",
+      "agente": "ingeniero-plataforma"
+    },
+    {
+      "id": "revision",
+      "agente": "revisor-despliegue",
+      "corrige": {
+        "max": 3,
+        "vuelve": {
+          "ingeniero-plataforma": "plataforma",
+          "lider-devops": "plan"
+        },
+        "por_defecto": "plataforma"
+      }
+    },
+    {
+      "id": "resumen",
+      "agente": "lider-devops"
+    },
+    {
+      "id": "aprobacion",
+      "aprobacion": "Aprobar el plan de despliegue",
+      "detalle": "Juanse ve el plan, los cambios de configuración y el kit de operación adaptado, el reporte del Revisor y lo que aprobará en GitHub. Aprobar no publica nada: publica `publicar.yml` en el proyecto, con su aprobación en el entorno «produccion» (A101).",
+      "si_rechaza": {
+        "vuelve": "plan",
+        "max": 3
+      }
+    }
+  ]
+}

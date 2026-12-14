@@ -181,7 +181,7 @@ def _cita(f: dict, raices: list[Path]) -> Veredicto:
         return Veredicto(None, "el archivo es binario o demasiado grande para buscar la sección")
     buscada = _plano(seccion)
     encabezados = [_plano(l.lstrip("#").strip()) for l in texto.splitlines() if l.lstrip().startswith("#")]
-    filas = [_plano(l) for l in texto.splitlines() if re.match(r"^\|\s*[A-Z]\d+\s*\|", l)]    # decisiones y criterios: `A47`, `E1`
+    filas = [_plano(l) for l in texto.splitlines() if re.match(r"^\|\s*[A-Z]{1,2}\d+\s*\|", l)]    # decisiones y criterios: `A47`, `E1`
     # El RAG cita la sección con sus títulos padres: «Reglas del piso Datos › Trabajo». Cada título de la ruta tiene que
     # existir; se comparan sin espacios porque el troceador quita marcas entre palabras («7.5 Departamento» → «7.5Departamento»).
     junto = [e.replace(" ", "") for e in encabezados]

@@ -47,7 +47,7 @@ class PerfilesReales(unittest.TestCase):
             total += len(perfiles)
             for p in perfiles.values():
                 self.assertEqual(p.tope_tokens_por_llamada, 40_000)
-        self.assertEqual(total, 49)  # recepción 4 + frontend 7 + backend 8 + datos 5 + marketing digital 13 + AI Engineering 12 (A39)
+        self.assertEqual(total, 53)  # recepción 4 + frontend 7 + backend 8 + datos 5 + marketing digital 13 + AI Engineering 12 (A39) + DevOps 4 (A98)
 
     def test_modelo_invalido_se_rechaza(self):
         with tempfile.TemporaryDirectory() as d:

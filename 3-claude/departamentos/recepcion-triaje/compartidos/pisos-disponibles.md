@@ -1,6 +1,6 @@
 ---
 id: pisos-disponibles
-version: 0.1.0
+version: 0.2.0
 estado: borrador
 ---
 # Pisos disponibles para la ruta
@@ -17,6 +17,7 @@ En el orden de la ruta (regla 9). El tope por trabajo sale de la sección «Tope
 | 2 | `datos-sql` | Datos y SQL | Cambios grandes sobre los datos: modelo, migraciones con respaldo y verificación. Solo si hay cambios grandes | 440.000 |
 | 3 | `backend-apis` | Backend y APIs | API, servicios, persistencia e integraciones, con contrato versionado, seguridad y pruebas | 560.000 |
 | 4 | `ai-engineering` | AI Engineering y LLMOps | Lo que usa modelos de IA: agentes, prompts, RAG, herramientas, trazas y evaluación. Solo si el repositorio usa IA | 720.000 |
+| 5 | `devops-cloud` | DevOps y LLMOps de producción | Llevar a producción lo que los otros pisos ya terminaron: plan de despliegue, tubería, configuración de Vercel y lista de variables. Publicar lo hacen los scripts que corre Juanse. Solo si el encargo pide publicar | 360.000 |
 
 ## Todavía no disponibles (pendientes de construir)
 
@@ -26,7 +27,6 @@ Si el encargo los necesita, van en «Pisos que no participan, y por qué» como 
 |---|---|
 | Ciberseguridad (con las pruebas de QA) | Sin equipo de agentes (candidato P2) |
 | Costos y eficiencia (`costos-eficiencia`) | Sin equipo de agentes |
-| DevOps y LLMOps de producción (`devops-cloud`) | Sin equipo de agentes (candidatos P6 y P52). Mientras no exista, nada se publica desde la torre |
 
 ## Fuera de la ruta de Recepción
 
@@ -34,3 +34,6 @@ Si el encargo los necesita, van en «Pisos que no participan, y por qué» como 
 |---|---|
 | Marketing digital (`marketing-digital`) | Es un edificio aparte, con su propia entrada (decisión A24; entrada propia aplazada en P26). Recepción no le manda repositorios de software |
 | Recepción y triaje (`recepcion-triaje`) | Es este mismo piso |
+
+---
+Historial: 0.2.0 (2026-12-12) DevOps pasa a disponible, al final de la ruta (A98 y A99). 0.1.0 (2026-11-19) primera versión (A82).

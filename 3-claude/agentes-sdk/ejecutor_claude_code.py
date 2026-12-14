@@ -40,7 +40,7 @@ from guardia import tools_mcp, tools_sdk  # noqa: E402
 from perfil import Perfil  # noqa: E402
 from registro import sin_encabezado  # noqa: E402
 from verificador_fuentes import resumen as resumen_fuentes, verificar as verificar_fuentes  # noqa: E402
-from permisos import coincide, puede_editar, ve, ve_documentos_de  # noqa: E402
+from permisos import ENTRADA, coincide, puede_editar, ve, ve_documentos_de  # noqa: E402
 
 MAX_SISTEMA = 24_000
 IGNORADOS = ["**/__pycache__/**", "**/*.pyc", "**/node_modules/**"]
@@ -172,7 +172,7 @@ def enfoques_disponibles(piso: str, raiz_claude: Path = RAIZ_CLAUDE) -> list[str
 
 def ids_de_rubrica(texto: str) -> list[str]:
     """Los ids de los criterios de una rúbrica: las filas de sus tablas (E1, S3, C2…)."""
-    return re.findall(r"^\| ([A-Z]\d+) \|", texto, re.M)
+    return re.findall(r"^\| ([A-Z]{1,2}\d+) \|", texto, re.M)
 
 
 def calificacion(rubrica: tuple[str, str, str], criterios: list | None, hallazgos: list[dict]) -> dict:
@@ -327,6 +327,16 @@ class EjecutorClaudeCode:
             lineas.append("- No lees documentos de otros agentes: trabajas solo con lo tuyo, a propósito.")
         if not mira["encargo"]:
             lineas.append("- No recibes el encargo de Juanse, a propósito: tu trabajo no depende de lo que él pidió. No lo busques.")
+        else:
+            entrada = self.docs / ENTRADA
+            nombres = sorted(f.name for f in entrada.iterdir() if f.is_file()) if entrada.is_dir() else []
+            if nombres:   # A101: lo que Juanse adjuntó al encargo (por ejemplo, el texto de un issue)
+                lineas.append(f"- Juanse adjuntó al encargo estos documentos, en `{entrada.as_posix()}/` (solo lectura): "
+                              + ", ".join(f"`{n}`" for n in nombres) + ". Léelos antes de empezar.")
+            plantillas = entrada / "plantillas"
+            if plantillas.is_dir():   # A101: el kit de operación del piso, que el lanzador copia en cada corrida
+                lineas.append(f"- Las plantillas de tu piso están en `{plantillas.as_posix()}/` (solo lectura; empieza por su `LEEME.md`). "
+                              "Se adaptan dentro de la copia, nunca se editan allí.")
         return lineas
 
     def _tarea(self, paso: dict, intento: int, historial: list[dict], correcciones: list[dict], rubrica: tuple | None = None,

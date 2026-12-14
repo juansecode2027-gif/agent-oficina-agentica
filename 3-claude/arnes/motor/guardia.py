@@ -24,7 +24,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from permisos import cargar_catalogo, cargar_permisos, coincide, prohibida, puede_editar, puede_instalar, ve, ve_documentos_de  # noqa: E402
+from permisos import ENTRADA, cargar_catalogo, cargar_permisos, coincide, prohibida, puede_editar, puede_instalar, ve, ve_documentos_de  # noqa: E402
 
 LECTURA = {"Read", "Glob", "Grep"}
 ESCRITURA = {"Edit", "Write", "MultiEdit"}
@@ -132,7 +132,7 @@ def decidir(permisos: dict, catalogo: dict[str, dict], agente: str, herramienta:
             if prohibida(rel_docs):
                 return False, f"nunca se lee {rel_docs}"
             dueno = rel_docs.split("/")[0] if rel_docs not in ("", ".") else ""
-            if mira["documentos_de"] is not None and not (dueno and ve_documentos_de(permisos, agente, dueno)):
+            if (mira["documentos_de"] is not None or dueno == ENTRADA) and not (dueno and ve_documentos_de(permisos, agente, dueno)):
                 return False, f"{agente} no lee los documentos de {dueno or 'todos los agentes'}"
             return True, "lectura permitida"
         rel = _relativa(copia, absoluta)
