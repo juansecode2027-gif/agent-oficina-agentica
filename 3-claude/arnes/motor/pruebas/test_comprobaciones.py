@@ -948,8 +948,10 @@ class KitDeOperacion(Base):
 
     def test_sin_parametros_o_con_claves_de_menos_falla(self):
         self.poner_kit()
-        self.cambiar("ops/parametros.yaml", "vuelta_atras:", "volver:")
-        self.assertIn("vuelta_atras", C.parametros_completos(self.ctx()).evidencia)
+        self.cambiar("ops/parametros.yaml", "vuelta_atras:", "volver:")              # opcional (A104): falta, pero tiene valor por defecto
+        self.assertTrue(C.parametros_completos(self.ctx()).cumple)
+        self.cambiar("ops/parametros.yaml", "aprobacion:", "aprobado:")
+        self.assertIn("aprobacion.produccion", C.parametros_completos(self.ctx()).evidencia)
         (self.copia.ruta / "ops" / "parametros.yaml").unlink()
         self.assertIn("falta `ops/parametros.yaml`", C.parametros_completos(self.ctx()).evidencia)
 

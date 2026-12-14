@@ -29,7 +29,7 @@ Cada script tiene `--ensayo`: muestra lo que haría, con las llaves tapadas, sin
 
 ## Cómo se adapta (Ingeniero de plataforma)
 
-1. Escribe `ops/parametros.yaml` con las respuestas de Juanse que trae el plan del Líder. Si falta una respuesta, no la inventes: devuélvela como pregunta.
+1. Escribe `ops/parametros.yaml` con las respuestas de Juanse que trae el plan del Líder. Si falta una respuesta, no la inventes: devuélvela como pregunta. Deja intacta la cabecera (`formato`, `version`, `piso`): con ella la oficina sabe cómo leer el archivo (A104). Los campos marcados «opcional» pueden quedar como vienen; los demás son obligatorios. Si el proyecto va a tener agentes propios (`agentes_del_proyecto: true`), el tope `gasto.tope_mensual_usd` es obligatorio y lo fija el proyecto.
 2. Copia el resto a las **mismas rutas** del proyecto (`ops/` y `.github/workflows/`) y reemplaza cada marcador `<<…>>` con lo que dice `parametros.yaml`. El valor tiene que ser el mismo en los dos lados (criterio OP6).
 3. Si el proyecto ya publica con otra plataforma, se respeta la suya: cambia los comandos de `desplegar.sh` y `aplicar-migraciones.sh`, pero mantén la forma (ensayo antes de producción, verificación y vuelta atrás). Si no hay base de datos, quita los pasos de migraciones de `publicar.yml`.
 4. No copies este `LEEME.md` al proyecto: lo que el proyecto necesita saber va en la bitácora de obra del PR.
@@ -52,14 +52,14 @@ Los marcadores son estos:
 - **OP1:** todo trabajo que publica o migra en producción corre en el entorno `produccion` de GitHub y espera un ensayo verificado de la vuelta atrás.
 - **OP2:** después de publicar en producción se verifica, y si falla se vuelve atrás solo (`if: failure()`).
 - **OP3:** la vigilancia no se pisa (`concurrency:`) y busca un issue abierto antes de abrir otro.
-- **OP4:** `ops/parametros.yaml` está completo y no queda ningún marcador.
+- **OP4:** `ops/parametros.yaml` está completo y no queda ningún marcador. Lo revisa `3-claude/arnes/motor/parametros.py`, el mismo que usa `correr_fabrica.py --parametros` antes de gastar (A104).
 - **OP5:** cada script tiene `set -euo pipefail` y `--ensayo`.
 
 Además siguen valiendo CF1 a CF6: sin secretos, permisos mínimos y acciones con versión fija.
 
 ## Lo que hace Juanse, no los agentes
 
-- Crear en GitHub los entornos `pruebas` y `produccion`. En `produccion`, ponerse como **revisor obligatorio**: esa es la aprobación de cada publicación.
+- Crear en GitHub los entornos `pruebas` y `produccion`. En `produccion`, ponerse como **revisor obligatorio**: esa es la aprobación de cada publicación. Solo Juanse aprueba producción, también en los repositorios de clientes; se acuerda por escrito con cada cliente antes de la primera obra (A104).
 - Cargar los secretos de cada entorno (`VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`, `SUPABASE_DB_URL`). Los agentes nunca los ven (A96).
 - Apretar el botón de `volver-atras.yml` cuando haga falta.
 
