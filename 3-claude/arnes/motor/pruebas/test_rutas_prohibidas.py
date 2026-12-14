@@ -15,8 +15,10 @@ from guardia import decidir  # noqa: E402
 from permisos import cargar_catalogo, prohibida, puede_editar  # noqa: E402
 
 MALAS = [".env", ".ENV", ".Env", "src/.ENV", ".env.local", ".ENV.LOCAL", "backend/.Env.Production", ".env.", ".env ", ".ENV::$DATA",
-         ".git", ".GIT", ".git/config", ".Git/hooks/pre-commit", "sub/.GIT/config", ".git./config", "src\\.ENV"]
-BUENAS = ["src/env.ts", "src/environment.ts", ".envrc", ".gitignore", ".github/workflows/x.yml", ".gitkeep", "docs/git.md", "config.env.example.md"]
+         ".git", ".GIT", ".git/config", ".Git/hooks/pre-commit", "sub/.GIT/config", ".git./config", "src\\.ENV",
+         ".env.example.local", ".env.examples", ".env.production.example", ".env.sample", "src/.env.example/.env"]
+BUENAS = ["src/env.ts", "src/environment.ts", ".envrc", ".gitignore", ".github/workflows/x.yml", ".gitkeep", "docs/git.md", "config.env.example.md",
+          ".env.example", "backend/.env.example", ".ENV.EXAMPLE"]   # A99: solo la lista de nombres, nunca otra variante
 ABIERTO = {"agentes": {"x": {"herramientas": ["leer-archivo", "editar-codigo", "escribir-documento"], "rutas": {"incluye": ["**"]}}}}
 
 
@@ -47,6 +49,17 @@ class RutasProhibidas(unittest.TestCase):
                                             ("Read", f"{docs.as_posix()}/x/{ruta}")):
                     ok, _ = decidir(ABIERTO, catalogo, "x", herramienta, {"file_path": pedida}, copia, docs)
                     self.assertFalse(ok, f"{herramienta} {pedida!r}")
+
+    def test_la_guardia_deja_leer_y_escribir_el_env_example_y_nada_mas(self):
+        catalogo = cargar_catalogo()
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+            copia, docs = Path(tmp) / "copia", Path(tmp) / "docs"
+            (docs / "x").mkdir(parents=True)
+            copia.mkdir()
+            for herramienta in ("Read", "Write", "Edit"):
+                self.assertTrue(decidir(ABIERTO, catalogo, "x", herramienta, {"file_path": ".env.example"}, copia, docs)[0], herramienta)
+                for otra in (".env.example.local", ".env.local", ".env"):
+                    self.assertFalse(decidir(ABIERTO, catalogo, "x", herramienta, {"file_path": otra}, copia, docs)[0], f"{herramienta} {otra}")
 
     def test_la_revision_de_secretos_tambien_ve_las_mayusculas(self):
         for ruta in (".ENV", "src/.Env.local"):

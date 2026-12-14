@@ -172,7 +172,7 @@ def enfoques_disponibles(piso: str, raiz_claude: Path = RAIZ_CLAUDE) -> list[str
 
 def ids_de_rubrica(texto: str) -> list[str]:
     """Los ids de los criterios de una rúbrica: las filas de sus tablas (E1, S3, C2…)."""
-    return re.findall(r"^\| ([A-Z]\d+) \|", texto, re.M)
+    return re.findall(r"^\| ([A-Z]{1,2}\d+) \|", texto, re.M)
 
 
 def calificacion(rubrica: tuple[str, str, str], criterios: list | None, hallazgos: list[dict]) -> dict:

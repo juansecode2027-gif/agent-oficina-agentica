@@ -1030,6 +1030,127 @@ def documentos_sin_secretos(ctx: Contexto) -> Veredicto:
     return Veredicto(True, "ningún patrón de secreto en los documentos del piso")
 
 
+# ---------- DevOps (A98): rúbrica `revision` del piso devops-cloud ----------
+# El Ingeniero de plataforma toca solo `.github/workflows/`, `vercel.json`, `.env.example` y `.gitignore`; el Líder escribe el plan.
+FLUJO = re.compile(r"^\.github/workflows/[^/]+\.ya?ml$")
+USO_ENV = [re.compile(r"\bprocess\.env\.([A-Z][A-Z0-9_]*)"), re.compile(r"""\bprocess\.env\[\s*['"]([A-Z][A-Z0-9_]*)['"]\s*\]"""),
+           re.compile(r"\bimport\.meta\.env\.([A-Z][A-Z0-9_]*)"), re.compile(r"""\bDeno\.env\.get\(\s*['"]([A-Z][A-Z0-9_]*)['"]\s*\)""")]
+ENV_DEL_SISTEMA = {"NODE_ENV", "MODE", "DEV", "PROD", "SSR", "BASE_URL", "CI", "VERCEL", "VERCEL_ENV", "VERCEL_URL", "PORT"}   # las pone la plataforma o Vite
+EXT_CODIGO = (".js", ".cjs", ".mjs", ".ts", ".tsx", ".jsx", ".vue", ".svelte")
+# un valor de `.env.example` es de ejemplo si está vacío, es un marcador, una cifra, un sí/no o apunta a la propia máquina
+VALOR_DE_EJEMPLO = re.compile(r"^$|^\d+$|^(?:true|false)$|<[^>]*>|ejemplo|example|your[-_]|tu[-_]|xxx|changeme|cambiar|placeholder|localhost|127\.0\.0\.1", re.I)
+LINEA_ENV = re.compile(r"^(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)$")
+SECCIONES_PLAN = ("migraciones", "pruebas", "vuelta atras", "produccion", "riesgos")
+REF_MOVIL = {"main", "master", "head", "latest"}
+
+
+def _archivos_de_codigo(ctx: Contexto) -> list[str]:
+    """Todo el código de la copia (no solo lo cambiado): las variables que usa la aplicación pueden estar en cualquier archivo."""
+    salida = _git(ctx.copia.ruta, "ls-files", "--cached", "--others", "--exclude-standard", check=False).stdout.splitlines()
+    return [r for r in salida if r.endswith(EXT_CODIGO) and not any(n in f"/{r}" for n in ("/" + x for x in NO_FUENTE))][:MAX_ARCHIVOS_BASE]
+
+
+def _flujos_tocados(ctx: Contexto) -> list[str]:
+    return [r for r in _vivos(ctx) if FLUJO.match(r)]
+
+
+def env_ignorado(ctx: Contexto) -> Veredicto:
+    """CF2: ningún `.env` real en los cambios (solo `.env.example`) y Git ignora `.env`. Lo segundo lo responde Git (`check-ignore`), no una lectura a mano."""
+    reales = [r for _, r in ctx.cambios() if ARCHIVO_ENV.search(r) and r.rsplit("/", 1)[-1].lower() != ".env.example"]
+    if reales:
+        return Veredicto(False, f"archivo(s) de entorno real en los cambios (no se muestra su contenido): {_lista(reales)}")
+    if _git(ctx.copia.ruta, "check-ignore", "-q", "--no-index", ".env", check=False).returncode != 0:
+        return Veredicto(False, "`.gitignore` no ignora `.env`: un `.env` real podría subirse por error")
+    return Veredicto(True, "ningún `.env` real en los cambios y `.gitignore` ignora `.env`")
+
+
+def env_example_completo(ctx: Contexto) -> Veredicto:
+    """CF3: cada variable que usa el código está en `.env.example`, y ninguna trae un valor que parezca real (nunca se muestra el valor)."""
+    usadas: dict[str, str] = {}
+    for r in _archivos_de_codigo(ctx):
+        texto = _leer(ctx, r)
+        for p in USO_ENV:
+            for nombre in p.findall(texto):
+                usadas.setdefault(nombre, r)
+    usadas = {n: r for n, r in usadas.items() if n not in ENV_DEL_SISTEMA}
+    f = ctx.copia.ruta / ".env.example"
+    if not f.is_file():
+        if not usadas:
+            return Veredicto(True, "el código no usa variables de entorno y no hay `.env.example`")
+        return Veredicto(False, f"el código usa {len(usadas)} variable(s) ({_lista(sorted(usadas))}) y no hay `.env.example`")
+    nombres: dict[str, str] = {}
+    for linea in f.read_text(encoding="utf-8", errors="replace").splitlines():
+        m = LINEA_ENV.match(linea.strip())
+        if m and not linea.strip().startswith("#"):
+            nombres[m.group(1)] = re.split(r"(?:^|\s+)#", m.group(2), maxsplit=1)[0].strip().strip("\"'")
+    faltan = sorted(set(usadas) - set(nombres))
+    con_valor = sorted(n for n, v in nombres.items() if not VALOR_DE_EJEMPLO.search(v))
+    partes = ([f"faltan en `.env.example`: {_lista(faltan)}"] if faltan else []) + \
+             ([f"con un valor que parece real (no se muestra): {_lista(con_valor)}"] if con_valor else [])
+    return Veredicto(not partes, "; ".join(partes) if partes else
+                     f"las {len(usadas)} variable(s) que usa el código están en `.env.example` ({len(nombres)} nombres), sin valores reales")
+
+
+def configuracion_legible(ctx: Contexto) -> Veredicto:
+    """CF4: cada JSON tocado se lee como JSON; cada flujo tocado no indenta con tabulaciones y tiene `on:` y `jobs:` en el primer nivel.
+    El YAML no se interpreta del todo (la oficina no instala PyYAML): se mira su estructura básica, que es donde fallan casi siempre."""
+    malos, revisados = [], 0
+    for r in _vivos(ctx):
+        if r.endswith(".json") and "node_modules/" not in r:
+            revisados += 1
+            try:
+                json.loads(_leer(ctx, r) or "x")
+            except ValueError:
+                malos.append(f"{r} (no es JSON válido)")
+    for r in _flujos_tocados(ctx):
+        revisados += 1
+        texto = _leer(ctx, r)
+        if re.search(r"^\t| \t", texto, re.M):
+            malos.append(f"{r} (indenta con tabulaciones)")
+        if not re.search(r"""^(?:on|"on"|'on'|true)\s*:""", texto, re.M) or not re.search(r"^jobs\s*:", texto, re.M):
+            malos.append(f"{r} (le falta `on:` o `jobs:` en el primer nivel)")
+    if not revisados:
+        return Veredicto(True, "no se tocó ningún JSON ni ningún flujo")
+    return Veredicto(not malos, "; ".join(malos[:6]) if malos else f"los {revisados} archivo(s) de configuración tocados se leen bien")
+
+
+def flujos_con_permisos(ctx: Contexto) -> Veredicto:
+    """CF5: cada flujo tocado declara `permissions` (en el flujo o en sus trabajos) y ninguno pide `write-all`."""
+    flujos = _flujos_tocados(ctx)
+    if not flujos:
+        return Veredicto(True, "no se tocó ningún flujo")
+    sin = [r for r in flujos if not re.search(r"^\s*permissions\s*:", _leer(ctx, r), re.M)]
+    todo = [r for r in flujos if re.search(r"permissions\s*:\s*['\"]?write-all", _leer(ctx, r))]
+    partes = ([f"sin `permissions`: {_lista(sin)}"] if sin else []) + ([f"con `write-all`: {_lista(todo)}"] if todo else [])
+    return Veredicto(not partes, "; ".join(partes) if partes else f"los {len(flujos)} flujo(s) tocados declaran permisos acotados")
+
+
+def acciones_con_version(ctx: Contexto) -> Veredicto:
+    """CF6: cada `uses:` de un flujo tocado lleva una versión fija (etiqueta o commit), no una rama que cambia sola."""
+    malas = []
+    for r in _flujos_tocados(ctx):
+        for m in re.finditer(r"""^\s*-?\s*uses\s*:\s*['"]?([^\s'"#]+)""", _leer(ctx, r), re.M):
+            ref = m.group(1)
+            if ref.startswith(("./", "docker://")):
+                continue
+            if "@" not in ref or ref.rsplit("@", 1)[1].lower() in REF_MOVIL:
+                malas.append(f"{r}: {ref}")
+    if not _flujos_tocados(ctx):
+        return Veredicto(True, "no se tocó ningún flujo")
+    return Veredicto(not malas, "acciones sin versión fija: " + "; ".join(malas[:6]) if malas else "todas las acciones de los flujos tocados tienen versión fija")
+
+
+def plan_con_secciones(ctx: Contexto) -> Veredicto:
+    """PD1: `plan-despliegue.md` del Líder tiene los encabezados Migraciones, Pruebas, Vuelta atrás, Producción y Riesgos."""
+    plan = _doc(ctx, "lider-devops", "plan-despliegue*.md")
+    if plan is None:
+        return Veredicto(False, "no está `plan-despliegue.md` en la carpeta del Líder DevOps", ("lider-devops",))
+    titulos = [_sin_tildes(l.lstrip("#").strip()) for l in plan.read_text(encoding="utf-8", errors="replace").splitlines() if l.startswith("#")]
+    faltan = [s for s in SECCIONES_PLAN if not any(s in t for t in titulos)]
+    return Veredicto(not faltan, f"al plan le faltan las secciones: {', '.join(faltan)}" if faltan else "el plan tiene sus cinco secciones",
+                     ("lider-devops",) if faltan else ())
+
+
 COMPROBACIONES: dict[str, Callable[[Contexto], Veredicto]] = {
     "E3": pruebas, "B2": pruebas,
     "E5": rutas_del_dueno, "B3": rutas_del_dueno,
@@ -1057,6 +1178,9 @@ COMPROBACIONES: dict[str, Callable[[Contexto], Veredicto]] = {
     # Recepción y triaje (A82): rúbrica `revision` del piso recepcion-triaje
     "F1": ficha_con_formato, "F2": ruta_con_pisos_disponibles, "F3": ruta_en_orden, "F4": arranque_con_aprobacion, "F5": topes_del_piso, "F6": modo_y_recibe,
     "A1": encargo_por_piso, "A8": diagnostico_recepcion, "A10": copia_intacta, "A11": documentos_sin_secretos,
+    # DevOps (A98): rúbrica `revision` del piso devops-cloud; prefijos de dos letras porque las 26 sueltas ya tienen dueño
+    "CF1": secretos, "CF2": env_ignorado, "CF3": env_example_completo, "CF4": configuracion_legible, "CF5": flujos_con_permisos,
+    "CF6": acciones_con_version, "PD1": plan_con_secciones, "GD1": rutas_del_dueno, "GD2": antes_y_despues,
 }
 
 
@@ -1066,7 +1190,7 @@ def criterios_de_rubrica(texto: str) -> dict[str, dict]:
     Lee las filas de las tablas con la columna «Comprueba»; una fila sin esa columna se toma como `juez`."""
     out: dict[str, dict] = {}
     for linea in texto.splitlines():
-        m = re.match(r"^\| ([A-Z]\d+) \|", linea)
+        m = re.match(r"^\| ([A-Z]{1,2}\d+) \|", linea)
         if not m:
             continue
         celdas = [c.strip() for c in linea.strip().strip("|").split("|")]

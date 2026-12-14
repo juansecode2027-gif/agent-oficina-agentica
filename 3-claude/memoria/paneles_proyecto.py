@@ -54,7 +54,7 @@ def _rubricas(raiz_claude: Path, perfiles: dict) -> list[dict]:
         if not m:
             continue
         meta = dict(l.split(": ", 1) for l in m.group(1).splitlines() if ": " in l)
-        criterios = len(re.findall(r"^\| [A-Z]\d+ \|", texto, re.M))
+        criterios = len(re.findall(r"^\| [A-Z]{1,2}\d+ \|", texto, re.M))
         out.append({"id": meta.get("id", f.stem), "criterios": criterios, "version": meta.get("version"),
                     "estado": meta.get("estado"),
                     "revisor": perfiles[meta["revisor"]].nombre if meta.get("revisor") in perfiles else meta.get("revisor")})
