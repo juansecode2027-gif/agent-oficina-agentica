@@ -251,5 +251,17 @@ export const DASHBOARDS_LISTA = [
     summary: 'Las 16 prácticas e indicadores operativos para vigilar agentes que deciden y actúan, con 8 prácticas compartidas con LLMOps.',
     whatItAnswers: '¿Qué hace cada agente, con qué permiso, cuánto cuesta y si se puede investigar cuando falla?',
     tag: 'Ejemplo'
+  },
+  {
+    number: 21,
+    id: 'dashboard-rag-documentacion',
+    name: 'Dashboard RAG Documentación',
+    destText: 'Dashboard principal · route=rag-documentacion',
+    type: 'external_dashboard',
+    route: 'rag-documentacion',
+    url: 'http://localhost:5174/?alcance=oficina-ai&route=rag-documentacion',
+    summary: 'Los 44 indicadores del RAG de documentos y la tabla de calificación, caso por caso.',
+    whatItAnswers: '¿El buscador de la documentación encuentra lo correcto y responde bien?',
+    tag: 'Ejemplo'
   }
 ];

@@ -1,0 +1,30 @@
+{
+  "fecha": "2026-12-09T12:42:14",
+  "corpus": "biblioteca-oficina",
+  "version_indice": "2026-12-09T17:38",
+  "configuracion": {
+    "troceador": "3",
+    "trozo.max_caracteres": 900,
+    "trozo.solape": 100,
+    "trozo.minimo": 150,
+    "embeddings.modelo": "BAAI/bge-m3",
+    "busqueda.k": 8,
+    "busqueda.candidatos": 30,
+    "busqueda.rrf_k": 60,
+    "busqueda.umbral_coseno": 0.42,
+    "reorden.activo": true,
+    "reorden.modelo": "BAAI/bge-reranker-v2-m3",
+    "reorden.candidatos": 30,
+    "reorden.umbral_nota": 0.05
+  },
+  "huella_configuracion": "1bb1f578ab6d",
+  "huella_documentos": "bec13195544a",
+  "kpis": {
+    "cumplidos-hoy": 48.4,
+    "acierto-5": 83.0,
+    "acierto-8": 91.5,
+    "no-se": 86.1,
+    "fidelidad": null,
+    "tokens-ahorro": 94.4
+  }
+}

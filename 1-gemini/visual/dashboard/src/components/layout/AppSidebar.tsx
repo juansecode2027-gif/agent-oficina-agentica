@@ -925,6 +925,15 @@ export const AppSidebar: React.FC = () => {
                 faseId: 'monitor',
                 badgeNumber: 20,
               })}
+              {renderPhaseNavItem({
+                keyId: 'rag-documentacion',
+                route: 'rag-documentacion',
+                isActive: activeRoute === 'rag-documentacion',
+                label: 'Dashboard RAG Documentación',
+                Icon: Gauge,
+                faseId: 'monitor',
+                badgeNumber: 21,
+              })}
             </nav>
           </div>
 

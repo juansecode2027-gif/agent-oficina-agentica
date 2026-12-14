@@ -21,7 +21,7 @@ export const AI_ENG_ACCENT_COLOR = '#a855f7';
 export const AI_ENG_HEADER_META = {
   titulo: 'Dashboards · AI Engineering y LLMOps',
   subtitulo:
-    'Los mismos 20 dashboards del general, solo con los datos de este piso. Lo que se mide aquí sube también al general.'
+    'Los mismos 21 dashboards del general, solo con los datos de este piso. Lo que se mide aquí sube también al general.'
 };
 
 /**
@@ -140,6 +140,13 @@ const PREGUNTAS_PISO_AI_ENG = [
     fallbackName: 'AgentOps',
     fallbackFase: 'monitor',
     pregunta: '¿Qué hace cada agente, con qué permiso, cuánto cuesta y si se puede investigar cuando falla?'
+  },
+  {
+    numero: 21,
+    ruta: 'rag-documentacion',
+    fallbackName: 'Dashboard RAG Documentación',
+    fallbackFase: 'monitor',
+    pregunta: '¿El buscador de la documentación encuentra lo correcto y responde bien?'
   }
 ];
 

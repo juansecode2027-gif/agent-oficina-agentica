@@ -93,6 +93,7 @@ export const CommandPalette: React.FC = () => {
     { id: 'cicd', title: '12 · Pipeline CI/CD', subtitle: 'Tablero de 22 indicadores LLMOps por fase (A a T), historial y prioridades', icon: GitBranch },
     { id: 'buenas-practicas', title: '19 · LLMOps', subtitle: 'Cuántas de las 63 prácticas LLMOps cumple cada departamento y qué falta primero', icon: Shield },
     { id: 'agentops', title: '20 · AgentOps', subtitle: 'Las 16 prácticas e indicadores operativos para vigilar agentes', icon: Cpu },
+    { id: 'rag-documentacion', title: '21 · Dashboard RAG Documentación', subtitle: 'Los 44 indicadores del RAG de documentos y la tabla de calificación', icon: Cpu },
 
       // Páginas Demo Shadcn
       { id: 'workspaces', title: 'Workspaces', subtitle: 'Espacios de trabajo y proyectos', icon: FolderKanban },

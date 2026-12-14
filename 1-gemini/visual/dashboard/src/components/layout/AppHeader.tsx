@@ -54,6 +54,7 @@ export const AppHeader: React.FC = () => {
     practicas: '19 · LLMOps',
     'buenas-practicas': '19 · LLMOps',
     agentops: '20 · AgentOps',
+    'rag-documentacion': '21 · Dashboard RAG Documentación',
     esfuerzo: 'Σ · Esfuerzo',
     workspaces: 'Workspaces',
     product: 'Product',

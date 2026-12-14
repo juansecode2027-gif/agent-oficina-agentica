@@ -330,3 +330,32 @@ La tabla de la sección Agentes deja los filtros por atributo («Opus», «Sonne
 ### Corrección de un indicador
 `router-bajaria` (§12) es `null` mientras no haya corridas: el router necesita el tamaño de un encargo para decidir. Antes salía 0, y se leía como «ya está optimizado».
 
+## 16. Dashboard 21 · RAG Documentación (ampliación del 2026-12-09)
+
+Muestra en números cómo va el RAG de la oficina (tipo Documentos): sus 44 indicadores y la tabla de calificación caso por caso. **Solo números:** la teoría vive en `Documentación/RAG/Documentación RAG/` (Dashboard RAG v2.2 y pipeline v1.4) y no se copia.
+
+### Archivos
+- Real: `3-claude/memoria/feed/dashboard/<alcance>/rag-documentacion.json`, alcances `ai-engineering` (donde se construye) y `oficina-ai` (se ve). Mismo contenido en los dos. Lo genera Claude con `python -I 3-claude/rag/dashboard_rag.py` (correrlo con el Python de la tarjeta gráfica, `~/rag-gpu-venv`, para medir con el reordenador; no gasta tokens).
+- Ejemplo: `2-contrato/datos-ejemplo/dashboard/<alcance>/rag-documentacion.ejemplo.json`. Los 44 indicadores y sus estados son los reales de la checklist v1.3; las filas de la tabla usan preguntas reales del examen con veredictos de ejemplo.
+
+### Raíz
+`version` (1) · `ejemplo` · `titulo` · `numero` (21) · `fase` (`monitor`) · `clase` · `pregunta` · `estado_datos` · `hoy` · `corpus` · `tipo_rag` · `kpis[]` · `bloques`.
+
+### `kpis[]`
+`{id, etiqueta, valor, unidad, meta?, detalle}`. `valor: null` = «sin medir todavía», nunca 0.
+
+### `bloques`
+- `resumen_estados`: cuántos indicadores hay en cada estado.
+- `familias[8]`: `{id, nombre}` en orden de construcción.
+- `indicadores[44]`: `{n, familia, indicador, meta, prioridad, estado, etiqueta, adelantado, detalle}`. `estado`: `cumplido` · `pendiente` · `puede-esperar` · `antes-de-cliente` · `no-aplica`. `n` es el número del Dashboard RAG v2.2.
+- `tabla`: `{columnas[], filas[], filtros{}}`. Cada fila tiene las columnas de la tabla de calificación del Dashboard RAG v2.2: `n_orden, fase_del_pipeline, id_caso, pregunta, origen, estrato, campo, tipo_de_campo, tipo_de_calificador (codigo|juez|humano), variante, respuesta_esperada, chunk_esperado, chunks_recuperados, version_indice, respuesta_modelo, veredicto_codigo, veredicto_juez, explicacion_juez, muestra_de_control, coinciden, revision_humana, nota_humana, veredicto_final (correcto|incorrecto|null), donde_fallo (busqueda|datos|respuesta|null), alimenta`.
+- `golden` (opcional; los datos de ejemplo no lo traen): el examen sin resultados, pestaña «Golden set». `{resumen{con_respuesta, sin_respuesta, del_chat, reales_de_juanse (null: no está marcado), meta_con_fuente, meta_reales}, filas[{id, pregunta, tema, origen (examen|chat), tipo (con respuesta|sin respuesta), fuentes[]}]}`.
+- Las fases que aún no se miden (7 generación, 8 juez LLM, 10 revisión humana) llegan como filas de `tabla` con `veredicto_final: null` y `estrato: "sin medir"`.
+- `configuracion` (opcional; los datos de ejemplo no lo traen): pestaña «Configuración del pipeline». `{filas[{id, perilla, valor, unidad (null si no tiene), valor_anterior, cambio_el, efecto{acierto_5, no_se, atribuible, motivo} | null, alimenta, donde_vive}], valores{}, huella, huella_documentos, medicion_anterior, mediciones}`. Las perillas salen de `3-claude/rag/corpus/biblioteca-oficina.json` y de `VERSION_TROCEADOR`. Sin medición anterior, `valor_anterior`, `cambio_el` y `efecto` son `null`. `efecto.atribuible` es `false` (con su `motivo`) si entre dos mediciones cambió más de una perilla o cambiaron los documentos. Cada corrida guarda una medición en `3-claude/rag/evals/resultados/<fecha>-<corpus>-tablero.json` (cifras, perillas y huellas, sin las filas de la tabla).
+- `fuente`: rutas a la teoría y al estado.
+
+### Reglas
+1. Un `null` se muestra «sin calificar» o «—», nunca como fallo.
+2. Las filas del juez y del humano quedan sin veredicto hasta que se midan: se ven, para que se note lo que falta.
+3. No hay otros tipos de RAG en este dashboard.
+

@@ -100,4 +100,5 @@ export const AI_ENG_FALLBACK_INDICE: AiEngDashboardIndexItem[] = [
   { numero: 18, ruta: 'eficiencia', titulo: 'Eficiencia', fase: 'monitor', clase: 'accionable' },
   { numero: 19, ruta: 'practicas', titulo: 'Buenas prácticas LLMOps', fase: 'govern', clase: 'accionable' },
   { numero: 20, ruta: 'agentops', titulo: 'AgentOps', fase: 'monitor', clase: 'accionable' },
+  { numero: 21, ruta: 'rag-documentacion', titulo: 'Dashboard RAG Documentación', fase: 'monitor', clase: 'accionable' },
 ];
