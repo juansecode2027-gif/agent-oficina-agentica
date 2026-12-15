@@ -496,7 +496,7 @@ class Backend(unittest.TestCase):
     FICHA_DEVOPS = ("formato: parametros-oficina\nversion: 1\npiso: devops-cloud\nproyecto: crm\nplataforma:\n  publicacion: vercel\n"
                     "  base_de_datos: supabase\n  rama_principal: main\n  herramientas:\n    node: \"20\"\nentornos:\n  produccion:\n"
                     "    url: \"https://crm.example.com\"\nrecorridos_criticos: ops/recorridos.txt\naprobacion:\n  produccion: juanse\n"
-                    "secretos:\n  - VERCEL_TOKEN\n")
+                    "secretos:\n  - VERCEL_TOKEN\n  - SUPABASE_DB_URL\n")
     FICHA_BACKEND = ("formato: parametros-oficina\nversion: 1\npiso: backend-apis\nproyecto: crm\nstack:\n  perfil: supabase-express\n"
                      "api:\n  contrato: backend/contrato.yaml\nautenticacion:\n  tipo: ninguna\n")
 

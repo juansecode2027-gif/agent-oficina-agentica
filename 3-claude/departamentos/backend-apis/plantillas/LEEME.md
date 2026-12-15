@@ -24,6 +24,15 @@ Opcionales, con su valor por defecto: `rutas.codigo` (detectar), `api.estilo` (r
 
 Los comandos de prueba **no** son parámetros: salen de los `scripts` del `package.json` del proyecto.
 
+## Nombres de secretos: un solo dueño (A108)
+
+Cada nombre de secreto se escribe en **una sola** ficha:
+
+- **Backend** lista los que usa la aplicación al correr. Con `supabase-express` los trae el perfil: `SUPABASE_URL`, `SUPABASE_ANON_KEY` y `SUPABASE_SERVICE_ROLE_KEY`.
+- **DevOps** lista los del flujo de publicación. `SUPABASE_DB_URL` es suya, porque con ella el flujo aplica las migraciones.
+- Si el mismo nombre aparece en las dos fichas, la obra **se detiene** y dice cuál es. Se puede mostrar porque es el nombre, no el secreto.
+- Si la aplicación usa `pg` directamente, también necesita la URL de la base al correr. No pasa nada: la lee de las variables del entorno de publicación, no de esta lista.
+
 ## Datos que se escriben una sola vez
 
 La base de datos y la versión de Node ya están en la ficha de **DevOps** (`ops/parametros.yaml`), que es la fuente. El bloque `desde_devops` de este formulario es una **copia de solo lectura**:

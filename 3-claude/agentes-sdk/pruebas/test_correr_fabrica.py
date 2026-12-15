@@ -313,6 +313,7 @@ aprobacion:
   produccion: juanse
 secretos:
   - VERCEL_TOKEN
+  - SUPABASE_DB_URL
 """
 
 

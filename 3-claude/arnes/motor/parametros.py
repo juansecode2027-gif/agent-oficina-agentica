@@ -57,7 +57,8 @@ PERFILES: dict[str, dict[str, dict[str, object]]] = {
     "backend-apis": {
         "supabase-express": {
             "stack.lenguaje": "typescript", "stack.framework": "express", "rutas.migraciones": "supabase/migrations",
-            "secretos": ["SUPABASE_URL", "SUPABASE_ANON_KEY", "SUPABASE_SERVICE_ROLE_KEY", "SUPABASE_DB_URL"],
+            # SUPABASE_DB_URL no va aquí: es del flujo de publicación (aplica las migraciones) y su dueño es DevOps (A108)
+            "secretos": ["SUPABASE_URL", "SUPABASE_ANON_KEY", "SUPABASE_SERVICE_ROLE_KEY"],
         },
     },
 }
@@ -77,6 +78,11 @@ VALORES: dict[str, dict[str, tuple]] = {
 BLOQUE_COPIA = "desde_devops"
 COPIAS: dict[str, tuple[str, dict[str, str]]] = {
     "backend-apis": ("devops-cloud", {"base_de_datos": "plataforma.base_de_datos", "node": "plataforma.herramientas.node"}),
+}
+# Cobertura (A108): si un campo tiene cierto valor, una lista tiene que traer cierto nombre. Con Supabase, el flujo de publicación
+# aplica las migraciones con SUPABASE_DB_URL: si DevOps no la lista, la publicación no podría migrar.
+COBERTURA: dict[str, tuple[tuple[str, object, str, str], ...]] = {
+    "devops-cloud": (("plataforma.base_de_datos", "supabase", "secretos", "SUPABASE_DB_URL"),),
 }
 # A104: si la obra entrega agentes propios del proyecto, cada uno nace con un tope de gasto mensual que fija el proyecto.
 COMUNES_OPCIONALES: dict[str, object] = {"agentes_del_proyecto": False, "gasto.tope_mensual_usd": None}
@@ -251,6 +257,9 @@ def revisar(texto: str, piso: str, fuente: str | None = None) -> Revision:
         tope = hojas.get("gasto.tope_mensual_usd")
         if isinstance(tope, bool) or not isinstance(tope, (int, float)) or tope <= 0:
             rev.errores.append("la obra trae agentes del proyecto y falta `gasto.tope_mensual_usd` (un número mayor que cero, A104)")
+    for campo, valor, lista, nombre in COBERTURA.get(piso, ()):
+        if hojas.get(campo) == valor and nombre not in (hojas.get(lista) or []):
+            rev.errores.append(f"`{campo}` es `{valor}` y falta `{nombre}` en `{lista}`: sin ese nombre no se pueden aplicar las migraciones (A108)")
     if copias:
         rev.errores += _revisar_copias(hojas, piso, copias, fuente, perfil if perfil_conocido else None)
     rev.ok = not rev.faltan and not rev.errores
@@ -267,6 +276,14 @@ def _valores_de_la_fuente(fuente: str, piso_fuente: str, mapa: dict[str, str]) -
     return {c: hojas.get(origen, opc.get(origen)) for c, origen in mapa.items()}, []
 
 
+def _secretos_del_piso(hojas: dict, piso: str, perfil: str | None) -> list[str]:
+    """Los nombres de secretos que usa el piso: los que escribe la ficha o, si no escribe ninguno, los que trae su perfil."""
+    propios = hojas.get("secretos")
+    if not _vacio(propios):
+        return list(propios) if isinstance(propios, list) else [propios]
+    return list(PERFILES.get(piso, {}).get(perfil or "", {}).get("secretos", []))
+
+
 def _revisar_copias(hojas: dict, piso: str, copias: tuple[str, dict[str, str]], fuente: str | None, perfil: str | None) -> list[str]:
     piso_fuente, mapa = copias
     if fuente is None:
@@ -278,6 +295,12 @@ def _revisar_copias(hojas: dict, piso: str, copias: tuple[str, dict[str, str]], 
         puesto = hojas.get(f"{BLOQUE_COPIA}.{campo}")
         if not _vacio(puesto) and puesto != esperado:
             errores.append(f"`{BLOQUE_COPIA}.{campo}` no coincide con la ficha de {piso_fuente}: es una copia de solo lectura; se cambia allá, no aquí")
+    # A108: cada nombre de secreto tiene un solo dueño. Si el mismo nombre está en las dos fichas, se para (el nombre no es secreto).
+    de_la_fuente = _hojas(leer_yaml(fuente)).get("secretos") or []
+    repetidos = sorted(set(_secretos_del_piso(hojas, piso, perfil)) & set(de_la_fuente if isinstance(de_la_fuente, list) else [de_la_fuente]))
+    if repetidos:
+        errores.append(f"estos nombres de secretos están en esta ficha y en la de {piso_fuente}: {', '.join(repetidos)}; "
+                       f"cada nombre tiene un solo dueño (A108): déjalo solo en una")
     for campo, pedido in PERFIL_PIDE_FUENTE.get(piso, {}).get(perfil or "", {}).items():
         if valores.get(campo) != pedido:
             errores.append(f"el perfil `{perfil}` pide que la ficha de {piso_fuente} declare `{mapa[campo]}` con el valor del perfil, y no es así")
