@@ -286,7 +286,7 @@ class Orquestaciones(Base):
         self.assertNotIn("<<URL_PRODUCCION>>", json.dumps(res["eventos"], ensure_ascii=False))   # en la traza, cuántos y cuánto pesan
 
     def test_un_piso_sin_plantillas_no_recibe_nada(self):
-        self.assertIsNone(cf.copiar_plantillas("backend-apis", self.raiz / "docs"))
+        self.assertIsNone(cf.copiar_plantillas("frontend-ux", self.raiz / "docs"))
         self.assertFalse((self.raiz / "docs").exists())
 
     def test_un_documento_llamado_plantillas_no_se_mezcla_con_el_kit(self):
@@ -385,6 +385,62 @@ class ObraExterna(Base):
         self.assertEqual(informe, res["revision_documentos"])
         self.assertGreater(informe["revisados"], 0)
         self.assertTrue(any(l.startswith("Documentos revisados") for l in self.lineas))
+
+
+FICHA_BACKEND = """formato: parametros-oficina
+version: 1
+piso: backend-apis
+proyecto: crm-ventas
+stack:
+  perfil: supabase-express
+api:
+  contrato: backend/contrato.yaml
+autenticacion:
+  tipo: ninguna
+"""
+
+
+class FormularioDeBackend(Base):
+    """A105: el formulario de Backend trae copias de solo lectura de DevOps, que se rellenan solas y se comparan antes de gastar."""
+
+    def correr_backend(self, **kw):
+        base = dict(repo=self.repo, claude_exe="claude-falso", aprobador=AprobadorFijo(True), raiz_corridas=self.raiz / "corridas",
+                    raiz_trazas=self.raiz / "trazas", carpeta_solicitudes=self.raiz / "solicitudes", correr_pruebas=False,
+                    salida=self.lineas.append, sembrar=(), prueba=True)
+        base.update(kw)
+        return cf.correr("backend-apis", "Revisa la API", **base)
+
+    def fichas(self, backend=FICHA_BACKEND, devops=FICHA_DEVOPS.replace("  publicacion: vercel", "  publicacion: vercel\n  base_de_datos: supabase")):
+        b, d = self.raiz / "parametros-backend.yaml", self.raiz / "parametros-devops.yaml"
+        b.write_text(backend, encoding="utf-8")
+        d.write_text(devops, encoding="utf-8")
+        return b, d
+
+    def test_sin_la_ficha_de_devops_no_arranca_y_no_crea_nada(self):
+        b, _ = self.fichas()
+        with self.assertRaisesRegex(ValueError, "--parametros-fuente"):
+            self.correr_backend(runner=ClaudeCodeFalso(), corrida="b-1", parametros=b)
+        self.assertFalse((self.raiz / "corridas" / "b-1").exists())
+
+    def test_una_copia_tocada_a_mano_detiene_la_obra_antes_de_gastar(self):
+        b, d = self.fichas(FICHA_BACKEND + "desde_devops:\n  base_de_datos: otra-cosa\n")
+        with self.assertRaisesRegex(ValueError, "desde_devops.base_de_datos no coincide|desde_devops.base_de_datos` no coincide"):
+            self.correr_backend(runner=ClaudeCodeFalso(), corrida="b-2", parametros=b, parametros_fuente=d)
+        self.assertFalse((self.raiz / "corridas" / "b-2").exists())
+
+    def test_la_copia_llega_rellena_a_los_agentes_y_el_original_no_se_toca(self):
+        b, d = self.fichas()
+        antes = b.read_text(encoding="utf-8")
+        res = self.correr_backend(runner=ClaudeCodeFalso(), corrida="b-3", parametros=b, parametros_fuente=d)
+        entregada = (Path(res["documentos"]) / "entrada" / "parametros-backend.yaml").read_text(encoding="utf-8")
+        self.assertIn('base_de_datos: "supabase"', entregada)
+        self.assertIn('node: "20"', entregada)
+        self.assertEqual(b.read_text(encoding="utf-8"), antes)
+        meta = json.loads((Path(res["documentos"]).parent / "puntos-de-control" / "meta.json").read_text(encoding="utf-8"))
+        self.assertEqual(meta["parametros_fuente"], "parametros-devops.yaml")
+        evento = next(e for e in res["eventos"] if e["tipo"] == "parametros_revisados")
+        self.assertIn("stack.framework", evento["del_perfil"])
+        self.assertNotIn("supabase", json.dumps(evento, ensure_ascii=False).replace("SUPABASE", ""))
 
 
 if __name__ == "__main__":

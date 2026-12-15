@@ -93,8 +93,8 @@ class Revision(unittest.TestCase):
         self.assertEqual(r.desconocidos, ["vigilancia.crom"])
 
     def test_un_piso_sin_formato_propio_solo_revisa_el_encabezado(self):
-        ficha = "formato: parametros-oficina\nversion: 1\npiso: backend-apis\nproyecto: crm\nlo-que-sea: 1\n"
-        r = P.revisar(ficha, "backend-apis")
+        ficha = "formato: parametros-oficina\nversion: 1\npiso: frontend-ux\nproyecto: crm\nlo-que-sea: 1\n"
+        r = P.revisar(ficha, "frontend-ux")
         self.assertTrue(r.ok, r.explicar())
         self.assertEqual(r.desconocidos, [])
 

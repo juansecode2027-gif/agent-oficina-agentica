@@ -1,11 +1,19 @@
 r"""Ficha de parámetros de un proyecto (decisión A104, pendiente 3 de A100).
 
-Es lo único que un proyecto le entrega a la oficina antes de una obra: un YAML por departamento, dentro del propio
+Es lo único que un proyecto le entrega a la oficina antes de una obra (y es un formulario por departamento, A105): un YAML por departamento, dentro del propio
 repositorio del proyecto (el de DevOps es `ops/parametros.yaml`). Todos llevan el mismo encabezado (`formato`, `version`,
 `piso`, `proyecto`); cada piso dice qué campos son obligatorios y cuáles son opcionales, con su valor por defecto.
 
 `revisar()` se corre antes de gastar un solo token: si falta un obligatorio, la corrida no empieza. Nunca devuelve
 valores, solo nombres de campos: lo que sale de aquí puede ir a la traza.
+
+Dos mecanismos para que el formulario de un piso no pregunte lo que ya se sabe (A105):
+
+* **Perfil de stack:** un valor (`stack.perfil: supabase-express`) trae los campos que ese stack ya decide. Con `otro`, esos campos
+  vuelven a ser obligatorios.
+* **Datos compartidos:** un dato vive una sola vez, en el formulario de su dueño (la fuente; hoy DevOps). El de otro piso lo trae en
+  un bloque `desde_devops`, que es una copia de solo lectura: `revisar(..., fuente=...)` comprueba que coincida y, si alguien la tocó
+  a mano, la revisión no pasa; `rellenar_copias()` la rellena sola desde la fuente.
 
 La oficina no instala PyYAML, así que se lee un YAML sencillo: mapas con sangría de espacios, listas con `- ` de valores
 sueltos, textos con o sin comillas, números, `true`/`false`/`null` y comentarios con `#`. Lo que no entra en eso se
@@ -13,6 +21,7 @@ rechaza con su número de línea, en vez de leerlo mal.
 """
 from __future__ import annotations
 
+import json
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -35,6 +44,40 @@ OPCIONALES: dict[str, dict[str, object]] = {
         "vigilancia.intentos_antes_de_alertar": 2, "alertas.canal": "issue", "alertas.etiqueta": "incidente",
     },
 }
+OBLIGATORIOS["backend-apis"] = ("stack.perfil", "autenticacion.tipo", "api.contrato")
+OPCIONALES["backend-apis"] = {
+    "rutas.codigo": "detectar", "api.estilo": "rest", "api.version": "v1", "rendimiento.tiempo_maximo_ms": 500, "limites.por_minuto": None,
+    "colas": "ninguna", "cache": "ninguna", "registros.formato": "json",
+}
+# Perfiles de stack (A105): por piso, el campo que lo elige, y por perfil lo que ese stack ya decide. Lo que el perfil trae no se pregunta;
+# con `otro` (el proyecto ya usa otra cosa y se respeta, regla 15 del piso) hay que escribirlo todo.
+CAMPO_PERFIL: dict[str, str] = {"backend-apis": "stack.perfil"}
+PERFIL_LIBRE = "otro"
+PERFILES: dict[str, dict[str, dict[str, object]]] = {
+    "backend-apis": {
+        "supabase-express": {
+            "stack.lenguaje": "typescript", "stack.framework": "express", "rutas.migraciones": "supabase/migrations",
+            "secretos": ["SUPABASE_URL", "SUPABASE_ANON_KEY", "SUPABASE_SERVICE_ROLE_KEY", "SUPABASE_DB_URL"],
+        },
+    },
+}
+# Lo que un perfil trae y, sin perfil (`otro`), pasa a ser obligatorio.
+DEL_PERFIL: dict[str, tuple[str, ...]] = {"backend-apis": ("stack.lenguaje", "stack.framework", "rutas.migraciones", "secretos")}
+# Con qué perfil es coherente cada valor que viene de la fuente: `supabase-express` pide que DevOps declare Supabase.
+PERFIL_PIDE_FUENTE: dict[str, dict[str, dict[str, object]]] = {
+    "backend-apis": {"supabase-express": {"base_de_datos": "supabase"}},
+}
+# Valores permitidos: nombre del campo → los que se aceptan (el error nombra el campo, nunca el valor).
+VALORES: dict[str, dict[str, tuple]] = {
+    "backend-apis": {"stack.perfil": ("supabase-express", PERFIL_LIBRE), "autenticacion.tipo": ("ninguna", "supabase-auth", "otra"),
+                     "api.estilo": ("rest", "graphql")},
+}
+# Datos compartidos (A105): el bloque `desde_<fuente>` de la ficha del piso son copias de solo lectura de la ficha del dueño.
+# piso → (piso fuente, {campo de la copia: campo de la fuente})
+BLOQUE_COPIA = "desde_devops"
+COPIAS: dict[str, tuple[str, dict[str, str]]] = {
+    "backend-apis": ("devops-cloud", {"base_de_datos": "plataforma.base_de_datos", "node": "plataforma.herramientas.node"}),
+}
 # A104: si la obra entrega agentes propios del proyecto, cada uno nace con un tope de gasto mensual que fija el proyecto.
 COMUNES_OPCIONALES: dict[str, object] = {"agentes_del_proyecto": False, "gasto.tope_mensual_usd": None}
 
@@ -52,10 +95,11 @@ class Revision:
     desconocidos: list[str] = field(default_factory=list)    # campos que el piso no conoce (aviso, no bloquea)
     por_defecto: list[str] = field(default_factory=list)     # opcionales ausentes: se usa su valor por defecto
     claves: list[str] = field(default_factory=list)          # los campos que trae, sin sus valores
+    del_perfil: list[str] = field(default_factory=list)      # campos que no se pidieron porque los trae el perfil de stack (A105)
 
     def para_traza(self) -> dict:
         return {"piso": self.piso, "ok": self.ok, "faltan": self.faltan, "errores": self.errores, "desconocidos": self.desconocidos,
-                "por_defecto": self.por_defecto, "claves": self.claves}
+                "por_defecto": self.por_defecto, "claves": self.claves, "del_perfil": self.del_perfil}
 
     def explicar(self) -> str:
         partes = ([f"faltan: {', '.join(self.faltan)}"] if self.faltan else []) + self.errores
@@ -159,9 +203,10 @@ def _vacio(v) -> bool:
     return v is None or (isinstance(v, (str, list, dict)) and len(v) == 0)
 
 
-def revisar(texto: str, piso: str) -> Revision:
+def revisar(texto: str, piso: str, fuente: str | None = None) -> Revision:
     """Revisa la ficha de `piso`. `ok` es False si falta un obligatorio, el encabezado no corresponde, quedan marcadores de
-    las plantillas o la obra trae agentes sin tope de gasto. Ningún mensaje incluye un valor de la ficha."""
+    las plantillas, la obra trae agentes sin tope de gasto, un valor no es de los permitidos o una copia de solo lectura no
+    coincide con su fuente. `fuente` es el texto de la ficha dueña de los datos compartidos (DevOps). Ningún mensaje incluye un valor."""
     rev = Revision(piso=piso, ok=False)
     try:
         datos = leer_yaml(texto)
@@ -177,12 +222,27 @@ def revisar(texto: str, piso: str) -> Revision:
     if datos.get("piso") != piso:
         rev.errores.append(f"`piso` no es `{piso}`: esta ficha es de otro departamento")
     obligatorios = ("proyecto",) + OBLIGATORIOS.get(piso, ())
+    campo_perfil = CAMPO_PERFIL.get(piso)
+    perfil = hojas.get(campo_perfil) if campo_perfil else None
+    perfil_conocido = campo_perfil is not None and perfil in PERFILES.get(piso, {})
+    pedidos_al_perfil = DEL_PERFIL.get(piso, ())
+    if campo_perfil is not None and not perfil_conocido:
+        obligatorios += pedidos_al_perfil   # sin un perfil que los traiga («otro» o ninguno), hay que escribirlos
+    elif perfil_conocido:
+        rev.del_perfil = sorted(c for c in pedidos_al_perfil if _vacio(hojas.get(c)))
     rev.faltan = [c for c in obligatorios if _vacio(hojas.get(c))]
     opcionales = {**COMUNES_OPCIONALES, **OPCIONALES.get(piso, {})}
     rev.por_defecto = sorted(c for c in opcionales if c not in hojas)
-    conocidos = set(COMUNES) | set(obligatorios) | set(opcionales)
+    copias = COPIAS.get(piso)
+    campos_copia = {f"{BLOQUE_COPIA}.{c}" for c in copias[1]} if copias else set()
+    conocidos = set(COMUNES) | set(obligatorios) | set(opcionales) | set(pedidos_al_perfil) | campos_copia
     if piso in OBLIGATORIOS:   # un piso sin formato propio no sabe qué campos son suyos: no avisa de desconocidos
         rev.desconocidos = sorted(c for c in hojas if c not in conocidos)
+    for campo, permitidos in VALORES.get(piso, {}).items():
+        if not _vacio(hojas.get(campo)) and hojas[campo] not in permitidos:
+            rev.errores.append(f"`{campo}` tiene un valor que el piso no admite (admite: {', '.join(map(str, permitidos))})")
+    if perfil_conocido and hojas.get("autenticacion.tipo") == "otra":
+        rev.errores.append("`autenticacion.tipo` es `otra` pero el perfil es de Supabase; si el proyecto usa otro acceso, el perfil es `otro`")
     con_marcador = sorted(c for c, v in hojas.items() if isinstance(v, str) and MARCADOR.search(v)) + \
         sorted(c for c, v in hojas.items() if isinstance(v, list) and any(isinstance(x, str) and MARCADOR.search(x) for x in v))
     if con_marcador or MARCADOR.search(texto):
@@ -191,14 +251,86 @@ def revisar(texto: str, piso: str) -> Revision:
         tope = hojas.get("gasto.tope_mensual_usd")
         if isinstance(tope, bool) or not isinstance(tope, (int, float)) or tope <= 0:
             rev.errores.append("la obra trae agentes del proyecto y falta `gasto.tope_mensual_usd` (un número mayor que cero, A104)")
+    if copias:
+        rev.errores += _revisar_copias(hojas, piso, copias, fuente, perfil if perfil_conocido else None)
     rev.ok = not rev.faltan and not rev.errores
     return rev
 
 
-def revisar_archivo(ruta: str | Path, piso: str) -> Revision:
+def _valores_de_la_fuente(fuente: str, piso_fuente: str, mapa: dict[str, str]) -> tuple[dict[str, object], list[str]]:
+    """Lee los datos compartidos de la ficha fuente. Si la fuente no sirve, no se puede confiar en nada que venga de ella."""
+    rev = revisar(fuente, piso_fuente)
+    if not rev.ok:
+        return {}, [f"la ficha de {piso_fuente} (la fuente de los datos compartidos) no está completa: {rev.explicar()}"]
+    opc = OPCIONALES.get(piso_fuente, {})
+    hojas = _hojas(leer_yaml(fuente))
+    return {c: hojas.get(origen, opc.get(origen)) for c, origen in mapa.items()}, []
+
+
+def _revisar_copias(hojas: dict, piso: str, copias: tuple[str, dict[str, str]], fuente: str | None, perfil: str | None) -> list[str]:
+    piso_fuente, mapa = copias
+    if fuente is None:
+        return [f"falta la ficha de {piso_fuente} (`--parametros-fuente`): de ahí salen los datos compartidos, que se escriben una sola vez"]
+    valores, errores = _valores_de_la_fuente(fuente, piso_fuente, mapa)
+    if errores:
+        return errores
+    for campo, esperado in valores.items():
+        puesto = hojas.get(f"{BLOQUE_COPIA}.{campo}")
+        if not _vacio(puesto) and puesto != esperado:
+            errores.append(f"`{BLOQUE_COPIA}.{campo}` no coincide con la ficha de {piso_fuente}: es una copia de solo lectura; se cambia allá, no aquí")
+    for campo, pedido in PERFIL_PIDE_FUENTE.get(piso, {}).get(perfil or "", {}).items():
+        if valores.get(campo) != pedido:
+            errores.append(f"el perfil `{perfil}` pide que la ficha de {piso_fuente} declare `{mapa[campo]}` con el valor del perfil, y no es así")
+    return errores
+
+
+def _valor_yaml(v) -> str:
+    if v is None:
+        return "null"
+    if isinstance(v, bool):
+        return "true" if v else "false"
+    if isinstance(v, (int, float)):
+        return str(v)
+    return json.dumps(str(v), ensure_ascii=False)
+
+
+def rellenar_copias(texto: str, fuente: str, piso: str) -> str:
+    """Devuelve la ficha de `piso` con el bloque `desde_<fuente>` rellenado desde la ficha fuente (nadie lo escribe a mano). Si la
+    ficha no tiene datos compartidos o la fuente no sirve, la devuelve igual. El bloque va al final y sustituye al que hubiera."""
+    copias = COPIAS.get(piso)
+    if not copias:
+        return texto
+    valores, errores = _valores_de_la_fuente(fuente, copias[0], copias[1])
+    if errores:
+        return texto
+    lineas, salida, dentro = texto.splitlines(), [], False
+    for linea in lineas:
+        if re.match(rf"^{BLOQUE_COPIA}\s*:", linea):
+            dentro = True
+            continue
+        if dentro and (not linea.strip() or linea[0] in " \t"):
+            continue
+        dentro = False
+        salida.append(linea)
+    while salida and not salida[-1].strip():
+        salida.pop()
+    bloque = [f"{BLOQUE_COPIA}:                          # copia de solo lectura de la ficha de {copias[0]}; la oficina la rellena, no se edita"]
+    bloque += [f"  {c}: {_valor_yaml(v)}" for c, v in valores.items()]
+    return "\n".join(salida + [""] + bloque) + "\n"
+
+
+def revisar_archivo(ruta: str | Path, piso: str, fuente: str | Path | None = None) -> Revision:
     f = Path(ruta)
     if not f.is_file():
         rev = Revision(piso=piso, ok=False)
         rev.errores.append(f"no encuentro la ficha de parámetros: {f.name}")
         return rev
-    return revisar(f.read_text(encoding="utf-8", errors="replace"), piso)
+    texto_fuente = None
+    if fuente is not None:
+        g = Path(fuente)
+        if not g.is_file():
+            rev = Revision(piso=piso, ok=False)
+            rev.errores.append(f"no encuentro la ficha fuente de los datos compartidos: {g.name}")
+            return rev
+        texto_fuente = g.read_text(encoding="utf-8", errors="replace")
+    return revisar(f.read_text(encoding="utf-8", errors="replace"), piso, texto_fuente)

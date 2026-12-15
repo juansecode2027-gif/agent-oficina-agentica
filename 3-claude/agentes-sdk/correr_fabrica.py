@@ -57,7 +57,7 @@ from router import cargar_router  # noqa: E402
 from permisos import ENTRADA, cargar_catalogo, cargar_permisos  # noqa: E402
 from topes import tope_por_trabajo  # noqa: E402
 from trazas import Trazas, leer  # noqa: E402
-from parametros import revisar_archivo as revisar_parametros  # noqa: E402
+from parametros import rellenar_copias, revisar_archivo as revisar_parametros  # noqa: E402
 from documentos_agentes import resumir as resumir_documentos, revisar_documentos  # noqa: E402
 
 TOPE_PASO = 120_000      # tokens nuevos por paso (decisión A43); el tope por trabajo no cambia: (agentes + 6) × 40.000
@@ -330,12 +330,13 @@ def correr(piso: str, encargo: str, *, repo: Path = RAIZ_REPO, claude_exe: str |
            salida=print, estado: Estado | None = None, sembrar: tuple[str, ...] = ("3-claude/db/rag.sqlite",),
            carpeta_historial: Path | None = None, usar_router: bool = True, reglas_router: Path | None = None, enfoque: str | None = None,
            caso: str | None = None, prueba: bool = False, registro_vigente: Path | None = None, orquestacion: str | None = None,
-           documentos: tuple[str | Path, ...] = (), parametros: str | Path | None = None, raiz_copias: Path | None = None) -> dict:
+           documentos: tuple[str | Path, ...] = (), parametros: str | Path | None = None, raiz_copias: Path | None = None,
+           parametros_fuente: str | Path | None = None) -> dict:
     perfiles, grafo = _piso(piso, tope_paso, orquestacion)
     versiones = comprobar_versiones(piso, prueba, registro_vigente, salida)   # el candado (A91): antes de crear nada
     revision_parametros = None
     if parametros is not None:   # A104: la ficha del proyecto se revisa antes de gastar; si falta algo, no se crea nada
-        revision_parametros = revisar_parametros(parametros, piso)
+        revision_parametros = revisar_parametros(parametros, piso, parametros_fuente)
         if not revision_parametros.ok:
             raise ValueError(f"la ficha de parámetros no sirve para {piso}: {revision_parametros.explicar()}")
         documentos = tuple(documentos) + (parametros,)   # llega a los agentes como documento de entrada, de solo lectura
@@ -347,6 +348,9 @@ def correr(piso: str, encargo: str, *, repo: Path = RAIZ_REPO, claude_exe: str |
     # salvo que se pida --raiz-copias; nunca dentro de la oficina
     ruta_copia = ruta_de_copia(repo, base, corrida, raiz_copias=raiz_copias, junto_al_proyecto=raiz_corridas is None)
     entrada = copiar_documentos(docs, documentos)   # antes de la copia: si falta un documento, no se crea nada más
+    if parametros is not None and parametros_fuente is not None:   # A105: los datos compartidos llegan rellenos desde la ficha fuente
+        entregada = Path(docs) / ENTRADA / Path(parametros).name
+        entregada.write_text(rellenar_copias(entregada.read_text(encoding="utf-8"), Path(parametros_fuente).read_text(encoding="utf-8"), piso), encoding="utf-8")
     plantillas = copiar_plantillas(piso, docs)
     if _dentro_de(ruta_copia, Path(repo) / OBRA):
         excluir_obra(repo)
@@ -363,6 +367,7 @@ def correr(piso: str, encargo: str, *, repo: Path = RAIZ_REPO, claude_exe: str |
                          "usar_router": usar_router, "reglas_router": str(reglas_router) if reglas_router else None, "enfoque": enfoque,
                          "caso": caso, "prueba": prueba, "grafo": huella_grafo(grafo), "orquestacion": grafo["id"], "proyecto": proyecto,
                          "parametros": Path(parametros).name if parametros is not None else None,
+                         "parametros_fuente": Path(parametros_fuente).name if parametros_fuente is not None else None,
                          "documentos": [d["nombre"] for d in entrada], "inicio": datetime.now().isoformat(timespec="seconds")})
     trazas = Trazas.de_grafo(grafo, corrida, raiz_trazas)
     trazas.emitir("versiones_comprobadas", piso=piso, orquestacion=grafo["id"], **versiones)
@@ -565,6 +570,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--orquestacion", help="otra orquestación del mismo piso, por ejemplo devops-cloud/incidentes (por defecto, la que se llama como el piso)")
     ap.add_argument("--documento", action="append", default=[], metavar="ARCHIVO",
                     help="archivo que se copia a documentos/entrada/ de la corrida (se puede repetir); lo leen solo los agentes que reciben el encargo")
+    ap.add_argument("--parametros-fuente", metavar="ARCHIVO", help="la ficha de parámetros de DevOps, de donde salen los datos compartidos que el piso trae como copia de solo lectura (A105)")
     ap.add_argument("--parametros", metavar="ARCHIVO", help="la ficha de parámetros del proyecto (A104); se revisa antes de empezar y llega a los agentes como documento de entrada")
     ap.add_argument("--raiz-copias", help="dónde crear la copia del código de un proyecto externo (por defecto, junto a su clon; nunca dentro de la oficina)")
     ap.add_argument("--real", action="store_true", help="llama a Claude Code de verdad (gasta del plan)")
@@ -588,7 +594,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.completar and not args.reanudar:
         ap.error("--completar va con --reanudar <corrida>")
     if args.reanudar:
-        if args.orquestacion or args.documento or args.parametros:
+        if args.orquestacion or args.documento or args.parametros or args.parametros_fuente:
             ap.error("--orquestacion, --documento y --parametros no van con --reanudar: la corrida ya sabe cuál es su orquestación y ya tiene sus documentos")
         return _main_reanudar(args)
     if not args.piso or not (args.encargo or args.encargo_archivo or args.encargo_de_prueba):
@@ -613,8 +619,10 @@ def main(argv: list[str] | None = None) -> int:
     if faltan_docs:
         print("No encuentro estos documentos: " + ", ".join(faltan_docs))
         return 2
+    if args.parametros_fuente and not args.parametros:
+        ap.error("--parametros-fuente solo se usa junto con --parametros")
     if args.parametros:
-        rev = revisar_parametros(args.parametros, args.piso)
+        rev = revisar_parametros(args.parametros, args.piso, args.parametros_fuente)
         print(f"Ficha de parámetros ({Path(args.parametros).name}): {rev.explicar()}"
               + (f". Campos que {args.piso} no conoce: {', '.join(rev.desconocidos)}" if rev.desconocidos else ""))
         if not rev.ok:
@@ -661,7 +669,7 @@ def main(argv: list[str] | None = None) -> int:
                      timeout=args.timeout, correr_pruebas=not args.sin_pruebas, estado=estado, corrida=corrida, raiz_trazas=raiz_trazas,
                      raiz_corridas=raiz_corridas, carpeta_historial=None if args.sin_historial else CARPETA_HISTORIAL,
                      usar_router=not args.sin_router, enfoque=args.enfoque, caso=args.caso, prueba=args.prueba,
-                     orquestacion=args.orquestacion, documentos=tuple(args.documento), parametros=args.parametros,
+                     orquestacion=args.orquestacion, documentos=tuple(args.documento), parametros=args.parametros, parametros_fuente=args.parametros_fuente,
                      raiz_copias=Path(args.raiz_copias) if args.raiz_copias else None)
     except SinAprobar as e:
         describir_faltantes(e.piso, e.faltan)
