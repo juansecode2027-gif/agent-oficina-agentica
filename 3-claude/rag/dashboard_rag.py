@@ -123,6 +123,7 @@ PERILLAS = [
     ("reorden.modelo", "Modelo del reordenador", ("reorden", "modelo"), CORPUS_JSON, "41 Aporte del reordenador"),
     ("reorden.candidatos", "Candidatos que relee el reordenador", ("reorden", "candidatos"), CORPUS_JSON, "41 Aporte del reordenador"),
     ("reorden.umbral_nota", "Umbral de nota del reordenador (segundo «no sé»)", ("reorden", "umbral_nota"), CORPUS_JSON, "45 «No sé» cuando no hay respuesta"),
+    ("reorden.peso_busqueda", "Peso del orden de la búsqueda al reordenar (0 = manda el reordenador)", ("reorden", "peso_busqueda"), CORPUS_JSON, "41 Aporte del reordenador"),
 ]
 
 

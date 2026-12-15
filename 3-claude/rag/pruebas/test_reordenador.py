@@ -74,5 +74,30 @@ class Reordenar(Base):
         self.assertEqual(ReordenadorFalso().puntuar("loop vueltas", ["nada", "loop vueltas"]), [0.0, 2.0])
 
 
+class Mezcla(Base):
+    """Perilla reorden.peso_busqueda: cuánto cuenta el puesto que traía la búsqueda al reordenar."""
+
+    def buscar_con_peso(self, peso):
+        import copy
+        cp = copy.deepcopy(CORPUS)
+        cp["reorden"]["peso_busqueda"] = peso
+        return buscar(cp, "loop vueltas", db=self.db, embebedor=None, reordenador=Preferido())
+
+    def test_peso_cero_es_igual_que_sin_perilla(self):
+        self.assertEqual([x["ruta"] for x in self.buscar_con_peso(0)["resultados"]],
+                         [x["ruta"] for x in self.buscar(reordenador=Preferido())["resultados"]])
+
+    def test_peso_uno_manda_el_orden_de_la_busqueda(self):
+        r = self.buscar_con_peso(1)
+        self.assertTrue(r["reordenado"])
+        self.assertEqual([x["ruta"] for x in r["resultados"]], [x["ruta"] for x in self.buscar(reordenador=None)["resultados"]])
+
+    def test_peso_intermedio_no_hunde_al_primero_de_la_busqueda(self):
+        primero = self.buscar(reordenador=None)["resultados"][0]["ruta"]
+        rutas = [x["ruta"] for x in self.buscar_con_peso(0.3)["resultados"]]  # el valor elegido el 2026-12-14
+        self.assertIn(primero, rutas)
+        self.assertIn("z.md", rutas)
+
+
 if __name__ == "__main__":
     unittest.main()
