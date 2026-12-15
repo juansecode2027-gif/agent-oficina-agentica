@@ -112,7 +112,7 @@ def buscar(corpus: str | dict, pregunta: str, k: int | None = None, oficina: str
     guardia = fuera_de_documentos(pregunta) if (cp.get("guardias") or {}).get("activo") else None
     if guardia:
         salida = {"corpus": cp["id"], "pregunta": pregunta, "modo": "guardia", "reordenado": False, "no_se": True,
-                  "motivo": guardia, "resultados": [], "avisos": [], "tokens": 0, "ms": round((time.time() - t0) * 1000, 1)}
+                  "motivo": guardia, "resultados": [], "avisos": [], "cercanos": [], "tokens": 0, "ms": round((time.time() - t0) * 1000, 1)}
         if trazas is not None:
             trazas.emitir("busqueda", corpus=cp["id"], modo="guardia", reordenado=False, k=k, oficina=oficina, no_se=True,
                           citas=[], puntajes=[], tokens=0, ms=salida["ms"], avisos=[])
@@ -169,6 +169,14 @@ def buscar(corpus: str | dict, pregunta: str, k: int | None = None, oficina: str
     elif emb is not None and (mejor_coseno or 0) < umbral:  # con embeddings manda el significado: el OR de texto casi siempre encuentra algo
         no_se, motivo = True, f"el trozo más parecido tiene coseno {mejor_coseno:.2f}, bajo el umbral {umbral}"
     resultados = []
+    # Con «no sé», lo más cercano que se encontró, para la bandeja de revisión (A109): cita y por qué no alcanzó.
+    cercanos: list[dict] = []
+    if no_se and ranking_vec:
+        tops = ranking_vec[:3]
+        fil = {r["id"]: r for r in c.execute(
+            f"SELECT t.id, t.seccion, t.decision, d.ruta FROM trozos t JOIN documentos d ON d.id=t.documento_id WHERE t.id IN ({','.join('?' * len(tops))})", tops)}
+        cercanos = [{"cita": f"{fil[x]['ruta']}#{fil[x]['decision'] or fil[x]['seccion']}", "dato": f"coseno {coseno_de[x]:.2f}"}
+                    for x in tops if x in fil]
     copias: dict[int, list[str]] = {}
     nota_de: dict[int, float] = {}
     reordenado = False
@@ -210,6 +218,8 @@ def buscar(corpus: str | dict, pregunta: str, k: int | None = None, oficina: str
                 umbral_nota = (cp.get("reorden") or {}).get("umbral_nota")
                 mejor_nota = max(notas) if notas else None
                 if umbral_nota is not None and mejor_nota is not None and mejor_nota < umbral_nota:
+                    cercanos = [{"cita": f"{filas[x]['ruta']}#{filas[x]['decision'] or filas[x]['seccion']}", "dato": f"nota {nota_de[x]:.2f}"}
+                                for x in sorted(candidatos, key=lambda x: -nota_de[x])[:3]]
                     no_se, elegidos = True, []
                     motivo = f"ningún trozo responde la pregunta según el reordenador (mejor nota {mejor_nota:.3f}, bajo {umbral_nota})"
             except Exception as e:  # noqa: BLE001 — sin reordenador se sigue buscando
@@ -228,7 +238,7 @@ def buscar(corpus: str | dict, pregunta: str, k: int | None = None, oficina: str
     c.close()
     avisos = avisos_de_contradiccion(cp["id"], resultados, contradicciones)
     salida = {"corpus": cp["id"], "pregunta": pregunta, "modo": "mixto" if emb is not None else "texto", "reordenado": reordenado,
-              "no_se": no_se, "motivo": motivo, "resultados": resultados, "avisos": avisos,
+              "no_se": no_se, "motivo": motivo, "resultados": resultados, "avisos": avisos, "cercanos": cercanos,
               "tokens": sum(max(1, len(r["texto"]) // 4) for r in resultados), "ms": round((time.time() - t0) * 1000, 1)}
     if trazas is not None:
         trazas.emitir("busqueda", corpus=cp["id"], modo=salida["modo"], reordenado=reordenado, k=k, oficina=oficina, no_se=no_se,
