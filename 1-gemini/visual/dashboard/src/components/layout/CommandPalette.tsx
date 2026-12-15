@@ -66,7 +66,7 @@ export const CommandPalette: React.FC = () => {
             d.numero === 0
               ? d.titulo
               : d.numero === 19 || d.ruta === 'practicas'
-              ? '19 · LLMOps'
+              ? '19 · Buenas prácticas'
               : d.numero === 20 || d.ruta === 'agentops'
               ? '20 · AgentOps'
               : `${d.numero} · ${d.titulo}`,
@@ -86,14 +86,14 @@ export const CommandPalette: React.FC = () => {
     { id: 'agentes', title: '1 · Agentes', subtitle: 'Catálogo de 12 agentes, shadow router y fichas', icon: Bot },
     { id: 'loops', title: '2 · Loops', subtitle: '4 loops operativos, grafo de orquestación y corridas', icon: Repeat },
     { id: 'arnes', title: '3 · Arnés', subtitle: 'Límites, memoria de 3 capas y checklist A1-A8 / S1-S5', icon: Shield },
-    { id: 'llmops', title: '4 · LLM / LLMOps', subtitle: 'Router de modelos, latencias y guardrails', icon: Cpu },
+    { id: 'llmops', title: '4 · LLM y LLMOps', subtitle: 'Router de modelos, latencias y guardrails', icon: Cpu },
     { id: 'evals', title: '5 · Evals', subtitle: 'Calidad histórica, rúbricas de evaluación y experimentos', icon: Award },
     { id: 'costos', title: '6 · Costos', subtitle: 'Inversión por agente, escenarios de modelo y repos', icon: DollarSign },
     { id: 'enterprise', title: '7 · Claude Enterprise', subtitle: 'Simulación de costos por asiento y tokens API', icon: Building2 },
     { id: 'cicd', title: '12 · Pipeline CI/CD', subtitle: 'Tablero de 22 indicadores LLMOps por fase (A a T), historial y prioridades', icon: GitBranch },
-    { id: 'buenas-practicas', title: '19 · LLMOps', subtitle: 'Cuántas de las 63 prácticas LLMOps cumple cada departamento y qué falta primero', icon: Shield },
+    { id: 'buenas-practicas', title: '19 · Buenas prácticas', subtitle: 'Cuántas de las 63 prácticas LLMOps cumple cada departamento y qué falta primero', icon: Shield },
     { id: 'agentops', title: '20 · AgentOps', subtitle: 'Las 16 prácticas e indicadores operativos para vigilar agentes', icon: Cpu },
-    { id: 'rag-documentacion', title: '21 · Dashboard RAG Documentación', subtitle: 'Los 44 indicadores del RAG de documentos y la tabla de calificación', icon: Cpu },
+    { id: 'rag-documentacion', title: '21 · RAG Documentación', subtitle: 'Los 44 indicadores del RAG de documentos y la tabla de calificación', icon: Cpu },
 
       // Páginas Demo Shadcn
       { id: 'workspaces', title: 'Workspaces', subtitle: 'Espacios de trabajo y proyectos', icon: FolderKanban },
