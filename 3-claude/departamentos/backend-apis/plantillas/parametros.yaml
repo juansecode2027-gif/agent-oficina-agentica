@@ -1,0 +1,50 @@
+# Parámetros del backend del proyecto (decisiones A100, A104 y A106 de la oficina DevMinus).
+#
+# Es lo ÚNICO que la oficina necesita saber del backend del proyecto antes de una obra. Vive en el repositorio del proyecto
+# (`ops/parametros-backend.yaml`), no en la oficina. Lo llena el Analista de backend con lo que ve en el repositorio y el Líder
+# le pregunta a Juanse lo que falte, una sola vez. Aquí van NOMBRES, nunca valores de secretos.
+# Los campos con «opcional» pueden faltar: la oficina usa el valor por defecto que se indica.
+formato: parametros-oficina
+version: 1
+piso: backend-apis
+proyecto: "<<NOMBRE_DEL_PROYECTO>>"
+
+stack:
+  perfil: "<<supabase-express u otro>>"     # supabase-express trae lenguaje, framework, migraciones y secretos; con «otro» se escriben abajo
+  # Solo con perfil «otro» (el proyecto ya usa otra cosa y se respeta, regla 15 del piso):
+  # lenguaje: el del proyecto, por ejemplo python
+  # framework: el del proyecto, por ejemplo fastapi
+
+rutas:
+  codigo: detectar                           # opcional; por defecto: detectar (el Analista mira si es backend/ o server/)
+  # migraciones: ruta de las migraciones          # solo con perfil «otro»; con supabase-express es supabase/migrations
+
+api:
+  contrato: "<<RUTA_DEL_CONTRATO>>"          # dónde vive el contrato de la API; el contrato manda (regla 9 del piso)
+  estilo: rest                               # opcional; por defecto: rest
+  version: v1                                # opcional; por defecto: v1
+
+autenticacion:
+  tipo: "<<ninguna o supabase-auth>>"        # ninguna | supabase-auth | otra (otra solo con perfil «otro»)
+
+rendimiento:                                 # opcional; por defecto: 500 ms
+  tiempo_maximo_ms: 500
+limites:                                     # opcional; por defecto: sin límite
+  por_minuto: null
+colas: ninguna                               # opcional; por defecto: ninguna
+cache: ninguna                               # opcional; por defecto: ninguna
+registros:
+  formato: json                              # opcional; por defecto: json, sin datos personales (regla 14 del piso)
+
+# secretos:                                  # solo con perfil «otro»: los NOMBRES, los valores los carga Juanse en GitHub
+#   - NOMBRE_DEL_SECRETO
+
+agentes_del_proyecto: false                  # true si la obra entrega agentes propios del proyecto (A102)
+gasto:
+  tope_mensual_usd: null                     # obligatorio, un número, si agentes_del_proyecto es true (A104)
+
+# Datos que ya están en la ficha de DevOps (`ops/parametros.yaml`). Se escriben una sola vez allá; este bloque lo rellena la
+# oficina al empezar la corrida y NO se edita. Si alguien lo toca y no coincide con DevOps, la oficina se detiene y avisa.
+desde_devops:
+  base_de_datos: null
+  node: null
