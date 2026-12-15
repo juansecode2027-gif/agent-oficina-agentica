@@ -24,6 +24,7 @@ from typing import Callable
 
 from copia import Copia, _git, cambios
 from permisos import coincide, puede_editar
+from parametros import revisar as revisar_parametros
 from trazas import RAIZ_CLAUDE
 
 PROTEGIDAS = ("1-gemini/", "2-contrato/", "reglas/", "scripts/", ".github/", ".githooks/")
@@ -1156,8 +1157,6 @@ def plan_con_secciones(ctx: Contexto) -> Veredicto:
 # pasos que empiezan con `- `. Alcanza para la forma de las plantillas y para la de casi cualquier flujo escrito a mano.
 PUBLICA_EN_PRODUCCION = re.compile(r"(?:desplegar|aplicar-migraciones)\.sh[^\n]*--entorno[ =]+produccion|\bvercel\b[^\n]*\s--prod\b")
 MARCADOR = re.compile(r"<<(?:[^<>\s]|[^<>\s][^<>\n]{0,58}[^<>\s])>>")   # `<<URL_PRODUCCION>>`; un heredoc (`<<EOF`) no cierra con `>>`
-CLAVES_PARAMETROS = ("version", "proyecto", "plataforma", "entornos", "recorridos_criticos", "respaldos", "vuelta_atras",
-                     "vigilancia", "alertas", "aprobacion", "secretos")
 PARAMETROS = "ops/parametros.yaml"
 
 
@@ -1268,7 +1267,8 @@ def _kit_tocado(ctx: Contexto) -> list[str]:
 
 
 def parametros_completos(ctx: Contexto) -> Veredicto:
-    """OP4: si se tocó el kit, existe `ops/parametros.yaml` con sus claves de primer nivel, y en lo tocado del kit no quedó
+    """OP4: si se tocó el kit, existe `ops/parametros.yaml` y pasa la misma revisión que el lanzador corre antes de empezar
+    (`parametros.revisar`, A104: encabezado, obligatorios, tope si hay agentes del proyecto), y en lo tocado del kit no quedó
     ningún marcador `<<...>>` de las plantillas sin reemplazar."""
     kit = _kit_tocado(ctx)
     if not kit:
@@ -1278,10 +1278,10 @@ def parametros_completos(ctx: Contexto) -> Veredicto:
     if not f.is_file():
         partes.append(f"falta `{PARAMETROS}`: es la fuente de lo que el kit adapta")
     else:
-        claves = set(re.findall(r"^([a-z_]+)\s*:", f.read_text(encoding="utf-8", errors="replace"), re.M))
-        faltan = [c for c in CLAVES_PARAMETROS if c not in claves]
-        if faltan:
-            partes.append(f"a `{PARAMETROS}` le faltan: {_lista(faltan)}")
+        rev = revisar_parametros(f.read_text(encoding="utf-8", errors="replace"), "devops-cloud")
+        if rev.faltan:
+            partes.append(f"a `{PARAMETROS}` le faltan: {_lista(rev.faltan)}")
+        partes += [f"`{PARAMETROS}`: {e}" for e in rev.errores if "marcadores" not in e]   # los marcadores se cuentan abajo, por archivo
     con_marcador = sorted({r for r in kit + ([PARAMETROS] if f.is_file() else []) if MARCADOR.search(_leer(ctx, r))})
     if con_marcador:
         partes.append(f"quedan marcadores `<<...>>` sin reemplazar en: {_lista(con_marcador)}")

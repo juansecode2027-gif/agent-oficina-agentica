@@ -28,6 +28,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -56,6 +57,8 @@ from router import cargar_router  # noqa: E402
 from permisos import ENTRADA, cargar_catalogo, cargar_permisos  # noqa: E402
 from topes import tope_por_trabajo  # noqa: E402
 from trazas import Trazas, leer  # noqa: E402
+from parametros import revisar_archivo as revisar_parametros  # noqa: E402
+from documentos_agentes import resumir as resumir_documentos, revisar_documentos  # noqa: E402
 
 TOPE_PASO = 120_000      # tokens nuevos por paso (decisión A43); el tope por trabajo no cambia: (agentes + 6) × 40.000
 MAX_TURNOS = 30          # vueltas de ReAct por paso; la prueba de humo, que no hace nada difícil, usó 5
@@ -207,8 +210,81 @@ def copiar_plantillas(piso: str, docs: Path, raiz_claude: Path = RAIZ_CLAUDE) ->
     return {"carpeta": PLANTILLAS, "archivos": len(archivos), "bytes": total}
 
 
-def nombre_de_corrida(grafo: dict) -> str:
-    return f"fab-{grafo['id'].replace('/', '-')}-{datetime.now():%Y%m%d-%H%M%S}"
+def es_externo(repo: Path) -> bool:
+    """True si el repositorio de la obra no es la propia oficina (objetivo 2, A100)."""
+    return Path(repo).resolve() != RAIZ_REPO.resolve()
+
+
+def proyecto_de(repo: Path) -> str:
+    """Nombre corto del proyecto, para ordenar sus corridas (A103): el de la carpeta del repositorio; la oficina es «oficina»."""
+    if not es_externo(repo):
+        return "oficina"
+    return re.sub(r"[^a-z0-9]+", "-", Path(repo).resolve().name.lower()).strip("-") or "proyecto"
+
+
+def _dentro_de(ruta: Path, carpeta: Path) -> bool:
+    try:
+        Path(ruta).resolve().relative_to(Path(carpeta).resolve())
+        return True
+    except ValueError:
+        return False
+
+
+OBRA = ".obra"   # carpeta, dentro del proyecto externo, donde viven las copias de trabajo de sus corridas (A104)
+
+
+def ruta_de_copia(repo: Path, base: Path, corrida: str, *, raiz_copias: Path | None = None, junto_al_proyecto: bool = True) -> Path:
+    """Dónde se crea la copia del código (A103, corregido en A104). De la oficina: dentro de la corrida, como siempre. De un
+    proyecto externo: **dentro del propio proyecto**, en `<proyecto>/.obra/<corrida>`, para que su código nunca entre a la
+    oficina; con `raiz_copias`, donde se pida. Lanza ValueError si la copia de un proyecto externo quedaría dentro de la oficina."""
+    if not es_externo(repo):
+        return base / "copia"
+    if raiz_copias is not None:
+        ruta = Path(raiz_copias) / corrida
+    elif junto_al_proyecto:
+        ruta = Path(repo).resolve() / OBRA / corrida
+    else:
+        ruta = base / "copia"
+    if _dentro_de(ruta, RAIZ_REPO):
+        raise ValueError(f"la copia del proyecto externo quedaría dentro de la oficina ({ruta}); A103 lo prohíbe. Usa --raiz-copias fuera de la oficina")
+    return ruta
+
+
+def excluir_obra(repo: Path) -> bool:
+    """Anota `/.obra/` en el `.git/info/exclude` del proyecto, para que Git no vea las copias que viven dentro de él.
+    Es un archivo local del clon: no se sube ni cambia nada del repositorio del proyecto. Devuelve True si lo agregó."""
+    r = subprocess.run(["git", "-C", str(repo), "rev-parse", "--git-path", "info/exclude"], capture_output=True, text=True, encoding="utf-8")
+    if r.returncode != 0:
+        return False
+    exclude = Path(r.stdout.strip())
+    if not exclude.is_absolute():
+        exclude = Path(repo) / exclude
+    linea = f"/{OBRA}/"
+    actual = exclude.read_text(encoding="utf-8") if exclude.is_file() else ""
+    if linea in actual.splitlines():
+        return False
+    exclude.parent.mkdir(parents=True, exist_ok=True)
+    exclude.write_text(actual + ("" if not actual or actual.endswith("\n") else "\n") + linea + "\n", encoding="utf-8")
+    return True
+
+
+def corridas_del_proyecto(proyecto: str, raiz_corridas: Path | None = None) -> list[str]:
+    """Las corridas de un proyecto (A103: todo ordenado por proyecto, para poder borrar lo de uno si hace falta)."""
+    raiz = raiz_corridas or raiz_corridas_por_defecto()
+    out = []
+    for meta in sorted(Path(raiz).glob("*/puntos-de-control/meta.json")):
+        try:
+            if json.loads(meta.read_text(encoding="utf-8")).get("proyecto") == proyecto:
+                out.append(meta.parent.parent.name)
+        except (OSError, ValueError):
+            continue
+    return out
+
+
+def nombre_de_corrida(grafo: dict, proyecto: str | None = None) -> str:
+    """`fab-<orquestación>-<fecha>`; en un proyecto externo termina con su nombre, para encontrar sus corridas a simple vista."""
+    sufijo = f"-{proyecto}" if proyecto and proyecto != "oficina" else ""
+    return f"fab-{grafo['id'].replace('/', '-')}-{datetime.now():%Y%m%d-%H%M%S}{sufijo}"
 
 
 def huella_grafo(grafo: dict) -> str:
@@ -254,15 +330,27 @@ def correr(piso: str, encargo: str, *, repo: Path = RAIZ_REPO, claude_exe: str |
            salida=print, estado: Estado | None = None, sembrar: tuple[str, ...] = ("3-claude/db/rag.sqlite",),
            carpeta_historial: Path | None = None, usar_router: bool = True, reglas_router: Path | None = None, enfoque: str | None = None,
            caso: str | None = None, prueba: bool = False, registro_vigente: Path | None = None, orquestacion: str | None = None,
-           documentos: tuple[str | Path, ...] = ()) -> dict:
+           documentos: tuple[str | Path, ...] = (), parametros: str | Path | None = None, raiz_copias: Path | None = None) -> dict:
     perfiles, grafo = _piso(piso, tope_paso, orquestacion)
     versiones = comprobar_versiones(piso, prueba, registro_vigente, salida)   # el candado (A91): antes de crear nada
-    corrida = corrida or nombre_de_corrida(grafo)
+    revision_parametros = None
+    if parametros is not None:   # A104: la ficha del proyecto se revisa antes de gastar; si falta algo, no se crea nada
+        revision_parametros = revisar_parametros(parametros, piso)
+        if not revision_parametros.ok:
+            raise ValueError(f"la ficha de parámetros no sirve para {piso}: {revision_parametros.explicar()}")
+        documentos = tuple(documentos) + (parametros,)   # llega a los agentes como documento de entrada, de solo lectura
+    proyecto = proyecto_de(repo)
+    corrida = corrida or nombre_de_corrida(grafo, proyecto)
     base = (raiz_corridas or raiz_corridas_por_defecto()) / corrida
     docs = base / "documentos"
+    # con --raiz-corridas explícito (las pruebas, o una carpeta elegida a mano) la copia de un externo va dentro de la corrida,
+    # salvo que se pida --raiz-copias; nunca dentro de la oficina
+    ruta_copia = ruta_de_copia(repo, base, corrida, raiz_copias=raiz_copias, junto_al_proyecto=raiz_corridas is None)
     entrada = copiar_documentos(docs, documentos)   # antes de la copia: si falta un documento, no se crea nada más
     plantillas = copiar_plantillas(piso, docs)
-    copia = crear_copia(repo, base / "copia", f"corrida/{corrida}", sembrar=sembrar)
+    if _dentro_de(ruta_copia, Path(repo) / OBRA):
+        excluir_obra(repo)
+    copia = crear_copia(repo, ruta_copia, f"corrida/{corrida}", sembrar=sembrar)
     salida(f"Copia de trabajo: {copia.ruta}\nRama: {copia.rama}\nDocumentos de los agentes: {docs}\n")
     if entrada:
         salida("Documentos de entrada (solo lectura, en documentos/entrada/): " + ", ".join(d["nombre"] for d in entrada) + "\n")
@@ -273,7 +361,8 @@ def correr(piso: str, encargo: str, *, repo: Path = RAIZ_REPO, claude_exe: str |
     puntos.guardar_meta({"piso": piso, "encargo": encargo, "repo": str(Path(repo).resolve()), "copia": str(copia.ruta), "rama": copia.rama,
                          "base": copia.base, "tope_paso": tope_paso, "max_turnos": max_turnos, "timeout": timeout, "correr_pruebas": correr_pruebas,
                          "usar_router": usar_router, "reglas_router": str(reglas_router) if reglas_router else None, "enfoque": enfoque,
-                         "caso": caso, "prueba": prueba, "grafo": huella_grafo(grafo), "orquestacion": grafo["id"],
+                         "caso": caso, "prueba": prueba, "grafo": huella_grafo(grafo), "orquestacion": grafo["id"], "proyecto": proyecto,
+                         "parametros": Path(parametros).name if parametros is not None else None,
                          "documentos": [d["nombre"] for d in entrada], "inicio": datetime.now().isoformat(timespec="seconds")})
     trazas = Trazas.de_grafo(grafo, corrida, raiz_trazas)
     trazas.emitir("versiones_comprobadas", piso=piso, orquestacion=grafo["id"], **versiones)
@@ -281,6 +370,8 @@ def correr(piso: str, encargo: str, *, repo: Path = RAIZ_REPO, claude_exe: str |
         trazas.emitir("documentos_de_entrada", cantidad=len(entrada), documentos=entrada)
     if plantillas:
         trazas.emitir("plantillas_del_piso", **plantillas)
+    if revision_parametros is not None:   # solo nombres de campos, nunca sus valores
+        trazas.emitir("parametros_revisados", **revision_parametros.para_traza())
     return _correr_motor(piso=piso, encargo=encargo, perfiles=perfiles, grafo=grafo, corrida=corrida, copia=copia, docs=docs, trazas=trazas,
                          puntos=puntos, reanudacion=None, pendiente=None, repo=repo, claude_exe=claude_exe, aprobador=aprobador, max_turnos=max_turnos,
                          timeout=timeout, raiz_trazas=raiz_trazas, carpeta_solicitudes=carpeta_solicitudes, correr_pruebas=correr_pruebas, runner=runner,
@@ -429,6 +520,10 @@ def _correr_motor(*, piso, encargo, perfiles, grafo, corrida, copia, docs, traza
         if estado:
             estado.indexar(corrida)
     pruebas = correr_pruebas_de_la_copia(copia.ruta) if correr_pruebas else None
+    # A103: lo que los agentes dejan en la oficina, sin secretos ni correos, y avisando si copiaron código de un proyecto externo
+    documentos_revisados = revisar_documentos(docs, externo=es_externo(repo))
+    (Path(docs) / "revision-documentos.json").write_text(json.dumps(documentos_revisados, ensure_ascii=False, indent=1), encoding="utf-8")
+    salida(resumir_documentos(documentos_revisados))
     eventos = leer(corrida, raiz_trazas)
     historial = None
     if carpeta_historial is not None:   # el resumen limpio que sí se guarda en Git; si falla, la corrida no se pierde
@@ -439,7 +534,8 @@ def _correr_motor(*, piso, encargo, perfiles, grafo, corrida, copia, docs, traza
             salida(f"⚠ No se pudo escribir el historial ({e}). Se puede repetir: python -I 3-claude/arnes/motor/historial.py {corrida}")
     tablero = tablero_de_exito(r.estado, r.vueltas, r.tokens, motor.presupuesto.tope_trabajo, eventos, grafo, pruebas)
     return {"corrida": corrida, "estado": r.estado, "vueltas": r.vueltas, "tokens": r.tokens, "rama": copia.rama, "copia": str(copia.ruta),
-            "documentos": str(docs), "tablero": tablero, "eventos": eventos, "detalle": r.detalle, "historial": historial}
+            "documentos": str(docs), "tablero": tablero, "eventos": eventos, "detalle": r.detalle, "historial": historial,
+            "revision_documentos": documentos_revisados}
 
 
 def imprimir_tablero(res: dict, salida=print) -> None:
@@ -469,6 +565,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--orquestacion", help="otra orquestación del mismo piso, por ejemplo devops-cloud/incidentes (por defecto, la que se llama como el piso)")
     ap.add_argument("--documento", action="append", default=[], metavar="ARCHIVO",
                     help="archivo que se copia a documentos/entrada/ de la corrida (se puede repetir); lo leen solo los agentes que reciben el encargo")
+    ap.add_argument("--parametros", metavar="ARCHIVO", help="la ficha de parámetros del proyecto (A104); se revisa antes de empezar y llega a los agentes como documento de entrada")
+    ap.add_argument("--raiz-copias", help="dónde crear la copia del código de un proyecto externo (por defecto, junto a su clon; nunca dentro de la oficina)")
     ap.add_argument("--real", action="store_true", help="llama a Claude Code de verdad (gasta del plan)")
     ap.add_argument("--auto", action="store_true", help="aprueba sin preguntar (solo para pruebas)")
     ap.add_argument("--prueba", action="store_true", help="corre aunque haya versiones sin aprobar; queda marcada y no cuenta para comparar (A91)")
@@ -490,8 +588,8 @@ def main(argv: list[str] | None = None) -> int:
     if args.completar and not args.reanudar:
         ap.error("--completar va con --reanudar <corrida>")
     if args.reanudar:
-        if args.orquestacion or args.documento:
-            ap.error("--orquestacion y --documento no van con --reanudar: la corrida ya sabe cuál es su orquestación y ya tiene sus documentos")
+        if args.orquestacion or args.documento or args.parametros:
+            ap.error("--orquestacion, --documento y --parametros no van con --reanudar: la corrida ya sabe cuál es su orquestación y ya tiene sus documentos")
         return _main_reanudar(args)
     if not args.piso or not (args.encargo or args.encargo_archivo or args.encargo_de_prueba):
         ap.error("falta el piso y el encargo (--encargo, --encargo-archivo o --encargo-de-prueba), o usa --reanudar <corrida>")
@@ -515,6 +613,12 @@ def main(argv: list[str] | None = None) -> int:
     if faltan_docs:
         print("No encuentro estos documentos: " + ", ".join(faltan_docs))
         return 2
+    if args.parametros:
+        rev = revisar_parametros(args.parametros, args.piso)
+        print(f"Ficha de parámetros ({Path(args.parametros).name}): {rev.explicar()}"
+              + (f". Campos que {args.piso} no conoce: {', '.join(rev.desconocidos)}" if rev.desconocidos else ""))
+        if not rev.ok:
+            return 2
     if args.enfoque and args.enfoque not in enfoques_disponibles(args.piso):
         print(f"El enfoque «{args.enfoque}» no existe en {args.piso}. Hay: {', '.join(enfoques_disponibles(args.piso)) or 'ninguno'}.")
         return 2
@@ -550,18 +654,19 @@ def main(argv: list[str] | None = None) -> int:
               "Si de verdad quieres seguir, agrega --permitir-temporal.")
         return 2
     estado = Estado() if args.por_estado else None
-    corrida = nombre_de_corrida(grafo)   # se fija aquí porque la aprobación por estado necesita conocerlo
+    corrida = nombre_de_corrida(grafo, proyecto_de(Path(args.repo)))   # se fija aquí porque la aprobación por estado necesita conocerlo
     aprobador = AprobadorFijo(True) if args.auto else (AprobadorEstado(estado, corrida, args.piso, espera_max=3600) if estado else AprobadorTerminal())
     try:
         res = correr(args.piso, encargo, repo=Path(args.repo), aprobador=aprobador, tope_paso=args.tope_paso, max_turnos=args.max_turnos,
                      timeout=args.timeout, correr_pruebas=not args.sin_pruebas, estado=estado, corrida=corrida, raiz_trazas=raiz_trazas,
                      raiz_corridas=raiz_corridas, carpeta_historial=None if args.sin_historial else CARPETA_HISTORIAL,
                      usar_router=not args.sin_router, enfoque=args.enfoque, caso=args.caso, prueba=args.prueba,
-                     orquestacion=args.orquestacion, documentos=tuple(args.documento))
+                     orquestacion=args.orquestacion, documentos=tuple(args.documento), parametros=args.parametros,
+                     raiz_copias=Path(args.raiz_copias) if args.raiz_copias else None)
     except SinAprobar as e:
         describir_faltantes(e.piso, e.faltan)
         return 2
-    except ValueError as e:   # copiar_documentos: un nombre repetido (lo que falta ya se revisó arriba)
+    except ValueError as e:   # un documento repetido, la ficha de parámetros o una copia que caería dentro de la oficina
         print(f"No se puede correr: {e}")
         return 2
     finally:

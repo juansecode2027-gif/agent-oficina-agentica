@@ -1,19 +1,22 @@
-# Parámetros de operación del proyecto (decisiones A100 y A101 de la oficina DevMinus).
+# Parámetros de operación del proyecto (decisiones A100, A101 y A104 de la oficina DevMinus).
 #
 # Es lo ÚNICO que la oficina necesita saber del proyecto para construir su operación. Vive en el repositorio del proyecto,
 # no en la oficina. Lo escribe el Ingeniero de plataforma con las respuestas de Juanse; cada marcador de las plantillas
 # se reemplaza antes de entregar (la revisión lo comprueba). Aquí van NOMBRES, nunca valores de secretos.
+# Los campos con «opcional» pueden faltar: la oficina usa el valor por defecto que se indica.
+formato: parametros-oficina                 # el mismo encabezado en la ficha de cada departamento
 version: 1
+piso: devops-cloud
 proyecto: "<<NOMBRE_DEL_PROYECTO>>"
 
 plataforma:
   publicacion: "<<vercel u otra>>"          # Si el proyecto ya publica en otra parte, se respeta la suya (regla 15 del piso).
-  base_de_datos: "<<supabase, ninguna u otra>>"
+  base_de_datos: "<<supabase, ninguna u otra>>"   # opcional; por defecto: ninguna
   rama_principal: "<<main>>"
   herramientas:                              # versiones fijas: lo que no cambia solo no rompe solo
     node: "<<VERSION_NODE>>"
-    vercel_cli: "<<VERSION_VERCEL_CLI>>"
-    supabase_cli: "<<VERSION_SUPABASE_CLI>>"
+    vercel_cli: "<<VERSION_VERCEL_CLI>>"          # opcional si no se publica en Vercel
+    supabase_cli: "<<VERSION_SUPABASE_CLI>>"      # opcional si no hay Supabase
 
 entornos:
   pruebas:
@@ -23,24 +26,24 @@ entornos:
 
 recorridos_criticos: ops/recorridos.txt      # qué se revisa después de publicar y en la vigilancia
 
-respaldos:
+respaldos:                                   # opcional; por defecto: antes de migrar, 14 días
   antes_de_migrar: true                      # siempre: el respaldo va antes de cada migración
   conservar_dias: <<DIAS_RESPALDO>>          # cuánto guarda GitHub cada respaldo (artefacto del flujo, dentro del proyecto)
 
-vuelta_atras:
+vuelta_atras:                                # opcional; por defecto: automática, 10 minutos
   automatica: true                           # si la verificación de producción falla, se vuelve a la versión anterior sola
   maximo_minutos: <<MINUTOS_MAXIMOS>>        # en cuánto tiempo tiene que poder deshacerse una publicación
 
-vigilancia:
+vigilancia:                                  # opcional; por defecto: cada 15 minutos, 2 fallos
   cron: "<<CRON_VIGILANCIA>>"                # por ejemplo "*/15 * * * *"; GitHub puede atrasarlo unos minutos
   intentos_antes_de_alertar: <<INTENTOS>>    # fallos seguidos de un recorrido antes de abrir el issue
 
-alertas:
+alertas:                                     # opcional; por defecto: issue con la etiqueta «incidente»
   canal: issue                               # un issue en este repositorio, uno por problema, sin datos personales
   etiqueta: "<<incidente>>"
 
 aprobacion:
-  produccion: "<<USUARIO_DE_GITHUB>>"        # quien aprueba en el entorno «produccion» de GitHub
+  produccion: "<<USUARIO_DE_GITHUB>>"        # quien aprueba en el entorno «produccion» de GitHub: Juanse (A104)
 
 secretos:                                    # solo los nombres; los valores los carga Juanse en GitHub, por entorno
   - VERCEL_TOKEN
@@ -48,5 +51,6 @@ secretos:                                    # solo los nombres; los valores los
   - VERCEL_PROJECT_ID
   - SUPABASE_DB_URL
 
+agentes_del_proyecto: false                  # true si la obra entrega agentes propios del proyecto (A102)
 gasto:
-  tope_mensual_usd: "<<TOPE o ninguno>>"     # si el proyecto tiene agentes propios que operan (A100)
+  tope_mensual_usd: "<<TOPE o ninguno>>"     # obligatorio, un número, si agentes_del_proyecto es true (A104)

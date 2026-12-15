@@ -296,5 +296,96 @@ class Orquestaciones(Base):
             cf.copiar_plantillas("devops-cloud", self.raiz / "docs")
 
 
+FICHA_DEVOPS = """formato: parametros-oficina
+version: 1
+piso: devops-cloud
+proyecto: crm-ventas
+plataforma:
+  publicacion: vercel
+  rama_principal: main
+  herramientas:
+    node: "20"
+entornos:
+  produccion:
+    url: "https://crm.example.com"
+recorridos_criticos: ops/recorridos.txt
+aprobacion:
+  produccion: juanse
+secretos:
+  - VERCEL_TOKEN
+"""
+
+
+class ObraExterna(Base):
+    """A103 y A104: dónde vive la copia de un proyecto externo, su ficha de parámetros y la revisión de lo que dejan los agentes."""
+
+    def correr_devops(self, **kw):
+        base = dict(repo=self.repo, claude_exe="claude-falso", aprobador=AprobadorFijo(True), raiz_corridas=self.raiz / "corridas",
+                    raiz_trazas=self.raiz / "trazas", carpeta_solicitudes=self.raiz / "solicitudes", correr_pruebas=False,
+                    salida=self.lineas.append, sembrar=(), prueba=True, orquestacion="devops-cloud/incidentes")
+        base.update(kw)
+        return cf.correr("devops-cloud", "Diagnostica el incidente", **base)
+
+    def ficha(self, texto=FICHA_DEVOPS):
+        f = self.raiz / "parametros.yaml"
+        f.write_text(texto, encoding="utf-8")
+        return f
+
+    def test_la_oficina_es_la_oficina_y_lo_demas_es_externo(self):
+        self.assertFalse(cf.es_externo(cf.RAIZ_REPO))
+        self.assertTrue(cf.es_externo(self.repo))
+        self.assertEqual((cf.proyecto_de(cf.RAIZ_REPO), cf.proyecto_de(self.repo)), ("oficina", "repo"))
+
+    def test_la_copia_de_un_externo_va_dentro_del_proyecto_nunca_en_la_oficina(self):
+        base = self.raiz / "corridas" / "c1"
+        self.assertEqual(cf.ruta_de_copia(cf.RAIZ_REPO, base, "c1"), base / "copia")
+        self.assertEqual(cf.ruta_de_copia(self.repo, base, "c1"), self.repo.resolve() / ".obra" / "c1")
+        self.assertEqual(cf.ruta_de_copia(self.repo, base, "c1", junto_al_proyecto=False), base / "copia")
+        with self.assertRaisesRegex(ValueError, "dentro de la oficina"):
+            cf.ruta_de_copia(self.repo, base, "c1", raiz_copias=cf.RAIZ_CLAUDE / "arnes" / "estado-local")
+        with self.assertRaisesRegex(ValueError, "dentro de la oficina"):
+            cf.ruta_de_copia(self.repo, cf.RAIZ_CLAUDE / "arnes" / "estado-local" / "corridas" / "c1", "c1", junto_al_proyecto=False)
+
+    def test_la_copia_dentro_del_proyecto_no_ensucia_su_git(self):
+        self.assertTrue(cf.excluir_obra(self.repo))
+        self.assertFalse(cf.excluir_obra(self.repo))   # no la repite
+        (self.repo / ".obra" / "c1").mkdir(parents=True)
+        (self.repo / ".obra" / "c1" / "x.txt").write_text("x", encoding="utf-8")
+        estado = subprocess.run(["git", "-C", str(self.repo), "status", "--porcelain"], capture_output=True, text=True).stdout
+        self.assertNotIn(".obra", estado)
+
+    def test_la_corrida_lleva_el_nombre_del_proyecto_y_se_encuentra_por_el(self):
+        grafo = cf.cargar_orquestacion("devops-cloud")
+        self.assertTrue(cf.nombre_de_corrida(grafo, "crm-ventas").endswith("-crm-ventas"))
+        self.assertNotIn("oficina", cf.nombre_de_corrida(grafo, "oficina"))
+        res = self.correr_devops(runner=ClaudeCodeFalso(), corrida="obra-1", raiz_copias=self.raiz / "copias")
+        self.assertEqual(Path(res["copia"]), self.raiz / "copias" / "obra-1")
+        self.assertEqual(cf.corridas_del_proyecto("repo", self.raiz / "corridas"), ["obra-1"])
+        self.assertEqual(cf.corridas_del_proyecto("otro", self.raiz / "corridas"), [])
+
+    def test_una_ficha_incompleta_no_deja_empezar_ni_crea_nada(self):
+        with self.assertRaisesRegex(ValueError, "aprobacion.produccion"):
+            self.correr_devops(runner=ClaudeCodeFalso(), corrida="obra-2",
+                               parametros=self.ficha(FICHA_DEVOPS.replace("aprobacion:\n  produccion: juanse\n", "")))
+        self.assertFalse((self.raiz / "corridas" / "obra-2").exists())
+
+    def test_la_ficha_llega_a_los_agentes_y_a_la_traza_van_solo_nombres(self):
+        res = self.correr_devops(runner=ClaudeCodeFalso(), corrida="obra-3", parametros=self.ficha())
+        self.assertTrue((Path(res["documentos"]) / "entrada" / "parametros.yaml").is_file())
+        evento = next(e for e in res["eventos"] if e["tipo"] == "parametros_revisados")
+        self.assertTrue(evento["ok"])
+        self.assertIn("entornos.produccion.url", evento["claves"])
+        self.assertNotIn("crm.example.com", json.dumps(res["eventos"], ensure_ascii=False))
+        meta = json.loads((Path(res["documentos"]).parent / "puntos-de-control" / "meta.json").read_text(encoding="utf-8"))
+        self.assertEqual((meta["proyecto"], meta["parametros"]), ("repo", "parametros.yaml"))
+
+    def test_al_cerrar_se_revisan_los_documentos_de_los_agentes(self):
+        res = self.correr_devops(runner=ClaudeCodeFalso(), corrida="obra-4")
+        informe = json.loads((Path(res["documentos"]) / "revision-documentos.json").read_text(encoding="utf-8"))
+        self.assertEqual(informe, res["revision_documentos"])
+        self.assertGreater(informe["revisados"], 0)
+        self.assertTrue(any(l.startswith("Documentos revisados") for l in self.lineas))
+
+
 if __name__ == "__main__":
     unittest.main()
