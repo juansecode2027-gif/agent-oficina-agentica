@@ -29,6 +29,7 @@ aprobacion:
   produccion: juanse
 secretos:
   - VERCEL_TOKEN
+  - SUPABASE_DB_URL
 """
 
 BACKEND = """formato: parametros-oficina
@@ -163,6 +164,40 @@ class DatosCompartidos(unittest.TestCase):
 
     def test_devops_no_cambia_y_sigue_sin_necesitar_fuente(self):
         self.assertTrue(P.revisar(DEVOPS, "devops-cloud").ok)
+
+
+class SecretosConUnSoloDueno(unittest.TestCase):
+    """A108: cada nombre de secreto tiene un solo dueño, y DevOps con Supabase lista la llave de las migraciones."""
+
+    def test_el_perfil_de_supabase_ya_no_trae_la_url_de_la_base(self):
+        secretos = P.PERFILES["backend-apis"]["supabase-express"]["secretos"]
+        self.assertNotIn("SUPABASE_DB_URL", secretos)
+        self.assertIn("SUPABASE_SERVICE_ROLE_KEY", secretos)
+
+    def test_devops_con_supabase_sin_la_url_de_la_base_no_pasa(self):
+        rev = P.revisar(DEVOPS.replace("  - SUPABASE_DB_URL\n", ""), "devops-cloud")
+        self.assertFalse(rev.ok)
+        self.assertTrue(any("SUPABASE_DB_URL" in e and "migraciones" in e for e in rev.errores))
+        self.assertTrue(P.revisar(DEVOPS, "devops-cloud").ok)
+
+    def test_devops_sin_supabase_no_necesita_la_url_de_la_base(self):
+        sin = DEVOPS.replace("  base_de_datos: supabase\n", "").replace("  - SUPABASE_DB_URL\n", "")
+        self.assertTrue(P.revisar(sin, "devops-cloud").ok)
+
+    def test_un_nombre_repetido_en_las_dos_fichas_detiene_la_obra(self):
+        rev = revisar(BACKEND_OTRO.replace("  - DATABASE_URL\n", "  - DATABASE_URL\n  - VERCEL_TOKEN\n"),
+                      DEVOPS.replace("base_de_datos: supabase", "base_de_datos: otra-base").replace("  - SUPABASE_DB_URL\n", ""))
+        self.assertFalse(rev.ok)
+        self.assertTrue(any("VERCEL_TOKEN" in e and "un solo dueño" in e for e in rev.errores))
+
+    def test_el_perfil_cuenta_como_lista_de_secretos_del_piso(self):
+        # el perfil trae SUPABASE_SERVICE_ROLE_KEY; si DevOps también la lista, es un nombre repetido
+        rev = revisar(fuente=DEVOPS.replace("  - VERCEL_TOKEN\n", "  - VERCEL_TOKEN\n  - SUPABASE_SERVICE_ROLE_KEY\n"))
+        self.assertFalse(rev.ok)
+        self.assertTrue(any("SUPABASE_SERVICE_ROLE_KEY" in e for e in rev.errores))
+
+    def test_sin_nombres_repetidos_pasa(self):
+        self.assertTrue(revisar().ok)
 
 
 class Plantilla(unittest.TestCase):

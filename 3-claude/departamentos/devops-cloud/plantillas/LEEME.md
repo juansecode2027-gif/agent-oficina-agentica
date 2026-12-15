@@ -60,7 +60,7 @@ Además siguen valiendo CF1 a CF6: sin secretos, permisos mínimos y acciones co
 ## Lo que hace Juanse, no los agentes
 
 - Crear en GitHub los entornos `pruebas` y `produccion`. En `produccion`, ponerse como **revisor obligatorio**: esa es la aprobación de cada publicación. Solo Juanse aprueba producción, también en los repositorios de clientes; se acuerda por escrito con cada cliente antes de la primera obra (A104).
-- Cargar los secretos de cada entorno (`VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`, `SUPABASE_DB_URL`). Los agentes nunca los ven (A96).
+- Cargar los secretos de cada entorno (`VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`, `SUPABASE_DB_URL`). Los agentes nunca los ven (A96). Si `plataforma.base_de_datos` es `supabase`, `SUPABASE_DB_URL` tiene que estar en `secretos`, porque el flujo aplica las migraciones con ella; si falta, la obra no arranca. Cada nombre tiene un solo dueño: los de la aplicación los lista Backend, no esta ficha (A108).
 - Apretar el botón de `volver-atras.yml` cuando haga falta.
 
 Está en `../compartidos/montaje-inicial.md`.
