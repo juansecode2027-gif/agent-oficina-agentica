@@ -495,7 +495,7 @@ QUÉ CAMBIÓ (comportamiento)
 3. getRouteIcon y nombreCorto pasaron a nivel de módulo y los usan las dos vistas.
 4. AgentOps (20) va en Monitor en las dos vistas, como dice el índice. Se quitó el parche que lo forzaba a Govern.
 5. Nombres visibles: 4 · LLM y LLMOps, 19 · Buenas prácticas, 21 · RAG Documentación (barra, migas de pan y buscador ⌘K).
-6. Barra superior: botón naranja «Preguntar al RAG» (bg-action text-action-t), siempre visible, con atajo Ctrl+J / ⌘J. Abre el mismo panel de siempre (useChatRagStore). Con el chat abierto el botón se achica a solo ícono. Las migas de pan muestran la fase («Oficina AI › Deploy › 12 · Pipeline CI/CD»).
+6. Barra superior: botón naranja «RAG y Observability» (bg-action text-action-t; abre el Chat RAG, que tiene las pestañas Consulta y RAG Observability), siempre visible, con atajo Ctrl+J / ⌘J. Abre el mismo panel de siempre (useChatRagStore). Con el chat abierto el botón se achica a solo ícono. Las migas de pan muestran la fase («Oficina AI › Deploy › 12 · Pipeline CI/CD»).
 7. Se quitó el botón «Chat RAG» que estaba abajo en las dos barras laterales. ChatRagButton.tsx quedó sin uso: puedes borrarlo.
 8. globals.css: @custom-variant dark (&:where(.dark, .dark *)). Las clases dark: ahora siguen el botón claro/oscuro de la app (clase .dark en &lt;html&gt;) y no el tema del sistema operativo. Antes, con Windows en oscuro y la app en claro, los colores salían pálidos.
 
