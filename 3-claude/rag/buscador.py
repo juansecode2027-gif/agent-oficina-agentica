@@ -184,7 +184,16 @@ def buscar(corpus: str | dict, pregunta: str, k: int | None = None, oficina: str
             try:
                 notas = reo.puntuar(pregunta, [f"{filas[t]['titulo']} › {filas[t]['seccion']}\n{filas[t]['texto']}" for t in candidatos])
                 nota_de = dict(zip(candidatos, notas))
-                elegidos = sorted(candidatos, key=lambda t: -nota_de[t])[:k]   # a igual nota, queda el orden de la fusión
+                # Mezcla de órdenes (perilla reorden.peso_busqueda, 0 a 1): 0 = manda solo el reordenador (como antes);
+                # con más peso, el puesto que traía la búsqueda también cuenta y el reordenador no puede hundir un
+                # resultado que ya venía arriba. Fusión por posiciones (RRF ponderada), con el mismo rrf_k.
+                peso = float((cp.get("reorden") or {}).get("peso_busqueda", 0) or 0)
+                if peso > 0:
+                    puesto_reo = {t: i for i, t in enumerate(sorted(candidatos, key=lambda t: -nota_de[t]))}
+                    mezcla = {t: (1 - peso) / (rrf_k + puesto_reo[t] + 1) + peso / (rrf_k + i + 1) for i, t in enumerate(candidatos)}
+                    elegidos = sorted(candidatos, key=lambda t: -mezcla[t])[:k]
+                else:
+                    elegidos = sorted(candidatos, key=lambda t: -nota_de[t])[:k]   # a igual nota, queda el orden de la fusión
                 reordenado = True
                 # Segunda puerta del «no sé»: el coseno mide el tema; el reordenador lee pregunta y trozo juntos y
                 # dice si alguno la responde. Si ni el mejor llega a la nota mínima, no hay respuesta en los documentos.
