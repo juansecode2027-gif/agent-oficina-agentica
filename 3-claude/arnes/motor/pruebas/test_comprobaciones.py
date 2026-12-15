@@ -1,4 +1,5 @@
 """Criterios que decide el código (A54): cada comprobación, la lectura de la columna «Comprueba» y su coherencia con las rúbricas reales."""
+import json
 import os
 import re
 import subprocess
@@ -13,7 +14,7 @@ sys.path.insert(0, str(MOTOR))
 
 import comprobaciones as C  # noqa: E402
 from copia import crear_copia, retirar_copia  # noqa: E402
-from permisos import cargar_permisos  # noqa: E402
+from permisos import cargar_permisos, puede_editar  # noqa: E402
 
 ENTORNO = {**os.environ, "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t", "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@t"}
 SECRETO = "sk-ant-api03-ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
@@ -492,6 +493,63 @@ class Backend(unittest.TestCase):
         self.doc("analista-backend", "diagnostico.md", "## Stack\n## Endpoints existentes\n## Esquema y migraciones\n## Autenticación\nJWT\n")
         self.assertTrue(C.diagnostico_backend(self.ctx(("analista-backend",))).cumple)
 
+    FICHA_DEVOPS = ("formato: parametros-oficina\nversion: 1\npiso: devops-cloud\nproyecto: crm\nplataforma:\n  publicacion: vercel\n"
+                    "  base_de_datos: supabase\n  rama_principal: main\n  herramientas:\n    node: \"20\"\nentornos:\n  produccion:\n"
+                    "    url: \"https://crm.example.com\"\nrecorridos_criticos: ops/recorridos.txt\naprobacion:\n  produccion: juanse\n"
+                    "secretos:\n  - VERCEL_TOKEN\n")
+    FICHA_BACKEND = ("formato: parametros-oficina\nversion: 1\npiso: backend-apis\nproyecto: crm\nstack:\n  perfil: supabase-express\n"
+                     "api:\n  contrato: backend/contrato.yaml\nautenticacion:\n  tipo: ninguna\n")
+
+    def test_k5_si_no_se_toco_el_formulario_no_aplica(self):
+        v = C.formulario_backend(self.ctx())
+        self.assertTrue(v.cumple)
+        self.assertIn("no tocó", v.evidencia)
+
+    def test_k5_un_formulario_completo_que_coincide_con_devops_pasa(self):
+        self.escribir("ops/parametros.yaml", self.FICHA_DEVOPS)
+        self.escribir("ops/parametros-backend.yaml", self.FICHA_BACKEND + 'desde_devops:\n  base_de_datos: "supabase"\n  node: "20"\n')
+        v = C.formulario_backend(self.ctx())
+        self.assertTrue(v.cumple, v.evidencia)
+        self.assertIn("coincide", v.evidencia)
+
+    def test_k5_un_formulario_incompleto_bloquea_y_vuelve_al_ingeniero(self):
+        self.escribir("ops/parametros.yaml", self.FICHA_DEVOPS)
+        self.escribir("ops/parametros-backend.yaml", self.FICHA_BACKEND.replace("api:\n  contrato: backend/contrato.yaml\n", ""))
+        v = C.formulario_backend(self.ctx())
+        self.assertFalse(v.cumple)
+        self.assertIn("api.contrato", v.evidencia)
+        self.assertEqual(v.responsables, ("ingeniero-servicios",))
+
+    def test_k5_una_copia_de_devops_tocada_a_mano_bloquea_sin_mostrar_el_valor(self):
+        self.escribir("ops/parametros.yaml", self.FICHA_DEVOPS)
+        self.escribir("ops/parametros-backend.yaml", self.FICHA_BACKEND + "desde_devops:\n  base_de_datos: mysql-inventada\n")
+        v = C.formulario_backend(self.ctx())
+        self.assertFalse(v.cumple)
+        self.assertIn("desde_devops.base_de_datos", v.evidencia)
+        self.assertNotIn("mysql-inventada", v.evidencia)
+
+    def test_k5_con_marcadores_sin_reemplazar_bloquea(self):
+        self.escribir("ops/parametros.yaml", self.FICHA_DEVOPS)
+        self.escribir("ops/parametros-backend.yaml", self.FICHA_BACKEND.replace("backend/contrato.yaml", '"<<RUTA_DEL_CONTRATO>>"'))
+        v = C.formulario_backend(self.ctx())
+        self.assertFalse(v.cumple)
+        self.assertIn("marcadores", v.evidencia)
+
+    def test_k5_sin_la_ficha_de_devops_queda_para_el_juez(self):
+        self.escribir("ops/parametros-backend.yaml", self.FICHA_BACKEND)
+        v = C.formulario_backend(self.ctx())
+        self.assertIsNone(v.cumple)
+        self.assertIn("ops/parametros.yaml", v.evidencia)
+
+    def test_k5_esta_registrada_y_el_ingeniero_de_servicios_solo_puede_escribir_ese_archivo_de_ops(self):
+        self.assertIs(C.COMPROBACIONES["K5"], C.formulario_backend)
+        reales = json.loads((RAIZ_CLAUDE / "arnes" / "permisos-por-rol" / "backend-apis.json").read_text(encoding="utf-8"))
+        self.assertTrue(puede_editar(reales, "ingeniero-servicios", "ops/parametros-backend.yaml"))
+        self.assertFalse(puede_editar(reales, "ingeniero-servicios", "ops/parametros.yaml"))
+        self.assertFalse(puede_editar(reales, "ingeniero-servicios", "ops/desplegar.sh"))
+        for otro in ("analista-backend", "lider-backend", "ingeniero-persistencia"):
+            self.assertFalse(puede_editar(reales, otro, "ops/parametros-backend.yaml"), otro)
+
     def test_k2_una_ruta_nueva_debe_estar_en_el_contrato(self):
         self.escribir("backend/routes/leads.js", "const router = require('express').Router();\nrouter.post('/leads/:id/notas', h);\n")
         v = C.endpoints_en_contrato(self.ctx())
@@ -600,7 +658,7 @@ class Backend(unittest.TestCase):
     def test_las_rubricas_de_backend_se_corren_completas(self):
         base = RAIZ_CLAUDE / "departamentos" / "backend-apis" / "rubricas"
         r = C.comprobar((base / "revision.md").read_text(encoding="utf-8"), self.ctx())
-        self.assertEqual(sorted(r), ["D1", "D2", "D3", "D4", "G1", "G2", "G3", "G4", "G5", "G6", "K1", "K2", "K3", "V1", "V3"])
+        self.assertEqual(sorted(r), ["D1", "D2", "D3", "D4", "G1", "G2", "G3", "G4", "G5", "G6", "K1", "K2", "K3", "K5", "V1", "V3"])
         p = C.comprobar((base / "pruebas.md").read_text(encoding="utf-8"), self.ctx())
         self.assertEqual(sorted(p), ["U1", "U2", "U5"])
         self.assertTrue(all("no tiene comprobación escrita" not in x["evidencia"] for x in {**r, **p}.values()))

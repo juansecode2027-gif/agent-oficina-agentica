@@ -39,6 +39,6 @@ python -I 3-claude/agentes-sdk/correr_fabrica.py backend-apis --repo ../crm-vent
     --parametros ../crm-ventas/ops/parametros-backend.yaml --parametros-fuente ../crm-ventas/ops/parametros.yaml --encargo "..."
 ```
 
-## Lo que falta (P65)
+## Cómo se califica (K5)
 
-El criterio de la rúbrica que califique este formulario, y ajustar las fichas del Analista y del Líder para que lo llenen y lo usen.
+El Analista propone los valores en su diagnóstico, el Líder pregunta solo lo que falte y los pasa en el plan, y el Ingeniero de servicios escribe `ops/parametros-backend.yaml`. El Revisor lo califica con K5 (rúbrica `revision` 1.1.0): la misma revisión de `parametros.py`, y bloquea si falta algo o si la copia de DevOps no coincide.

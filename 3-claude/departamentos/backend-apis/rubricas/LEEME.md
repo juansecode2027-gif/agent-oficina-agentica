@@ -19,7 +19,7 @@ Para **mejorar un backend que ya existe** (objetivo 1 u objetivo 2) con el stack
 
 ## Cuenta
 
-26 criterios: 16 de código y 10 de juez; 19 bloquean. Las comprobaciones de código están en `3-claude/arnes/motor/comprobaciones.py`.
+27 criterios: 17 de código y 10 de juez; 20 bloquean. Las comprobaciones de código están en `3-claude/arnes/motor/comprobaciones.py`.
 
 Las letras son de Backend y no se repiten en otros pisos: **U** (pruebas), **K** (contrato), **D** (migraciones), **V** (seguridad), **L** (rendimiento) y **G** (general).
 
