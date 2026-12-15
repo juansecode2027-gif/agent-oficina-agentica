@@ -1,7 +1,7 @@
 {
   "piso": "backend-apis",
-  "version": "0.1.0",
-  "fecha": "2026-11-18",
+  "version": "0.2.0",
+  "fecha": "2026-12-15",
   "estado": "borrador",
   "carpeta_backend": "El backend vive en `backend/` (estándar de hellominus.com) o en `server/`. Otra estructura se pide al Líder y Juanse decide.",
   "nuevo_paquete": "Un paquete que no está en la lista del agente pide la aprobación de Juanse antes de instalarse.",
@@ -82,7 +82,8 @@
           "server/services/**",
           "server/validators/**",
           "server/utils/**",
-          "server/config/**"
+          "server/config/**",
+          "ops/parametros-backend.yaml"
         ],
         "excluye": [
           "backend/**/*.test.js",

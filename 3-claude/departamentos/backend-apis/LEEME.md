@@ -40,7 +40,7 @@ El stack estándar es **Node + Express sobre Supabase con PostgreSQL** (`backend
 
 - [proceso.md](proceso.md): los 18 pasos de un backend frente a lo que cubre el equipo.
 - [compartidos/reglas.md](compartidos/reglas.md): lo que leen todos los agentes del piso.
-- [rubricas/](rubricas/LEEME.md): los criterios con los que el Tester y el Revisor califican (26, de los cuales 16 los decide el código).
+- [rubricas/](rubricas/LEEME.md): los criterios con los que el Tester y el Revisor califican (27, de los cuales 17 los decide el código).
 - [plantillas/](plantillas/LEEME.md): el formulario de parámetros del proyecto (A106), con perfil de stack y datos compartidos con DevOps.
 - [compartidos/frontera-con-datos.md](compartidos/frontera-con-datos.md): qué hace Backend y qué hace Datos.
 

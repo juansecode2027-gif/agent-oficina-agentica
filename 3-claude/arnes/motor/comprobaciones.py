@@ -1289,6 +1289,31 @@ def parametros_completos(ctx: Contexto) -> Veredicto:
                      f"`{PARAMETROS}` está completo y los {len(kit)} archivo(s) del kit tocados no tienen marcadores")
 
 
+PARAMETROS_BACKEND = "ops/parametros-backend.yaml"
+
+
+def formulario_backend(ctx: Contexto) -> Veredicto:
+    """K5 (A106, P65): si la obra creó o tocó `ops/parametros-backend.yaml`, pasa la misma revisión que corre el lanzador antes de
+    empezar: obligatorios, valores permitidos, sin marcadores, y el bloque `desde_devops` igual a `ops/parametros.yaml` (la fuente).
+    Sin la ficha de DevOps en la copia no se pueden comparar las copias: queda «sin comprobar» para el juez. Nunca muestra valores."""
+    if PARAMETROS_BACKEND not in {r for _, r in ctx.cambios()}:
+        return Veredicto(True, f"la obra no tocó `{PARAMETROS_BACKEND}`")
+    f = ctx.copia.ruta / PARAMETROS_BACKEND
+    if not f.is_file():
+        return Veredicto(False, f"se borró `{PARAMETROS_BACKEND}`: el formulario de Backend no se quita", ("ingeniero-servicios",))
+    fuente = ctx.copia.ruta / PARAMETROS
+    rev = revisar_parametros(f.read_text(encoding="utf-8", errors="replace"), "backend-apis",
+                             fuente.read_text(encoding="utf-8", errors="replace") if fuente.is_file() else None)
+    partes = ([f"le faltan: {_lista(rev.faltan)}"] if rev.faltan else []) + [e for e in rev.errores if "--parametros-fuente" not in e]
+    if partes:
+        return Veredicto(False, f"`{PARAMETROS_BACKEND}`: " + "; ".join(partes), ("ingeniero-servicios",))
+    if not fuente.is_file():
+        return Veredicto(None, f"`{PARAMETROS_BACKEND}` está completo, pero el proyecto no tiene `{PARAMETROS}` (la fuente) y no se pudo "
+                               "comparar el bloque `desde_devops`")
+    return Veredicto(True, f"`{PARAMETROS_BACKEND}` está completo y coincide con `{PARAMETROS}`" +
+                     (f" (del perfil: {len(rev.del_perfil)} campo(s))" if rev.del_perfil else ""))
+
+
 def _bash_dice_error(texto: str) -> str | None:
     """`bash -n` sobre el texto, si hay bash: solo cuenta un error de sintaxis (un bash que no arranca no es culpa del script)."""
     if not shutil.which("bash"):
@@ -1337,7 +1362,7 @@ COMPROBACIONES: dict[str, Callable[[Contexto], Veredicto]] = {
     "M6": antes_y_despues, "P1": pruebas_de_lo_tocado,
     # Backend (Node + Express sobre Supabase): rúbricas `pruebas` y `revision` del piso backend-apis
     "U1": pruebas, "U2": pruebas_de_endpoints, "U5": pruebas_sin_datos_reales,
-    "K1": diagnostico_backend, "K2": endpoints_en_contrato, "K3": endpoints_existentes,
+    "K1": diagnostico_backend, "K2": endpoints_en_contrato, "K3": endpoints_existentes, "K5": formulario_backend,
     "D1": migraciones_destructivas_marcadas, "D2": migraciones_reversibles, "D3": migraciones_viejas_intactas, "D4": rls_en_tablas_nuevas,
     "V1": secretos, "V3": sql_parametrizado,
     "G1": rutas_del_dueno, "G2": estructura_sin_cambios, "G3": antes_y_despues, "G4": afirmaciones_con_fuente,

@@ -3,8 +3,8 @@ id: revision
 nombre: Seguridad, rendimiento, contrato y migraciones
 paso: revision
 revisor: revisor-seguridad-rendimiento
-version: 1.0.0
-fecha: 2026-11-18
+version: 1.1.0
+fecha: 2026-12-15
 estado: borrador
 ---
 
@@ -30,6 +30,7 @@ La usa el **Revisor de seguridad y rendimiento** en el paso `revision`, en paral
 | K2 | **Ningún endpoint fuera del contrato** (regla 9): cada ruta agregada aparece en `contrato-api.md` | Las rutas de Express agregadas contra las rutas del contrato | código | `bloquea` | `ingeniero-servicios` |
 | K3 | **No se rompe lo que funciona** (regla 10): ninguna ruta que ya existía se quitó ni cambió de método o de ruta | Las rutas quitadas contra las agregadas | código | `bloquea` | `ingeniero-servicios` |
 | K4 | **El contrato subió de versión** si cambió, y dice qué debe saber Frontend | Leer `contrato-api.md` | juez | `importante` | `arquitecto-api` |
+| K5 | **El formulario de parámetros está completo y coincide con DevOps:** si la obra creó o tocó `ops/parametros-backend.yaml`, no le falta nada obligatorio, no quedan marcadores `<<...>>` y el bloque `desde_devops` coincide con `ops/parametros.yaml` | La misma revisión de `parametros.py` que corre el lanzador antes de empezar; si el proyecto no tiene `ops/parametros.yaml`, queda sin comprobar para el juez | código | `bloquea` | `ingeniero-servicios` |
 
 ### Migraciones
 
@@ -74,3 +75,4 @@ La usa el **Revisor de seguridad y rendimiento** en el paso `revision`, en paral
 ## Historial
 
 - **1.0.0** (2026-11-18): primera versión (decisión A76).
+- **1.1.0** (2026-12-15): agrega K5, el formulario de parámetros completo y coincidente con DevOps (decisión A106, P65).
