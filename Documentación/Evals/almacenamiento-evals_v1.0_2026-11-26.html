@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Almacenamiento Evals</title>
+<meta name="version" content="1.0">
+<meta name="date" content="2026-11-26">
+<style>
+:root{
+  --bg:#f6f7f9; --card:#ffffff; --ink:#1c2230; --muted:#5d667a;
+  --accent:#2f5bea; --accent-soft:#e8eefc; --line:#e3e6ec;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#12151c; --card:#1a1f2a; --ink:#e8ebf2; --muted:#98a1b5;
+         --accent:#7a9bff; --accent-soft:#222b45; --line:#2a3142; }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:32px 20px 96px}
+header.doc{background:var(--card);border:1px solid var(--line);border-radius:16px;
+  padding:32px;margin-bottom:24px}
+header.doc h1{margin:0 0 6px;font-size:2rem;line-height:1.2}
+header.doc .subtitle{margin:0 0 18px;color:var(--muted);font-size:1.1rem}
+.meta{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--accent-soft);color:var(--accent);border-radius:999px;
+  padding:4px 12px;font-size:.85rem;font-weight:600}
+nav#indice{background:var(--card);border:1px solid var(--line);border-radius:16px;
+  padding:24px 32px;margin-bottom:24px;scroll-margin-top:16px}
+nav#indice h2{margin:0 0 12px;font-size:1.2rem}
+nav#indice ol{margin:0;padding-left:0;list-style:none}
+nav#indice li{margin:4px 0}
+nav#indice a{color:var(--ink);text-decoration:none}
+nav#indice a:hover{color:var(--accent);text-decoration:underline}
+nav#indice .l1>a{font-weight:600}
+nav#indice ol ol{margin:2px 0 8px 22px}
+nav#indice .l2 a{color:var(--muted);font-size:.95rem}
+section.sec{background:var(--card);border:1px solid var(--line);border-radius:16px;
+  padding:28px 32px;margin-bottom:20px;scroll-margin-top:16px}
+section.sec h2{margin:0 0 12px;font-size:1.5rem;
+  border-bottom:2px solid var(--accent-soft);padding-bottom:8px}
+section.sec h3{margin:24px 0 8px;font-size:1.15rem;color:var(--accent);scroll-margin-top:16px}
+.num{color:var(--accent);margin-right:8px}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:.95rem}
+th,td{border:1px solid var(--line);padding:8px 12px;text-align:left}
+th{background:var(--accent-soft)}
+code{background:var(--accent-soft);padding:2px 6px;border-radius:6px;font-size:.9em}
+pre{background:var(--accent-soft);padding:14px;border-radius:10px;overflow:auto}
+pre code{background:none;padding:0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:4px solid var(--accent);
+  color:var(--muted);background:var(--accent-soft);border-radius:0 8px 8px 0}
+.back{display:inline-block;margin-top:12px;font-size:.85rem;color:var(--muted);text-decoration:none}
+.back:hover{color:var(--accent)}
+footer{color:var(--muted);font-size:.85rem;text-align:center;margin-top:32px}
+a.to-index{position:fixed;right:20px;bottom:20px;z-index:50;background:var(--accent);
+  color:#fff;text-decoration:none;font-weight:700;padding:12px 18px;border-radius:999px;
+  box-shadow:0 6px 20px rgba(0,0,0,.25)}
+a.to-index:hover{filter:brightness(1.1)}
+@media (max-width:600px){
+  header.doc,nav#indice,section.sec{padding:20px}
+  header.doc h1{font-size:1.6rem}
+}
+@media print{
+  a.to-index,.back{display:none}
+  body{background:#fff;color:#000}
+  header.doc,nav#indice,section.sec{border:none;padding:0;break-inside:avoid-page}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="doc">
+<h1>Almacenamiento Evals</h1>
+<p class="subtitle">Qué guardar, dónde y cómo, para usar un framework hoy, dejarlo cuando quieras y volver con la información completa</p>
+<div class="meta"><span class="chip">Versión 1.0</span><span class="chip">2026-11-26</span></div>
+</header>
+<nav id="indice" aria-label="Índice">
+<h2>Índice</h2>
+<ol><li class="l1"><a href="#s1">1. Decisión: framework o trazas propias</a><ol><li class="l2"><a href="#s1-1">1.1 Por qué no construir todo desde cero</a></li><li class="l2"><a href="#s1-2">1.2 Cuándo sí tiene sentido autoalojar</a></li><li class="l2"><a href="#s1-3">1.3 Recomendación práctica</a></li></ol></li><li class="l1"><a href="#s2">2. Planes gratuitos y capacidad</a><ol><li class="l2"><a href="#s2-1">2.1 Comparativa</a></li><li class="l2"><a href="#s2-2">2.2 Qué tan lejos llega lo gratis</a></li></ol></li><li class="l1"><a href="#s3">3. Escala: 12 agentes frente a 50 agentes</a><ol><li class="l2"><a href="#s3-1">3.1 12 agentes</a></li><li class="l2"><a href="#s3-2">3.2 50 agentes</a></li><li class="l2"><a href="#s3-3">3.3 El costo real está en los jueces</a></li></ol></li><li class="l1"><a href="#s4">4. Qué guardar: lista completa</a><ol><li class="l2"><a href="#s4-1">4.1 Trazas</a></li><li class="l2"><a href="#s4-2">4.2 Contexto externo</a></li><li class="l2"><a href="#s4-3">4.3 Datasets</a></li><li class="l2"><a href="#s4-4">4.4 Humanos y usuarios</a></li><li class="l2"><a href="#s4-5">4.5 Evaluadores</a></li><li class="l2"><a href="#s4-6">4.6 Versiones y experimentos</a></li><li class="l2"><a href="#s4-7">4.7 Resultados y operación</a></li></ol></li><li class="l1"><a href="#s5">5. Complejidad y si vale la pena</a><ol><li class="l2"><a href="#s5-1">5.1 Prioridad según valor y esfuerzo</a></li></ol></li><li class="l1"><a href="#s6">6. Formato para poder volver al framework</a><ol><li class="l2"><a href="#s6-1">6.1 Reglas de formato</a></li><li class="l2"><a href="#s6-2">6.2 Decorador mínimo de captura (esquema)</a></li><li class="l2"><a href="#s6-3">6.3 Orden de importación al volver</a></li></ol></li><li class="l1"><a href="#s7">7. Dónde se guarda la información</a><ol><li class="l2"><a href="#s7-1">7.1 Combinación recomendada</a></li></ol></li><li class="l1"><a href="#s8">8. Arquitectura con repositorio central (evals-core)</a><ol><li class="l2"><a href="#s8-1">8.1 Cómo se conectan</a></li><li class="l2"><a href="#s8-2">8.2 Separación por cliente</a></li><li class="l2"><a href="#s8-3">8.3 Guardar no es suficiente</a></li></ol></li><li class="l1"><a href="#s9">9. Almacenamiento local: estructura de carpetas</a><ol><li class="l2"><a href="#s9-1">9.1 Decisiones de organización</a></li></ol></li><li class="l1"><a href="#s10">10. Flujo local paso a paso</a><ol><li class="l2"><a href="#s10-1">10.1 Fase 0 · Preparación (una vez)</a></li><li class="l2"><a href="#s10-2">10.2 Fase 1 · Captura (continua)</a></li><li class="l2"><a href="#s10-3">10.3 Fase 2 · Consolidación (diaria)</a></li><li class="l2"><a href="#s10-4">10.4 Fase 3 · Evaluación (semanal)</a></li><li class="l2"><a href="#s10-5">10.5 Fase 4 · Revisión humana</a></li><li class="l2"><a href="#s10-6">10.6 Fase 5 · Mejora y despliegue</a></li><li class="l2"><a href="#s10-7">10.7 Fase 6 · Reporte</a></li><li class="l2"><a href="#s10-8">10.8 Fase 7 · Respaldo y vuelta al framework</a></li><li class="l2"><a href="#s10-9">10.9 Límites de hacerlo todo local</a></li></ol></li><li class="l1"><a href="#s11">11. Garantía de que la información queda guardada</a><ol><li class="l2"><a href="#s11-1">11.1 Rutina</a></li><li class="l2"><a href="#s11-2">11.2 Plazos de retención a vigilar</a></li><li class="l2"><a href="#s11-3">11.3 Checklist final</a></li></ol></li></ol>
+</nav>
+<section class="sec" id="s1">
+<h2><span class="num">1.</span>Decisión: framework o trazas propias</h2>
+
+<p><strong>Conclusión:</strong> usa un framework (LangSmith, Langfuse o Phoenix) para trazas, datasets y experimentos, escribe tú los evaluadores
+y mantén <strong>tu propia copia de respaldo</strong> desde el primer día. Así puedes dejar el framework y volver sin perder nada.</p>
+<h3 id="s1-1"><span class="num">1.1</span>Por qué no construir todo desde cero</h3>
+
+<p>Guardar JSON parece simple, pero terminarías construyendo:</p>
+<ul><li>Una interfaz para ver cada traza paso a paso.</li><li>Datasets versionados y comparación de experimentos.</li>
+<li>Ejecución de evaluadores en paralelo y gráficas de tendencia.</li><li>Colas de anotación humana y alertas.</li></ul>
+<p>Es un proyecto aparte. Tu valor está en los <strong>evaluadores y el dataset</strong>, no en la infraestructura.</p>
+<h3 id="s1-2"><span class="num">1.2</span>Cuándo sí tiene sentido autoalojar</h3>
+
+<ul><li>Tus clientes exigen que los datos no salgan de su infraestructura.</li>
+<li>El volumen es tan alto que el costo por traza pesa más que mantener un servidor.</li></ul>
+<p>Aun así, no empieces de cero: usa una opción autoalojada (Langfuse o Phoenix).</p>
+<h3 id="s1-3"><span class="num">1.3</span>Recomendación práctica</h3>
+
+<ol><li>Instrumenta los agentes con un estándar abierto (OpenTelemetry donde puedas).</li>
+<li>Usa un framework para trazas, datasets y experimentos.</li>
+<li>Escribe tú los evaluadores y los prompts de los jueces: son portables.</li>
+<li>Haz <strong>doble escritura</strong>: cada traza va al framework y a tu copia.</li>
+<li>Exporta cada semana datasets, anotaciones y feedback.</li></ol>
+<a class="back" href="#indice">↑ Volver al índice</a></section>
+<section class="sec" id="s2">
+<h2><span class="num">2.</span>Planes gratuitos y capacidad</h2>
+<blockquote>Precios consultados el 26 de noviembre de 2026. Cambian con frecuencia: confírmalos en la página de cada herramienta antes de decidir.</blockquote>
+<h3 id="s2-1"><span class="num">2.1</span>Comparativa</h3>
+<table><tr><th>Herramienta</th><th>Plan gratis</th><th>Capacidad incluida</th><th>Retención</th><th>Siguiente paso</th></tr><tr><td><strong>LangSmith</strong></td><td>Developer</td><td>1 asiento, 5k trazas base/mes; trazas, evals, datasets, anotación, Prompt Hub</td><td>14 días (trazas base)</td><td>Plus: $39/asiento/mes, 10k trazas; excedente ~$2,50 por 1k trazas base</td></tr><tr><td><strong>Langfuse</strong></td><td>Hobby</td><td>50k unidades/mes, 2 usuarios, todas las funciones con límites</td><td>30 días</td><td>Core: $29/mes, 100k unidades; excedente $8 por 100k. Autoalojado gratis</td></tr><tr><td><strong>Arize Phoenix</strong></td><td>Autoalojado (ELv2)</td><td>Sin límites de funciones; pagas tu infraestructura</td><td>La que tú definas</td><td>Nube AX Free: 25k spans/mes, 15 días</td></tr></table>
+<h3 id="s2-2"><span class="num">2.2</span>Qué tan lejos llega lo gratis</h3>
+
+<ul><li>En LangSmith, una cuenta personal queda limitada a 5k trazas hasta que agregas tarjeta: no hay cobros sorpresa.</li>
+<li>Un sistema multiagente genera <strong>varias trazas por conversación</strong>, así que el cupo rinde menos de lo que parece.</li>
+<li>Langfuse cuenta «unidades» (trazas, pasos y puntajes): 50k rinden menos que 50k conversaciones.</li></ul>
+<p><strong>Para aprender y prototipar:</strong> cualquiera alcanza. <strong>Para producción:</strong> calcula conversaciones/día × trazas por conversación × 30 y compáralo con el límite.</p>
+<a class="back" href="#indice">↑ Volver al índice</a></section>
+<section class="sec" id="s3">
+<h2><span class="num">3.</span>Escala: 12 agentes frente a 50 agentes</h2>
+
+<p>El costo depende menos del número de agentes y más de <strong>cuántos registros genera cada petición</strong> en la orquestación.
+Haz un piloto de un día y mira la página de uso antes de decidir.</p>
+<h3 id="s3-1"><span class="num">3.1</span>12 agentes</h3>
+<ul><li><strong>Herramienta:</strong> nube gestionada (LangSmith Plus o Langfuse Core).</li>
+<li><strong>Evaluación:</strong> dataset de 10–20 casos por agente más pruebas de extremo a extremo.</li>
+<li><strong>Humano:</strong> muestra mensual de todos los agentes.</li></ul>
+<h3 id="s3-2"><span class="num">3.2</span>50 agentes</h3>
+<ul><li><strong>Herramienta:</strong> considerar autoalojar (Langfuse o Phoenix) o negociar plan empresarial.</li>
+<li><strong>Evaluación en capas:</strong> código y trajectory sobre todo (0 tokens), Jev sobre todo o una muestra, LLM juez solo en la zona dudosa.</li>
+<li><strong>Prioridad:</strong> el Router y los traspasos entre agentes, donde ocurre la mayoría de fallos.</li>
+<li><strong>Organización:</strong> una etiqueta o proyecto por agente.</li></ul>
+<h3 id="s3-3"><span class="num">3.3</span>El costo real está en los jueces</h3>
+<p>50 agentes × 20 casos ≈ 1.000 casos por corrida. Con un LLM juez de 3 criterios (~6.500 tokens por caso, estimación) son ~6,5 millones de tokens por corrida. Por eso la capa de código y el juez barato hacen viable evaluar a esa escala.</p>
+<a class="back" href="#indice">↑ Volver al índice</a></section>
+<section class="sec" id="s4">
+<h2><span class="num">4.</span>Qué guardar: lista completa</h2>
+
+<p>Leyenda: 🔴 <strong>irrecuperable</strong> si no lo guardas · 🟠 <strong>difícil de reconstruir</strong> · 🟢 <strong>recalculable</strong>.</p>
+<h3 id="s4-1"><span class="num">4.1</span>Trazas</h3>
+<ul>
+<li>🔴 Cada paso con <code>trace_id</code>, <code>span_id</code>, <code>parent_id</code>, agente, tipo (modelo, herramienta, agente), inicio y fin.</li>
+<li>🔴 Entradas y salidas en <strong>JSON estructurado</strong>, con argumentos y resultados de herramientas.</li>
+<li>🟠 Modelo, parámetros, tokens, costo, latencia, errores.</li>
+<li>🟠 <code>session_id</code> e identificador de usuario anonimizado.</li></ul>
+<h3 id="s4-2"><span class="num">4.2</span>Contexto externo</h3>
+<ul>
+<li>🔴 Documentos recuperados por el RAG en cada consulta, con versión o fecha.</li>
+<li>🔴 Respuestas de las herramientas (CRM, catálogo, APIs) tal como llegaron.</li>
+<li>🟠 Definiciones de herramientas: nombre, descripción, esquema de argumentos.</li></ul>
+<p>Sin esto, repetir una traza meses después da otro resultado, porque el mundo externo cambió.</p>
+<h3 id="s4-3"><span class="num">4.3</span>Datasets</h3>
+<ul>
+<li>🔴 Casos: input, resultado esperado, etiquetas (agente, tipo de caso) y traza de origen.</li>
+<li>🟠 Versión del dataset y fecha de cada cambio.</li></ul>
+<h3 id="s4-4"><span class="num">4.4</span>Humanos y usuarios</h3>
+<ul>
+<li>🔴 Etiquetas de revisores: veredicto, quién, cuándo, nota.</li>
+<li>🔴 Feedback de usuarios (pulgar, reintentos, escalamientos) enlazado a su <code>trace_id</code>.</li></ul>
+<h3 id="s4-5"><span class="num">4.5</span>Evaluadores</h3>
+<ul>
+<li>🟠 Código de evaluadores (en Git).</li><li>🟠 Prompts de jueces LLM, versionados.</li>
+<li>🟠 Configuración de Jev: preguntas, tipos (Noul, Choice, Score) y umbrales.</li>
+<li>🟠 Modelo juez usado en cada momento.</li></ul>
+<h3 id="s4-6"><span class="num">4.6</span>Versiones y experimentos</h3>
+<ul>
+<li>🟠 Versión de prompt, código (commit) y modelo de cada agente, con fecha y motivo.</li>
+<li>🟠 Registro de experimentos: dataset, configuración, fecha.</li>
+<li>🟠 Línea base: resultados del último experimento bueno.</li></ul>
+<h3 id="s4-7"><span class="num">4.7</span>Resultados y operación</h3>
+<ul>
+<li>🟢 Puntajes, razonamientos y tokens por evaluación (se recalculan).</li>
+<li>🟠 README del esquema: qué significa cada campo y cómo se enlazan.</li>
+<li>🟠 Mapa de identificadores entre tu copia y el framework.</li>
+<li>🔴 Anonimizar datos personales antes de guardar. Nunca guardar claves de API.</li></ul>
+<a class="back" href="#indice">↑ Volver al índice</a></section>
+<section class="sec" id="s5">
+<h2><span class="num">5.</span>Complejidad y si vale la pena</h2>
+
+<p><strong>Guardarlo: 3 de 10. Volver a cargarlo en un framework: 5 de 10</strong> (suele requerir un script de conversión de uno o dos días).</p><table><tr><th>Bloque</th><th>Dificultad (0–10)</th><th>Comentario</th></tr><tr><td>Trazas</td><td>2–3</td><td>Casi automático con OpenTelemetry o doble escritura</td></tr><tr><td>Contexto externo</td><td>4</td><td>Hay que capturarlo en cada herramienta; ocupa espacio</td></tr><tr><td>Datasets</td><td>1</td><td>Export semanal</td></tr><tr><td>Anotaciones y feedback</td><td>2</td><td>Export semanal; el riesgo es olvidarlo</td></tr><tr><td>Evaluadores y prompts</td><td>1</td><td>Basta con Git</td></tr><tr><td>Versiones y experimentos</td><td>2</td><td>Un campo de versión en metadatos</td></tr><tr><td>Resultados</td><td>1</td><td>Opcional, se recalculan</td></tr></table>
+<h3 id="s5-1"><span class="num">5.1</span>Prioridad según valor y esfuerzo</h3>
+<ol>
+<li><strong>Siempre:</strong> datasets, anotaciones humanas, feedback de usuarios, prompts y evaluadores en Git. Poco esfuerzo, irrecuperables.</li>
+<li><strong>Con tráfico real:</strong> trazas con doble escritura. Una tarde de configuración.</li>
+<li><strong>Si lo exige un cliente o necesitas auditar:</strong> respuestas de herramientas y documentos del RAG completos.</li>
+<li><strong>No hace falta:</strong> resultados de evaluaciones.</li></ol><blockquote>Con los puntos 1 y 2 obtienes cerca del 80% del valor con el 20% del esfuerzo.</blockquote>
+<a class="back" href="#indice">↑ Volver al índice</a></section>
+<section class="sec" id="s6">
+<h2><span class="num">6.</span>Formato para poder volver al framework</h2>
+
+<p>Con trazas bien estructuradas puedes cargarlas después en LangSmith, Langfuse o Phoenix (API u OpenTelemetry), crear datasets
+y volver a correr evaluadores. Lo que <strong>no</strong> sale de las trazas: la respuesta esperada, las etiquetas humanas y el historial de experimentos.</p>
+<h3 id="s6-1"><span class="num">6.1</span>Reglas de formato</h3>
+<ul>
+<li>JSON estructurado (mensajes con rol y contenido; argumentos como JSON), no texto plano.</li>
+<li>Cada paso con su tipo, <code>parent_id</code>, inicio y fin, modelo y tokens.</li>
+<li>Cada traza con versión de prompt, commit del agente y versión de <code>evals-core</code>.</li>
+<li>Preferir OpenTelemetry: es el formato que más herramientas aceptan.</li>
+<li>Confirma en la documentación del framework si permite importar trazas con fechas pasadas.</li></ul>
+<h3 id="s6-2"><span class="num">6.2</span>Decorador mínimo de captura (esquema)</h3>
+<pre><code>import json, time, uuid, functools, contextvars, os
+from pathlib import Path
+
+_trace = contextvars.ContextVar(&quot;trace_id&quot;, default=None)
+_parent = contextvars.ContextVar(&quot;parent_id&quot;, default=None)
+DATA = Path(os.environ[&quot;EVALS_DATA_DIR&quot;]) / os.environ[&quot;EVALS_CLIENTE&quot;] / &quot;01_trazas&quot;
+
+def traza(agente, version=&quot;v1&quot;):
+    def deco(fn):
+        @functools.wraps(fn)
+        def wrapper(*args, **kwargs):
+            trace_id = _trace.get() or uuid.uuid4().hex
+            parent_id, span_id = _parent.get(), uuid.uuid4().hex
+            t0, error, salida = time.time(), None, None
+            tk1, tk2 = _trace.set(trace_id), _parent.set(span_id)
+            try:
+                salida = fn(*args, **kwargs)
+                return salida
+            except Exception as e:
+                error = repr(e); raise
+            finally:
+                _parent.reset(tk2); _trace.reset(tk1)
+                mes = time.strftime(&quot;%Y-%m&quot;); dia = time.strftime(&quot;%Y-%m-%d&quot;)
+                carpeta = DATA / mes; carpeta.mkdir(parents=True, exist_ok=True)
+                with (carpeta / f&quot;{agente}_{dia}.jsonl&quot;).open(&quot;a&quot;, encoding=&quot;utf-8&quot;) as f:
+                    f.write(json.dumps({
+                        &quot;trace_id&quot;: trace_id, &quot;span_id&quot;: span_id, &quot;parent_id&quot;: parent_id,
+                        &quot;agente&quot;: agente, &quot;version&quot;: version, &quot;inicio&quot;: t0,
+                        &quot;latencia_s&quot;: round(time.time() - t0, 3),
+                        &quot;entrada&quot;: {&quot;args&quot;: args, &quot;kwargs&quot;: kwargs},
+                        &quot;salida&quot;: salida, &quot;error&quot;: error,
+                    }, ensure_ascii=False, default=str) + &quot;\n&quot;)
+        return wrapper
+    return deco</code></pre><p>Es un punto de partida: hay que añadir tokens, tool calls y anonimización según tu orquestador.</p>
+<h3 id="s6-3"><span class="num">6.3</span>Orden de importación al volver</h3>
+<ol>
+<li>Prompts y definiciones de herramientas.</li><li>Datasets.</li><li>Trazas del período sin framework.</li>
+<li>Anotaciones humanas y feedback.</li><li>Evaluadores, y volver a correrlos sobre las trazas.</li></ol>
+<a class="back" href="#indice">↑ Volver al índice</a></section>
+<section class="sec" id="s7">
+<h2><span class="num">7.</span>Dónde se guarda la información</h2>
+<p>Nada queda guardado automáticamente fuera del framework: tú decides dónde vive la copia.</p><table><tr><th>Lugar</th><th>Para qué</th><th>Cuidado</th></tr><tr><td>Carpeta local</td><td>Empezar simple, JSONL por día</td><td>Si falla el disco, se pierde todo</td></tr><tr><td>Base de datos (Postgres, Supabase, DuckDB/SQLite local)</td><td>Consultar con SQL</td><td>Administrar acceso</td></tr><tr><td>Almacenamiento en la nube (S3, GCS, Drive)</td><td>Archivo comprimido y respaldo</td><td>No se consulta fácil</td></tr><tr><td>Git</td><td>Código de evaluadores, prompts, configuración</td><td>Nunca datos de clientes ni claves</td></tr></table>
+<h3 id="s7-1"><span class="num">7.1</span>Combinación recomendada</h3>
+<ul>
+<li><strong>Git:</strong> evaluadores, prompts, configuración de Jev, esquema.</li>
+<li><strong>Carpeta local o base de datos:</strong> trazas, datasets, anotaciones, feedback.</li>
+<li><strong>Copia cifrada fuera del computador:</strong> sincronización nocturna. Regla de oro: al menos una copia externa.</li>
+<li><strong>Clientes:</strong> anonimizar y separar por cliente con acceso restringido.</li></ul>
+<a class="back" href="#indice">↑ Volver al índice</a></section>
+<section class="sec" id="s8">
+<h2><span class="num">8.</span>Arquitectura con repositorio central (evals-core)</h2>
+
+<p>El repositorio central guarda <strong>solo código y configuración</strong>. Los datos viven en una carpeta o almacenamiento <strong>fuera de Git</strong>.
+Los repos de los agentes solo «reportan» usando <code>evals-core</code>.</p><table><tr><th>Qué</th><th>Dónde</th></tr><tr><td>Evaluadores, prompts de jueces, config de Jev, esquema, scripts</td><td>Repo <code>evals-core</code></td></tr><tr><td>Decorador de captura (una línea por agente)</td><td>Repo de cada agente, importando <code>evals-core</code></td></tr><tr><td>Trazas, anotaciones, feedback, contexto externo</td><td>Carpeta <code>datos/</code> o base de datos, sin Git</td></tr><tr><td>Datasets</td><td>Carpeta de datos (o repo privado si están anonimizados y son pequeños)</td></tr></table>
+<h3 id="s8-1"><span class="num">8.1</span>Cómo se conectan</h3>
+<ol>
+<li>Instalas <code>evals-core</code> en cada repo de agente (<code>pip install -e</code> en local o versión fijada desde repo privado).</li>
+<li>Cada agente usa el decorador o la configuración OpenTelemetry de <code>evals-core</code>.</li>
+<li>Variables de entorno deciden el destino: framework, copia propia o ambos.</li>
+<li>Cada traza guarda el commit del agente y la versión de <code>evals-core</code>.</li></ol>
+<h3 id="s8-2"><span class="num">8.2</span>Separación por cliente</h3>
+<p>Una carpeta o almacenamiento distinto por cliente, con acceso restringido. <code>evals-core</code> no contiene nada de ningún cliente, así se reutiliza con todos.</p><blockquote>Si tienes un solo agente y un solo cliente, basta una carpeta <code>evals/</code> dentro del mismo repo. Sepáralo cuando llegue el segundo cliente.</blockquote>
+<h3 id="s8-3"><span class="num">8.3</span>Guardar no es suficiente</h3>
+<p>El repo central es donde se <strong>usa</strong> la información. El valor está en el ciclo: <strong>trazas → evaluación → fallos → dataset → mejora</strong>. Sin ese ciclo, solo tienes un archivo enorme que nadie mira.</p>
+<a class="back" href="#indice">↑ Volver al índice</a></section>
+<section class="sec" id="s9">
+<h2><span class="num">9.</span>Almacenamiento local: estructura de carpetas</h2>
+<pre><code>~/evals-hub/
+├── evals-core/                       ← repo Git (solo código)
+│   ├── trazas/                       # decorador de captura
+│   ├── evaluadores/                  # código, jueces LLM, Jev
+│   ├── esquema/                      # formato de los datos
+│   └── scripts/                      # consolidar, evaluar, fallos, reporte...
+└── datos/                            ← SIN Git, con respaldo cifrado
+    └── &lt;cliente&gt;/
+        ├── README.md                 # significado de carpetas y campos
+        ├── 01_trazas/
+        │   └── 2026-11/
+        │       └── router_2026-11-26.jsonl
+        ├── 02_contexto_externo/
+        │   ├── documentos_recuperados/
+        │   ├── respuestas_herramientas/
+        │   └── definiciones_herramientas/
+        ├── 03_datasets/&lt;agente&gt;/v1.json
+        ├── 04_humanos_y_usuarios/
+        │   ├── anotaciones/
+        │   └── feedback_usuarios/
+        ├── 05_evaluadores_config/
+        ├── 06_versiones_y_experimentos/
+        │   ├── prompts/  experimentos/  lineas_base/
+        ├── 07_resultados/
+        ├── 08_exports_framework/     # exports semanales crudos
+        └── 99_import_pendiente/      # scripts de conversión al volver
+
+~/proyectos/agente-clienteA/          ← repos de agentes
+~/proyectos/agente-clienteB/</code></pre>
+<h3 id="s9-1"><span class="num">9.1</span>Decisiones de organización</h3>
+<ul>
+<li><strong>Trazas por fecha</strong>, no por agente; el agente es un campo y parte del nombre del archivo (evita choques al escribir en paralelo).</li>
+<li><strong>Prompts, datasets y evaluadores:</strong> subcarpeta por agente.</li>
+<li><strong>Comprimir</strong> (<code>.jsonl.gz</code>) lo de más de 30 días.</li>
+<li><strong>.gitignore:</strong> excluir <code>datos/</code> completo y cualquier <code>.env</code>.</li></ul>
+<a class="back" href="#indice">↑ Volver al índice</a></section>
+<section class="sec" id="s10">
+<h2><span class="num">10.</span>Flujo local paso a paso</h2>
+<p>Todo en tu computador, con un repositorio central y varios repos de agentes que escriben en un único punto.</p>
+<h3 id="s10-1"><span class="num">10.1</span>Fase 0 · Preparación (una vez)</h3>
+<ol start="1">
+<li>Crear <code>evals-core</code> (con Git) y <code>datos/</code> (sin Git).</li>
+<li>Definir en cada proyecto <code>EVALS_DATA_DIR=~/evals-hub/datos</code> y <code>EVALS_CLIENTE=clienteA</code>.</li>
+<li>Instalar <code>pip install -e ~/evals-hub/evals-core</code> en cada repo de agente.</li>
+<li>Instrumentar cada agente con <code>@traza("nombre_agente")</code>.</li></ol>
+<h3 id="s10-2"><span class="num">10.2</span>Fase 1 · Captura (continua)</h3>
+<ol start="5">
+<li>Cada paso se escribe en <code>01_trazas/&lt;aaaa-mm&gt;/&lt;agente&gt;_&lt;fecha&gt;.jsonl</code>.</li>
+<li>Cada registro incluye commit del agente y versión de <code>evals-core</code>.</li>
+<li>Documentos del RAG y respuestas de herramientas van a <code>02_contexto_externo/</code>.</li>
+<li>Feedback de usuarios va a <code>04_humanos_y_usuarios/feedback_usuarios/</code>.</li>
+<li>Al arrancar, el agente guarda su prompt y sus herramientas si cambiaron.</li></ol>
+<h3 id="s10-3"><span class="num">10.3</span>Fase 2 · Consolidación (diaria)</h3>
+<ol start="10">
+<li><code>consolidar.py</code>: valida formato, anonimiza, comprime lo viejo y actualiza un índice (SQLite o DuckDB).</li>
+<li><code>export_framework.py</code> (semanal): baja datasets, anotaciones y feedback del framework a <code>08_exports_framework/</code>.</li></ol>
+<h3 id="s10-4"><span class="num">10.4</span>Fase 3 · Evaluación (semanal)</h3>
+<ol start="12">
+<li><code>evaluar.py</code>: código y trajectory primero, luego Jev y LLM juez. Resultados en <code>07_resultados/</code>.</li>
+<li><code>fallos.py</code>: lista fallos por agente, versión y tipo.</li>
+<li><code>crear_casos.py</code>: convierte fallos en candidatos a dataset; tú defines la respuesta esperada y apruebas.</li></ol>
+<h3 id="s10-5"><span class="num">10.5</span>Fase 4 · Revisión humana</h3>
+<ol start="15">
+<li>Revisar una muestra de 30–50 casos; guardar en <code>04_humanos_y_usuarios/anotaciones/</code>.</li>
+<li><code>calibrar.py</code>: acuerdo entre jueces y humanos (accuracy, kappa).</li></ol>
+<h3 id="s10-6"><span class="num">10.6</span>Fase 5 · Mejora y despliegue</h3>
+<ol start="17">
+<li>Cambiar prompt o modelo en el repo del agente y hacer commit.</li>
+<li><code>comparar.py</code>: correr el dataset con la versión nueva contra la línea base.</li>
+<li>Si no empeora, desplegar; si empeora, volver atrás.</li></ol>
+<h3 id="s10-7"><span class="num">10.7</span>Fase 6 · Reporte</h3>
+<ol start="20"><li><code>reporte.py</code>: resumen semanal con aprobación por agente, tokens y fallos principales.</li></ol>
+<h3 id="s10-8"><span class="num">10.8</span>Fase 7 · Respaldo y vuelta al framework</h3>
+<ol start="21">
+<li>Respaldo nocturno cifrado de <code>datos/</code> a disco externo o nube.</li>
+<li><code>importar_a_framework.py</code>: prompts y herramientas → datasets → trazas → anotaciones → evaluadores.</li></ol>
+<h3 id="s10-9"><span class="num">10.9</span>Límites de hacerlo todo local</h3>
+<ul>
+<li>Si el computador se apaga, los agentes pierden dónde escribir.</li>
+<li>Si los agentes pasan a servidores, se necesita un almacenamiento compartido; el flujo se mantiene igual.</li>
+<li>Un solo disco es un riesgo: el paso 21 es obligatorio.</li></ul>
+<a class="back" href="#indice">↑ Volver al índice</a></section>
+<section class="sec" id="s11">
+<h2><span class="num">11.</span>Garantía de que la información queda guardada</h2>
+<p>Checklist para asegurar que, si dejas el framework varios meses, podrás volver con todo.</p>
+<h3 id="s11-1"><span class="num">11.1</span>Rutina</h3>
+<table><tr><th>Frecuencia</th><th>Acción</th></tr><tr><td>Continuo</td><td>Doble escritura de trazas (framework + copia propia)</td></tr><tr><td>Diario</td><td>Consolidar, anonimizar y respaldo nocturno cifrado</td></tr><tr><td>Semanal</td><td>Exportar datasets, anotaciones y feedback; correr evaluadores; revisar fallos</td></tr><tr><td>Antes de cada cambio</td><td>Correr dataset completo y comparar con línea base</td></tr><tr><td>Mensual</td><td>Revisión humana de una muestra y recalibración de jueces</td></tr><tr><td>Trimestral</td><td>Prueba de restauración: importar un lote a un proyecto de prueba</td></tr></table>
+<h3 id="s11-2"><span class="num">11.2</span>Plazos de retención a vigilar</h3>
+<ul><li>LangSmith (trazas base): 14 días.</li><li>Langfuse Hobby: 30 días de acceso a datos.</li><li>Arize AX Free: 15 días.</li></ul><blockquote>Exporta antes de esos plazos. Lo que el framework borra y no copiaste, se pierde.</blockquote>
+<h3 id="s11-3"><span class="num">11.3</span>Checklist final</h3>
+<ul>
+<li>☐ Trazas en JSON estructurado con <code>parent_id</code> y versiones.</li>
+<li>☐ Datasets, anotaciones y feedback exportados esta semana.</li>
+<li>☐ Evaluadores, prompts y config de Jev en Git.</li>
+<li>☐ Datos anonimizados y separados por cliente.</li>
+<li>☐ Copia cifrada fuera del computador.</li>
+<li>☐ README del esquema actualizado.</li>
+<li>☐ Última prueba de restauración exitosa.</li></ul>
+<a class="back" href="#indice">↑ Volver al índice</a></section>
+<footer>Almacenamiento Evals · Versión 1.0 · 2026-11-26</footer>
+</div>
+<a class="to-index" href="#indice" aria-label="Ir al índice">↑ Índice</a>
+</body>
+</html>

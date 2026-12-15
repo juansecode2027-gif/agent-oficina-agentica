@@ -1,0 +1,17 @@
+{
+  "descripcion": "Documentos de esta carpeta que vienen de un artefacto de claude.ai. Si la huella actual del artefacto es distinta de la guardada, se vuelve a bajar y se actualiza la copia.",
+  "artefactos": [
+    {
+      "nombre": "Almacenamiento Evals",
+      "url": "https://claude.ai/artifact/Ai9H18kyAQBc84Mhjhizhr",
+      "id_artefacto": "4ea0d7bc-35db-457f-804f-72b50aa1ee6d",
+      "version_documento": "1.0",
+      "version_al_guardar": "1795699567-da57",
+      "guardado_el": "2026-11-26",
+      "como_comprobar": "Artifact read con path index.html y out_dir: la respuesta trae la versión y el sha256 del archivo",
+      "huella_sha256": "d0c0f738b1204eb1bcb8e815d484b5d3521fc1485630aa60c4842396013535a2",
+      "archivos": ["almacenamiento-evals_v1.0_2026-11-26.html", "almacenamiento-evals_v1.0_2026-11-26.md"],
+      "al_cambiar": "bajar el HTML, regenerar el Markdown y, si el documento cambia de versión, renombrar los dos archivos con la versión y la fecha nuevas"
+    }
+  ]
+}
