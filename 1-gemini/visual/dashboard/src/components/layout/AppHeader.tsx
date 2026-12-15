@@ -243,20 +243,21 @@ export const AppHeader: React.FC = () => {
           </kbd>
         </button>
 
-        {/* Preguntar al RAG: la acción principal de la barra, siempre visible y con el naranja de marca */}
+        {/* RAG y Observability: la acción principal de la barra, siempre visible y con el naranja de marca.
+            Abre el Chat RAG, que tiene las pestañas Consulta y RAG Observability (A111). */}
         <button
           type="button"
           onClick={chatAbierto ? cerrarChat : abrirChat}
           aria-expanded={chatAbierto}
-          aria-label="Preguntar al RAG (Chat RAG, Retrieval-Augmented Generation)"
-          title="Preguntar al RAG · Ctrl+J"
+          aria-label="RAG y Observability: preguntar al RAG o ver RAG Observability"
+          title="Preguntar al RAG o ver RAG Observability · Ctrl+J"
           className={cn(
             'h-9 flex items-center gap-2 px-2.5 sm:px-3.5 rounded-lg bg-action text-action-t text-xs sm:text-sm font-semibold shadow-xs ring-2 ring-action/25 transition cursor-pointer hover:brightness-110 focus-visible:outline-hidden focus-visible:ring-action/60',
             chatAbierto && 'ring-action/60'
           )}
         >
           <MessageSquare className="w-4 h-4 shrink-0" />
-          <span className={cn('whitespace-nowrap', chatAbierto ? 'hidden' : 'hidden sm:inline')}>Preguntar al RAG</span>
+          <span className={cn('whitespace-nowrap', chatAbierto ? 'hidden' : 'hidden sm:inline')}>RAG y Observability</span>
           <kbd className={cn(chatAbierto ? 'hidden' : 'hidden lg:inline-flex', 'items-center px-1.5 py-0.5 text-[10px] font-mono rounded bg-black/15 border border-white/25')}>
             ⌘J
           </kbd>
