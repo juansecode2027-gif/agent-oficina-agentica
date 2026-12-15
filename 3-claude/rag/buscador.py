@@ -33,6 +33,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from indexador import DB_RAG, Trazas, abrir, cargar_corpus, embebedor_por_defecto  # noqa: E402
 from reordenador import reordenador_por_defecto  # noqa: E402
+from guardias import fuera_de_documentos  # noqa: E402
 
 VACIAS = set("""a al algo ante antes como con contra cual cuales cuando de del desde donde dos el ella ellas ellos en entre
 era es esa ese eso esta este esto estos fue ha hace han hasta hay la las le les lo los mas me mi muy no nos o otra otro para
@@ -107,6 +108,15 @@ def buscar(corpus: str | dict, pregunta: str, k: int | None = None, oficina: str
     b = cp.get("busqueda", {})
     k = k or b.get("k", 5)
     n_cand, rrf_k, umbral = b.get("candidatos", 30), b.get("rrf_k", 60), b.get("umbral_coseno", 0.42)
+    # Guardias (A107): secretos y datos en vivo nunca están en los documentos; se responde «no sé» sin buscar.
+    guardia = fuera_de_documentos(pregunta) if (cp.get("guardias") or {}).get("activo") else None
+    if guardia:
+        salida = {"corpus": cp["id"], "pregunta": pregunta, "modo": "guardia", "reordenado": False, "no_se": True,
+                  "motivo": guardia, "resultados": [], "avisos": [], "tokens": 0, "ms": round((time.time() - t0) * 1000, 1)}
+        if trazas is not None:
+            trazas.emitir("busqueda", corpus=cp["id"], modo="guardia", reordenado=False, k=k, oficina=oficina, no_se=True,
+                          citas=[], puntajes=[], tokens=0, ms=salida["ms"], avisos=[])
+        return salida
     c = abrir(db)
     filtro_vigente = "" if incluir_reemplazadas else " AND t.vigente=1"
     # Permisos por fragmento: una oficina ve los documentos generales (sin oficina) y los de su piso; las de

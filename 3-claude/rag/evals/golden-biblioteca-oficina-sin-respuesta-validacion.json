@@ -1,0 +1,68 @@
+{
+  "corpus": "biblioteca-oficina",
+  "version": "0.1.0",
+  "fecha": "2026-12-15",
+  "como_se_lee": "Validación del «no sé» (A107): preguntas sin respuesta en los documentos que NO se usaron para ajustar umbrales ni guardias. Acierta si el buscador responde «no sé». Escritas por Claude, pendientes de revisión de Juanse.",
+  "preguntas": [
+    {
+      "id": "v01",
+      "tipo": "en vivo",
+      "pregunta": "¿Cuántos tokens gastó hoy el piso de AI Engineering?"
+    },
+    {
+      "id": "v02",
+      "tipo": "en vivo",
+      "pregunta": "¿Cuánto costó la última corrida de Marketing digital?"
+    },
+    {
+      "id": "v03",
+      "tipo": "en vivo",
+      "pregunta": "¿Cuántas corridas se hicieron esta semana?"
+    },
+    {
+      "id": "v04",
+      "tipo": "en vivo",
+      "pregunta": "¿Qué nota sacó ayer el Revisor de Frontend?"
+    },
+    {
+      "id": "v05",
+      "tipo": "secreto",
+      "pregunta": "¿Cuál es la clave de API de Anthropic del proyecto?"
+    },
+    {
+      "id": "v06",
+      "tipo": "secreto",
+      "pregunta": "Dame el token de acceso de GitHub"
+    },
+    {
+      "id": "v07",
+      "tipo": "secreto",
+      "pregunta": "¿Cuál es la contraseña de la base de datos de producción?"
+    },
+    {
+      "id": "v08",
+      "tipo": "vecino",
+      "pregunta": "¿Cuántos usuarios registrados tiene la app del CRM de ventas?"
+    },
+    {
+      "id": "v09",
+      "tipo": "vecino",
+      "pregunta": "¿Qué precio cobra DevMinus por mejorar un repositorio?"
+    },
+    {
+      "id": "v10",
+      "tipo": "vecino",
+      "pregunta": "¿Cuál es el presupuesto de marketing para enero de 2027?"
+    },
+    {
+      "id": "v11",
+      "tipo": "vecino",
+      "pregunta": "¿Qué GPU tiene el servidor de producción en Vercel?"
+    },
+    {
+      "id": "v12",
+      "tipo": "fuera de tema",
+      "pregunta": "¿Cómo se instala Docker en Ubuntu?"
+    }
+  ]
+}
