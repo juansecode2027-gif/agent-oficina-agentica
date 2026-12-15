@@ -1,4 +1,4 @@
-"""A105: el formulario de Backend: perfil de stack y datos compartidos con DevOps (la fuente), como copia de solo lectura."""
+"""A106: el formulario de Backend: perfil de stack y datos compartidos con DevOps (la fuente), como copia de solo lectura."""
 import sys
 import unittest
 from pathlib import Path

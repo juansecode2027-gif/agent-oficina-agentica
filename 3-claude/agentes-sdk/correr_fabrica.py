@@ -348,7 +348,7 @@ def correr(piso: str, encargo: str, *, repo: Path = RAIZ_REPO, claude_exe: str |
     # salvo que se pida --raiz-copias; nunca dentro de la oficina
     ruta_copia = ruta_de_copia(repo, base, corrida, raiz_copias=raiz_copias, junto_al_proyecto=raiz_corridas is None)
     entrada = copiar_documentos(docs, documentos)   # antes de la copia: si falta un documento, no se crea nada más
-    if parametros is not None and parametros_fuente is not None:   # A105: los datos compartidos llegan rellenos desde la ficha fuente
+    if parametros is not None and parametros_fuente is not None:   # A106: los datos compartidos llegan rellenos desde la ficha fuente
         entregada = Path(docs) / ENTRADA / Path(parametros).name
         entregada.write_text(rellenar_copias(entregada.read_text(encoding="utf-8"), Path(parametros_fuente).read_text(encoding="utf-8"), piso), encoding="utf-8")
     plantillas = copiar_plantillas(piso, docs)
@@ -570,7 +570,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--orquestacion", help="otra orquestación del mismo piso, por ejemplo devops-cloud/incidentes (por defecto, la que se llama como el piso)")
     ap.add_argument("--documento", action="append", default=[], metavar="ARCHIVO",
                     help="archivo que se copia a documentos/entrada/ de la corrida (se puede repetir); lo leen solo los agentes que reciben el encargo")
-    ap.add_argument("--parametros-fuente", metavar="ARCHIVO", help="la ficha de parámetros de DevOps, de donde salen los datos compartidos que el piso trae como copia de solo lectura (A105)")
+    ap.add_argument("--parametros-fuente", metavar="ARCHIVO", help="la ficha de parámetros de DevOps, de donde salen los datos compartidos que el piso trae como copia de solo lectura (A106)")
     ap.add_argument("--parametros", metavar="ARCHIVO", help="la ficha de parámetros del proyecto (A104); se revisa antes de empezar y llega a los agentes como documento de entrada")
     ap.add_argument("--raiz-copias", help="dónde crear la copia del código de un proyecto externo (por defecto, junto a su clon; nunca dentro de la oficina)")
     ap.add_argument("--real", action="store_true", help="llama a Claude Code de verdad (gasta del plan)")

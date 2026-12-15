@@ -1,6 +1,6 @@
 # Formulario de parámetros de Backend
 
-Decisiones A104 y A105. Es lo único que la oficina necesita saber del backend de un proyecto antes de una obra. Vive en el repositorio del proyecto (`ops/parametros-backend.yaml`), no en la oficina. La plantilla es [parametros.yaml](parametros.yaml).
+Decisiones A104 y A106. Es lo único que la oficina necesita saber del backend de un proyecto antes de una obra. Vive en el repositorio del proyecto (`ops/parametros-backend.yaml`), no en la oficina. La plantilla es [parametros.yaml](parametros.yaml).
 
 ## Cómo se llena
 

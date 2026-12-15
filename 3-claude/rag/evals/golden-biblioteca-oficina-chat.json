@@ -7,7 +7,13 @@
   "preguntas": [
     {"id": "c01", "categoria": "regla", "pregunta": "¿Cuántas vueltas máximas tiene un loop de corrección y qué pasa a la tercera?", "fuentes": [
       {"archivo": "3-claude/departamentos/ai-engineering/compartidos/reglas.md", "contiene": "Máximo 3 vueltas"},
-      {"archivo": "3-claude/arnes/motor/LEEME.md", "contiene": "Máximo 3 vueltas"}]},
+      {"archivo": "3-claude/arnes/motor/LEEME.md", "contiene": "Máximo 3 vueltas"},
+      {"archivo": "3-claude/departamentos/backend-apis/compartidos/reglas.md", "contiene": "Máximo 3 vueltas"},
+      {"archivo": "3-claude/departamentos/datos-sql/compartidos/reglas.md", "contiene": "Máximo 3 vueltas"},
+      {"archivo": "3-claude/departamentos/devops-cloud/compartidos/reglas.md", "contiene": "Máximo 3 vueltas"},
+      {"archivo": "3-claude/departamentos/frontend-ux/compartidos/reglas.md", "contiene": "Máximo 3 vueltas"},
+      {"archivo": "3-claude/departamentos/marketing-digital/compartidos/reglas.md", "contiene": "Máximo 3 vueltas"},
+      {"archivo": "3-claude/departamentos/recepcion-triaje/compartidos/reglas.md", "contiene": "Máximo 3 vueltas"}]},
     {"id": "c02", "categoria": "regla", "pregunta": "¿Qué pasa si rechazo una aprobación en una corrida?", "fuentes": [
       {"archivo": "3-claude/arnes/motor/LEEME.md", "contiene": "si_rechaza"}]},
     {"id": "c03", "categoria": "decision", "pregunta": "¿Por qué el router está en modo sombra y cuándo se activa?", "fuentes": [

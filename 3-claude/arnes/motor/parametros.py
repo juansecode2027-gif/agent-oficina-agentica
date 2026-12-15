@@ -1,13 +1,13 @@
 r"""Ficha de parámetros de un proyecto (decisión A104, pendiente 3 de A100).
 
-Es lo único que un proyecto le entrega a la oficina antes de una obra (y es un formulario por departamento, A105): un YAML por departamento, dentro del propio
+Es lo único que un proyecto le entrega a la oficina antes de una obra (y es un formulario por departamento, A106): un YAML por departamento, dentro del propio
 repositorio del proyecto (el de DevOps es `ops/parametros.yaml`). Todos llevan el mismo encabezado (`formato`, `version`,
 `piso`, `proyecto`); cada piso dice qué campos son obligatorios y cuáles son opcionales, con su valor por defecto.
 
 `revisar()` se corre antes de gastar un solo token: si falta un obligatorio, la corrida no empieza. Nunca devuelve
 valores, solo nombres de campos: lo que sale de aquí puede ir a la traza.
 
-Dos mecanismos para que el formulario de un piso no pregunte lo que ya se sabe (A105):
+Dos mecanismos para que el formulario de un piso no pregunte lo que ya se sabe (A106):
 
 * **Perfil de stack:** un valor (`stack.perfil: supabase-express`) trae los campos que ese stack ya decide. Con `otro`, esos campos
   vuelven a ser obligatorios.
@@ -49,7 +49,7 @@ OPCIONALES["backend-apis"] = {
     "rutas.codigo": "detectar", "api.estilo": "rest", "api.version": "v1", "rendimiento.tiempo_maximo_ms": 500, "limites.por_minuto": None,
     "colas": "ninguna", "cache": "ninguna", "registros.formato": "json",
 }
-# Perfiles de stack (A105): por piso, el campo que lo elige, y por perfil lo que ese stack ya decide. Lo que el perfil trae no se pregunta;
+# Perfiles de stack (A106): por piso, el campo que lo elige, y por perfil lo que ese stack ya decide. Lo que el perfil trae no se pregunta;
 # con `otro` (el proyecto ya usa otra cosa y se respeta, regla 15 del piso) hay que escribirlo todo.
 CAMPO_PERFIL: dict[str, str] = {"backend-apis": "stack.perfil"}
 PERFIL_LIBRE = "otro"
@@ -72,7 +72,7 @@ VALORES: dict[str, dict[str, tuple]] = {
     "backend-apis": {"stack.perfil": ("supabase-express", PERFIL_LIBRE), "autenticacion.tipo": ("ninguna", "supabase-auth", "otra"),
                      "api.estilo": ("rest", "graphql")},
 }
-# Datos compartidos (A105): el bloque `desde_<fuente>` de la ficha del piso son copias de solo lectura de la ficha del dueño.
+# Datos compartidos (A106): el bloque `desde_<fuente>` de la ficha del piso son copias de solo lectura de la ficha del dueño.
 # piso → (piso fuente, {campo de la copia: campo de la fuente})
 BLOQUE_COPIA = "desde_devops"
 COPIAS: dict[str, tuple[str, dict[str, str]]] = {
@@ -95,7 +95,7 @@ class Revision:
     desconocidos: list[str] = field(default_factory=list)    # campos que el piso no conoce (aviso, no bloquea)
     por_defecto: list[str] = field(default_factory=list)     # opcionales ausentes: se usa su valor por defecto
     claves: list[str] = field(default_factory=list)          # los campos que trae, sin sus valores
-    del_perfil: list[str] = field(default_factory=list)      # campos que no se pidieron porque los trae el perfil de stack (A105)
+    del_perfil: list[str] = field(default_factory=list)      # campos que no se pidieron porque los trae el perfil de stack (A106)
 
     def para_traza(self) -> dict:
         return {"piso": self.piso, "ok": self.ok, "faltan": self.faltan, "errores": self.errores, "desconocidos": self.desconocidos,

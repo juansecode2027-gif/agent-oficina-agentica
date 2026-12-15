@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "fecha": "2026-12-14",
+  "para_que": "Separar el examen para no sobreajustar: las perillas se ajustan solo con 'ajuste'; 'validacion' no se mira hasta confirmar la configuración final.",
+  "regla": "Orden por sha256('particion-v1:'+id); las primeras 10 del examen principal y 5 del chat van a validación. No cambiar sin una nueva versión.",
+  "examenes": {
+    "golden-biblioteca-oficina.json": {
+      "ajuste": [
+        "q01",
+        "q03",
+        "q06",
+        "q09",
+        "q11",
+        "q12",
+        "q14",
+        "q15",
+        "q17",
+        "q18",
+        "q19",
+        "q20",
+        "q22",
+        "q23",
+        "q24",
+        "q25",
+        "q26",
+        "q27",
+        "q28",
+        "q29",
+        "q30",
+        "q31",
+        "q33",
+        "q34",
+        "q35"
+      ],
+      "validacion": [
+        "q02",
+        "q04",
+        "q05",
+        "q07",
+        "q08",
+        "q10",
+        "q13",
+        "q16",
+        "q21",
+        "q32"
+      ]
+    },
+    "golden-biblioteca-oficina-chat.json": {
+      "ajuste": [
+        "c01",
+        "c02",
+        "c03",
+        "c04",
+        "c07",
+        "c09",
+        "c10"
+      ],
+      "validacion": [
+        "c05",
+        "c06",
+        "c08",
+        "c11",
+        "c12"
+      ]
+    }
+  }
+}

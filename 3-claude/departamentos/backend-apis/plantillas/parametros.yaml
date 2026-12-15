@@ -1,4 +1,4 @@
-# Parámetros del backend del proyecto (decisiones A100, A104 y A105 de la oficina DevMinus).
+# Parámetros del backend del proyecto (decisiones A100, A104 y A106 de la oficina DevMinus).
 #
 # Es lo ÚNICO que la oficina necesita saber del backend del proyecto antes de una obra. Vive en el repositorio del proyecto
 # (`ops/parametros-backend.yaml`), no en la oficina. Lo llena el Analista de backend con lo que ve en el repositorio y el Líder

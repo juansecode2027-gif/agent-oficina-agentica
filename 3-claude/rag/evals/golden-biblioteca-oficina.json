@@ -1,6 +1,6 @@
 {
   "corpus": "biblioteca-oficina",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "fecha": "2026-11-10",
   "como_se_lee": "Una respuesta acierta si alguno de los trozos devueltos sale de un archivo esperado y contiene su clave.",
   "preguntas": [
@@ -146,6 +146,42 @@
         {
           "archivo": "3-claude/departamentos/_plantilla/LEEME.md",
           "contiene": "40.000 tokens por llamada"
+        },
+        {
+          "archivo": "3-claude/departamentos/ai-engineering/orquestaciones/ai-engineering.md",
+          "contiene": "40.000 tokens"
+        },
+        {
+          "archivo": "3-claude/departamentos/backend-apis/orquestaciones/nucleo-backend.md",
+          "contiene": "40.000 tokens"
+        },
+        {
+          "archivo": "3-claude/departamentos/datos-sql/orquestaciones/nucleo-datos.md",
+          "contiene": "40.000 tokens"
+        },
+        {
+          "archivo": "3-claude/departamentos/devops-cloud/orquestaciones/despliegue.md",
+          "contiene": "40.000 tokens"
+        },
+        {
+          "archivo": "3-claude/departamentos/devops-cloud/orquestaciones/incidentes.md",
+          "contiene": "40.000 tokens"
+        },
+        {
+          "archivo": "3-claude/departamentos/frontend-ux/orquestaciones/frontend.md",
+          "contiene": "40.000 tokens"
+        },
+        {
+          "archivo": "3-claude/departamentos/marketing-digital/orquestaciones/libros.md",
+          "contiene": "40.000 tokens"
+        },
+        {
+          "archivo": "3-claude/departamentos/marketing-digital/orquestaciones/videos.md",
+          "contiene": "40.000 tokens"
+        },
+        {
+          "archivo": "3-claude/departamentos/recepcion-triaje/orquestaciones/recepcion.md",
+          "contiene": "40.000 tokens"
         }
       ]
     },
@@ -368,6 +404,10 @@
         {
           "archivo": "3-claude/departamentos/marketing-digital/agentes/analista-rendimiento.md",
           "contiene": "loop de mejora"
+        },
+        {
+          "archivo": "3-claude/departamentos/marketing-digital/agentes/analista-rendimiento.md",
+          "contiene": "Analista de rendimiento"
         }
       ]
     },
@@ -454,5 +494,6 @@
       ]
     }
   ],
-  "nota_contradicciones": "q33 a q35 (2026-12-07) son preguntas trampa: tienen una respuesta vieja en otros documentos. Si fallan, revisar si apareció una contradicción nueva."
+  "nota_contradicciones": "q33 a q35 (2026-12-07) son preguntas trampa: tienen una respuesta vieja en otros documentos. Si fallan, revisar si apareció una contradicción nueva.",
+  "cambios_0.3.0": "2026-12-14: q11 acepta la sección de topes de cada orquestación (todas dicen 40.000 tokens por llamada); q29 acepta cualquier sección de la ficha del Analista de rendimiento. q18 no se cambió: el LEEME general del catálogo no lista las herramientas."
 }
