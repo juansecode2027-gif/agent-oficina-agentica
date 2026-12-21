@@ -246,6 +246,8 @@ class Manejador(BaseHTTPRequestHandler):
     def _observabilidad(self, pedido: dict):
         accion, obs = pedido.get("accion"), self.server.obs
         ident = pedido.get("id")
+        if accion in ("indice", "actualizar_indice"):
+            return self._indice(accion)
         if accion in ("opinar", "revisar", "fallo", "no_se") and not (isinstance(ident, str) and ID_SEGURO.match(ident)):
             return self._error(400, "falta un id válido")
         try:
@@ -272,6 +274,15 @@ class Manejador(BaseHTTPRequestHandler):
         except OSError as e:
             sys.stderr.write(f"error al guardar la observabilidad: {type(e).__name__}\n")
             return self._error(500, "no se pudo guardar; revisa la consola del servidor")
+
+
+    def _indice(self, accion: str):
+        """Estado del índice de cada corpus y, con «actualizar_indice», una revisión ya (solo lo que cambió)."""
+        act = self.server.actualizador
+        if act is None:
+            return self._error(409, "este servidor no mantiene el índice al día")
+        lanzada = act.revisar_ahora() if accion == "actualizar_indice" else False
+        return self._json(200, {"ok": True, "lanzada": lanzada, "indices": act.estados()})
 
 
 def escribir_sesion(srv: Servidor, archivo: Path = ARCHIVO_SESION) -> Path:
