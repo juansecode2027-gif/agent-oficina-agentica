@@ -5,8 +5,13 @@ Lo usa `servidor.py`. Guarda, en `3-claude/arnes/estado-local/rag-observabilidad
   - `uso.jsonl`        una línea por búsqueda: fecha, si dijo «no sé», milisegundos. SIN el texto de la pregunta.
   - `opiniones.jsonl`  cada 👍 / 👎 con las citas que se mostraron. SIN el texto de la pregunta.
   - `revisiones.jsonl` cada revisión por muestreo: correcta o incorrecta. SIN el texto de la pregunta.
-  - `fallos.json`      los fallos (un 👎 o una revisión incorrecta). Es lo ÚNICO que guarda el texto de la pregunta,
-                       porque sin él no se puede arreglar. Nada pasa al examen (golden set) sin aprobación de Juanse.
+  - `fallos.json`      los fallos (un 👎 o una revisión incorrecta). Guarda el texto de la pregunta, porque sin él no
+                       se puede arreglar. Nada pasa al examen (golden set) sin aprobación de Juanse.
+  - `no_se.json`       bandeja «No sé por revisar» (A109): cada «no sé» de una búsqueda de Juanse (sin oficina), con su
+                       texto, hasta que se clasifica. Al clasificar sale de aquí:
+                         · «bien dicho»          → solo queda la categoría en `no_se_clasificados.jsonl`; el texto se borra.
+                         · «falta un documento»  → pasa a `documentos_faltantes.json`, con el texto (es una tarea).
+                         · «debió encontrarla»   → abre un fallo, como un 👎.
 
 Las preguntas de las búsquedas normales solo viven en la memoria del proceso (las últimas 50), para poder opinar o
 revisarlas; se pierden al cerrar el buscador.
@@ -32,6 +37,7 @@ RESULTADOS = AQUI / "evals" / "resultados"
 RECIENTES = 50
 MUESTRA = 3
 ESTADOS = ("abierto", "arreglado", "comprobado")
+CATEGORIAS_NO_SE = ("bien", "falta", "debio")
 
 
 def _ahora() -> str:
@@ -75,15 +81,66 @@ class Observabilidad:
             return []
 
     def _guardar_fallos(self, fallos: list[dict]) -> None:
+        self._guardar_lista("fallos.json", fallos)
+
+    def _lista(self, nombre: str) -> list[dict]:
+        try:
+            datos = json.loads((self.carpeta / nombre).read_text(encoding="utf-8"))
+            return datos if isinstance(datos, list) else []
+        except (OSError, ValueError):
+            return []
+
+    def _guardar_lista(self, nombre: str, filas: list[dict]) -> None:
         self.carpeta.mkdir(parents=True, exist_ok=True)
-        tmp = self.carpeta / "fallos.json.tmp"
-        tmp.write_text(json.dumps(fallos, ensure_ascii=False, indent=1), encoding="utf-8")
-        os.replace(tmp, self.carpeta / "fallos.json")
+        tmp = self.carpeta / (nombre + ".tmp")
+        tmp.write_text(json.dumps(filas, ensure_ascii=False, indent=1), encoding="utf-8")
+        os.replace(tmp, self.carpeta / nombre)
+
+    @staticmethod
+    def _tipo_no_se(r: dict) -> str:
+        if r.get("modo") == "guardia":
+            return "guardia"
+        motivo = r.get("motivo") or ""
+        return "nota" if "reordenador" in motivo else ("coseno" if "coseno" in motivo else "sin coincidencias")
+
+    def _anotar_no_se(self, corpus: str, pregunta: str, r: dict) -> None:
+        bandeja = self._lista("no_se.json")
+        if any(x["pregunta"] == pregunta for x in bandeja):
+            return  # ya está esperando revisión
+        n = max((int(x["id"][1:]) for x in bandeja if str(x.get("id", ""))[1:].isdigit()), default=0) + 1
+        usados = {x["id"] for x in bandeja}
+        while f"n{n}" in usados:
+            n += 1
+        bandeja.append({"id": f"n{n}", "fecha": self.reloj(), "corpus": corpus, "pregunta": pregunta,
+                        "tipo": self._tipo_no_se(r), "motivo": r.get("motivo") or "", "cercanos": (r.get("cercanos") or [])[:3]})
+        self._guardar_lista("no_se.json", bandeja)
+
+    def clasificar_no_se(self, nid: str, categoria: str) -> None:
+        if categoria not in CATEGORIAS_NO_SE:
+            raise ValueError("la categoría es «bien», «falta» o «debio»")
+        with self.lock:
+            bandeja = self._lista("no_se.json")
+            x = next((b for b in bandeja if b.get("id") == nid), None)
+            if x is None:
+                raise KeyError("ese «no sé» ya no está por revisar")
+            self._guardar_lista("no_se.json", [b for b in bandeja if b.get("id") != nid])
+            self._anexar("no_se_clasificados.jsonl", {"fecha": self.reloj(), "corpus": x["corpus"], "categoria": categoria,
+                                                       "tipo": x.get("tipo")})
+            if categoria == "falta":
+                faltan = self._lista("documentos_faltantes.json")
+                faltan.append({"pregunta": x["pregunta"], "corpus": x["corpus"], "fecha": self.reloj(), "estado": "por escribir"})
+                self._guardar_lista("documentos_faltantes.json", faltan)
+            elif categoria == "debio":
+                self._abrir_fallo({"pregunta": x["pregunta"], "corpus": x["corpus"],
+                                   "citas": [c.get("cita") for c in x.get("cercanos") or []]}, "«no sé»")
 
     # ---------- eventos ----------
-    def registrar_busqueda(self, corpus: str, pregunta: str, r: dict) -> str:
-        """Anota el uso y devuelve el identificador con el que la página puede opinar sobre esta búsqueda."""
+    def registrar_busqueda(self, corpus: str, pregunta: str, r: dict, oficina: str | None = None) -> str:
+        """Anota el uso y devuelve el identificador con el que la página puede opinar sobre esta búsqueda. Un «no sé» de
+        Juanse (búsqueda sin oficina) entra a la bandeja «No sé por revisar»; los de los agentes, no."""
         with self.lock:
+            if r.get("no_se") and oficina is None:
+                self._anotar_no_se(corpus, pregunta, r)
             self._n += 1
             bid = f"b{self._n}-{self.azar.randrange(16**6):06x}"
             citas = [x.get("cita") for x in r.get("resultados", [])]
@@ -150,7 +207,9 @@ class Observabilidad:
                 r = json.loads(f.read_text(encoding="utf-8"))
             except (OSError, ValueError):
                 continue
-            det = r.get("detalle", [])
+            det = r.get("detalle") if isinstance(r, dict) else None
+            if not det:  # «…-tablero.json» de dashboard_rag.py u otro archivo que no es un examen
+                continue
             return {"archivo": f.name, "fecha": r.get("fecha"), "aciertos": sum(1 for d in det if d.get("acierta")),
                     "total": len(det), "hit": (r.get("A_recuperacion") or {}).get("hit_rate_at_k")}
         return None
@@ -203,6 +262,8 @@ class Observabilidad:
                           for k in self.muestra]
         fallos = self._fallos()
         por_estado = {e: sum(f.get("estado") == e for f in fallos) for e in ESTADOS}
+        bandeja = self._lista("no_se.json")
+        clasif = self._leer("no_se_clasificados.jsonl")
         return {
             "calidad": {"principal": self.ultima_medicion(), "chat": self.ultima_medicion(chat=True)},
             "uso": {"dias": dias, "busquedas": len(uso), "no_se": sum(bool(u.get("no_se")) for u in uso),
@@ -211,5 +272,7 @@ class Observabilidad:
             "revision": {"revisadas": len(revs), "correctas": sum(bool(r.get("correcta")) for r in revs), "pendientes": pendientes},
             "fallos": {"por_estado": por_estado, "lista": list(reversed(fallos))},
             "vigencia": {"vencidos": self._vencidos()},
-            "pendientes": len(pendientes) + por_estado["abierto"],
+            "no_se_revisar": {"lista": bandeja, "clasificados": {c: sum(x.get("categoria") == c for x in clasif) for c in CATEGORIAS_NO_SE},
+                              "documentos_faltantes": [d for d in self._lista("documentos_faltantes.json") if d.get("estado") == "por escribir"]},
+            "pendientes": len(pendientes) + por_estado["abierto"] + len(bandeja),
         }

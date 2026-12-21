@@ -44,6 +44,9 @@ button:disabled{opacity:.55;cursor:default}
 .kpi b{display:block;font-size:22px}
 .item{border:1px solid var(--line);border-radius:10px;padding:10px;display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;align-items:center}
 .item>div:first-child{flex:1 1 300px}
+.b-bien,.b-falta,.b-debio{color:#fff;border:0;font-weight:600;min-height:44px;padding:0 14px;border-radius:8px}
+.b-bien{background:#15803D}.b-falta{background:#9A5B0A}.b-debio{background:#B91C1C}
+.nuevo{font:700 11px/1 system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#0B5F58;background:#D5EEEA;border-radius:6px;padding:4px 7px;vertical-align:middle}
 .tag{font:600 11px/1 ui-monospace,Consolas,monospace;letter-spacing:.04em;text-transform:uppercase;border-radius:6px;padding:5px 7px}
 .abierto{background:var(--badbg);color:var(--bad)}.arreglado{background:var(--warnbg);color:var(--warn)}.comprobado{background:var(--okbg);color:var(--ok)}
 .en{font-size:12px;color:var(--mut);font-weight:400}
@@ -73,12 +76,15 @@ meter{width:100%;height:14px}
 <section id="p-obs" role="tabpanel" aria-labelledby="t-obs" hidden>
 <p id="obs-estado" class="meta" role="status"></p>
 <div class="kpis" id="kpis"></div>
+<div class="card"><h2>«No sé» por revisar <span class="nuevo">Nuevo</span> <span class="en">· cada «no sé» de tus búsquedas, para que digas qué era</span></h2>
+  <p class="meta">Bien dicho: no está en los documentos y se cierra (el texto se borra). Falta un documento: queda como tarea de escribirlo. Debió encontrarla: abre un fallo del buscador.</p>
+  <div id="nose"></div><div id="faltantes"></div></div>
 <div class="card"><h2>Retrieval Quality <span class="en">· aciertos del examen</span></h2><div id="calidad"></div></div>
 <div class="card"><h2>Human Review <span class="en">· revisión por muestreo de búsquedas recientes</span></h2><div id="revision"></div></div>
 <div class="card"><h2>Improvement Loop <span class="en">· fallos: abierto → arreglado → comprobado</span></h2>
   <p class="meta">Un fallo solo pasa a «comprobado» si hay una medición del examen posterior al arreglo.</p><div id="fallos"></div></div>
 <div class="card"><h2>Versioning <span class="en">· documentos vencidos («Reemplazado por:»)</span></h2><div id="vigencia"></div></div>
-<p class="meta">Privacidad: el texto de una pregunta solo se guarda en tu computador si es un fallo (👎 o revisión incorrecta), en una carpeta que Git ignora.</p>
+<p class="meta">Privacidad: el texto de una pregunta solo se guarda en tu computador si es un fallo (👎, revisión incorrecta o «debió encontrarla»), un documento por escribir o un «no sé» que aún no clasificas, en una carpeta que Git ignora.</p>
 </section>
 </main>
 <script nonce="__NONCE__">
@@ -190,7 +196,25 @@ function pintarSalud(s) {
     kpi(String(u.busquedas), `Usage · búsquedas en ${u.dias} días · ${u.no_se} «no sé»${u.ms_mediana != null ? " · " + u.ms_mediana + " ms" : ""}`),
     kpi(o.util_pct == null ? "–" : o.util_pct + " %", `User Feedback · ${o.si} 👍 · ${o.no} 👎`),
     kpi(`${r.revisadas}`, `Human Review · revisadas · ${r.correctas} correctas · ${r.pendientes.length} pendientes`),
-    kpi(`${f.abierto}`, `Fallos abiertos · ${f.arreglado} arreglados · ${f.comprobado} comprobados`));
+    kpi(`${f.abierto}`, `Fallos abiertos · ${f.arreglado} arreglados · ${f.comprobado} comprobados`),
+    kpi(String(s.no_se_revisar.lista.length), `«No sé» por revisar · ${s.no_se_revisar.clasificados.bien} bien dichos hasta hoy`));
+
+  const ns = $("nose"); ns.replaceChildren();
+  if (!s.no_se_revisar.lista.length) ns.append(nodo("p", "meta", "No queda ningún «no sé» por revisar."));
+  const TIPOS = { guardia: "Guardia", coseno: "Tema poco parecido", nota: "Ningún fragmento responde", "sin coincidencias": "Sin coincidencias" };
+  s.no_se_revisar.lista.forEach(x => {
+    const it = nodo("div", "item"), izq = nodo("div");
+    izq.append(nodo("strong", null, x.pregunta), nodo("div", "meta", `${x.fecha} · ${TIPOS[x.tipo] || x.tipo}: ${x.motivo}`));
+    if (x.cercanos.length) { izq.append(nodo("div", "meta", "Lo más cercano que encontró:")); x.cercanos.forEach(c => izq.append(nodo("div", "cita", `${c.cita} · ${c.dato}`))); }
+    else if (x.tipo === "guardia") izq.append(nodo("div", "meta", "No buscó: la guardia respondió antes de abrir el índice."));
+    const d = nodo("div", "fila");
+    d.append(boton("Bien dicho", () => accion({ accion: "no_se", id: x.id, categoria: "bien" }), "b-bien"),
+             boton("Falta un documento", () => accion({ accion: "no_se", id: x.id, categoria: "falta" }), "b-falta"),
+             boton("Debió encontrarla", () => accion({ accion: "no_se", id: x.id, categoria: "debio" }), "b-debio"));
+    it.append(izq, d); ns.append(it);
+  });
+  const fd = $("faltantes"), faltan = s.no_se_revisar.documentos_faltantes; fd.replaceChildren();
+  if (faltan.length) { fd.append(nodo("p", null, `Documentos por escribir (${faltan.length}):`)); faltan.forEach(x => fd.append(nodo("div", "cita", `${x.pregunta} · ${x.fecha}`))); }
   $("calidad").replaceChildren(medida(s.calidad.principal, "Examen principal"), medida(s.calidad.chat, "Examen del chat"));
 
   const rv = $("revision"); rv.replaceChildren();

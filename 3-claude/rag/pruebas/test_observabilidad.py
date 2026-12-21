@@ -85,12 +85,69 @@ class Modulo(unittest.TestCase):
         self.assertEqual((f["estado"], f["medicion"]), ("comprobado", "2026-12-05-1100-x.json"))
         self.assertEqual(self.obs.salud()["calidad"]["principal"]["aciertos"], 3)
 
+    def test_la_medicion_del_tablero_no_cuenta_como_examen(self):
+        # dashboard_rag.py deja «…-tablero.json» en la misma carpeta, sin «detalle»: no es un examen y no puede
+        # dar 0 de 0 ni permitir «comprobado» sin medir de verdad
+        self.medir("2026-12-04-1000-x.json", "2026-12-04T10:00:00")
+        self.obs.opinar(self.obs.registrar_busqueda("c", "p", RESPUESTA), "no")
+        fid = self.obs.salud()["fallos"]["lista"][0]["id"]
+        self.obs.mover_fallo(fid, "arreglado")
+        (self.res / "2026-12-05-1300-x-tablero.json").write_text(
+            json.dumps({"fecha": "2026-12-05T13:00:00", "kpis": {}}), encoding="utf-8")
+        self.assertEqual(self.obs.salud()["calidad"]["principal"]["archivo"], "2026-12-04-1000-x.json")
+        with self.assertRaises(ValueError):
+            self.obs.mover_fallo(fid, "comprobado")
+
     def test_solo_se_recuerdan_las_ultimas_busquedas(self):
         primera = self.obs.registrar_busqueda("c", "vieja", RESPUESTA)
         for i in range(60):
             self.obs.registrar_busqueda("c", f"p{i}", RESPUESTA)
         with self.assertRaises(KeyError):
             self.obs.opinar(primera, "si")
+
+NO_SE = {"no_se": True, "modo": "mixto", "motivo": "el trozo más parecido tiene coseno 0.38, bajo el umbral 0.42", "resultados": [],
+         "cercanos": [{"cita": "DECISIONES.md#A100", "dato": "coseno 0.38"}]}
+
+
+class BandejaNoSe(Modulo):
+    """Bandeja «No sé por revisar» (A109)."""
+
+    def test_un_no_se_de_juanse_entra_a_la_bandeja_con_lo_mas_cercano(self):
+        self.obs.registrar_busqueda("c", SECRETA, NO_SE)
+        self.obs.registrar_busqueda("c", SECRETA, NO_SE)   # repetida: no se duplica
+        b = self.obs.salud()["no_se_revisar"]["lista"]
+        self.assertEqual((len(b), b[0]["pregunta"], b[0]["tipo"], b[0]["cercanos"][0]["cita"]), (1, SECRETA, "coseno", "DECISIONES.md#A100"))
+        s = self.obs.salud()
+        self.assertEqual(s["pendientes"], len(s["revision"]["pendientes"]) + 1)   # la bandeja suma a la insignia
+
+    def test_los_no_se_de_los_agentes_no_entran(self):
+        self.obs.registrar_busqueda("c", SECRETA, NO_SE, oficina="frontend-ux")
+        self.assertEqual(self.obs.salud()["no_se_revisar"]["lista"], [])
+
+    def test_bien_dicho_borra_el_texto_y_deja_solo_la_categoria(self):
+        self.obs.registrar_busqueda("c", SECRETA, NO_SE)
+        nid = self.obs.salud()["no_se_revisar"]["lista"][0]["id"]
+        self.obs.clasificar_no_se(nid, "bien")
+        s = self.obs.salud()["no_se_revisar"]
+        self.assertEqual((s["lista"], s["clasificados"]["bien"]), ([], 1))
+        self.assertNotIn(SECRETA, self.disco())
+
+    def test_falta_un_documento_queda_como_tarea(self):
+        self.obs.registrar_busqueda("c", SECRETA, NO_SE)
+        self.obs.clasificar_no_se(self.obs.salud()["no_se_revisar"]["lista"][0]["id"], "falta")
+        self.assertEqual(self.obs.salud()["no_se_revisar"]["documentos_faltantes"][0]["pregunta"], SECRETA)
+
+    def test_debio_encontrarla_abre_un_fallo(self):
+        self.obs.registrar_busqueda("c", SECRETA, NO_SE)
+        self.obs.clasificar_no_se(self.obs.salud()["no_se_revisar"]["lista"][0]["id"], "debio")
+        f = self.obs.salud()["fallos"]["lista"][0]
+        self.assertEqual((f["pregunta"], f["origen"], f["citas"]), (SECRETA, "«no sé»", ["DECISIONES.md#A100"]))
+
+    def test_valida_la_categoria_y_el_id(self):
+        with self.assertRaises(ValueError):
+            self.obs.clasificar_no_se("n1", "otra")
+        with self.assertRaises(KeyError):
+            self.obs.clasificar_no_se("n99", "bien")
 
 
 class Ruta(Base):
