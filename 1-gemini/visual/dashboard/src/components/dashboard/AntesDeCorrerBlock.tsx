@@ -3,6 +3,8 @@ import { Gauge, Info, AlertTriangle } from 'lucide-react';
 import { fetchSectionData } from '../../lib/DashboardDataSource';
 import { cn } from '../../lib/utils';
 import { DespuesBlock, type Despues } from './DespuesBlock';
+import { ExplicacionIndicador } from '../common/ExplicacionIndicador';
+import { ANTES_DE_CORRER } from '../../lib/explicacionesCostos';
 
 // Bloque «Antes de correr» (contrato §17, decisiones A112 y A113).
 // Versión mínima hecha por Claude; Gemini la mejora después (prompt 7 de la cola).
@@ -94,7 +96,7 @@ export const AntesDeCorrerBlock: React.FC = () => {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h3 id="antes-de-correr-titulo" className="text-xs font-bold uppercase tracking-wider text-text-muted flex items-center gap-1.5">
-            <Gauge className="w-4 h-4" /> {data.titulo}
+            <Gauge className="w-4 h-4" /> <ExplicacionIndicador explicacion={ANTES_DE_CORRER.titulo}>{data.titulo}</ExplicacionIndicador>
             {data.ejemplo && <span className="ml-1 px-1.5 py-0.5 rounded bg-surface-2 border border-border text-[10px] normal-case">ejemplo</span>}
           </h3>
           <p className="text-xs text-text-muted mt-1">{data.pregunta}</p>
@@ -139,7 +141,7 @@ export const AntesDeCorrerBlock: React.FC = () => {
           ['Máximo', 'Peor caso, con el freno puesto', total.tokens.maximo, 'tope de seguridad', 'bg-rose-200 dark:bg-rose-900/50 border-rose-400 dark:border-rose-700'],
         ] as const).map(([titulo, ayuda, tokens, sub, clase]) => (
           <div key={titulo} className={cn('p-4 rounded-xl border shadow-xs', clase)}>
-            <span className="text-[10px] uppercase tracking-wider text-text-muted block">{titulo}</span>
+            <span className="text-[10px] uppercase tracking-wider text-text-muted block"><ExplicacionIndicador explicacion={ANTES_DE_CORRER[{ Mínimo: 'minimo', Típico: 'tipico', Máximo: 'maximo' }[titulo]]}>{titulo}</ExplicacionIndicador></span>
             <span className="font-mono font-bold text-xl text-text block">{n(tokens)}</span>
             <span className="text-[11px] text-text-muted block">tokens · {sub}</span>
             <span className="text-[10px] text-text-faint block mt-1">{ayuda}</span>
@@ -153,11 +155,11 @@ export const AntesDeCorrerBlock: React.FC = () => {
           <table className="w-full text-left text-xs">
             <thead className="bg-surface-2 text-text-muted border-b border-border">
               <tr>
-                <th className="px-4 py-3 font-semibold">Departamento</th>
-                <th className="px-4 py-3 font-semibold text-right">Agentes</th>
-                <th className="px-4 py-3 font-semibold text-right">Mínimo</th>
-                <th className="px-4 py-3 font-semibold text-right">Típico</th>
-                <th className="px-4 py-3 font-semibold text-right">Máximo</th>
+                <th className="px-4 py-3 font-semibold"><ExplicacionIndicador explicacion={ANTES_DE_CORRER.departamento}>Departamento</ExplicacionIndicador></th>
+                <th className="px-4 py-3 font-semibold text-right"><ExplicacionIndicador explicacion={ANTES_DE_CORRER.agentes}>Agentes</ExplicacionIndicador></th>
+                <th className="px-4 py-3 font-semibold text-right"><ExplicacionIndicador explicacion={ANTES_DE_CORRER.minimo}>Mínimo</ExplicacionIndicador></th>
+                <th className="px-4 py-3 font-semibold text-right"><ExplicacionIndicador explicacion={ANTES_DE_CORRER.tipico}>Típico</ExplicacionIndicador></th>
+                <th className="px-4 py-3 font-semibold text-right"><ExplicacionIndicador explicacion={ANTES_DE_CORRER.maximo}>Máximo</ExplicacionIndicador></th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
