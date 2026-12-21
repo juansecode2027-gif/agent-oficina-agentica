@@ -42,6 +42,7 @@ RAIZ_REPO = RAIZ_CLAUDE.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(RAIZ_CLAUDE / "arnes" / "motor"))
 sys.path.insert(0, str(RAIZ_CLAUDE / "memoria" / "procedimental"))
+sys.path.insert(0, str(RAIZ_CLAUDE / "arnes" / "topes"))
 
 from aprobacion import AprobadorEstado, AprobadorFijo, AprobadorTerminal  # noqa: E402
 from copia import Copia, crear_copia, instantanea, restaurar  # noqa: E402
@@ -59,6 +60,7 @@ from topes import tope_por_trabajo  # noqa: E402
 from trazas import Trazas, leer  # noqa: E402
 from parametros import rellenar_copias, revisar_archivo as revisar_parametros  # noqa: E402
 from documentos_agentes import resumir as resumir_documentos, revisar_documentos  # noqa: E402
+import estimador_proyecto  # noqa: E402
 
 TOPE_PASO = 120_000      # tokens nuevos por paso (decisión A43); el tope por trabajo no cambia: (agentes + 6) × 40.000
 MAX_TURNOS = 30          # vueltas de ReAct por paso; la prueba de humo, que no hace nada difícil, usó 5
@@ -67,6 +69,24 @@ ENCARGO_DE_PRUEBA = (
     "Mejora el RAG de la oficina (`3-claude/rag/`) para que acierte las 6 preguntas que hoy falla de su golden set "
     "(q01, q11, q12, q18, q27 y q29) sin bajar el ahorro de tokens del 80 %. Cambia una sola perilla por ciclo y mide antes y después "
     "con la misma prueba (`indicadores.py`, corpus `biblioteca-oficina`). Meta: hit rate de 0,81 a 0,90 o más.")
+
+
+def mostrar_estimado(grafo: dict, perfiles: dict, salida=print) -> bool:
+    """Cuánto podría gastar la corrida, antes de empezar (estimador de proyecto). Nunca frena una corrida: si no puede estimar, lo dice y sigue."""
+    try:
+        est = estimador_proyecto.estimar_orquestacion(grafo, perfiles)
+    except Exception as e:   # noqa: BLE001 - el estimado ayuda a decidir; un fallo suyo no debe impedir correr
+        salida(f"No se pudo estimar el gasto: {e}")
+        return False
+    m = est["maximo"]
+    salida(f"Gasto estimado (encargo mediano, en tokens): mínimo {miles(est['minimo']['tokens'])} · típico {miles(est['tipico']['tokens'])} · "
+           f"máximo {miles(m['tokens_con_freno'])}" + (" (lo corta el freno)" if m["lo_corta_el_freno"] else "") + f". Base: {est['base']}.")
+    return True
+
+
+def confirmar_gasto(entrada=input) -> bool:
+    respuesta = entrada("¿Seguir con la corrida real? Gasta del plan. [s/N]: ").strip().lower()
+    return respuesta in ("s", "si", "sí", "y", "yes")
 
 
 def miles(n: int) -> str:
@@ -588,6 +608,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--caso", help="id del caso de prueba (por ejemplo f01): marca la corrida para compararla con otra versión (A67)")
     ap.add_argument("--sin-router", action="store_true", help="corre sin el router (ni siquiera en modo sombra)")
     ap.add_argument("--sin-historial", action="store_true", help="no escribir el resumen limpio en 3-claude/evals/historial/")
+    ap.add_argument("--sin-estimado", action="store_true", help="no mostrar el gasto estimado ni preguntar antes de una corrida real")
     ap.add_argument("--permitir-temporal", action="store_true", help="correr aunque las trazas o las corridas queden en la carpeta temporal (se pueden perder)")
     args = ap.parse_args(argv)
 
@@ -637,6 +658,8 @@ def main(argv: list[str] | None = None) -> int:
         print("Documentos de entrada: " + ", ".join(Path(d).name for d in args.documento))
     print(f"Piso {args.piso}: {len(agentes)} agentes, {len(grafo['pasos'])} pasos. Tope por paso {miles(args.tope_paso)} tokens, {args.max_turnos} turnos; "
           f"por trabajo {miles(tope_por_trabajo(len(agentes)))} tokens.")
+    if not args.sin_estimado:
+        mostrar_estimado(grafo, perfiles)
     print(f"\nEncargo:\n{encargo}\n")
     if not args.real:
         faltan = registro_versiones.pendientes(args.piso, raiz_claude=RAIZ_CLAUDE)
@@ -661,6 +684,10 @@ def main(argv: list[str] | None = None) -> int:
               "  --raiz-trazas D:/oficina/trazas --raiz-corridas D:/oficina/corridas   (o las variables OFICINA_RAIZ_TRAZAS y OFICINA_RAIZ_CORRIDAS)\n"
               "Si de verdad quieres seguir, agrega --permitir-temporal.")
         return 2
+    # con el estimado a la vista, Juanse decide antes de gastar; sin terminal (pruebas, --auto) no se pregunta
+    if not (args.sin_estimado or args.auto) and sys.stdin.isatty() and not confirmar_gasto():
+        print("No se corrió nada: no se gastó del plan.")
+        return 0
     estado = Estado() if args.por_estado else None
     corrida = nombre_de_corrida(grafo, proyecto_de(Path(args.repo)))   # se fija aquí porque la aprobación por estado necesita conocerlo
     aprobador = AprobadorFijo(True) if args.auto else (AprobadorEstado(estado, corrida, args.piso, espera_max=3600) if estado else AprobadorTerminal())
