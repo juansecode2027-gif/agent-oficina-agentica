@@ -39,6 +39,29 @@ interface AntesDeCorrer {
 }
 
 const NOMBRE_TAMANO: Record<Tamano, string> = { pequeno: 'Pequeño', mediano: 'Mediano', grande: 'Grande' };
+// Definiciones del tamaño del encargo: las mismas que usa el Líder de cada
+// departamento al planear (ejecutor_claude_code.py y lider-backend.md).
+const AYUDA_TAMANO: Record<Tamano, { titulo: string; que: string; ejemplo: string; gasto: string }> = {
+  pequeno: {
+    titulo: 'Pequeño · un cambio acotado',
+    que: 'Pocos archivos y sin rediseño.',
+    ejemplo: 'agregar un endpoint, una validación o ajustar un componente.',
+    gasto: 'Gasta menos: casi no se activan pasos opcionales y puede bastar un modelo más barato (Sonnet).',
+  },
+  mediano: {
+    titulo: 'Mediano · varias piezas del mismo sistema',
+    que: 'Toca varias partes que trabajan juntas, sin cambiar la forma del sistema.',
+    ejemplo: 'un recurso nuevo con su tabla y su endpoint, o conectar un servicio externo.',
+    gasto: 'Gasto medio: se activan algunos pasos opcionales. Es el tamaño por defecto.',
+  },
+  grande: {
+    titulo: 'Grande · un rediseño o varias partes',
+    que: 'Cambia la forma del sistema o varias partes a la vez.',
+    ejemplo: 'cambiar la autenticación, una migración que cambia datos o cambiar de stack.',
+    gasto: 'Gasta más: se pueden activar todos los pasos opcionales. El freno corta el máximo.',
+  },
+};
+
 const n = (v: number) => v.toLocaleString('es-CO');
 const usd = (v: number) => `≈ ${v.toLocaleString('es-CO', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} USD`;
 
@@ -74,17 +97,34 @@ export const AntesDeCorrerBlock: React.FC = () => {
           </h3>
           <p className="text-xs text-text-muted mt-1">{data.pregunta}</p>
         </div>
-        <div role="radiogroup" aria-label="Tamaño del trabajo" className="flex rounded-lg border border-border overflow-hidden text-xs">
-          {data.tamanos.map((t) => (
-            <button
-              key={t}
-              role="radio"
-              aria-checked={t === tamano}
-              onClick={() => setTamano(t)}
-              className={cn('px-3 py-1.5 transition cursor-pointer', t === tamano ? 'bg-text text-surface font-semibold' : 'bg-surface text-text-muted hover:bg-surface-2')}
-            >
-              {NOMBRE_TAMANO[t]}
-            </button>
+        <div role="radiogroup" aria-label="Tamaño del trabajo" className="flex rounded-lg border border-border text-xs">
+          {data.tamanos.map((t, i) => (
+            <div key={t} className="relative group">
+              <button
+                role="radio"
+                aria-checked={t === tamano}
+                aria-describedby={`ayuda-tamano-${t}`}
+                onClick={() => setTamano(t)}
+                className={cn(
+                  'px-3 py-1.5 transition cursor-pointer',
+                  i === 0 && 'rounded-l-lg',
+                  i === data.tamanos.length - 1 && 'rounded-r-lg',
+                  t === tamano ? 'bg-text text-surface font-semibold' : 'bg-surface text-text-muted hover:bg-surface-2'
+                )}
+              >
+                {NOMBRE_TAMANO[t]}
+              </button>
+              <div
+                id={`ayuda-tamano-${t}`}
+                role="tooltip"
+                className="pointer-events-none absolute right-0 top-full mt-2 z-20 w-72 p-3 rounded-lg border border-border bg-surface shadow-lg text-left opacity-0 translate-y-1 transition group-hover:opacity-100 group-hover:translate-y-0 group-focus-within:opacity-100 group-focus-within:translate-y-0"
+              >
+                <span className="block font-semibold text-text mb-1">{AYUDA_TAMANO[t].titulo}</span>
+                <span className="block text-text-muted leading-relaxed">{AYUDA_TAMANO[t].que}</span>
+                <span className="block text-text-faint mt-1.5 leading-relaxed">Ejemplo: {AYUDA_TAMANO[t].ejemplo}</span>
+                <span className="block text-text-faint mt-1.5 leading-relaxed">{AYUDA_TAMANO[t].gasto}</span>
+              </div>
+            </div>
           ))}
         </div>
       </div>
