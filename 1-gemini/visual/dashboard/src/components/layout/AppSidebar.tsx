@@ -42,13 +42,152 @@ import {
 } from 'lucide-react';
 import { useDashboardStore, RouteId } from '../../store/useDashboardStore';
 import { cn } from '../../lib/utils';
-import { ChatRagButton } from '../chat-rag/ChatRagButton';
 import { fetchSectionData } from '../../lib/DashboardDataSource';
 import {
   AI_ENG_FASES_ORDEN,
   AI_ENG_FALLBACK_INDICE,
   AI_ENG_VIOLET,
 } from '../../lib/aiEngConstants';
+
+// Ícono de cada dashboard según su ruta (lo usan la vista general y la de AI Engineering)
+const getRouteIcon = (ruta: string): React.ComponentType<{ className?: string }> => {
+  switch (ruta) {
+    case 'inicio':
+      return LayoutDashboard;
+    case 'agentes':
+      return Bot;
+    case 'loops':
+      return Repeat;
+    case 'arnes':
+      return Shield;
+    case 'llmops':
+      return Cpu;
+    case 'evals':
+      return Award;
+    case 'costos':
+      return DollarSign;
+    case 'enterprise':
+      return Building2;
+    case 'panel':
+      return Activity;
+    case 'archivador':
+      return FileText;
+    case 'decisiones':
+      return CheckCircle2;
+    case 'tablero':
+      return Kanban;
+    case 'cicd':
+      return GitBranch;
+    case 'memoria':
+      return Database;
+    case 'versiones':
+      return History;
+    case 'trazas':
+      return BellRing;
+    case 'avance':
+      return TrendingUp;
+    case 'calidad':
+      return Gauge;
+    case 'eficiencia':
+      return Zap;
+    case 'practicas':
+    case 'buenas-practicas':
+      return ShieldCheck;
+    case 'agentops':
+      return Cpu;
+    case 'rag-documentacion':
+      return Gauge;
+    default:
+      return LayoutDashboard;
+  }
+};
+
+// Nombre corto en la barra lateral: el 4 y el 19 se distinguen (antes los dos decían «LLMOps»)
+const nombreCorto = (numero: number, titulo: string): string => {
+  if (numero === 4) return 'LLM y LLMOps';
+  if (numero === 19) return 'Buenas prácticas';
+  if (numero === 21) return 'RAG Documentación';
+  return titulo;
+};
+
+interface ItemDashboardGeneral {
+  numero: number;
+  ruta: RouteId;
+  titulo: string;
+  soloOficina?: boolean;
+  etiqueta?: string;
+}
+
+// Zona DASHBOARDS de la vista general: solo los que tienen página propia fuera del piso.
+// Los demás (8–11 y 13–18) viven dentro de AI Engineering, que los agrupa con las mismas fases.
+const GENERAL_FASES: { id: string; nombre: string; items: ItemDashboardGeneral[] }[] = [
+  {
+    id: 'build',
+    nombre: 'Build',
+    items: [
+      { numero: 1, ruta: 'agentes', titulo: 'Agentes' },
+      { numero: 2, ruta: 'loops', titulo: 'Loops' },
+      { numero: 3, ruta: 'arnes', titulo: 'Arnés' },
+    ],
+  },
+  { id: 'test', nombre: 'Test', items: [{ numero: 5, ruta: 'evals', titulo: 'Evals' }] },
+  {
+    id: 'deploy',
+    nombre: 'Deploy',
+    items: [{ numero: 12, ruta: 'cicd', titulo: 'Pipeline CI/CD' }],
+  },
+  {
+    id: 'monitor',
+    nombre: 'Monitor',
+    items: [
+      { numero: 4, ruta: 'llmops', titulo: 'LLM y LLMOps' },
+      { numero: 20, ruta: 'agentops', titulo: 'AgentOps' },
+      { numero: 21, ruta: 'rag-documentacion', titulo: 'RAG Documentación' },
+    ],
+  },
+  {
+    id: 'govern',
+    nombre: 'Govern',
+    items: [
+      { numero: 6, ruta: 'costos', titulo: 'Costos' },
+      { numero: 7, ruta: 'enterprise', titulo: 'Claude Enterprise', soloOficina: true, etiqueta: 'SIM' },
+      { numero: 19, ruta: 'buenas-practicas', titulo: 'Buenas prácticas' },
+    ],
+  },
+];
+
+// Páginas de muestra que vinieron con la plantilla: no cuentan como dashboards
+const DEMO_ITEMS: { ruta: RouteId; label: string; Icon: React.ComponentType<{ className?: string }> }[] = [
+  { ruta: 'workspaces', label: 'Workspaces', Icon: FolderKanban },
+  { ruta: 'product', label: 'Product', Icon: Box },
+  { ruta: 'users', label: 'Users', Icon: Users },
+  { ruta: 'kanban', label: 'Kanban', Icon: Kanban },
+  { ruta: 'chat', label: 'Chat', Icon: MessageSquare },
+  { ruta: 'ai-chat', label: 'AI Chat', Icon: Sparkles },
+  { ruta: 'forms/basic', label: 'Basic Form', Icon: ClipboardList },
+  { ruta: 'forms/multi-step', label: 'Multi-Step Form', Icon: ClipboardList },
+  { ruta: 'forms/sheet', label: 'Sheet & Dialog', Icon: ClipboardList },
+  { ruta: 'forms/advanced', label: 'Advanced Patterns', Icon: ClipboardList },
+  { ruta: 'react-query', label: 'React Query', Icon: CodeXml },
+  { ruta: 'icons', label: 'Icons', Icon: Shapes },
+  { ruta: 'pro', label: 'Pro', Icon: Crown },
+];
+
+const faseDeRutaGeneral = (ruta: string): string | null =>
+  GENERAL_FASES.find((f) => f.items.some((i) => i.ruta === ruta))?.id ?? null;
+
+// La zona Departamentos se pliega como una fase y guarda su estado con ellas
+const ZONA_DEPARTAMENTOS = 'departamentos';
+// La zona DASHBOARDS también se pliega, pero empieza abierta: solo se cierra si se guardó `false`
+const ZONA_DASHBOARDS = 'dashboards';
+
+const leerGrupos = (): { fases?: Record<string, boolean>; demo?: boolean } => {
+  try {
+    const saved = localStorage.getItem('dashboard_sidebar_grupos_v2');
+    if (saved) return JSON.parse(saved);
+  } catch {}
+  return {};
+};
 
 export const AppSidebar: React.FC = () => {
   const {
@@ -64,6 +203,7 @@ export const AppSidebar: React.FC = () => {
     toggleSidebar,
     departamento,
     exitDepartamentoMode,
+    navigateTo,
     aiEngIndice,
     loadAiEngIndice,
   } = useDashboardStore();
@@ -76,49 +216,58 @@ export const AppSidebar: React.FC = () => {
     }
   }, [isAiEngMode, loadAiEngIndice]);
 
-  const isFormsRoute = activeRoute.startsWith('forms');
+  const isDemoRoute = DEMO_ITEMS.some((d) => d.ruta === activeRoute);
 
-  // Grupos desplegables: por defecto cerrados (false), a menos que se guarde en localStorage
-  // o que la página activa pertenezca al grupo (ej: forms/basic abre forms)
-  const [formsOpen, setFormsOpen] = useState<boolean>(() => {
-    if (isFormsRoute) return true;
-    try {
-      const saved = localStorage.getItem('dashboard_sidebar_grupos');
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (typeof parsed.forms === 'boolean') return parsed.forms;
-      }
-    } catch {}
-    return false;
+  // Fases plegables de la zona DASHBOARDS: se recuerdan en localStorage y la del dashboard activo se abre sola
+  const [fasesAbiertas, setFasesAbiertas] = useState<Record<string, boolean>>(() => {
+    const guardadas = leerGrupos().fases || {};
+    const faseActiva = faseDeRutaGeneral(activeRoute);
+    return faseActiva ? { ...guardadas, [faseActiva]: true, [ZONA_DASHBOARDS]: true } : guardadas;
   });
+  const [demoOpen, setDemoOpen] = useState<boolean>(() => isDemoRoute || leerGrupos().demo === true);
 
-  const [accountOpen, setAccountOpen] = useState<boolean>(() => {
+  const guardarGrupos = (fases: Record<string, boolean>, demo: boolean) => {
     try {
-      const saved = localStorage.getItem('dashboard_sidebar_grupos');
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (typeof parsed.account === 'boolean') return parsed.account;
-      }
-    } catch {}
-    return false;
-  });
-
-  const saveGrupos = (formsVal: boolean, accountVal: boolean) => {
-    try {
-      localStorage.setItem(
-        'dashboard_sidebar_grupos',
-        JSON.stringify({ forms: formsVal, account: accountVal })
-      );
+      localStorage.setItem('dashboard_sidebar_grupos_v2', JSON.stringify({ fases, demo }));
     } catch {}
   };
 
-  // Abrir Forms automáticamente si se entra por ruta directa
+  const toggleFase = (faseId: string) => {
+    const next = { ...fasesAbiertas, [faseId]: !fasesAbiertas[faseId] };
+    setFasesAbiertas(next);
+    guardarGrupos(next, demoOpen);
+  };
+
+  const dashboardsAbiertos = fasesAbiertas[ZONA_DASHBOARDS] !== false;
+  const toggleDashboards = () => {
+    const next = { ...fasesAbiertas, [ZONA_DASHBOARDS]: !dashboardsAbiertos };
+    setFasesAbiertas(next);
+    guardarGrupos(next, demoOpen);
+  };
+
+  const toggleDemo = () => {
+    setDemoOpen(!demoOpen);
+    guardarGrupos(fasesAbiertas, !demoOpen);
+  };
+
+  // Al llegar a un dashboard por URL, buscador o enlace, abrir su fase (y la plantilla si es una demo).
+  // Viendo un departamento (Agentes filtrado), se abre también la zona Departamentos.
   useEffect(() => {
-    if (isFormsRoute && !formsOpen) {
-      setFormsOpen(true);
-      saveGrupos(true, accountOpen);
+    const faseActiva = faseDeRutaGeneral(activeRoute);
+    const abrir: string[] = [];
+    if (faseActiva && !fasesAbiertas[faseActiva]) abrir.push(faseActiva);
+    if (faseActiva && fasesAbiertas[ZONA_DASHBOARDS] === false) abrir.push(ZONA_DASHBOARDS);
+    if (activeRoute === 'agentes' && departamento && !fasesAbiertas[ZONA_DEPARTAMENTOS]) abrir.push(ZONA_DEPARTAMENTOS);
+    if (abrir.length > 0) {
+      const next = { ...fasesAbiertas, ...Object.fromEntries(abrir.map((id) => [id, true])) };
+      setFasesAbiertas(next);
+      guardarGrupos(next, demoOpen);
     }
-  }, [activeRoute, isFormsRoute]);
+    if (isDemoRoute && !demoOpen) {
+      setDemoOpen(true);
+      guardarGrupos(fasesAbiertas, true);
+    }
+  }, [activeRoute, departamento]);
 
   // Atajo de teclado global Ctrl+B / Cmd+B para alternar barra lateral
   useEffect(() => {
@@ -134,6 +283,8 @@ export const AppSidebar: React.FC = () => {
 
   const [alcanceDropdownOpen, setAlcanceDropdownOpen] = useState(false);
   const [counts, setCounts] = useState<{ agentes: number; depts: number } | null>(null);
+  // Departamentos de la zona DEPARTAMENTOS, con su total de agentes (de 1 · Agentes)
+  const [deptosMenu, setDeptosMenu] = useState<{ id: string; nombre: string; agentes: number }[]>([]);
 
   useEffect(() => {
     let cancel = false;
@@ -151,6 +302,16 @@ export const AppSidebar: React.FC = () => {
               (d: any) => d.estado === 'con-agentes' || (d.agentes_total && d.agentes_total > 0)
             ).length
           : 0;
+
+        if (Array.isArray(b.departamentos)) {
+          setDeptosMenu(
+            b.departamentos.map((d: any) => ({
+              id: String(d.id),
+              nombre: String(d.nombre),
+              agentes: typeof d.agentes_total === 'number' ? d.agentes_total : 0,
+            }))
+          );
+        }
 
         if (totalAgentes > 0 && conAgentesDepts > 0) {
           setCounts({ agentes: totalAgentes, depts: conAgentesDepts });
@@ -216,6 +377,44 @@ export const AppSidebar: React.FC = () => {
       </div>
     );
   };
+
+  // Rótulo de zona (DASHBOARDS, DEPARTAMENTOS); en la barra plegada se vuelve una línea separadora
+  const renderZoneLabel = (texto: string) =>
+    sidebarOpen ? (
+      <div className="px-2 pt-4 pb-1 text-[11px] font-bold uppercase tracking-[0.12em] text-sidebar-foreground/70 select-none">
+        {texto}
+      </div>
+    ) : (
+      <div className="mx-2 my-2 h-px bg-sidebar-border/60" aria-hidden="true" />
+    );
+
+  // Rótulo de zona plegable (DASHBOARDS, DEPARTAMENTOS): flecha, nombre y cantidad; en la barra plegada, una línea
+  const renderZonaPlegable = (texto: string, controla: string, abierta: boolean, alternar: () => void, cantidad: number) =>
+    sidebarOpen ? (
+      <button
+        type="button"
+        onClick={alternar}
+        aria-expanded={abierta}
+        aria-controls={controla}
+        className="w-full h-8 mt-3 flex items-center gap-2 px-2 rounded-md select-none cursor-pointer text-left transition-colors hover:bg-sidebar-accent focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-sidebar-ring"
+      >
+        <ChevronDown
+          className={cn(
+            'w-3.5 h-3.5 text-sidebar-foreground/70 shrink-0 transition-transform duration-200 motion-reduce:transition-none',
+            !abierta && '-rotate-90'
+          )}
+          aria-hidden="true"
+        />
+        <span className="flex-1 text-[11px] font-bold uppercase tracking-[0.12em] text-sidebar-foreground/70 truncate">
+          {texto}
+        </span>
+        <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded border border-sidebar-border text-sidebar-foreground/70 tabular-nums">
+          {cantidad}
+        </span>
+      </button>
+    ) : (
+      renderZoneLabel(texto)
+    );
 
   // Ítem de navegación reutilizable con color de fase, barra activa de 3px e insignia opcional
   const renderPhaseNavItem = (opts: {
@@ -485,82 +684,11 @@ export const AppSidebar: React.FC = () => {
             {/* 2. Dashboards agrupados por fase ADLC con barra de color de fase, mayor contraste e insignias con tinte */}
             <div className="flex-1 overflow-y-auto p-2 space-y-2">
               {AI_ENG_FASES_ORDEN.map((fase, faseIdx) => {
-                const rawItems = (aiEngIndice?.dashboards || AI_ENG_FALLBACK_INDICE).filter(
-                  (d) =>
-                    (d.fase === fase.id && d.numero !== 20 && d.ruta !== 'agentops') ||
-                    (fase.id === 'govern' && (d.numero === 20 || d.ruta === 'agentops'))
-                );
-                if (rawItems.length === 0) return null;
-
-                // Asegurar que en Govern estén tanto 19 · LLMOps como 20 · AgentOps ordenados por número
-                const has20InGovern =
-                  fase.id === 'govern' &&
-                  rawItems.some((d) => d.numero === 20 || d.ruta === 'agentops');
-                const itemsList = [
-                  ...rawItems,
-                  ...(fase.id === 'govern' && !has20InGovern
-                    ? [
-                        {
-                          numero: 20,
-                          ruta: 'agentops',
-                          titulo: 'AgentOps',
-                          fase: 'govern' as const,
-                          clase: 'accionable' as const,
-                        },
-                      ]
-                    : []),
-                ].sort((a, b) => a.numero - b.numero);
-
-                const phaseStyle = getPhaseVisualStyle(fase.id);
-
-                const getRouteIcon = (ruta: string) => {
-                  switch (ruta) {
-                    case 'inicio':
-                      return LayoutDashboard;
-                    case 'agentes':
-                      return Bot;
-                    case 'loops':
-                      return Repeat;
-                    case 'arnes':
-                      return Shield;
-                    case 'llmops':
-                      return Cpu;
-                    case 'evals':
-                      return Award;
-                    case 'costos':
-                      return DollarSign;
-                    case 'enterprise':
-                      return Building2;
-                    case 'panel':
-                      return Activity;
-                    case 'archivador':
-                      return FileText;
-                    case 'decisiones':
-                      return CheckCircle2;
-                    case 'tablero':
-                      return Kanban;
-                    case 'cicd':
-                      return GitBranch;
-                    case 'memoria':
-                      return Database;
-                    case 'versiones':
-                      return History;
-                    case 'trazas':
-                      return BellRing;
-                    case 'avance':
-                      return TrendingUp;
-                    case 'calidad':
-                      return Gauge;
-                    case 'eficiencia':
-                      return Zap;
-                    case 'practicas':
-                      return ShieldCheck;
-                    case 'agentops':
-                      return Cpu;
-                    default:
-                      return LayoutDashboard;
-                  }
-                };
+                // Cada dashboard va en la fase que dice el índice; AgentOps (20) queda en Monitor, igual que en la vista general
+                const itemsList = (aiEngIndice?.dashboards || AI_ENG_FALLBACK_INDICE)
+                  .filter((d) => d.fase === fase.id)
+                  .sort((a, b) => a.numero - b.numero);
+                if (itemsList.length === 0) return null;
 
                 return (
                   <div
@@ -573,17 +701,11 @@ export const AppSidebar: React.FC = () => {
 
                     <nav className="space-y-0.5" aria-label={`Dashboards en fase ${fase.nombre}`}>
                       {itemsList.map((item) => {
-                        const isLlmops19 = item.numero === 19 || item.ruta === 'practicas';
-                        const isAgentops20 = item.numero === 20 || item.ruta === 'agentops';
                         const isActive =
                           activeRoute === item.ruta ||
                           (item.ruta === 'inicio' && activeRoute === 'overview');
                         const IconComp = getRouteIcon(item.ruta);
-                        const displayTitle = isLlmops19
-                          ? 'LLMOps'
-                          : isAgentops20
-                          ? 'AgentOps'
-                          : item.titulo;
+                        const displayTitle = nombreCorto(item.numero, item.titulo);
 
                         return renderPhaseNavItem({
                           keyId: item.ruta,
@@ -614,8 +736,6 @@ export const AppSidebar: React.FC = () => {
                 })}
               </div>
             </div>
-
-            <ChatRagButton expandido={sidebarOpen} />
 
             {/* 4. Pie del menú: «Volver al general» con el mismo estilo que la tarjeta de usuario del general */}
             <div className="p-2 border-t border-sidebar-border mt-auto">
@@ -831,340 +951,201 @@ export const AppSidebar: React.FC = () => {
           )}
         </div>
 
-        {/* 2. Secciones de Navegación del general agrupadas por fase con los mismos componentes y tokens que AI Engineering */}
-        <div className="flex-1 overflow-y-auto p-2 space-y-2">
-          {/* 1. Grupo: Overview (neutro) */}
-          <div>
-            {renderPhaseGroupHeader('Overview', 'general')}
-            <nav className="space-y-0.5" aria-label="Navegación Overview">
-              {renderPhaseNavItem({
-                keyId: 'overview',
-                route: 'overview',
-                isActive: activeRoute === 'overview' || activeRoute === 'inicio',
-                label: 'Dashboard',
-                Icon: LayoutDashboard,
-                faseId: 'general',
-              })}
-              {renderPhaseNavItem({
-                keyId: 'workspaces',
-                route: 'workspaces',
-                isActive: activeRoute === 'workspaces',
-                label: 'Workspaces',
-                Icon: FolderKanban,
-                faseId: 'general',
-              })}
-              {renderPhaseNavItem({
-                keyId: 'product',
-                route: 'product',
-                isActive: activeRoute === 'product',
-                label: 'Product',
-                Icon: Box,
-                faseId: 'general',
-              })}
-              {renderPhaseNavItem({
-                keyId: 'users',
-                route: 'users',
-                isActive: activeRoute === 'users',
-                label: 'Users',
-                Icon: Users,
-                faseId: 'general',
-              })}
-              {renderPhaseNavItem({
-                keyId: 'kanban',
-                route: 'kanban',
-                isActive: activeRoute === 'kanban',
-                label: 'Kanban',
-                Icon: Kanban,
-                faseId: 'general',
-              })}
-              {renderPhaseNavItem({
-                keyId: 'chat',
-                route: 'chat',
-                isActive: activeRoute === 'chat',
-                label: 'Chat',
-                Icon: MessageSquare,
-                faseId: 'general',
-              })}
-              {renderPhaseNavItem({
-                keyId: 'ai-chat',
-                route: 'ai-chat',
-                isActive: activeRoute === 'ai-chat',
-                label: 'AI Chat',
-                Icon: Sparkles,
-                faseId: 'general',
-              })}
-            </nav>
-          </div>
+        {/* 2. Navegación general por zonas: Inicio, DASHBOARDS (fases plegables), Departamentos y Plantilla (demo) */}
+        <div className="flex-1 overflow-y-auto p-2 space-y-1">
+          <nav className="space-y-0.5" aria-label="Inicio">
+            {renderPhaseNavItem({
+              keyId: 'inicio',
+              route: 'inicio',
+              isActive: activeRoute === 'inicio' || activeRoute === 'overview',
+              label: 'Inicio',
+              Icon: LayoutDashboard,
+              faseId: 'general',
+              badgeNumber: 0,
+            })}
+          </nav>
 
-          {/* 2. Grupo: Deploy (ámbar) */}
-          <div className="pt-2.5 mt-1 border-t border-sidebar-border/60">
-            {renderPhaseGroupHeader('Deploy', 'deploy')}
-            <nav className="space-y-0.5" aria-label="Dashboards en fase Deploy">
-              {renderPhaseNavItem({
-                keyId: 'cicd',
-                route: 'cicd',
-                isActive: activeRoute === 'cicd',
-                label: 'Pipeline CI/CD',
-                Icon: GitBranch,
-                faseId: 'deploy',
-                badgeNumber: 12,
-              })}
-            </nav>
-          </div>
-
-          {/* 3. Grupo: Monitor (rosa/magenta) */}
-          <div className="pt-2.5 mt-1 border-t border-sidebar-border/60">
-            {renderPhaseGroupHeader('Monitor', 'monitor')}
-            <nav className="space-y-0.5" aria-label="Dashboards en fase Monitor">
-              {renderPhaseNavItem({
-                keyId: 'agentops',
-                route: 'agentops',
-                isActive: activeRoute === 'agentops',
-                label: 'AgentOps',
-                Icon: Cpu,
-                faseId: 'monitor',
-                badgeNumber: 20,
-              })}
-              {renderPhaseNavItem({
-                keyId: 'rag-documentacion',
-                route: 'rag-documentacion',
-                isActive: activeRoute === 'rag-documentacion',
-                label: 'Dashboard RAG Documentación',
-                Icon: Gauge,
-                faseId: 'monitor',
-                badgeNumber: 21,
-              })}
-            </nav>
-          </div>
-
-          {/* 4. Grupo: Govern (violeta) */}
-          <div className="pt-2.5 mt-1 border-t border-sidebar-border/60">
-            {renderPhaseGroupHeader('Govern', 'govern')}
-            <nav className="space-y-0.5" aria-label="Dashboards en fase Govern">
-              {alcance === 'oficina-ai' &&
-                renderPhaseNavItem({
-                  keyId: 'enterprise',
-                  route: 'enterprise',
-                  isActive: activeRoute === 'enterprise',
-                  label: 'Claude Enterprise',
-                  titleAttr: '7 · Claude Enterprise (Simulación)',
-                  Icon: Building2,
-                  faseId: 'govern',
-                  extraTag: 'SIMULACIÓN',
-                  badgeNumber: 7,
-                })}
-              {renderPhaseNavItem({
-                keyId: 'buenas-practicas',
-                route: 'buenas-practicas',
-                isActive: activeRoute === 'buenas-practicas',
-                label: 'LLMOps',
-                Icon: ShieldCheck,
-                faseId: 'govern',
-                badgeNumber: 19,
-              })}
-            </nav>
-          </div>
-
-          {/* 5. Grupo: Elements (neutro) */}
-          <div className="pt-2.5 mt-1 border-t border-sidebar-border/60">
-            {renderPhaseGroupHeader('Elements', 'general')}
-            <nav className="space-y-0.5" aria-label="Navegación Elements">
-              {/* Forms (Desplegable) */}
-              <div>
-                <button
-                  onClick={() => {
-                    const next = !formsOpen;
-                    setFormsOpen(next);
-                    saveGrupos(next, accountOpen);
-                  }}
-                  className={cn(navItemClass(activeRoute.startsWith('forms')), 'justify-between')}
-                  title="Forms"
-                >
-                  {activeRoute.startsWith('forms') && (
-                    <span
-                      className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r-full bg-zinc-500 dark:bg-zinc-400"
+          {/* Zona DASHBOARDS: plegable (empieza abierta), con las mismas fases y colores que dentro de AI Engineering */}
+          {renderZonaPlegable(
+            'Dashboards',
+            'zona-dashboards',
+            dashboardsAbiertos,
+            toggleDashboards,
+            GENERAL_FASES.filter((f) => f.items.some((i) => !i.soloOficina || alcance === 'oficina-ai')).length
+          )}
+          {(dashboardsAbiertos || !sidebarOpen) && (
+          <div id="zona-dashboards">
+          {GENERAL_FASES.map((fase) => {
+            const items = fase.items.filter((i) => !i.soloOficina || alcance === 'oficina-ai');
+            if (items.length === 0) return null;
+            const abierta = !!fasesAbiertas[fase.id];
+            const phaseStyle = getPhaseVisualStyle(fase.id);
+            return (
+              <div key={fase.id}>
+                {sidebarOpen ? (
+                  <button
+                    type="button"
+                    onClick={() => toggleFase(fase.id)}
+                    aria-expanded={abierta}
+                    aria-controls={`fase-${fase.id}`}
+                    className={cn(
+                      'w-full h-8 flex items-center gap-2 px-2 rounded-md select-none cursor-pointer text-left transition-colors focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-sidebar-ring',
+                      phaseStyle.hoverClass
+                    )}
+                  >
+                    <ChevronDown
+                      className={cn(
+                        'w-3.5 h-3.5 text-sidebar-foreground/70 shrink-0 transition-transform duration-200 motion-reduce:transition-none',
+                        !abierta && '-rotate-90'
+                      )}
                       aria-hidden="true"
                     />
-                  )}
-                  <div className="flex items-center gap-2 min-w-0">
-                    <ClipboardList
-                      className={cn(
-                        'w-4 h-4 shrink-0',
-                        activeRoute.startsWith('forms')
-                          ? 'text-action'
-                          : 'text-sidebar-foreground/75'
-                      )}
-                    />
-                    {sidebarOpen && <span className="truncate">Forms</span>}
-                  </div>
-                  {sidebarOpen && (
-                    <ChevronDown
-                      className={cn(
-                        'w-4 h-4 text-sidebar-foreground/70 transition-transform duration-200 motion-reduce:transition-none shrink-0',
-                        !formsOpen && '-rotate-90'
-                      )}
-                    />
-                  )}
-                </button>
-
-                {sidebarOpen && formsOpen && (
-                  <div className="ml-3.5 pl-2.5 border-l border-sidebar-border space-y-0.5 my-0.5">
-                    <button
-                      onClick={() => setActiveRoute('forms/basic')}
-                      className={subItemClass(activeRoute === 'forms/basic')}
-                    >
-                      Basic Form
-                    </button>
-                    <button
-                      onClick={() => setActiveRoute('forms/multi-step')}
-                      className={subItemClass(activeRoute === 'forms/multi-step')}
-                    >
-                      Multi-Step Form
-                    </button>
-                    <button
-                      onClick={() => setActiveRoute('forms/sheet')}
-                      className={subItemClass(activeRoute === 'forms/sheet')}
-                    >
-                      Sheet & Dialog
-                    </button>
-                    <button
-                      onClick={() => setActiveRoute('forms/advanced')}
-                      className={subItemClass(activeRoute === 'forms/advanced')}
-                    >
-                      Advanced Patterns
-                    </button>
+                    <span className={cn('w-[3px] h-3.5 rounded-full shrink-0', phaseStyle.barClass)} aria-hidden="true" />
+                    <span className={cn('flex-1 text-[13px] font-semibold tracking-tight truncate', phaseStyle.titleClass)}>
+                      {fase.nombre}
+                    </span>
+                    <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded border border-sidebar-border text-sidebar-foreground/70 tabular-nums">
+                      {items.length}
+                    </span>
+                  </button>
+                ) : (
+                  <div className="flex justify-center py-1.5" title={fase.nombre}>
+                    <span className={cn('w-3 h-[3px] rounded-full', phaseStyle.barClass)} />
                   </div>
                 )}
-              </div>
 
-              {/* React Query */}
-              <button
-                onClick={() => setActiveRoute('react-query')}
-                className={navItemClass(activeRoute === 'react-query')}
-                title="React Query"
-              >
-                {activeRoute === 'react-query' && (
-                  <span
-                    className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r-full bg-zinc-500 dark:bg-zinc-400"
-                    aria-hidden="true"
-                  />
-                )}
-                <CodeXml
-                  className={cn(
-                    'w-4 h-4 shrink-0',
-                    activeRoute === 'react-query'
-                      ? 'text-action'
-                      : 'text-sidebar-foreground/75'
-                  )}
-                />
-                {sidebarOpen && <span>React Query</span>}
-              </button>
-
-              {/* Icons */}
-              <button
-                onClick={() => setActiveRoute('icons')}
-                className={navItemClass(activeRoute === 'icons')}
-                title="Icons"
-              >
-                {activeRoute === 'icons' && (
-                  <span
-                    className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r-full bg-zinc-500 dark:bg-zinc-400"
-                    aria-hidden="true"
-                  />
-                )}
-                <Shapes
-                  className={cn(
-                    'w-4 h-4 shrink-0',
-                    activeRoute === 'icons'
-                      ? 'text-action'
-                      : 'text-sidebar-foreground/75'
-                  )}
-                />
-                {sidebarOpen && <span>Icons</span>}
-              </button>
-
-              {/* Pro */}
-              <button
-                onClick={() => setActiveRoute('pro')}
-                className={cn(navItemClass(activeRoute === 'pro'), 'justify-between')}
-                title="Pro"
-              >
-                {activeRoute === 'pro' && (
-                  <span
-                    className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r-full bg-zinc-500 dark:bg-zinc-400"
-                    aria-hidden="true"
-                  />
-                )}
-                <div className="flex items-center gap-2 min-w-0">
-                  <Crown
-                    className={cn(
-                      'w-4 h-4 shrink-0',
-                      activeRoute === 'pro'
-                        ? 'text-action'
-                        : 'text-sidebar-foreground/75'
+                {/* Plegada: en la barra angosta se ven siempre los íconos para no esconder nada */}
+                {(abierta || !sidebarOpen) && (
+                  <nav
+                    id={`fase-${fase.id}`}
+                    className={cn('space-y-0.5', sidebarOpen && 'ml-3.5 pl-2 border-l border-sidebar-border/60 my-0.5')}
+                    aria-label={`Dashboards en fase ${fase.nombre}`}
+                  >
+                    {items.map((item) =>
+                      renderPhaseNavItem({
+                        keyId: item.ruta,
+                        route: item.ruta,
+                        isActive: activeRoute === item.ruta,
+                        label: item.titulo,
+                        titleAttr: `${item.numero} · ${item.titulo}${item.etiqueta ? ' (simulación)' : ''}`,
+                        Icon: getRouteIcon(item.ruta),
+                        faseId: fase.id,
+                        badgeNumber: item.numero,
+                        extraTag: item.etiqueta,
+                      })
                     )}
-                  />
-                  {sidebarOpen && <span>Pro</span>}
-                </div>
-                {sidebarOpen && (
-                  <ChevronRight className="w-4 h-4 text-sidebar-foreground/70 shrink-0" />
-                )}
-              </button>
-
-              {/* Account (Desplegable) */}
-              <div>
-                <button
-                  onClick={() => {
-                    const next = !accountOpen;
-                    setAccountOpen(next);
-                    saveGrupos(formsOpen, next);
-                  }}
-                  className={cn(navItemClass(false), 'justify-between')}
-                  title="Account"
-                >
-                  <div className="flex items-center gap-2 min-w-0">
-                    <CircleUser className="w-4 h-4 shrink-0 text-sidebar-foreground/75" />
-                    {sidebarOpen && <span className="truncate">Account</span>}
-                  </div>
-                  {sidebarOpen && (
-                    <ChevronDown
-                      className={cn(
-                        'w-4 h-4 text-sidebar-foreground/70 transition-transform duration-200 motion-reduce:transition-none shrink-0',
-                        !accountOpen && '-rotate-90'
-                      )}
-                    />
-                  )}
-                </button>
-
-                {sidebarOpen && accountOpen && (
-                  <div className="ml-3.5 pl-2.5 border-l border-sidebar-border space-y-0.5 my-0.5">
-                    <button
-                      onClick={() => {}}
-                      className={subItemClass(false)}
-                    >
-                      Profile
-                    </button>
-                    <button
-                      onClick={() => {}}
-                      className={subItemClass(false)}
-                    >
-                      Notifications
-                    </button>
-                    <button
-                      onClick={() => {}}
-                      className={subItemClass(false)}
-                    >
-                      Login
-                    </button>
-                  </div>
+                  </nav>
                 )}
               </div>
-            </nav>
+            );
+          })}
+          </div>
+          )}
+
+          {/* Departamentos: todos, con su total de agentes. AI Engineering entra a su piso;
+              los demás todavía no tienen piso y abren 1 · Agentes filtrado por ese departamento */}
+          {(() => {
+            const deptosLista =
+              deptosMenu.length > 0 ? deptosMenu : [{ id: 'ai-engineering', nombre: 'AI Engineering', agentes: 12 }];
+            const deptosAbiertos = !!fasesAbiertas[ZONA_DEPARTAMENTOS];
+            return (
+              <>
+                {renderZonaPlegable('Departamentos', 'zona-departamentos', deptosAbiertos, () => toggleFase(ZONA_DEPARTAMENTOS), deptosLista.length)}
+                {(deptosAbiertos || !sidebarOpen) && (
+          <nav id="zona-departamentos" className="space-y-0.5" aria-label="Departamentos">
+            {deptosLista.map((d) => {
+              const esAiEng = d.id === 'ai-engineering';
+              const nombre = esAiEng ? 'AI Engineering' : d.nombre;
+              const cantidad = d.agentes > 0 ? `${d.agentes} agentes` : 'sin agentes';
+              const activo = !esAiEng && activeRoute === 'agentes' && departamento === d.id;
+              return (
+                <button
+                  key={d.id}
+                  type="button"
+                  onClick={() => {
+                    navigateTo(
+                      esAiEng
+                        ? { route: 'inicio', departamento: 'ai-engineering' }
+                        : { route: 'agentes', departamento: d.id }
+                    );
+                    if (typeof window !== 'undefined' && window.innerWidth < 768) {
+                      setSidebarOpen(false);
+                    }
+                  }}
+                  aria-current={activo ? 'page' : undefined}
+                  title={
+                    esAiEng
+                      ? `Entrar al piso AI Engineering (${cantidad} · 21 dashboards)`
+                      : `${nombre} (${cantidad}): ver sus agentes en 1 · Agentes`
+                  }
+                  className={navItemClass(activo, 'hover:bg-violet-500/10 dark:hover:bg-violet-400/12')}
+                >
+                  {esAiEng ? (
+                    <Cpu className="w-4 h-4 shrink-0" style={{ color: AI_ENG_VIOLET }} />
+                  ) : (
+                    <Building2 className="w-4 h-4 shrink-0 text-sidebar-foreground/70" />
+                  )}
+                  {sidebarOpen && (
+                    <>
+                      <span className="flex-1 truncate">{nombre}</span>
+                      <span className="text-[11px] text-sidebar-foreground/70 shrink-0">{cantidad}</span>
+                      <ChevronRight className="w-4 h-4 text-sidebar-foreground/70 shrink-0" />
+                    </>
+                  )}
+                </button>
+              );
+            })}
+          </nav>
+                )}
+              </>
+            );
+          })()}
+
+          {/* Plantilla (demo): páginas de muestra que no son dashboards; plegadas por defecto */}
+          <div className="pt-2 mt-2 border-t border-sidebar-border/60">
+            <button
+              type="button"
+              onClick={toggleDemo}
+              aria-expanded={demoOpen}
+              aria-controls="grupo-plantilla-demo"
+              title="Plantilla (demo): páginas de muestra"
+              className={cn(navItemClass(false), 'text-sidebar-foreground/70 font-normal')}
+            >
+              {sidebarOpen ? (
+                <>
+                  <ChevronDown
+                    className={cn(
+                      'w-3.5 h-3.5 shrink-0 transition-transform duration-200 motion-reduce:transition-none',
+                      !demoOpen && '-rotate-90'
+                    )}
+                    aria-hidden="true"
+                  />
+                  <span className="flex-1 truncate">Plantilla (demo)</span>
+                </>
+              ) : (
+                <Shapes className="w-4 h-4 shrink-0" />
+              )}
+            </button>
+            {sidebarOpen && demoOpen && (
+              <nav
+                id="grupo-plantilla-demo"
+                className="ml-3.5 pl-2 border-l border-sidebar-border/60 space-y-0.5 my-0.5"
+                aria-label="Páginas de muestra de la plantilla"
+              >
+                {DEMO_ITEMS.map((d) =>
+                  renderPhaseNavItem({
+                    keyId: d.ruta,
+                    route: d.ruta,
+                    isActive: activeRoute === d.ruta,
+                    label: d.label,
+                    Icon: d.Icon,
+                    faseId: 'general',
+                  })
+                )}
+              </nav>
+            )}
           </div>
         </div>
-
-        <ChatRagButton expandido={sidebarOpen} />
-
         {/* 3. Menú de Usuario abajo */}
         <div className="p-2 border-t border-sidebar-border mt-auto">
           <div

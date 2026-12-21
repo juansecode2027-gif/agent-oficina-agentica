@@ -156,8 +156,11 @@ export const AgentesPage: React.FC = () => {
     const sp = new URLSearchParams(window.location.search);
     const filtros: 'guiado' | 'avanzado' = sp.get('filtros') === 'avanzado' ? 'avanzado' : 'guiado';
     const decision = sp.get('decision') ? sp.get('decision')!.split(',').filter(Boolean) : [];
-    const depParam = sp.get('dep') || sp.get('departamento');
-    const dep = depParam ? depParam.split(',').filter(Boolean) : (storeDept ? [storeDept] : []);
+    // Si se llegó con un departamento elegido (menú lateral) que no está en el filtro viejo `dep`, manda ese
+    const depLista = (sp.get('dep') || '').split(',').filter(Boolean);
+    const depElegido = sp.get('departamento') || storeDept;
+    const dep =
+      depElegido && !depLista.includes(depElegido) ? [depElegido] : depLista.length > 0 ? depLista : depElegido ? [depElegido] : [];
     const rol = sp.get('rol') ? sp.get('rol')!.split(',').filter(Boolean) : [];
     const modelo = sp.get('modelo') ? sp.get('modelo')!.split(',').filter(Boolean) : [];
     const q = sp.get('q') || '';
