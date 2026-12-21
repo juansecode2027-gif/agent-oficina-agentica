@@ -173,10 +173,7 @@ const DEMO_ITEMS: { ruta: RouteId; label: string; Icon: React.ComponentType<{ cl
   { ruta: 'pro', label: 'Pro', Icon: Crown },
 ];
 
-const faseDeRutaGeneral = (ruta: string): string | null =>
-  GENERAL_FASES.find((f) => f.items.some((i) => i.ruta === ruta))?.id ?? null;
-
-const leerGrupos = (): { fases?: Record<string, boolean>; demo?: boolean } => {
+const leerGrupos = (): { demo?: boolean } => {
   try {
     const saved = localStorage.getItem('dashboard_sidebar_grupos_v2');
     if (saved) return JSON.parse(saved);
@@ -213,42 +210,24 @@ export const AppSidebar: React.FC = () => {
 
   const isDemoRoute = DEMO_ITEMS.some((d) => d.ruta === activeRoute);
 
-  // Fases plegables de la zona DASHBOARDS: se recuerdan en localStorage y la del dashboard activo se abre sola
-  const [fasesAbiertas, setFasesAbiertas] = useState<Record<string, boolean>>(() => {
-    const guardadas = leerGrupos().fases || {};
-    const faseActiva = faseDeRutaGeneral(activeRoute);
-    return faseActiva ? { ...guardadas, [faseActiva]: true } : guardadas;
-  });
   const [demoOpen, setDemoOpen] = useState<boolean>(() => isDemoRoute || leerGrupos().demo === true);
 
-  const guardarGrupos = (fases: Record<string, boolean>, demo: boolean) => {
+  const guardarDemo = (demo: boolean) => {
     try {
-      localStorage.setItem('dashboard_sidebar_grupos_v2', JSON.stringify({ fases, demo }));
+      localStorage.setItem('dashboard_sidebar_grupos_v2', JSON.stringify({ demo }));
     } catch {}
-  };
-
-  const toggleFase = (faseId: string) => {
-    const next = { ...fasesAbiertas, [faseId]: !fasesAbiertas[faseId] };
-    setFasesAbiertas(next);
-    guardarGrupos(next, demoOpen);
   };
 
   const toggleDemo = () => {
     setDemoOpen(!demoOpen);
-    guardarGrupos(fasesAbiertas, !demoOpen);
+    guardarDemo(!demoOpen);
   };
 
-  // Al llegar a un dashboard por URL, buscador o enlace, abrir su fase (y la plantilla si es una demo)
+  // Al llegar a una página de muestra por URL o buscador, abrir la plantilla
   useEffect(() => {
-    const faseActiva = faseDeRutaGeneral(activeRoute);
-    if (faseActiva && !fasesAbiertas[faseActiva]) {
-      const next = { ...fasesAbiertas, [faseActiva]: true };
-      setFasesAbiertas(next);
-      guardarGrupos(next, demoOpen);
-    }
     if (isDemoRoute && !demoOpen) {
       setDemoOpen(true);
-      guardarGrupos(fasesAbiertas, true);
+      guardarDemo(true);
     }
   }, [activeRoute]);
 
@@ -894,7 +873,7 @@ export const AppSidebar: React.FC = () => {
           )}
         </div>
 
-        {/* 2. Navegación general por zonas: Inicio, DASHBOARDS (fases plegables), Departamentos y Plantilla (demo) */}
+        {/* 2. Navegación general por zonas: Inicio, DASHBOARDS (fases abiertas), Departamentos y Plantilla (demo) */}
         <div className="flex-1 overflow-y-auto p-2 space-y-1">
           <nav className="space-y-0.5" aria-label="Inicio">
             {renderPhaseNavItem({
@@ -908,54 +887,15 @@ export const AppSidebar: React.FC = () => {
             })}
           </nav>
 
-          {/* Zona DASHBOARDS: las mismas fases y colores que dentro de AI Engineering */}
-          {renderZoneLabel('Dashboards')}
+          {/* Zona DASHBOARDS (A110): cada fase es un título de color con sus dashboards
+              siempre a la vista, sin carpetas que abrir (como el menú anterior, pedido por Juanse) */}
           {GENERAL_FASES.map((fase) => {
             const items = fase.items.filter((i) => !i.soloOficina || alcance === 'oficina-ai');
             if (items.length === 0) return null;
-            const abierta = !!fasesAbiertas[fase.id];
-            const phaseStyle = getPhaseVisualStyle(fase.id);
             return (
-              <div key={fase.id}>
-                {sidebarOpen ? (
-                  <button
-                    type="button"
-                    onClick={() => toggleFase(fase.id)}
-                    aria-expanded={abierta}
-                    aria-controls={`fase-${fase.id}`}
-                    className={cn(
-                      'w-full h-8 flex items-center gap-2 px-2 rounded-md select-none cursor-pointer text-left transition-colors focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-sidebar-ring',
-                      phaseStyle.hoverClass
-                    )}
-                  >
-                    <ChevronDown
-                      className={cn(
-                        'w-3.5 h-3.5 text-sidebar-foreground/70 shrink-0 transition-transform duration-200 motion-reduce:transition-none',
-                        !abierta && '-rotate-90'
-                      )}
-                      aria-hidden="true"
-                    />
-                    <span className={cn('w-[3px] h-3.5 rounded-full shrink-0', phaseStyle.barClass)} aria-hidden="true" />
-                    <span className={cn('flex-1 text-[13px] font-semibold tracking-tight truncate', phaseStyle.titleClass)}>
-                      {fase.nombre}
-                    </span>
-                    <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded border border-sidebar-border text-sidebar-foreground/70 tabular-nums">
-                      {items.length}
-                    </span>
-                  </button>
-                ) : (
-                  <div className="flex justify-center py-1.5" title={fase.nombre}>
-                    <span className={cn('w-3 h-[3px] rounded-full', phaseStyle.barClass)} />
-                  </div>
-                )}
-
-                {/* Plegada: en la barra angosta se ven siempre los íconos para no esconder nada */}
-                {(abierta || !sidebarOpen) && (
-                  <nav
-                    id={`fase-${fase.id}`}
-                    className={cn('space-y-0.5', sidebarOpen && 'ml-3.5 pl-2 border-l border-sidebar-border/60 my-0.5')}
-                    aria-label={`Dashboards en fase ${fase.nombre}`}
-                  >
+              <div key={fase.id} className="pt-1 mt-1 border-t border-sidebar-border/60">
+                {renderPhaseGroupHeader(fase.nombre, fase.id)}
+                <nav className="space-y-0.5" aria-label={`Dashboards en fase ${fase.nombre}`}>
                     {items.map((item) =>
                       renderPhaseNavItem({
                         keyId: item.ruta,
@@ -969,8 +909,7 @@ export const AppSidebar: React.FC = () => {
                         extraTag: item.etiqueta,
                       })
                     )}
-                  </nav>
-                )}
+                </nav>
               </div>
             );
           })}
