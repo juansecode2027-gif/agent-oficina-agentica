@@ -86,9 +86,11 @@ function ragProxyPlugin(): Plugin {
   const MAXIMO = 4096;
   const LOCALES = ['127.0.0.1', '::1', '::ffff:127.0.0.1'];
   // Lista fija: el navegador no elige a qué ruta del buscador se llega. Redactar llama a Claude y tarda más.
+  // Observabilidad (A111): 👍/👎, revisión, fallos y la bandeja «No sé por revisar»; no llama a ningún modelo.
   const RUTAS: Record<string, { destino: string; espera: number }> = {
     '/__rag/buscar': { destino: '/api/buscar', espera: 60000 },
     '/__rag/redactar': { destino: '/api/redactar', espera: 150000 },
+    '/__rag/observabilidad': { destino: '/api/observabilidad', espera: 30000 },
   };
 
   return {

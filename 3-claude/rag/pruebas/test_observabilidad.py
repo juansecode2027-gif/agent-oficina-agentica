@@ -85,6 +85,19 @@ class Modulo(unittest.TestCase):
         self.assertEqual((f["estado"], f["medicion"]), ("comprobado", "2026-12-05-1100-x.json"))
         self.assertEqual(self.obs.salud()["calidad"]["principal"]["aciertos"], 3)
 
+    def test_la_medicion_del_tablero_no_cuenta_como_examen(self):
+        # dashboard_rag.py deja «…-tablero.json» en la misma carpeta, sin «detalle»: no es un examen y no puede
+        # dar 0 de 0 ni permitir «comprobado» sin medir de verdad
+        self.medir("2026-12-04-1000-x.json", "2026-12-04T10:00:00")
+        self.obs.opinar(self.obs.registrar_busqueda("c", "p", RESPUESTA), "no")
+        fid = self.obs.salud()["fallos"]["lista"][0]["id"]
+        self.obs.mover_fallo(fid, "arreglado")
+        (self.res / "2026-12-05-1300-x-tablero.json").write_text(
+            json.dumps({"fecha": "2026-12-05T13:00:00", "kpis": {}}), encoding="utf-8")
+        self.assertEqual(self.obs.salud()["calidad"]["principal"]["archivo"], "2026-12-04-1000-x.json")
+        with self.assertRaises(ValueError):
+            self.obs.mover_fallo(fid, "comprobado")
+
     def test_solo_se_recuerdan_las_ultimas_busquedas(self):
         primera = self.obs.registrar_busqueda("c", "vieja", RESPUESTA)
         for i in range(60):
@@ -154,6 +167,26 @@ class Ruta(Base):
     def obs_pedir(self, cuerpo, clave="clave-de-prueba"):
         r, t = self.pedir("POST", "/api/observabilidad", cuerpo, {"Content-Type": "application/json", "X-Clave": clave})
         return r.status, json.loads(t)
+
+    def test_reindexar_ahora_lanza_una_revision_y_devuelve_el_estado(self):
+        class Falso:
+            def __init__(self):
+                self.pedidas = 0
+
+            def revisar_ahora(self):
+                self.pedidas += 1
+                return True
+
+            def estados(self):
+                return {"biblioteca-oficina": {"indexado": "2026-12-21", "pendientes": 0, "actualizando": False, "error": None}}
+
+        self.assertEqual(self.obs_pedir({"accion": "indice"})[0], 409)   # sin actualizador, lo dice
+        self.srv.actualizador = f = Falso()
+        st, d = self.obs_pedir({"accion": "indice"})
+        self.assertEqual((st, d["lanzada"], f.pedidas), (200, False, 0))   # mirar no reindexa
+        st, d = self.obs_pedir({"accion": "actualizar_indice"})
+        self.assertEqual((st, d["lanzada"], f.pedidas, d["indices"]["biblioteca-oficina"]["pendientes"]), (200, True, 1, 0))
+        self.assertEqual(self.obs_pedir({"accion": "actualizar_indice"}, clave="otra")[0], 403)
 
     def test_buscar_devuelve_un_id_y_se_puede_opinar(self):
         r, t = self.buscar({"pregunta": "hola"})
