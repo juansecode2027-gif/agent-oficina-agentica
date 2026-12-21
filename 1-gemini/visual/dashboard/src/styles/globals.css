@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Los colores «dark:» siguen el botón claro/oscuro de la app (clase .dark en <html>), no el tema de Windows */
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
   --color-bg: var(--bg);
   --color-surface: var(--surface);

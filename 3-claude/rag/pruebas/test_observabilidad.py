@@ -168,6 +168,26 @@ class Ruta(Base):
         r, t = self.pedir("POST", "/api/observabilidad", cuerpo, {"Content-Type": "application/json", "X-Clave": clave})
         return r.status, json.loads(t)
 
+    def test_reindexar_ahora_lanza_una_revision_y_devuelve_el_estado(self):
+        class Falso:
+            def __init__(self):
+                self.pedidas = 0
+
+            def revisar_ahora(self):
+                self.pedidas += 1
+                return True
+
+            def estados(self):
+                return {"biblioteca-oficina": {"indexado": "2026-12-21", "pendientes": 0, "actualizando": False, "error": None}}
+
+        self.assertEqual(self.obs_pedir({"accion": "indice"})[0], 409)   # sin actualizador, lo dice
+        self.srv.actualizador = f = Falso()
+        st, d = self.obs_pedir({"accion": "indice"})
+        self.assertEqual((st, d["lanzada"], f.pedidas), (200, False, 0))   # mirar no reindexa
+        st, d = self.obs_pedir({"accion": "actualizar_indice"})
+        self.assertEqual((st, d["lanzada"], f.pedidas, d["indices"]["biblioteca-oficina"]["pendientes"]), (200, True, 1, 0))
+        self.assertEqual(self.obs_pedir({"accion": "actualizar_indice"}, clave="otra")[0], 403)
+
     def test_buscar_devuelve_un_id_y_se_puede_opinar(self):
         r, t = self.buscar({"pregunta": "hola"})
         bid = json.loads(t)["busqueda_id"]
