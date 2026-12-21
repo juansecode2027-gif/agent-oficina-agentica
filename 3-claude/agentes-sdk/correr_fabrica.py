@@ -84,6 +84,18 @@ def mostrar_estimado(grafo: dict, perfiles: dict, salida=print) -> bool:
     return True
 
 
+def guardar_pronostico(trazas, grafo: dict, perfiles: dict, salida=print) -> dict | None:
+    """A114: el pronóstico de los tres tamaños queda en la traza ANTES de correr, para compararlo con lo real al cerrar.
+    Si no se puede calcular, la corrida sigue igual: solo no se podrá comparar."""
+    try:
+        pronostico = estimador_proyecto.pronostico_para_corrida(grafo, perfiles)
+    except Exception as e:  # noqa: BLE001
+        salida(f"⚠ No se pudo guardar el pronóstico ({e}). La corrida sigue; esta no se podrá comparar en «Después».\n")
+        return None
+    trazas.emitir("pronostico", **pronostico)
+    return pronostico
+
+
 def confirmar_gasto(entrada=input) -> bool:
     respuesta = entrada("¿Seguir con la corrida real? Gasta del plan. [s/N]: ").strip().lower()
     return respuesta in ("s", "si", "sí", "y", "yes")
@@ -397,6 +409,7 @@ def correr(piso: str, encargo: str, *, repo: Path = RAIZ_REPO, claude_exe: str |
         trazas.emitir("plantillas_del_piso", **plantillas)
     if revision_parametros is not None:   # solo nombres de campos, nunca sus valores
         trazas.emitir("parametros_revisados", **revision_parametros.para_traza())
+    guardar_pronostico(trazas, grafo, perfiles, salida)
     return _correr_motor(piso=piso, encargo=encargo, perfiles=perfiles, grafo=grafo, corrida=corrida, copia=copia, docs=docs, trazas=trazas,
                          puntos=puntos, reanudacion=None, pendiente=None, repo=repo, claude_exe=claude_exe, aprobador=aprobador, max_turnos=max_turnos,
                          timeout=timeout, raiz_trazas=raiz_trazas, carpeta_solicitudes=carpeta_solicitudes, correr_pruebas=correr_pruebas, runner=runner,

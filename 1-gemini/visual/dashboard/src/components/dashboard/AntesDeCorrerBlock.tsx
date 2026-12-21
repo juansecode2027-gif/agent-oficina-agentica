@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Gauge, Info, AlertTriangle } from 'lucide-react';
 import { fetchSectionData } from '../../lib/DashboardDataSource';
 import { cn } from '../../lib/utils';
+import { DespuesBlock, type Despues } from './DespuesBlock';
 
 // Bloque «Antes de correr» (contrato §17, decisiones A112 y A113).
 // Versión mínima hecha por Claude; Gemini la mejora después (prompt 7 de la cola).
@@ -35,6 +36,7 @@ interface AntesDeCorrer {
   base: { fuente: string; texto: string };
   por_tamano: Record<Tamano, { filas: Fila[]; total: { tokens: Trio; usd: { minimo: number; tipico: number } } }>;
   frente_a_real: FrenteAReal[];
+  despues?: Despues;
   avisos: string[];
 }
 
@@ -183,8 +185,8 @@ export const AntesDeCorrerBlock: React.FC = () => {
         </div>
       </div>
 
-      {/* Estimado frente a real */}
-      <div>
+      {/* Estimado frente a real: solo con datos de antes de A114 (sin «despues») */}
+      {!data.despues && <div>
         <h4 className="text-[11px] font-bold uppercase tracking-wider text-text-muted mb-2">Estimado frente a real</h4>
         {data.frente_a_real.length === 0 ? (
           <p className="text-xs text-text-muted p-3 rounded-xl border border-dashed border-border">Sin corridas reales todavía.</p>
@@ -202,7 +204,7 @@ export const AntesDeCorrerBlock: React.FC = () => {
             ))}
           </ul>
         )}
-      </div>
+      </div>}
 
       {/* Avisos: siempre visibles */}
       <div className="flex items-start gap-2 p-3.5 rounded-xl border border-border bg-surface-2 text-xs text-text-muted">
@@ -212,6 +214,13 @@ export const AntesDeCorrerBlock: React.FC = () => {
           {data.avisos.map((a, i) => <p key={i}>{a}</p>)}
         </div>
       </div>
+
+      {/* Después (A114): lo pronosticado frente a lo real, y cómo se ajusta */}
+      {data.despues && (
+        <div className="pt-5 border-t border-border">
+          <DespuesBlock d={data.despues} />
+        </div>
+      )}
     </section>
   );
 };

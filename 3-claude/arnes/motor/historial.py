@@ -11,6 +11,7 @@ Qué lleva un resumen (todo derivado de la traza):
   - de cada revisión: la rúbrica con su versión y su hash, y la calificación criterio por criterio (ids, cumple o no, sin calificar);
   - las vueltas de corrección y las aprobaciones;
   - si fue de prueba y qué versiones iban sin aprobar (A91);
+  - el pronóstico que se mostró antes de lanzarla (A114): solo números, para compararlo después con lo que gastó;
   - si quedó cerrada, cuántas veces se reanudó y qué pasos se cortaron a medias (A68). Una corrida sin cierre se puede exportar
     igual: sale con estado «sin cerrar» y sus pasos sin terminar en `pasos_cortados`.
 Qué NO lleva, a propósito: el resumen de cada paso, el nombre de los documentos, el nombre del repositorio, rutas, ni evidencia de hallazgos.
@@ -39,7 +40,7 @@ CARPETA_HISTORIAL = RAIZ_CLAUDE / "evals" / "historial"
 # eventos que se unen al paso que los produjo (el motor los marca con su paso y su agente)
 DEL_PASO = ("uso_claude_code", "ficha_aplicada", "rubrica_aplicada", "calificacion_rubrica", "fuentes_verificadas")
 YA_TRATADOS = {"corrida_iniciada", "corrida_terminada", "paso_iniciado", "paso_terminado", "correccion", "aprobacion_respondida",
-               "ruta_modelo", "ruta_pasos", "tamano_medido", "corrida_reanudada", "versiones_comprobadas", *DEL_PASO}
+               "ruta_modelo", "ruta_pasos", "tamano_medido", "corrida_reanudada", "versiones_comprobadas", "pronostico", *DEL_PASO}
 
 
 def codigo_corto(nombre: str | None) -> str | None:
@@ -106,6 +107,7 @@ def resumen_de_corrida(eventos: list[dict]) -> dict:
     otros = Counter(e["tipo"] for e in eventos if e["tipo"] not in YA_TRATADOS)
     router = _router(eventos, pasos)
     versiones = [e for e in eventos if e["tipo"] == "versiones_comprobadas"]
+    pronostico = next((e for e in eventos if e["tipo"] == "pronostico"), None)   # el primero: el de antes de lanzar, no el de una reanudación
     return {
         "version": VERSION_HISTORIAL,
         "corrida": eventos[0]["corrida"], "piso": eventos[0].get("piso"), "orquestacion": eventos[0].get("orquestacion"),
@@ -117,7 +119,17 @@ def resumen_de_corrida(eventos: list[dict]) -> dict:
         "estado": fin.get("estado", "sin cerrar"), "vueltas": fin.get("vueltas", 0), "tokens": fin.get("tokens", sum(p["tokens"] for p in pasos)),
         "cerrada": bool(fin), "reanudaciones": reanudaciones, "pasos_cortados": cortados,
         "pasos": pasos, "correcciones": correcciones, "aprobaciones": aprobaciones, "router": router, "otros_eventos": dict(sorted(otros.items())),
+        "pronostico": _pronostico(pronostico),
     }
+
+
+def _pronostico(e: dict | None) -> dict | None:
+    """Del evento, solo lo que sirve para comparar: tamaños, tokens, factor y base."""
+    if not e:
+        return None
+    campos = ("minimo", "tipico", "maximo", "minimo_sin_ajuste", "tipico_sin_ajuste")
+    return {"version": e.get("version"), "tamano_por_defecto": e.get("tamano_por_defecto"), "factor": e.get("factor"), "base": e.get("base"),
+            "por_tamano": {t: {k: v.get(k) for k in campos} for t, v in (e.get("por_tamano") or {}).items() if isinstance(v, dict)}}
 
 
 def _router(eventos: list[dict], pasos: list[dict]) -> dict | None:
