@@ -176,6 +176,9 @@ const DEMO_ITEMS: { ruta: RouteId; label: string; Icon: React.ComponentType<{ cl
 const faseDeRutaGeneral = (ruta: string): string | null =>
   GENERAL_FASES.find((f) => f.items.some((i) => i.ruta === ruta))?.id ?? null;
 
+// La zona Departamentos se pliega como una fase y guarda su estado con ellas
+const ZONA_DEPARTAMENTOS = 'departamentos';
+
 const leerGrupos = (): { fases?: Record<string, boolean>; demo?: boolean } => {
   try {
     const saved = localStorage.getItem('dashboard_sidebar_grupos_v2');
@@ -238,11 +241,15 @@ export const AppSidebar: React.FC = () => {
     guardarGrupos(fasesAbiertas, !demoOpen);
   };
 
-  // Al llegar a un dashboard por URL, buscador o enlace, abrir su fase (y la plantilla si es una demo)
+  // Al llegar a un dashboard por URL, buscador o enlace, abrir su fase (y la plantilla si es una demo).
+  // Viendo un departamento (Agentes filtrado), se abre también la zona Departamentos.
   useEffect(() => {
     const faseActiva = faseDeRutaGeneral(activeRoute);
-    if (faseActiva && !fasesAbiertas[faseActiva]) {
-      const next = { ...fasesAbiertas, [faseActiva]: true };
+    const abrir: string[] = [];
+    if (faseActiva && !fasesAbiertas[faseActiva]) abrir.push(faseActiva);
+    if (activeRoute === 'agentes' && departamento && !fasesAbiertas[ZONA_DEPARTAMENTOS]) abrir.push(ZONA_DEPARTAMENTOS);
+    if (abrir.length > 0) {
+      const next = { ...fasesAbiertas, ...Object.fromEntries(abrir.map((id) => [id, true])) };
       setFasesAbiertas(next);
       guardarGrupos(next, demoOpen);
     }
@@ -250,7 +257,7 @@ export const AppSidebar: React.FC = () => {
       setDemoOpen(true);
       guardarGrupos(fasesAbiertas, true);
     }
-  }, [activeRoute]);
+  }, [activeRoute, departamento]);
 
   // Atajo de teclado global Ctrl+B / Cmd+B para alternar barra lateral
   useEffect(() => {
@@ -989,12 +996,40 @@ export const AppSidebar: React.FC = () => {
 
           {/* Departamentos: todos, con su total de agentes. AI Engineering entra a su piso;
               los demás todavía no tienen piso y abren 1 · Agentes filtrado por ese departamento */}
-          {renderZoneLabel('Departamentos')}
-          <nav className="space-y-0.5" aria-label="Departamentos">
-            {(deptosMenu.length > 0
-              ? deptosMenu
-              : [{ id: 'ai-engineering', nombre: 'AI Engineering', agentes: 12 }]
-            ).map((d) => {
+          {(() => {
+            const deptosLista =
+              deptosMenu.length > 0 ? deptosMenu : [{ id: 'ai-engineering', nombre: 'AI Engineering', agentes: 12 }];
+            const deptosAbiertos = !!fasesAbiertas[ZONA_DEPARTAMENTOS];
+            return (
+              <>
+                {sidebarOpen ? (
+                  <button
+                    type="button"
+                    onClick={() => toggleFase(ZONA_DEPARTAMENTOS)}
+                    aria-expanded={deptosAbiertos}
+                    aria-controls="zona-departamentos"
+                    className="w-full h-8 mt-3 flex items-center gap-2 px-2 rounded-md select-none cursor-pointer text-left transition-colors hover:bg-sidebar-accent focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-sidebar-ring"
+                  >
+                    <ChevronDown
+                      className={cn(
+                        'w-3.5 h-3.5 text-sidebar-foreground/70 shrink-0 transition-transform duration-200 motion-reduce:transition-none',
+                        !deptosAbiertos && '-rotate-90'
+                      )}
+                      aria-hidden="true"
+                    />
+                    <span className="flex-1 text-[11px] font-bold uppercase tracking-[0.12em] text-sidebar-foreground/70 truncate">
+                      Departamentos
+                    </span>
+                    <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded border border-sidebar-border text-sidebar-foreground/70 tabular-nums">
+                      {deptosLista.length}
+                    </span>
+                  </button>
+                ) : (
+                  renderZoneLabel('Departamentos')
+                )}
+                {(deptosAbiertos || !sidebarOpen) && (
+          <nav id="zona-departamentos" className="space-y-0.5" aria-label="Departamentos">
+            {deptosLista.map((d) => {
               const esAiEng = d.id === 'ai-engineering';
               const nombre = esAiEng ? 'AI Engineering' : d.nombre;
               const cantidad = d.agentes > 0 ? `${d.agentes} agentes` : 'sin agentes';
@@ -1037,6 +1072,10 @@ export const AppSidebar: React.FC = () => {
               );
             })}
           </nav>
+                )}
+              </>
+            );
+          })()}
 
           {/* Plantilla (demo): páginas de muestra que no son dashboards; plegadas por defecto */}
           <div className="pt-2 mt-2 border-t border-sidebar-border/60">
