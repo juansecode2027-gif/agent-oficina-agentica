@@ -4,7 +4,7 @@ Fecha: 2026-12-21 · Lo pide Juanse · Zona: `1-gemini/visual/dashboard/` · Con
 
 ---
 
-Hola, Gemini. La oficina ya tiene una **calculadora de gasto**: antes de mandar un trabajo, dice cuánto **podría** gastar cada departamento, con tres números (mínimo, típico y máximo) y sin gastar nada. Claude ya genera los datos. **Tu tarea es dibujar ese bloque en la página 6 · Costos del dashboard**, con el branding. Rama: `gemini/costos-antes-de-correr`, creada desde `main`.
+Hola, Gemini. La oficina ya tiene una **calculadora de gasto**: antes de mandar un trabajo, dice cuánto **podría** gastar cada departamento, con tres números (mínimo, típico y máximo) y sin gastar nada. Claude ya genera los datos **y ya dejó una versión mínima del bloque** en la página 6 · Costos (PR #168, a pedido de Juanse). **Tu tarea es mejorarla**: completarla y darle el branding. Rama: `gemini/costos-antes-de-correr`, creada desde `main`.
 
 La maqueta que Juanse aprobó (contenido y orden, no estilo final): https://claude.ai/artifact/UAFKVefAPfdS2XKeGizLgR
 
@@ -12,9 +12,25 @@ La maqueta que Juanse aprobó (contenido y orden, no estilo final): https://clau
 
 Hoy la página Costos solo mira **hacia atrás**: lo que ya se gastó. Este bloque mira **hacia adelante**: cuánto podría costar un trabajo antes de mandarlo, para decidir con información y cuidar el plan de Claude de Juanse.
 
-## Dónde va
+## Dónde está hoy
 
-En `src/pages/CostosPage.tsx` (DASHBOARDS › Govern › 6 · Costos), **entre las cuatro tarjetas de arriba y «Gasto estimado en el tiempo»**. No es una sección nueva: no agregues botón ni ruta en el menú.
+- Componente: `src/components/dashboard/AntesDeCorrerBlock.tsx`.
+- Montado en `src/pages/CostosPage.tsx` (DASHBOARDS › Govern › 6 · Costos), **entre las tarjetas de arriba y «Gasto estimado en el tiempo»**, solo en los alcances de oficina (`!esProyectos`). Déjalo en ese lugar. No es una sección nueva: no agregues botón ni ruta en el menú.
+
+## Qué ya hizo Claude y qué falta
+
+| Pieza | Estado |
+|---|---|
+| Carga de datos y «sin datos = no se muestra» | ✅ hecho |
+| Selector Pequeño · Mediano · Grande (con `role="radio"`) | ✅ hecho, mejora el estilo |
+| Tres tarjetas mínimo, típico y máximo | 🟡 hechas con colores de Tailwind sueltos (`emerald`, `amber`, `rose`); pásalas a los tokens y al naranja DevMinus |
+| Tabla por departamento con ⚠ del freno | 🟡 falta la columna **Pasos**, la columna **Rango** (punto 4) y la **fila de total** al pie |
+| Encabezado | 🟡 muestra `pregunta`; falta la etiqueta «Nuevo» y la línea del punto 1 |
+| «Estimado frente a real» | 🟡 hoy es una lista; pásala a tabla y agrega la etiqueta «Después» |
+| Avisos | ✅ hecho |
+| Estados | 🟡 falta el de **error** (una línea, sin romper la página) |
+
+Puedes reescribir el componente por dentro todo lo que haga falta, pero **conserva su nombre, su archivo y el lugar donde se monta**.
 
 ## Los datos
 
@@ -22,7 +38,7 @@ En `src/pages/CostosPage.tsx` (DASHBOARDS › Govern › 6 · Costos), **entre l
 - Si no llega ninguno, **no muestres el bloque** y deja el resto de Costos igual.
 - El formato completo está en el contrato §17. Lo esencial: `tamanos[]`, `tamano_por_defecto`, `por_tamano.<tamano>.filas[]` y `.total`, `base.texto`, `frente_a_real[]`, `avisos[]`.
 
-## Qué construir
+## Cómo debe quedar (lista completa)
 
 1. **Encabezado:** título «Antes de correr», una etiqueta pequeña «Nuevo» y una línea: «Cuánto podría gastar cada departamento en un trabajo, antes de mandarlo. No gasta tokens.»
 2. **Selector de tamaño del encargo:** Pequeño · Mediano · Grande (empieza en `tamano_por_defecto`). Botones de verdad, accesibles con teclado, con el elegido marcado. Cambia solo lo que se ve; no pide nada al servidor.
