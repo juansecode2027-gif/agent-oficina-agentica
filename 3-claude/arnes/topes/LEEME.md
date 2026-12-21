@@ -7,7 +7,7 @@ Aquí vive lo que dice **cuánto puede gastar cada agente y con qué modelo**. L
 | [modelos--frontend-ux.md](modelos--frontend-ux.md), [modelos--backend-apis.md](modelos--backend-apis.md), [modelos--datos-sql.md](modelos--datos-sql.md) y [modelos--recepcion-triaje.md](modelos--recepcion-triaje.md) | La misma tabla para Frontend, Backend, Datos y Recepción (decisiones A65, A80 y A82). **Se generan, no se editan a mano** |
 | [modelos.md](modelos.md) | La tabla de modelos por agente de AI Engineering: modelo, tope, por qué, costo estimado por paso y **evidencia**. **Se genera, no se edita a mano.** |
 | [estimador_gasto.py](estimador_gasto.py) | Calcula cuánto costaría un recorrido y cuánto bajaría si algún agente cambiara de modelo, sin gastar tokens, y regenera `modelos.md` |
-| [estimador_proyecto.py](estimador_proyecto.py) | Cuánto **podría** gastar una ruta de departamentos antes de correrla: mínimo, típico y máximo, con el freno del motor (A112). No gasta tokens |
+| [estimador_proyecto.py](estimador_proyecto.py) | Cuánto **podría** gastar una ruta de departamentos antes de correrla: mínimo, típico y máximo, con el freno del motor (A112). No gasta tokens. Desde A114 aprende: compara cada corrida con el pronóstico guardado al lanzarla y, con 5 corridas, ajusta el mínimo y el típico de esa orquestación (×0,5 a ×2) |
 | `evidencia-modelos.json` | (Aún no existe.) Aquí se anota el resultado del experimento de modelos, por agente. Cuando exista, `modelos.md` lo muestra |
 | [pruebas/](pruebas/) | Las pruebas del estimador. Una comprueba que `modelos.md` no se quede distinto de las fichas |
 

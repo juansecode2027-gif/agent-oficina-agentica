@@ -59,6 +59,12 @@ Los tokens de `src/styles/globals.css` y los componentes que ya existen en Costo
 - Los textos de `base.texto` y `avisos[]`: muéstralos tal cual llegan.
 - `vite.config.ts`, el puente del Chat RAG y los archivos de `3-claude/`.
 
+## Ampliación del 2026-12-21: «Después» (A114)
+
+Debajo de «Antes de correr» ya hay una versión mínima de **«Después · ¿qué tan bien pronosticamos?»** en `src/components/dashboard/DespuesBlock.tsx` (la monta `AntesDeCorrerBlock` cuando llega `despues`). Compara cada corrida con el pronóstico que se guardó al lanzarla y muestra cómo se ajusta solo. Maqueta aprobada: https://claude.ai/artifact/9xeg4YWnYgc1KtXkW8Fi4c · Formato: contrato §17, apartado `despues`.
+
+Mejóralo igual que el resto: tokens del branding en vez de los colores sueltos de Tailwind (`emerald`, `orange`, `rose`), la franja de la zona buena y las barras con distinta luminosidad, el gráfico accesible (hoy es `role="img"` con una etiqueta), y la «corrida de cerca» con mejor tipografía. Conserva el nombre del componente y lo que dice cada texto de ayuda. Con `despues.resumen.corridas_medidas` en 0 debe verse «Sin corridas reales todavía».
+
 ## Cómo se revisa lo que hagas
 
 1. Con `python -I 3-claude/memoria/dashboard.py` encendido una vez (genera los datos reales) y sin él (usa el ejemplo), Costos muestra el bloque en los dos casos.

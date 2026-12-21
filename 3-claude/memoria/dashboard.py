@@ -575,19 +575,22 @@ def antes_de_correr(raiz_claude: Path | None = None, historial: Path | None = No
             g = json.loads(f.read_text(encoding="utf-8"))
             if g["piso"] == d and g["id"] not in FUERA_DE_ANTES_DE_CORRER:
                 grafos.append(g)
-    por_tamano, base = {}, None
+    por_tamano, base, medidas = {}, None, {}
     for tam in estimador_proyecto.TAMANOS:
         filas = []
         for g in grafos:
             perfiles = cargar_perfiles(rc / "departamentos" / g["piso"] / "agentes")
             e = estimador_proyecto.estimar_orquestacion(g, perfiles, tam, raiz=rc, historial=historial)
             base = base or e["base"]
+            if tam == estimador_proyecto.TAMANO_POR_DEFECTO:   # las medidas no dependen del tamaño: cada corrida trae el suyo
+                medidas[g["id"]] = e["medidas"]
             m = e["maximo"]
             filas.append({"id": g["id"], "departamento": g["piso"], "nombre": _nombre_orquestacion(g), "agentes": e["agentes"],
                           "pasos": {"minimo": e["minimo"]["pasos"], "tipico": e["tipico"]["pasos"], "maximo": m["pasos"]},
                           "tokens": {"minimo": e["minimo"]["tokens"], "tipico": e["tipico"]["tokens"], "maximo": m["tokens_con_freno"], "freno": e["freno"]},
                           "usd": {"minimo": e["minimo"]["usd"], "tipico": e["tipico"]["usd"]},
-                          "lo_corta_el_freno": m["lo_corta_el_freno"], "base": e["base"], "real": e["real"]})
+                          "lo_corta_el_freno": m["lo_corta_el_freno"], "base": e["base"], "real": e["real"],
+                          "ajuste": {k: e["ajuste"][k] for k in ("factor", "activo", "corridas", "faltan", "limitado", "motivo")}})
 
         def suma(campo, esc):
             v = [f[campo][esc] for f in filas]
@@ -596,20 +599,64 @@ def antes_de_correr(raiz_claude: Path | None = None, historial: Path | None = No
         por_tamano[tam] = {"filas": filas,
                            "total": {"tokens": {k: suma("tokens", k) for k in ("minimo", "tipico", "maximo")},
                                      "usd": {k: suma("usd", k) for k in ("minimo", "tipico")}}}
-    tipicos = {f["id"]: f["tokens"]["tipico"] for f in por_tamano["mediano"]["filas"]}
-    frente = [{"id": f["id"], "nombre": f["nombre"], "estimado_tipico": tipicos[f["id"]], "real_mediana": f["real"]["tokens_mediana"],
-               "corridas": f["real"]["corridas"],
-               "desvio_pct": _r((f["real"]["tokens_mediana"] / tipicos[f["id"]] - 1) * 100, 1) if tipicos[f["id"]] else None}
-              for f in por_tamano["mediano"]["filas"] if f["real"]]
+    desp = despues(por_tamano[estimador_proyecto.TAMANO_POR_DEFECTO]["filas"], medidas)
+    # A114: se compara con el pronóstico que se GUARDÓ al lanzar cada corrida, no con el de hoy (que ya aprendió de ellas)
+    frente = [{"id": d["id"], "nombre": d["nombre"], "estimado_tipico": d["pronostico_tipico_mediana"], "real_mediana": d["real_mediana"],
+               "corridas": d["corridas"], "desvio_pct": d["brecha_pct"]} for d in desp["por_departamento"] if d["corridas"]]
     hay_real = any(f["real"] for f in por_tamano["mediano"]["filas"])
     return {"version": VERSION, "ejemplo": False, "generado": _ahora(), "ruta": "antes-de-correr", "alcance": _alcance_oficina(None),
             "titulo": "Antes de correr", "pregunta": "¿Cuánto podría gastar un trabajo antes de mandarlo?",
             "estado_datos": "estimado", "unidad": "tokens", "tamanos": list(estimador_proyecto.TAMANOS), "tamano_por_defecto": "mediano",
             "base": {"fuente": "historial" if hay_real else "prueba-de-humo", "texto": base},
-            "por_tamano": por_tamano, "frente_a_real": frente,
+            "por_tamano": por_tamano, "frente_a_real": frente, "despues": desp,
             "avisos": ["El típico es una suposición: una corrección de un revisor. Con corridas reales usa lo que gastó cada agente.",
                        "El máximo nunca pasa el freno de cada departamento: (agentes + 6) × 40.000 tokens. No hay freno para el proyecto entero.",
                        "Los dólares son una referencia para comparar: con el plan no se paga por token."]}
+
+
+def _tendencia(medidas: list[dict]) -> dict | None:
+    """Brecha típica (sin signo) de las primeras corridas frente a las últimas: si baja, el pronóstico está aprendiendo."""
+    k = min(5, len(medidas) // 2)
+    if k < 2:
+        return None
+    primeras = _mediana([abs(m["desvio_pct"]) for m in medidas[:k]])
+    ultimas = _mediana([abs(m["desvio_pct"]) for m in medidas[-k:]])
+    return {"corridas_por_lado": k, "primeras_pct": _r(primeras, 1), "ultimas_pct": _r(ultimas, 1),
+            "sentido": "mejora" if ultimas < primeras else ("empeora" if ultimas > primeras else "igual")}
+
+
+def despues(filas: list[dict], medidas: dict[str, list[dict]]) -> dict:
+    """«Después» (A114): cada corrida real contra el pronóstico que se mostró antes de lanzarla, por departamento y en el tiempo."""
+    zona = estimador_proyecto.ZONA_BUENA_PCT
+    por_dep, todas = [], []
+    for f in filas:
+        ms = medidas.get(f["id"], [])
+        todas += [{**m, "id": f["id"], "nombre": f["nombre"]} for m in ms]
+        base = {"id": f["id"], "departamento": f["departamento"], "nombre": f["nombre"], "corridas": len(ms),
+                "pronostico_tipico_hoy": f["tokens"]["tipico"], "ajuste": f["ajuste"]}
+        if not ms:
+            por_dep.append({**base, "pronostico_tipico_mediana": None, "real_mediana": None, "brecha_pct": None,
+                            "dentro_del_rango": None, "tendencia": None})
+            continue
+        dentro = sum(1 for m in ms if m["dentro_del_rango"])
+        por_dep.append({**base, "pronostico_tipico_mediana": _mediana([m["tipico"] for m in ms]), "real_mediana": _mediana([m["real"] for m in ms]),
+                        "brecha_pct": _r(_mediana([m["desvio_pct"] for m in ms]), 1),
+                        "dentro_del_rango": {"n": dentro, "total": len(ms)}, "tendencia": _tendencia(ms)})
+    todas.sort(key=lambda m: m["inicio"] or "")
+    dentro = sum(1 for m in todas if m["dentro_del_rango"])
+    serie = [{"orden": i + 1, "id": m["id"], "nombre": m["nombre"], "inicio": m["inicio"], "tamano": m["tamano"],
+              "desvio_pct": m["desvio_pct"], "en_zona_buena": abs(m["desvio_pct"]) <= zona, "dentro_del_rango": m["dentro_del_rango"]}
+             for i, m in enumerate(todas)]
+    u = todas[-1] if todas else None
+    return {"zona_buena_pct": zona, "minimo_corridas_ajuste": estimador_proyecto.MIN_CORRIDAS_AJUSTE,
+            "limites_factor": [estimador_proyecto.FACTOR_MIN, estimador_proyecto.FACTOR_MAX],
+            "resumen": {"corridas_medidas": len(todas), "departamentos_con_corridas": sum(1 for d in por_dep if d["corridas"]),
+                        "departamentos": len(por_dep),
+                        "dentro_del_rango": {"n": dentro, "total": len(todas), "pct": _r(100 * dentro / len(todas), 1) if todas else None},
+                        "brecha_tipica_pct": _r(_mediana([abs(m["desvio_pct"]) for m in todas]), 1) if todas else None,
+                        "tendencia": _tendencia(todas)},
+            "serie": serie, "por_departamento": por_dep,
+            "ultima": {k: u[k] for k in ("id", "nombre", "inicio", "tamano", "minimo", "tipico", "maximo", "real", "desvio_pct", "dentro_del_rango")} if u else None}
 
 
 def _con_loops(rc: Path, piso: str) -> bool:
