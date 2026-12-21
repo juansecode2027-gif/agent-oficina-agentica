@@ -158,10 +158,25 @@ class Actualizador:
         self._lock = threading.Lock()
         self._parar = threading.Event()
         self._hilo: threading.Thread | None = None
+        self._manual: threading.Thread | None = None
 
     def estado(self, corpus: str) -> dict:
         with self._lock:
             return dict(self._estado.get(corpus) or {"indexado": fecha_indice(corpus, self.db), "pendientes": None, "actualizando": False, "error": None})
+
+    def estados(self) -> dict[str, dict]:
+        return {c: self.estado(c) for c in self.corpus}
+
+    def revisar_ahora(self) -> bool:
+        """Revisa ya, sin esperar al ciclo (botón «Reindexar ahora» del dashboard). Corre en un hilo aparte y solo
+        rehace lo que cambió; si ya hay una revisión pedida en curso, no lanza otra. Si coincide con el ciclo, el
+        candado del índice hace que una de las dos espere su turno (Ocupado). Devuelve si la lanzó."""
+        with self._lock:
+            if self._manual is not None and self._manual.is_alive():
+                return False
+            self._manual = threading.Thread(target=self.revisar_una_vez, name="actualizador-rag-ahora", daemon=True)
+            self._manual.start()
+            return True
 
     def _poner(self, corpus: str, **cambio) -> None:
         with self._lock:
