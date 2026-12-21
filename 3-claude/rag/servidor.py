@@ -220,7 +220,7 @@ class Manejador(BaseHTTPRequestHandler):
         if self.server.actualizador is not None:
             r = {**r, "indice": self.server.actualizador.estado(corpus)}
         if self.server.obs is not None:
-            r = {**r, "busqueda_id": self.server.obs.registrar_busqueda(corpus, pregunta.strip(), r)}
+            r = {**r, "busqueda_id": self.server.obs.registrar_busqueda(corpus, pregunta.strip(), r, oficina=oficina)}
         self._json(200, r)
 
     def _redactar(self, corpus: str, pregunta: str, r: dict):
@@ -246,7 +246,7 @@ class Manejador(BaseHTTPRequestHandler):
     def _observabilidad(self, pedido: dict):
         accion, obs = pedido.get("accion"), self.server.obs
         ident = pedido.get("id")
-        if accion in ("opinar", "revisar", "fallo") and not (isinstance(ident, str) and ID_SEGURO.match(ident)):
+        if accion in ("opinar", "revisar", "fallo", "no_se") and not (isinstance(ident, str) and ID_SEGURO.match(ident)):
             return self._error(400, "falta un id válido")
         try:
             with self.server.lock:
@@ -258,6 +258,8 @@ class Manejador(BaseHTTPRequestHandler):
                     if not isinstance(pedido.get("correcta"), bool):
                         return self._error(400, "«correcta» es verdadero o falso")
                     obs.revisar(ident, pedido["correcta"])
+                elif accion == "no_se":
+                    obs.clasificar_no_se(ident, pedido.get("categoria"))
                 elif accion == "fallo":
                     obs.mover_fallo(ident, pedido.get("estado"))
                 else:

@@ -494,13 +494,95 @@ class Publicar(Base):
     def test_escribe_los_tres_archivos_y_se_pueden_leer(self):
         rutas = D.publicar(self.t / "feed", historial=self.hist, vigente=self.vig)
         con_grafo = ["ai-engineering", "backend-apis", "datos-sql", "devops-cloud", "frontend-ux", "marketing-digital", "recepcion-triaje"]
-        esperado = ["alcances.json", "oficina-ai/agentes.json", "oficina-ai/enterprise.json", "oficina-ai/loops.json"] + [f"oficina-ai/loops--{p}.json" for p in con_grafo]
+        esperado = ["alcances.json", "oficina-ai/agentes.json", "oficina-ai/enterprise.json", "oficina-ai/loops.json", "oficina-ai/antes-de-correr.json"] + [f"oficina-ai/loops--{p}.json" for p in con_grafo]
         esperado += ["oficina-ai/buenas-practicas.json", "ai-engineering/practicas.json"]   # dashboard 19
         esperado += ["oficina-ai/agentops.json", "ai-engineering/agentops.json"]          # dashboard 20
         self.assertEqual(sorted(r.relative_to(self.t / "feed").as_posix() for r in rutas), sorted(esperado))
         for r in rutas:
             self.assertEqual(json.loads(r.read_text(encoding="utf-8"))["version"], 1)
 
+
+
+class AntesDeCorrer(Base):
+    """A113: el bloque «Antes de correr» de Costos (contrato §17), con el estimador de proyecto (A112)."""
+
+    def test_un_recorrido_por_orquestacion_en_el_orden_del_proyecto(self):
+        d = D.antes_de_correr(historial=self.hist)
+        ids = [f["id"] for f in d["por_tamano"]["mediano"]["filas"]]
+        self.assertEqual(ids[0], "recepcion-triaje")
+        self.assertNotIn("devops-cloud/incidentes", ids)            # se corre solo cuando hay un problema
+        self.assertIn("marketing-digital/libros", ids)
+        self.assertIn("marketing-digital/videos", ids)
+        self.assertEqual(d["tamanos"], ["pequeno", "mediano", "grande"])
+
+    def test_minimo_tipico_y_maximo_en_orden_y_el_total_suma(self):
+        d = D.antes_de_correr(historial=self.hist)
+        for tam, bloque in d["por_tamano"].items():
+            for f in bloque["filas"]:
+                t = f["tokens"]
+                with self.subTest(tamano=tam, fila=f["id"]):
+                    self.assertLessEqual(t["minimo"], t["tipico"])
+                    self.assertLessEqual(t["tipico"], t["maximo"])
+                    self.assertLessEqual(t["maximo"], t["freno"])
+            for k in ("minimo", "tipico", "maximo"):
+                self.assertEqual(bloque["total"]["tokens"][k], sum(f["tokens"][k] for f in bloque["filas"]))
+
+    def test_sin_corridas_reales_lo_dice_y_no_inventa_la_comparacion(self):
+        d = D.antes_de_correr(historial=self.hist)
+        self.assertEqual(d["base"]["fuente"], "prueba-de-humo")
+        self.assertEqual(d["frente_a_real"], [])
+        self.assertEqual(d["estado_datos"], "estimado")
+
+    def _con_pronostico(self, n, real, tipico=16_000, inicio=None):
+        p = {"version": 1, "tamano_por_defecto": "mediano", "factor": 1.0, "base": "prueba-de-humo",
+             "por_tamano": {"mediano": {"minimo": 8_000, "tipico": tipico, "maximo": 48_000, "tipico_sin_ajuste": tipico, "minimo_sin_ajuste": 8_000}}}
+        r = dict(resumen(corrida=f"r{n}", tamano="mediano"), orquestacion="ai-engineering", cerrada=True, tokens=real, pronostico=p,
+                 inicio=inicio or f"2026-12-{n:02d}T10:00:00")
+        self.hist.mkdir(exist_ok=True)
+        (self.hist / f"r{n}.json").write_text(json.dumps(r), encoding="utf-8")
+
+    def test_una_corrida_sin_pronostico_guardado_no_entra_en_la_comparacion(self):
+        # A114: compararla con el estimado de hoy sería hacer trampa (el de hoy ya aprendió de ella)
+        self.hist.mkdir(exist_ok=True)
+        r = dict(resumen(corrida="r1"), orquestacion="ai-engineering", cerrada=True)
+        (self.hist / "r1.json").write_text(json.dumps(r), encoding="utf-8")
+        d = D.antes_de_correr(historial=self.hist)
+        self.assertEqual(d["base"]["fuente"], "historial")
+        self.assertEqual(d["frente_a_real"], [])
+        self.assertEqual(d["despues"]["resumen"]["corridas_medidas"], 0)
+
+    def test_con_pronostico_guardado_aparece_frente_a_real_y_despues(self):
+        self._con_pronostico(1, 20_000)
+        d = D.antes_de_correr(historial=self.hist)
+        fila = next(x for x in d["frente_a_real"] if x["id"] == "ai-engineering")
+        self.assertEqual((fila["estimado_tipico"], fila["real_mediana"], fila["corridas"], fila["desvio_pct"]), (16_000, 20_000, 1, 25.0))
+        desp = d["despues"]
+        self.assertEqual(desp["resumen"]["corridas_medidas"], 1)
+        self.assertEqual(desp["resumen"]["dentro_del_rango"], {"n": 1, "total": 1, "pct": 100.0})
+        self.assertEqual(desp["serie"][0]["desvio_pct"], 25.0)
+        self.assertFalse(desp["serie"][0]["en_zona_buena"])
+        self.assertEqual(desp["ultima"]["real"], 20_000)
+        dep = next(x for x in desp["por_departamento"] if x["id"] == "ai-engineering")
+        self.assertEqual((dep["ajuste"]["activo"], dep["ajuste"]["faltan"]), (False, 4))
+
+    def test_despues_mide_la_tendencia_y_activa_el_ajuste_con_cinco(self):
+        for n, real in enumerate((24_000, 22_000, 17_000, 16_500, 16_000, 16_000), start=1):
+            self._con_pronostico(n, real)
+        desp = D.antes_de_correr(historial=self.hist)["despues"]
+        t = desp["resumen"]["tendencia"]
+        self.assertEqual((t["corridas_por_lado"], t["primeras_pct"], t["ultimas_pct"], t["sentido"]), (3, 37.5, 0.0, "mejora"))
+        dep = next(x for x in desp["por_departamento"] if x["id"] == "ai-engineering")
+        self.assertTrue(dep["ajuste"]["activo"])
+        self.assertEqual(dep["ajuste"]["factor"], 1.03)
+        sin = next(x for x in desp["por_departamento"] if x["id"] == "frontend-ux")
+        self.assertEqual((sin["corridas"], sin["brecha_pct"], sin["tendencia"]), (0, None, None))
+
+    @unittest.skipUnless(EJEMPLOS.joinpath("oficina-ai", "antes-de-correr.ejemplo.json").is_file(), "el ejemplo llega con el contrato §17")
+    def test_tiene_las_mismas_claves_que_el_ejemplo_del_contrato(self):
+        real, ej = D.antes_de_correr(historial=self.hist), ejemplo("oficina-ai", "antes-de-correr.ejemplo.json")
+        self.assertEqual(set(real) - {"ejemplo"}, set(ej) - {"ejemplo"})
+        fila_real, fila_ej = real["por_tamano"]["mediano"]["filas"][0], ej["por_tamano"]["mediano"]["filas"][0]
+        self.assertEqual(set(fila_real), set(fila_ej))
 
 
 class LoopsPorDepartamento(Base):

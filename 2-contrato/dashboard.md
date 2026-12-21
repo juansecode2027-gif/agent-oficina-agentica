@@ -46,6 +46,7 @@ Parámetros: `alcance`, `repo` (solo en proyectos), `route` (el que ya usa el da
 | Una sección | `3-claude/memoria/feed/dashboard/<alcance>/<ruta>.json` | `2-contrato/datos-ejemplo/dashboard/<alcance>/<ruta>.ejemplo.json` |
 | Loops de un departamento (§14) | `3-claude/memoria/feed/dashboard/oficina-ai/loops--<departamento>.json` | `2-contrato/datos-ejemplo/dashboard/oficina-ai/loops--<departamento>.ejemplo.json` (hoy, el de `frontend-ux`) |
 | Sección Claude Enterprise (§13) | `3-claude/memoria/feed/dashboard/oficina-ai/enterprise.json` | `2-contrato/datos-ejemplo/dashboard/oficina-ai/enterprise.ejemplo.json` |
+| Costos · «Antes de correr» (§17) | `3-claude/memoria/feed/dashboard/oficina-ai/antes-de-correr.json` | `2-contrato/datos-ejemplo/dashboard/oficina-ai/antes-de-correr.ejemplo.json` |
 
 `<alcance>` es `oficina-ai`, `proyectos` (todos los repositorios) o `proyectos--<repo>` (un repositorio).
 
@@ -359,3 +360,40 @@ Muestra en números cómo va el RAG de la oficina (tipo Documentos): sus 44 indi
 2. Las filas del juez y del humano quedan sin veredicto hasta que se midan: se ven, para que se note lo que falta.
 3. No hay otros tipos de RAG en este dashboard.
 
+## 17. Costos · «Antes de correr» (ampliación del 2026-12-21, decisiones A112 y A113)
+
+Un bloque nuevo **dentro de la sección 6 · Costos** (fase Govern), no una sección propia: no lleva botón ni ruta en el menú. Responde **«¿Cuánto podría gastar un trabajo antes de mandarlo?»**. Lo que ya muestra Costos mira hacia atrás (lo gastado); este bloque mira hacia adelante. Maqueta aprobada por Juanse: https://claude.ai/artifact/UAFKVefAPfdS2XKeGizLgR
+
+### Archivos
+- Real: `3-claude/memoria/feed/dashboard/oficina-ai/antes-de-correr.json`. Lo genera `python -I 3-claude/memoria/dashboard.py` con el estimador de proyecto (`3-claude/arnes/topes/estimador_proyecto.py`). No gasta tokens.
+- Ejemplo: `2-contrato/datos-ejemplo/dashboard/oficina-ai/antes-de-correr.ejemplo.json`. Las cifras del estimador al 2026-12-21 más **17 corridas inventadas** (AI Engineering, Frontend y Backend) para poder dibujar `frente_a_real` y `despues`; por eso el típico de AI Engineering y Frontend ya sale ajustado.
+- Es un archivo **aparte** de `costos.json`: Costos se pide como siempre y este bloque se pide además. Si falta, el bloque no se muestra y el resto de Costos sigue igual.
+
+### Raíz
+`version` (1) · `ejemplo` · `generado` · `ruta` (`antes-de-correr`) · `alcance` · `titulo` · `pregunta` · `estado_datos` (`estimado`) · `unidad` (`tokens`) · `tamanos[]` (`pequeno`, `mediano`, `grande`) · `tamano_por_defecto` (`mediano`) · `base{fuente, texto}` · `por_tamano{}` · `frente_a_real[]` · `despues{}` · `avisos[]`.
+
+- `base.fuente`: `prueba-de-humo` (hoy: el típico sale bajo) o `historial` (ya hay corridas reales). `base.texto` se muestra tal cual.
+- `por_tamano.<tamano>`: `{filas[], total{tokens{minimo, tipico, maximo}, usd{minimo, tipico}}}`.
+- Cada fila: `{id, departamento, nombre, agentes, pasos{minimo, tipico, maximo}, tokens{minimo, tipico, maximo, freno}, usd{minimo, tipico}, lo_corta_el_freno, base, real, ajuste}`. `id` es la orquestación (`marketing-digital/libros`); `nombre` es el texto visible. Las filas llegan en el orden en que un proyecto pasa por la oficina: se muestran en ese orden.
+- `real`: `null` o `{corridas, tokens_mediana}`.
+- `ajuste`: `{factor, activo, corridas, faltan, limitado, motivo}`. Con `activo`, el mínimo y el típico de la fila ya vienen multiplicados por `factor` (A114); el máximo nunca.
+- `frente_a_real[]`: `{id, nombre, estimado_tipico, real_mediana, corridas, desvio_pct}`; vacío mientras no haya corridas que guardaron su pronóstico. Desde A114, `estimado_tipico` es la mediana de los pronósticos **guardados al lanzar** cada corrida, no el estimado de hoy.
+
+### `despues` (A114: el pronóstico que aprende)
+Va **debajo** de «Antes de correr», con el título «Después · ¿qué tan bien pronosticamos?». Maqueta aprobada por Juanse: https://claude.ai/artifact/9xeg4YWnYgc1KtXkW8Fi4c
+
+- `zona_buena_pct` (15) · `minimo_corridas_ajuste` (5) · `limites_factor` ([0.5, 2]).
+- `resumen`: `{corridas_medidas, departamentos_con_corridas, departamentos, dentro_del_rango{n, total, pct}, brecha_tipica_pct, tendencia}`.
+- `tendencia`: `null` (menos de 4 corridas) o `{corridas_por_lado, primeras_pct, ultimas_pct, sentido}`; `sentido` es `mejora`, `empeora` o `igual`.
+- `serie[]`: una por corrida medida, de la más vieja a la más reciente: `{orden, id, nombre, inicio, tamano, desvio_pct, en_zona_buena, dentro_del_rango}`. `desvio_pct` positivo = gastó más de lo pronosticado.
+- `por_departamento[]`: en el mismo orden que las filas: `{id, departamento, nombre, corridas, pronostico_tipico_hoy, pronostico_tipico_mediana, real_mediana, brecha_pct, dentro_del_rango{n, total}, tendencia, ajuste}`. Sin corridas: `corridas` 0 y lo demás `null` (salvo `pronostico_tipico_hoy` y `ajuste`).
+- `ultima`: `null` o `{id, nombre, inicio, tamano, minimo, tipico, maximo, real, desvio_pct, dentro_del_rango}`: la corrida más reciente, para «Una corrida de cerca».
+
+### Reglas
+1. **Tokens primero.** Los dólares van pequeños y siempre como «≈ US$ … de referencia»: con el plan no se paga por token.
+2. **Tres colores con distinta luminosidad**, no solo distinto tono: mínimo (verde), típico (naranja, el número que más se mira) y máximo (rojo). La barra de cada fila va del mínimo al máximo, con una marca en el típico, todas en la misma escala.
+3. **El selector de tamaño** cambia solo `por_tamano` en pantalla; no pide nada al servidor.
+4. **`frente_a_real` vacío** (y `despues.resumen.corridas_medidas` en 0) se dibuja como «Sin corridas reales todavía», nunca como cero ni como error.
+5. **`avisos[]`** se muestran siempre, como notas cortas debajo de la tabla.
+6. El bloque no tiene botones que corran nada: calcular no gasta, y correr se hace desde la terminal.
+7. **«Después»**: la brecha se dibuja con signo alrededor de cero (arriba gastó más, abajo menos), con la franja de `zona_buena_pct`; dentro y fuera de la zona se distinguen también por luminosidad. El ajuste se muestra siempre: «×1,10 aplicado» o «Faltan N corridas».
