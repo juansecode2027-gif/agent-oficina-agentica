@@ -178,6 +178,8 @@ const faseDeRutaGeneral = (ruta: string): string | null =>
 
 // La zona Departamentos se pliega como una fase y guarda su estado con ellas
 const ZONA_DEPARTAMENTOS = 'departamentos';
+// La zona DASHBOARDS también se pliega, pero empieza abierta: solo se cierra si se guardó `false`
+const ZONA_DASHBOARDS = 'dashboards';
 
 const leerGrupos = (): { fases?: Record<string, boolean>; demo?: boolean } => {
   try {
@@ -220,7 +222,7 @@ export const AppSidebar: React.FC = () => {
   const [fasesAbiertas, setFasesAbiertas] = useState<Record<string, boolean>>(() => {
     const guardadas = leerGrupos().fases || {};
     const faseActiva = faseDeRutaGeneral(activeRoute);
-    return faseActiva ? { ...guardadas, [faseActiva]: true } : guardadas;
+    return faseActiva ? { ...guardadas, [faseActiva]: true, [ZONA_DASHBOARDS]: true } : guardadas;
   });
   const [demoOpen, setDemoOpen] = useState<boolean>(() => isDemoRoute || leerGrupos().demo === true);
 
@@ -236,6 +238,13 @@ export const AppSidebar: React.FC = () => {
     guardarGrupos(next, demoOpen);
   };
 
+  const dashboardsAbiertos = fasesAbiertas[ZONA_DASHBOARDS] !== false;
+  const toggleDashboards = () => {
+    const next = { ...fasesAbiertas, [ZONA_DASHBOARDS]: !dashboardsAbiertos };
+    setFasesAbiertas(next);
+    guardarGrupos(next, demoOpen);
+  };
+
   const toggleDemo = () => {
     setDemoOpen(!demoOpen);
     guardarGrupos(fasesAbiertas, !demoOpen);
@@ -247,6 +256,7 @@ export const AppSidebar: React.FC = () => {
     const faseActiva = faseDeRutaGeneral(activeRoute);
     const abrir: string[] = [];
     if (faseActiva && !fasesAbiertas[faseActiva]) abrir.push(faseActiva);
+    if (faseActiva && fasesAbiertas[ZONA_DASHBOARDS] === false) abrir.push(ZONA_DASHBOARDS);
     if (activeRoute === 'agentes' && departamento && !fasesAbiertas[ZONA_DEPARTAMENTOS]) abrir.push(ZONA_DEPARTAMENTOS);
     if (abrir.length > 0) {
       const next = { ...fasesAbiertas, ...Object.fromEntries(abrir.map((id) => [id, true])) };
@@ -376,6 +386,34 @@ export const AppSidebar: React.FC = () => {
       </div>
     ) : (
       <div className="mx-2 my-2 h-px bg-sidebar-border/60" aria-hidden="true" />
+    );
+
+  // Rótulo de zona plegable (DASHBOARDS, DEPARTAMENTOS): flecha, nombre y cantidad; en la barra plegada, una línea
+  const renderZonaPlegable = (texto: string, controla: string, abierta: boolean, alternar: () => void, cantidad: number) =>
+    sidebarOpen ? (
+      <button
+        type="button"
+        onClick={alternar}
+        aria-expanded={abierta}
+        aria-controls={controla}
+        className="w-full h-8 mt-3 flex items-center gap-2 px-2 rounded-md select-none cursor-pointer text-left transition-colors hover:bg-sidebar-accent focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-sidebar-ring"
+      >
+        <ChevronDown
+          className={cn(
+            'w-3.5 h-3.5 text-sidebar-foreground/70 shrink-0 transition-transform duration-200 motion-reduce:transition-none',
+            !abierta && '-rotate-90'
+          )}
+          aria-hidden="true"
+        />
+        <span className="flex-1 text-[11px] font-bold uppercase tracking-[0.12em] text-sidebar-foreground/70 truncate">
+          {texto}
+        </span>
+        <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded border border-sidebar-border text-sidebar-foreground/70 tabular-nums">
+          {cantidad}
+        </span>
+      </button>
+    ) : (
+      renderZoneLabel(texto)
     );
 
   // Ítem de navegación reutilizable con color de fase, barra activa de 3px e insignia opcional
@@ -927,8 +965,16 @@ export const AppSidebar: React.FC = () => {
             })}
           </nav>
 
-          {/* Zona DASHBOARDS: las mismas fases y colores que dentro de AI Engineering */}
-          {renderZoneLabel('Dashboards')}
+          {/* Zona DASHBOARDS: plegable (empieza abierta), con las mismas fases y colores que dentro de AI Engineering */}
+          {renderZonaPlegable(
+            'Dashboards',
+            'zona-dashboards',
+            dashboardsAbiertos,
+            toggleDashboards,
+            GENERAL_FASES.filter((f) => f.items.some((i) => !i.soloOficina || alcance === 'oficina-ai')).length
+          )}
+          {(dashboardsAbiertos || !sidebarOpen) && (
+          <div id="zona-dashboards">
           {GENERAL_FASES.map((fase) => {
             const items = fase.items.filter((i) => !i.soloOficina || alcance === 'oficina-ai');
             if (items.length === 0) return null;
@@ -993,6 +1039,8 @@ export const AppSidebar: React.FC = () => {
               </div>
             );
           })}
+          </div>
+          )}
 
           {/* Departamentos: todos, con su total de agentes. AI Engineering entra a su piso;
               los demás todavía no tienen piso y abren 1 · Agentes filtrado por ese departamento */}
@@ -1002,31 +1050,7 @@ export const AppSidebar: React.FC = () => {
             const deptosAbiertos = !!fasesAbiertas[ZONA_DEPARTAMENTOS];
             return (
               <>
-                {sidebarOpen ? (
-                  <button
-                    type="button"
-                    onClick={() => toggleFase(ZONA_DEPARTAMENTOS)}
-                    aria-expanded={deptosAbiertos}
-                    aria-controls="zona-departamentos"
-                    className="w-full h-8 mt-3 flex items-center gap-2 px-2 rounded-md select-none cursor-pointer text-left transition-colors hover:bg-sidebar-accent focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-sidebar-ring"
-                  >
-                    <ChevronDown
-                      className={cn(
-                        'w-3.5 h-3.5 text-sidebar-foreground/70 shrink-0 transition-transform duration-200 motion-reduce:transition-none',
-                        !deptosAbiertos && '-rotate-90'
-                      )}
-                      aria-hidden="true"
-                    />
-                    <span className="flex-1 text-[11px] font-bold uppercase tracking-[0.12em] text-sidebar-foreground/70 truncate">
-                      Departamentos
-                    </span>
-                    <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded border border-sidebar-border text-sidebar-foreground/70 tabular-nums">
-                      {deptosLista.length}
-                    </span>
-                  </button>
-                ) : (
-                  renderZoneLabel('Departamentos')
-                )}
+                {renderZonaPlegable('Departamentos', 'zona-departamentos', deptosAbiertos, () => toggleFase(ZONA_DEPARTAMENTOS), deptosLista.length)}
                 {(deptosAbiertos || !sidebarOpen) && (
           <nav id="zona-departamentos" className="space-y-0.5" aria-label="Departamentos">
             {deptosLista.map((d) => {
