@@ -4,6 +4,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useDashboardStore } from '../store/useDashboardStore';
+import { useRagNavStore, PestanaRag } from '../lib/ragNav';
 import { EmptyState } from '../components/common/EmptyState';
 import { ExplicacionIndicador, type Explicacion } from '../components/common/ExplicacionIndicador';
 import { cn } from '../lib/utils';
@@ -523,7 +524,16 @@ export const RagDocumentacionPage: React.FC<{ isAiEngMode?: boolean }> = ({ isAi
   const alcance = isAiEngMode ? 'ai-engineering' : 'oficina-ai';
   const [datos, setDatos] = useState<Datos | null>(null);
   const [cargando, setCargando] = useState(true);
-  const [pestana, setPestana] = useState<'indicadores' | 'tabla' | 'golden' | 'configuracion' | 'manual'>('indicadores');
+  const [pestana, setPestana] = useState<PestanaRag>(() => useRagNavStore.getState().pedida ?? 'indicadores');
+  // Pestaña pedida desde el menú «RAG · Buscador» (Indicadores, Golden set, Manual)
+  const pestanaPedida = useRagNavStore((st) => st.pedida);
+  const limpiarPedida = useRagNavStore((st) => st.limpiar);
+  useEffect(() => {
+    if (pestanaPedida) {
+      setPestana(pestanaPedida);
+      limpiarPedida();
+    }
+  }, [pestanaPedida]);
   const [gTema, setGTema] = useState('');
   const [gTipo, setGTipo] = useState('');
   const [gOrigen, setGOrigen] = useState('');

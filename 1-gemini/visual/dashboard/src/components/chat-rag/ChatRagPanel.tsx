@@ -194,6 +194,8 @@ const Tarjeta: React.FC<{ f: Fragmento }> = ({ f }) => {
 
 const Contenido: React.FC<{ cerrar: () => void }> = ({ cerrar }) => {
   const [pestana, setPestanaEstado] = useState<Pestana>(() => {
+    const pedida = useChatRagStore.getState().pestanaPedida;
+    if (pedida) return pedida;
     try {
       return localStorage.getItem(CLAVE_PESTANA) === 'obs' ? 'obs' : 'query';
     } catch {
@@ -204,6 +206,9 @@ const Contenido: React.FC<{ cerrar: () => void }> = ({ cerrar }) => {
   const [cargandoSalud, setCargandoSalud] = useState(false);
   const [errorSalud, setErrorSalud] = useState('');
   const pestanas = useRef<Record<Pestana, HTMLButtonElement | null>>({ query: null, obs: null });
+  // Si el menú pide una pestaña con el panel ya abierto, se cambia a ella
+  const pestanaPedida = useChatRagStore((st) => st.pestanaPedida);
+  const limpiarPedido = useChatRagStore((st) => st.limpiarPedido);
 
   const setPestana = (p: Pestana) => {
     setPestanaEstado(p);
@@ -211,6 +216,13 @@ const Contenido: React.FC<{ cerrar: () => void }> = ({ cerrar }) => {
       localStorage.setItem(CLAVE_PESTANA, p); // solo se recuerda la pestaña, nunca preguntas ni opiniones
     } catch {}
   };
+
+  useEffect(() => {
+    if (pestanaPedida) {
+      setPestana(pestanaPedida);
+      limpiarPedido();
+    }
+  }, [pestanaPedida]);
 
   const cargarSalud = useCallback(async () => {
     setCargandoSalud(true);

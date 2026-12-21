@@ -10,7 +10,7 @@ export const ChatRagButton: React.FC<{ expandido: boolean }> = ({ expandido }) =
     <div className="p-2 border-t border-sidebar-border">
       <button
         type="button"
-        onClick={abrir}
+        onClick={() => abrir()}
         title="Chat RAG · Retrieval-Augmented Generation"
         aria-label="Chat RAG, Retrieval-Augmented Generation"
         aria-expanded={abierto}
