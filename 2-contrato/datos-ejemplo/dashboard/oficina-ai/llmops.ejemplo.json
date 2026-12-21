@@ -7,7 +7,7 @@
   "id": "oficina-ai",
   "tipo": "oficina",
   "nombre": "Oficina Artificial Intelligence",
-  "departamento": "ai-engineering",
+  "departamento": null,
   "repo": null
  },
  "titulo": "LLM / LLMOps",

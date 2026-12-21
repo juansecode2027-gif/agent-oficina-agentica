@@ -453,6 +453,8 @@ En `alcances.json`, cada elemento de `rutas[]` trae `clase`: `general` · `filtr
 | 3 | Repetir 1 y 2 con los demás filtrables; pasar a la barra general los que hoy solo están en modo AI Engineering | Claude, con prompts para Gemini |
 | 4 | Retirar el modo AI Engineering y su carpeta | Claude, con visto bueno de Juanse |
 
+**Avance:** la fase 1 se hizo en **4 · LLMOps** (2026-12-21). El selector es `SelectorDepartamento`. Las rutas que ya usan el filtro están en `src/lib/filtroDepartamento.ts`; esas rutas ya no entran al modo AI Engineering. Los datos se leen con `fetchSectionDataDepartamento`. Hay un ejemplo `oficina-ai/llmops--ai-engineering`, y el total `llmops` lleva `alcance.departamento: null`. El prompt para Gemini es `2-contrato/prompts-gemini/gemini-filtro-departamento.md`.
+
 ### Reglas
 
 - **Los indicadores y sus letreros (§16, A116) son los mismos en todos los departamentos**: si cambia una definición, cambia para todos. Así se pueden comparar.

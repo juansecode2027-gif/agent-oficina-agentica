@@ -324,6 +324,49 @@ export async function fetchSectionData<T = any>(
   return null;
 }
 
+export type ResultadoDepartamento<T> =
+  | { tipo: 'datos'; payload: SectionPayload<T> }
+  | { tipo: 'sin-datos'; departamento: string }
+  | { tipo: 'error' };
+
+/**
+ * Carga una sección filtrada por departamento (contrato §18, A115).
+ * Sin departamento: el total, como siempre.
+ * Con departamento: `<ruta>--<departamento>.json`, real y luego ejemplo.
+ * Si no existe, «sin datos todavía»: nunca el total ni otro departamento.
+ */
+export async function fetchSectionDataDepartamento<T = any>(
+  alcanceId: string,
+  rutaId: string,
+  repoId: string | null,
+  departamentoId: string | null
+): Promise<ResultadoDepartamento<T>> {
+  if (!departamentoId) {
+    const total = await fetchSectionData<T>(alcanceId, rutaId, repoId);
+    return total ? { tipo: 'datos', payload: total } : { tipo: 'error' };
+  }
+
+  let folder = alcanceId;
+  if (alcanceId === 'proyectos') {
+    folder = repoId && repoId !== 'todos' ? `proyectos--${repoId}` : 'proyectos';
+  }
+  const archivo = `${rutaId}--${departamentoId}`;
+
+  const forceEjemplo =
+    typeof window !== 'undefined' &&
+    (new URLSearchParams(window.location.search).get('fuente') === 'ejemplo' ||
+      new URLSearchParams(window.location.search).get('ejemplo') === 'true');
+
+  if (!forceEjemplo) {
+    const real = await fetchStrictJson<SectionPayload<T>>(`/__dashboard/real/${folder}/${archivo}.json`);
+    if (real) return { tipo: 'datos', payload: { ...real, fuente: 'real' } };
+  }
+  const ejemplo = await fetchStrictJson<SectionPayload<T>>(`/__dashboard/ejemplo/${folder}/${archivo}.json`);
+  if (ejemplo) return { tipo: 'datos', payload: { ...ejemplo, fuente: 'ejemplo' } };
+
+  return { tipo: 'sin-datos', departamento: departamentoId };
+}
+
 /**
  * Carga un archivo del alcance `ai-engineering` siguiendo la cascada:
  * 1. Real (`3-claude/memoria/feed/dashboard/ai-engineering/<file>.json`)

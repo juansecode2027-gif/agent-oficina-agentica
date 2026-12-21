@@ -10,10 +10,11 @@ import {
 } from 'lucide-react';
 import { useDashboardStore } from '../store/useDashboardStore';
 import {
-  fetchSectionData,
-  SectionPayload,
+  fetchSectionDataDepartamento,
+  ResultadoDepartamento,
   formatValue,
 } from '../lib/DashboardDataSource';
+import { SelectorDepartamento } from '../components/common/SelectorDepartamento';
 import { SectionHeader } from '../components/common/SectionHeader';
 import { SectionPillsNav } from '../components/common/SectionPillsNav';
 import { EmptyState } from '../components/common/EmptyState';
@@ -60,17 +61,17 @@ interface BloquesLLMOps {
 }
 
 export const LlmopsPage: React.FC = () => {
-  const { alcance, repo, setActiveRoute } = useDashboardStore();
-  const [data, setData] = useState<SectionPayload<BloquesLLMOps> | null>(null);
+  const { alcance, repo, departamento, setActiveRoute } = useDashboardStore();
+  const [resultado, setResultado] = useState<ResultadoDepartamento<BloquesLLMOps> | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     let isMounted = true;
     setLoading(true);
 
-    fetchSectionData<BloquesLLMOps>(alcance, 'llmops', repo).then((res) => {
+    fetchSectionDataDepartamento<BloquesLLMOps>(alcance, 'llmops', repo, departamento).then((res) => {
       if (isMounted) {
-        setData(res);
+        setResultado(res);
         setLoading(false);
       }
     });
@@ -78,7 +79,7 @@ export const LlmopsPage: React.FC = () => {
     return () => {
       isMounted = false;
     };
-  }, [alcance, repo]);
+  }, [alcance, repo, departamento]);
 
   if (loading) {
     return (
@@ -89,9 +90,37 @@ export const LlmopsPage: React.FC = () => {
     );
   }
 
-  if (!data) {
+  const volver = (
+    <div className="flex items-center justify-between">
+      <button
+        onClick={() => setActiveRoute('inicio')}
+        className="flex items-center gap-1.5 text-xs text-text-muted hover:text-text transition cursor-pointer"
+      >
+        <ArrowLeft className="w-3.5 h-3.5" />
+        <span>Volver a Inicio</span>
+      </button>
+    </div>
+  );
+
+  // Departamento sin datos: se dice así, nunca se muestra el total (§18).
+  if (resultado?.tipo === 'sin-datos') {
     return (
       <div className="space-y-6">
+        {volver}
+        <SelectorDepartamento />
+        <EmptyState
+          titulo="Sin datos todavía"
+          mensaje="Este departamento aún no tiene corridas con modelos, router ni trazas. Cuando las tenga, LLMOps las mostrará aquí con los mismos indicadores que el total."
+        />
+      </div>
+    );
+  }
+
+  if (resultado?.tipo !== 'datos') {
+    return (
+      <div className="space-y-6">
+        {volver}
+        <SelectorDepartamento />
         <EmptyState
           titulo="Error al cargar LLMOps"
           mensaje="No se pudieron obtener las métricas de LLMOps para este alcance."
@@ -100,20 +129,16 @@ export const LlmopsPage: React.FC = () => {
     );
   }
 
+  const data = resultado.payload;
   const { modelos = [], router, latencia = [], checklist = [] } = data.bloques || {};
 
   return (
     <div className="space-y-8">
       {/* Botón de regreso a Inicio */}
-      <div className="flex items-center justify-between">
-        <button
-          onClick={() => setActiveRoute('inicio')}
-          className="flex items-center gap-1.5 text-xs text-text-muted hover:text-text transition cursor-pointer"
-        >
-          <ArrowLeft className="w-3.5 h-3.5" />
-          <span>Volver a Inicio</span>
-        </button>
-      </div>
+      {volver}
+
+      {/* Filtro de departamento (A115) */}
+      <SelectorDepartamento />
 
       {/* Encabezado y KPIs */}
       <SectionHeader

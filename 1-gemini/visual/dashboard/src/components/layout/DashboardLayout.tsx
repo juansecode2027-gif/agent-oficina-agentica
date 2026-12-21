@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import { useDashboardStore } from '../../store/useDashboardStore';
+import { rutaConFiltroDepartamento } from '../../lib/filtroDepartamento';
 import { AppSidebar } from './AppSidebar';
 import { AppHeader } from './AppHeader';
 import { CommandPalette } from './CommandPalette';
@@ -37,7 +38,11 @@ import { cn } from '../../lib/utils';
 
 export const DashboardLayout: React.FC = () => {
   const { activeRoute, theme, modo, departamento, loadAlcances } = useDashboardStore();
-  const isAiEngMode = departamento === 'ai-engineering' && activeRoute !== 'buenas-practicas';
+  // Las rutas con filtro de departamento (A115) ya no cambian al modo AI Engineering.
+  const isAiEngMode =
+    departamento === 'ai-engineering' &&
+    activeRoute !== 'buenas-practicas' &&
+    !rutaConFiltroDepartamento(activeRoute);
   const chatAbierto = useChatRagStore((s) => s.abierto);
 
   useEffect(() => {
