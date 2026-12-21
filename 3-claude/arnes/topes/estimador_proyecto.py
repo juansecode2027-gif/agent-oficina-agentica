@@ -14,6 +14,16 @@ Tokens por paso: los del historial de corridas reales (mediana por agente) cuand
 (`memoria/panel/mediciones-fabrica.json`), que son pasos triviales: el típico saldrá bajo hasta que haya corridas reales.
 Los dólares son una referencia para comparar (con el plan no se paga por token), igual que en `estimador_gasto.py`.
 
+El pronóstico que aprende («Después», A114):
+  1. Al lanzar, el lanzador guarda en la traza el pronóstico de los tres tamaños (`pronostico_para_corrida`), con el número
+     SIN ajustar y el factor que se le aplicó. Queda en el historial de la corrida: después no se puede «acomodar».
+  2. Al cerrar, `medir_pronosticos` compara lo real con lo pronosticado para el tamaño que midió el Líder (o el mediano):
+     brecha en % contra el típico y si cayó entre el mínimo y el máximo.
+  3. Con 5 corridas medidas o más de una orquestación, `factor_de_ajuste` corrige su mínimo y su típico:
+     factor = mediana de (real ÷ típico SIN ajustar) de las últimas 5, entre ×0,5 y ×2. Se compara contra el número sin
+     ajustar para que los factores no se acumulen; se usan solo las últimas 5 porque la base también aprende del historial.
+     El máximo no se ajusta: sale de los topes por llamada y del freno, no de lo que se suele gastar.
+
 Uso (desde la raíz del repositorio):
     python -I 3-claude/arnes/topes/estimador_proyecto.py --ruta recepcion-triaje,backend-apis,devops-cloud
     python -I 3-claude/arnes/topes/estimador_proyecto.py --ruta ai-engineering --tamano pequeno
@@ -36,6 +46,12 @@ import nombres  # noqa: E402
 
 TAMANOS = ("pequeno", "mediano", "grande")
 ESCENARIOS = ("minimo", "tipico", "maximo")
+TAMANO_POR_DEFECTO = "mediano"
+VERSION_PRONOSTICO = 1
+MIN_CORRIDAS_AJUSTE = 5      # antes de esto, el ajuste perseguiría la suerte de una o dos corridas
+VENTANA_AJUSTE = 5           # solo las últimas: la base también aprende y las viejas se compararon con otra base
+FACTOR_MIN, FACTOR_MAX = 0.5, 2.0
+ZONA_BUENA_PCT = 15          # una brecha de ±15 % contra el típico se considera acertada
 
 
 # ---------------------------------------------------------------- datos
@@ -187,10 +203,54 @@ def opcionales_para(grafo: dict, escenario: str, tamano: str, raiz: Path = RAIZ_
     return set(opcionales if n is None else opcionales[:n])
 
 
+# ---------------------------------------------------------------- después: lo pronosticado frente a lo real (A114)
+def tamano_de_corrida(corrida: dict) -> str:
+    """El tamaño con que se compara una corrida: el que midió el Líder; si no lo midió, el del pronóstico por defecto."""
+    t = (corrida.get("router") or {}).get("tamano")
+    return t if t in TAMANOS else (corrida.get("pronostico") or {}).get("tamano_por_defecto") or TAMANO_POR_DEFECTO
+
+
+def medir_pronosticos(corridas: list[dict], orquestacion: str) -> list[dict]:
+    """Cada corrida cerrada (no de prueba) de esa orquestación que guardó su pronóstico, comparada con lo que gastó.
+    De la más vieja a la más reciente."""
+    medidas = []
+    for c in corridas:
+        p = c.get("pronostico")
+        if not p or not c.get("cerrada") or c.get("prueba") or c.get("orquestacion") != orquestacion:
+            continue
+        tam = tamano_de_corrida(c)
+        pt = (p.get("por_tamano") or {}).get(tam) or {}
+        real = c.get("tokens")
+        if not pt.get("tipico") or not real:
+            continue
+        minimo, maximo = pt.get("minimo") or 0, pt.get("maximo")
+        medidas.append({"corrida": c.get("corrida"), "inicio": c.get("inicio"), "tamano": tam,
+                        "minimo": pt.get("minimo"), "tipico": pt["tipico"], "maximo": maximo,
+                        "tipico_sin_ajuste": pt.get("tipico_sin_ajuste") or pt["tipico"], "factor": p.get("factor", 1.0),
+                        "real": real, "desvio_pct": round((real / pt["tipico"] - 1) * 100, 1),
+                        "dentro_del_rango": minimo <= real and (maximo is None or real <= maximo)})
+    return sorted(medidas, key=lambda m: m["inicio"] or "")
+
+
+def factor_de_ajuste(medidas: list[dict]) -> dict:
+    """Cuánto corregir el mínimo y el típico de una orquestación. Neutro (×1) hasta tener MIN_CORRIDAS_AJUSTE corridas medidas."""
+    n = len(medidas)
+    if n < MIN_CORRIDAS_AJUSTE:
+        return {"factor": 1.0, "activo": False, "corridas": n, "faltan": MIN_CORRIDAS_AJUSTE - n, "limitado": False,
+                "motivo": f"faltan {MIN_CORRIDAS_AJUSTE - n} corrida(s) medida(s) para ajustar"}
+    crudo = _mediana([m["real"] / m["tipico_sin_ajuste"] for m in medidas[-VENTANA_AJUSTE:]])
+    factor = round(min(max(crudo, FACTOR_MIN), FACTOR_MAX), 2)
+    limitado = not FACTOR_MIN <= crudo <= FACTOR_MAX
+    return {"factor": factor, "activo": True, "corridas": n, "faltan": 0, "limitado": limitado,
+            "motivo": f"mediana de real ÷ pronóstico en las últimas {min(n, VENTANA_AJUSTE)} corridas"
+                      + (f" (daba ×{crudo:.2f}; se limita entre ×{FACTOR_MIN} y ×{FACTOR_MAX})" if limitado else "")}
+
+
 # ---------------------------------------------------------------- estimación
 def estimar_orquestacion(grafo: dict, perfiles: dict, tamano: str = "mediano", reintentos: int = 0, raiz: Path = RAIZ_CLAUDE,
-                         historial: Path | None = None) -> dict:
-    """Mínimo, típico y máximo de una orquestación, en tokens (y dólares de referencia cuando hay con qué)."""
+                         historial: Path | None = None, ajustar: bool = True) -> dict:
+    """Mínimo, típico y máximo de una orquestación, en tokens (y dólares de referencia cuando hay con qué).
+    Con `ajustar`, el mínimo y el típico llevan el factor que sale de comparar pronósticos y corridas reales (A114)."""
     if tamano not in TAMANOS:
         raise ValueError(f"tamaño desconocido: {tamano} (usa {', '.join(TAMANOS)})")
     if reintentos < 0:
@@ -237,8 +297,31 @@ def estimar_orquestacion(grafo: dict, perfiles: dict, tamano: str = "mediano", r
     reales = [c for c in corridas if c.get("orquestacion") in (None, grafo["id"]) and c.get("cerrada")]
     out["base"] = (f"mediana de {len(corridas)} corridas reales" if medidos else
                    f"prueba de humo del {base['fecha']} ({base['pasos_medidos']} pasos triviales): el típico saldrá bajo")
+    out["base_fuente"] = "historial" if medidos else "prueba-de-humo"
     out["real"] = {"corridas": len(reales), "tokens_mediana": _mediana([c.get("tokens") for c in reales])} if reales else None
+    medidas = medir_pronosticos(corridas, grafo["id"])
+    ajuste = factor_de_ajuste(medidas)
+    out["medidas"], out["ajuste"] = medidas, ajuste
+    f = ajuste["factor"] if ajustar else 1.0
+    for esc in ("minimo", "tipico"):   # el máximo sale de los topes, no de lo que se suele gastar: no se ajusta
+        e = out[esc]
+        e["tokens_sin_ajuste"] = e["tokens"]
+        if f != 1.0 and e["tokens"] is not None:
+            e["tokens"] = round(e["tokens"] * f)
+            e["usd"] = round(e["usd"] * f, 2) if e["usd"] is not None else None
     return out
+
+
+def pronostico_para_corrida(grafo: dict, perfiles: dict, raiz: Path = RAIZ_CLAUDE, historial: Path | None = None) -> dict:
+    """Lo que se guarda en la traza al lanzar (A114): el pronóstico de los tres tamaños, porque el tamaño lo mide el Líder
+    después. Lleva el número sin ajustar y el factor para que comparar después no dependa de ajustes anteriores."""
+    por, ultimo = {}, None
+    for t in TAMANOS:
+        e = ultimo = estimar_orquestacion(grafo, perfiles, t, raiz=raiz, historial=historial)
+        por[t] = {"minimo": e["minimo"]["tokens"], "tipico": e["tipico"]["tokens"], "maximo": e["maximo"]["tokens_con_freno"],
+                  "minimo_sin_ajuste": e["minimo"]["tokens_sin_ajuste"], "tipico_sin_ajuste": e["tipico"]["tokens_sin_ajuste"]}
+    return {"version": VERSION_PRONOSTICO, "orquestacion": grafo["id"], "tamano_por_defecto": TAMANO_POR_DEFECTO,
+            "por_tamano": por, "factor": ultimo["ajuste"]["factor"], "base": ultimo["base_fuente"]}
 
 
 def estimar_ruta(ruta: list[str], tamano: str = "mediano", reintentos: int = 0, raiz: Path = RAIZ_CLAUDE, historial: Path | None = None) -> dict:
@@ -289,6 +372,8 @@ def texto(est: dict) -> str:
         lineas.append(f"  · {f['orquestacion']}: {detalle}. Base: {f['base']}.")
         if f["real"]:
             lineas.append(f"    Real hasta hoy: mediana {miles(f['real']['tokens_mediana'])} tokens en {f['real']['corridas']} corrida(s).")
+        if f.get("ajuste", {}).get("activo"):
+            lineas.append(f"    Ajustado ×{f['ajuste']['factor']:.2f} en mínimo y típico: {f['ajuste']['motivo']}.".replace(".", ",", 1))
     lineas += ["", est["nota"], "Los dólares son una referencia para comparar: con el plan no se paga por token."]
     return "\n".join(lineas)
 

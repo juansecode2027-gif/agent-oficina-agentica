@@ -464,5 +464,30 @@ class EstimadoAntesDeCorrer(unittest.TestCase):
             self.assertEqual(cf.confirmar_gasto(lambda _: r), esperado, r)
 
 
+class PronosticoGuardado(unittest.TestCase):
+    """A114: el pronóstico queda en la traza antes de correr, y si no se puede calcular la corrida sigue."""
+
+    class Trazas:
+        def __init__(self):
+            self.eventos = []
+
+        def emitir(self, tipo, **campos):
+            self.eventos.append({"tipo": tipo, **campos})
+
+    def test_queda_en_la_traza_con_los_tres_tamanos(self):
+        g = cargar_grafo(cf.RAIZ_CLAUDE / "arnes" / "grafo" / "backend-apis.json")
+        t = self.Trazas()
+        p = cf.guardar_pronostico(t, g, cargar_perfiles(cf.RAIZ_CLAUDE / "departamentos" / "backend-apis" / "agentes"), lambda *_: None)
+        self.assertEqual(t.eventos[0]["tipo"], "pronostico")
+        self.assertEqual(set(t.eventos[0]["por_tamano"]), {"pequeno", "mediano", "grande"})
+        self.assertEqual(p["orquestacion"], "backend-apis")
+
+    def test_si_no_se_puede_calcular_avisa_y_no_frena(self):
+        t, lineas = self.Trazas(), []
+        self.assertIsNone(cf.guardar_pronostico(t, {"id": "x", "piso": "x", "pasos": [{"id": "a", "agente": "nadie"}]}, {}, lineas.append))
+        self.assertEqual(t.eventos, [])
+        self.assertIn("No se pudo guardar el pronóstico", lineas[0])
+
+
 if __name__ == "__main__":
     unittest.main()
