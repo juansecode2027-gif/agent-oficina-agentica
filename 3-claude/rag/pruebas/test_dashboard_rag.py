@@ -40,6 +40,22 @@ class Indicadores(unittest.TestCase):
 
 
 class Tabla(unittest.TestCase):
+    def test_cada_indicador_lleva_su_explicacion_y_el_que_falta_queda_vacio(self):
+        filas, _ = d.leer_indicadores(CHECKLIST)
+        d.explicar(filas)
+        por_n = {f["n"]: f["explicacion"] for f in filas}
+        self.assertEqual(set(por_n[1]), set(d.CAMPOS_EXPLICACION))
+        self.assertIsNone(por_n[99])  # no está en el glosario: no se inventa
+
+    def test_el_glosario_explica_todos_los_indicadores_del_checklist_vigente(self):
+        chk = d.checklist_vigente()
+        if chk is None:
+            self.skipTest("no hay checklist vigente")
+        filas, _ = d.leer_indicadores(chk.read_text(encoding="utf-8"))
+        d.explicar(filas)
+        sin = [f["n"] for f in filas if not f["explicacion"] or not all(f["explicacion"][c].strip() for c in d.CAMPOS_EXPLICACION)]
+        self.assertEqual(sin, [], "indicadores sin explicación completa en glosario-indicadores-rag.json")
+
     def test_una_fila_por_pregunta_y_el_veredicto_sale_del_codigo(self):
         con = [({"id": "q01", "pregunta": "a", "categoria": "regla", "fuentes": [{"archivo": "A.md", "contiene": "x"}]}, {"acierta": True, "citas": ["A.md#1"]}, False),
                ({"id": "q02", "pregunta": "b", "categoria": "decision", "fuentes": [{"archivo": "B.md", "contiene": "y"}]}, {"acierta": False, "citas": []}, True)]

@@ -348,7 +348,8 @@ Muestra en números cómo va el RAG de la oficina (tipo Documentos): sus 44 indi
 ### `bloques`
 - `resumen_estados`: cuántos indicadores hay en cada estado.
 - `familias[8]`: `{id, nombre}` en orden de construcción.
-- `indicadores[44]`: `{n, familia, indicador, meta, prioridad, estado, etiqueta, adelantado, detalle}`. `estado`: `cumplido` · `pendiente` · `puede-esperar` · `antes-de-cliente` · `no-aplica`. `n` es el número del Dashboard RAG v2.2.
+- `indicadores[44]`: `{n, familia, indicador, meta, prioridad, estado, etiqueta, adelantado, detalle, explicacion}`. `estado`: `cumplido` · `pendiente` · `puede-esperar` · `antes-de-cliente` · `no-aplica`. `n` es el número del Dashboard RAG v2.2.
+- `explicacion` (A116): `{termino, simple, para_que, por_que, mejora}` o `null`. Es el letrero que se muestra al pasar el mouse (o al enfocar con el teclado) sobre el nombre del indicador, para quien empieza en el campo: la palabra técnica, qué es en palabras simples, para qué sirve, por qué importa y qué se puede mejorar con él. Los textos viven en `3-claude/rag/glosario-indicadores-rag.json`; si es `null`, no se muestra letrero. Se pinta como texto, nunca como HTML.
 - `tabla`: `{columnas[], filas[], filtros{}}`. Cada fila tiene las columnas de la tabla de calificación del Dashboard RAG v2.2: `n_orden, fase_del_pipeline, id_caso, pregunta, origen, estrato, campo, tipo_de_campo, tipo_de_calificador (codigo|juez|humano), variante, respuesta_esperada, chunk_esperado, chunks_recuperados, version_indice, respuesta_modelo, veredicto_codigo, veredicto_juez, explicacion_juez, muestra_de_control, coinciden, revision_humana, nota_humana, veredicto_final (correcto|incorrecto|null), donde_fallo (busqueda|datos|respuesta|null), alimenta`.
 - `golden` (opcional; los datos de ejemplo no lo traen): el examen sin resultados, pestaña «Golden set». `{resumen{con_respuesta, sin_respuesta, del_chat, reales_de_juanse (null: no está marcado), meta_con_fuente, meta_reales}, filas[{id, pregunta, tema, origen (examen|chat), tipo (con respuesta|sin respuesta), fuentes[]}]}`.
 - Las fases que aún no se miden (7 generación, 8 juez LLM, 10 revisión humana) llegan como filas de `tabla` con `veredicto_final: null` y `estrato: "sin medir"`.
@@ -397,3 +398,63 @@ Va **debajo** de «Antes de correr», con el título «Después · ¿qué tan bi
 5. **`avisos[]`** se muestran siempre, como notas cortas debajo de la tabla.
 6. El bloque no tiene botones que corran nada: calcular no gasta, y correr se hace desde la terminal.
 7. **«Después»**: la brecha se dibuja con signo alrededor de cero (arriba gastó más, abajo menos), con la franja de `zona_buena_pct`; dentro y fuera de la zona se distinguen también por luminosidad. El ajuste se muestra siempre: «×1,10 aplicado» o «Faltan N corridas».
+
+## 18. Un dashboard por tema, con filtro de departamento (ampliación del 2026-12-21, decisión A115)
+
+**Idea:** cada tema tiene **un solo dashboard**. El departamento es un **filtro dentro** de ese dashboard, no un dashboard ni un modo aparte. **AI Engineering es un departamento más** del filtro, igual que Frontend, Backend, Datos, Recepción, Marketing digital o DevOps. Es la misma regla que el §2 ya fija para los alcances («las secciones son las mismas; cambia solo el dato»), aplicada a los departamentos, y generaliza lo que el §14 ya hace con Loops.
+
+### Tres clases de dashboard
+
+| Clase | Qué hace el filtro | Dashboards |
+|---|---|---|
+| **General** | No hay filtro: mide algo que es de toda la oficina | 7 Claude Enterprise · 9 Archivador · 10 Decisiones* · 11 Tablero* · 12 Pipeline CI/CD · 19 Buenas prácticas LLMOps |
+| **Filtrable** | «Todos» suma la oficina; cada departamento ve lo suyo con los mismos indicadores | 1 Agentes · 2 Loops · 3 Arnés · 4 LLM y LLMOps · 5 Evals · 6 Costos · 8 Panel de agentes · 13 Memoria y Evals · 14 Versiones* · 15 Trazas y alertas · 16 Avance · 17 Calidad contra costo · 18 Eficiencia · 20 AgentOps |
+| **Propio** | Mide un producto o proceso de un solo departamento; el filtro queda fijo en su dueño | 21 RAG Documentación (AI Engineering) |
+
+\* Por confirmar con Juanse; cambiar de clase no rompe nada, porque solo cambia si se muestra el filtro.
+
+En `alcances.json`, cada elemento de `rutas[]` trae `clase`: `general` · `filtrable` · `propio`, y los propios traen `departamento_dueno` (id). El dashboard no escribe la clase a mano.
+
+### Archivos
+
+| Qué | Real | Ejemplo |
+|---|---|---|
+| Todos los departamentos | `<alcance>/<ruta>.json` (como hoy) | `<alcance>/<ruta>.ejemplo.json` |
+| Un departamento | `<alcance>/<ruta>--<departamento>.json` | `<alcance>/<ruta>--<departamento>.ejemplo.json` |
+
+- Mismo formato que el total (§6); cambia `alcance.departamento`, que trae el id del departamento (en el total es `null`).
+- Vale igual para `proyectos` y `proyectos--<repo>`: en un repositorio, el filtro muestra lo que hizo cada piso en él.
+- `loops--<departamento>.json` (§14) ya sigue esta forma. `oficina-ai/loops.json` sigue siendo el de AI Engineering hasta la fase 3, cuando pasa a ser el total.
+
+### Cómo se elige
+
+1. **Dirección:** el parámetro `departamento=<id>` del §4 es el único que guarda el filtro. Sin parámetro, «Todos». El parámetro `dep` se retira: la dirección siempre basta para volver a la misma vista.
+2. **Orden de búsqueda:** real del departamento → ejemplo del departamento → «sin datos todavía» para ese departamento. **Nunca** se muestra el total ni otro departamento en su lugar.
+3. **Encabezado visible:** cada dashboard filtrable dice arriba en qué vista está: «Vista: todos los departamentos» o «Vista: AI Engineering y LLMOps».
+4. **Generales:** no muestran el selector; si la dirección trae `departamento`, se ignora y se ve el total.
+5. **Propios:** el selector aparece fijo en su dueño, para que se entienda de quién es.
+6. **Lista de departamentos:** sale de `alcances.json` (`departamentos[]`). Uno con `activo: false` aparece en el selector con la nota «sin datos todavía».
+7. **Agentes:** su filtro de departamentos de la tabla pasa a ser este filtro del dashboard; no hay dos filtros de departamento en la misma pantalla.
+
+### El modo AI Engineering se retira
+
+- Hoy existe un dashboard paralelo para AI Engineering (barra lateral propia, carpeta `ai-engineering/`, página genérica). Con este cambio deja de ser un modo: hay **una sola barra lateral**, y «Departamentos → AI Engineering» solo pone `departamento=ai-engineering` en el dashboard donde se está.
+- Los dashboards que hoy solo viven en ese modo (8, 9, 10, 11, 13 al 18) pasan a la barra general, en su fase.
+- Lo que esas pantallas tengan de propio y valga la pena (por ejemplo, «Pruebas que tocan al piso» del 12) se conserva como una sección del dashboard general.
+- La carpeta `ai-engineering/` y la página genérica se borran **solo al final** (fase 4), cuando cada ruta tenga su reemplazo en `oficina-ai/<ruta>--ai-engineering.json`.
+
+### Fases (de a un dashboard; cada fase deja todo funcionando)
+
+| Fase | Qué | Quién |
+|---|---|---|
+| 0 | Esta sección y la decisión A115 | Claude |
+| 1 | Selector de departamento reutilizable + encabezado «Vista: …», probado en un dashboard filtrable | Claude (excepción de zona) y prompt para que Gemini lo pula |
+| 2 | Los generadores escriben el total y cada departamento de ese dashboard | Claude |
+| 3 | Repetir 1 y 2 con los demás filtrables; pasar a la barra general los que hoy solo están en modo AI Engineering | Claude, con prompts para Gemini |
+| 4 | Retirar el modo AI Engineering y su carpeta | Claude, con visto bueno de Juanse |
+
+### Reglas
+
+- **Los indicadores y sus letreros (§16, A116) son los mismos en todos los departamentos**: si cambia una definición, cambia para todos. Así se pueden comparar.
+- **El total no se inventa:** se suma o se recalcula con los mismos datos de cada departamento. Si algún departamento no tiene datos, el total lo dice: «con datos de 1 de 8 departamentos».
+- Privacidad igual que el §9.
