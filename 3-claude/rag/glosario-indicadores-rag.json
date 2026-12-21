@@ -88,14 +88,14 @@
     },
     "22": {
       "termino": "Chunking con solapamiento (overlap)",
-      "simple": "Partir cada documento en trozos (chunks) de tamaño parecido, repitiendo un poco del final de un trozo al inicio del siguiente para no cortar ideas.",
-      "para_que": "Que cada trozo tenga una idea completa que se pueda encontrar y citar.",
-      "por_que": "Trozos muy grandes mezclan temas; trozos muy chicos pierden el contexto.",
+      "simple": "Partir cada documento en fragmentos (chunks) de tamaño parecido, repitiendo un poco del final de un fragmento al inicio del siguiente (solapamiento u overlap) para no cortar ideas.",
+      "para_que": "Que cada fragmento tenga una idea completa que se pueda encontrar y citar.",
+      "por_que": "Fragmentos muy grandes mezclan temas; fragmentos muy chicos pierden el contexto.",
       "mejora": "Búsquedas más precisas y respuestas con el contexto completo."
     },
     "23": {
-      "termino": "Metadata por chunk",
-      "simple": "Etiquetas en cada trozo: de qué documento viene, página, sección, fecha y quién puede verlo.",
+      "termino": "Metadata por fragmento (chunk)",
+      "simple": "Etiquetas en cada fragmento (chunk): de qué documento viene, página, sección, fecha y quién puede verlo.",
       "para_que": "Citar la fuente exacta y filtrar por fecha o por permisos.",
       "por_que": "Sin etiquetas no hay citas verificables ni control de acceso.",
       "mejora": "Citas precisas, filtros y seguridad."
@@ -109,9 +109,9 @@
     },
     "28": {
       "termino": "Indexación vectorial + léxica (full-text)",
-      "simple": "Guardar los trozos en dos índices: uno por significado (vectorial) y otro por palabras exactas (léxico o full-text).",
+      "simple": "Guardar los fragmentos (chunks) en dos índices: uno por significado (vectorial) y otro por palabras exactas (léxico o full-text).",
       "para_que": "Que la búsqueda sea rápida y cubra las dos formas de buscar.",
-      "por_que": "Un trozo sin indexar es invisible para el buscador.",
+      "por_que": "Un fragmento sin indexar es invisible para el buscador.",
       "mejora": "Velocidad y cobertura de todos los documentos."
     },
     "29": {
@@ -123,7 +123,7 @@
     },
     "31": {
       "termino": "Vector search (top-k) y Recall@20",
-      "simple": "Buscar los k trozos más parecidos a la pregunta. El Recall@20 cuenta en cuántas preguntas la fuente correcta aparece entre los primeros 20.",
+      "simple": "Buscar los k fragmentos (chunks) más parecidos a la pregunta. El Recall@20 cuenta en qué porcentaje de las preguntas el fragmento correcto está entre los primeros 20. En el Manual de uso del dashboard la misma medida aparece como hit rate@k. Si una pregunta tiene varias fuentes correctas, basta con que aparezca una (eso es, en rigor, el hit rate).",
       "para_que": "Asegurar que la fuente correcta al menos esté entre los candidatos.",
       "por_que": "Si la fuente no está entre los candidatos, ningún paso posterior la puede rescatar.",
       "mejora": "La base de todo el acierto del buscador."
@@ -144,7 +144,7 @@
     },
     "38": {
       "termino": "Query rewriting (reescritura de la pregunta)",
-      "simple": "Reescribir la pregunta para que se busque mejor, o pedir una aclaración si es ambigua.",
+      "simple": "Reescribir la pregunta antes de buscar (por ejemplo, completarla o decirla con las palabras de los documentos) para que encuentre mejor la fuente. Se mide si el recall sube frente a buscar con la pregunta original.",
       "para_que": "Que preguntas cortas o confusas igual encuentren la fuente.",
       "por_que": "La gente pregunta distinto a como están escritos los documentos.",
       "mejora": "Acierto en preguntas mal formuladas o ambiguas."
@@ -154,7 +154,7 @@
       "simple": "Un segundo modelo que vuelve a ordenar los candidatos, leyendo la pregunta y cada texto juntos, para subir los más útiles al principio.",
       "para_que": "Que la fuente correcta quede entre los primeros resultados y no en el puesto 15.",
       "por_que": "El modelo que redacta solo lee los primeros resultados: si la fuente queda abajo, no la usa.",
-      "mejora": "Más aciertos en los primeros puestos (Recall@5)."
+      "mejora": "Más aciertos en los primeros puestos (Recall@5, que en el Manual aparece como hit rate@5)."
     },
     "43": {
       "termino": "Prompt del sistema (system prompt)",
@@ -172,7 +172,7 @@
     },
     "45": {
       "termino": "Refusal con umbral (rechazo o «no sé»)",
-      "simple": "Si los documentos no tienen la respuesta, el buscador dice «no sé» en vez de inventar. Un umbral de parecido decide cuándo.",
+      "simple": "Si los documentos no tienen la respuesta, el buscador dice «no sé» en vez de inventar. Lo decide un umbral: si el fragmento más parecido no alcanza la nota mínima, se rechaza. En este proyecto también hay guardias que dicen «no sé» cuando se piden secretos (contraseñas, claves) o datos en vivo.",
       "para_que": "Evitar respuestas inventadas cuando no hay información.",
       "por_que": "Un «no sé» honesto es mejor que una respuesta segura y falsa.",
       "mejora": "Menos alucinaciones; y cada «no sé» muestra qué documento falta."
@@ -220,15 +220,15 @@
       "mejora": "Trazabilidad y cumplimiento."
     },
     "62": {
-      "termino": "Recall@5 (recall de recuperación)",
-      "simple": "En cuántas preguntas del examen la fuente correcta aparece entre los 5 primeros resultados (meta: 85 %).",
+      "termino": "Recall@5 (recall de recuperación; en el Manual, hit rate@5)",
+      "simple": "En qué porcentaje de las preguntas del examen el fragmento (chunk) correcto aparece entre los 5 primeros resultados (meta: 85 %). Cuando una pregunta tiene varias fuentes correctas, basta con que aparezca una: por eso en el Manual y en el código se llama hit rate@5.",
       "para_que": "Medir si el buscador encuentra lo correcto.",
       "por_que": "Es el indicador central: si no se encuentra la fuente, la respuesta no puede ser buena.",
-      "mejora": "Guía cada ajuste del buscador: trozos, embeddings y reordenador."
+      "mejora": "Guía cada ajuste del buscador: fragmentos, embeddings y reordenador."
     },
     "67": {
       "termino": "Fidelidad (faithfulness) con LLM como juez (LLM-as-a-judge)",
-      "simple": "Mide si lo que dice la respuesta redactada está respaldado por los documentos encontrados. Otro modelo, el juez, lo califica de 0 a 1.",
+      "simple": "El grado en que cada afirmación de la respuesta redactada está respaldada por los documentos encontrados (grounding). Otro modelo, el juez, revisa afirmación por afirmación y da una nota de 0 a 1 (0,90 = 90 %), como lo hace Ragas.",
       "para_que": "Saber si la respuesta dice la verdad según las fuentes.",
       "por_que": "El buscador puede encontrar el documento correcto y el modelo igual decir otra cosa.",
       "mejora": "Detectar cuándo un cambio de modelo o de instrucciones hace que invente."
