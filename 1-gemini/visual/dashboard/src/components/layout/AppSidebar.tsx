@@ -266,6 +266,8 @@ export const AppSidebar: React.FC = () => {
 
   const [alcanceDropdownOpen, setAlcanceDropdownOpen] = useState(false);
   const [counts, setCounts] = useState<{ agentes: number; depts: number } | null>(null);
+  // Departamentos de la zona DEPARTAMENTOS, con su total de agentes (de 1 · Agentes)
+  const [deptosMenu, setDeptosMenu] = useState<{ id: string; nombre: string; agentes: number }[]>([]);
 
   useEffect(() => {
     let cancel = false;
@@ -283,6 +285,16 @@ export const AppSidebar: React.FC = () => {
               (d: any) => d.estado === 'con-agentes' || (d.agentes_total && d.agentes_total > 0)
             ).length
           : 0;
+
+        if (Array.isArray(b.departamentos)) {
+          setDeptosMenu(
+            b.departamentos.map((d: any) => ({
+              id: String(d.id),
+              nombre: String(d.nombre),
+              agentes: typeof d.agentes_total === 'number' ? d.agentes_total : 0,
+            }))
+          );
+        }
 
         if (totalAgentes > 0 && conAgentesDepts > 0) {
           setCounts({ agentes: totalAgentes, depts: conAgentesDepts });
@@ -975,29 +987,55 @@ export const AppSidebar: React.FC = () => {
             );
           })}
 
-          {/* Departamentos: entra al piso, donde están sus 21 dashboards agrupados por fase */}
+          {/* Departamentos: todos, con su total de agentes. AI Engineering entra a su piso;
+              los demás todavía no tienen piso y abren 1 · Agentes filtrado por ese departamento */}
           {renderZoneLabel('Departamentos')}
           <nav className="space-y-0.5" aria-label="Departamentos">
-            <button
-              type="button"
-              onClick={() => {
-                navigateTo({ route: 'inicio', departamento: 'ai-engineering' });
-                if (typeof window !== 'undefined' && window.innerWidth < 768) {
-                  setSidebarOpen(false);
-                }
-              }}
-              title="Entrar al piso AI Engineering (12 agentes · 21 dashboards)"
-              className={navItemClass(false, 'hover:bg-violet-500/10 dark:hover:bg-violet-400/12')}
-            >
-              <Cpu className="w-4 h-4 shrink-0" style={{ color: AI_ENG_VIOLET }} />
-              {sidebarOpen && (
-                <>
-                  <span className="flex-1 truncate">AI Engineering</span>
-                  <span className="text-[11px] text-sidebar-foreground/70 shrink-0">12 agentes</span>
-                  <ChevronRight className="w-4 h-4 text-sidebar-foreground/70 shrink-0" />
-                </>
-              )}
-            </button>
+            {(deptosMenu.length > 0
+              ? deptosMenu
+              : [{ id: 'ai-engineering', nombre: 'AI Engineering', agentes: 12 }]
+            ).map((d) => {
+              const esAiEng = d.id === 'ai-engineering';
+              const nombre = esAiEng ? 'AI Engineering' : d.nombre;
+              const cantidad = d.agentes > 0 ? `${d.agentes} agentes` : 'sin agentes';
+              const activo = !esAiEng && activeRoute === 'agentes' && departamento === d.id;
+              return (
+                <button
+                  key={d.id}
+                  type="button"
+                  onClick={() => {
+                    navigateTo(
+                      esAiEng
+                        ? { route: 'inicio', departamento: 'ai-engineering' }
+                        : { route: 'agentes', departamento: d.id }
+                    );
+                    if (typeof window !== 'undefined' && window.innerWidth < 768) {
+                      setSidebarOpen(false);
+                    }
+                  }}
+                  aria-current={activo ? 'page' : undefined}
+                  title={
+                    esAiEng
+                      ? `Entrar al piso AI Engineering (${cantidad} · 21 dashboards)`
+                      : `${nombre} (${cantidad}): ver sus agentes en 1 · Agentes`
+                  }
+                  className={navItemClass(activo, 'hover:bg-violet-500/10 dark:hover:bg-violet-400/12')}
+                >
+                  {esAiEng ? (
+                    <Cpu className="w-4 h-4 shrink-0" style={{ color: AI_ENG_VIOLET }} />
+                  ) : (
+                    <Building2 className="w-4 h-4 shrink-0 text-sidebar-foreground/70" />
+                  )}
+                  {sidebarOpen && (
+                    <>
+                      <span className="flex-1 truncate">{nombre}</span>
+                      <span className="text-[11px] text-sidebar-foreground/70 shrink-0">{cantidad}</span>
+                      <ChevronRight className="w-4 h-4 text-sidebar-foreground/70 shrink-0" />
+                    </>
+                  )}
+                </button>
+              );
+            })}
           </nav>
 
           {/* Plantilla (demo): páginas de muestra que no son dashboards; plegadas por defecto */}
