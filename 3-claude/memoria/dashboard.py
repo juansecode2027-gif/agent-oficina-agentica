@@ -26,11 +26,13 @@ RAIZ_CLAUDE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ_CLAUDE / "arnes" / "motor"))
 sys.path.insert(0, str(RAIZ_CLAUDE / "memoria" / "procedimental"))
 sys.path.insert(0, str(RAIZ_CLAUDE / "memoria"))   # con `python -I` la carpeta del script no entra sola
+sys.path.insert(0, str(RAIZ_CLAUDE / "arnes" / "topes"))
 
 import registro  # noqa: E402
 import nombres  # noqa: E402
 import buenas_practicas  # noqa: E402  (dashboard 19, misma carpeta)
 import agentops  # noqa: E402  (dashboard 20, misma carpeta)
+import estimador_proyecto  # noqa: E402  (A112: lo que podría gastar un trabajo antes de correrlo)
 from perfil import cargar_perfiles  # noqa: E402
 from router import Router, cargar_router  # noqa: E402
 
@@ -550,6 +552,66 @@ def costo_enterprise(raiz_claude: Path | None = None, historial: Path | None = N
 
 
 # ---------- alcances ----------
+# ---------- Costos · «Antes de correr» (A113, contrato §17) ----------
+# Las orquestaciones que se estiman, en el orden en que un proyecto pasa por la oficina (Recepción primero, producción al final;
+# Marketing digital es un edificio aparte). Incidentes de DevOps no entra: se corre solo cuando hay un problema.
+FUERA_DE_ANTES_DE_CORRER = {"devops-cloud/incidentes"}
+ORDEN_ANTES_DE_CORRER = ["recepcion-triaje", "frontend-ux", "datos-sql", "backend-apis", "ai-engineering", "devops-cloud", "marketing-digital"]
+
+
+def _nombre_orquestacion(grafo: dict) -> str:
+    nombre = nombres.nombre_de(grafo["piso"])
+    return nombre if grafo["id"] == grafo["piso"] else f"{nombre} · {grafo['id'].split('/', 1)[1]}"
+
+
+def antes_de_correr(raiz_claude: Path | None = None, historial: Path | None = None) -> dict:
+    """Mínimo, típico y máximo de cada recorrido, por tamaño de encargo, para el bloque «Antes de correr» de Costos.
+    No llama a Claude: lo calcula el estimador de proyecto (A112) sobre los grafos y el historial."""
+    rc = Path(raiz_claude or RAIZ_CLAUDE)
+    grafos = []
+    pisos = ORDEN_ANTES_DE_CORRER + [d for d, _ in DEPARTAMENTOS if d not in ORDEN_ANTES_DE_CORRER]   # un piso nuevo entra al final
+    for d in pisos:
+        for f in sorted((rc / "arnes" / "grafo").glob(f"{d}*.json")):
+            g = json.loads(f.read_text(encoding="utf-8"))
+            if g["piso"] == d and g["id"] not in FUERA_DE_ANTES_DE_CORRER:
+                grafos.append(g)
+    por_tamano, base = {}, None
+    for tam in estimador_proyecto.TAMANOS:
+        filas = []
+        for g in grafos:
+            perfiles = cargar_perfiles(rc / "departamentos" / g["piso"] / "agentes")
+            e = estimador_proyecto.estimar_orquestacion(g, perfiles, tam, raiz=rc, historial=historial)
+            base = base or e["base"]
+            m = e["maximo"]
+            filas.append({"id": g["id"], "departamento": g["piso"], "nombre": _nombre_orquestacion(g), "agentes": e["agentes"],
+                          "pasos": {"minimo": e["minimo"]["pasos"], "tipico": e["tipico"]["pasos"], "maximo": m["pasos"]},
+                          "tokens": {"minimo": e["minimo"]["tokens"], "tipico": e["tipico"]["tokens"], "maximo": m["tokens_con_freno"], "freno": e["freno"]},
+                          "usd": {"minimo": e["minimo"]["usd"], "tipico": e["tipico"]["usd"]},
+                          "lo_corta_el_freno": m["lo_corta_el_freno"], "base": e["base"], "real": e["real"]})
+
+        def suma(campo, esc):
+            v = [f[campo][esc] for f in filas]
+            return None if any(x is None for x in v) else (round(sum(v), 2) if campo == "usd" else sum(v))
+
+        por_tamano[tam] = {"filas": filas,
+                           "total": {"tokens": {k: suma("tokens", k) for k in ("minimo", "tipico", "maximo")},
+                                     "usd": {k: suma("usd", k) for k in ("minimo", "tipico")}}}
+    tipicos = {f["id"]: f["tokens"]["tipico"] for f in por_tamano["mediano"]["filas"]}
+    frente = [{"id": f["id"], "nombre": f["nombre"], "estimado_tipico": tipicos[f["id"]], "real_mediana": f["real"]["tokens_mediana"],
+               "corridas": f["real"]["corridas"],
+               "desvio_pct": _r((f["real"]["tokens_mediana"] / tipicos[f["id"]] - 1) * 100, 1) if tipicos[f["id"]] else None}
+              for f in por_tamano["mediano"]["filas"] if f["real"]]
+    hay_real = any(f["real"] for f in por_tamano["mediano"]["filas"])
+    return {"version": VERSION, "ejemplo": False, "generado": _ahora(), "ruta": "antes-de-correr", "alcance": _alcance_oficina(None),
+            "titulo": "Antes de correr", "pregunta": "¿Cuánto podría gastar un trabajo antes de mandarlo?",
+            "estado_datos": "estimado", "unidad": "tokens", "tamanos": list(estimador_proyecto.TAMANOS), "tamano_por_defecto": "mediano",
+            "base": {"fuente": "historial" if hay_real else "prueba-de-humo", "texto": base},
+            "por_tamano": por_tamano, "frente_a_real": frente,
+            "avisos": ["El típico es una suposición: una corrección de un revisor. Con corridas reales usa lo que gastó cada agente.",
+                       "El máximo nunca pasa el freno de cada departamento: (agentes + 6) × 40.000 tokens. No hay freno para el proyecto entero.",
+                       "Los dólares son una referencia para comparar: con el plan no se paga por token."]}
+
+
 def _con_loops(rc: Path, piso: str) -> bool:
     """Si el departamento tiene un grafo de trabajo (y por eso su propio monitor de Loops, §14)."""
     try:
@@ -577,7 +639,8 @@ def publicar(salida: Path | None = None, raiz_claude: Path | None = None, histor
     archivos = {"alcances.json": alcances(raiz_claude, historial),
                 "oficina-ai/agentes.json": agentes(raiz_claude, historial, vigente),
                 "oficina-ai/loops.json": loops(raiz_claude, historial),
-                "oficina-ai/enterprise.json": costo_enterprise(raiz_claude, historial)}
+                "oficina-ai/enterprise.json": costo_enterprise(raiz_claude, historial),
+                "oficina-ai/antes-de-correr.json": antes_de_correr(raiz_claude, historial)}
     rc = Path(raiz_claude or RAIZ_CLAUDE)
     for d, _ in DEPARTAMENTOS:                                   # un monitor de Loops por departamento con grafo (§14)
         if _con_loops(rc, d):
