@@ -1,0 +1,665 @@
+{
+ "version": 1,
+ "ejemplo": true,
+ "generado": "2026-12-21T12:00:00-05:00",
+ "ruta": "antes-de-correr",
+ "alcance": {
+  "id": "oficina-ai",
+  "tipo": "oficina",
+  "nombre": "Oficina Artificial Intelligence",
+  "departamento": null,
+  "repo": null
+ },
+ "titulo": "Antes de correr",
+ "pregunta": "¿Cuánto podría gastar un trabajo antes de mandarlo?",
+ "estado_datos": "estimado",
+ "unidad": "tokens",
+ "tamanos": [
+  "pequeno",
+  "mediano",
+  "grande"
+ ],
+ "tamano_por_defecto": "mediano",
+ "base": {
+  "fuente": "prueba-de-humo",
+  "texto": "prueba de humo del 2026-11-11 (12 pasos triviales): el típico saldrá bajo"
+ },
+ "por_tamano": {
+  "pequeno": {
+   "filas": [
+    {
+     "id": "recepcion-triaje",
+     "departamento": "recepcion-triaje",
+     "nombre": "Recepción y triaje",
+     "agentes": 4,
+     "pasos": {
+      "minimo": 8,
+      "tipico": 10,
+      "maximo": 20
+     },
+     "tokens": {
+      "minimo": 114784,
+      "tipico": 143480,
+      "maximo": 400000,
+      "freno": 400000
+     },
+     "usd": {
+      "minimo": 0.86,
+      "tipico": 1.07
+     },
+     "lo_corta_el_freno": true,
+     "base": "prueba de humo del 2026-11-11 (12 pasos triviales): el típico saldrá bajo",
+     "real": null
+    },
+    {
+     "id": "frontend-ux",
+     "departamento": "frontend-ux",
+     "nombre": "Frontend y UX",
+     "agentes": 7,
+     "pasos": {
+      "minimo": 8,
+      "tipico": 10,
+      "maximo": 34
+     },
+     "tokens": {
+      "minimo": 114784,
+      "tipico": 143480,
+      "maximo": 520000,
+      "freno": 520000
+     },
+     "usd": {
+      "minimo": 0.78,
+      "tipico": 0.9
+     },
+     "lo_corta_el_freno": true,
+     "base": "prueba de humo del 2026-11-11 (12 pasos triviales): el típico saldrá bajo",
+     "real": null
+    },
+    {
+     "id": "datos-sql",
+     "departamento": "datos-sql",
+     "nombre": "Datos y SQL",
+     "agentes": 5,
+     "pasos": {
+      "minimo": 9,
+      "tipico": 11,
+      "maximo": 30
+     },
+     "tokens": {
+      "minimo": 129132,
+      "tipico": 157828,
+      "maximo": 440000,
+      "freno": 440000
+     },
+     "usd": {
+      "minimo": 1.1,
+      "tipico": 1.31
+     },
+     "lo_corta_el_freno": true,
+     "base": "prueba de humo del 2026-11-11 (12 pasos triviales): el típico saldrá bajo",
+     "real": null
+    },
+    {
+     "id": "backend-apis",
+     "departamento": "backend-apis",
+     "nombre": "Backend y APIs",
+     "agentes": 8,
+     "pasos": {
+      "minimo": 9,
+      "tipico": 12,
+      "maximo": 34
+     },
+     "tokens": {
+      "minimo": 129132,
+      "tipico": 172176,
+      "maximo": 560000,
+      "freno": 560000
+     },
+     "usd": {
+      "minimo": 1.01,
+      "tipico": 1.29
+     },
+     "lo_corta_el_freno": true,
+     "base": "prueba de humo del 2026-11-11 (12 pasos triviales): el típico saldrá bajo",
+     "real": null
+    },
+    {
+     "id": "ai-engineering",
+     "departamento": "ai-engineering",
+     "nombre": "AI Engineering y LLMOps",
+     "agentes": 12,
+     "pasos": {
+      "minimo": 8,
+      "tipico": 13,
+      "maximo": 54
+     },
+     "tokens": {
+      "minimo": 114784,
+      "tipico": 186524,
+      "maximo": 720000,
+      "freno": 720000
+     },
+     "usd": {
+      "minimo": 0.95,
+      "tipico": 1.44
+     },
+     "lo_corta_el_freno": true,
+     "base": "prueba de humo del 2026-11-11 (12 pasos triviales): el típico saldrá bajo",
+     "real": null
+    },
+    {
+     "id": "devops-cloud",
+     "departamento": "devops-cloud",
+     "nombre": "DevOps y LLMOps de producción",
+     "agentes": 3,
+     "pasos": {
+      "minimo": 6,
+      "tipico": 8,
+      "maximo": 18
+     },
+     "tokens": {
+      "minimo": 86088,
+      "tipico": 114784,
+      "maximo": 360000,
+      "freno": 360000
+     },
+     "usd": {
+      "minimo": 0.73,
+      "tipico": 0.95
+     },
+     "lo_corta_el_freno": true,
+     "base": "prueba de humo del 2026-11-11 (12 pasos triviales): el típico saldrá bajo",
+     "real": null
+    },
+    {
+     "id": "marketing-digital/libros",
+     "departamento": "marketing-digital",
+     "nombre": "Marketing digital · libros",
+     "agentes": 6,
+     "pasos": {
+      "minimo": 7,
+      "tipico": 9,
+      "maximo": 16
+     },
+     "tokens": {
+      "minimo": 100436,
+      "tipico": 129132,
+      "maximo": 480000,
+      "freno": 480000
+     },
+     "usd": {
+      "minimo": 0.8,
+      "tipico": 0.93
+     },
+     "lo_corta_el_freno": true,
+     "base": "prueba de humo del 2026-11-11 (12 pasos triviales): el típico saldrá bajo",
+     "real": null
+    },
+    {
+     "id": "marketing-digital/videos",
+     "departamento": "marketing-digital",
+     "nombre": "Marketing digital · videos",
+     "agentes": 8,
+     "pasos": {
+      "minimo": 8,
+      "tipico": 10,
+      "maximo": 14
+     },
+     "tokens": {
+      "minimo": 114784,
+      "tipico": 143480,
+      "maximo": 560000,
+      "freno": 560000
+     },
+     "usd": {
+      "minimo": 0.77,
+      "tipico": 0.99
+     },
+     "lo_corta_el_freno": false,
+     "base": "prueba de humo del 2026-11-11 (12 pasos triviales): el típico saldrá bajo",
+     "real": null
+    }
+   ],
+   "total": {
+    "tokens": {
+     "minimo": 903924,
+     "tipico": 1190884,
+     "maximo": 4040000
+    },
+    "usd": {
+     "minimo": 7.0,
+     "tipico": 8.88
+    }
+   }
+  },
+  "mediano": {
+   "filas": [
+    {
+     "id": "recepcion-triaje",
+     "departamento": "recepcion-triaje",
+     "nombre": "Recepción y triaje",
+     "agentes": 4,
+     "pasos": {
+      "minimo": 8,
+      "tipico": 10,
+      "maximo": 20
+     },
+     "tokens": {
+      "minimo": 114784,
+      "tipico": 143480,
+      "maximo": 400000,
+      "freno": 400000
+     },
+     "usd": {
+      "minimo": 0.86,
+      "tipico": 1.07
+     },
+     "lo_corta_el_freno": true,
+     "base": "prueba de humo del 2026-11-11 (12 pasos triviales): el típico saldrá bajo",
+     "real": null
+    },
+    {
+     "id": "frontend-ux",
+     "departamento": "frontend-ux",
+     "nombre": "Frontend y UX",
+     "agentes": 7,
+     "pasos": {
+      "minimo": 8,
+      "tipico": 11,
+      "maximo": 34
+     },
+     "tokens": {
+      "minimo": 114784,
+      "tipico": 157828,
+      "maximo": 520000,
+      "freno": 520000
+     },
+     "usd": {
+      "minimo": 0.78,
+      "tipico": 0.97
+     },
+     "lo_corta_el_freno": true,
+     "base": "prueba de humo del 2026-11-11 (12 pasos triviales): el típico saldrá bajo",
+     "real": null
+    },
+    {
+     "id": "datos-sql",
+     "departamento": "datos-sql",
+     "nombre": "Datos y SQL",
+     "agentes": 5,
+     "pasos": {
+      "minimo": 9,
+      "tipico": 11,
+      "maximo": 30
+     },
+     "tokens": {
+      "minimo": 129132,
+      "tipico": 157828,
+      "maximo": 440000,
+      "freno": 440000
+     },
+     "usd": {
+      "minimo": 1.1,
+      "tipico": 1.31
+     },
+     "lo_corta_el_freno": true,
+     "base": "prueba de humo del 2026-11-11 (12 pasos triviales): el típico saldrá bajo",
+     "real": null
+    },
+    {
+     "id": "backend-apis",
+     "departamento": "backend-apis",
+     "nombre": "Backend y APIs",
+     "agentes": 8,
+     "pasos": {
+      "minimo": 9,
+      "tipico": 13,
+      "maximo": 34
+     },
+     "tokens": {
+      "minimo": 129132,
+      "tipico": 186524,
+      "maximo": 560000,
+      "freno": 560000
+     },
+     "usd": {
+      "minimo": 1.01,
+      "tipico": 1.35
+     },
+     "lo_corta_el_freno": true,
+     "base": "prueba de humo del 2026-11-11 (12 pasos triviales): el típico saldrá bajo",
+     "real": null
+    },
+    {
+     "id": "ai-engineering",
+     "departamento": "ai-engineering",
+     "nombre": "AI Engineering y LLMOps",
+     "agentes": 12,
+     "pasos": {
+      "minimo": 8,
+      "tipico": 15,
+      "maximo": 54
+     },
+     "tokens": {
+      "minimo": 114784,
+      "tipico": 215220,
+      "maximo": 720000,
+      "freno": 720000
+     },
+     "usd": {
+      "minimo": 0.95,
+      "tipico": 1.57
+     },
+     "lo_corta_el_freno": true,
+     "base": "prueba de humo del 2026-11-11 (12 pasos triviales): el típico saldrá bajo",
+     "real": null
+    },
+    {
+     "id": "devops-cloud",
+     "departamento": "devops-cloud",
+     "nombre": "DevOps y LLMOps de producción",
+     "agentes": 3,
+     "pasos": {
+      "minimo": 6,
+      "tipico": 8,
+      "maximo": 18
+     },
+     "tokens": {
+      "minimo": 86088,
+      "tipico": 114784,
+      "maximo": 360000,
+      "freno": 360000
+     },
+     "usd": {
+      "minimo": 0.73,
+      "tipico": 0.95
+     },
+     "lo_corta_el_freno": true,
+     "base": "prueba de humo del 2026-11-11 (12 pasos triviales): el típico saldrá bajo",
+     "real": null
+    },
+    {
+     "id": "marketing-digital/libros",
+     "departamento": "marketing-digital",
+     "nombre": "Marketing digital · libros",
+     "agentes": 6,
+     "pasos": {
+      "minimo": 7,
+      "tipico": 9,
+      "maximo": 16
+     },
+     "tokens": {
+      "minimo": 100436,
+      "tipico": 129132,
+      "maximo": 480000,
+      "freno": 480000
+     },
+     "usd": {
+      "minimo": 0.8,
+      "tipico": 0.93
+     },
+     "lo_corta_el_freno": true,
+     "base": "prueba de humo del 2026-11-11 (12 pasos triviales): el típico saldrá bajo",
+     "real": null
+    },
+    {
+     "id": "marketing-digital/videos",
+     "departamento": "marketing-digital",
+     "nombre": "Marketing digital · videos",
+     "agentes": 8,
+     "pasos": {
+      "minimo": 8,
+      "tipico": 10,
+      "maximo": 14
+     },
+     "tokens": {
+      "minimo": 114784,
+      "tipico": 143480,
+      "maximo": 560000,
+      "freno": 560000
+     },
+     "usd": {
+      "minimo": 0.77,
+      "tipico": 0.99
+     },
+     "lo_corta_el_freno": false,
+     "base": "prueba de humo del 2026-11-11 (12 pasos triviales): el típico saldrá bajo",
+     "real": null
+    }
+   ],
+   "total": {
+    "tokens": {
+     "minimo": 903924,
+     "tipico": 1248276,
+     "maximo": 4040000
+    },
+    "usd": {
+     "minimo": 7.0,
+     "tipico": 9.14
+    }
+   }
+  },
+  "grande": {
+   "filas": [
+    {
+     "id": "recepcion-triaje",
+     "departamento": "recepcion-triaje",
+     "nombre": "Recepción y triaje",
+     "agentes": 4,
+     "pasos": {
+      "minimo": 8,
+      "tipico": 10,
+      "maximo": 20
+     },
+     "tokens": {
+      "minimo": 114784,
+      "tipico": 143480,
+      "maximo": 400000,
+      "freno": 400000
+     },
+     "usd": {
+      "minimo": 0.86,
+      "tipico": 1.07
+     },
+     "lo_corta_el_freno": true,
+     "base": "prueba de humo del 2026-11-11 (12 pasos triviales): el típico saldrá bajo",
+     "real": null
+    },
+    {
+     "id": "frontend-ux",
+     "departamento": "frontend-ux",
+     "nombre": "Frontend y UX",
+     "agentes": 7,
+     "pasos": {
+      "minimo": 8,
+      "tipico": 12,
+      "maximo": 34
+     },
+     "tokens": {
+      "minimo": 114784,
+      "tipico": 172176,
+      "maximo": 520000,
+      "freno": 520000
+     },
+     "usd": {
+      "minimo": 0.78,
+      "tipico": 1.03
+     },
+     "lo_corta_el_freno": true,
+     "base": "prueba de humo del 2026-11-11 (12 pasos triviales): el típico saldrá bajo",
+     "real": null
+    },
+    {
+     "id": "datos-sql",
+     "departamento": "datos-sql",
+     "nombre": "Datos y SQL",
+     "agentes": 5,
+     "pasos": {
+      "minimo": 9,
+      "tipico": 11,
+      "maximo": 30
+     },
+     "tokens": {
+      "minimo": 129132,
+      "tipico": 157828,
+      "maximo": 440000,
+      "freno": 440000
+     },
+     "usd": {
+      "minimo": 1.1,
+      "tipico": 1.31
+     },
+     "lo_corta_el_freno": true,
+     "base": "prueba de humo del 2026-11-11 (12 pasos triviales): el típico saldrá bajo",
+     "real": null
+    },
+    {
+     "id": "backend-apis",
+     "departamento": "backend-apis",
+     "nombre": "Backend y APIs",
+     "agentes": 8,
+     "pasos": {
+      "minimo": 9,
+      "tipico": 13,
+      "maximo": 34
+     },
+     "tokens": {
+      "minimo": 129132,
+      "tipico": 186524,
+      "maximo": 560000,
+      "freno": 560000
+     },
+     "usd": {
+      "minimo": 1.01,
+      "tipico": 1.35
+     },
+     "lo_corta_el_freno": true,
+     "base": "prueba de humo del 2026-11-11 (12 pasos triviales): el típico saldrá bajo",
+     "real": null
+    },
+    {
+     "id": "ai-engineering",
+     "departamento": "ai-engineering",
+     "nombre": "AI Engineering y LLMOps",
+     "agentes": 12,
+     "pasos": {
+      "minimo": 8,
+      "tipico": 18,
+      "maximo": 54
+     },
+     "tokens": {
+      "minimo": 114784,
+      "tipico": 258264,
+      "maximo": 720000,
+      "freno": 720000
+     },
+     "usd": {
+      "minimo": 0.95,
+      "tipico": 1.76
+     },
+     "lo_corta_el_freno": true,
+     "base": "prueba de humo del 2026-11-11 (12 pasos triviales): el típico saldrá bajo",
+     "real": null
+    },
+    {
+     "id": "devops-cloud",
+     "departamento": "devops-cloud",
+     "nombre": "DevOps y LLMOps de producción",
+     "agentes": 3,
+     "pasos": {
+      "minimo": 6,
+      "tipico": 8,
+      "maximo": 18
+     },
+     "tokens": {
+      "minimo": 86088,
+      "tipico": 114784,
+      "maximo": 360000,
+      "freno": 360000
+     },
+     "usd": {
+      "minimo": 0.73,
+      "tipico": 0.95
+     },
+     "lo_corta_el_freno": true,
+     "base": "prueba de humo del 2026-11-11 (12 pasos triviales): el típico saldrá bajo",
+     "real": null
+    },
+    {
+     "id": "marketing-digital/libros",
+     "departamento": "marketing-digital",
+     "nombre": "Marketing digital · libros",
+     "agentes": 6,
+     "pasos": {
+      "minimo": 7,
+      "tipico": 9,
+      "maximo": 16
+     },
+     "tokens": {
+      "minimo": 100436,
+      "tipico": 129132,
+      "maximo": 480000,
+      "freno": 480000
+     },
+     "usd": {
+      "minimo": 0.8,
+      "tipico": 0.93
+     },
+     "lo_corta_el_freno": true,
+     "base": "prueba de humo del 2026-11-11 (12 pasos triviales): el típico saldrá bajo",
+     "real": null
+    },
+    {
+     "id": "marketing-digital/videos",
+     "departamento": "marketing-digital",
+     "nombre": "Marketing digital · videos",
+     "agentes": 8,
+     "pasos": {
+      "minimo": 8,
+      "tipico": 10,
+      "maximo": 14
+     },
+     "tokens": {
+      "minimo": 114784,
+      "tipico": 143480,
+      "maximo": 560000,
+      "freno": 560000
+     },
+     "usd": {
+      "minimo": 0.77,
+      "tipico": 0.99
+     },
+     "lo_corta_el_freno": false,
+     "base": "prueba de humo del 2026-11-11 (12 pasos triviales): el típico saldrá bajo",
+     "real": null
+    }
+   ],
+   "total": {
+    "tokens": {
+     "minimo": 903924,
+     "tipico": 1305668,
+     "maximo": 4040000
+    },
+    "usd": {
+     "minimo": 7.0,
+     "tipico": 9.39
+    }
+   }
+  }
+ },
+ "frente_a_real": [
+  {
+   "id": "ai-engineering",
+   "nombre": "AI Engineering y LLMOps",
+   "estimado_tipico": 215220,
+   "real_mediana": 248000,
+   "corridas": 3,
+   "desvio_pct": 15.2
+  }
+ ],
+ "avisos": [
+  "El típico es una suposición: una corrección de un revisor. Con corridas reales usa lo que gastó cada agente.",
+  "El máximo nunca pasa el freno de cada departamento: (agentes + 6) × 40.000 tokens. No hay freno para el proyecto entero.",
+  "Los dólares son una referencia para comparar: con el plan no se paga por token."
+ ]
+}
