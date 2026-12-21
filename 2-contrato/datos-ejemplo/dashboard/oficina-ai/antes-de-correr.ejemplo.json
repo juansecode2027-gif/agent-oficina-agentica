@@ -1,0 +1,1290 @@
+{
+ "version": 1,
+ "ejemplo": true,
+ "generado": "2026-12-21T12:00:00-05:00",
+ "ruta": "antes-de-correr",
+ "alcance": {
+  "id": "oficina-ai",
+  "tipo": "oficina",
+  "nombre": "Oficina Artificial Intelligence",
+  "departamento": null,
+  "repo": null
+ },
+ "titulo": "Antes de correr",
+ "pregunta": "¿Cuánto podría gastar un trabajo antes de mandarlo?",
+ "estado_datos": "estimado",
+ "unidad": "tokens",
+ "tamanos": [
+  "pequeno",
+  "mediano",
+  "grande"
+ ],
+ "tamano_por_defecto": "mediano",
+ "base": {
+  "fuente": "prueba-de-humo",
+  "texto": "prueba de humo del 2026-11-11 (12 pasos triviales): el típico saldrá bajo"
+ },
+ "por_tamano": {
+  "pequeno": {
+   "filas": [
+    {
+     "id": "recepcion-triaje",
+     "departamento": "recepcion-triaje",
+     "nombre": "Recepción y triaje",
+     "agentes": 4,
+     "pasos": {
+      "minimo": 8,
+      "tipico": 10,
+      "maximo": 20
+     },
+     "tokens": {
+      "minimo": 114784,
+      "tipico": 143480,
+      "maximo": 400000,
+      "freno": 400000
+     },
+     "usd": {
+      "minimo": 0.86,
+      "tipico": 1.07
+     },
+     "lo_corta_el_freno": true,
+     "base": "prueba de humo del 2026-11-11 (12 pasos triviales): el típico saldrá bajo",
+     "real": null,
+     "ajuste": {
+      "factor": 1.0,
+      "activo": false,
+      "corridas": 0,
+      "faltan": 5,
+      "limitado": false,
+      "motivo": "faltan 5 corrida(s) medida(s) para ajustar"
+     }
+    },
+    {
+     "id": "frontend-ux",
+     "departamento": "frontend-ux",
+     "nombre": "Frontend y UX",
+     "agentes": 7,
+     "pasos": {
+      "minimo": 8,
+      "tipico": 10,
+      "maximo": 34
+     },
+     "tokens": {
+      "minimo": 106749,
+      "tipico": 133436,
+      "maximo": 520000,
+      "freno": 520000
+     },
+     "usd": {
+      "minimo": 0.73,
+      "tipico": 0.84
+     },
+     "lo_corta_el_freno": true,
+     "base": "prueba de humo del 2026-11-11 (12 pasos triviales): el típico saldrá bajo",
+     "real": {
+      "corridas": 8,
+      "tokens_mediana": 149147.5
+     },
+     "ajuste": {
+      "factor": 0.93,
+      "activo": true,
+      "corridas": 8,
+      "faltan": 0,
+      "limitado": false,
+      "motivo": "mediana de real ÷ pronóstico en las últimas 5 corridas"
+     }
+    },
+    {
+     "id": "datos-sql",
+     "departamento": "datos-sql",
+     "nombre": "Datos y SQL",
+     "agentes": 5,
+     "pasos": {
+      "minimo": 9,
+      "tipico": 11,
+      "maximo": 30
+     },
+     "tokens": {
+      "minimo": 129132,
+      "tipico": 157828,
+      "maximo": 440000,
+      "freno": 440000
+     },
+     "usd": {
+      "minimo": 1.1,
+      "tipico": 1.31
+     },
+     "lo_corta_el_freno": true,
+     "base": "prueba de humo del 2026-11-11 (12 pasos triviales): el típico saldrá bajo",
+     "real": null,
+     "ajuste": {
+      "factor": 1.0,
+      "activo": false,
+      "corridas": 0,
+      "faltan": 5,
+      "limitado": false,
+      "motivo": "faltan 5 corrida(s) medida(s) para ajustar"
+     }
+    },
+    {
+     "id": "backend-apis",
+     "departamento": "backend-apis",
+     "nombre": "Backend y APIs",
+     "agentes": 8,
+     "pasos": {
+      "minimo": 9,
+      "tipico": 12,
+      "maximo": 34
+     },
+     "tokens": {
+      "minimo": 129132,
+      "tipico": 172176,
+      "maximo": 560000,
+      "freno": 560000
+     },
+     "usd": {
+      "minimo": 1.01,
+      "tipico": 1.29
+     },
+     "lo_corta_el_freno": true,
+     "base": "prueba de humo del 2026-11-11 (12 pasos triviales): el típico saldrá bajo",
+     "real": {
+      "corridas": 3,
+      "tokens_mediana": 233155
+     },
+     "ajuste": {
+      "factor": 1.0,
+      "activo": false,
+      "corridas": 3,
+      "faltan": 2,
+      "limitado": false,
+      "motivo": "faltan 2 corrida(s) medida(s) para ajustar"
+     }
+    },
+    {
+     "id": "ai-engineering",
+     "departamento": "ai-engineering",
+     "nombre": "AI Engineering y LLMOps",
+     "agentes": 12,
+     "pasos": {
+      "minimo": 8,
+      "tipico": 13,
+      "maximo": 54
+     },
+     "tokens": {
+      "minimo": 126262,
+      "tipico": 205176,
+      "maximo": 720000,
+      "freno": 720000
+     },
+     "usd": {
+      "minimo": 1.04,
+      "tipico": 1.58
+     },
+     "lo_corta_el_freno": true,
+     "base": "prueba de humo del 2026-11-11 (12 pasos triviales): el típico saldrá bajo",
+     "real": {
+      "corridas": 6,
+      "tokens_mediana": 241046.5
+     },
+     "ajuste": {
+      "factor": 1.1,
+      "activo": true,
+      "corridas": 6,
+      "faltan": 0,
+      "limitado": false,
+      "motivo": "mediana de real ÷ pronóstico en las últimas 5 corridas"
+     }
+    },
+    {
+     "id": "devops-cloud",
+     "departamento": "devops-cloud",
+     "nombre": "DevOps y LLMOps de producción",
+     "agentes": 3,
+     "pasos": {
+      "minimo": 6,
+      "tipico": 8,
+      "maximo": 18
+     },
+     "tokens": {
+      "minimo": 86088,
+      "tipico": 114784,
+      "maximo": 360000,
+      "freno": 360000
+     },
+     "usd": {
+      "minimo": 0.73,
+      "tipico": 0.95
+     },
+     "lo_corta_el_freno": true,
+     "base": "prueba de humo del 2026-11-11 (12 pasos triviales): el típico saldrá bajo",
+     "real": null,
+     "ajuste": {
+      "factor": 1.0,
+      "activo": false,
+      "corridas": 0,
+      "faltan": 5,
+      "limitado": false,
+      "motivo": "faltan 5 corrida(s) medida(s) para ajustar"
+     }
+    },
+    {
+     "id": "marketing-digital/libros",
+     "departamento": "marketing-digital",
+     "nombre": "Marketing digital · libros",
+     "agentes": 6,
+     "pasos": {
+      "minimo": 7,
+      "tipico": 9,
+      "maximo": 16
+     },
+     "tokens": {
+      "minimo": 100436,
+      "tipico": 129132,
+      "maximo": 480000,
+      "freno": 480000
+     },
+     "usd": {
+      "minimo": 0.8,
+      "tipico": 0.93
+     },
+     "lo_corta_el_freno": true,
+     "base": "prueba de humo del 2026-11-11 (12 pasos triviales): el típico saldrá bajo",
+     "real": null,
+     "ajuste": {
+      "factor": 1.0,
+      "activo": false,
+      "corridas": 0,
+      "faltan": 5,
+      "limitado": false,
+      "motivo": "faltan 5 corrida(s) medida(s) para ajustar"
+     }
+    },
+    {
+     "id": "marketing-digital/videos",
+     "departamento": "marketing-digital",
+     "nombre": "Marketing digital · videos",
+     "agentes": 8,
+     "pasos": {
+      "minimo": 8,
+      "tipico": 10,
+      "maximo": 14
+     },
+     "tokens": {
+      "minimo": 114784,
+      "tipico": 143480,
+      "maximo": 560000,
+      "freno": 560000
+     },
+     "usd": {
+      "minimo": 0.77,
+      "tipico": 0.99
+     },
+     "lo_corta_el_freno": false,
+     "base": "prueba de humo del 2026-11-11 (12 pasos triviales): el típico saldrá bajo",
+     "real": null,
+     "ajuste": {
+      "factor": 1.0,
+      "activo": false,
+      "corridas": 0,
+      "faltan": 5,
+      "limitado": false,
+      "motivo": "faltan 5 corrida(s) medida(s) para ajustar"
+     }
+    }
+   ],
+   "total": {
+    "tokens": {
+     "minimo": 907367,
+     "tipico": 1199492,
+     "maximo": 4040000
+    },
+    "usd": {
+     "minimo": 7.04,
+     "tipico": 8.96
+    }
+   }
+  },
+  "mediano": {
+   "filas": [
+    {
+     "id": "recepcion-triaje",
+     "departamento": "recepcion-triaje",
+     "nombre": "Recepción y triaje",
+     "agentes": 4,
+     "pasos": {
+      "minimo": 8,
+      "tipico": 10,
+      "maximo": 20
+     },
+     "tokens": {
+      "minimo": 114784,
+      "tipico": 143480,
+      "maximo": 400000,
+      "freno": 400000
+     },
+     "usd": {
+      "minimo": 0.86,
+      "tipico": 1.07
+     },
+     "lo_corta_el_freno": true,
+     "base": "prueba de humo del 2026-11-11 (12 pasos triviales): el típico saldrá bajo",
+     "real": null,
+     "ajuste": {
+      "factor": 1.0,
+      "activo": false,
+      "corridas": 0,
+      "faltan": 5,
+      "limitado": false,
+      "motivo": "faltan 5 corrida(s) medida(s) para ajustar"
+     }
+    },
+    {
+     "id": "frontend-ux",
+     "departamento": "frontend-ux",
+     "nombre": "Frontend y UX",
+     "agentes": 7,
+     "pasos": {
+      "minimo": 8,
+      "tipico": 11,
+      "maximo": 34
+     },
+     "tokens": {
+      "minimo": 106749,
+      "tipico": 146780,
+      "maximo": 520000,
+      "freno": 520000
+     },
+     "usd": {
+      "minimo": 0.73,
+      "tipico": 0.9
+     },
+     "lo_corta_el_freno": true,
+     "base": "prueba de humo del 2026-11-11 (12 pasos triviales): el típico saldrá bajo",
+     "real": {
+      "corridas": 8,
+      "tokens_mediana": 149147.5
+     },
+     "ajuste": {
+      "factor": 0.93,
+      "activo": true,
+      "corridas": 8,
+      "faltan": 0,
+      "limitado": false,
+      "motivo": "mediana de real ÷ pronóstico en las últimas 5 corridas"
+     }
+    },
+    {
+     "id": "datos-sql",
+     "departamento": "datos-sql",
+     "nombre": "Datos y SQL",
+     "agentes": 5,
+     "pasos": {
+      "minimo": 9,
+      "tipico": 11,
+      "maximo": 30
+     },
+     "tokens": {
+      "minimo": 129132,
+      "tipico": 157828,
+      "maximo": 440000,
+      "freno": 440000
+     },
+     "usd": {
+      "minimo": 1.1,
+      "tipico": 1.31
+     },
+     "lo_corta_el_freno": true,
+     "base": "prueba de humo del 2026-11-11 (12 pasos triviales): el típico saldrá bajo",
+     "real": null,
+     "ajuste": {
+      "factor": 1.0,
+      "activo": false,
+      "corridas": 0,
+      "faltan": 5,
+      "limitado": false,
+      "motivo": "faltan 5 corrida(s) medida(s) para ajustar"
+     }
+    },
+    {
+     "id": "backend-apis",
+     "departamento": "backend-apis",
+     "nombre": "Backend y APIs",
+     "agentes": 8,
+     "pasos": {
+      "minimo": 9,
+      "tipico": 13,
+      "maximo": 34
+     },
+     "tokens": {
+      "minimo": 129132,
+      "tipico": 186524,
+      "maximo": 560000,
+      "freno": 560000
+     },
+     "usd": {
+      "minimo": 1.01,
+      "tipico": 1.35
+     },
+     "lo_corta_el_freno": true,
+     "base": "prueba de humo del 2026-11-11 (12 pasos triviales): el típico saldrá bajo",
+     "real": {
+      "corridas": 3,
+      "tokens_mediana": 233155
+     },
+     "ajuste": {
+      "factor": 1.0,
+      "activo": false,
+      "corridas": 3,
+      "faltan": 2,
+      "limitado": false,
+      "motivo": "faltan 2 corrida(s) medida(s) para ajustar"
+     }
+    },
+    {
+     "id": "ai-engineering",
+     "departamento": "ai-engineering",
+     "nombre": "AI Engineering y LLMOps",
+     "agentes": 12,
+     "pasos": {
+      "minimo": 8,
+      "tipico": 15,
+      "maximo": 54
+     },
+     "tokens": {
+      "minimo": 126262,
+      "tipico": 236742,
+      "maximo": 720000,
+      "freno": 720000
+     },
+     "usd": {
+      "minimo": 1.04,
+      "tipico": 1.73
+     },
+     "lo_corta_el_freno": true,
+     "base": "prueba de humo del 2026-11-11 (12 pasos triviales): el típico saldrá bajo",
+     "real": {
+      "corridas": 6,
+      "tokens_mediana": 241046.5
+     },
+     "ajuste": {
+      "factor": 1.1,
+      "activo": true,
+      "corridas": 6,
+      "faltan": 0,
+      "limitado": false,
+      "motivo": "mediana de real ÷ pronóstico en las últimas 5 corridas"
+     }
+    },
+    {
+     "id": "devops-cloud",
+     "departamento": "devops-cloud",
+     "nombre": "DevOps y LLMOps de producción",
+     "agentes": 3,
+     "pasos": {
+      "minimo": 6,
+      "tipico": 8,
+      "maximo": 18
+     },
+     "tokens": {
+      "minimo": 86088,
+      "tipico": 114784,
+      "maximo": 360000,
+      "freno": 360000
+     },
+     "usd": {
+      "minimo": 0.73,
+      "tipico": 0.95
+     },
+     "lo_corta_el_freno": true,
+     "base": "prueba de humo del 2026-11-11 (12 pasos triviales): el típico saldrá bajo",
+     "real": null,
+     "ajuste": {
+      "factor": 1.0,
+      "activo": false,
+      "corridas": 0,
+      "faltan": 5,
+      "limitado": false,
+      "motivo": "faltan 5 corrida(s) medida(s) para ajustar"
+     }
+    },
+    {
+     "id": "marketing-digital/libros",
+     "departamento": "marketing-digital",
+     "nombre": "Marketing digital · libros",
+     "agentes": 6,
+     "pasos": {
+      "minimo": 7,
+      "tipico": 9,
+      "maximo": 16
+     },
+     "tokens": {
+      "minimo": 100436,
+      "tipico": 129132,
+      "maximo": 480000,
+      "freno": 480000
+     },
+     "usd": {
+      "minimo": 0.8,
+      "tipico": 0.93
+     },
+     "lo_corta_el_freno": true,
+     "base": "prueba de humo del 2026-11-11 (12 pasos triviales): el típico saldrá bajo",
+     "real": null,
+     "ajuste": {
+      "factor": 1.0,
+      "activo": false,
+      "corridas": 0,
+      "faltan": 5,
+      "limitado": false,
+      "motivo": "faltan 5 corrida(s) medida(s) para ajustar"
+     }
+    },
+    {
+     "id": "marketing-digital/videos",
+     "departamento": "marketing-digital",
+     "nombre": "Marketing digital · videos",
+     "agentes": 8,
+     "pasos": {
+      "minimo": 8,
+      "tipico": 10,
+      "maximo": 14
+     },
+     "tokens": {
+      "minimo": 114784,
+      "tipico": 143480,
+      "maximo": 560000,
+      "freno": 560000
+     },
+     "usd": {
+      "minimo": 0.77,
+      "tipico": 0.99
+     },
+     "lo_corta_el_freno": false,
+     "base": "prueba de humo del 2026-11-11 (12 pasos triviales): el típico saldrá bajo",
+     "real": null,
+     "ajuste": {
+      "factor": 1.0,
+      "activo": false,
+      "corridas": 0,
+      "faltan": 5,
+      "limitado": false,
+      "motivo": "faltan 5 corrida(s) medida(s) para ajustar"
+     }
+    }
+   ],
+   "total": {
+    "tokens": {
+     "minimo": 907367,
+     "tipico": 1258750,
+     "maximo": 4040000
+    },
+    "usd": {
+     "minimo": 7.04,
+     "tipico": 9.23
+    }
+   }
+  },
+  "grande": {
+   "filas": [
+    {
+     "id": "recepcion-triaje",
+     "departamento": "recepcion-triaje",
+     "nombre": "Recepción y triaje",
+     "agentes": 4,
+     "pasos": {
+      "minimo": 8,
+      "tipico": 10,
+      "maximo": 20
+     },
+     "tokens": {
+      "minimo": 114784,
+      "tipico": 143480,
+      "maximo": 400000,
+      "freno": 400000
+     },
+     "usd": {
+      "minimo": 0.86,
+      "tipico": 1.07
+     },
+     "lo_corta_el_freno": true,
+     "base": "prueba de humo del 2026-11-11 (12 pasos triviales): el típico saldrá bajo",
+     "real": null,
+     "ajuste": {
+      "factor": 1.0,
+      "activo": false,
+      "corridas": 0,
+      "faltan": 5,
+      "limitado": false,
+      "motivo": "faltan 5 corrida(s) medida(s) para ajustar"
+     }
+    },
+    {
+     "id": "frontend-ux",
+     "departamento": "frontend-ux",
+     "nombre": "Frontend y UX",
+     "agentes": 7,
+     "pasos": {
+      "minimo": 8,
+      "tipico": 12,
+      "maximo": 34
+     },
+     "tokens": {
+      "minimo": 106749,
+      "tipico": 160124,
+      "maximo": 520000,
+      "freno": 520000
+     },
+     "usd": {
+      "minimo": 0.73,
+      "tipico": 0.96
+     },
+     "lo_corta_el_freno": true,
+     "base": "prueba de humo del 2026-11-11 (12 pasos triviales): el típico saldrá bajo",
+     "real": {
+      "corridas": 8,
+      "tokens_mediana": 149147.5
+     },
+     "ajuste": {
+      "factor": 0.93,
+      "activo": true,
+      "corridas": 8,
+      "faltan": 0,
+      "limitado": false,
+      "motivo": "mediana de real ÷ pronóstico en las últimas 5 corridas"
+     }
+    },
+    {
+     "id": "datos-sql",
+     "departamento": "datos-sql",
+     "nombre": "Datos y SQL",
+     "agentes": 5,
+     "pasos": {
+      "minimo": 9,
+      "tipico": 11,
+      "maximo": 30
+     },
+     "tokens": {
+      "minimo": 129132,
+      "tipico": 157828,
+      "maximo": 440000,
+      "freno": 440000
+     },
+     "usd": {
+      "minimo": 1.1,
+      "tipico": 1.31
+     },
+     "lo_corta_el_freno": true,
+     "base": "prueba de humo del 2026-11-11 (12 pasos triviales): el típico saldrá bajo",
+     "real": null,
+     "ajuste": {
+      "factor": 1.0,
+      "activo": false,
+      "corridas": 0,
+      "faltan": 5,
+      "limitado": false,
+      "motivo": "faltan 5 corrida(s) medida(s) para ajustar"
+     }
+    },
+    {
+     "id": "backend-apis",
+     "departamento": "backend-apis",
+     "nombre": "Backend y APIs",
+     "agentes": 8,
+     "pasos": {
+      "minimo": 9,
+      "tipico": 13,
+      "maximo": 34
+     },
+     "tokens": {
+      "minimo": 129132,
+      "tipico": 186524,
+      "maximo": 560000,
+      "freno": 560000
+     },
+     "usd": {
+      "minimo": 1.01,
+      "tipico": 1.35
+     },
+     "lo_corta_el_freno": true,
+     "base": "prueba de humo del 2026-11-11 (12 pasos triviales): el típico saldrá bajo",
+     "real": {
+      "corridas": 3,
+      "tokens_mediana": 233155
+     },
+     "ajuste": {
+      "factor": 1.0,
+      "activo": false,
+      "corridas": 3,
+      "faltan": 2,
+      "limitado": false,
+      "motivo": "faltan 2 corrida(s) medida(s) para ajustar"
+     }
+    },
+    {
+     "id": "ai-engineering",
+     "departamento": "ai-engineering",
+     "nombre": "AI Engineering y LLMOps",
+     "agentes": 12,
+     "pasos": {
+      "minimo": 8,
+      "tipico": 18,
+      "maximo": 54
+     },
+     "tokens": {
+      "minimo": 126262,
+      "tipico": 284090,
+      "maximo": 720000,
+      "freno": 720000
+     },
+     "usd": {
+      "minimo": 1.04,
+      "tipico": 1.94
+     },
+     "lo_corta_el_freno": true,
+     "base": "prueba de humo del 2026-11-11 (12 pasos triviales): el típico saldrá bajo",
+     "real": {
+      "corridas": 6,
+      "tokens_mediana": 241046.5
+     },
+     "ajuste": {
+      "factor": 1.1,
+      "activo": true,
+      "corridas": 6,
+      "faltan": 0,
+      "limitado": false,
+      "motivo": "mediana de real ÷ pronóstico en las últimas 5 corridas"
+     }
+    },
+    {
+     "id": "devops-cloud",
+     "departamento": "devops-cloud",
+     "nombre": "DevOps y LLMOps de producción",
+     "agentes": 3,
+     "pasos": {
+      "minimo": 6,
+      "tipico": 8,
+      "maximo": 18
+     },
+     "tokens": {
+      "minimo": 86088,
+      "tipico": 114784,
+      "maximo": 360000,
+      "freno": 360000
+     },
+     "usd": {
+      "minimo": 0.73,
+      "tipico": 0.95
+     },
+     "lo_corta_el_freno": true,
+     "base": "prueba de humo del 2026-11-11 (12 pasos triviales): el típico saldrá bajo",
+     "real": null,
+     "ajuste": {
+      "factor": 1.0,
+      "activo": false,
+      "corridas": 0,
+      "faltan": 5,
+      "limitado": false,
+      "motivo": "faltan 5 corrida(s) medida(s) para ajustar"
+     }
+    },
+    {
+     "id": "marketing-digital/libros",
+     "departamento": "marketing-digital",
+     "nombre": "Marketing digital · libros",
+     "agentes": 6,
+     "pasos": {
+      "minimo": 7,
+      "tipico": 9,
+      "maximo": 16
+     },
+     "tokens": {
+      "minimo": 100436,
+      "tipico": 129132,
+      "maximo": 480000,
+      "freno": 480000
+     },
+     "usd": {
+      "minimo": 0.8,
+      "tipico": 0.93
+     },
+     "lo_corta_el_freno": true,
+     "base": "prueba de humo del 2026-11-11 (12 pasos triviales): el típico saldrá bajo",
+     "real": null,
+     "ajuste": {
+      "factor": 1.0,
+      "activo": false,
+      "corridas": 0,
+      "faltan": 5,
+      "limitado": false,
+      "motivo": "faltan 5 corrida(s) medida(s) para ajustar"
+     }
+    },
+    {
+     "id": "marketing-digital/videos",
+     "departamento": "marketing-digital",
+     "nombre": "Marketing digital · videos",
+     "agentes": 8,
+     "pasos": {
+      "minimo": 8,
+      "tipico": 10,
+      "maximo": 14
+     },
+     "tokens": {
+      "minimo": 114784,
+      "tipico": 143480,
+      "maximo": 560000,
+      "freno": 560000
+     },
+     "usd": {
+      "minimo": 0.77,
+      "tipico": 0.99
+     },
+     "lo_corta_el_freno": false,
+     "base": "prueba de humo del 2026-11-11 (12 pasos triviales): el típico saldrá bajo",
+     "real": null,
+     "ajuste": {
+      "factor": 1.0,
+      "activo": false,
+      "corridas": 0,
+      "faltan": 5,
+      "limitado": false,
+      "motivo": "faltan 5 corrida(s) medida(s) para ajustar"
+     }
+    }
+   ],
+   "total": {
+    "tokens": {
+     "minimo": 907367,
+     "tipico": 1319442,
+     "maximo": 4040000
+    },
+    "usd": {
+     "minimo": 7.04,
+     "tipico": 9.5
+    }
+   }
+  }
+ },
+ "frente_a_real": [
+  {
+   "id": "frontend-ux",
+   "nombre": "Frontend y UX",
+   "estimado_tipico": 157828.0,
+   "real_mediana": 149147.5,
+   "corridas": 8,
+   "desvio_pct": -5.5
+  },
+  {
+   "id": "backend-apis",
+   "nombre": "Backend y APIs",
+   "estimado_tipico": 186524,
+   "real_mediana": 233155,
+   "corridas": 3,
+   "desvio_pct": 25.0
+  },
+  {
+   "id": "ai-engineering",
+   "nombre": "AI Engineering y LLMOps",
+   "estimado_tipico": 215220.0,
+   "real_mediana": 241046.5,
+   "corridas": 6,
+   "desvio_pct": 12.0
+  }
+ ],
+ "despues": {
+  "zona_buena_pct": 15,
+  "minimo_corridas_ajuste": 5,
+  "limites_factor": [
+   0.5,
+   2.0
+  ],
+  "resumen": {
+   "corridas_medidas": 17,
+   "departamentos_con_corridas": 3,
+   "departamentos": 8,
+   "dentro_del_rango": {
+    "n": 17,
+    "total": 17,
+    "pct": 100.0
+   },
+   "brecha_tipica_pct": 15.0,
+   "tendencia": {
+    "corridas_por_lado": 5,
+    "primeras_pct": 31.0,
+    "ultimas_pct": 6.0,
+    "sentido": "mejora"
+   }
+  },
+  "serie": [
+   {
+    "orden": 1,
+    "id": "ai-engineering",
+    "nombre": "AI Engineering y LLMOps",
+    "inicio": "2026-12-02T10:00:00",
+    "tamano": "mediano",
+    "desvio_pct": 38.0,
+    "en_zona_buena": false,
+    "dentro_del_rango": true
+   },
+   {
+    "orden": 2,
+    "id": "frontend-ux",
+    "nombre": "Frontend y UX",
+    "inicio": "2026-12-03T10:00:00",
+    "tamano": "mediano",
+    "desvio_pct": 31.0,
+    "en_zona_buena": false,
+    "dentro_del_rango": true
+   },
+   {
+    "orden": 3,
+    "id": "frontend-ux",
+    "nombre": "Frontend y UX",
+    "inicio": "2026-12-04T10:00:00",
+    "tamano": "mediano",
+    "desvio_pct": -22.0,
+    "en_zona_buena": false,
+    "dentro_del_rango": true
+   },
+   {
+    "orden": 4,
+    "id": "backend-apis",
+    "nombre": "Backend y APIs",
+    "inicio": "2026-12-05T10:00:00",
+    "tamano": "mediano",
+    "desvio_pct": 33.0,
+    "en_zona_buena": false,
+    "dentro_del_rango": true
+   },
+   {
+    "orden": 5,
+    "id": "ai-engineering",
+    "nombre": "AI Engineering y LLMOps",
+    "inicio": "2026-12-06T10:00:00",
+    "tamano": "mediano",
+    "desvio_pct": 27.0,
+    "en_zona_buena": false,
+    "dentro_del_rango": true
+   },
+   {
+    "orden": 6,
+    "id": "frontend-ux",
+    "nombre": "Frontend y UX",
+    "inicio": "2026-12-07T10:00:00",
+    "tamano": "mediano",
+    "desvio_pct": 19.0,
+    "en_zona_buena": false,
+    "dentro_del_rango": true
+   },
+   {
+    "orden": 7,
+    "id": "frontend-ux",
+    "nombre": "Frontend y UX",
+    "inicio": "2026-12-08T10:00:00",
+    "tamano": "mediano",
+    "desvio_pct": -15.0,
+    "en_zona_buena": true,
+    "dentro_del_rango": true
+   },
+   {
+    "orden": 8,
+    "id": "backend-apis",
+    "nombre": "Backend y APIs",
+    "inicio": "2026-12-09T10:00:00",
+    "tamano": "mediano",
+    "desvio_pct": 18.0,
+    "en_zona_buena": false,
+    "dentro_del_rango": true
+   },
+   {
+    "orden": 9,
+    "id": "ai-engineering",
+    "nombre": "AI Engineering y LLMOps",
+    "inicio": "2026-12-10T10:00:00",
+    "tamano": "mediano",
+    "desvio_pct": 14.0,
+    "en_zona_buena": true,
+    "dentro_del_rango": true
+   },
+   {
+    "orden": 10,
+    "id": "frontend-ux",
+    "nombre": "Frontend y UX",
+    "inicio": "2026-12-11T10:00:00",
+    "tamano": "mediano",
+    "desvio_pct": 12.0,
+    "en_zona_buena": true,
+    "dentro_del_rango": true
+   },
+   {
+    "orden": 11,
+    "id": "frontend-ux",
+    "nombre": "Frontend y UX",
+    "inicio": "2026-12-12T10:00:00",
+    "tamano": "mediano",
+    "desvio_pct": -9.0,
+    "en_zona_buena": true,
+    "dentro_del_rango": true
+   },
+   {
+    "orden": 12,
+    "id": "backend-apis",
+    "nombre": "Backend y APIs",
+    "inicio": "2026-12-13T10:00:00",
+    "tamano": "mediano",
+    "desvio_pct": 25.0,
+    "en_zona_buena": false,
+    "dentro_del_rango": true
+   },
+   {
+    "orden": 13,
+    "id": "ai-engineering",
+    "nombre": "AI Engineering y LLMOps",
+    "inicio": "2026-12-14T10:00:00",
+    "tamano": "mediano",
+    "desvio_pct": 10.0,
+    "en_zona_buena": true,
+    "dentro_del_rango": true
+   },
+   {
+    "orden": 14,
+    "id": "frontend-ux",
+    "nombre": "Frontend y UX",
+    "inicio": "2026-12-15T10:00:00",
+    "tamano": "mediano",
+    "desvio_pct": -7.0,
+    "en_zona_buena": true,
+    "dentro_del_rango": true
+   },
+   {
+    "orden": 15,
+    "id": "ai-engineering",
+    "nombre": "AI Engineering y LLMOps",
+    "inicio": "2026-12-16T10:00:00",
+    "tamano": "mediano",
+    "desvio_pct": 6.0,
+    "en_zona_buena": true,
+    "dentro_del_rango": true
+   },
+   {
+    "orden": 16,
+    "id": "ai-engineering",
+    "nombre": "AI Engineering y LLMOps",
+    "inicio": "2026-12-17T10:00:00",
+    "tamano": "mediano",
+    "desvio_pct": 5.0,
+    "en_zona_buena": true,
+    "dentro_del_rango": true
+   },
+   {
+    "orden": 17,
+    "id": "frontend-ux",
+    "nombre": "Frontend y UX",
+    "inicio": "2026-12-18T10:00:00",
+    "tamano": "mediano",
+    "desvio_pct": -4.0,
+    "en_zona_buena": true,
+    "dentro_del_rango": true
+   }
+  ],
+  "por_departamento": [
+   {
+    "id": "recepcion-triaje",
+    "departamento": "recepcion-triaje",
+    "nombre": "Recepción y triaje",
+    "corridas": 0,
+    "pronostico_tipico_hoy": 143480,
+    "ajuste": {
+     "factor": 1.0,
+     "activo": false,
+     "corridas": 0,
+     "faltan": 5,
+     "limitado": false,
+     "motivo": "faltan 5 corrida(s) medida(s) para ajustar"
+    },
+    "pronostico_tipico_mediana": null,
+    "real_mediana": null,
+    "brecha_pct": null,
+    "dentro_del_rango": null,
+    "tendencia": null
+   },
+   {
+    "id": "frontend-ux",
+    "departamento": "frontend-ux",
+    "nombre": "Frontend y UX",
+    "corridas": 8,
+    "pronostico_tipico_hoy": 146780,
+    "ajuste": {
+     "factor": 0.93,
+     "activo": true,
+     "corridas": 8,
+     "faltan": 0,
+     "limitado": false,
+     "motivo": "mediana de real ÷ pronóstico en las últimas 5 corridas"
+    },
+    "pronostico_tipico_mediana": 157828.0,
+    "real_mediana": 149147.5,
+    "brecha_pct": -5.5,
+    "dentro_del_rango": {
+     "n": 8,
+     "total": 8
+    },
+    "tendencia": {
+     "corridas_por_lado": 4,
+     "primeras_pct": 20.5,
+     "ultimas_pct": 8.0,
+     "sentido": "mejora"
+    }
+   },
+   {
+    "id": "datos-sql",
+    "departamento": "datos-sql",
+    "nombre": "Datos y SQL",
+    "corridas": 0,
+    "pronostico_tipico_hoy": 157828,
+    "ajuste": {
+     "factor": 1.0,
+     "activo": false,
+     "corridas": 0,
+     "faltan": 5,
+     "limitado": false,
+     "motivo": "faltan 5 corrida(s) medida(s) para ajustar"
+    },
+    "pronostico_tipico_mediana": null,
+    "real_mediana": null,
+    "brecha_pct": null,
+    "dentro_del_rango": null,
+    "tendencia": null
+   },
+   {
+    "id": "backend-apis",
+    "departamento": "backend-apis",
+    "nombre": "Backend y APIs",
+    "corridas": 3,
+    "pronostico_tipico_hoy": 186524,
+    "ajuste": {
+     "factor": 1.0,
+     "activo": false,
+     "corridas": 3,
+     "faltan": 2,
+     "limitado": false,
+     "motivo": "faltan 2 corrida(s) medida(s) para ajustar"
+    },
+    "pronostico_tipico_mediana": 186524,
+    "real_mediana": 233155,
+    "brecha_pct": 25.0,
+    "dentro_del_rango": {
+     "n": 3,
+     "total": 3
+    },
+    "tendencia": null
+   },
+   {
+    "id": "ai-engineering",
+    "departamento": "ai-engineering",
+    "nombre": "AI Engineering y LLMOps",
+    "corridas": 6,
+    "pronostico_tipico_hoy": 236742,
+    "ajuste": {
+     "factor": 1.1,
+     "activo": true,
+     "corridas": 6,
+     "faltan": 0,
+     "limitado": false,
+     "motivo": "mediana de real ÷ pronóstico en las últimas 5 corridas"
+    },
+    "pronostico_tipico_mediana": 215220.0,
+    "real_mediana": 241046.5,
+    "brecha_pct": 12.0,
+    "dentro_del_rango": {
+     "n": 6,
+     "total": 6
+    },
+    "tendencia": {
+     "corridas_por_lado": 3,
+     "primeras_pct": 27.0,
+     "ultimas_pct": 6.0,
+     "sentido": "mejora"
+    }
+   },
+   {
+    "id": "devops-cloud",
+    "departamento": "devops-cloud",
+    "nombre": "DevOps y LLMOps de producción",
+    "corridas": 0,
+    "pronostico_tipico_hoy": 114784,
+    "ajuste": {
+     "factor": 1.0,
+     "activo": false,
+     "corridas": 0,
+     "faltan": 5,
+     "limitado": false,
+     "motivo": "faltan 5 corrida(s) medida(s) para ajustar"
+    },
+    "pronostico_tipico_mediana": null,
+    "real_mediana": null,
+    "brecha_pct": null,
+    "dentro_del_rango": null,
+    "tendencia": null
+   },
+   {
+    "id": "marketing-digital/libros",
+    "departamento": "marketing-digital",
+    "nombre": "Marketing digital · libros",
+    "corridas": 0,
+    "pronostico_tipico_hoy": 129132,
+    "ajuste": {
+     "factor": 1.0,
+     "activo": false,
+     "corridas": 0,
+     "faltan": 5,
+     "limitado": false,
+     "motivo": "faltan 5 corrida(s) medida(s) para ajustar"
+    },
+    "pronostico_tipico_mediana": null,
+    "real_mediana": null,
+    "brecha_pct": null,
+    "dentro_del_rango": null,
+    "tendencia": null
+   },
+   {
+    "id": "marketing-digital/videos",
+    "departamento": "marketing-digital",
+    "nombre": "Marketing digital · videos",
+    "corridas": 0,
+    "pronostico_tipico_hoy": 143480,
+    "ajuste": {
+     "factor": 1.0,
+     "activo": false,
+     "corridas": 0,
+     "faltan": 5,
+     "limitado": false,
+     "motivo": "faltan 5 corrida(s) medida(s) para ajustar"
+    },
+    "pronostico_tipico_mediana": null,
+    "real_mediana": null,
+    "brecha_pct": null,
+    "dentro_del_rango": null,
+    "tendencia": null
+   }
+  ],
+  "ultima": {
+   "id": "frontend-ux",
+   "nombre": "Frontend y UX",
+   "inicio": "2026-12-18T10:00:00",
+   "tamano": "mediano",
+   "minimo": 114784,
+   "tipico": 157828,
+   "maximo": 520000,
+   "real": 151515,
+   "desvio_pct": -4.0,
+   "dentro_del_rango": true
+  }
+ },
+ "avisos": [
+  "El típico es una suposición: una corrección de un revisor. Con corridas reales usa lo que gastó cada agente.",
+  "El máximo nunca pasa el freno de cada departamento: (agentes + 6) × 40.000 tokens. No hay freno para el proyecto entero.",
+  "Los dólares son una referencia para comparar: con el plan no se paga por token."
+ ]
+}
