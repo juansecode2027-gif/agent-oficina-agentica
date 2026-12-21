@@ -207,7 +207,9 @@ class Observabilidad:
                 r = json.loads(f.read_text(encoding="utf-8"))
             except (OSError, ValueError):
                 continue
-            det = r.get("detalle", [])
+            det = r.get("detalle") if isinstance(r, dict) else None
+            if not det:  # «…-tablero.json» de dashboard_rag.py u otro archivo que no es un examen
+                continue
             return {"archivo": f.name, "fecha": r.get("fecha"), "aciertos": sum(1 for d in det if d.get("acierta")),
                     "total": len(det), "hit": (r.get("A_recuperacion") or {}).get("hit_rate_at_k")}
         return None

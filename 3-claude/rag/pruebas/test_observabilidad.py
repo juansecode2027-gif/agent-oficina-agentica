@@ -85,6 +85,19 @@ class Modulo(unittest.TestCase):
         self.assertEqual((f["estado"], f["medicion"]), ("comprobado", "2026-12-05-1100-x.json"))
         self.assertEqual(self.obs.salud()["calidad"]["principal"]["aciertos"], 3)
 
+    def test_la_medicion_del_tablero_no_cuenta_como_examen(self):
+        # dashboard_rag.py deja «…-tablero.json» en la misma carpeta, sin «detalle»: no es un examen y no puede
+        # dar 0 de 0 ni permitir «comprobado» sin medir de verdad
+        self.medir("2026-12-04-1000-x.json", "2026-12-04T10:00:00")
+        self.obs.opinar(self.obs.registrar_busqueda("c", "p", RESPUESTA), "no")
+        fid = self.obs.salud()["fallos"]["lista"][0]["id"]
+        self.obs.mover_fallo(fid, "arreglado")
+        (self.res / "2026-12-05-1300-x-tablero.json").write_text(
+            json.dumps({"fecha": "2026-12-05T13:00:00", "kpis": {}}), encoding="utf-8")
+        self.assertEqual(self.obs.salud()["calidad"]["principal"]["archivo"], "2026-12-04-1000-x.json")
+        with self.assertRaises(ValueError):
+            self.obs.mover_fallo(fid, "comprobado")
+
     def test_solo_se_recuerdan_las_ultimas_busquedas(self):
         primera = self.obs.registrar_busqueda("c", "vieja", RESPUESTA)
         for i in range(60):
