@@ -5,6 +5,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useDashboardStore } from '../store/useDashboardStore';
 import { EmptyState } from '../components/common/EmptyState';
+import { ExplicacionIndicador, type Explicacion } from '../components/common/ExplicacionIndicador';
 import { cn } from '../lib/utils';
 
 interface Kpi {
@@ -26,6 +27,7 @@ interface Indicador {
   etiqueta: string;
   adelantado: boolean;
   detalle: string | null;
+  explicacion?: Explicacion | null;
 }
 
 type Fila = Record<string, string | number | boolean | string[] | null>;
@@ -689,7 +691,10 @@ export const RagDocumentacionPage: React.FC<{ isAiEngMode?: boolean }> = ({ isAi
               Solo pendientes
             </label>
           </div>
-          <p className="text-[11px] text-text-muted">Mostrando {indicadores.length} de {bloques.indicadores.length} indicadores</p>
+          <p className="text-[11px] text-text-muted">
+            Mostrando {indicadores.length} de {bloques.indicadores.length} indicadores
+            {bloques.indicadores.some((i) => i.explicacion) && <> · pasa el mouse sobre un nombre (ⓘ) para ver qué significa</>}
+          </p>
 
           {bloques.familias.map((f) => {
             const items = indicadores.filter((i) => i.familia === f.id);
@@ -716,7 +721,9 @@ export const RagDocumentacionPage: React.FC<{ isAiEngMode?: boolean }> = ({ isAi
                         return (
                           <tr key={i.n} className="border-t border-border align-top">
                             <td className="px-4 py-2 font-mono text-text-muted">{i.n}</td>
-                            <td className="px-2 py-2 font-semibold text-text">{i.indicador}</td>
+                            <td className="px-2 py-2 font-semibold text-text">
+                              <ExplicacionIndicador explicacion={i.explicacion}>{i.indicador}</ExplicacionIndicador>
+                            </td>
                             <td className="px-2 py-2 text-text-muted">{i.meta}</td>
                             <td className="px-2 py-2 text-text-muted">{i.prioridad}</td>
                             <td className="px-2 py-2 space-y-1">

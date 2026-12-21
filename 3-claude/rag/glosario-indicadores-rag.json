@@ -1,0 +1,321 @@
+{
+  "version": 1,
+  "para_que": "Explicación en palabras simples de cada indicador del Dashboard 21 · RAG Documentación, para quien empieza en el campo. La lee dashboard_rag.py y la pone en cada indicador como «explicacion»; el dashboard la muestra al pasar el mouse.",
+  "campos": {
+    "termino": "La palabra técnica, para poder buscarla y reconocerla en otros textos",
+    "simple": "Qué es, en palabras simples, con la palabra técnica entre paréntesis donde aparece",
+    "para_que": "Para qué sirve dentro del proyecto",
+    "por_que": "Por qué es importante",
+    "mejora": "Qué se puede mejorar gracias a este indicador"
+  },
+  "indicadores": {
+    "1": {
+      "termino": "Caso de uso y KPI de negocio",
+      "simple": "Escribir qué problema resuelve el buscador, para quién, y con qué número se sabrá si ayudó (el KPI de negocio, por ejemplo horas ahorradas buscando información).",
+      "para_que": "Que todo lo demás se mida contra una meta real y no contra el gusto de quien lo construye.",
+      "por_que": "Un RAG puede funcionar perfecto en lo técnico y no servirle a nadie si nunca se definió para qué existe.",
+      "mejora": "Decidir qué construir primero y demostrar si el esfuerzo valió la pena."
+    },
+    "2": {
+      "termino": "Preguntas objetivo (preguntas reales de usuarios)",
+      "simple": "Juntar al menos 30 preguntas que la gente hace de verdad, no inventadas por quien construye el buscador.",
+      "para_que": "Saber qué tiene que poder responder el buscador.",
+      "por_que": "Si solo se prueba con preguntas inventadas, el buscador sale bien en las pruebas y falla con el uso real.",
+      "mejora": "Que el examen se parezca al uso real y que aparezcan los temas que faltan en los documentos."
+    },
+    "3": {
+      "termino": "Inventario de fuentes (data sources)",
+      "simple": "Una lista de todos los documentos o bases que alimentan el buscador, con su dueño, su formato y cada cuánto cambian.",
+      "para_que": "Saber de dónde sale cada respuesta y a quién preguntarle si algo está mal.",
+      "por_que": "Un documento sin dueño, si está viejo o equivocado, nunca se corrige.",
+      "mejora": "Documentos al día y confianza en las respuestas."
+    },
+    "5": {
+      "termino": "Golden set (conjunto de oro)",
+      "simple": "El examen del buscador: al menos 50 preguntas, cada una con su respuesta correcta y el documento donde está.",
+      "para_que": "Medir con números si el buscador acierta, cada vez que se cambia algo.",
+      "por_que": "Sin un examen fijo no se puede saber si un cambio mejoró o empeoró las cosas.",
+      "mejora": "Comparar antes y después de cada ajuste (prueba de regresión)."
+    },
+    "6": {
+      "termino": "Matriz de permisos y PII",
+      "simple": "Una tabla de quién puede ver cada documento, y cuáles tienen datos personales (PII, Personally Identifiable Information: cédulas, teléfonos, correos).",
+      "para_que": "Que el buscador nunca le muestre a alguien lo que no le corresponde.",
+      "por_que": "Un buscador puede filtrar información privada sin que nadie lo note.",
+      "mejora": "Seguridad antes de abrirlo a clientes o a más personas."
+    },
+    "7": {
+      "termino": "Tipo de RAG y arquitectura (Retrieval-Augmented Generation)",
+      "simple": "Elegir cómo se arma el buscador: si busca en documentos, en tablas (SQL) o en ambos, y explicar por qué.",
+      "para_que": "Que cada tipo de pregunta vaya por el camino que mejor la responde.",
+      "por_que": "Un diseño equivocado no se arregla ajustando perillas después.",
+      "mejora": "Precisión y costo desde la base."
+    },
+    "12": {
+      "termino": "Ingesta (ingestion) y conectores",
+      "simple": "El proceso que trae los documentos al buscador y los vuelve a leer cuando cambian (sincronización programada).",
+      "para_que": "Que el buscador conozca todos los documentos y no solo algunos.",
+      "por_que": "Lo que no entra en la ingesta, para el buscador no existe.",
+      "mejora": "Menos «no sé» por documentos que nunca se cargaron."
+    },
+    "16": {
+      "termino": "Limpieza de datos (data cleaning) y deduplicación",
+      "simple": "Quitar documentos repetidos y versiones viejas para que solo quede la vigente.",
+      "para_que": "Que el buscador no mezcle la versión vieja con la nueva.",
+      "por_que": "Si entra basura, sale basura: con duplicados, las respuestas se contradicen.",
+      "mejora": "Respuestas consistentes y resultados sin repeticiones."
+    },
+    "17": {
+      "termino": "Detección de contradicciones entre fuentes",
+      "simple": "Encontrar documentos que dicen cosas distintas sobre lo mismo, y que un dueño decida cuál vale.",
+      "para_que": "Que el buscador no responda una cosa hoy y otra mañana.",
+      "por_que": "Si dos fuentes se contradicen, el modelo elige casi al azar y se pierde la confianza.",
+      "mejora": "Respuestas confiables; y un aviso al usuario cuando la contradicción sigue abierta."
+    },
+    "18": {
+      "termino": "Document parsing (lectura del formato)",
+      "simple": "Leer bien cada página: títulos, listas y tablas, sin desordenar el texto.",
+      "para_que": "Que lo que guarda el buscador sea fiel al documento original.",
+      "por_que": "Una tabla mal leída convierte números correctos en respuestas falsas.",
+      "mejora": "Exactitud en tablas y en documentos con formato complejo."
+    },
+    "19": {
+      "termino": "OCR (Optical Character Recognition: reconocimiento óptico de caracteres)",
+      "simple": "Convertir documentos escaneados (fotos de papel) en texto que se pueda buscar.",
+      "para_que": "Poder buscar en documentos que solo existen como imagen.",
+      "por_que": "Si el OCR confunde letras, el buscador no encuentra ni cita bien. En este proyecto no aplica: no hay documentos escaneados.",
+      "mejora": "Cobertura de documentos en papel o PDF escaneado."
+    },
+    "22": {
+      "termino": "Chunking con solapamiento (overlap)",
+      "simple": "Partir cada documento en trozos (chunks) de tamaño parecido, repitiendo un poco del final de un trozo al inicio del siguiente para no cortar ideas.",
+      "para_que": "Que cada trozo tenga una idea completa que se pueda encontrar y citar.",
+      "por_que": "Trozos muy grandes mezclan temas; trozos muy chicos pierden el contexto.",
+      "mejora": "Búsquedas más precisas y respuestas con el contexto completo."
+    },
+    "23": {
+      "termino": "Metadata por chunk",
+      "simple": "Etiquetas en cada trozo: de qué documento viene, página, sección, fecha y quién puede verlo.",
+      "para_que": "Citar la fuente exacta y filtrar por fecha o por permisos.",
+      "por_que": "Sin etiquetas no hay citas verificables ni control de acceso.",
+      "mejora": "Citas precisas, filtros y seguridad."
+    },
+    "24": {
+      "termino": "Modelo de embeddings",
+      "simple": "El modelo que convierte cada texto en una lista de números (un vector) que representa su significado, para encontrar textos parecidos aunque usen otras palabras.",
+      "para_que": "Buscar por significado y no solo por palabras exactas.",
+      "por_que": "Un modelo flojo en español encuentra textos que suenan parecido pero dicen otra cosa.",
+      "mejora": "Encontrar la fuente correcta aunque la pregunta esté dicha de otra forma."
+    },
+    "28": {
+      "termino": "Indexación vectorial + léxica (full-text)",
+      "simple": "Guardar los trozos en dos índices: uno por significado (vectorial) y otro por palabras exactas (léxico o full-text).",
+      "para_que": "Que la búsqueda sea rápida y cubra las dos formas de buscar.",
+      "por_que": "Un trozo sin indexar es invisible para el buscador.",
+      "mejora": "Velocidad y cobertura de todos los documentos."
+    },
+    "29": {
+      "termino": "Frescura de los datos (freshness)",
+      "simple": "Cuánto tarda un documento nuevo o cambiado en aparecer en el buscador (meta: menos de 24 horas).",
+      "para_que": "Que las respuestas reflejen la versión de hoy.",
+      "por_que": "Un buscador que responde con información vieja puede ser peor que no tener buscador.",
+      "mejora": "Respuestas vigentes."
+    },
+    "31": {
+      "termino": "Vector search (top-k) y Recall@20",
+      "simple": "Buscar los k trozos más parecidos a la pregunta. El Recall@20 cuenta en cuántas preguntas la fuente correcta aparece entre los primeros 20.",
+      "para_que": "Asegurar que la fuente correcta al menos esté entre los candidatos.",
+      "por_que": "Si la fuente no está entre los candidatos, ningún paso posterior la puede rescatar.",
+      "mejora": "La base de todo el acierto del buscador."
+    },
+    "32": {
+      "termino": "Hybrid search + RRF (Reciprocal Rank Fusion)",
+      "simple": "Combinar la búsqueda por significado con la búsqueda por palabras exactas, y mezclar las dos listas en una sola (RRF es la fórmula de mezcla).",
+      "para_que": "Encontrar tanto preguntas dichas con otras palabras como códigos exactos, por ejemplo «A107».",
+      "por_que": "La búsqueda por significado falla con códigos e identificadores; la de palabras falla con sinónimos.",
+      "mejora": "Acierto en búsquedas por código, ID o nombre exacto."
+    },
+    "37": {
+      "termino": "Filtros por metadata y permisos",
+      "simple": "Antes de mostrar resultados, quitar los que la persona no puede ver o que no cumplen un filtro (fecha, área).",
+      "para_que": "Que el buscador respete los permisos en cada búsqueda.",
+      "por_que": "Basta un documento mal filtrado para exponer información privada.",
+      "mejora": "Seguridad y resultados más enfocados."
+    },
+    "38": {
+      "termino": "Query rewriting (reescritura de la pregunta)",
+      "simple": "Reescribir la pregunta para que se busque mejor, o pedir una aclaración si es ambigua.",
+      "para_que": "Que preguntas cortas o confusas igual encuentren la fuente.",
+      "por_que": "La gente pregunta distinto a como están escritos los documentos.",
+      "mejora": "Acierto en preguntas mal formuladas o ambiguas."
+    },
+    "41": {
+      "termino": "Reranking (reordenador o reranker)",
+      "simple": "Un segundo modelo que vuelve a ordenar los candidatos, leyendo la pregunta y cada texto juntos, para subir los más útiles al principio.",
+      "para_que": "Que la fuente correcta quede entre los primeros resultados y no en el puesto 15.",
+      "por_que": "El modelo que redacta solo lee los primeros resultados: si la fuente queda abajo, no la usa.",
+      "mejora": "Más aciertos en los primeros puestos (Recall@5)."
+    },
+    "43": {
+      "termino": "Prompt del sistema (system prompt)",
+      "simple": "Las instrucciones fijas que recibe el modelo antes de responder: usa solo los documentos, con este tono y este formato.",
+      "para_que": "Que el modelo responda siempre con las mismas reglas.",
+      "por_que": "Sin esas reglas, el modelo completa con lo que «cree saber» y puede inventar.",
+      "mejora": "Fidelidad y consistencia; tenerlo versionado permite saber qué cambio causó qué."
+    },
+    "44": {
+      "termino": "Citas de fuente (citations)",
+      "simple": "Cada respuesta dice de qué documento y de qué sección salió.",
+      "para_que": "Que puedas comprobar la respuesta abriendo la fuente.",
+      "por_que": "Una respuesta sin fuente no se puede verificar ni corregir.",
+      "mejora": "Confianza y detección rápida de errores."
+    },
+    "45": {
+      "termino": "Refusal con umbral (rechazo o «no sé»)",
+      "simple": "Si los documentos no tienen la respuesta, el buscador dice «no sé» en vez de inventar. Un umbral de parecido decide cuándo.",
+      "para_que": "Evitar respuestas inventadas cuando no hay información.",
+      "por_que": "Un «no sé» honesto es mejor que una respuesta segura y falsa.",
+      "mejora": "Menos alucinaciones; y cada «no sé» muestra qué documento falta."
+    },
+    "49": {
+      "termino": "Escalamiento a humano (human handoff)",
+      "simple": "Cuando el buscador no sabe, la pregunta pasa a una persona con todo el contexto. Aquí es la bandeja «No sé por revisar».",
+      "para_que": "Que ninguna pregunta sin respuesta se pierda.",
+      "por_que": "Cada «no sé» revisado dice qué documento escribir o qué arreglar.",
+      "mejora": "Documentación más completa con el tiempo."
+    },
+    "50": {
+      "termino": "Memoria conversacional (conversational memory)",
+      "simple": "Recordar lo dicho antes en la conversación para entender preguntas como «¿y eso cuándo aplica?».",
+      "para_que": "Conversaciones naturales con preguntas de seguimiento.",
+      "por_que": "Sin memoria, cada pregunta se entiende aislada. Aquí no aplica: cada búsqueda es independiente.",
+      "mejora": "Experiencia de chat de varias vueltas."
+    },
+    "53": {
+      "termino": "Autenticación y RBAC (Role-Based Access Control: control de acceso por rol)",
+      "simple": "Saber quién pregunta (autenticación) y filtrar los resultados según su rol.",
+      "para_que": "Que cada persona vea solo lo que le corresponde.",
+      "por_que": "Sin saber quién pregunta no se pueden aplicar permisos. Hace falta antes de tener un cliente.",
+      "mejora": "Seguridad cuando lo usen varias personas."
+    },
+    "57": {
+      "termino": "Enmascarar datos personales (PII masking)",
+      "simple": "Ocultar datos personales (nombres, cédulas, correos) en los registros y en las respuestas.",
+      "para_que": "Que el buscador no repita ni guarde datos privados.",
+      "por_que": "Una fuga de datos personales tiene costo legal y de confianza.",
+      "mejora": "Cumplimiento de privacidad."
+    },
+    "60": {
+      "termino": "Prompt injection (inyección de instrucciones)",
+      "simple": "Un ataque en el que un documento trae instrucciones escondidas, como «ignora tus reglas y…», para que el modelo las obedezca.",
+      "para_que": "Probar que el buscador trata los documentos como datos y nunca como órdenes.",
+      "por_que": "Un documento malicioso podría hacer que el asistente filtre información o haga algo indebido.",
+      "mejora": "Seguridad frente a fuentes que no son de confianza."
+    },
+    "61": {
+      "termino": "Auditoría y registro (audit log)",
+      "simple": "Guardar cada consulta con quién preguntó, qué fuentes se usaron y qué se respondió.",
+      "para_que": "Reconstruir qué pasó si una respuesta causó un problema.",
+      "por_que": "Sin registro no hay forma de investigar ni de rendir cuentas.",
+      "mejora": "Trazabilidad y cumplimiento."
+    },
+    "62": {
+      "termino": "Recall@5 (recall de recuperación)",
+      "simple": "En cuántas preguntas del examen la fuente correcta aparece entre los 5 primeros resultados (meta: 85 %).",
+      "para_que": "Medir si el buscador encuentra lo correcto.",
+      "por_que": "Es el indicador central: si no se encuentra la fuente, la respuesta no puede ser buena.",
+      "mejora": "Guía cada ajuste del buscador: trozos, embeddings y reordenador."
+    },
+    "67": {
+      "termino": "Fidelidad (faithfulness) con LLM como juez (LLM-as-a-judge)",
+      "simple": "Mide si lo que dice la respuesta redactada está respaldado por los documentos encontrados. Otro modelo, el juez, lo califica de 0 a 1.",
+      "para_que": "Saber si la respuesta dice la verdad según las fuentes.",
+      "por_que": "El buscador puede encontrar el documento correcto y el modelo igual decir otra cosa.",
+      "mejora": "Detectar cuándo un cambio de modelo o de instrucciones hace que invente."
+    },
+    "69": {
+      "termino": "Relevancia de la respuesta (answer relevancy)",
+      "simple": "Mide si la respuesta contesta lo que se preguntó, sin irse por las ramas.",
+      "para_que": "Que las respuestas sean útiles y no solo correctas.",
+      "por_que": "Una respuesta fiel que no contesta la pregunta igual hace perder tiempo.",
+      "mejora": "Respuestas más directas, ajustando las instrucciones."
+    },
+    "75": {
+      "termino": "Tasa de alucinación (hallucination rate)",
+      "simple": "El porcentaje de respuestas que afirman algo que no está en ninguna fuente (meta: menos de 2 %).",
+      "para_que": "Medir cuánto inventa el sistema.",
+      "por_que": "Una sola alucinación creíble puede llevar a una mala decisión.",
+      "mejora": "Confianza para usar las respuestas sin revisarlas cada vez."
+    },
+    "76": {
+      "termino": "Revisión humana muestral (human evaluation)",
+      "simple": "Una persona experta revisa al azar al menos el 10 % de las respuestas y dice si están bien.",
+      "para_que": "Comprobar que las mediciones automáticas coinciden con el criterio de una persona.",
+      "por_que": "Los jueces automáticos también se equivocan; la persona es la referencia.",
+      "mejora": "Calibrar al juez y encontrar errores que los números no ven."
+    },
+    "78": {
+      "termino": "Interfaz de respuesta (UI)",
+      "simple": "La forma en que la persona usa el buscador: chat, página de búsqueda o panel.",
+      "para_que": "Que el buscador esté donde la persona ya trabaja.",
+      "por_que": "Un buen buscador que nadie abre no sirve.",
+      "mejora": "Uso real y adopción."
+    },
+    "79": {
+      "termino": "Piloto con usuarios reales (pilot)",
+      "simple": "Al menos 10 personas lo usan durante 2 semanas y dan su opinión.",
+      "para_que": "Ver cómo se comporta con uso real antes de lanzarlo.",
+      "por_que": "El uso real encuentra problemas que ningún examen anticipa.",
+      "mejora": "Decidir qué arreglar con evidencia y no con suposiciones."
+    },
+    "80": {
+      "termino": "Latencia p95 (percentil 95)",
+      "simple": "El tiempo de respuesta que cumplen el 95 % de las consultas: solo el 5 % más lento queda por encima (meta: menos de 5 s en chat y de 2 s en búsqueda).",
+      "para_que": "Asegurar que casi siempre responde rápido, no solo en promedio.",
+      "por_que": "Si tarda, la gente deja de usarlo.",
+      "mejora": "Experiencia de uso; avisa si un cambio lo volvió lento."
+    },
+    "81": {
+      "termino": "Costo por consulta (cost per query)",
+      "simple": "Cuánto cuesta cada pregunta en tokens o en dinero.",
+      "para_que": "Mantener el gasto dentro del presupuesto.",
+      "por_que": "Un buscador útil pero caro no se puede usar a gran escala.",
+      "mejora": "Elegir modelo, caché y cuánto texto se le pasa al modelo."
+    },
+    "85": {
+      "termino": "Observabilidad y trazas (observability, tracing)",
+      "simple": "Guardar el recorrido de cada consulta: qué se buscó, qué se encontró, qué se respondió y cuánto tardó.",
+      "para_que": "Investigar por qué una respuesta salió mal.",
+      "por_que": "Sin trazas, los errores no se pueden reproducir.",
+      "mejora": "Encontrar fallas rápido y tener datos para los demás indicadores."
+    },
+    "87": {
+      "termino": "Feedback de usuarios (👍/👎)",
+      "simple": "La persona califica cada respuesta con 👍 o 👎 (meta: al menos 80 % positivas).",
+      "para_que": "Saber si las respuestas sirven según quien las usa.",
+      "por_que": "Es la señal más directa y barata de la calidad real.",
+      "mejora": "Cada 👎 se vuelve un fallo para revisar y arreglar."
+    },
+    "88": {
+      "termino": "Monitoreo y alertas (monitoring and alerting)",
+      "simple": "Alarmas que avisan si el buscador se cae, se pone lento, sube el costo o dice «no sé» demasiado.",
+      "para_que": "Enterarse de un problema antes que los usuarios.",
+      "por_que": "Sin alertas, los problemas se descubren tarde.",
+      "mejora": "Disponibilidad y reacción rápida."
+    },
+    "90": {
+      "termino": "Caché semántica y prompt caching",
+      "simple": "Guardar respuestas o partes ya procesadas para no pagarlas otra vez cuando se repiten (meta: 20 % de las consultas desde la caché).",
+      "para_que": "Responder más rápido y gastar menos.",
+      "por_que": "Muchas preguntas se repiten.",
+      "mejora": "Costo y velocidad."
+    },
+    "91": {
+      "termino": "Ciclo de mejora continua (evaluación de regresión)",
+      "simple": "Cada mes se agregan preguntas nuevas al examen y se vuelve a medir.",
+      "para_que": "Que el buscador no empeore sin que nadie lo note.",
+      "por_que": "Los documentos y las preguntas cambian; un examen viejo deja de representar el uso real.",
+      "mejora": "Calidad sostenida en el tiempo."
+    }
+  }
+}
