@@ -122,6 +122,24 @@ class ElVigilante(Base):
         e = v.estado("prueba")
         self.assertEqual((e["error"], e["actualizando"], e["pendientes"]), ("RuntimeError", False, 1))
 
+    def test_revisar_ahora_actualiza_sin_esperar_y_no_lanza_dos(self):
+        import threading
+        seguir, llamadas = threading.Event(), []
+
+        def lento(corpus, db):
+            llamadas.append(corpus)
+            seguir.wait(5)
+            actualizar(corpus, db, correr=self.indexar_en)
+
+        v = self.crear(actualizar=lento)
+        self.escribir("c.md", "# C\n\nNuevo.\n")
+        self.assertTrue(v.revisar_ahora())
+        self.assertFalse(v.revisar_ahora())   # la primera sigue en curso
+        seguir.set()
+        v._manual.join(10)
+        self.assertEqual(llamadas, ["prueba"])
+        self.assertEqual(v.estados()["prueba"]["pendientes"], 0)
+
     def test_un_indice_vacio_no_se_construye_solo(self):
         llamadas = []
         vacio = Path(self.tmp.name) / "vacio.sqlite"
