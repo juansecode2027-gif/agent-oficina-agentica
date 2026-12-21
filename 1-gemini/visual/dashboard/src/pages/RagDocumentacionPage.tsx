@@ -5,6 +5,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useDashboardStore } from '../store/useDashboardStore';
 import { EmptyState } from '../components/common/EmptyState';
+import { ExplicacionIndicador, type Explicacion } from '../components/common/ExplicacionIndicador';
 import { cn } from '../lib/utils';
 
 interface Kpi {
@@ -26,6 +27,7 @@ interface Indicador {
   etiqueta: string;
   adelantado: boolean;
   detalle: string | null;
+  explicacion?: Explicacion | null;
 }
 
 type Fila = Record<string, string | number | boolean | string[] | null>;
@@ -212,7 +214,7 @@ const MANUAL: SeccionManual[] = [
       {
         titulo: 'Mira la barra de cada bloque',
         hacer: 'Compara el porcentaje de «¿Encontró la fuente correcta?» y de «¿Dijo «no sé» cuando debía?».',
-        porque: 'Son las dos habilidades del buscador: encontrar lo que existe (hit rate@k: acierto entre los k primeros) y no inventar lo que no existe (abstención).',
+        porque: 'Son las dos habilidades del buscador: encontrar lo que existe (hit rate@k, que la documentación llama Recall@k: acierto entre los k primeros) y no inventar lo que no existe (abstención).',
         para: 'Saber cuál de las dos está fallando antes de buscar la causa.',
       },
       {
@@ -386,7 +388,7 @@ const GLOSARIO: [string, string][] = [
   ['RAG (Retrieval-Augmented Generation)', 'Buscar primero en los documentos y responder con lo encontrado, citando la fuente.'],
   ['Chunk (fragmento)', 'Trozo de documento que se guarda y se busca por separado.'],
   ['Embeddings', 'Números que representan el significado de un texto; permiten buscar por sentido y no solo por palabras.'],
-  ['Hit rate@k', 'Porcentaje de preguntas cuyo fragmento correcto sale entre los k primeros.'],
+  ['Hit rate@k (Recall@k)', 'Porcentaje de preguntas cuyo fragmento correcto sale entre los k primeros. La documentación RAG y los indicadores 31, 41 y 62 lo llaman Recall@k; cuando una pregunta tiene varias fuentes correctas, basta con que aparezca una, y eso en rigor es el hit rate.'],
   ['Reordenador (reranker)', 'Segundo lector que relee los mejores candidatos y los ordena de nuevo.'],
   ['RRF (Reciprocal Rank Fusion)', 'Forma de mezclar la búsqueda por palabras y la búsqueda por significado.'],
   ['Abstención («no sé»)', 'Que el buscador no responda cuando la respuesta no está en los documentos.'],
@@ -689,7 +691,10 @@ export const RagDocumentacionPage: React.FC<{ isAiEngMode?: boolean }> = ({ isAi
               Solo pendientes
             </label>
           </div>
-          <p className="text-[11px] text-text-muted">Mostrando {indicadores.length} de {bloques.indicadores.length} indicadores</p>
+          <p className="text-[11px] text-text-muted">
+            Mostrando {indicadores.length} de {bloques.indicadores.length} indicadores
+            {bloques.indicadores.some((i) => i.explicacion) && <> · pasa el mouse sobre un nombre (ⓘ) para ver qué significa</>}
+          </p>
 
           {bloques.familias.map((f) => {
             const items = indicadores.filter((i) => i.familia === f.id);
@@ -716,7 +721,9 @@ export const RagDocumentacionPage: React.FC<{ isAiEngMode?: boolean }> = ({ isAi
                         return (
                           <tr key={i.n} className="border-t border-border align-top">
                             <td className="px-4 py-2 font-mono text-text-muted">{i.n}</td>
-                            <td className="px-2 py-2 font-semibold text-text">{i.indicador}</td>
+                            <td className="px-2 py-2 font-semibold text-text">
+                              <ExplicacionIndicador explicacion={i.explicacion}>{i.indicador}</ExplicacionIndicador>
+                            </td>
                             <td className="px-2 py-2 text-text-muted">{i.meta}</td>
                             <td className="px-2 py-2 text-text-muted">{i.prioridad}</td>
                             <td className="px-2 py-2 space-y-1">
