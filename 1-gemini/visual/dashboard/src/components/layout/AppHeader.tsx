@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import {
   PanelLeft,
   Search,
@@ -8,11 +8,43 @@ import {
   Building2,
   ChevronRight,
   Compass,
+  MessageSquare,
 } from 'lucide-react';
 import { useDashboardStore, RouteId } from '../../store/useDashboardStore';
 import { cn } from '../../lib/utils';
+import { useChatRagStore } from '../chat-rag/chatRagStore';
+
+// Fase de cada dashboard de la vista general, para mostrarla en las migas de pan (igual que la zona DASHBOARDS)
+const FASE_GENERAL: Partial<Record<RouteId, string>> = {
+  agentes: 'Build',
+  loops: 'Build',
+  arnes: 'Build',
+  evals: 'Test',
+  cicd: 'Deploy',
+  llmops: 'Monitor',
+  agentops: 'Monitor',
+  'rag-documentacion': 'Monitor',
+  costos: 'Govern',
+  enterprise: 'Govern',
+  'buenas-practicas': 'Govern',
+};
 
 export const AppHeader: React.FC = () => {
+  const { abierto: chatAbierto, abrir: abrirChat, cerrar: cerrarChat } = useChatRagStore();
+
+  // Atajo Ctrl+J / ⌘J para abrir o cerrar el Chat RAG desde cualquier dashboard
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && (e.key === 'j' || e.key === 'J')) {
+        e.preventDefault();
+        if (useChatRagStore.getState().abierto) cerrarChat();
+        else abrirChat();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [abrirChat, cerrarChat]);
+
   const {
     activeRoute,
     setActiveRoute,
@@ -36,7 +68,7 @@ export const AppHeader: React.FC = () => {
     agentes: '1 · Agentes',
     loops: '2 · Loops',
     arnes: '3 · Arnés',
-    llmops: '4 · LLM / LLMOps',
+    llmops: '4 · LLM y LLMOps',
     evals: '5 · Evals',
     costos: '6 · Costos',
     enterprise: '7 · Claude Enterprise',
@@ -51,10 +83,10 @@ export const AppHeader: React.FC = () => {
     avance: '16 · Avance',
     calidad: '17 · Calidad contra costo',
     eficiencia: '18 · Eficiencia',
-    practicas: '19 · LLMOps',
-    'buenas-practicas': '19 · LLMOps',
+    practicas: '19 · Buenas prácticas',
+    'buenas-practicas': '19 · Buenas prácticas',
     agentops: '20 · AgentOps',
-    'rag-documentacion': '21 · Dashboard RAG Documentación',
+    'rag-documentacion': '21 · RAG Documentación',
     esfuerzo: 'Σ · Esfuerzo',
     workspaces: 'Workspaces',
     product: 'Product',
@@ -85,7 +117,7 @@ export const AppHeader: React.FC = () => {
   return (
     <header className="h-14 border-b border-border flex items-center justify-between px-4 sm:px-6 sticky top-0 z-20 backdrop-blur-md bg-surface/90 transition-colors">
       {/* Izquierda: Botón móvil (en escritorio el control único vive en AppSidebar), enlace a 3D Office y Migas de Pan */}
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-3 min-w-0">
         {/* En móvil (< md) abre el cajón flotante; en escritorio el botón único está sobre la izquierda en AppSidebar */}
         <button
           onClick={toggleSidebar}
@@ -101,7 +133,7 @@ export const AppHeader: React.FC = () => {
         {/* Retorno al Campus 3D (Vista General) */}
         <a
           href="http://localhost:5173/?concept=concept4&ir=general"
-          className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium text-text-muted hover:text-text hover:bg-surface-2 border border-border transition cursor-pointer"
+          className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium text-text-muted hover:text-text hover:bg-surface-2 border border-border transition cursor-pointer whitespace-nowrap shrink-0"
           title="Ver Campus 3D (Vista General: Sovereign Cyber-Foundry)"
         >
           <Compass className="w-3.5 h-3.5 text-action shrink-0" />
@@ -111,7 +143,7 @@ export const AppHeader: React.FC = () => {
         {/* Retorno a la Oficina 3D */}
         <a
           href="http://localhost:5173/?concept=oficina-ai"
-          className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium text-text-muted hover:text-text hover:bg-surface-2 border border-border transition cursor-pointer"
+          className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium text-text-muted hover:text-text hover:bg-surface-2 border border-border transition cursor-pointer whitespace-nowrap shrink-0"
           title="Regresar a la Oficina 3D interactiva"
         >
           <Building2 className="w-3.5 h-3.5 text-action shrink-0" />
@@ -141,7 +173,7 @@ export const AppHeader: React.FC = () => {
             </span>
           </nav>
         ) : (
-          <nav aria-label="Migas de pan" className="flex items-center gap-1.5 text-xs">
+          <nav aria-label="Migas de pan" className="flex items-center gap-1.5 text-xs min-w-0 whitespace-nowrap overflow-hidden">
             <button
               onClick={() => setAlcance('oficina-ai')}
               className="text-text-muted hover:text-text font-medium transition cursor-pointer"
@@ -150,6 +182,15 @@ export const AppHeader: React.FC = () => {
             </button>
 
             <ChevronRight className="w-3.5 h-3.5 text-text-faint shrink-0" />
+
+            {!departamento && FASE_GENERAL[activeRoute] && (
+              <>
+                <span className="text-text-muted font-medium hidden sm:inline">
+                  {FASE_GENERAL[activeRoute]}
+                </span>
+                <ChevronRight className="w-3.5 h-3.5 text-text-faint shrink-0 hidden sm:inline" />
+              </>
+            )}
 
             <button
               onClick={() => {
@@ -188,17 +229,37 @@ export const AppHeader: React.FC = () => {
       </div>
 
       {/* Derecha: Búsqueda ⌘K, Modo Oscuro/Claro, Campana con Decisiones, Menú Usuario */}
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-2 shrink-0">
         {/* Buscador estilo template con ⌘ K */}
         <button
           onClick={() => setSearchOpen(true)}
-          className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-surface-2/70 border border-border text-text-muted hover:text-text hover:border-text-muted transition cursor-pointer text-xs w-44 md:w-56"
+          className={cn('hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-surface-2/70 border border-border text-text-muted hover:text-text hover:border-text-muted transition cursor-pointer text-xs', chatAbierto ? 'w-36' : 'w-44 md:w-56')}
           title="Abrir buscador global"
         >
           <Search className="w-3.5 h-3.5 text-text-faint shrink-0" />
           <span className="flex-1 text-left truncate">Buscar...</span>
           <kbd className="inline-flex items-center px-1.5 py-0.5 text-[10px] font-mono text-text-faint bg-surface border border-border rounded">
             ⌘K
+          </kbd>
+        </button>
+
+        {/* RAG y Observability: la acción principal de la barra, siempre visible y con el naranja de marca.
+            Abre el Chat RAG, que tiene las pestañas Consulta y RAG Observability (A111). */}
+        <button
+          type="button"
+          onClick={chatAbierto ? cerrarChat : abrirChat}
+          aria-expanded={chatAbierto}
+          aria-label="RAG y Observability: preguntar al RAG o ver RAG Observability"
+          title="Preguntar al RAG o ver RAG Observability · Ctrl+J"
+          className={cn(
+            'h-9 flex items-center gap-2 px-2.5 sm:px-3.5 rounded-lg bg-action text-action-t text-xs sm:text-sm font-semibold shadow-xs ring-2 ring-action/25 transition cursor-pointer hover:brightness-110 focus-visible:outline-hidden focus-visible:ring-action/60',
+            chatAbierto && 'ring-action/60'
+          )}
+        >
+          <MessageSquare className="w-4 h-4 shrink-0" />
+          <span className={cn('whitespace-nowrap', chatAbierto ? 'hidden' : 'hidden sm:inline')}>RAG y Observability</span>
+          <kbd className={cn(chatAbierto ? 'hidden' : 'hidden lg:inline-flex', 'items-center px-1.5 py-0.5 text-[10px] font-mono rounded bg-black/15 border border-white/25')}>
+            ⌘J
           </kbd>
         </button>
 
