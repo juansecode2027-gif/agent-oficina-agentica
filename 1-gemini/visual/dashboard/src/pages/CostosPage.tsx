@@ -18,6 +18,7 @@ import { SectionHeader } from '../components/common/SectionHeader';
 import { SectionPillsNav } from '../components/common/SectionPillsNav';
 import { EmptyState } from '../components/common/EmptyState';
 import { DottedAreaChart } from '../components/dashboard/DottedAreaChart';
+import { AntesDeCorrerBlock } from '../components/dashboard/AntesDeCorrerBlock';
 import { cn } from '../lib/utils';
 
 interface GastoPorAgente {
@@ -141,6 +142,9 @@ export const CostosPage: React.FC = () => {
 
       {/* Fila de navegación rápida entre secciones */}
       <SectionPillsNav />
+
+      {/* 0. Antes de correr (contrato §17, A113): cuánto podría gastar un trabajo */}
+      {!esProyectos && <AntesDeCorrerBlock />}
 
       {/* 1. Serie Temporal de Consumo (Dotted Area Chart como la plantilla) */}
       {serie.length > 0 && (
