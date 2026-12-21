@@ -444,5 +444,25 @@ class FormularioDeBackend(Base):
         self.assertNotIn("supabase", json.dumps(evento, ensure_ascii=False).replace("SUPABASE", ""))
 
 
+class EstimadoAntesDeCorrer(unittest.TestCase):
+    """A112: el lanzador muestra cuánto podría gastar la corrida y, en una corrida real, pregunta antes de gastar."""
+
+    def test_muestra_minimo_tipico_y_maximo(self):
+        g = cargar_grafo(cf.RAIZ_CLAUDE / "arnes" / "grafo" / "backend-apis.json")
+        lineas = []
+        self.assertTrue(cf.mostrar_estimado(g, cargar_perfiles(cf.RAIZ_CLAUDE / "departamentos" / "backend-apis" / "agentes"), lineas.append))
+        self.assertIn("mínimo", lineas[0])
+        self.assertIn("máximo 560.000", lineas[0])   # el freno de Backend: (8 + 6) × 40.000
+
+    def test_si_no_puede_estimar_lo_dice_y_no_frena(self):
+        lineas = []
+        self.assertFalse(cf.mostrar_estimado({"id": "x", "piso": "x", "pasos": [{"id": "a", "agente": "nadie"}]}, {}, lineas.append))
+        self.assertIn("No se pudo estimar", lineas[0])
+
+    def test_solo_un_si_explicito_deja_seguir(self):
+        for r, esperado in (("s", True), ("sí", True), ("", False), ("n", False), ("tal vez", False)):
+            self.assertEqual(cf.confirmar_gasto(lambda _: r), esperado, r)
+
+
 if __name__ == "__main__":
     unittest.main()
