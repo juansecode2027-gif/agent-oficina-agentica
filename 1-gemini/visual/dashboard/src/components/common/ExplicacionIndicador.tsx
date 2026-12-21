@@ -1,4 +1,4 @@
-// Letrero que explica un indicador en palabras simples (A114). Hecho por Claude como excepción de zona; Gemini lo pule.
+// Letrero que explica un indicador en palabras simples (A116). Hecho por Claude como excepción de zona; Gemini lo pule.
 // Se abre al pasar el mouse, al enfocar con el teclado o al tocar (móvil); Escape lo cierra. Se dibuja en un portal con
 // posición fija para que no lo recorten las tablas con desplazamiento. Todo el texto se pinta como texto, nunca como HTML.
 import React, { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
