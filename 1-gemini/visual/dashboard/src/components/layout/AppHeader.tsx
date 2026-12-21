@@ -247,7 +247,7 @@ export const AppHeader: React.FC = () => {
             Abre el Chat RAG, que tiene las pestañas Consulta y RAG Observability (A111). */}
         <button
           type="button"
-          onClick={chatAbierto ? cerrarChat : abrirChat}
+          onClick={() => (chatAbierto ? cerrarChat() : abrirChat())}
           aria-expanded={chatAbierto}
           aria-label="RAG y Observability: preguntar al RAG o ver RAG Observability"
           title="Preguntar al RAG o ver RAG Observability · Ctrl+J"

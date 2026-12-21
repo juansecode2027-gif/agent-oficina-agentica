@@ -39,9 +39,16 @@ import {
   Gauge,
   Zap,
   Calculator,
+  RefreshCw,
+  Scale,
+  BookOpen,
+  Trophy,
 } from 'lucide-react';
 import { useDashboardStore, RouteId } from '../../store/useDashboardStore';
 import { cn } from '../../lib/utils';
+import { useChatRagStore } from '../chat-rag/chatRagStore';
+import { pedirObs, ErrorObs } from '../chat-rag/ObservabilidadRag';
+import { useRagNavStore, PestanaRag } from '../../lib/ragNav';
 import { fetchSectionData } from '../../lib/DashboardDataSource';
 import {
   AI_ENG_FASES_ORDEN,
@@ -178,6 +185,27 @@ const faseDeRutaGeneral = (ruta: string): string | null =>
 
 // La zona Departamentos se pliega como una fase y guarda su estado con ellas
 const ZONA_DEPARTAMENTOS = 'departamentos';
+// Zona RAG · Buscador: todo lo del buscador junto (chat, observabilidad, indicadores, examen, manual, índice y juez)
+const ZONA_RAG = 'rag';
+
+interface EstadoIndice {
+  indexado: string | null;
+  pendientes: number | null;
+  actualizando: boolean;
+  error: string | null;
+}
+
+// Resume el estado de los índices en una frase corta para el menú
+const resumirIndices = (indices: Record<string, EstadoIndice>): { texto: string; sigue: boolean } => {
+  const lista = Object.values(indices || {});
+  if (lista.length === 0) return { texto: 'Sin índices que revisar', sigue: false };
+  if (lista.some((i) => i.actualizando)) return { texto: 'Actualizando lo que cambió…', sigue: true };
+  if (lista.some((i) => i.error)) return { texto: 'No se pudo actualizar; sigue el índice anterior', sigue: false };
+  const pendientes = lista.reduce((n, i) => n + (i.pendientes || 0), 0);
+  return pendientes > 0
+    ? { texto: `${pendientes} documentos por indexar`, sigue: true }
+    : { texto: 'Al día', sigue: false };
+};
 // La zona DASHBOARDS también se pliega, pero empieza abierta: solo se cierra si se guardó `false`
 const ZONA_DASHBOARDS = 'dashboards';
 
@@ -243,6 +271,37 @@ export const AppSidebar: React.FC = () => {
     const next = { ...fasesAbiertas, [ZONA_DASHBOARDS]: !dashboardsAbiertos };
     setFasesAbiertas(next);
     guardarGrupos(next, demoOpen);
+  };
+
+  // «Reindexar ahora»: le pide al buscador que revise ya y sigue el estado unos segundos (PR #174)
+  const [reindex, setReindex] = useState<{ ocupado: boolean; texto: string }>({ ocupado: false, texto: '' });
+  const reindexar = async () => {
+    if (reindex.ocupado) return;
+    setReindex({ ocupado: true, texto: 'Pidiendo la revisión…' });
+    try {
+      let d = (await pedirObs({ accion: 'actualizar_indice' })) as unknown as { indices: Record<string, EstadoIndice> };
+      let r = resumirIndices(d.indices);
+      for (let i = 0; r.sigue && i < 40; i++) {
+        setReindex({ ocupado: true, texto: r.texto });
+        await new Promise((ok) => setTimeout(ok, 3000));
+        d = (await pedirObs({ accion: 'indice' })) as unknown as { indices: Record<string, EstadoIndice> };
+        r = resumirIndices(d.indices);
+      }
+      setReindex({ ocupado: false, texto: r.texto });
+    } catch (e) {
+      const codigo = e instanceof ErrorObs ? e.codigo : 0;
+      setReindex({
+        ocupado: false,
+        texto:
+          codigo === 0
+            ? 'El buscador no está encendido'
+            : codigo === 404 || codigo === 400 || codigo === 409
+            ? 'El buscador todavía no tiene este botón (PR #174)'
+            : e instanceof Error
+            ? e.message
+            : 'No se pudo pedir',
+      });
+    }
   };
 
   const toggleDemo = () => {
@@ -1096,6 +1155,97 @@ export const AppSidebar: React.FC = () => {
               );
             })}
           </nav>
+                )}
+              </>
+            );
+          })()}
+
+          {/* Zona RAG · Buscador: plegable, empieza cerrada */}
+          {(() => {
+            const ragAbierto = !!fasesAbiertas[ZONA_RAG];
+            const abrirChat = useChatRagStore.getState().abrir;
+            const irA21 = (p: PestanaRag) => {
+              useRagNavStore.getState().pedir(p);
+              navigateTo('rag-documentacion');
+              if (typeof window !== 'undefined' && window.innerWidth < 768) setSidebarOpen(false);
+            };
+            const items: {
+              id: string;
+              label: string;
+              title: string;
+              Icon: React.ComponentType<{ className?: string }>;
+              accion?: () => void;
+              detalle?: string;
+              etiqueta?: string;
+            }[] = [
+              { id: 'chat', label: 'Chat', title: 'Hacerle preguntas al RAG (pestaña Consulta del Chat RAG)', Icon: MessageSquare, accion: () => abrirChat('query') },
+              { id: 'obs', label: 'Observability', title: 'Cómo está el buscador y la bandeja «No sé por revisar» (RAG Observability)', Icon: Activity, accion: () => abrirChat('obs') },
+              { id: 'ind', label: 'Indicadores (21)', title: '21 · RAG Documentación: los 44 indicadores con sus letreros', Icon: Gauge, accion: () => irA21('indicadores') },
+              { id: 'golden', label: 'Golden set (examen)', title: 'Golden set: las preguntas de prueba con su respuesta correcta, con las que se examina al RAG', Icon: Trophy, accion: () => irA21('golden') },
+              { id: 'manual', label: 'Manual', title: 'Manual de uso del RAG, con su glosario', Icon: BookOpen, accion: () => irA21('manual') },
+              {
+                id: 'reindex',
+                label: 'Reindexar ahora',
+                title: 'Pedirle al buscador que revise ya los documentos y rehaga solo lo que cambió (lo hace solo cada 10 minutos)',
+                Icon: RefreshCw,
+                accion: reindexar,
+                detalle: reindex.texto,
+              },
+              {
+                id: 'juez',
+                label: 'Juez LLM (LLM-as-a-judge)',
+                title: 'Por construir (punto 21 del checklist): un modelo califica si cada respuesta se apoya en los fragmentos (indicadores 67, 69 y 75). Gasta unos 135.000 tokens: se construye solo con permiso de Juanse.',
+                Icon: Scale,
+                etiqueta: 'por construir',
+              },
+            ];
+            return (
+              <>
+                {renderZonaPlegable('RAG · Buscador', 'zona-rag', ragAbierto, () => toggleFase(ZONA_RAG), items.length)}
+                {(ragAbierto || !sidebarOpen) && (
+                  <nav id="zona-rag" className="space-y-0.5" aria-label="RAG · Buscador">
+                    {items.map((it) => {
+                      const desactivado = !it.accion;
+                      const girando = it.id === 'reindex' && reindex.ocupado;
+                      return (
+                        <div key={it.id}>
+                          <button
+                            type="button"
+                            onClick={it.accion}
+                            aria-disabled={desactivado || undefined}
+                            disabled={desactivado}
+                            title={it.title}
+                            className={cn(
+                              navItemClass(false, 'hover:bg-orange-500/10 dark:hover:bg-orange-400/12'),
+                              desactivado && 'opacity-60 cursor-not-allowed hover:bg-transparent'
+                            )}
+                          >
+                            <it.Icon
+                              className={cn(
+                                'w-4 h-4 shrink-0 text-action',
+                                girando && 'animate-spin motion-reduce:animate-none'
+                              )}
+                            />
+                            {sidebarOpen && (
+                              <>
+                                <span className="flex-1 truncate">{it.label}</span>
+                                {it.etiqueta && (
+                                  <span className="text-[9px] font-mono font-bold uppercase px-1.5 py-0.5 rounded border border-sidebar-border text-sidebar-foreground/70 shrink-0">
+                                    {it.etiqueta}
+                                  </span>
+                                )}
+                              </>
+                            )}
+                          </button>
+                          {sidebarOpen && it.detalle && (
+                            <p className="pl-8 pr-2 -mt-0.5 mb-1 text-[11px] text-sidebar-foreground/70" aria-live="polite">
+                              {it.detalle}
+                            </p>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </nav>
                 )}
               </>
             );
