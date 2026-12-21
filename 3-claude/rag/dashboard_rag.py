@@ -40,6 +40,17 @@ ESTADOS = {"✅": ("cumplido", "Cumplido"), "❌": ("pendiente", "Pendiente"), "
            "🔒": ("antes-de-cliente", "Antes de un cliente"), "⏸": ("pendiente", "Pendiente"),
            "➖": ("no-aplica", "No aplica")}
 METAS = {"acierto-5": 90, "no-se": 90, "fidelidad": 90, "tokens-ahorro": 80}
+GLOSARIO = Path(__file__).resolve().parent / "glosario-indicadores-rag.json"
+CAMPOS_EXPLICACION = ("termino", "simple", "para_que", "por_que", "mejora")
+
+
+def explicar(indicadores: list[dict], glosario: Path = GLOSARIO) -> list[dict]:
+    """Pone en cada indicador su «explicacion» en palabras simples (o None si el glosario no lo tiene)."""
+    textos = json.loads(glosario.read_text(encoding="utf-8"))["indicadores"] if glosario.exists() else {}
+    for i in indicadores:
+        e = textos.get(str(i["n"]))
+        i["explicacion"] = {c: e[c] for c in CAMPOS_EXPLICACION} if e else None
+    return indicadores
 
 
 def checklist_vigente(carpeta: Path = CARPETA_CHECKLISTS) -> Path | None:
@@ -302,6 +313,7 @@ def generar(corpus: str = CORPUS, *, db=None, embebedor="auto", hoy: date | None
 
     archivo_chk = ruta_checklist or checklist_vigente()
     indicadores, _ = leer_indicadores(archivo_chk.read_text(encoding="utf-8")) if archivo_chk else ([], set())
+    explicar(indicadores)
     resumen = {e: 0 for e in ("cumplido", "pendiente", "puede-esperar", "antes-de-cliente", "no-aplica")}
     for i in indicadores:
         resumen[i["estado"]] += 1

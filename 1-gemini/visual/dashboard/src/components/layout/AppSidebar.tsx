@@ -49,6 +49,7 @@ import { cn } from '../../lib/utils';
 import { useChatRagStore } from '../chat-rag/chatRagStore';
 import { pedirObs, ErrorObs } from '../chat-rag/ObservabilidadRag';
 import { useRagNavStore, PestanaRag } from '../../lib/ragNav';
+import { rutaConFiltroDepartamento } from '../../lib/filtroDepartamento';
 import { fetchSectionData } from '../../lib/DashboardDataSource';
 import {
   AI_ENG_FASES_ORDEN,
@@ -236,7 +237,11 @@ export const AppSidebar: React.FC = () => {
     loadAiEngIndice,
   } = useDashboardStore();
 
-  const isAiEngMode = departamento === 'ai-engineering' && activeRoute !== 'buenas-practicas';
+  // Las rutas con filtro de departamento (A115) ya no cambian al modo AI Engineering.
+  const isAiEngMode =
+    departamento === 'ai-engineering' &&
+    activeRoute !== 'buenas-practicas' &&
+    !rutaConFiltroDepartamento(activeRoute);
 
   useEffect(() => {
     if (isAiEngMode) {
