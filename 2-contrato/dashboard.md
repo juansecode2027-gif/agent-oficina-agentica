@@ -46,6 +46,7 @@ Parámetros: `alcance`, `repo` (solo en proyectos), `route` (el que ya usa el da
 | Una sección | `3-claude/memoria/feed/dashboard/<alcance>/<ruta>.json` | `2-contrato/datos-ejemplo/dashboard/<alcance>/<ruta>.ejemplo.json` |
 | Loops de un departamento (§14) | `3-claude/memoria/feed/dashboard/oficina-ai/loops--<departamento>.json` | `2-contrato/datos-ejemplo/dashboard/oficina-ai/loops--<departamento>.ejemplo.json` (hoy, el de `frontend-ux`) |
 | Sección Claude Enterprise (§13) | `3-claude/memoria/feed/dashboard/oficina-ai/enterprise.json` | `2-contrato/datos-ejemplo/dashboard/oficina-ai/enterprise.ejemplo.json` |
+| Costos · «Antes de correr» (§17) | `3-claude/memoria/feed/dashboard/oficina-ai/antes-de-correr.json` | `2-contrato/datos-ejemplo/dashboard/oficina-ai/antes-de-correr.ejemplo.json` |
 
 `<alcance>` es `oficina-ai`, `proyectos` (todos los repositorios) o `proyectos--<repo>` (un repositorio).
 
@@ -359,3 +360,28 @@ Muestra en números cómo va el RAG de la oficina (tipo Documentos): sus 44 indi
 2. Las filas del juez y del humano quedan sin veredicto hasta que se midan: se ven, para que se note lo que falta.
 3. No hay otros tipos de RAG en este dashboard.
 
+## 17. Costos · «Antes de correr» (ampliación del 2026-12-21, decisiones A112 y A113)
+
+Un bloque nuevo **dentro de la sección 6 · Costos** (fase Govern), no una sección propia: no lleva botón ni ruta en el menú. Responde **«¿Cuánto podría gastar un trabajo antes de mandarlo?»**. Lo que ya muestra Costos mira hacia atrás (lo gastado); este bloque mira hacia adelante. Maqueta aprobada por Juanse: https://claude.ai/artifact/UAFKVefAPfdS2XKeGizLgR
+
+### Archivos
+- Real: `3-claude/memoria/feed/dashboard/oficina-ai/antes-de-correr.json`. Lo genera `python -I 3-claude/memoria/dashboard.py` con el estimador de proyecto (`3-claude/arnes/topes/estimador_proyecto.py`). No gasta tokens.
+- Ejemplo: `2-contrato/datos-ejemplo/dashboard/oficina-ai/antes-de-correr.ejemplo.json`. Son las cifras reales del estimador al 2026-12-21; solo `frente_a_real` trae una fila inventada para poder dibujarla.
+- Es un archivo **aparte** de `costos.json`: Costos se pide como siempre y este bloque se pide además. Si falta, el bloque no se muestra y el resto de Costos sigue igual.
+
+### Raíz
+`version` (1) · `ejemplo` · `generado` · `ruta` (`antes-de-correr`) · `alcance` · `titulo` · `pregunta` · `estado_datos` (`estimado`) · `unidad` (`tokens`) · `tamanos[]` (`pequeno`, `mediano`, `grande`) · `tamano_por_defecto` (`mediano`) · `base{fuente, texto}` · `por_tamano{}` · `frente_a_real[]` · `avisos[]`.
+
+- `base.fuente`: `prueba-de-humo` (hoy: el típico sale bajo) o `historial` (ya hay corridas reales). `base.texto` se muestra tal cual.
+- `por_tamano.<tamano>`: `{filas[], total{tokens{minimo, tipico, maximo}, usd{minimo, tipico}}}`.
+- Cada fila: `{id, departamento, nombre, agentes, pasos{minimo, tipico, maximo}, tokens{minimo, tipico, maximo, freno}, usd{minimo, tipico}, lo_corta_el_freno, base, real}`. `id` es la orquestación (`marketing-digital/libros`); `nombre` es el texto visible. Las filas llegan en el orden en que un proyecto pasa por la oficina: se muestran en ese orden.
+- `real`: `null` o `{corridas, tokens_mediana}`.
+- `frente_a_real[]`: `{id, nombre, estimado_tipico, real_mediana, corridas, desvio_pct}`; vacío mientras no haya corridas reales.
+
+### Reglas
+1. **Tokens primero.** Los dólares van pequeños y siempre como «≈ US$ … de referencia»: con el plan no se paga por token.
+2. **Tres colores con distinta luminosidad**, no solo distinto tono: mínimo (verde), típico (naranja, el número que más se mira) y máximo (rojo). La barra de cada fila va del mínimo al máximo, con una marca en el típico, todas en la misma escala.
+3. **El selector de tamaño** cambia solo `por_tamano` en pantalla; no pide nada al servidor.
+4. **`frente_a_real` vacío** se dibuja como «Sin corridas reales todavía», nunca como cero ni como error.
+5. **`avisos[]`** se muestran siempre, como notas cortas debajo de la tabla.
+6. El bloque no tiene botones que corran nada: calcular no gasta, y correr se hace desde la terminal.
