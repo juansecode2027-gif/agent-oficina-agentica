@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { TrendingDown, TrendingUp, Minus } from 'lucide-react';
 import { cn } from '../../lib/utils';
+import { ExplicacionIndicador } from '../common/ExplicacionIndicador';
+import { DESPUES } from '../../lib/explicacionesCostos';
 
 // «Después · ¿qué tan bien pronosticamos?» (contrato §17, A114). Versión mínima de Claude; Gemini la mejora después.
 
@@ -45,7 +47,7 @@ export const DespuesBlock: React.FC<{ d: Despues }> = ({ d }) => {
   if (!r.corridas_medidas) {
     return (
       <div className="space-y-2">
-        <h4 className="text-[11px] font-bold uppercase tracking-wider text-text-muted">Después · ¿qué tan bien pronosticamos?</h4>
+        <h4 className="text-[11px] font-bold uppercase tracking-wider text-text-muted"><ExplicacionIndicador explicacion={DESPUES.titulo}>Después · ¿qué tan bien pronosticamos?</ExplicacionIndicador></h4>
         <p className="text-xs text-text-muted p-3 rounded-xl border border-dashed border-border">
           Sin corridas reales todavía. Cada corrida guardará su pronóstico al lanzarse y aquí se comparará con lo que gastó; con {d.minimo_corridas_ajuste} corridas de un departamento, su pronóstico se ajusta solo.
         </p>
@@ -63,24 +65,24 @@ export const DespuesBlock: React.FC<{ d: Despues }> = ({ d }) => {
   return (
     <div className="space-y-5">
       <div>
-        <h4 className="text-[11px] font-bold uppercase tracking-wider text-text-muted">Después · ¿qué tan bien pronosticamos?</h4>
+        <h4 className="text-[11px] font-bold uppercase tracking-wider text-text-muted"><ExplicacionIndicador explicacion={DESPUES.titulo}>Después · ¿qué tan bien pronosticamos?</ExplicacionIndicador></h4>
         <p className="text-xs text-text-muted mt-1">Cada corrida guarda el pronóstico que se mostró antes de lanzarla; al cerrar se compara con lo que gastó. La meta: que la brecha se achique.</p>
       </div>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        {[
-          ['Corridas medidas', String(r.corridas_medidas), `en ${r.departamentos_con_corridas} de ${r.departamentos} departamentos`],
-          ['Dentro del rango', pct(r.dentro_del_rango.pct), `${r.dentro_del_rango.n} de ${r.dentro_del_rango.total} entre el mínimo y el máximo`],
-          ['Brecha típica', pct(r.brecha_tipica_pct), 'mediana del error contra el típico'],
-        ].map(([t, v, s]) => (
-          <div key={t} className="p-4 rounded-xl border border-border bg-surface shadow-xs">
-            <span className="text-[10px] uppercase tracking-wider text-text-muted block">{t}</span>
+        {([
+          ['corridas_medidas', 'Corridas medidas', String(r.corridas_medidas), `en ${r.departamentos_con_corridas} de ${r.departamentos} departamentos`],
+          ['dentro_del_rango', 'Dentro del rango', pct(r.dentro_del_rango.pct), `${r.dentro_del_rango.n} de ${r.dentro_del_rango.total} entre el mínimo y el máximo`],
+          ['brecha_tipica', 'Brecha típica', pct(r.brecha_tipica_pct), 'mediana del error contra el típico'],
+        ] as const).map(([k, t, v, s]) => (
+          <div key={k} className="p-4 rounded-xl border border-border bg-surface shadow-xs">
+            <span className="text-[10px] uppercase tracking-wider text-text-muted block"><ExplicacionIndicador explicacion={DESPUES[k]}>{t}</ExplicacionIndicador></span>
             <span className="font-mono font-bold text-xl text-text block">{v}</span>
             <span className="text-[11px] text-text-muted block">{s}</span>
           </div>
         ))}
         <div className="p-4 rounded-xl border border-border bg-surface shadow-xs">
-          <span className="text-[10px] uppercase tracking-wider text-text-muted block">Tendencia</span>
+          <span className="text-[10px] uppercase tracking-wider text-text-muted block"><ExplicacionIndicador explicacion={DESPUES.tendencia}>Tendencia</ExplicacionIndicador></span>
           <span className="font-mono font-bold text-xl block"><TendenciaTexto t={r.tendencia} /></span>
           <span className="text-[11px] text-text-muted block">primeras corridas frente a las últimas</span>
         </div>
@@ -89,7 +91,7 @@ export const DespuesBlock: React.FC<{ d: Despues }> = ({ d }) => {
       <div className="p-4 rounded-xl border border-border bg-surface shadow-xs space-y-3">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <span className="text-xs font-semibold text-text block">La brecha, corrida por corrida</span>
+            <span className="text-xs font-semibold text-text block"><ExplicacionIndicador explicacion={DESPUES.grafico}>La brecha, corrida por corrida</ExplicacionIndicador></span>
             <span className="text-[11px] text-text-muted">Arriba: gastó más de lo pronosticado. Abajo: menos. La franja es la zona buena (±{d.zona_buena_pct} %).</span>
           </div>
           <div role="radiogroup" aria-label="Departamento" className="flex flex-wrap rounded-lg border border-border text-xs">
@@ -134,14 +136,14 @@ export const DespuesBlock: React.FC<{ d: Despues }> = ({ d }) => {
           <table className="w-full text-left text-xs min-w-[760px]">
             <thead className="bg-surface-2 text-text-muted border-b border-border">
               <tr>
-                <th className="px-4 py-3 font-semibold">Departamento</th>
-                <th className="px-4 py-3 font-semibold text-right">Corridas</th>
-                <th className="px-4 py-3 font-semibold text-right">Pronóstico típico</th>
-                <th className="px-4 py-3 font-semibold text-right">Real (mediana)</th>
-                <th className="px-4 py-3 font-semibold text-right">Brecha</th>
-                <th className="px-4 py-3 font-semibold">Dentro del rango</th>
-                <th className="px-4 py-3 font-semibold">Tendencia</th>
-                <th className="px-4 py-3 font-semibold">Ajuste del pronóstico</th>
+                <th className="px-4 py-3 font-semibold"><ExplicacionIndicador explicacion={DESPUES.departamento}>Departamento</ExplicacionIndicador></th>
+                <th className="px-4 py-3 font-semibold text-right"><ExplicacionIndicador explicacion={DESPUES.corridas}>Corridas</ExplicacionIndicador></th>
+                <th className="px-4 py-3 font-semibold text-right"><ExplicacionIndicador explicacion={DESPUES.pronostico}>Pronóstico típico</ExplicacionIndicador></th>
+                <th className="px-4 py-3 font-semibold text-right"><ExplicacionIndicador explicacion={DESPUES.real}>Real (mediana)</ExplicacionIndicador></th>
+                <th className="px-4 py-3 font-semibold text-right"><ExplicacionIndicador explicacion={DESPUES.brecha}>Brecha</ExplicacionIndicador></th>
+                <th className="px-4 py-3 font-semibold"><ExplicacionIndicador explicacion={DESPUES.rango}>Dentro del rango</ExplicacionIndicador></th>
+                <th className="px-4 py-3 font-semibold"><ExplicacionIndicador explicacion={DESPUES.tendencia_col}>Tendencia</ExplicacionIndicador></th>
+                <th className="px-4 py-3 font-semibold"><ExplicacionIndicador explicacion={DESPUES.ajuste}>Ajuste del pronóstico</ExplicacionIndicador></th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
@@ -173,7 +175,7 @@ export const DespuesBlock: React.FC<{ d: Despues }> = ({ d }) => {
       {u && (
         <div className="p-4 rounded-xl border border-border bg-surface shadow-xs space-y-3">
           <div>
-            <span className="text-xs font-semibold text-text block">Una corrida de cerca</span>
+            <span className="text-xs font-semibold text-text block"><ExplicacionIndicador explicacion={DESPUES.de_cerca}>Una corrida de cerca</ExplicacionIndicador></span>
             <span className="text-[11px] text-text-muted">{u.nombre} · encargo {TAMANO[u.tamano] ?? u.tamano} · {u.inicio?.slice(0, 10)} · lo que se mostró antes de correr y dónde cayó</span>
           </div>
           <div className="relative h-16 mx-2">

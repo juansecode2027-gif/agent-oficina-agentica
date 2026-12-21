@@ -1,5 +1,6 @@
 import React from 'react';
 import { cn } from '../../lib/utils';
+import { ExplicacionIndicador, type Explicacion } from '../common/ExplicacionIndicador';
 
 export interface DataPoint {
   label: string;
@@ -18,6 +19,8 @@ interface DottedAreaChartProps {
   height?: number;
   limite?: number;
   limiteLabel?: string;
+  /** Letrero del título (A116) */
+  explicacion?: Explicacion;
 }
 
 export const DottedAreaChart: React.FC<DottedAreaChartProps> = ({
@@ -31,6 +34,7 @@ export const DottedAreaChart: React.FC<DottedAreaChartProps> = ({
   height = 180,
   limite,
   limiteLabel,
+  explicacion,
 }) => {
   if (!data || data.length === 0) {
     return (
@@ -109,7 +113,7 @@ export const DottedAreaChart: React.FC<DottedAreaChartProps> = ({
             <div className="flex items-center gap-2">
               {title && (
                 <h4 className="text-sm font-semibold text-text tracking-tight">
-                  {title}
+                  <ExplicacionIndicador explicacion={explicacion}>{title}</ExplicacionIndicador>
                 </h4>
               )}
               {trendText && (

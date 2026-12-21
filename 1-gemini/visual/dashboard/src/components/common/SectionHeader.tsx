@@ -10,6 +10,7 @@ import {
 import { KPI, formatValue, AiEngKpi, FaseAdlc, ClaseDashboard } from '../../lib/DashboardDataSource';
 import { RouteId, FrameworkMode } from '../../store/useDashboardStore';
 import { cn } from '../../lib/utils';
+import { ExplicacionIndicador, type Explicacion } from './ExplicacionIndicador';
 import {
   AI_ENG_ORIGENES,
   AI_ENG_VIOLET,
@@ -45,6 +46,8 @@ interface SectionHeaderProps {
   primaryAction?: PrimaryAction;
   children?: React.ReactNode;
   aiEngConfig?: AiEngHeaderConfig;
+  /** Letreros por id de tarjeta (A116): qué es, para qué, por qué y qué mejorar */
+  explicaciones?: Record<string, Explicacion>;
 }
 
 export const SectionHeader: React.FC<SectionHeaderProps> = ({
@@ -56,6 +59,7 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({
   primaryAction,
   children,
   aiEngConfig,
+  explicaciones,
 }) => {
   if (aiEngConfig) {
     const faseMeta = aiEngConfig.fase ? getFaseMeta(aiEngConfig.fase) : null;
@@ -376,7 +380,7 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-1.5 line-clamp-1">
                       <span className="text-xs font-medium text-text-muted">
-                        {kpi.etiqueta}
+                        <ExplicacionIndicador explicacion={explicaciones?.[kpi.id]}>{kpi.etiqueta}</ExplicacionIndicador>
                       </span>
                       {customTooltip && (
                         <div className="relative group inline-block">

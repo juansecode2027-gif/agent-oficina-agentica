@@ -18,6 +18,8 @@ import { SectionHeader } from '../components/common/SectionHeader';
 import { SectionPillsNav } from '../components/common/SectionPillsNav';
 import { EmptyState } from '../components/common/EmptyState';
 import { DottedAreaChart } from '../components/dashboard/DottedAreaChart';
+import { ExplicacionIndicador } from '../components/common/ExplicacionIndicador';
+import { KPIS_COSTOS, TITULOS_COSTOS, COLUMNAS_COSTOS } from '../lib/explicacionesCostos';
 import { AntesDeCorrerBlock } from '../components/dashboard/AntesDeCorrerBlock';
 import { cn } from '../lib/utils';
 
@@ -138,6 +140,7 @@ export const CostosPage: React.FC = () => {
         ejemplo={data.ejemplo}
         estadoDatos={data.estado_datos}
         kpis={data.kpis}
+        explicaciones={KPIS_COSTOS}
       />
 
       {/* Fila de navegación rápida entre secciones */}
@@ -155,6 +158,7 @@ export const CostosPage: React.FC = () => {
               value1: s.costo_usd,
             }))}
             title="Gasto Estimado en el Tiempo"
+            explicacion={TITULOS_COSTOS.serie}
             subtitle={`Total acumulado: ${formatValue(total?.costo_usd, 'usd', 'usd')}`}
             serie1Name="USD"
             height={160}
@@ -179,17 +183,17 @@ export const CostosPage: React.FC = () => {
       {/* 2. Desglose de Costos por Agente */}
       <div>
         <h3 className="text-xs font-bold uppercase tracking-wider text-text-muted mb-3">
-          Gasto Acumulado por Agente
+          <ExplicacionIndicador explicacion={TITULOS_COSTOS.por_agente}>Gasto Acumulado por Agente</ExplicacionIndicador>
         </h3>
         <div className="rounded-xl border border-border bg-surface overflow-hidden shadow-xs">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead className="bg-surface-2 text-text-muted border-b border-border">
                 <tr>
-                  <th className="px-4 py-3 font-semibold">Agente</th>
-                  <th className="px-4 py-3 font-semibold">Tokens Consumidos</th>
-                  <th className="px-4 py-3 font-semibold">Inversión (USD)</th>
-                  <th className="px-4 py-3 font-semibold">Proporción del Total</th>
+                  <th className="px-4 py-3 font-semibold"><ExplicacionIndicador explicacion={COLUMNAS_COSTOS.agente}>Agente</ExplicacionIndicador></th>
+                  <th className="px-4 py-3 font-semibold"><ExplicacionIndicador explicacion={COLUMNAS_COSTOS.tokens}>Tokens Consumidos</ExplicacionIndicador></th>
+                  <th className="px-4 py-3 font-semibold"><ExplicacionIndicador explicacion={COLUMNAS_COSTOS.inversion}>Inversión (USD)</ExplicacionIndicador></th>
+                  <th className="px-4 py-3 font-semibold"><ExplicacionIndicador explicacion={COLUMNAS_COSTOS.proporcion}>Proporción del Total</ExplicacionIndicador></th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
@@ -233,7 +237,7 @@ export const CostosPage: React.FC = () => {
       {escenarios_modelo.length > 0 && (
         <div>
           <h3 className="text-xs font-bold uppercase tracking-wider text-text-muted mb-3">
-            Escenarios de Ahorro y Optimización de Modelo
+            <ExplicacionIndicador explicacion={TITULOS_COSTOS.escenarios}>Escenarios de Ahorro y Optimización de Modelo</ExplicacionIndicador>
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {escenarios_modelo.map((sc, idx) => (
@@ -276,18 +280,18 @@ export const CostosPage: React.FC = () => {
       {esProyectos && por_repo.length > 0 && (
         <div>
           <h3 className="text-xs font-bold uppercase tracking-wider text-text-muted mb-3">
-            Costos Distribuidos por Repositorio
+            <ExplicacionIndicador explicacion={TITULOS_COSTOS.por_repo}>Costos Distribuidos por Repositorio</ExplicacionIndicador>
           </h3>
           <div className="rounded-xl border border-border bg-surface overflow-hidden shadow-xs">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead className="bg-surface-2 text-text-muted border-b border-border">
                   <tr>
-                    <th className="px-4 py-3 font-semibold">Repositorio</th>
-                    <th className="px-4 py-3 font-semibold">Piso</th>
-                    <th className="px-4 py-3 font-semibold">Corridas</th>
-                    <th className="px-4 py-3 font-semibold">Tokens</th>
-                    <th className="px-4 py-3 font-semibold">Costo Total</th>
+                    <th className="px-4 py-3 font-semibold"><ExplicacionIndicador explicacion={COLUMNAS_COSTOS.repositorio}>Repositorio</ExplicacionIndicador></th>
+                    <th className="px-4 py-3 font-semibold"><ExplicacionIndicador explicacion={COLUMNAS_COSTOS.piso}>Piso</ExplicacionIndicador></th>
+                    <th className="px-4 py-3 font-semibold"><ExplicacionIndicador explicacion={COLUMNAS_COSTOS.corridas}>Corridas</ExplicacionIndicador></th>
+                    <th className="px-4 py-3 font-semibold"><ExplicacionIndicador explicacion={COLUMNAS_COSTOS.tokens}>Tokens</ExplicacionIndicador></th>
+                    <th className="px-4 py-3 font-semibold"><ExplicacionIndicador explicacion={COLUMNAS_COSTOS.costo_total}>Costo Total</ExplicacionIndicador></th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">
