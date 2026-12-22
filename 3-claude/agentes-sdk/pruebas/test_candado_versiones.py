@@ -159,7 +159,10 @@ class AlReanudar(Candado):
 class PorLaTerminal(Candado):
     def lanzar(self, *args):
         salida = io.StringIO()
-        with contextlib.redirect_stdout(salida), mock.patch.object(registro, "VIGENTE", self.vig):
+        # Sin terminal de verdad: en Windows, stdin nulo responde isatty()=True y la
+        # pregunta de gasto se quedaría esperando (EOFError). La prueba es del candado.
+        with contextlib.redirect_stdout(salida), mock.patch.object(registro, "VIGENTE", self.vig), \
+                mock.patch.object(cf.sys.stdin, "isatty", return_value=False):
             codigo = cf.main(list(args))
         return codigo, salida.getvalue()
 
