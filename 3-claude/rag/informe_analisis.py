@@ -32,7 +32,7 @@ sys.path.insert(0, str(AQUI.parent / "agentes-sdk"))
 
 import calibracion_juez as cal  # noqa: E402
 
-VERSION = "1.0"
+VERSION = 1   # entero, como todo el feed del dashboard (el cargador exige version === 1)
 RESULTADOS = AQUI / "evals" / "resultados"
 SALIDA = RAIZ / "3-claude" / "memoria" / "feed" / "dashboard" / "oficina-ai"
 CORPUS = cal.CORPUS
