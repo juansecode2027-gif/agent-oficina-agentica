@@ -130,7 +130,9 @@ class Configuracion(unittest.TestCase):
 
     def test_se_guarda_una_medicion_con_fecha_sin_las_filas(self):
         datos = {"generado": "2026-12-09T11:55:12", "corpus": "x", "version_indice": "v", "kpis": [{"id": "acierto-5", "valor": 83.0}],
-                 "bloques": {"configuracion": {"valores": {"busqueda.k": 8}, "huella": "h", "huella_documentos": "hd"}}}
+                 "bloques": {"configuracion": {"valores": {"busqueda.k": 8}, "huella": "h", "huella_documentos": "hd"},
+                             "tabla": {"filas": [{"id_caso": "q02", "veredicto_final": "incorrecto"}, {"id_caso": "q01", "veredicto_final": "correcto"},
+                                                 {"id_caso": None, "veredicto_final": None}]}}}
         with tempfile.TemporaryDirectory() as t:
             ruta = d.guardar_medicion(datos, Path(t))
             self.assertEqual(ruta.name, "2026-12-09-115512-x-tablero.json")
@@ -138,6 +140,7 @@ class Configuracion(unittest.TestCase):
             self.assertEqual(d.leer_historial("x", Path(t))[0]["kpis"], {"acierto-5": 83.0})
         self.assertEqual(r["configuracion"], {"busqueda.k": 8})
         self.assertNotIn("filas", r)
+        self.assertEqual(r["falladas"], ["q02"])   # el modo análisis (A118) compara mediciones pregunta por pregunta
 
 
 if __name__ == "__main__":

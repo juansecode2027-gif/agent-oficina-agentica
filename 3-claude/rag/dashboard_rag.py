@@ -224,7 +224,10 @@ def guardar_medicion(datos: dict, carpeta: Path = HISTORIAL) -> Path:
     fecha = datos["generado"]
     registro = {"fecha": fecha, "corpus": datos["corpus"], "version_indice": datos.get("version_indice"),
                 "configuracion": c["valores"], "huella_configuracion": c["huella"], "huella_documentos": c["huella_documentos"],
-                "kpis": {k["id"]: k["valor"] for k in datos["kpis"]}}
+                "kpis": {k["id"]: k["valor"] for k in datos["kpis"]},
+                # qué preguntas fallaron: el modo análisis (A118) compara una medición con la anterior, pregunta por pregunta
+                "falladas": sorted(f["id_caso"] for f in (datos["bloques"].get("tabla") or {}).get("filas", [])
+                                   if f.get("id_caso") and f.get("veredicto_final") == "incorrecto")}
     destino = Path(carpeta) / f"{fecha.replace(':', '').replace('T', '-')[:17]}-{datos['corpus']}-tablero.json"
     destino.parent.mkdir(parents=True, exist_ok=True)
     destino.write_text(json.dumps(registro, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
@@ -393,6 +396,12 @@ def main(argv=None) -> int:
     for k in datos["kpis"]:
         print(f"  {k['etiqueta']}: {k['valor']} {k['unidad']} · {k['detalle']}")
     print(f"  Tabla: {len(datos['bloques']['tabla']['filas'])} filas · Indicadores: {len(datos['bloques']['indicadores'])}")
+    try:   # el informe del modo análisis (A118) se rehace con cada medición; si falla, la medición ya quedó guardada
+        import informe_analisis
+        for r in informe_analisis.escribir(informe_analisis.generar(salud=informe_analisis.salud_observability())):
+            print("Escrito", r)
+    except Exception as e:  # noqa: BLE001
+        print(f"  (no se pudo rehacer el informe del modo análisis: {type(e).__name__})")
     return 0
 
 
