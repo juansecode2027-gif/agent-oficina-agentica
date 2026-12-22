@@ -89,40 +89,127 @@ const ESTADO_FALLO: Record<Fallo['estado'], string> = {
   comprobado: 'border-state-ok/50 text-state-ok',
 };
 
+// A qué pestaña del Modo análisis lleva cada «Analizar» (A118). Mismos nombres que el informe.
+const DESTINO: Record<IdCombinacion, { pestana: string; tecnico: string }> = {
+  juez: { pestana: '1 · Calibrar el juez', tecnico: 'judge vs human labels' },
+  calidad: { pestana: '2 · Por qué falla', tecnico: 'retrieved vs ground truth' },
+  nose: { pestana: '3 · Los «no sé»', tecnico: 'abstention vs unanswerable' },
+  cambio: { pestana: '4 · Probar un cambio', tecnico: 'baseline vs candidate' },
+  gasto: { pestana: '5 · Cuidar el gasto', tecnico: 'cost vs usage' },
+};
+
 // Botón sutil «Analizar» (A118): lleva al modo análisis con la combinación ya elegida.
+// Al pararse encima dice el término técnico «(Observability)» y a qué pestaña lleva.
 // Si esa combinación ya está abierta a la izquierda, lo dice en vez de ofrecer el botón.
-const Analizar: React.FC<{ c: IdCombinacion }> = ({ c }) => {
+const Analizar: React.FC<{ c: IdCombinacion; tec: string }> = ({ c, tec }) => {
   const ruta = useDashboardStore((s) => s.activeRoute);
   const { combinacion, elegir } = useModoAnalisisStore();
+  const d = DESTINO[c];
   if (ruta === 'rag-analisis' && combinacion === c) {
-    return <span className="text-[10px] text-action whitespace-nowrap">← en análisis</span>;
+    return (
+      <span
+        className="shrink-0 text-[11px] font-semibold text-action whitespace-nowrap"
+        title={`${tec} (Observability) · abierto en el Modo análisis: ${d.pestana} (${d.tecnico})`}
+      >
+        ← en análisis
+      </span>
+    );
   }
+  const idLetrero = `letrero-analizar-${c}`;
   return (
-    <button
-      type="button"
-      onClick={() => {
-        elegir(c);
-        useDashboardStore.getState().navigateTo('rag-analisis');
-      }}
-      title="Abrir esta comparación en el modo análisis (pantalla izquierda)"
-      className="inline-flex items-center gap-1 text-[10px] text-text-faint hover:text-action focus-visible:text-action whitespace-nowrap"
-    >
-      <Columns2 className="w-3 h-3" aria-hidden="true" /> Analizar
-    </button>
+    <span className="relative shrink-0 group">
+      <button
+        type="button"
+        onClick={() => {
+          elegir(c);
+          useDashboardStore.getState().navigateTo('rag-analisis');
+        }}
+        aria-describedby={idLetrero}
+        className="inline-flex items-center gap-1 rounded-md border border-transparent px-1.5 py-0.5 text-[11px] text-text-faint hover:text-action hover:border-border focus-visible:text-action focus-visible:border-border whitespace-nowrap cursor-pointer"
+      >
+        <Columns2 className="w-3 h-3" aria-hidden="true" /> Analizar
+      </button>
+      <span
+        id={idLetrero}
+        role="tooltip"
+        className="pointer-events-none absolute right-0 top-full mt-1.5 z-20 hidden w-60 rounded-lg bg-text px-3 py-2 text-[11px] leading-relaxed text-bg shadow-lg group-hover:block group-focus-within:block"
+      >
+        <span className="font-mono font-semibold">{tec}</span> <span className="opacity-75">(Observability)</span>
+        <span className="block mt-1">
+          Lo abre en el Modo análisis: {d.pestana} <span className="opacity-75">({d.tecnico})</span>
+        </span>
+      </span>
+    </span>
   );
 };
 
-const Seccion: React.FC<{ titulo: string; sub?: string; analizar?: IdCombinacion; children: React.ReactNode }> = ({ titulo, sub, analizar, children }) => (
-  <section className="space-y-2">
-    <div className="flex items-start justify-between gap-2">
-      <div>
-        <h3 className="text-sm font-semibold">{titulo}</h3>
-        {sub && <p className="text-[11px] text-text-muted">{sub}</p>}
+// Número de tema: con color para que no pase desapercibido.
+const Numero: React.FC<{ n: number; chico?: boolean }> = ({ n, chico }) => (
+  <span
+    aria-hidden="true"
+    className={cn(
+      'shrink-0 grid place-items-center rounded-md bg-action text-white font-mono font-bold tabular-nums',
+      chico ? 'w-5 h-5 text-[10px]' : 'w-6 h-6 text-xs'
+    )}
+  >
+    {n}
+  </span>
+);
+
+const idTema = (n: number) => `obs-tema-${n}`;
+const VENCIDOS_VISIBLES = 4;
+
+// Un tema de Observability: caja propia con número, título en español, término técnico y para qué sirve.
+const Tema: React.FC<{
+  n: number;
+  titulo: string;
+  tec: string;
+  sub?: string;
+  analizar?: IdCombinacion;
+  children: React.ReactNode;
+}> = ({ n, titulo, tec, sub, analizar, children }) => (
+  <article
+    id={idTema(n)}
+    aria-labelledby={`${idTema(n)}-t`}
+    className="rounded-xl border border-border bg-surface p-3.5 space-y-2.5 scroll-mt-3"
+  >
+    <div className="flex items-start gap-2.5">
+      <Numero n={n} />
+      <div className="flex-1">
+        <h4 id={`${idTema(n)}-t`} className="text-sm font-semibold leading-tight">
+          <span className="sr-only">{n}. </span>
+          {titulo} <span className="ml-1 font-mono text-[11px] font-normal text-text-faint">{tec}</span>
+        </h4>
+        {sub && <p className="text-[11px] text-text-muted mt-0.5">{sub}</p>}
       </div>
-      {analizar && <Analizar c={analizar} />}
+      {analizar && <Analizar c={analizar} tec={tec} />}
+    </div>
+    {children}
+  </article>
+);
+
+// Grupo de temas con título y subtítulo.
+const Grupo: React.FC<{ letra: string; titulo: string; sub: string; children: React.ReactNode }> = ({ letra, titulo, sub, children }) => (
+  <section aria-label={`${letra} · ${titulo}`} className="space-y-2">
+    <div>
+      <h3 className="text-[11px] font-bold uppercase tracking-wider text-text-faint">
+        {letra} · {titulo}
+      </h3>
+      <p className="text-[11px] text-text-faint">{sub}</p>
     </div>
     {children}
   </section>
+);
+
+const Cifras: React.FC<{ items: { v: string; e: string }[] }> = ({ items }) => (
+  <div className={cn('grid gap-2', items.length === 2 ? 'grid-cols-2' : 'grid-cols-3')}>
+    {items.map((k) => (
+      <div key={k.e} className="rounded-lg bg-surface-2 px-2.5 py-2">
+        <div className="text-lg font-bold font-mono tabular-nums leading-tight">{k.v}</div>
+        <div className="text-[11px] text-text-muted">{k.e}</div>
+      </div>
+    ))}
+  </div>
 );
 
 const Vacio: React.FC<{ children: React.ReactNode }> = ({ children }) => (
@@ -159,7 +246,7 @@ const Medida: React.FC<{ m: Medicion | null; nombre: string; chico?: boolean }> 
   if (!m) return <Vacio>{nombre}: aún no hay examen.</Vacio>;
   const pct = m.total ? Math.round((100 * m.aciertos) / m.total) : 0;
   return (
-    <div className={cn('rounded-lg border border-border bg-surface p-3 space-y-1.5', chico && 'opacity-85')}>
+    <div className={cn('space-y-1.5', chico && 'opacity-85')}>
       <div className="flex items-baseline justify-between gap-2">
         <span className={cn('font-semibold', chico ? 'text-xs' : 'text-sm')}>{nombre}</span>
         <span className={cn('font-mono tabular-nums font-bold', chico ? 'text-xs' : 'text-base')}>
@@ -176,8 +263,8 @@ const Medida: React.FC<{ m: Medicion | null; nombre: string; chico?: boolean }> 
       >
         <div className="h-full bg-action" style={{ width: `${pct}%` }} />
       </div>
-      <p className="text-[11px] text-text-muted break-all">
-        medido {m.fecha || 'sin fecha'} · {m.archivo}
+      <p className="text-[11px] text-text-faint break-all">
+        medido {m.fecha ? m.fecha.replace('T', ' ').slice(0, 16) : 'sin fecha'} · {m.archivo}
       </p>
     </div>
   );
@@ -191,6 +278,7 @@ export const ObservabilidadRag: React.FC<{
   aplicar: (s: Salud) => void;
 }> = ({ salud, cargando, error, recargar, aplicar }) => {
   const [enviando, setEnviando] = useState(false);
+  const [todosVencidos, setTodosVencidos] = useState(false);
   const [aviso, setAviso] = useState<{ texto: string; tono: 'ok' | 'aviso' | 'error' } | null>(null);
 
   const accion = async (cuerpo: Record<string, unknown>, hecho: string) => {
@@ -238,6 +326,17 @@ export const ObservabilidadRag: React.FC<{
   const { uso, opinion, revision, fallos, vigencia } = salud;
   const bandeja = salud.no_se_revisar;
   const pctNoSe = uso.busquedas ? Math.round((100 * uso.no_se) / uso.busquedas) : 0;
+  const vencidos = vigencia.vencidos ?? [];
+  const principal = salud.calidad.principal;
+  const indice: { n: number; titulo: string; v: string }[] = [
+    { n: 1, titulo: 'Uso', v: `${uso.busquedas} búsq.` },
+    { n: 2, titulo: 'Opinión', v: opinion.util_pct == null ? '—' : `${opinion.util_pct} %` },
+    { n: 3, titulo: 'Calidad de búsqueda', v: principal && principal.total ? `${Math.round((100 * principal.aciertos) / principal.total)} %` : '—' },
+    ...(bandeja ? [{ n: 4, titulo: '«No sé» por revisar', v: String(bandeja.lista.length) }] : []),
+    { n: 5, titulo: 'Revisión humana', v: String(revision.revisadas) },
+    { n: 6, titulo: 'Ciclo de mejora', v: `${fallos.por_estado.abierto} abiertos` },
+    { n: 7, titulo: 'Versiones', v: vigencia.vencidos == null ? '—' : `${vencidos.length} docs` },
+  ];
 
   return (
     <div className="space-y-5">
@@ -269,151 +368,217 @@ export const ObservabilidadRag: React.FC<{
         </p>
       )}
 
-      {/* Resumen */}
-      <div className="grid grid-cols-2 gap-2">
-        {[
-          { a: 'gasto' as IdCombinacion, v: String(uso.busquedas), t: `Usage · búsquedas en ${uso.dias} días`, s: `${uso.no_se} «no sé» (${pctNoSe} %)${uso.ms_mediana != null ? ` · ${uso.ms_mediana} ms` : ''}` },
-          { a: undefined, v: opinion.util_pct == null ? '—' : `${opinion.util_pct} %`, t: 'User Feedback · útil', s: opinion.util_pct == null ? 'Sin opiniones todavía' : `${opinion.si} 👍 · ${opinion.no} 👎` },
-          { a: 'juez' as IdCombinacion, v: String(revision.revisadas), t: 'Human Review · revisadas', s: `${revision.correctas} correctas` },
-          { a: undefined, v: String(fallos.por_estado.abierto), t: 'Fallos abiertos', s: `${fallos.por_estado.arreglado} arreglados · ${fallos.por_estado.comprobado} comprobados` },
-        ].map((k) => (
-          <div key={k.t} className="rounded-lg border border-border bg-surface p-2.5">
-            <div className="text-lg font-bold font-mono tabular-nums leading-tight">{k.v}</div>
-            <div className="text-[11px] font-semibold mt-0.5">{k.t}</div>
-            <div className="text-[11px] text-text-muted">{k.s}</div>
-            {k.a && <div className="mt-1"><Analizar c={k.a} /></div>}
-          </div>
-        ))}
-      </div>
+      {/* Índice: los siete temas con su cifra principal */}
+      <nav aria-label="Temas de RAG Observability" className="rounded-xl border border-border bg-surface px-3 py-2.5">
+        <h3 className="text-[11px] font-semibold text-text-muted mb-1.5">En este panel</h3>
+        <ol className="grid grid-cols-2 gap-x-3 gap-y-0.5">
+          {indice.map((x) => (
+            <li key={x.n}>
+              <button
+                type="button"
+                onClick={() => document.getElementById(idTema(x.n))?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+                className="w-full flex items-center gap-2 rounded-md px-1.5 py-1 text-left text-xs hover:bg-surface-2 focus-visible:bg-surface-2 cursor-pointer"
+              >
+                <Numero n={x.n} chico />
+                <span className="flex-1 leading-tight">{x.titulo}</span>
+                <span className="font-mono tabular-nums text-[11px] text-text-muted whitespace-nowrap">{x.v}</span>
+              </button>
+            </li>
+          ))}
+        </ol>
+      </nav>
 
-      {/* «No sé» por revisar (A109) */}
-      {bandeja && (
-        <Seccion
-          analizar="nose"
-          titulo={`«No sé» por revisar${bandeja.lista.length ? ` (${bandeja.lista.length})` : ''}`}
-          sub={`Cada «no sé» de tus búsquedas, para que digas qué era. Al clasificar «bien dicho», el texto se borra. Bien dichos hasta hoy: ${bandeja.clasificados.bien}.`}
-        >
-          {bandeja.lista.length === 0 && <Vacio>No queda ningún «no sé» por revisar.</Vacio>}
-          {bandeja.lista.map((x) => (
-            <div key={x.id} className="rounded-lg border border-border bg-surface p-3 space-y-2">
-              <p className="text-sm font-semibold break-words">{x.pregunta}</p>
-              <p className="text-[11px] text-text-muted">
-                {x.fecha} · {TIPOS_NO_SE[x.tipo] || x.tipo}
-                {x.motivo ? `: ${x.motivo}` : ''}
-              </p>
-              {x.cercanos.length > 0 ? (
-                <div className="space-y-0.5">
-                  <p className="text-[11px] text-text-muted">Lo más cercano que encontró:</p>
-                  {x.cercanos.map((c, i) => (
-                    <Cita key={i}>
-                      {c.cita}
-                      {c.dato ? ` · ${c.dato}` : ''}
-                    </Cita>
-                  ))}
+      {/* A · Uso y opinión */}
+      <Grupo letra="A" titulo="Uso y opinión" sub="Cuánto se usa el buscador y qué te parece.">
+        <Tema n={1} titulo="Uso" tec="Usage" sub={`Búsquedas de los últimos ${uso.dias} días.`} analizar="gasto">
+          <Cifras
+            items={[
+              { v: String(uso.busquedas), e: 'búsquedas' },
+              { v: `${pctNoSe} %`, e: `${uso.no_se} «no sé»` },
+              { v: uso.ms_mediana != null ? String(uso.ms_mediana) : '—', e: 'ms (mediana)' },
+            ]}
+          />
+        </Tema>
+        <Tema n={2} titulo="Opinión" tec="User Feedback" sub="Tus 👍 y 👎 a las respuestas.">
+          {opinion.util_pct == null ? (
+            <Vacio>Sin opiniones todavía. Aparecen cuando calificas una respuesta en Query.</Vacio>
+          ) : (
+            <Cifras
+              items={[
+                { v: `${opinion.util_pct} %`, e: 'útil' },
+                { v: String(opinion.si), e: '👍' },
+                { v: String(opinion.no), e: '👎' },
+              ]}
+            />
+          )}
+        </Tema>
+      </Grupo>
+
+      {/* B · Calidad de las respuestas */}
+      <Grupo letra="B" titulo="Calidad de las respuestas" sub="Si el buscador trae lo correcto y cuándo dice «no sé».">
+        <Tema n={3} titulo="Calidad de búsqueda" tec="Retrieval Quality" sub="Acierto del último examen (golden set)." analizar="calidad">
+          <Medida m={salud.calidad.principal} nombre="Examen principal" />
+          {salud.calidad.chat && <Medida m={salud.calidad.chat} nombre="Examen del chat (no es el principal)" chico />}
+        </Tema>
+
+        {bandeja && (
+          <Tema
+            n={4}
+            titulo={`«No sé» por revisar${bandeja.lista.length ? ` (${bandeja.lista.length})` : ''}`}
+            tec="Abstention"
+            sub={`Cada «no sé» de tus búsquedas, para que digas qué era. Al clasificar «bien dicho», el texto se borra. Bien dichos hasta hoy: ${bandeja.clasificados.bien}.`}
+            analizar="nose"
+          >
+            {bandeja.lista.length === 0 && <Vacio>No queda ningún «no sé» por revisar.</Vacio>}
+            {bandeja.lista.map((x) => (
+              <div key={x.id} className="rounded-lg border border-border bg-surface-2/40 p-3 space-y-2">
+                <p className="text-sm font-semibold break-words">{x.pregunta}</p>
+                <p className="text-[11px] text-text-muted">
+                  {x.fecha} · {TIPOS_NO_SE[x.tipo] || x.tipo}
+                  {x.motivo ? `: ${x.motivo}` : ''}
+                </p>
+                {x.cercanos.length > 0 ? (
+                  <div className="space-y-0.5">
+                    <p className="text-[11px] text-text-muted">Lo más cercano que encontró:</p>
+                    {x.cercanos.map((c, i) => (
+                      <Cita key={i}>
+                        {c.cita}
+                        {c.dato ? ` · ${c.dato}` : ''}
+                      </Cita>
+                    ))}
+                  </div>
+                ) : (
+                  x.tipo === 'guardia' && <p className="text-[11px] text-text-muted">No buscó: la guardia respondió antes de abrir el índice.</p>
+                )}
+                <div className="flex flex-wrap gap-1.5">
+                  <Boton tono="ok" disabled={enviando} onClick={() => accion({ accion: 'no_se', id: x.id, categoria: 'bien' }, 'Clasificado como bien dicho; el texto se borró.')}>
+                    Bien dicho
+                  </Boton>
+                  <Boton tono="alerta" disabled={enviando} onClick={() => accion({ accion: 'no_se', id: x.id, categoria: 'falta' }, 'Anotado en documentos por escribir.')}>
+                    Falta un documento
+                  </Boton>
+                  <Boton tono="error" disabled={enviando} onClick={() => accion({ accion: 'no_se', id: x.id, categoria: 'debio' }, 'Quedó como fallo abierto en Improvement Loop.')}>
+                    Debió encontrarla
+                  </Boton>
                 </div>
-              ) : (
-                x.tipo === 'guardia' && <p className="text-[11px] text-text-muted">No buscó: la guardia respondió antes de abrir el índice.</p>
-              )}
+              </div>
+            ))}
+            {bandeja.documentos_faltantes.length > 0 && (
+              <div className="rounded-lg bg-surface-2 p-3 space-y-1">
+                <p className="text-xs font-semibold">Documentos por escribir ({bandeja.documentos_faltantes.length})</p>
+                {bandeja.documentos_faltantes.map((d, i) => (
+                  <p key={i} className="text-[11px] break-words">
+                    {d.pregunta} <span className="text-text-muted">· {d.fecha}</span>
+                  </p>
+                ))}
+              </div>
+            )}
+          </Tema>
+        )}
+
+        <Tema n={5} titulo="Revisión humana" tec="Human Review" sub="Muestra al azar de tus búsquedas recientes, para calificarlas." analizar="juez">
+          <Cifras
+            items={[
+              { v: String(revision.revisadas), e: 'revisadas' },
+              { v: String(revision.correctas), e: 'correctas' },
+            ]}
+          />
+          {revision.pendientes.length === 0 && <Vacio>No hay búsquedas por revisar. Aparecen cuando buscas en Query.</Vacio>}
+          {revision.pendientes.map((p) => (
+            <div key={p.id} className="rounded-lg border border-border bg-surface-2/40 p-3 space-y-2">
+              <p className="text-sm font-semibold break-words">{p.pregunta}</p>
+              {p.citas.filter(Boolean).map((c, i) => (
+                <Cita key={i}>{c}</Cita>
+              ))}
               <div className="flex flex-wrap gap-1.5">
-                <Boton tono="ok" disabled={enviando} onClick={() => accion({ accion: 'no_se', id: x.id, categoria: 'bien' }, 'Clasificado como bien dicho; el texto se borró.')}>
-                  Bien dicho
+                <Boton tono="ok" disabled={enviando} onClick={() => accion({ accion: 'revisar', id: p.id, correcta: true }, 'Revisión guardada: correcta.')}>
+                  Correcta
                 </Boton>
-                <Boton tono="alerta" disabled={enviando} onClick={() => accion({ accion: 'no_se', id: x.id, categoria: 'falta' }, 'Anotado en documentos por escribir.')}>
-                  Falta un documento
-                </Boton>
-                <Boton tono="error" disabled={enviando} onClick={() => accion({ accion: 'no_se', id: x.id, categoria: 'debio' }, 'Quedó como fallo abierto en Improvement Loop.')}>
-                  Debió encontrarla
+                <Boton tono="error" disabled={enviando} onClick={() => accion({ accion: 'revisar', id: p.id, correcta: false }, 'Revisión guardada: incorrecta; se abrió un fallo.')}>
+                  Incorrecta
                 </Boton>
               </div>
             </div>
           ))}
-          {bandeja.documentos_faltantes.length > 0 && (
-            <div className="rounded-lg border border-border bg-surface-2/50 p-3 space-y-1">
-              <p className="text-xs font-semibold">Documentos por escribir ({bandeja.documentos_faltantes.length})</p>
-              {bandeja.documentos_faltantes.map((d, i) => (
-                <p key={i} className="text-[11px] break-words">
-                  {d.pregunta} <span className="text-text-muted">· {d.fecha}</span>
-                </p>
-              ))}
+        </Tema>
+      </Grupo>
+
+      {/* C · Mejora y versiones */}
+      <Grupo letra="C" titulo="Mejora y versiones" sub="Qué se rompió, qué se arregló y qué documentos ya no cuentan.">
+        <Tema n={6} titulo="Ciclo de mejora" tec="Improvement Loop" sub="Comprobar un arreglo pide un examen medido después del arreglo.">
+          <Cifras
+            items={[
+              { v: String(fallos.por_estado.abierto), e: 'abiertos' },
+              { v: String(fallos.por_estado.arreglado), e: 'arreglados' },
+              { v: String(fallos.por_estado.comprobado), e: 'comprobados' },
+            ]}
+          />
+          {fallos.lista.length === 0 && <Vacio>Sin fallos. Un 👎, una revisión incorrecta o «Debió encontrarla» abre uno.</Vacio>}
+          {fallos.lista.map((f) => (
+            <div key={f.id} className="rounded-lg border border-border bg-surface-2/40 p-3 space-y-1.5">
+              <div className="flex items-start justify-between gap-2">
+                <p className="text-sm font-semibold break-words">{f.pregunta}</p>
+                <span className={cn('shrink-0 text-[10px] font-mono font-bold uppercase px-1.5 py-0.5 rounded border', ESTADO_FALLO[f.estado])}>
+                  {f.estado}
+                </span>
+              </div>
+              <p className="text-[11px] text-text-muted">
+                llegó por {f.origen} · abierto {f.abierto}
+                {f.arreglado ? ` · arreglado ${f.arreglado}` : ''}
+                {f.comprobado ? ` · comprobado ${f.comprobado}` : ''}
+              </p>
+              {f.estado === 'abierto' && (
+                <Boton disabled={enviando} onClick={() => accion({ accion: 'fallo', id: f.id, estado: 'arreglado' }, 'Fallo marcado como arreglado.')}>
+                  Marcar arreglado
+                </Boton>
+              )}
+              {f.estado === 'arreglado' && (
+                <Boton tono="ok" disabled={enviando} onClick={() => accion({ accion: 'fallo', id: f.id, estado: 'comprobado' }, 'Fallo comprobado con el examen.')}>
+                  Marcar comprobado
+                </Boton>
+              )}
             </div>
+          ))}
+        </Tema>
+
+        <Tema
+          n={7}
+          titulo={`Versiones${vencidos.length ? ` (${vencidos.length})` : ''}`}
+          tec="Versioning"
+          sub="Documentos reemplazados que ya no se usan para responder."
+          analizar="cambio"
+        >
+          {vigencia.vencidos == null ? (
+            <Vacio>Índice no disponible.</Vacio>
+          ) : vencidos.length === 0 ? (
+            <Vacio>Ninguno.</Vacio>
+          ) : (
+            <>
+              <ul className="divide-y divide-border border-y border-border">
+                {(todosVencidos ? vencidos : vencidos.slice(0, VENCIDOS_VISIBLES)).map((v) => {
+                  const corte = v.lastIndexOf('/');
+                  return (
+                    <li key={v} className="py-1.5">
+                      <span className="block font-mono text-xs break-all">{corte >= 0 ? v.slice(corte + 1) : v}</span>
+                      {corte >= 0 && <span className="block text-[11px] text-text-faint break-words">{v.slice(0, corte).split('/').join(' / ')}</span>}
+                    </li>
+                  );
+                })}
+              </ul>
+              {vencidos.length > VENCIDOS_VISIBLES && (
+                <button
+                  type="button"
+                  onClick={() => setTodosVencidos((x) => !x)}
+                  aria-expanded={todosVencidos}
+                  className="text-xs font-semibold text-action cursor-pointer"
+                >
+                  {todosVencidos ? 'Ver menos ↑' : `Ver los ${vencidos.length} ↓`}
+                </button>
+              )}
+            </>
           )}
-        </Seccion>
-      )}
-
-      {/* Retrieval Quality */}
-      <Seccion analizar="calidad" titulo="Retrieval Quality" sub="Acierto del último examen (golden set).">
-        <Medida m={salud.calidad.principal} nombre="Examen principal" />
-        {salud.calidad.chat && <Medida m={salud.calidad.chat} nombre="Examen del chat (no es el principal)" chico />}
-      </Seccion>
-
-      {/* Human Review */}
-      <Seccion titulo="Human Review" sub={`${revision.revisadas} revisadas · ${revision.correctas} correctas. Muestra al azar de tus búsquedas recientes.`}>
-        {revision.pendientes.length === 0 && <Vacio>No hay búsquedas por revisar. Aparecen cuando buscas en la pestaña Query.</Vacio>}
-        {revision.pendientes.map((p) => (
-          <div key={p.id} className="rounded-lg border border-border bg-surface p-3 space-y-2">
-            <p className="text-sm font-semibold break-words">{p.pregunta}</p>
-            {p.citas.filter(Boolean).map((c, i) => (
-              <Cita key={i}>{c}</Cita>
-            ))}
-            <div className="flex flex-wrap gap-1.5">
-              <Boton tono="ok" disabled={enviando} onClick={() => accion({ accion: 'revisar', id: p.id, correcta: true }, 'Revisión guardada: correcta.')}>
-                Correcta
-              </Boton>
-              <Boton tono="error" disabled={enviando} onClick={() => accion({ accion: 'revisar', id: p.id, correcta: false }, 'Revisión guardada: incorrecta; se abrió un fallo.')}>
-                Incorrecta
-              </Boton>
-            </div>
-          </div>
-        ))}
-      </Seccion>
-
-      {/* Improvement Loop */}
-      <Seccion
-        titulo="Improvement Loop"
-        sub={`${fallos.por_estado.abierto} abiertos · ${fallos.por_estado.arreglado} arreglados · ${fallos.por_estado.comprobado} comprobados. Comprobar pide un examen medido después del arreglo.`}
-      >
-        {fallos.lista.length === 0 && <Vacio>Sin fallos. Un 👎, una revisión incorrecta o «Debió encontrarla» abre uno.</Vacio>}
-        {fallos.lista.map((f) => (
-          <div key={f.id} className="rounded-lg border border-border bg-surface p-3 space-y-1.5">
-            <div className="flex items-start justify-between gap-2">
-              <p className="text-sm font-semibold break-words">{f.pregunta}</p>
-              <span className={cn('shrink-0 text-[10px] font-mono font-bold uppercase px-1.5 py-0.5 rounded border', ESTADO_FALLO[f.estado])}>
-                {f.estado}
-              </span>
-            </div>
-            <p className="text-[11px] text-text-muted">
-              llegó por {f.origen} · abierto {f.abierto}
-              {f.arreglado ? ` · arreglado ${f.arreglado}` : ''}
-              {f.comprobado ? ` · comprobado ${f.comprobado}` : ''}
-            </p>
-            {f.estado === 'abierto' && (
-              <Boton disabled={enviando} onClick={() => accion({ accion: 'fallo', id: f.id, estado: 'arreglado' }, 'Fallo marcado como arreglado.')}>
-                Marcar arreglado
-              </Boton>
-            )}
-            {f.estado === 'arreglado' && (
-              <Boton tono="ok" disabled={enviando} onClick={() => accion({ accion: 'fallo', id: f.id, estado: 'comprobado' }, 'Fallo comprobado con el examen.')}>
-                Marcar comprobado
-              </Boton>
-            )}
-          </div>
-        ))}
-      </Seccion>
-
-      {/* Versioning */}
-      <Seccion analizar="cambio" titulo="Versioning" sub="Documentos reemplazados que ya no se usan para responder.">
-        {vigencia.vencidos == null ? (
-          <Vacio>Índice no disponible.</Vacio>
-        ) : vigencia.vencidos.length === 0 ? (
-          <Vacio>Ninguno.</Vacio>
-        ) : (
-          <div className="space-y-0.5">
-            {vigencia.vencidos.map((v) => (
-              <Cita key={v}>{v}</Cita>
-            ))}
-          </div>
-        )}
-      </Seccion>
+        </Tema>
+      </Grupo>
     </div>
   );
 };
