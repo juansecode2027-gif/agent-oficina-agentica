@@ -45,6 +45,7 @@ class Combinaciones(unittest.TestCase):
         self.assertEqual([c["n"] for c in d["combinaciones"]], [1, 2, 3, 4, 5])
         for c in d["combinaciones"]:   # cada una dice qué se compara y por qué
             self.assertTrue(c["compara"] and c["porque_compara"] and c["pregunta"])
+            self.assertIn(" vs ", c["tecnico"])
 
     def test_calidad_lista_las_falladas_con_lo_esperado_y_lo_que_trajo(self):
         escribir(self.c, "2026-12-04-a-mixto.json", examen("2026-12-04T10:00", fallan=("q02",)))
@@ -113,7 +114,7 @@ class Combinaciones(unittest.TestCase):
         archivos = ia.escribir(d, self.c / "feed")
         self.assertEqual([f.name for f in archivos], ["rag-analisis.json", "rag-analisis.md"])
         md = archivos[1].read_text(encoding="utf-8")
-        self.assertIn("## 4 · Probar si un cambio mejoró el buscador", md)
+        self.assertIn("## 4 · Probar si un cambio mejoró el buscador (baseline vs candidate)", md)
         self.assertIn("**Qué se compara:**", md)
         self.assertEqual(json.loads(archivos[0].read_text(encoding="utf-8"))["version"], ia.VERSION)
 

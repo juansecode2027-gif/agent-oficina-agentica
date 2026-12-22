@@ -8,7 +8,7 @@ combinaciones, cada una con la misma plantilla:
   C · Qué pasó           la tabla con el detalle (qué falló, qué cambió…)
   D · Sugerencia         una regla simple y escrita (nunca un modelo); decide Juanse
 
-Cada combinación dice también QUÉ SE COMPARA y POR QUÉ se hace esa comparación, y su estado: `atencion` (hay algo
+Cada combinación dice también su comparación técnica («esto vs esto», p. ej. `baseline vs candidate`), QUÉ SE COMPARA y POR QUÉ se hace esa comparación, y su estado: `atencion` (hay algo
 que decidir), `pendiente` (falta un paso de Juanse), `ok` (nada urgente) o `sin-datos` (no se inventa nada).
 
 Salida (carpeta del feed del dashboard, que Git ignora; se rehace cada vez):
@@ -39,35 +39,35 @@ CORPUS = cal.CORPUS
 KPI_EXAMEN = "acierto-8"     # el indicador del examen principal que se compara antes / después
 
 COMBINACIONES = {
-    "juez": {"n": 1, "corto": "Calibrar el juez", "titulo": "Calibrar el juez LLM",
+    "juez": {"n": 1, "corto": "Calibrar el juez", "tecnico": "judge vs human labels", "titulo": "Calibrar el juez LLM",
              "pregunta": "¿El juez coincide contigo al menos el 85 % de las veces?",
              "compara": "tu nota (bien o mal) contra la del juez, respuesta por respuesta.",
              "porque_compara": "si el juez piensa distinto a ti, sus cifras de fidelidad y alucinación no sirven.",
              "porque_dos": "Tú calificas a ciegas; el informe compara tus notas con las del juez y muestra los desacuerdos.",
              "opciones": ["El juez sirve: correr las 47", "Ajustar el juez"],
              "mira": "Human Review · Juez LLM", "actua": "21 · Tabla de calificación, fase 8"},
-    "calidad": {"n": 2, "corto": "Por qué falla", "titulo": "Entender por qué falla el buscador",
+    "calidad": {"n": 2, "corto": "Por qué falla", "tecnico": "retrieved vs ground truth", "titulo": "Entender por qué falla el buscador",
                 "pregunta": "¿Qué arreglo primero para que el buscador falle menos?",
                 "compara": "lo que trajo el buscador contra la fuente que se esperaba, en cada pregunta fallada.",
                 "porque_compara": "así sabes si falta el documento, si se partió mal o si la pregunta del examen está mal escrita.",
                 "porque_dos": "Observability da la cifra del examen; el informe dice cuáles fallaron y qué fuente esperaban.",
                 "opciones": ["Arreglar el documento", "Corregir la pregunta del examen"],
                 "mira": "Retrieval Quality", "actua": "21 · Golden set, falladas primero"},
-    "nose": {"n": 3, "corto": "Los «no sé»", "titulo": "Revisar los «no sé»",
+    "nose": {"n": 3, "corto": "Los «no sé»", "tecnico": "abstention vs unanswerable", "titulo": "Revisar los «no sé»",
              "pregunta": "¿Este «no sé» estuvo bien dicho o falta documentación?",
              "compara": "cada «no sé» real contra el examen de preguntas sin respuesta y contra los documentos.",
              "porque_compara": "un «no sé» puede ser correcto (no está escrito) o un hueco que hay que llenar.",
              "porque_dos": "Observability recoge los «no sé» reales; aquí se cruzan con el examen de preguntas sin respuesta.",
              "opciones": ["Bien dicho: agregar al examen", "Falta un documento"],
              "mira": "«No sé» por revisar", "actua": "21 · Golden set, sin respuesta"},
-    "cambio": {"n": 4, "corto": "Probar un cambio", "titulo": "Probar si un cambio mejoró el buscador",
+    "cambio": {"n": 4, "corto": "Probar un cambio", "tecnico": "baseline vs candidate", "titulo": "Probar si un cambio mejoró el buscador",
                "pregunta": "¿Te quedas con el cambio o lo deshaces?",
                "compara": "el examen antes del cambio contra el examen después, pregunta por pregunta.",
                "porque_compara": "una perilla puede subir el promedio y aun así romper preguntas que antes acertaban.",
                "porque_dos": "Observability muestra el índice y el botón Reindexar; el informe compara el antes y el después.",
                "opciones": ["Quedarme con el cambio", "Deshacer el cambio"],
                "mira": "Estado del índice · Reindexar", "actua": "21 · Indicadores, configuración"},
-    "gasto": {"n": 5, "corto": "Cuidar el gasto", "titulo": "Cuidar el gasto",
+    "gasto": {"n": 5, "corto": "Cuidar el gasto", "tecnico": "cost vs usage", "titulo": "Cuidar el gasto",
               "pregunta": "¿Qué modelo redacta, cuál juzga y cada cuánto corre el juez?",
               "compara": "lo que gastan el redactor y el juez contra lo que se usa el RAG.",
               "porque_compara": "para saber si conviene un modelo más barato o correr el juez menos seguido.",
@@ -307,7 +307,7 @@ def en_markdown(datos: dict) -> str:
               "Cinco combinaciones. Cada una: qué decides, qué se compara y por qué, cifras, qué pasó y una sugerencia. "
               "Lo marcado «sin datos» no inventa nada. Decides tú.", ""]
     for c in datos["combinaciones"]:
-        partes += [f"## {c['n']} · {c['titulo']}  ·  estado: {c['estado']}", "",
+        partes += [f"## {c['n']} · {c['titulo']} ({c['tecnico']})  ·  estado: {c['estado']}", "",
                    f"- **A · Qué decides:** {c['pregunta']}",
                    f"- **Qué se compara:** {c['compara']}",
                    f"- **Por qué se compara:** {c['porque_compara']}",
