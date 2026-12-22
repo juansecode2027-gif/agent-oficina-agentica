@@ -460,3 +460,37 @@ En `alcances.json`, cada elemento de `rutas[]` trae `clase`: `general` · `filtr
 - **Los indicadores y sus letreros (§16, A116) son los mismos en todos los departamentos**: si cambia una definición, cambia para todos. Así se pueden comparar.
 - **El total no se inventa:** se suma o se recalcula con los mismos datos de cada departamento. Si algún departamento no tiene datos, el total lo dice: «con datos de 1 de 8 departamentos».
 - Privacidad igual que el §9.
+
+## 19. Modo análisis del RAG (ampliación del 2026-12-21, decisión A118)
+
+Una pantalla para la **izquierda** que se lee junto a **RAG Observability** (a la derecha, en el panel del Chat RAG). Responde **«¿Qué decido hoy sobre el buscador?»** con cinco combinaciones fijas, todas con la misma plantilla. Maqueta aprobada por Juanse: https://claude.ai/artifact/AeHY3GdTChP69UWasVamGe
+
+### Archivos
+- Real: `3-claude/memoria/feed/dashboard/oficina-ai/rag-analisis.json` y su gemelo legible `rag-analisis.md`. Los escribe `python -I 3-claude/rag/informe_analisis.py` (también `dashboard_rag.py` al medir el examen). No gasta tokens.
+- Ejemplo: `2-contrato/datos-ejemplo/dashboard/oficina-ai/rag-analisis.ejemplo.json` (copia del informe real del 2026-12-21 con `ejemplo: true`).
+- Ruta del dashboard: `rag-analisis` (fase Monitor). Se entra por **RAG · Buscador › Modo análisis**, por la paleta de comandos o por los botones «Analizar» de Observability.
+
+### Raíz
+`version` (1, número) · `ejemplo` · `generado` · `corpus` · `combinaciones[]` (siempre las cinco, en este orden: `juez`, `calidad`, `nose`, `cambio`, `gasto`).
+
+### Cada combinación
+`id` · `n` (1–5) · `corto` (texto de la pestaña) · `tecnico` (el término técnico «esto vs esto», va entre paréntesis bajo `corto`) · `titulo` · `pregunta` (fila A) · `compara` y `porque_compara` (qué se compara y por qué) · `porque_dos` (por qué hacen falta las dos pantallas) · `opciones[]` (fila D) · `mira` (qué mirar en Observability) · `actua` (dónde se actúa) · `estado` · `cifras[]` (`{etiqueta, valor, detalle}`, fila B; `valor` ya viene formateado) · `tabla` (`{columnas[], filas[][]}`, fila C) · `sugerencia` · `fuentes[]` (rutas, solo texto).
+
+`estado`: `atencion` (hay algo que decidir) · `pendiente` (falta un paso de Juanse) · `ok` (nada urgente) · `sin-datos`.
+
+| id | término técnico | se compara |
+|---|---|---|
+| `juez` | judge vs human labels | la nota de Juanse contra la del juez LLM, respuesta por respuesta |
+| `calidad` | retrieved vs ground truth | la fuente esperada contra lo que trajo el buscador, en las preguntas falladas |
+| `nose` | abstention vs unanswerable | los «no sé» del uso real contra las preguntas sin respuesta del examen |
+| `cambio` | baseline vs candidate | el examen antes del cambio contra el examen después, pregunta por pregunta |
+| `gasto` | cost vs usage | los tokens por respuesta contra el uso real |
+
+### Reglas
+1. **Plantilla fija.** Toda combinación se dibuja igual: A · Qué decides, B · Cifras, C · Qué pasó, D · Decisión. Lo que cambia son los datos, nunca el orden.
+2. **Dos vistas, mismos datos:** «Visual» (las filas A–D) e «Informe» (el mismo contenido como documento). El selector no pide nada al servidor.
+3. **Las pestañas llevan el término técnico** entre paréntesis y un punto de estado; su letrero (al pasar el mouse o con el foco) dice qué decides, qué se compara, por qué se compara y por qué las dos pantallas.
+4. **`juez` es a ciegas** mientras Juanse no termine de calificar: las cifras del juez no se muestran hasta entonces. El informe ya lo respeta; la pantalla no debe calcular nada por su cuenta.
+5. **Los botones de la fila D no guardan nada** por ahora: están desactivados y lo dicen. La decisión se anota en `DECISIONES.md`.
+6. **Observability lleva botones sutiles «Analizar»** que abren la combinación que corresponde (Usage → `gasto`, Human Review → `juez`, «No sé» por revisar → `nose`, Retrieval Quality → `calidad`, Versioning → `cambio`). Si esa combinación ya está abierta, el botón se cambia por «← en análisis».
+7. Todo texto se pinta como texto. No se guarda nada en el navegador: lo único que se recuerda es la pestaña abierta, y solo en memoria.

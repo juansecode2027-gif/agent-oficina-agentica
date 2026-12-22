@@ -2,8 +2,10 @@
 // Habla con /__rag/observabilidad (vite.config.ts), que añade la clave en el servidor: el navegador nunca la ve.
 // Todo texto del servidor se pinta como texto. Nada se guarda en el navegador: el único lugar es el buscador.
 import React, { useState } from 'react';
-import { RefreshCw } from 'lucide-react';
+import { Columns2, RefreshCw } from 'lucide-react';
 import { cn } from '../../lib/utils';
+import { useDashboardStore } from '../../store/useDashboardStore';
+import { useModoAnalisisStore, type IdCombinacion } from '../../lib/modoAnalisis';
 
 export interface Medicion {
   archivo: string;
@@ -87,11 +89,37 @@ const ESTADO_FALLO: Record<Fallo['estado'], string> = {
   comprobado: 'border-state-ok/50 text-state-ok',
 };
 
-const Seccion: React.FC<{ titulo: string; sub?: string; children: React.ReactNode }> = ({ titulo, sub, children }) => (
+// Botón sutil «Analizar» (A118): lleva al modo análisis con la combinación ya elegida.
+// Si esa combinación ya está abierta a la izquierda, lo dice en vez de ofrecer el botón.
+const Analizar: React.FC<{ c: IdCombinacion }> = ({ c }) => {
+  const ruta = useDashboardStore((s) => s.activeRoute);
+  const { combinacion, elegir } = useModoAnalisisStore();
+  if (ruta === 'rag-analisis' && combinacion === c) {
+    return <span className="text-[10px] text-action whitespace-nowrap">← en análisis</span>;
+  }
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        elegir(c);
+        useDashboardStore.getState().navigateTo('rag-analisis');
+      }}
+      title="Abrir esta comparación en el modo análisis (pantalla izquierda)"
+      className="inline-flex items-center gap-1 text-[10px] text-text-faint hover:text-action focus-visible:text-action whitespace-nowrap"
+    >
+      <Columns2 className="w-3 h-3" aria-hidden="true" /> Analizar
+    </button>
+  );
+};
+
+const Seccion: React.FC<{ titulo: string; sub?: string; analizar?: IdCombinacion; children: React.ReactNode }> = ({ titulo, sub, analizar, children }) => (
   <section className="space-y-2">
-    <div>
-      <h3 className="text-sm font-semibold">{titulo}</h3>
-      {sub && <p className="text-[11px] text-text-muted">{sub}</p>}
+    <div className="flex items-start justify-between gap-2">
+      <div>
+        <h3 className="text-sm font-semibold">{titulo}</h3>
+        {sub && <p className="text-[11px] text-text-muted">{sub}</p>}
+      </div>
+      {analizar && <Analizar c={analizar} />}
     </div>
     {children}
   </section>
@@ -244,15 +272,16 @@ export const ObservabilidadRag: React.FC<{
       {/* Resumen */}
       <div className="grid grid-cols-2 gap-2">
         {[
-          { v: String(uso.busquedas), t: `Usage · búsquedas en ${uso.dias} días`, s: `${uso.no_se} «no sé» (${pctNoSe} %)${uso.ms_mediana != null ? ` · ${uso.ms_mediana} ms` : ''}` },
-          { v: opinion.util_pct == null ? '—' : `${opinion.util_pct} %`, t: 'User Feedback · útil', s: opinion.util_pct == null ? 'Sin opiniones todavía' : `${opinion.si} 👍 · ${opinion.no} 👎` },
-          { v: String(revision.revisadas), t: 'Human Review · revisadas', s: `${revision.correctas} correctas` },
-          { v: String(fallos.por_estado.abierto), t: 'Fallos abiertos', s: `${fallos.por_estado.arreglado} arreglados · ${fallos.por_estado.comprobado} comprobados` },
+          { a: 'gasto' as IdCombinacion, v: String(uso.busquedas), t: `Usage · búsquedas en ${uso.dias} días`, s: `${uso.no_se} «no sé» (${pctNoSe} %)${uso.ms_mediana != null ? ` · ${uso.ms_mediana} ms` : ''}` },
+          { a: undefined, v: opinion.util_pct == null ? '—' : `${opinion.util_pct} %`, t: 'User Feedback · útil', s: opinion.util_pct == null ? 'Sin opiniones todavía' : `${opinion.si} 👍 · ${opinion.no} 👎` },
+          { a: 'juez' as IdCombinacion, v: String(revision.revisadas), t: 'Human Review · revisadas', s: `${revision.correctas} correctas` },
+          { a: undefined, v: String(fallos.por_estado.abierto), t: 'Fallos abiertos', s: `${fallos.por_estado.arreglado} arreglados · ${fallos.por_estado.comprobado} comprobados` },
         ].map((k) => (
           <div key={k.t} className="rounded-lg border border-border bg-surface p-2.5">
             <div className="text-lg font-bold font-mono tabular-nums leading-tight">{k.v}</div>
             <div className="text-[11px] font-semibold mt-0.5">{k.t}</div>
             <div className="text-[11px] text-text-muted">{k.s}</div>
+            {k.a && <div className="mt-1"><Analizar c={k.a} /></div>}
           </div>
         ))}
       </div>
@@ -260,6 +289,7 @@ export const ObservabilidadRag: React.FC<{
       {/* «No sé» por revisar (A109) */}
       {bandeja && (
         <Seccion
+          analizar="nose"
           titulo={`«No sé» por revisar${bandeja.lista.length ? ` (${bandeja.lista.length})` : ''}`}
           sub={`Cada «no sé» de tus búsquedas, para que digas qué era. Al clasificar «bien dicho», el texto se borra. Bien dichos hasta hoy: ${bandeja.clasificados.bien}.`}
         >
@@ -311,7 +341,7 @@ export const ObservabilidadRag: React.FC<{
       )}
 
       {/* Retrieval Quality */}
-      <Seccion titulo="Retrieval Quality" sub="Acierto del último examen (golden set).">
+      <Seccion analizar="calidad" titulo="Retrieval Quality" sub="Acierto del último examen (golden set).">
         <Medida m={salud.calidad.principal} nombre="Examen principal" />
         {salud.calidad.chat && <Medida m={salud.calidad.chat} nombre="Examen del chat (no es el principal)" chico />}
       </Seccion>
@@ -371,7 +401,7 @@ export const ObservabilidadRag: React.FC<{
       </Seccion>
 
       {/* Versioning */}
-      <Seccion titulo="Versioning" sub="Documentos reemplazados que ya no se usan para responder.">
+      <Seccion analizar="cambio" titulo="Versioning" sub="Documentos reemplazados que ya no se usan para responder.">
         {vigencia.vencidos == null ? (
           <Vacio>Índice no disponible.</Vacio>
         ) : vigencia.vencidos.length === 0 ? (
