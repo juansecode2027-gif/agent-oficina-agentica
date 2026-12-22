@@ -1,0 +1,300 @@
+{
+ "version": 1,
+ "ejemplo": true,
+ "generado": "2026-12-21T20:02:37",
+ "corpus": "biblioteca-oficina",
+ "combinaciones": [
+  {
+   "id": "juez",
+   "n": 1,
+   "corto": "Calibrar el juez",
+   "tecnico": "judge vs human labels",
+   "titulo": "Calibrar el juez LLM",
+   "pregunta": "¿El juez coincide contigo al menos el 85 % de las veces?",
+   "compara": "tu nota (bien o mal) contra la del juez, respuesta por respuesta.",
+   "porque_compara": "si el juez piensa distinto a ti, sus cifras de fidelidad y alucinación no sirven.",
+   "porque_dos": "Tú calificas a ciegas; el informe compara tus notas con las del juez y muestra los desacuerdos.",
+   "opciones": [
+    "El juez sirve: correr las 47",
+    "Ajustar el juez"
+   ],
+   "mira": "Human Review · Juez LLM",
+   "actua": "21 · Tabla de calificación, fase 8",
+   "estado": "pendiente",
+   "cifras": [
+    {
+     "etiqueta": "Calificadas por ti",
+     "valor": "0 / 30",
+     "detalle": "la hoja a ciegas"
+    },
+    {
+     "etiqueta": "Coincidencia",
+     "valor": "—",
+     "detalle": "aparece al terminar las 30"
+    },
+    {
+     "etiqueta": "Malas detectadas",
+     "valor": "—",
+     "detalle": "de 10 a propósito"
+    }
+   ],
+   "tabla": {
+    "columnas": [
+     "Id",
+     "Desacuerdo",
+     "Tú / juez"
+    ],
+    "filas": [
+     [
+      "—",
+      "Aparecen cuando termines la hoja",
+      ""
+     ]
+    ]
+   },
+   "sugerencia": "termina de calificar la hoja (30 por marcar); sin eso las cifras del juez no valen.",
+   "fuentes": [
+    "evals/resultados/2026-12-21-1906-biblioteca-oficina-calibracion/hoja-para-calificar.md"
+   ]
+  },
+  {
+   "id": "calidad",
+   "n": 2,
+   "corto": "Por qué falla",
+   "tecnico": "retrieved vs ground truth",
+   "titulo": "Entender por qué falla el buscador",
+   "pregunta": "¿Qué arreglo primero para que el buscador falle menos?",
+   "compara": "lo que trajo el buscador contra la fuente que se esperaba, en cada pregunta fallada.",
+   "porque_compara": "así sabes si falta el documento, si se partió mal o si la pregunta del examen está mal escrita.",
+   "porque_dos": "Observability da la cifra del examen; el informe dice cuáles fallaron y qué fuente esperaban.",
+   "opciones": [
+    "Arreglar el documento",
+    "Corregir la pregunta del examen"
+   ],
+   "mira": "Retrieval Quality",
+   "actua": "21 · Golden set, falladas primero",
+   "estado": "atencion",
+   "cifras": [
+    {
+     "etiqueta": "Examen principal",
+     "valor": "30 / 32",
+     "detalle": "94 % · 2026-12-04"
+    },
+    {
+     "etiqueta": "Examen del chat",
+     "valor": "10 / 11",
+     "detalle": "91 % · 2026-12-04"
+    },
+    {
+     "etiqueta": "Falladas",
+     "valor": "3",
+     "detalle": "entre los dos exámenes"
+    }
+   ],
+   "tabla": {
+    "columnas": [
+     "Id",
+     "Pregunta",
+     "Fuente esperada · lo que trajo"
+    ],
+    "filas": [
+     [
+      "q18",
+      "¿Qué herramientas de agente hay en el catálogo?",
+      "esperaba LEEME.md · trajo DECISIONES.md"
+     ],
+     [
+      "q32",
+      "¿Cuál es el loop del piso Datos y cuántas aprobaciones tiene?",
+      "esperaba nucleo-datos.md · DECISIONES.md · trajo LEEME.md"
+     ],
+     [
+      "c10",
+      "¿Qué pasos tiene el flujo de AI Engineering y quién hace cada uno?",
+      "esperaba ai-engineering.md · trajo proceso.md"
+     ]
+    ]
+   },
+   "sugerencia": "empieza por q18: mira si el documento esperado está en el índice y si la pregunta usa las mismas palabras que el documento.",
+   "fuentes": [
+    "evals/resultados/2026-12-04-2139-biblioteca-oficina-mixto.json",
+    "evals/resultados/2026-12-04-2140-biblioteca-oficina-mixto-chat.json"
+   ]
+  },
+  {
+   "id": "nose",
+   "n": 3,
+   "corto": "Los «no sé»",
+   "tecnico": "abstention vs unanswerable",
+   "titulo": "Revisar los «no sé»",
+   "pregunta": "¿Este «no sé» estuvo bien dicho o falta documentación?",
+   "compara": "cada «no sé» real contra el examen de preguntas sin respuesta y contra los documentos.",
+   "porque_compara": "un «no sé» puede ser correcto (no está escrito) o un hueco que hay que llenar.",
+   "porque_dos": "Observability recoge los «no sé» reales; aquí se cruzan con el examen de preguntas sin respuesta.",
+   "opciones": [
+    "Bien dicho: agregar al examen",
+    "Falta un documento"
+   ],
+   "mira": "«No sé» por revisar",
+   "actua": "21 · Golden set, sin respuesta",
+   "estado": "ok",
+   "cifras": [
+    {
+     "etiqueta": "Por revisar",
+     "valor": "0",
+     "detalle": "«no sé» en la bandeja"
+    },
+    {
+     "etiqueta": "«No sé» en 7 días",
+     "valor": "3 de 6",
+     "detalle": "búsquedas"
+    },
+    {
+     "etiqueta": "Ya clasificados",
+     "valor": "0",
+     "detalle": "bien dichos: 0"
+    }
+   ],
+   "tabla": {
+    "columnas": [
+     "Fecha",
+     "Pregunta",
+     "Tipo"
+    ],
+    "filas": [
+     [
+      "—",
+      "No hay «no sé» por revisar",
+      "al día"
+     ]
+    ]
+   },
+   "sugerencia": "nada que hacer hoy.",
+   "fuentes": [
+    "3-claude/arnes/estado-local/rag-observabilidad/"
+   ]
+  },
+  {
+   "id": "cambio",
+   "n": 4,
+   "corto": "Probar un cambio",
+   "tecnico": "baseline vs candidate",
+   "titulo": "Probar si un cambio mejoró el buscador",
+   "pregunta": "¿Te quedas con el cambio o lo deshaces?",
+   "compara": "el examen antes del cambio contra el examen después, pregunta por pregunta.",
+   "porque_compara": "una perilla puede subir el promedio y aun así romper preguntas que antes acertaban.",
+   "porque_dos": "Observability muestra el índice y el botón Reindexar; el informe compara el antes y el después.",
+   "opciones": [
+    "Quedarme con el cambio",
+    "Deshacer el cambio"
+   ],
+   "mira": "Estado del índice · Reindexar",
+   "actua": "21 · Indicadores, configuración",
+   "estado": "ok",
+   "cifras": [
+    {
+     "etiqueta": "Examen antes",
+     "valor": "93,6 %",
+     "detalle": "2026-12-15 12:13"
+    },
+    {
+     "etiqueta": "Examen después",
+     "valor": "93,6 %",
+     "detalle": "2026-12-15 15:54"
+    },
+    {
+     "etiqueta": "Diferencia",
+     "valor": "0 pts",
+     "detalle": "acierto entre los 8 primeros"
+    }
+   ],
+   "tabla": {
+    "columnas": [
+     "Qué",
+     "Tipo",
+     "Antes → después"
+    ],
+    "filas": [
+     [
+      "documentos",
+      "índice",
+      "cambiaron los documentos indexados"
+     ],
+     [
+      "preguntas",
+      "aviso",
+      "estas mediciones no guardan qué preguntas fallaron; la próxima sí"
+     ]
+    ]
+   },
+   "sugerencia": "quedarte con el cambio: el examen subió o se mantuvo y nada se rompió.",
+   "fuentes": [
+    "evals/resultados/2026-12-15-121306-biblioteca-oficina-tablero.json",
+    "evals/resultados/2026-12-15-155401-biblioteca-oficina-tablero.json"
+   ]
+  },
+  {
+   "id": "gasto",
+   "n": 5,
+   "corto": "Cuidar el gasto",
+   "tecnico": "cost vs usage",
+   "titulo": "Cuidar el gasto",
+   "pregunta": "¿Qué modelo redacta, cuál juzga y cada cuánto corre el juez?",
+   "compara": "lo que gastan el redactor y el juez contra lo que se usa el RAG.",
+   "porque_compara": "para saber si conviene un modelo más barato o correr el juez menos seguido.",
+   "porque_dos": "Observability da el uso del RAG; el informe lo pone junto al costo medido en las trazas.",
+   "opciones": [
+    "Mantener los modelos",
+    "Cambiar un modelo"
+   ],
+   "mira": "Usage · búsquedas",
+   "actua": "4 · LLM y LLMOps",
+   "estado": "ok",
+   "cifras": [
+    {
+     "etiqueta": "Por respuesta redactada",
+     "valor": "4.780",
+     "detalle": "tokens de entrada, mediana de 35"
+    },
+    {
+     "etiqueta": "Última corrida del juez",
+     "valor": "2,19 USD",
+     "detalle": "355.046 tokens · si fuera por API"
+    },
+    {
+     "etiqueta": "Búsquedas en 7 días",
+     "valor": "6",
+     "detalle": "mediana 1087 ms"
+    }
+   ],
+   "tabla": {
+    "columnas": [
+     "Paso",
+     "Modelo",
+     "Cuándo gasta"
+    ],
+    "filas": [
+     [
+      "Buscar",
+      "bge-m3 (local)",
+      "nunca: corre en la máquina"
+     ],
+     [
+      "Redactar",
+      "sonnet",
+      "al pulsar «Redactar respuesta»"
+     ],
+     [
+      "Juzgar",
+      "opus",
+      "cada mes o si cambia algo"
+     ]
+    ]
+   },
+   "sugerencia": "informativo: compáralo con 4 · LLMOps cuando tenga datos reales.",
+   "fuentes": [
+    "3-claude/memoria/episodica/crudas/ai-engineering/rag/"
+   ]
+  }
+ ]
+}

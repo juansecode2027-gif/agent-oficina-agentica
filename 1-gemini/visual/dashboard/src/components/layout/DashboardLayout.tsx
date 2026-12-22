@@ -31,6 +31,7 @@ import { ProPage } from '../../pages/ProPage';
 import { BuenasPracticasPage } from '../../pages/BuenasPracticasPage';
 import { AgentOpsPage } from '../../pages/AgentOpsPage';
 import { RagDocumentacionPage } from '../../pages/RagDocumentacionPage';
+import { ModoAnalisisPage } from '../../pages/ModoAnalisisPage';
 import { AiEngDashboardPage } from '../../pages/AiEngDashboardPage';
 import { AiEngEsfuerzoPage } from '../../pages/AiEngEsfuerzoPage';
 import { ErrorBoundary } from '../common/ErrorBoundary';
@@ -92,6 +93,9 @@ export const DashboardLayout: React.FC = () => {
       if (activeRoute === 'rag-documentacion') {
         return <RagDocumentacionPage isAiEngMode={true} />;
       }
+      if (activeRoute === 'rag-analisis') {
+        return <ModoAnalisisPage />;
+      }
       return <AiEngDashboardPage routeId={activeRoute} />;
     }
 
@@ -121,6 +125,8 @@ export const DashboardLayout: React.FC = () => {
         return <AgentOpsPage isAiEngMode={false} />;
       case 'rag-documentacion':
         return <RagDocumentacionPage isAiEngMode={false} />;
+      case 'rag-analisis':
+        return <ModoAnalisisPage />;
       case 'workspaces':
         return <WorkspacesPage />;
       case 'product':

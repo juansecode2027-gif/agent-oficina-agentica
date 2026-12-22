@@ -43,6 +43,7 @@ import {
   Scale,
   BookOpen,
   Trophy,
+  Columns2,
 } from 'lucide-react';
 import { useDashboardStore, RouteId } from '../../store/useDashboardStore';
 import { cn } from '../../lib/utils';
@@ -105,6 +106,8 @@ const getRouteIcon = (ruta: string): React.ComponentType<{ className?: string }>
       return Cpu;
     case 'rag-documentacion':
       return Gauge;
+    case 'rag-analisis':
+      return Columns2;
     default:
       return LayoutDashboard;
   }
@@ -1182,9 +1185,22 @@ export const AppSidebar: React.FC = () => {
               accion?: () => void;
               detalle?: string;
               etiqueta?: string;
+              activo?: boolean;
             }[] = [
               { id: 'chat', label: 'Chat', title: 'Hacerle preguntas al RAG (pestaña Consulta del Chat RAG)', Icon: MessageSquare, accion: () => abrirChat('query') },
               { id: 'obs', label: 'Observability', title: 'Cómo está el buscador y la bandeja «No sé por revisar» (RAG Observability)', Icon: Activity, accion: () => abrirChat('obs') },
+              {
+                id: 'analisis',
+                label: 'Modo análisis',
+                title: 'Modo análisis (A118): elige qué comparar —juez, calidad, «no sé», cambio o gasto— y míralo como pantalla visual o como informe, con Observability abierta al lado',
+                Icon: Columns2,
+                accion: () => {
+                  navigateTo('rag-analisis');
+                  if (typeof window !== 'undefined' && window.innerWidth < 768) setSidebarOpen(false);
+                },
+                etiqueta: 'nuevo',
+                activo: activeRoute === 'rag-analisis',
+              },
               { id: 'ind', label: 'Indicadores (21)', title: '21 · RAG Documentación: los 44 indicadores con sus letreros', Icon: Gauge, accion: () => irA21('indicadores') },
               { id: 'golden', label: 'Golden set (examen)', title: 'Golden set: las preguntas de prueba con su respuesta correcta, con las que se examina al RAG', Icon: Trophy, accion: () => irA21('golden') },
               { id: 'manual', label: 'Manual', title: 'Manual de uso del RAG, con su glosario', Icon: BookOpen, accion: () => irA21('manual') },
@@ -1221,7 +1237,7 @@ export const AppSidebar: React.FC = () => {
                             disabled={desactivado}
                             title={it.title}
                             className={cn(
-                              navItemClass(false, 'hover:bg-orange-500/10 dark:hover:bg-orange-400/12'),
+                              navItemClass(!!it.activo, 'hover:bg-orange-500/10 dark:hover:bg-orange-400/12'),
                               desactivado && 'opacity-60 cursor-not-allowed hover:bg-transparent'
                             )}
                           >
