@@ -19,6 +19,8 @@ import {
   useModoAnalisisStore,
 } from '../lib/modoAnalisis';
 import { CuerpoTema, Numero, type Salud, useObservabilidad } from '../components/chat-rag/ObservabilidadRag';
+import { tiempo } from '../components/chat-rag/TrazasRag';
+import { FranjaAlertas, valor } from '../components/chat-rag/EnVivoRag';
 import { cn } from '../lib/utils';
 
 // --- Los 7 temas: nombre, término técnico y su ficha (qué significa · por qué es importante · para qué se usa) ---
@@ -125,6 +127,39 @@ const TEMAS: MetaTema[] = [
       usa: 'para saber si una respuesta mala es culpa de la búsqueda o de la redacción, y qué paso acelerar.',
     },
   },
+  {
+    n: 9,
+    nombre: 'Latencia',
+    tecnico: 'latency p50 / p95',
+    paraQue: 'El tiempo típico (p50) y el de los peores casos (p95) de cada paso del buscador, en 30 días.',
+    ficha: {
+      significa: 'cuánto tarda cada paso: p50 es lo que tarda la mitad de las veces; p95, lo que tardan los peores casos.',
+      importa: 'el promedio esconde las esperas largas; el p95 muestra lo que de verdad incomoda al usar el buscador.',
+      usa: 'para elegir qué paso acelerar primero y comprobar después que mejoró.',
+    },
+  },
+  {
+    n: 10,
+    nombre: 'Evals en línea',
+    tecnico: 'online evals',
+    paraQue: 'El juez calificaría una muestra de tus respuestas reales, no solo las del examen. Hoy está apagado.',
+    ficha: {
+      significa: 'calificar con el juez una parte de las respuestas del uso real, al momento.',
+      importa: 'el examen puede ir bien y el uso real no: solo midiendo respuestas reales se ve esa diferencia.',
+      usa: 'para saber si el buscador responde igual de bien con tus preguntas de verdad. Gasta tokens: necesita tu permiso.',
+    },
+  },
+  {
+    n: 11,
+    nombre: 'Alertas',
+    tecnico: 'alerting',
+    paraQue: 'Cada cifra importante tiene un umbral; si lo cruza, aparece la franja amarilla arriba.',
+    ficha: {
+      significa: 'reglas que comparan las cifras de hoy con un límite que tú pones.',
+      importa: 'no hay que revisar todo cada día: la pantalla avisa sola cuando algo se sale de lo normal.',
+      usa: 'para enterarte a tiempo de que la calidad bajó, el buscador se volvió lento o el gasto subió.',
+    },
+  },
 ];
 
 const META: Record<NumeroTema, MetaTema> = Object.fromEntries(TEMAS.map((t) => [t.n, t])) as Record<NumeroTema, MetaTema>;
@@ -149,7 +184,7 @@ const DESTINO: Record<IdCombinacion, { ruta: 'rag-documentacion' | 'llmops'; pes
 // Se muestran en violeta para que sobresalgan sin confundirse con las tres zonas (gris, azul, naranja).
 
 interface TerminoEval {
-  id: IdCombinacion | 'ciclo' | 'trazas';
+  id: IdCombinacion | 'ciclo' | 'trazas' | 'latencia' | 'online' | 'alertas';
   termino: string;
   tema: NumeroTema | null;
   significa: string;
@@ -193,6 +228,24 @@ const TERMINOS: TerminoEval[] = [
     significa: 'seguir el camino de cada respuesta, paso a paso, con su tiempo.',
   },
   {
+    id: 'latencia',
+    termino: 'latency p50 / p95',
+    tema: 9,
+    significa: 'el tiempo típico y el de los peores casos, paso por paso.',
+  },
+  {
+    id: 'online',
+    termino: 'online evals',
+    tema: 10,
+    significa: 'el juez califica una muestra de las respuestas del uso real, no solo las del examen.',
+  },
+  {
+    id: 'alertas',
+    termino: 'alerting',
+    tema: 11,
+    significa: 'avisos automáticos cuando una cifra cruza el umbral que pusiste.',
+  },
+  {
     id: 'ciclo',
     termino: 'evaluation-driven development',
     tema: null,
@@ -201,7 +254,7 @@ const TERMINOS: TerminoEval[] = [
 ];
 
 const TERMINO_DE: Partial<Record<IdCombinacion, TerminoEval>> = Object.fromEntries(
-  TERMINOS.filter((t) => t.id !== 'ciclo' && t.id !== 'trazas').map((t) => [t.id, t])
+  TERMINOS.filter((t) => !['ciclo', 'trazas', 'latencia', 'online', 'alertas'].includes(t.id)).map((t) => [t.id, t])
 );
 
 const irA = (c: IdCombinacion) => {
@@ -277,6 +330,39 @@ function resumenTema(n: NumeroTema, s: Salud | null, combo: CombinacionAnalisis 
         cifra: v == null ? '—' : `${v.length} docs`,
         estado: estadoCombo ?? 'ok',
         lectura: v == null ? 'El índice no está disponible.' : `${v.length} documentos vencidos que ya no se usan para responder.`,
+      };
+    }
+    case 9: {
+      const l = s.latencia;
+      if (!l) return { cifra: '—', estado: 'sin-datos', lectura: 'El buscador encendido es de una versión anterior.' };
+      const alerta = s.alertas?.reglas.find((r) => r.indicador === 'latencia_p95_ms');
+      return {
+        cifra: tiempo(l.total.p95),
+        estado: alerta?.estado === 'disparada' ? 'atencion' : l.total.n ? 'ok' : 'sin-datos',
+        lectura: l.total.n
+          ? `Lo típico es ${tiempo(l.total.p50)} y el 5 % más lento pasa de ${tiempo(l.total.p95)}${l.paso_mas_lento ? `; el paso más lento es ${l.paso_mas_lento}` : ''}.`
+          : 'Aún no hay medidas de tiempo.',
+      };
+    }
+    case 10: {
+      const e = s.evals_en_linea;
+      if (!e) return { cifra: '—', estado: 'sin-datos', lectura: 'El buscador encendido es de una versión anterior.' };
+      return {
+        cifra: 'apagado',
+        estado: 'pendiente',
+        lectura: `Apagado: faltan ${e.faltan} de ${e.requisitos.length} pasos para que corra. El primero: ${e.requisitos.find((r) => r.cumple !== true)?.texto.toLowerCase() ?? '—'}.`,
+      };
+    }
+    case 11: {
+      const a = s.alertas;
+      if (!a) return { cifra: '—', estado: 'sin-datos', lectura: 'El buscador encendido es de una versión anterior.' };
+      const disparada = a.reglas.find((r) => r.estado === 'disparada');
+      return {
+        cifra: `${a.disparadas}`,
+        estado: a.disparadas ? 'atencion' : 'ok',
+        lectura: disparada
+          ? `${a.disparadas} de ${a.reglas.length} reglas disparadas: ${disparada.nombre.toLowerCase()} está en ${valor(disparada.hoy, disparada.unidad)}.`
+          : `Las ${a.reglas.length} reglas están en orden o sin datos.`,
       };
     }
     case 8: {
@@ -496,62 +582,117 @@ const Decision: React.FC<{ c: CombinacionAnalisis; leerInforme: () => void }> = 
   </div>
 );
 
-// Decisión del tema 8 (Trazas): fija, porque sus datos son en vivo y no vienen del informe.
-const DecisionTrazas: React.FC = () => (
+// Decisiones fijas del grupo «D · En vivo» (8 a 11): sus datos son en vivo y no vienen del informe.
+type TemaEnVivo = 8 | 9 | 10 | 11;
+interface DecisionEnVivo {
+  corto: string;
+  tecnico: string;
+  termino: string;
+  pregunta: string;
+  compara: string;
+  sugerencia: string;
+  destinos: { texto: string; ir: IdCombinacion }[];
+  opciones: [string, string];
+}
+
+const DECISION_EN_VIVO: Record<TemaEnVivo, DecisionEnVivo> = {
+  8: {
+    corto: 'Encontrar el paso que falla',
+    tecnico: 'retrieval vs generation',
+    termino: 'tracing',
+    pregunta: '¿La respuesta salió mal por la búsqueda o por la redacción?',
+    compara: 'lo que trajo el buscador contra lo que escribió el redactor, en la misma traza.',
+    sugerencia:
+      'si la fuente correcta no está en «Lo que trajo», arregla el índice; si está y la respuesta igual falla, el problema es la redacción. Si la traza es lenta, mira qué paso se lleva el tiempo.',
+    destinos: [
+      { texto: '21 · Golden set (si falló buscar)', ir: 'calidad' },
+      { texto: '4 · LLM y LLMOps (si redactar es lento)', ir: 'gasto' },
+    ],
+    opciones: ['Arreglar la búsqueda', 'Ajustar la redacción'],
+  },
+  9: {
+    corto: 'Acelerar el paso lento',
+    tecnico: 'p50 vs p95',
+    termino: 'latency p50 / p95',
+    pregunta: '¿Qué paso aceleras primero?',
+    compara: 'el tiempo típico (p50) contra el de los peores casos (p95), paso por paso.',
+    sugerencia:
+      'acelera el paso marcado «el más lento». Si es redactar, prueba un modelo más rápido para preguntas cortas; si es reordenar, menos candidatos.',
+    destinos: [
+      { texto: '4 · LLM y LLMOps (modelo del redactor)', ir: 'gasto' },
+      { texto: '21 · Configuración (perillas del buscador)', ir: 'cambio' },
+    ],
+    opciones: ['Acelerar ese paso', 'Dejarlo así'],
+  },
+  10: {
+    corto: 'Examen vs uso real',
+    tecnico: 'offline vs online',
+    termino: 'online evals',
+    pregunta: '¿Enciendes los evals en línea?',
+    compara: 'la fidelidad del examen contra la de una muestra de tus respuestas reales, calificadas por el juez.',
+    sugerencia:
+      'primero termina la hoja a ciegas y confirma que el juez coincide contigo al menos el 85 %; después decide si vale el costo.',
+    destinos: [{ texto: '21 · Tabla de calificación (hoja a ciegas)', ir: 'juez' }],
+    opciones: ['Encenderlos', 'Esperar'],
+  },
+  11: {
+    corto: 'Poner los umbrales',
+    tecnico: 'threshold vs today',
+    termino: 'alerting',
+    pregunta: '¿Los umbrales avisan lo que importa sin hacer ruido?',
+    compara: 'cada cifra de hoy contra el umbral que pusiste.',
+    sugerencia:
+      'si una alerta salta a cada rato sin que pase nada grave, sube su umbral; si nunca salta, revisa que tenga datos. Se cambian en 3-claude/rag/en-vivo.json.',
+    destinos: [{ texto: '21 · Indicadores (las mismas cifras)', ir: 'cambio' }],
+    opciones: ['Ajustar un umbral', 'Mantenerlos'],
+  },
+};
+
+const DecisionFija: React.FC<{ d: DecisionEnVivo }> = ({ d }) => (
   <div className="space-y-6">
     <div className="space-y-2">
       <p className="flex flex-wrap items-center gap-2 font-mono text-xs text-text-muted">
-        <span>Encontrar el paso que falla (retrieval vs generation)</span>
+        <span>
+          {d.corto} ({d.tecnico})
+        </span>
         <span className="rounded-full border border-violet-500/40 bg-violet-500/10 px-2.5 py-0.5 font-semibold text-violet-700 dark:text-violet-300">
-          tracing
+          {d.termino}
         </span>
       </p>
-      <h3 className="text-[21px] font-bold leading-snug">¿La respuesta salió mal por la búsqueda o por la redacción?</h3>
+      <h3 className="text-[21px] font-bold leading-snug">{d.pregunta}</h3>
     </div>
     <div className="space-y-1.5">
       <Subtitulo tono="decide">Se compara</Subtitulo>
-      <p className="text-sm leading-relaxed text-text-muted">
-        lo que trajo el buscador contra lo que escribió el redactor, en la misma traza.
-      </p>
+      <p className="text-sm leading-relaxed text-text-muted">{d.compara}</p>
     </div>
     <div className="space-y-1.5 rounded-xl bg-orange-500/10 px-4 py-3.5">
       <Subtitulo tono="decide">Sugerencia</Subtitulo>
-      <p className="text-sm font-medium leading-relaxed">
-        si la fuente correcta no está en «Lo que trajo», arregla el índice; si está y la respuesta igual falla, el problema es la
-        redacción. Si la traza es lenta, mira qué paso se lleva el tiempo.
-      </p>
+      <p className="text-sm font-medium leading-relaxed">{d.sugerencia}</p>
     </div>
     <div className="space-y-2">
       <Subtitulo tono="decide">Dónde actúas</Subtitulo>
-      <button
-        type="button"
-        onClick={() => irA('calidad')}
-        className="flex w-full min-h-[46px] items-center justify-between gap-2 rounded-xl border border-action/30 bg-surface px-4 text-left text-[13px] font-semibold hover:border-action cursor-pointer"
-      >
-        <span>Ir a 21 · Golden set (si falló buscar)</span>
-        <span aria-hidden="true" className="text-action">
-          →
-        </span>
-      </button>
-      <button
-        type="button"
-        onClick={() => irA('gasto')}
-        className="flex w-full min-h-[46px] items-center justify-between gap-2 rounded-xl border border-action/30 bg-surface px-4 text-left text-[13px] font-semibold hover:border-action cursor-pointer"
-      >
-        <span>Ir a 4 · LLM y LLMOps (si redactar es lento)</span>
-        <span aria-hidden="true" className="text-action">
-          →
-        </span>
-      </button>
+      {d.destinos.map((x) => (
+        <button
+          key={x.texto}
+          type="button"
+          onClick={() => irA(x.ir)}
+          className="flex w-full min-h-[46px] items-center justify-between gap-2 rounded-xl border border-action/30 bg-surface px-4 text-left text-[13px] font-semibold hover:border-action cursor-pointer"
+        >
+          <span>Ir a {x.texto}</span>
+          <span aria-hidden="true" className="text-action">
+            →
+          </span>
+        </button>
+      ))}
     </div>
     <div className="space-y-2">
       <Subtitulo tono="decide">Tu decisión</Subtitulo>
       <div className="grid grid-cols-2 gap-2" aria-label="Opciones (todavía no guardan nada)">
         <button type="button" disabled className="min-h-[46px] rounded-xl border border-action px-3 text-[13px] font-semibold text-orange-700 dark:text-orange-300 cursor-not-allowed">
-          Arreglar la búsqueda
+          {d.opciones[0]}
         </button>
         <button type="button" disabled className="min-h-[46px] rounded-xl border border-border px-3 text-[13px] font-semibold text-text-muted cursor-not-allowed">
-          Ajustar la redacción
+          {d.opciones[1]}
         </button>
       </div>
       <p className="text-xs text-text-muted">Aún no guardan nada: se anota en DECISIONES. Decides tú.</p>
@@ -708,6 +849,8 @@ export const ObservarDecidirPage: React.FC = () => {
           </button>
         </div>
       </header>
+
+      <FranjaAlertas alertas={obs.salud?.alertas} ver={() => elegirTema(11)} />
 
       {/* Franja de salud: cinco cifras clave; cada una lleva a su tema */}
       <section aria-label="Salud del buscador" className="grid grid-cols-2 overflow-hidden rounded-2xl border border-border bg-surface sm:grid-cols-3 lg:grid-cols-5">
@@ -916,8 +1059,8 @@ export const ObservarDecidirPage: React.FC = () => {
         <aside aria-label="3 · Decide" className="min-w-[290px] max-w-[400px] flex-[1_1_340px] space-y-3">
           <Zona n={3} titulo="Decide" tono="decide" extra={`del tema ${tema}`} />
           <div className="rounded-2xl border border-orange-500/30 bg-orange-500/[0.06] p-6">
-            {tema === 8 ? (
-              <DecisionTrazas />
+            {tema >= 8 ? (
+              <DecisionFija d={DECISION_EN_VIVO[tema as TemaEnVivo]} />
             ) : informe === undefined ? (
               <div className="h-40 rounded-xl bg-surface-2 animate-pulse motion-reduce:animate-none" role="status" aria-label="Cargando" />
             ) : !informe ? (

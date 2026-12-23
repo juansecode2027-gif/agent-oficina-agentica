@@ -6,6 +6,14 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { cn } from '../../lib/utils';
 import type { NumeroTema } from '../../lib/modoAnalisis';
 import { TrazasCuerpo, type TrazasSalud } from './TrazasRag';
+import {
+  AlertasCuerpo,
+  EvalsLineaCuerpo,
+  LatenciaCuerpo,
+  type AlertasSalud,
+  type EvalsLineaSalud,
+  type LatenciaSalud,
+} from './EnVivoRag';
 
 export interface Medicion {
   archivo: string;
@@ -53,6 +61,10 @@ export interface Salud {
   };
   /** Trazas por pregunta (tema 8); falta si el buscador es de una versión anterior. */
   trazas?: TrazasSalud;
+  /** Grupo «D · En vivo» (en_vivo.py): faltan si el buscador es de una versión anterior. */
+  latencia?: LatenciaSalud;
+  alertas?: AlertasSalud;
+  evals_en_linea?: EvalsLineaSalud;
   pendientes: number;
 }
 
@@ -423,5 +435,11 @@ export const CuerpoTema: React.FC<{ n: NumeroTema; salud: Salud; enviando: boole
       );
     case 8:
       return <TrazasCuerpo trazas={salud.trazas} />;
+    case 9:
+      return <LatenciaCuerpo lat={salud.latencia} />;
+    case 10:
+      return <EvalsLineaCuerpo e={salud.evals_en_linea} />;
+    case 11:
+      return <AlertasCuerpo alertas={salud.alertas} />;
   }
 };
