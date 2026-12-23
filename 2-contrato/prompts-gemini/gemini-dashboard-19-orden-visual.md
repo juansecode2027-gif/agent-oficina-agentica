@@ -51,3 +51,13 @@ Pendiente y Excepción conservan su color actual solo donde aparezcan (insignia)
 - Las pestañas Departamentos y Excepciones (por ahora; si esto gusta, se aplica después).
 - Modo claro y oscuro: todo con los tokens del tema (`dark:`), nada de colores fijos.
 - Accesibilidad: botones reales, `aria-pressed` en los segmentados, `aria-expanded` en «Detalles» y en las filas de «Qué resolver primero», contraste 4.5:1 en los textos grises.
+
+## Segunda parte · estructura de la página (2026-12-23)
+
+Juanse aprobó el tablero «Después v2 · estructura» de la misma maqueta y Claude ya lo construyó (rama `humano/buenas-practicas-estructura`). Púlelo sin volver a las pestañas:
+
+- **Título «Buenas prácticas»** con el selector **LLMOps | AgentOps** compacto (`BuenasPracticasTabSwitcher` con `variante="compacto"`; las otras páginas siguen con la variante grande) y **un solo aviso** que junta `fuente.nota` y «sin corridas reales» (`SectionHeader` con `ocultarAvisoParcial`).
+- **Columna de departamentos a la izquierda, todos como pares**: «Todos · comparar» arriba, los 8 departamentos con el mismo estilo y su marca (score con el color del estado, o «sin medir»), y «Registro de excepciones» al final. El elegido se marca en naranja suave. **AI Engineering es uno más**, no el padre de los otros. Reemplaza las pestañas Departamentos · Detalle · Excepciones y la fila de departamentos.
+- **Detalle**: una sola tarjeta de resumen (score y escaneo a la izquierda, estado de las prácticas con «Detalles» a la derecha); debajo, **«Qué resolver primero» y «Excepciones» del departamento lado a lado**; al final, la tabla. Un departamento sin medir muestra su nombre, «Sin medir todavía» y qué aparecerá cuando se mida.
+- **Todos · comparar**: las cifras sin pastilla (el color va en el número), filtros segmentados y en la tabla **los sin medir plegados en una sola fila** («7 departamentos sin medir todavía»). Las alertas van debajo de la tabla.
+- Los parámetros de la URL (`tab`, `departamento`, `practica`, `enfoque`) siguen funcionando igual.

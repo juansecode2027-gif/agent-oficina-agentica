@@ -42,6 +42,8 @@ interface SectionHeaderProps {
   pregunta: string;
   ejemplo: boolean;
   estadoDatos: 'real' | 'parcial' | 'sin-datos';
+  /** La página ya dice lo de «sin corridas reales» en su propio aviso único. */
+  ocultarAvisoParcial?: boolean;
   kpis: KPI[];
   primaryAction?: PrimaryAction;
   children?: React.ReactNode;
@@ -55,6 +57,7 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({
   pregunta,
   ejemplo,
   estadoDatos,
+  ocultarAvisoParcial = false,
   kpis,
   primaryAction,
   children,
@@ -341,7 +344,7 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({
       </div>
 
       {/* Franja discreta si faltan datos */}
-      {!ejemplo && estadoDatos === 'parcial' && (
+      {!ejemplo && estadoDatos === 'parcial' && !ocultarAvisoParcial && (
         <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-surface-2 border border-border text-text-muted text-xs">
           <Info className="w-3.5 h-3.5 text-chart-1 shrink-0" />
           <span>Sin corridas reales todavía: lo que depende de corridas aparece como —.</span>

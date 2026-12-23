@@ -8,6 +8,8 @@ export interface BuenasPracticasTabSwitcherProps {
   isAiEngMode: boolean;
   llmopsSubtitle?: string;
   agentopsSubtitle?: string;
+  /** «compacto»: botón segmentado pequeño junto al título (19 · Buenas prácticas, 2026-12-23). */
+  variante?: 'grande' | 'compacto';
 }
 
 /**
@@ -22,6 +24,7 @@ export const BuenasPracticasTabSwitcher: React.FC<BuenasPracticasTabSwitcherProp
   isAiEngMode,
   llmopsSubtitle = '10 familias · evaluación de modelos, prompts y guardrails',
   agentopsSubtitle = '5 familias · operación de agentes que deciden y actúan (8 compartidas con LLMOps)',
+  variante = 'grande',
 }) => {
   const handleSelectTab = (target: 'llmops' | 'agentops') => {
     if (target === activeTab) return;
@@ -47,6 +50,44 @@ export const BuenasPracticasTabSwitcher: React.FC<BuenasPracticasTabSwitcherProp
       activeRoute: nextRoute,
     });
   };
+
+  if (variante === 'compacto') {
+    const opciones: { id: 'llmops' | 'agentops'; nombre: string; n: number }[] = [
+      { id: 'llmops', nombre: 'LLMOps', n: 63 },
+      { id: 'agentops', nombre: 'AgentOps', n: 16 },
+    ];
+    return (
+      <div
+        role="tablist"
+        aria-label="Selector de catálogo en 19 · Buenas prácticas"
+        className="inline-flex items-center gap-0.5 p-0.5 rounded-lg bg-surface-2 ring-1 ring-border"
+      >
+        {opciones.map((o) => {
+          const on = activeTab === o.id;
+          return (
+            <button
+              key={o.id}
+              type="button"
+              role="tab"
+              id={`unified-tab-${o.id}`}
+              aria-selected={on}
+              title={o.id === 'llmops' ? llmopsSubtitle : agentopsSubtitle}
+              onClick={() => handleSelectTab(o.id)}
+              className={cn(
+                'h-9 px-3.5 rounded-md inline-flex items-center gap-2 text-sm whitespace-nowrap transition-colors cursor-pointer',
+                on
+                  ? 'bg-surface text-text font-semibold shadow-xs'
+                  : 'text-text-muted hover:text-text'
+              )}
+            >
+              {o.nombre}
+              <span className="font-mono text-xs text-text-muted">{o.n}</span>
+            </button>
+          );
+        })}
+      </div>
+    );
+  }
 
   return (
     <div
