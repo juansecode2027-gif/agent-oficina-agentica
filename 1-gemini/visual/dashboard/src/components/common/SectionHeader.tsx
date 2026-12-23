@@ -44,6 +44,8 @@ interface SectionHeaderProps {
   estadoDatos: 'real' | 'parcial' | 'sin-datos';
   /** La página ya dice lo de «sin corridas reales» en su propio aviso único. */
   ocultarAvisoParcial?: boolean;
+  /** Nombre técnico en inglés bajo el título (como «RAG observability & evals»). */
+  subtituloTecnico?: string;
   kpis: KPI[];
   primaryAction?: PrimaryAction;
   children?: React.ReactNode;
@@ -58,6 +60,7 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({
   ejemplo,
   estadoDatos,
   ocultarAvisoParcial = false,
+  subtituloTecnico,
   kpis,
   primaryAction,
   children,
@@ -326,6 +329,11 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({
               </div>
             </div>
           </div>
+          {subtituloTecnico && (
+            <p className="font-mono text-sm font-semibold text-violet-700 dark:text-violet-300 mt-0.5">
+              {subtituloTecnico}
+            </p>
+          )}
           <p className="text-sm text-text-muted mt-0.5">
             {pregunta}
           </p>
