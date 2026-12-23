@@ -113,6 +113,18 @@ const TEMAS: MetaTema[] = [
       usa: 'para decidir si te quedas con un cambio o lo deshaces, y para reindexar cuando hace falta.',
     },
   },
+  {
+    n: 8,
+    grupo: 'D · En vivo',
+    nombre: 'Trazas',
+    tecnico: 'tracing',
+    paraQue: 'El camino de cada respuesta: qué buscó, qué reordenó, qué redactó y cuánto tardó cada paso.',
+    ficha: {
+      significa: 'la traza de cada pregunta, paso a paso, con el tiempo de buscar, reordenar y redactar.',
+      importa: 'el promedio no dice dónde se rompe una respuesta; la traza muestra el paso exacto que falló o tardó.',
+      usa: 'para saber si una respuesta mala es culpa de la búsqueda o de la redacción, y qué paso acelerar.',
+    },
+  },
 ];
 
 const META: Record<NumeroTema, MetaTema> = Object.fromEntries(TEMAS.map((t) => [t.n, t])) as Record<NumeroTema, MetaTema>;
@@ -137,7 +149,7 @@ const DESTINO: Record<IdCombinacion, { ruta: 'rag-documentacion' | 'llmops'; pes
 // Se muestran en violeta para que sobresalgan sin confundirse con las tres zonas (gris, azul, naranja).
 
 interface TerminoEval {
-  id: IdCombinacion | 'ciclo';
+  id: IdCombinacion | 'ciclo' | 'trazas';
   termino: string;
   tema: NumeroTema | null;
   significa: string;
@@ -175,6 +187,12 @@ const TERMINOS: TerminoEval[] = [
     significa: 'seguir cuántos tokens cuesta cada respuesta frente al uso real.',
   },
   {
+    id: 'trazas',
+    termino: 'tracing',
+    tema: 8,
+    significa: 'seguir el camino de cada respuesta, paso a paso, con su tiempo.',
+  },
+  {
     id: 'ciclo',
     termino: 'evaluation-driven development',
     tema: null,
@@ -183,7 +201,7 @@ const TERMINOS: TerminoEval[] = [
 ];
 
 const TERMINO_DE: Partial<Record<IdCombinacion, TerminoEval>> = Object.fromEntries(
-  TERMINOS.filter((t) => t.id !== 'ciclo').map((t) => [t.id, t])
+  TERMINOS.filter((t) => t.id !== 'ciclo' && t.id !== 'trazas').map((t) => [t.id, t])
 );
 
 const irA = (c: IdCombinacion) => {
@@ -259,6 +277,18 @@ function resumenTema(n: NumeroTema, s: Salud | null, combo: CombinacionAnalisis 
         cifra: v == null ? '—' : `${v.length} docs`,
         estado: estadoCombo ?? 'ok',
         lectura: v == null ? 'El índice no está disponible.' : `${v.length} documentos vencidos que ya no se usan para responder.`,
+      };
+    }
+    case 8: {
+      const t = s.trazas;
+      if (!t) return { cifra: '—', estado: 'sin-datos', lectura: 'El buscador encendido es de una versión anterior: no entrega trazas.' };
+      const lentas = t.lista.filter((x) => x.lenta).length;
+      return {
+        cifra: `${t.lista.length}`,
+        estado: lentas ? 'atencion' : t.lista.length ? 'ok' : 'sin-datos',
+        lectura: t.lista.length
+          ? `${t.lista.length} ${t.lista.length === 1 ? 'pregunta' : 'preguntas'} con traza en esta sesión, ${lentas} ${lentas === 1 ? 'lenta' : 'lentas'}. En la semana: ${t.semana.lentas} de ${t.semana.busquedas} búsquedas fueron lentas.`
+          : 'Aún no hay preguntas en esta sesión del buscador.',
       };
     }
   }
@@ -462,6 +492,69 @@ const Decision: React.FC<{ c: CombinacionAnalisis; leerInforme: () => void }> = 
       <button type="button" onClick={leerInforme} className="pt-1 text-xs font-semibold text-action hover:underline cursor-pointer">
         Leer como informe (.md)
       </button>
+    </div>
+  </div>
+);
+
+// Decisión del tema 8 (Trazas): fija, porque sus datos son en vivo y no vienen del informe.
+const DecisionTrazas: React.FC = () => (
+  <div className="space-y-6">
+    <div className="space-y-2">
+      <p className="flex flex-wrap items-center gap-2 font-mono text-xs text-text-muted">
+        <span>Encontrar el paso que falla (retrieval vs generation)</span>
+        <span className="rounded-full border border-violet-500/40 bg-violet-500/10 px-2.5 py-0.5 font-semibold text-violet-700 dark:text-violet-300">
+          tracing
+        </span>
+      </p>
+      <h3 className="text-[21px] font-bold leading-snug">¿La respuesta salió mal por la búsqueda o por la redacción?</h3>
+    </div>
+    <div className="space-y-1.5">
+      <Subtitulo tono="decide">Se compara</Subtitulo>
+      <p className="text-sm leading-relaxed text-text-muted">
+        lo que trajo el buscador contra lo que escribió el redactor, en la misma traza.
+      </p>
+    </div>
+    <div className="space-y-1.5 rounded-xl bg-orange-500/10 px-4 py-3.5">
+      <Subtitulo tono="decide">Sugerencia</Subtitulo>
+      <p className="text-sm font-medium leading-relaxed">
+        si la fuente correcta no está en «Lo que trajo», arregla el índice; si está y la respuesta igual falla, el problema es la
+        redacción. Si la traza es lenta, mira qué paso se lleva el tiempo.
+      </p>
+    </div>
+    <div className="space-y-2">
+      <Subtitulo tono="decide">Dónde actúas</Subtitulo>
+      <button
+        type="button"
+        onClick={() => irA('calidad')}
+        className="flex w-full min-h-[46px] items-center justify-between gap-2 rounded-xl border border-action/30 bg-surface px-4 text-left text-[13px] font-semibold hover:border-action cursor-pointer"
+      >
+        <span>Ir a 21 · Golden set (si falló buscar)</span>
+        <span aria-hidden="true" className="text-action">
+          →
+        </span>
+      </button>
+      <button
+        type="button"
+        onClick={() => irA('gasto')}
+        className="flex w-full min-h-[46px] items-center justify-between gap-2 rounded-xl border border-action/30 bg-surface px-4 text-left text-[13px] font-semibold hover:border-action cursor-pointer"
+      >
+        <span>Ir a 4 · LLM y LLMOps (si redactar es lento)</span>
+        <span aria-hidden="true" className="text-action">
+          →
+        </span>
+      </button>
+    </div>
+    <div className="space-y-2">
+      <Subtitulo tono="decide">Tu decisión</Subtitulo>
+      <div className="grid grid-cols-2 gap-2" aria-label="Opciones (todavía no guardan nada)">
+        <button type="button" disabled className="min-h-[46px] rounded-xl border border-action px-3 text-[13px] font-semibold text-orange-700 dark:text-orange-300 cursor-not-allowed">
+          Arreglar la búsqueda
+        </button>
+        <button type="button" disabled className="min-h-[46px] rounded-xl border border-border px-3 text-[13px] font-semibold text-text-muted cursor-not-allowed">
+          Ajustar la redacción
+        </button>
+      </div>
+      <p className="text-xs text-text-muted">Aún no guardan nada: se anota en DECISIONES. Decides tú.</p>
     </div>
   </div>
 );
@@ -722,8 +815,16 @@ export const ObservarDecidirPage: React.FC = () => {
               return (
                 <div key={t.n}>
                   {t.grupo && (
-                    <div className="px-2 pb-1.5 pt-3.5 text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                    <div
+                      className={cn(
+                        'flex items-center gap-2 px-2 pb-1.5 pt-3.5 text-[11px] font-bold uppercase tracking-wider',
+                        t.n === 8 ? 'text-violet-700 dark:text-violet-300' : 'text-slate-600 dark:text-slate-300'
+                      )}
+                    >
                       {t.grupo}
+                      {t.n === 8 && (
+                        <span className="rounded-full bg-violet-600 px-1.5 py-0.5 text-[10px] normal-case tracking-normal text-white">nuevo</span>
+                      )}
                     </div>
                   )}
                   <div className="group relative">
@@ -815,7 +916,9 @@ export const ObservarDecidirPage: React.FC = () => {
         <aside aria-label="3 · Decide" className="min-w-[290px] max-w-[400px] flex-[1_1_340px] space-y-3">
           <Zona n={3} titulo="Decide" tono="decide" extra={`del tema ${tema}`} />
           <div className="rounded-2xl border border-orange-500/30 bg-orange-500/[0.06] p-6">
-            {informe === undefined ? (
+            {tema === 8 ? (
+              <DecisionTrazas />
+            ) : informe === undefined ? (
               <div className="h-40 rounded-xl bg-surface-2 animate-pulse motion-reduce:animate-none" role="status" aria-label="Cargando" />
             ) : !informe ? (
               <p className="text-sm text-text-muted">
