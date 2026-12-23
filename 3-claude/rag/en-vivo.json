@@ -1,0 +1,11 @@
+{
+ "_leeme": "Grupo «D · En vivo» de Observar y decidir (en_vivo.py). Cambia los umbrales aquí; op «<» avisa si la cifra baja del umbral y «>» si lo pasa.",
+ "alertas": [
+  {"id": "calidad", "indicador": "calidad_pct", "op": "<", "umbral": 90},
+  {"id": "no-se", "indicador": "no_se_pct", "op": ">", "umbral": 20},
+  {"id": "latencia", "indicador": "latencia_p95_ms", "op": ">", "umbral": 5000},
+  {"id": "fidelidad", "indicador": "fidelidad_real", "op": "<", "umbral": 0.85},
+  {"id": "gasto", "indicador": "gasto_mes_usd", "op": ">", "umbral": 5}
+ ],
+ "evals_en_linea": {"permiso": false, "muestra_pct": 10}
+}

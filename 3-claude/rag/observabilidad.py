@@ -33,6 +33,8 @@ from collections import OrderedDict
 from datetime import datetime, timedelta
 from pathlib import Path
 
+import en_vivo
+
 AQUI = Path(__file__).resolve().parent
 CARPETA = AQUI.parent / "arnes" / "estado-local" / "rag-observabilidad"
 RESULTADOS = AQUI / "evals" / "resultados"
@@ -49,8 +51,10 @@ def _ahora() -> str:
 
 
 class Observabilidad:
-    def __init__(self, carpeta: Path = CARPETA, resultados: Path = RESULTADOS, db=None, reloj=_ahora, azar=None):
+    def __init__(self, carpeta: Path = CARPETA, resultados: Path = RESULTADOS, db=None, reloj=_ahora, azar=None,
+                 config_en_vivo: Path = en_vivo.CONFIG, feed: Path = en_vivo.FEED):
         self.carpeta, self.resultados, self.db, self.reloj = Path(carpeta), Path(resultados), db, reloj
+        self.config_en_vivo, self.feed = Path(config_en_vivo), Path(feed)
         self.azar = azar or random.Random()
         self.recientes: OrderedDict[str, dict] = OrderedDict()   # solo en memoria
         self.opinadas: set[str] = set()
@@ -316,7 +320,7 @@ class Observabilidad:
         por_estado = {e: sum(f.get("estado") == e for f in fallos) for e in ESTADOS}
         bandeja = self._lista("no_se.json")
         clasif = self._leer("no_se_clasificados.jsonl")
-        return {
+        salida = {
             "calidad": {"principal": self.ultima_medicion(), "chat": self.ultima_medicion(chat=True)},
             "uso": {"dias": dias, "busquedas": len(uso), "no_se": sum(bool(u.get("no_se")) for u in uso),
                     "ms_mediana": round(statistics.median(ms)) if ms else None},
@@ -329,3 +333,19 @@ class Observabilidad:
                               "documentos_faltantes": [d for d in self._lista("documentos_faltantes.json") if d.get("estado") == "por escribir"]},
             "pendientes": len(pendientes) + por_estado["abierto"] + len(bandeja),
         }
+        salida.update(self._en_vivo(salida))
+        return salida
+
+    def _en_vivo(self, salud: dict) -> dict:
+        """Grupo «D · En vivo»: latencia de 30 días, alertas y lo que falta para los evals en línea. Sin tokens."""
+        desde = (datetime.fromisoformat(self.reloj()) - timedelta(days=en_vivo.DIAS_LATENCIA)).isoformat(timespec="seconds")
+        uso = [u for u in self._leer("uso.jsonl") if (u.get("fecha") or "") >= desde]
+        reds = [r for r in self._leer("redacciones.jsonl") if (r.get("fecha") or "") >= desde]
+        gasto = round(sum(r["costo_usd"] for r in reds if isinstance(r.get("costo_usd"), (int, float))), 4) if reds else None
+        cfg = en_vivo.leer_config(self.config_en_vivo)
+        lat = en_vivo.latencia(uso, reds)
+        semana = (salud.get("trazas") or {}).get("semana") or {}
+        return {"latencia": lat,
+                "alertas": en_vivo.alertas(salud, lat, gasto, cfg.get("alertas") or []),
+                "evals_en_linea": en_vivo.evals_en_linea(cfg, semana.get("redactadas", 0),
+                                                         en_vivo.costo_por_juicio(self.resultados), self.feed)}
