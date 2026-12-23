@@ -126,20 +126,29 @@ const RevelarJuez: React.FC<{ c: CombinacionAnalisis }> = ({ c }) => {
   };
   return (
     <div className="mt-4">
-      <button
-        type="button"
-        onClick={abrir}
-        aria-disabled={!disponible}
-        className={cn(
-          'inline-flex items-center gap-2 min-h-[40px] px-4 rounded-lg text-[13px] font-semibold border cursor-pointer',
-          disponible
-            ? 'bg-action text-white border-action hover:opacity-90'
-            : 'bg-surface text-text-muted border-dashed border-border hover:text-text'
+      {/* Naranja DevMinus en los dos estados, para que no pase desapercibido. Bloqueado: un aro que late
+          (se apaga con «reducir movimiento»); el candado y el texto dicen que aún no se abre. */}
+      <span className="relative inline-flex">
+        {!disponible && (
+          <span
+            aria-hidden="true"
+            className="absolute inset-0 rounded-lg bg-action/40 animate-ping motion-reduce:animate-none pointer-events-none"
+          />
         )}
-      >
-        {disponible ? <Scale className="w-4 h-4" aria-hidden="true" /> : <Lock className="w-4 h-4" aria-hidden="true" />}
-        {disponible ? 'Ver «Tú vs el juez»' : 'Revelar notas del juez'}
-      </button>
+        <button
+          type="button"
+          onClick={abrir}
+          aria-disabled={!disponible}
+          className={cn(
+            'relative inline-flex items-center gap-2 min-h-[44px] px-5 rounded-lg text-sm font-bold cursor-pointer',
+            'bg-action text-white shadow-lg shadow-action/30 ring-2 ring-action/40 ring-offset-2 ring-offset-bg',
+            'hover:brightness-110 focus-visible:outline-none focus-visible:ring-4'
+          )}
+        >
+          {disponible ? <Scale className="w-4 h-4" aria-hidden="true" /> : <Lock className="w-4 h-4" aria-hidden="true" />}
+          {disponible ? 'Ver «Tú vs el juez»' : 'Revelar notas del juez'}
+        </button>
+      </span>
       {aviso && !disponible && (
         <p role="status" className="mt-2 text-xs text-state-alerta">
           {aviso}
