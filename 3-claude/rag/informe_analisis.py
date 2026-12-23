@@ -273,31 +273,67 @@ def combinacion_cambio(carpeta: Path = RESULTADOS) -> dict:
                         [f"evals/resultados/{antes['archivo']}", f"evals/resultados/{despues['archivo']}"])
 
 
-def combinacion_gasto(salud: dict | None, carpeta: Path = RESULTADOS) -> dict:
+def redacciones_reales(trazas: Path | None = None, hoy: date | None = None, dias: int = 30) -> dict:
+    """Respuestas redactadas por uso real (corridas `rag-servidor-…`) en los últimos `dias`, con sus tokens.
+    Las redacciones que hace el propio juez al calibrar (`rag-juez-…`) NO son uso: se cuentan aparte."""
+    trazas = trazas if trazas is not None else cal.TRAZAS
+    hoy = hoy or date.today()
+    n = tokens = 0
+    for archivo in sorted(trazas.glob("rag-servidor-*.jsonl")) if trazas.exists() else []:
+        for linea in archivo.read_text(encoding="utf-8", errors="replace").splitlines():
+            if '"redaccion"' not in linea:
+                continue
+            try:
+                e = json.loads(linea)
+                dia = datetime.fromisoformat(str(e["ts"])[:10]).date()
+            except (ValueError, KeyError):
+                continue
+            if e.get("tipo") == "redaccion" and 0 <= (hoy - dia).days <= dias:
+                n += 1
+                tokens += (e.get("tokens_entrada") or 0) + (e.get("tokens_salida") or 0)
+    return {"respuestas": n, "tokens": tokens, "dias": dias}
+
+
+def combinacion_gasto(salud: dict | None, carpeta: Path = RESULTADOS, trazas: Path | None = None,
+                      hoy: date | None = None) -> dict:
     import juez_rag
     import redactor_rag
-    red = cal.redaccion_medida()
+    red = cal.redaccion_medida(trazas) if trazas is not None else cal.redaccion_medida()
     corrida = cal.ultima_corrida(CORPUS, carpeta)
     uso = (salud or {}).get("uso") or {}
     res = (corrida or {}).get("resumen") or {}
-    cifras = [_cifra("Por respuesta redactada", _miles(red["tokens_entrada"]) if red["muestras"] else None,
-                     f"tokens de entrada, mediana de {red['muestras']}" if red["muestras"] else "sin redacciones medidas"),
-              _cifra("Última corrida del juez", f"{res['costo_usd']:.2f} USD".replace(".", ",") if res.get("costo_usd") else None,
-                     f"{_miles(res.get('tokens_entrada', 0) + res.get('tokens_salida', 0))} tokens · si fuera por API" if res else "sin corridas"),
-              _cifra("Búsquedas en 7 días", uso.get("busquedas"), f"mediana {uso.get('ms_mediana')} ms" if uso.get("ms_mediana") else "")]
-    filas = [["Buscar", "bge-m3 (local)", "nunca: corre en la máquina"],
-             ["Redactar", redactor_rag.MODELO, "al pulsar «Redactar respuesta»"],
-             ["Juzgar", juez_rag.MODELO, "cada mes o si cambia algo"]]
+    real = redacciones_reales(trazas, hoy)
+    por_redaccion = red["tokens_entrada"] + red["tokens_salida"]
+    juzgadas = res.get("juzgadas") or 0
+    por_juicio = round((res.get("tokens_entrada", 0) + res.get("tokens_salida", 0)) / juzgadas) if juzgadas else None
+    n_examen = len(cal.preguntas_con_respuesta()) if hasattr(cal, "preguntas_con_respuesta") else 47
+    # Una corrida completa del juez: redactar y juzgar cada pregunta del examen.
+    mensual = n_examen * (por_redaccion + por_juicio) if por_juicio else None
+    veces = f"{round(mensual / real['tokens'])} veces" if mensual and real["tokens"] else None
+    cifras = [
+        _cifra("Tu uso del RAG · 30 días", f"{_miles(real['tokens'])} tokens" if real["respuestas"] else "0 tokens",
+               f"{real['respuestas']} respuestas redactadas · {uso.get('busquedas', 0)} búsquedas (gratis: corren en tu máquina)"),
+        _cifra("Una corrida del juez", f"{_miles(mensual)} tokens" if mensual else None,
+               f"{n_examen} preguntas: redactar y juzgar cada una · ≈ {res['costo_usd'] / juzgadas * n_examen + red['costo_usd'] * n_examen:.2f} USD si fuera por API".replace(".", ",")
+               if mensual and res.get("costo_usd") else "sin corridas del juez todavía"),
+        _cifra("El juez gasta", veces if veces else "—",
+               ("lo que gastas tú usando el RAG en el mismo mes" + (f" · con solo {real['respuestas']} respuestas tuyas es orientativo" if real["respuestas"] < 20 else ""))
+               if veces else "se calcula cuando haya uso tuyo y una corrida del juez")]
+    filas = [["Buscar", "bge-m3 (local)", "0", "nunca: corre en la máquina"],
+             ["Redactar una respuesta", redactor_rag.MODELO, _miles(por_redaccion) if red["muestras"] else "—",
+              "al pulsar «Redactar respuesta»"],
+             ["Juzgar una respuesta", juez_rag.MODELO, _miles(por_juicio) if por_juicio else "—", "cada mes o si cambia algo"]]
     hay = bool(red["muestras"] or res or uso)
-    return _combinacion("gasto", "ok" if hay else "sin-datos", cifras, ["Paso", "Modelo", "Cuándo gasta"], filas,
-                        "informativo: compáralo con 4 · LLMOps cuando tenga datos reales." if hay else "sin datos de gasto todavía.",
-                        ["3-claude/memoria/episodica/crudas/ai-engineering/rag/"])
+    return _combinacion("gasto", "ok" if hay else "sin-datos", cifras, ["Paso", "Modelo", "Tokens por respuesta", "Cuándo gasta"], filas,
+                        "informativo: el juez es hoy lo que más gasta; compáralo con 4 · LLMOps cuando haya más uso real." if veces
+                        else ("informativo: compáralo con 4 · LLMOps cuando tenga datos reales." if hay else "sin datos de gasto todavía."),
+                        ["3-claude/memoria/episodica/crudas/ai-engineering/rag/", "3-claude/rag/evals/resultados/"])
 
 
 def generar(carpeta: Path = RESULTADOS, salud: dict | None = None, ahora: datetime | None = None) -> dict:
     ahora = ahora or datetime.now()
     combos = [combinacion_juez(carpeta, ahora.date()), combinacion_calidad(carpeta), combinacion_nose(salud),
-              combinacion_cambio(carpeta), combinacion_gasto(salud, carpeta)]
+              combinacion_cambio(carpeta), combinacion_gasto(salud, carpeta, hoy=ahora.date())]
     return {"version": VERSION, "ejemplo": False, "generado": ahora.isoformat(timespec="seconds"), "corpus": CORPUS,
             "combinaciones": combos}
 
