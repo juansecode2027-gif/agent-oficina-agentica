@@ -94,7 +94,7 @@ export const CommandPalette: React.FC = () => {
     { id: 'buenas-practicas', title: '19 · Buenas prácticas', subtitle: 'Cuántas de las 63 prácticas LLMOps cumple cada departamento y qué falta primero', icon: Shield },
     { id: 'agentops', title: '20 · AgentOps', subtitle: 'Las 16 prácticas e indicadores operativos para vigilar agentes', icon: Cpu },
     { id: 'rag-documentacion', title: '21 · RAG Documentación', subtitle: 'Los 44 indicadores del RAG de documentos y la tabla de calificación', icon: Cpu },
-    { id: 'rag-analisis', title: 'Modo análisis del RAG', subtitle: 'Comparar juez, calidad, «no sé», cambio o gasto, en visual o en informe', icon: Cpu },
+    { id: 'rag-analisis', title: 'Observar y decidir (RAG)', subtitle: 'RAG Observability y Modo análisis en una pantalla: elige un tema, observa y decide', icon: Cpu },
     { id: 'rag-juez-detalle', title: 'Tú vs el juez', subtitle: 'Tu nota frente a la del juez, respuesta por respuesta (se abre al terminar la hoja)', icon: Cpu },
 
       // Páginas Demo Shadcn
