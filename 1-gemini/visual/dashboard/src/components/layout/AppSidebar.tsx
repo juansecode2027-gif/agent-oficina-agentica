@@ -108,6 +108,8 @@ const getRouteIcon = (ruta: string): React.ComponentType<{ className?: string }>
       return Gauge;
     case 'rag-analisis':
       return Columns2;
+    case 'rag-juez-detalle':
+      return Scale;
     default:
       return LayoutDashboard;
   }
@@ -1199,7 +1201,7 @@ export const AppSidebar: React.FC = () => {
                   if (typeof window !== 'undefined' && window.innerWidth < 768) setSidebarOpen(false);
                 },
                 etiqueta: 'nuevo',
-                activo: activeRoute === 'rag-analisis',
+                activo: activeRoute === 'rag-analisis' || activeRoute === 'rag-juez-detalle',
               },
               { id: 'ind', label: 'Indicadores (21)', title: '21 · RAG Documentación: los 44 indicadores con sus letreros', Icon: Gauge, accion: () => irA21('indicadores') },
               { id: 'golden', label: 'Golden set (examen)', title: 'Golden set: las preguntas de prueba con su respuesta correcta, con las que se examina al RAG', Icon: Trophy, accion: () => irA21('golden') },
