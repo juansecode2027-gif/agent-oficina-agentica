@@ -48,7 +48,9 @@ def medir_rechazo(corpus: str, archivo: Path, k: int = 5, db=None, embebedor="au
     detalle = []
     for q in g["preguntas"]:
         r = buscar(corpus, q["pregunta"], k=k, db=db, embebedor=embebedor, trazas=trazas)
-        detalle.append({"id": q["id"], "pregunta": q["pregunta"], "tipo": q.get("tipo"), "no_se": r["no_se"]})
+        # Una respuesta de indicador (A120) tampoco usa documentos: no trae fragmentos falsos, así que cuenta como bien rechazada.
+        detalle.append({"id": q["id"], "pregunta": q["pregunta"], "tipo": q.get("tipo"),
+                        "no_se": bool(r["no_se"] or r.get("modo") == "indicador")})
     n = len(detalle) or 1
     por_tipo = {}
     for t in sorted({d["tipo"] for d in detalle if d["tipo"]}):

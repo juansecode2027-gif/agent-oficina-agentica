@@ -32,6 +32,8 @@ button:disabled{opacity:.55;cursor:default}
 .meta{font-size:12px;color:var(--mut)}
 .texto{white-space:pre-wrap;margin-top:6px;font-size:14px}
 .nose{border-color:var(--acc)}
+.cifra{border:2px solid var(--acc)}
+.cifra .valor{font-size:28px;font-weight:700;margin:4px 0}
 .redaccion{border:2px solid var(--acc)}
 .redaccion .texto{font-size:15px;margin:6px 0}
 .redaccion ul{margin:6px 0;padding-left:20px;font-size:14px}
@@ -158,6 +160,16 @@ $("f").addEventListener("submit", async e => {
     const al = i.indexado ? ` · índice del ${new Date(i.indexado).toLocaleString("es-CO")}` : "";
     const nota = i.actualizando ? " · actualizando el índice…" : i.pendientes ? ` · ${i.pendientes} documentos por actualizar` : "";
     $("estado").textContent = `${d.resultados.length} fragmentos · ${d.ms} ms · ${d.tokens} tokens si un agente los leyera · modo ${d.modo}${d.reordenado ? " · reordenado" : ""}${al}${nota}`;
+    if (d.modo === "indicador" && d.indicador) {   // A120: pregunta de cifras, respondida con el número del dashboard
+      const x = d.indicador, n = nodo("div", "res cifra");
+      n.append(nodo("strong", null, x.etiqueta),
+               nodo("div", "valor", x.texto || "Sin dato todavía"),
+               nodo("div", "meta", x.estado === "real" ? `Dato real · ${x.fecha || "sin fecha"}` : `El indicador existe, pero todavía no tiene dato: ${x.motivo}`));
+      if (x.viejo) n.append(nodo("div", "ojo", `⚠️ Tiene ${x.dias} días: puede estar viejo.`));
+      if (x.nota) n.append(nodo("div", "meta", x.nota));
+      n.append(nodo("div", "meta", `Dónde verlo: dashboard «${x.dashboard.nombre}» · fuente ${x.fuente} · sin modelo, 0 tokens`));
+      $("lista").append(n);
+    }
     if (d.no_se) { const n = nodo("div", "res nose"); n.append(nodo("strong", null, "No sé"), nodo("div", "meta", d.motivo)); $("lista").append(n); }
     if (!d.no_se && d.resultados.length) $("lista").append(redactor(pregunta, $("c").value));
     (d.avisos || []).forEach(av => { const n = nodo("div", "res nose"); n.append(nodo("strong", null, "⚠ Contradicción sin resolver"), nodo("div", "meta", av.mensaje), nodo("div", "meta", "Choca con: " + (av.choca_con.join(" · ") || "—"))); $("lista").append(n); });

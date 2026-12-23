@@ -1,0 +1,112 @@
+{
+  "version": 1,
+  "para": "Consulta directa de indicadores (A120): une las preguntas de cifras de Juanse con el número que ya calcula el código. Lo lee 3-claude/rag/consulta_indicadores.py. No usa modelo ni tokens. Las reglas se escriben sin tildes y en minúsculas; cada grupo de «todas» debe coincidir y ninguno de «excluir».",
+  "dias_viejo": 7,
+  "alcance": "Cada indicador es de toda la oficina y del periodo que dice su etiqueta. Si la pregunta pide otro periodo (hoy, ayer, la semana) o un piso, la regla «excluir» la deja pasar a la guardia: mejor «no sé» que una cifra de otro alcance.",
+  "no_es_cifra": "\\b(que es|que son|que significa|que mide|que quiere decir|como se (calcula|mide|obtiene|saca)|como funciona|para que sirve|por que|porque|explica|explicame|definicion|de donde sale)\\b",
+  "indicadores": [
+    {
+      "id": "costo-mes",
+      "etiqueta": "Costo del mes",
+      "preguntas": ["cuanto llevo gastado este mes"],
+      "todas": ["\\b(gast|cost|pag|plata|dinero|factur|cuanto llevo|cuanto va)", "\\b(mes|mensual)\\b"],
+      "excluir": ["token", "pronostic|estimad", "\\b(hoy|ayer|semana|piso|departamento|frontend|backend|datos|devops|recepcion|marketing|ai engineering)\\b"],
+      "fuente": {"tipo": "kpi", "archivo": "oficina-ai/enterprise.json", "kpi": "costo-mes"},
+      "formato": "usd",
+      "dashboard": {"nombre": "Enterprise", "ruta": "enterprise"},
+      "sin_dato": "todavía no hay corridas reales en el historial, así que no hay gasto que sumar"
+    },
+    {
+      "id": "tokens-gastados",
+      "etiqueta": "Tokens gastados en total",
+      "preguntas": ["cuantos tokens se han gastado"],
+      "todas": ["\\btokens?\\b", "\\b(gast|consum|usad|llev|van |total|cuantos)"],
+      "excluir": ["ahorr", "agente", "\\b(mes|mensual)\\b", "\\b(hoy|ayer|semana|piso|departamento|frontend|backend|datos|devops|recepcion|marketing|ai engineering)\\b"],
+      "fuente": {"tipo": "suma", "archivo": "oficina-ai/agentes.json", "lista": ["bloques", "agentes"], "campo": ["gasto", "tokens"]},
+      "formato": "entero",
+      "unidad": "tokens",
+      "dashboard": {"nombre": "Agentes", "ruta": "agentes"},
+      "sin_dato": "todavía no hay corridas reales en el historial, así que ningún agente ha gastado tokens"
+    },
+    {
+      "id": "agente-mas-gasta",
+      "etiqueta": "El agente que más gasta",
+      "preguntas": ["que agente es el que mas gasta"],
+      "todas": ["\\bagentes?\\b", "(mas (gasta|gastan|caro|cuesta|consume|tokens)|gasta(n)? mas|cuesta(n)? mas|consume(n)? mas)"],
+      "excluir": [],
+      "fuente": {"tipo": "mas-caro", "archivo": "oficina-ai/agentes.json", "lente": "caros"},
+      "formato": "agente",
+      "dashboard": {"nombre": "Agentes", "ruta": "agentes"},
+      "sin_dato": "todavía no hay corridas reales en el historial, así que no se puede comparar el gasto de los agentes"
+    },
+    {
+      "id": "brecha-pronostico",
+      "etiqueta": "Brecha típica del pronóstico de gasto",
+      "preguntas": ["que tan bien le atinamos al pronostico de gasto"],
+      "todas": ["(pronostic|estimad|estimacion|prediccion|predij|estimador)", "(atin|acert|brecha|que tan bien|diferencia|precis|exact|fall|erra|como va|como vamos)"],
+      "excluir": [],
+      "fuente": {"tipo": "ruta", "archivo": "oficina-ai/antes-de-correr.json", "ruta": ["despues", "resumen", "brecha_tipica_pct"],
+                 "hay_dato": ["despues", "resumen", "corridas_medidas"]},
+      "formato": "porcentaje",
+      "nota": "Es la diferencia típica entre lo que se pronosticó y lo que se gastó de verdad. Menos es mejor; la zona buena es 15 % o menos.",
+      "dashboard": {"nombre": "Costos · Después", "ruta": "costos"},
+      "sin_dato": "todavía no hay corridas reales con pronóstico guardado para comparar"
+    },
+    {
+      "id": "tokens-ahorro",
+      "etiqueta": "Ahorro de tokens del RAG frente a leer archivos",
+      "preguntas": ["cuanto ahorramos en tokens con el rag"],
+      "todas": ["ahorr", "(token|\\brag\\b)", "(cuanto|que tanto|porcentaje|en cuanto|como va|como vamos)"],
+      "excluir": [],
+      "fuente": {"tipo": "kpi", "archivo": "oficina-ai/rag-documentacion.json", "kpi": "tokens-ahorro"},
+      "formato": "porcentaje",
+      "dashboard": {"nombre": "RAG Documentación", "ruta": "rag-documentacion"},
+      "sin_dato": "el dashboard del RAG todavía no tiene una medición guardada"
+    },
+    {
+      "id": "fallos-rag-abiertos",
+      "etiqueta": "Fallos del RAG abiertos",
+      "preguntas": ["cuantos fallos del rag estan abiertos"],
+      "todas": ["\\bfallos?\\b", "(abiert|pendient|cuantos|sin (arreglar|resolver)|quedan|hay)"],
+      "excluir": [],
+      "fuente": {"tipo": "fallos-abiertos"},
+      "formato": "entero",
+      "unidad": "fallos",
+      "dashboard": {"nombre": "RAG Observability · Improvement Loop", "ruta": "rag-documentacion"},
+      "sin_dato": "todavía no se ha registrado ningún fallo (un 👎 o una revisión incorrecta)"
+    },
+    {
+      "id": "fidelidad-rag",
+      "etiqueta": "Fidelidad de las respuestas redactadas",
+      "preguntas": ["que tan fieles son las respuestas del rag"],
+      "todas": ["(fiel|fidelidad|se inventa|invent|alucin)", "(que tan|cuanto|como va|como vamos|nivel|porcentaje|en cuanto|cual es)"],
+      "excluir": [],
+      "fuente": {"tipo": "kpi", "archivo": "oficina-ai/rag-documentacion.json", "kpi": "fidelidad"},
+      "formato": "porcentaje",
+      "dashboard": {"nombre": "RAG Documentación", "ruta": "rag-documentacion"},
+      "sin_dato": "falta la primera corrida del juez (A117), que gasta del plan y necesita el permiso de Juanse"
+    },
+    {
+      "id": "cumplimiento-buenas-practicas",
+      "etiqueta": "Cumplimiento de buenas prácticas",
+      "preguntas": ["cuanto cumplimos de buenas practicas"],
+      "todas": ["buenas? practicas?", "(cumpl|cuanto|como vamos|como va|porcentaje|en cuanto|nivel)"],
+      "excluir": [],
+      "fuente": {"tipo": "kpi", "archivo": "oficina-ai/buenas-practicas.json", "kpi": "cumplimiento-promedio", "escala": 100},
+      "formato": "porcentaje",
+      "dashboard": {"nombre": "Buenas prácticas", "ruta": "buenas-practicas"},
+      "sin_dato": "el panel de buenas prácticas todavía no tiene una evaluación guardada"
+    },
+    {
+      "id": "checklist-rag",
+      "etiqueta": "Avance del checklist del RAG",
+      "preguntas": ["en cuanto vamos del checklist del rag"],
+      "todas": ["(checklist|lista de chequeo|chequeo|indicadores cumplidos)", "\\brag\\b", "(cuanto|en cuanto|como va|como vamos|vamos|avance|porcentaje|cumpl)"],
+      "excluir": [],
+      "fuente": {"tipo": "kpi", "archivo": "oficina-ai/rag-documentacion.json", "kpi": "cumplidos-hoy"},
+      "formato": "porcentaje",
+      "dashboard": {"nombre": "RAG Documentación", "ruta": "rag-documentacion"},
+      "sin_dato": "el dashboard del RAG todavía no tiene una medición guardada"
+    }
+  ]
+}

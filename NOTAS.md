@@ -32,7 +32,7 @@ Bitácora: qué se repitió, qué falló, qué se aprendió. Arriba va el **esta
 **Estado de los agentes (comprobado el 4 de diciembre):** 49 agentes en 6 departamentos (Recepción 4, Frontend 7, Datos 5, Backend 8, AI Engineering 12 y Marketing digital 13). Cinco departamentos tienen permisos por rol; Marketing no. 37 fichas no declaran sus loops. Sin agentes: Costos y eficiencia y DevOps (carpetas vacías), QA y Ciberseguridad. **No hay ninguna corrida real:** el historial está vacío.
 
 **Siguiente paso, en orden:**
-1. **Catálogo de indicadores** para las preguntas de «cuánto hay hoy», con consulta fija. Falta que Juanse dé unas 10 preguntas reales; se propone antes de construir.
+1. ✅ **Catálogo de indicadores** (A120, 2026-12-23): las 9 preguntas de cifras de Juanse se responden con el número del dashboard. Falta que Gemini dibuje la tarjeta (prompt 9).
 2. Cuando vuelva Gemini: prompt 2 (rediseño del Chat RAG) y después el 3 (RAG Observability).
 3. Juanse aprueba el piso AI Engineering (`registro.py resumen --piso ai-engineering` y después `aprobar`; lo ejecuta Juanse).
 4. Guardar en el historial los tokens **escritos** en caché, antes de la primera corrida.

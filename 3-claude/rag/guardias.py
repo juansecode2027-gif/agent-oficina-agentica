@@ -34,6 +34,11 @@ _MEDIDA = r"(cuant[oa]s?|que nota|gast|cost|vend|llevamos|sac[oa]|tard)"
 EN_VIVO = re.compile(rf"\b{_MEDIDA}.*\b{_MOMENTO}\b|\b{_MOMENTO}\b.*\b{_MEDIDA}")
 
 
+def pide_secreto(pregunta: str) -> bool:
+    """La pregunta pide el valor de un secreto: va antes que todo, incluso antes de la consulta de indicadores (A120)."""
+    return bool(SECRETO.search(_plano(pregunta)))
+
+
 def fuera_de_documentos(pregunta: str) -> str | None:
     """El motivo del «no sé» si la pregunta pide un secreto o un dato en vivo; None si hay que buscar."""
     p = _plano(pregunta)
