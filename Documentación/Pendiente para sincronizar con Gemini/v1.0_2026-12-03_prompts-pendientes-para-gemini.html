@@ -595,7 +595,7 @@ Mejóralo igual que el resto: tokens del branding en vez de los colores sueltos 
 </section>
 <section id="p8">
 <h2>8 · Modo análisis del RAG → «Observar y decidir»</h2>
-<p><strong>Actualizado 2026-12-22:</strong> se agregó «Tú vs el juez» (puntos 9 a 13). <strong>Y por la tarde:</strong> Observability y el modo análisis quedaron juntos en una sola pantalla, «Observar y decidir» (A119, puntos 14 a 20, con el subtítulo «RAG observability &amp; evals» y los términos técnicos; <a href="https://claude.ai/artifact/4TUH7Zhf2uYSHHMiHHt1DA">ver maqueta</a>). El Chat RAG quedó solo para preguntar.</p>
+<p><strong>Actualizado 2026-12-22:</strong> se agregó «Tú vs el juez» (puntos 9 a 13). <strong>Y por la tarde:</strong> Observability y el modo análisis quedaron juntos en una sola pantalla, «Observar y decidir» (A119, puntos 14 a 21 —el 21 es el tema 8 · Trazas, del 2026-12-23—, con el subtítulo «RAG observability &amp; evals» y los términos técnicos; <a href="https://claude.ai/artifact/4TUH7Zhf2uYSHHMiHHt1DA">ver maqueta</a>). El Chat RAG quedó solo para preguntar.</p>
 <p><strong>Para qué:</strong> una pantalla para la izquierda que se lee junto a RAG Observability (a la derecha) y dice qué decidir sobre el buscador, en cinco comparaciones fijas: el juez contra Juanse, lo que trajo el buscador contra la fuente correcta, los «no sé», el antes y el después de un cambio, y el gasto. <strong>Por qué se dibuja:</strong> Juanse aprobó la maqueta (<a href="https://claude.ai/artifact/AeHY3GdTChP69UWasVamGe">ver maqueta</a>) y pidió construirla ya; como Gemini no estaba, Claude la hizo en su zona por excepción (A118). Gemini la pule con el branding sin cambiar lo que dice.</p>
 <p><strong>Archivo del prompt:</strong> <code>2-contrato/prompts-gemini/gemini-modo-analisis.md</code>. Los datos y el formato: contrato §19.</p>
 <pre style="white-space:pre-wrap;overflow-wrap:anywhere"># Prompt para Gemini · Modo análisis del RAG
@@ -666,6 +666,8 @@ Juanse pidió juntar Observability y el Modo análisis en una sola pantalla. Cla
 19. **Estados**: cargando (esqueleto), buscador apagado (con el comando para encenderlo), tema sin combinación («Solo para observar») y sin informe real.
 
 20. **Nombre técnico y «Términos técnicos»** (agregado el mismo día): el subtítulo *RAG observability &amp; evals* bajo el título y el apartado violeta de chips debajo de la franja de salud. El violeta es a propósito, para que sobresalga sin confundirse con las zonas: mantenlo, cuida el contraste AA y que el chip encendido se distinga también por forma (relleno), no solo por color.
+
+21. **Tema 8 · Trazas** (2026-12-23, grupo «D · En vivo», `components/chat-rag/TrazasRag.tsx`): la lista de las últimas preguntas y la cascada de pasos (buscar, reordenar, redactar) con su tiempo. Pule las barras para que se lean como una línea de tiempo, cuida que las preguntas largas no rompan la fila y que «lenta», «no sé» y «a tiempo» se distingan también por forma. Maqueta: https://claude.ai/artifact/9NwCByCwh1yTQhJw3mtB6V.
 
 No cambies el mapa tema ↔ combinación, los textos de las fichas ni la regla de a ciegas. Tampoco los términos técnicos.
 

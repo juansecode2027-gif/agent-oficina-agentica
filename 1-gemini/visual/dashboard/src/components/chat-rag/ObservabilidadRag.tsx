@@ -5,6 +5,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { cn } from '../../lib/utils';
 import type { NumeroTema } from '../../lib/modoAnalisis';
+import { TrazasCuerpo, type TrazasSalud } from './TrazasRag';
 
 export interface Medicion {
   archivo: string;
@@ -50,6 +51,8 @@ export interface Salud {
     clasificados: { bien: number; falta: number; debio: number };
     documentos_faltantes: { pregunta: string; fecha: string }[];
   };
+  /** Trazas por pregunta (tema 8); falta si el buscador es de una versión anterior. */
+  trazas?: TrazasSalud;
   pendientes: number;
 }
 
@@ -418,5 +421,7 @@ export const CuerpoTema: React.FC<{ n: NumeroTema; salud: Salud; enviando: boole
           )}
         </div>
       );
+    case 8:
+      return <TrazasCuerpo trazas={salud.trazas} />;
   }
 };
