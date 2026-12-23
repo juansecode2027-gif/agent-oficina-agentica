@@ -241,6 +241,11 @@ class Manejador(BaseHTTPRequestHandler):
                                       citas=len(d.get("citas") or []), revisar=d.get("revisar"),
                                       tokens_entrada=d.get("tokens_entrada"), tokens_salida=d.get("tokens_salida"),
                                       costo_usd=d.get("costo_usd"), ms=d.get("ms"))
+        if self.server.obs is not None:
+            try:
+                self.server.obs.registrar_redaccion(corpus, pregunta, d)
+            except Exception as e:  # noqa: BLE001 — anotar la traza nunca tumba la respuesta
+                sys.stderr.write(f"aviso: no se anotó la redacción en las trazas ({type(e).__name__})\n")
         self._json(200, d)
 
     def _observabilidad(self, pedido: dict):

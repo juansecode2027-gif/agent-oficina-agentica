@@ -181,6 +181,8 @@ class Busqueda(Base):
         ev = leer("b1", self.trazas)
         self.assertEqual(ev[0]["tipo"], "busqueda")
         self.assertTrue(ev[0]["citas"])
+        self.assertIsInstance(ev[0]["pasos"]["buscar"], float)   # el tiempo de cada paso, para las trazas del dashboard
+        self.assertIsNone(ev[0]["pasos"]["reordenar"])              # sin reordenador no hay ese paso
 
 
 class Indicadores(Base):

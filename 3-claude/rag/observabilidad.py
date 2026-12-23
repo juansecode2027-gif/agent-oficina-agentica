@@ -2,7 +2,9 @@
 
 Lo usa `servidor.py`. Guarda, en `3-claude/arnes/estado-local/rag-observabilidad/` (Git lo ignora):
 
-  - `uso.jsonl`        una línea por búsqueda: fecha, si dijo «no sé», milisegundos. SIN el texto de la pregunta.
+  - `uso.jsonl`        una línea por búsqueda: fecha, si dijo «no sé», milisegundos y los de cada paso. SIN el texto
+                       de la pregunta.
+  - `redacciones.jsonl` una línea por respuesta redactada: fecha, modelo, milisegundos y tokens. SIN textos.
   - `opiniones.jsonl`  cada 👍 / 👎 con las citas que se mostraron. SIN el texto de la pregunta.
   - `revisiones.jsonl` cada revisión por muestreo: correcta o incorrecta. SIN el texto de la pregunta.
   - `fallos.json`      los fallos (un 👎 o una revisión incorrecta). Guarda el texto de la pregunta, porque sin él no
@@ -14,7 +16,7 @@ Lo usa `servidor.py`. Guarda, en `3-claude/arnes/estado-local/rag-observabilidad
                          · «debió encontrarla»   → abre un fallo, como un 👎.
 
 Las preguntas de las búsquedas normales solo viven en la memoria del proceso (las últimas 50), para poder opinar o
-revisarlas; se pierden al cerrar el buscador.
+revisarlas y para mostrar sus trazas (el camino de cada respuesta, paso a paso); se pierden al cerrar el buscador.
 
 Ciclo de un fallo: abierto → arreglado → comprobado. «Comprobado» solo se acepta si hay una medición del examen
 posterior al arreglo: no basta con decir que se arregló.
@@ -35,6 +37,8 @@ AQUI = Path(__file__).resolve().parent
 CARPETA = AQUI.parent / "arnes" / "estado-local" / "rag-observabilidad"
 RESULTADOS = AQUI / "evals" / "resultados"
 RECIENTES = 50
+TRAZAS_VISIBLES = 20
+LENTA_MS = 5000   # una traza más lenta que esto (buscar + redactar) se marca «lenta»
 MUESTRA = 3
 ESTADOS = ("abierto", "arreglado", "comprobado")
 CATEGORIAS_NO_SE = ("bien", "falta", "debio")
@@ -144,16 +148,64 @@ class Observabilidad:
             self._n += 1
             bid = f"b{self._n}-{self.azar.randrange(16**6):06x}"
             citas = [x.get("cita") for x in r.get("resultados", [])]
+            pasos = r.get("pasos") or {}
             self.recientes[bid] = {"corpus": corpus, "pregunta": pregunta, "citas": citas, "no_se": bool(r.get("no_se")),
-                                   "fecha": self.reloj()}
+                                   "fecha": self.reloj(), "modo": r.get("modo"), "ms": r.get("ms"),
+                                   "pasos": {"buscar": pasos.get("buscar"), "reordenar": pasos.get("reordenar"), "redactar": None},
+                                   "oficina": oficina, "redaccion": None}
             while len(self.recientes) > RECIENTES:
                 viejo, _ = self.recientes.popitem(last=False)
                 self.opinadas.discard(viejo)
                 if viejo in self.muestra:
                     self.muestra.remove(viejo)
             self._anexar("uso.jsonl", {"fecha": self.reloj(), "corpus": corpus, "no_se": bool(r.get("no_se")),
-                                       "ms": r.get("ms"), "reordenado": bool(r.get("reordenado")), "resultados": len(citas)})
+                                       "ms": r.get("ms"), "reordenado": bool(r.get("reordenado")), "resultados": len(citas),
+                                       "ms_buscar": pasos.get("buscar"), "ms_reordenar": pasos.get("reordenar")})
             return bid
+
+    def registrar_redaccion(self, corpus: str, pregunta: str, d: dict) -> None:
+        """Suma el paso «redactar» a la traza de la búsqueda más reciente con esa pregunta (la página redacta después de
+        buscar). En disco queda solo la medida, sin textos."""
+        ms_busqueda = None
+        with self.lock:
+            for b in reversed(self.recientes.values()):
+                if b["corpus"] == corpus and b["pregunta"] == pregunta and b["redaccion"] is None:
+                    ms_busqueda = b.get("ms")
+                    b["pasos"]["redactar"] = d.get("ms")
+                    b["redaccion"] = {"modelo": d.get("modelo"), "tokens_salida": d.get("tokens_salida"),
+                                      "costo_usd": d.get("costo_usd"), "citas": len(d.get("citas") or [])}
+                    break
+            self._anexar("redacciones.jsonl", {"fecha": self.reloj(), "corpus": corpus, "modelo": d.get("modelo"),
+                                               "ms": d.get("ms"), "ms_busqueda": ms_busqueda, "tokens_salida": d.get("tokens_salida"),
+                                               "costo_usd": d.get("costo_usd")})
+
+    def _trazas(self, desde: str, uso: list[dict]) -> dict:
+        """Las últimas trazas (en memoria, con la pregunta) y el resumen de la semana (del disco, sin preguntas)."""
+        def total(p: dict, ms) -> float | None:
+            partes = [v for v in (p.get("buscar"), p.get("reordenar"), p.get("redactar")) if isinstance(v, (int, float))]
+            base = ms if isinstance(ms, (int, float)) else None
+            if base is None and not partes:
+                return None
+            return round((base if base is not None else sum(partes[:2])) + (p.get("redactar") or 0), 1)
+        lista = []
+        with self.lock:
+            for bid, b in reversed(self.recientes.items()):
+                if b.get("oficina"):
+                    continue   # las de los agentes no se muestran aquí
+                t = total(b["pasos"], b.get("ms"))
+                lista.append({"id": bid, "fecha": b["fecha"], "pregunta": b["pregunta"], "modo": b.get("modo"),
+                              "no_se": b["no_se"], "ms_total": t, "lenta": t is not None and t > LENTA_MS,
+                              "pasos": dict(b["pasos"]), "citas": b["citas"][:3], "redaccion": b["redaccion"]})
+                if len(lista) >= TRAZAS_VISIBLES:
+                    break
+        reds = [x for x in self._leer("redacciones.jsonl") if (x.get("fecha") or "") >= desde]
+        # Lenta = buscar + redactar pasa el umbral; una búsqueda sola casi nunca llega, pero también cuenta.
+        lentas = sum(1 for u in uso if isinstance(u.get("ms"), (int, float)) and u["ms"] > LENTA_MS)
+        lentas += sum(1 for x in reds if isinstance(x.get("ms"), (int, float))
+                      and x["ms"] + (x.get("ms_busqueda") or 0) > LENTA_MS)
+        return {"lista": lista, "umbral_lenta_ms": LENTA_MS,
+                "semana": {"busquedas": len(uso), "redactadas": len(reds), "lentas": lentas,
+                           "no_se": sum(bool(u.get("no_se")) for u in uso)}}
 
     def _abrir_fallo(self, b: dict, origen: str) -> None:
         fallos = self._fallos()
@@ -272,6 +324,7 @@ class Observabilidad:
             "revision": {"revisadas": len(revs), "correctas": sum(bool(r.get("correcta")) for r in revs), "pendientes": pendientes},
             "fallos": {"por_estado": por_estado, "lista": list(reversed(fallos))},
             "vigencia": {"vencidos": self._vencidos()},
+            "trazas": self._trazas(desde, uso),
             "no_se_revisar": {"lista": bandeja, "clasificados": {c: sum(x.get("categoria") == c for x in clasif) for c in CATEGORIAS_NO_SE},
                               "documentos_faltantes": [d for d in self._lista("documentos_faltantes.json") if d.get("estado") == "por escribir"]},
             "pendientes": len(pendientes) + por_estado["abierto"] + len(bandeja),

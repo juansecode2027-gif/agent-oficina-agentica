@@ -117,6 +117,7 @@ def buscar(corpus: str | dict, pregunta: str, k: int | None = None, oficina: str
             trazas.emitir("busqueda", corpus=cp["id"], modo="guardia", reordenado=False, k=k, oficina=oficina, no_se=True,
                           citas=[], puntajes=[], tokens=0, ms=salida["ms"], avisos=[])
         return salida
+    t_buscar = time.perf_counter()
     c = abrir(db)
     filtro_vigente = "" if incluir_reemplazadas else " AND t.vigente=1"
     # Permisos por fragmento: una oficina ve los documentos generales (sin oficina) y los de su piso; las de
@@ -163,6 +164,8 @@ def buscar(corpus: str | dict, pregunta: str, k: int | None = None, oficina: str
             puntaje[tid] = puntaje.get(tid, 0.0) + 1.0 / (rrf_k + pos + 1)
     ordenados = sorted(puntaje, key=lambda t: -puntaje[t])
 
+    ms_buscar = round((time.perf_counter() - t_buscar) * 1000, 1)
+    ms_reordenar = None
     no_se, motivo = False, ""
     if not ordenados:
         no_se, motivo = True, "ningún trozo coincide con la pregunta"
@@ -199,8 +202,10 @@ def buscar(corpus: str | dict, pregunta: str, k: int | None = None, oficina: str
         elegidos = unicos[:k]
         if reo is not None:
             candidatos = unicos[:n_reorden]
+            t_reo = time.perf_counter()
             try:
                 notas = reo.puntuar(pregunta, [f"{filas[t]['titulo']} › {filas[t]['seccion']}\n{filas[t]['texto']}" for t in candidatos])
+                ms_reordenar = round((time.perf_counter() - t_reo) * 1000, 1)
                 nota_de = dict(zip(candidatos, notas))
                 # Mezcla de órdenes (perilla reorden.peso_busqueda, 0 a 1): 0 = manda solo el reordenador (como antes);
                 # con más peso, el puesto que traía la búsqueda también cuenta y el reordenador no puede hundir un
@@ -239,11 +244,13 @@ def buscar(corpus: str | dict, pregunta: str, k: int | None = None, oficina: str
     avisos = avisos_de_contradiccion(cp["id"], resultados, contradicciones)
     salida = {"corpus": cp["id"], "pregunta": pregunta, "modo": "mixto" if emb is not None else "texto", "reordenado": reordenado,
               "no_se": no_se, "motivo": motivo, "resultados": resultados, "avisos": avisos, "cercanos": cercanos,
-              "tokens": sum(max(1, len(r["texto"]) // 4) for r in resultados), "ms": round((time.time() - t0) * 1000, 1)}
+              "tokens": sum(max(1, len(r["texto"]) // 4) for r in resultados), "ms": round((time.time() - t0) * 1000, 1),
+              # Tiempo de cada paso (trazas en el dashboard): buscar = texto + significado + fusión; reordenar, si hubo.
+              "pasos": {"buscar": ms_buscar, "reordenar": ms_reordenar}}
     if trazas is not None:
         trazas.emitir("busqueda", corpus=cp["id"], modo=salida["modo"], reordenado=reordenado, k=k, oficina=oficina, no_se=no_se,
                       citas=[r["cita"] for r in resultados], puntajes=[r["puntaje"] for r in resultados],
-                      tokens=salida["tokens"], ms=salida["ms"], avisos=[a["id"] for a in avisos])
+                      tokens=salida["tokens"], ms=salida["ms"], avisos=[a["id"] for a in avisos], pasos=salida["pasos"])
     return salida
 
 
