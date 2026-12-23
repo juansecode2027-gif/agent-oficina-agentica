@@ -65,7 +65,9 @@ Juanse pidió juntar Observability y el Modo análisis en una sola pantalla. Cla
 18. **Responsive**: en pantallas angostas las tres zonas se apilan en orden ① ② ③.
 19. **Estados**: cargando (esqueleto), buscador apagado (con el comando para encenderlo), tema sin combinación («Solo para observar») y sin informe real.
 
-No cambies el mapa tema ↔ combinación, los textos de las fichas ni la regla de a ciegas.
+20. **Nombre técnico y «Términos técnicos»** (agregado el mismo día): el subtítulo *RAG observability & evals* bajo el título y el apartado violeta de chips debajo de la franja de salud. El violeta es a propósito, para que sobresalga sin confundirse con las zonas: mantenlo, cuida el contraste AA y que el chip encendido se distinga también por forma (relleno), no solo por color.
+
+No cambies el mapa tema ↔ combinación, los textos de las fichas ni la regla de a ciegas. Tampoco los términos técnicos.
 
 ## Branding
 
