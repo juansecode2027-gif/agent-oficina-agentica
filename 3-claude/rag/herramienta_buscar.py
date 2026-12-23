@@ -75,6 +75,8 @@ def preguntar(pregunta: str, oficina: str, corpus: str, sesion: Path = SESION) -
 
 def formatear(r: dict) -> str:
     """Lo que lee el agente: citas primero, texto recortado, sin puntajes internos."""
+    if r.get("modo") == "indicador":
+        return f"{r.get('respuesta')} Es la cifra que calcula el código: cítala tal cual, no la redondees ni la supongas."
     if r.get("no_se"):
         return f"No sé: {r.get('motivo') or 'la biblioteca no tiene una fuente para esa pregunta'}. No lo supongas: dilo en tu resumen."
     partes = [f"⚠ {a.get('mensaje', '')} Choca con: {', '.join(a.get('choca_con') or []) or '—'}" for a in r.get("avisos") or []]

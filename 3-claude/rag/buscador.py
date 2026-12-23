@@ -33,7 +33,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from indexador import DB_RAG, Trazas, abrir, cargar_corpus, embebedor_por_defecto  # noqa: E402
 from reordenador import reordenador_por_defecto  # noqa: E402
-from guardias import fuera_de_documentos  # noqa: E402
+from guardias import fuera_de_documentos, pide_secreto  # noqa: E402
+import consulta_indicadores  # noqa: E402
 
 VACIAS = set("""a al algo ante antes como con contra cual cuales cuando de del desde donde dos el ella ellas ellos en entre
 era es esa ese eso esta este esto estos fue ha hace han hasta hay la las le les lo los mas me mi muy no nos o otra otro para
@@ -110,6 +111,23 @@ def buscar(corpus: str | dict, pregunta: str, k: int | None = None, oficina: str
     n_cand, rrf_k, umbral = b.get("candidatos", 30), b.get("rrf_k", 60), b.get("umbral_coseno", 0.42)
     # Guardias (A107): secretos y datos en vivo nunca están en los documentos; se responde «no sé» sin buscar.
     guardia = fuera_de_documentos(pregunta) if (cp.get("guardias") or {}).get("activo") else None
+    # Consulta directa de indicadores (A120): si pide una cifra del catálogo, se responde con el número, sin buscar.
+    # Es el enrutador por reglas fijas; los secretos van primero y nunca llegan aquí.
+    if (cp.get("indicadores") or {}).get("activo") and not pide_secreto(pregunta):
+        try:
+            indicador = consulta_indicadores.consultar(pregunta)
+        except Exception as e:  # noqa: BLE001 — un catálogo roto no apaga la búsqueda
+            sys.stderr.write(f"aviso: la consulta de indicadores falló ({type(e).__name__}); se busca en documentos\n")
+            indicador = None
+        if indicador:
+            salida = {"corpus": cp["id"], "pregunta": pregunta, "modo": "indicador", "reordenado": False, "no_se": False,
+                      "motivo": None, "indicador": indicador, "respuesta": indicador["respuesta"], "resultados": [], "avisos": [],
+                      "cercanos": [], "tokens": 0, "ms": round((time.time() - t0) * 1000, 1)}
+            if trazas is not None:
+                trazas.emitir("busqueda", corpus=cp["id"], modo="indicador", reordenado=False, k=k, oficina=oficina, no_se=False,
+                              citas=[], puntajes=[], tokens=0, ms=salida["ms"], avisos=[], indicador=indicador["id"],
+                              estado=indicador["estado"])
+            return salida
     if guardia:
         salida = {"corpus": cp["id"], "pregunta": pregunta, "modo": "guardia", "reordenado": False, "no_se": True,
                   "motivo": guardia, "resultados": [], "avisos": [], "cercanos": [], "tokens": 0, "ms": round((time.time() - t0) * 1000, 1)}
@@ -267,6 +285,8 @@ def main(argv=None) -> int:
     if a.json:
         print(json.dumps(r, ensure_ascii=False, indent=2)); return 0
     print(f"Modo: {r['modo']} · {r['ms']} ms · {r['tokens']} tokens devueltos")
+    if r["modo"] == "indicador":
+        print(r["respuesta"]); return 0
     if r["no_se"]:
         print(f"No sé: {r['motivo']}"); return 0
     for av in r["avisos"]:

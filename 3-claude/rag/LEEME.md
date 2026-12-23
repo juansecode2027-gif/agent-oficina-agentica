@@ -16,6 +16,8 @@ El sistema que busca en los documentos de la oficina y devuelve los fragmentos q
 | `actualizador.py` | 2 a 5 | Detecta documentos cambiados y actualiza el índice solo, sobre una copia |
 | `buscador.py` | 6 a 12 | La herramienta `buscar-conocimiento`: búsqueda por texto y por significado, unidas, con cita, vigencia y «no sé» |
 | `reordenador.py` | 9 | El segundo lector (reranker): relee los 30 mejores candidatos junto a la pregunta y los reordena |
+| `consulta_indicadores.py` y `catalogo-indicadores.json` | 6 | Consulta directa de indicadores (A120): las preguntas de cifras se responden con el número del dashboard, sin buscar ni gastar tokens (ver abajo) |
+| `evals/golden-indicadores.json` | 14 | El examen del enrutador de indicadores: qué pregunta va a qué cifra y cuáles deben seguir a los documentos |
 | `observabilidad.py` | 14 | RAG Observability: uso, 👍 / 👎, revisión por muestreo, fallos y documentos vencidos |
 | `tarjeta.py` | — | Pasa el buscador al entorno de Python que usa la tarjeta gráfica, si existe |
 | `indicadores.py` | 14 | Mide con el golden set: recuperación, operación y la prueba de valor |
@@ -67,6 +69,21 @@ La pestaña **RAG Observability** del buscador local muestra la evidencia de que
 - **Privacidad:** el texto de una pregunta solo se guarda en `fallos.json` (un 👎 o una revisión incorrecta). Las demás preguntas viven en la memoria del buscador (las últimas 50) y se pierden al cerrarlo. Nada pasa al examen sin aprobación de Juanse.
 - **Comprobado** solo se acepta si hay una medición del examen posterior al arreglo.
 - En el dashboard (panel Chat RAG) lo dibuja Gemini: es su zona.
+
+## Consulta directa de indicadores (A120, 2026-12-23)
+
+Es el enrutador por reglas fijas del RAG. Antes de buscar, mira si la pregunta pide una cifra que ya calcula el código y, si la pide, responde con el número, su fecha y el dashboard donde verla.
+
+```
+python -I 3-claude/rag/consulta_indicadores.py "cuanto llevo gastado este mes"
+python -I 3-claude/rag/consulta_indicadores.py --medir       # precisión del enrutador
+```
+
+- **Orden:** secretos («no sé») → cifra del catálogo → dato en vivo fuera del catálogo («no sé») → búsqueda en documentos.
+- **Una definición nunca entra** («¿qué es la fidelidad?» va a los documentos). Otro periodo u otro piso que el indicador no cubre tampoco: sigue a la guardia.
+- **Nunca inventa:** lee solo `3-claude/memoria/feed/dashboard/` (y `fallos.json` de Observability). Sin valor, dice por qué. Con más de 7 días, avisa.
+- **Agregar una pregunta:** una entrada en `catalogo-indicadores.json` (reglas sin tildes) y sus casos en el examen; `--medir` debe seguir en 100 %.
+- Para que las cifras estén al día: `python -I 3-claude/memoria/dashboard.py` (no gasta tokens). Las del RAG salen de `dashboard_rag.py`, que corre el examen con el buscador.
 
 ## Reordenador (2026-12-04)
 

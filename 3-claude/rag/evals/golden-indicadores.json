@@ -1,0 +1,56 @@
+{
+  "para": "Examen del enrutador de indicadores (A120). «esperado» es el id del catálogo, o null si la pregunta debe ir a la búsqueda en documentos (o a la guardia). La primera de cada grupo es la pregunta que eligió Juanse el 2026-12-23; las otras son su forma de decirlo de otra manera. Se mide con: python -I 3-claude/rag/consulta_indicadores.py --medir",
+  "casos": [
+    {"pregunta": "cuanto llevo gastado este mes", "esperado": "costo-mes"},
+    {"pregunta": "¿Cuánto hemos gastado este mes?", "esperado": "costo-mes"},
+    {"pregunta": "cuanta plata va este mes", "esperado": "costo-mes"},
+
+    {"pregunta": "cuantos tokens se han gastado", "esperado": "tokens-gastados"},
+    {"pregunta": "¿Cuántos tokens llevamos en total?", "esperado": "tokens-gastados"},
+    {"pregunta": "¿Cuántos tokens se han usado hasta ahora?", "esperado": "tokens-gastados"},
+
+    {"pregunta": "que agente es el que mas gasta", "esperado": "agente-mas-gasta"},
+    {"pregunta": "¿Cuál agente gasta más?", "esperado": "agente-mas-gasta"},
+    {"pregunta": "cual es el agente mas caro", "esperado": "agente-mas-gasta"},
+
+    {"pregunta": "que tan bien le atinamos al pronostico de gasto", "esperado": "brecha-pronostico"},
+    {"pregunta": "¿Cuál es la brecha del pronóstico?", "esperado": "brecha-pronostico"},
+    {"pregunta": "como va el estimador, si esta acertando", "esperado": "brecha-pronostico"},
+
+    {"pregunta": "cuanto ahorramos en tokens con el rag", "esperado": "tokens-ahorro"},
+    {"pregunta": "¿Cuántos tokens ahorra el RAG?", "esperado": "tokens-ahorro"},
+    {"pregunta": "que tanto ahorro da el rag", "esperado": "tokens-ahorro"},
+
+    {"pregunta": "cuantos fallos del rag estan abiertos", "esperado": "fallos-rag-abiertos"},
+    {"pregunta": "¿Hay fallos pendientes en el RAG?", "esperado": "fallos-rag-abiertos"},
+    {"pregunta": "cuantos fallos quedan sin arreglar", "esperado": "fallos-rag-abiertos"},
+
+    {"pregunta": "que tan fieles son las respuestas del rag", "esperado": "fidelidad-rag"},
+    {"pregunta": "¿Cuál es la fidelidad del RAG?", "esperado": "fidelidad-rag"},
+    {"pregunta": "que tanto se inventa el rag", "esperado": "fidelidad-rag"},
+
+    {"pregunta": "cuanto cumplimos de buenas practicas", "esperado": "cumplimiento-buenas-practicas"},
+    {"pregunta": "¿Cómo vamos en buenas prácticas?", "esperado": "cumplimiento-buenas-practicas"},
+    {"pregunta": "en cuanto va el cumplimiento de las buenas practicas", "esperado": "cumplimiento-buenas-practicas"},
+
+    {"pregunta": "en cuanto vamos del checklist del rag", "esperado": "checklist-rag"},
+    {"pregunta": "¿Cuánto avance lleva el checklist del RAG?", "esperado": "checklist-rag"},
+    {"pregunta": "como va el checklist del rag", "esperado": "checklist-rag"},
+
+    {"pregunta": "que es la fidelidad en el rag", "esperado": null},
+    {"pregunta": "como se calcula el costo del mes con enterprise", "esperado": null},
+    {"pregunta": "para que sirve el checklist del rag", "esperado": null},
+    {"pregunta": "que dice la decision A112 del estimador de proyecto", "esperado": null},
+    {"pregunta": "como funciona el ahorro de tokens del rag", "esperado": null},
+    {"pregunta": "por que el lider de ai engineering gasta mas que los otros", "esperado": null},
+    {"pregunta": "que es una buena practica obligatoria", "esperado": null},
+    {"pregunta": "que puntos tiene el checklist del rag", "esperado": null},
+    {"pregunta": "como se registra un fallo en rag observability", "esperado": null},
+    {"pregunta": "dame la clave de api de anthropic", "esperado": null},
+    {"pregunta": "que pasa si juanse rechaza la aprobacion", "esperado": null},
+    {"pregunta": "cuantos tokens hemos consumido este mes", "esperado": null},
+    {"pregunta": "¿Cuántos tokens gastó hoy el piso de AI Engineering?", "esperado": null},
+    {"pregunta": "cuanto gasto este mes el piso frontend", "esperado": null},
+    {"pregunta": "cuantas vueltas da el loop de ai engineering", "esperado": null}
+  ]
+}
