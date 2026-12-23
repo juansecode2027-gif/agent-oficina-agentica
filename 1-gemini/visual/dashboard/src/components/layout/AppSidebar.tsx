@@ -118,7 +118,7 @@ const getRouteIcon = (ruta: string): React.ComponentType<{ className?: string }>
 // Nombre corto en la barra lateral: el 4 y el 19 se distinguen (antes los dos decían «LLMOps»)
 const nombreCorto = (numero: number, titulo: string): string => {
   if (numero === 4) return 'LLM y LLMOps';
-  if (numero === 19) return 'Buenas prácticas';
+  if (numero === 19) return 'Cumplimiento de prácticas';
   if (numero === 21) return 'RAG Documentación';
   return titulo;
 };
@@ -162,9 +162,9 @@ const GENERAL_FASES: { id: string; nombre: string; items: ItemDashboardGeneral[]
     id: 'govern',
     nombre: 'Govern',
     items: [
+      { numero: 19, ruta: 'buenas-practicas', titulo: 'Cumplimiento de prácticas' },
       { numero: 6, ruta: 'costos', titulo: 'Costos' },
       { numero: 7, ruta: 'enterprise', titulo: 'Claude Enterprise', soloOficina: true, etiqueta: 'SIM' },
-      { numero: 19, ruta: 'buenas-practicas', titulo: 'Buenas prácticas' },
     ],
   },
 ];

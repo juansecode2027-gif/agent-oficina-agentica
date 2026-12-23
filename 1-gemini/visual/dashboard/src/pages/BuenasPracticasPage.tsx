@@ -1504,7 +1504,7 @@ export const BuenasPracticasPage: React.FC = () => {
           <span>Versión de contrato no compatible</span>
         </div>
         <p className="text-xs">
-          El archivo de 19 · Buenas prácticas LLMOps reporta{' '}
+          El archivo de 19 · Cumplimiento de prácticas reporta{' '}
           <code className="font-mono">version: {String(invalidVersion)}</code>{' '}
           (se esperaba <code className="font-mono">version: 1</code>). No se
           dibuja la pantalla para evitar errores de interpretación.
@@ -1516,7 +1516,7 @@ export const BuenasPracticasPage: React.FC = () => {
   if (!data || !data.bloques) {
     return (
       <EmptyState
-        titulo="Error al cargar 19 · Buenas prácticas LLMOps"
+        titulo="Error al cargar 19 · Cumplimiento de prácticas"
         mensaje="No se encontró el archivo buenas-practicas.json ni su ejemplo."
       />
     );
@@ -1605,7 +1605,8 @@ export const BuenasPracticasPage: React.FC = () => {
       <SectionHeader
         routeId="buenas-practicas"
         numero={19}
-        titulo="Buenas prácticas"
+        titulo="Cumplimiento de prácticas"
+        subtituloTecnico="LLMOps & AgentOps scorecard"
         pregunta={data.pregunta}
         ejemplo={data.ejemplo}
         estadoDatos={data.estado_datos}

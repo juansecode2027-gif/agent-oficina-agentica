@@ -559,7 +559,7 @@ export const VinculoLlmopsBadge: React.FC<{
       <a
         href={href}
         onClick={handleNavigate}
-        title={`Abrir práctica ${targetNum} en el dashboard 19 · Buenas prácticas LLMOps`}
+        title={`Abrir práctica ${targetNum} en el dashboard 19 · Cumplimiento de prácticas`}
         className={cn(cls, 'cursor-pointer')}
       >
         {content}
@@ -584,7 +584,7 @@ export const VinculoLlmopsBadge: React.FC<{
       <a
         href={href}
         onClick={handleNavigate}
-        title={`Abrir práctica ${targetNum} en el dashboard 19 · Buenas prácticas LLMOps`}
+        title={`Abrir práctica ${targetNum} en el dashboard 19 · Cumplimiento de prácticas`}
         className={cn(cls, 'cursor-pointer')}
       >
         {content}

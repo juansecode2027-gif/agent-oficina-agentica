@@ -8,16 +8,16 @@ export interface BuenasPracticasTabSwitcherProps {
   isAiEngMode: boolean;
   llmopsSubtitle?: string;
   agentopsSubtitle?: string;
-  /** «compacto»: botón segmentado pequeño junto al título (19 · Buenas prácticas, 2026-12-23). */
+  /** «compacto»: botón segmentado pequeño junto al título (19 · Cumplimiento de prácticas, 2026-12-23). */
   variante?: 'grande' | 'compacto';
 }
 
 /**
- * Selector grande superior de dos pestañas para «19 · Buenas prácticas»:
+ * Selector grande superior de dos pestañas para «19 · Cumplimiento de prácticas»:
  * - «LLMOps · 63 prácticas»
  * - «AgentOps · 16 prácticas»
  * Cambiar de pestaña cambia la ruta (buenas-practicas/practicas <-> agentops)
- * conservando alcance y departamento, y manteniendo activo «19 · Buenas prácticas» en el menú.
+ * conservando alcance y departamento, y manteniendo activo «19 · Cumplimiento de prácticas» en el menú.
  */
 export const BuenasPracticasTabSwitcher: React.FC<BuenasPracticasTabSwitcherProps> = ({
   activeTab,
@@ -59,7 +59,7 @@ export const BuenasPracticasTabSwitcher: React.FC<BuenasPracticasTabSwitcherProp
     return (
       <div
         role="tablist"
-        aria-label="Selector de catálogo en 19 · Buenas prácticas"
+        aria-label="Selector de catálogo en 19 · Cumplimiento de prácticas"
         className="inline-flex items-center gap-0.5 p-0.5 rounded-lg bg-surface-2 ring-1 ring-border"
       >
         {opciones.map((o) => {
@@ -92,7 +92,7 @@ export const BuenasPracticasTabSwitcher: React.FC<BuenasPracticasTabSwitcherProp
   return (
     <div
       role="tablist"
-      aria-label="Selector de catálogo en 19 · Buenas prácticas"
+      aria-label="Selector de catálogo en 19 · Cumplimiento de prácticas"
       className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-1.5 rounded-xl bg-surface-2/80 border border-border"
     >
       {/* Pestaña 1: LLMOps · 63 prácticas */}

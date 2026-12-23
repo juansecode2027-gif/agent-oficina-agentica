@@ -66,7 +66,7 @@ export const CommandPalette: React.FC = () => {
             d.numero === 0
               ? d.titulo
               : d.numero === 19 || d.ruta === 'practicas'
-              ? '19 · Buenas prácticas'
+              ? '19 · Cumplimiento de prácticas'
               : d.numero === 20 || d.ruta === 'agentops'
               ? '20 · AgentOps'
               : `${d.numero} · ${d.titulo}`,
@@ -91,7 +91,7 @@ export const CommandPalette: React.FC = () => {
     { id: 'costos', title: '6 · Costos', subtitle: 'Inversión por agente, escenarios de modelo y repos', icon: DollarSign },
     { id: 'enterprise', title: '7 · Claude Enterprise', subtitle: 'Simulación de costos por asiento y tokens API', icon: Building2 },
     { id: 'cicd', title: '12 · Pipeline CI/CD', subtitle: 'Tablero de 22 indicadores LLMOps por fase (A a T), historial y prioridades', icon: GitBranch },
-    { id: 'buenas-practicas', title: '19 · Buenas prácticas', subtitle: 'Cuántas de las 63 prácticas LLMOps cumple cada departamento y qué falta primero', icon: Shield },
+    { id: 'buenas-practicas', title: '19 · Cumplimiento de prácticas', subtitle: 'Cuántas de las 63 prácticas LLMOps cumple cada departamento y qué falta primero', icon: Shield },
     { id: 'agentops', title: '20 · AgentOps', subtitle: 'Las 16 prácticas e indicadores operativos para vigilar agentes', icon: Cpu },
     { id: 'rag-documentacion', title: '21 · RAG Documentación', subtitle: 'Los 44 indicadores del RAG de documentos y la tabla de calificación', icon: Cpu },
     { id: 'rag-analisis', title: 'Observar y decidir (RAG)', subtitle: 'RAG Observability y Modo análisis en una pantalla: elige un tema, observa y decide', icon: Cpu },
