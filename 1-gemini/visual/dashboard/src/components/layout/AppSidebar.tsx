@@ -107,7 +107,7 @@ const getRouteIcon = (ruta: string): React.ComponentType<{ className?: string }>
     case 'rag-documentacion':
       return Gauge;
     case 'rag-analisis':
-      return Columns2;
+      return Activity;
     case 'rag-juez-detalle':
       return Scale;
     default:
@@ -1190,12 +1190,11 @@ export const AppSidebar: React.FC = () => {
               activo?: boolean;
             }[] = [
               { id: 'chat', label: 'Chat', title: 'Hacerle preguntas al RAG (pestaña Consulta del Chat RAG)', Icon: MessageSquare, accion: () => abrirChat('query') },
-              { id: 'obs', label: 'Observability', title: 'Cómo está el buscador y la bandeja «No sé por revisar» (RAG Observability)', Icon: Activity, accion: () => abrirChat('obs') },
               {
                 id: 'analisis',
-                label: 'Modo análisis',
-                title: 'Modo análisis (A118): elige qué comparar —juez, calidad, «no sé», cambio o gasto— y míralo como pantalla visual o como informe, con Observability abierta al lado',
-                Icon: Columns2,
+                label: 'Observar y decidir',
+                title: 'Observar y decidir (A119): RAG Observability y Modo análisis en una pantalla. Eliges un tema, ves qué pasa y decides',
+                Icon: Activity,
                 accion: () => {
                   navigateTo('rag-analisis');
                   if (typeof window !== 'undefined' && window.innerWidth < 768) setSidebarOpen(false);

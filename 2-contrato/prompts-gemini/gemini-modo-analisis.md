@@ -24,7 +24,7 @@ A Juanse le gusta trabajar con **dos pantallas**: a la derecha, **RAG Observabil
 
 | Pieza | Archivo | Estado |
 |---|---|---|
-| Página completa | `src/pages/ModoAnalisisPage.tsx` | ✅ funciona; dale el estilo final |
+| Página completa | `src/pages/ModoAnalisisPage.tsx` (reemplazada el 2026-12-22 por `ObservarDecidirPage.tsx`, ver la ampliación A119) | ✅ funciona; dale el estilo final |
 | Tipos, carga de datos y estado de la pestaña | `src/lib/modoAnalisis.ts` | ✅ **no lo cambies** |
 | Ruta `rag-analisis` | `store/useDashboardStore.ts`, `DashboardLayout.tsx`, `AppHeader.tsx` | ✅ no lo cambies |
 | Ítem «Modo análisis · nuevo» en RAG · Buscador | `components/layout/AppSidebar.tsx` | ✅ puedes ajustar la etiqueta «nuevo» |
@@ -53,6 +53,19 @@ Claude ya construyó la pantalla `src/pages/TuVsJuezPage.tsx` (ruta `rag-juez-de
 13. **Estados:** cargando, sin detalle (aún no termina la hoja), insignia «Datos de ejemplo», y respuestas sin análisis por frase (`afirmaciones: null`).
 
 No cambies `src/lib/modoAnalisis.ts`, el orden de los bloques ni la regla de a ciegas. Se revisa con los datos de ejemplo (sin informe real) y con `npm run build`.
+
+## Ampliación del 2026-12-22 (tarde): «Observar y decidir» (A119)
+
+Juanse pidió juntar Observability y el Modo análisis en una sola pantalla. Claude la construyó por excepción: `src/pages/ObservarDecidirPage.tsx` (ruta `rag-analisis`; `ModoAnalisisPage.tsx` ya no existe). El Chat RAG quedó solo para preguntar y los cuerpos de Observability se reutilizan desde `components/chat-rag/ObservabilidadRag.tsx` (`useObservabilidad` y `CuerpoTema`). Contrato §19, apartado «Observar y decidir». Maqueta aprobada (versión 4): https://claude.ai/artifact/4TUH7Zhf2uYSHHMiHHt1DA. **Pule, no rediseñes.** Los puntos 1, 6 y 7 de arriba ya no aplican (no hay pestañas, ni panel al lado, ni botones «Analizar»).
+
+14. **Tres zonas** ① Elige (gris) · ② Observa (azul) · ③ Decide (naranja): que se distingan de un vistazo por el encabezado numerado y el color del título, con mucho aire y sin fondos de color fuertes.
+15. **Fichas** (Qué significa · Por qué es importante · Para qué se usa): hoy la de la lista izquierda tapa parte de la zona ② al aparecer. Ubícala para que no tape lo que el usuario está leyendo y que no se salga de la pantalla; debe abrirse también con el teclado (foco).
+16. **Franja de salud**: 5 casillas con estado ✓ / ! / — que se lean también por forma; la casilla elegida lleva el subrayado naranja.
+17. **Encabezado**: estado del buscador (encendido, apagado, conectando), fecha de los datos con la insignia «ejemplo», botón para actualizar y Día/Noche, en una línea que no se amontone en pantallas medianas.
+18. **Responsive**: en pantallas angostas las tres zonas se apilan en orden ① ② ③.
+19. **Estados**: cargando (esqueleto), buscador apagado (con el comando para encenderlo), tema sin combinación («Solo para observar») y sin informe real.
+
+No cambies el mapa tema ↔ combinación, los textos de las fichas ni la regla de a ciegas.
 
 ## Branding
 

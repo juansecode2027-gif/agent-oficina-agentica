@@ -2,11 +2,12 @@
 // Buscar no llama a ningún modelo. «Redactar respuesta» (en prueba) sí, y solo al pulsarlo.
 // El navegador nunca ve la clave: habla con /__rag/buscar, /__rag/redactar y /__rag/observabilidad (vite.config.ts).
 // El texto de los fragmentos y de la respuesta se pinta como texto, nunca como HTML.
-// Segunda pestaña «RAG Observability» (A111): ObservabilidadRag.tsx.
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { X, Send } from 'lucide-react';
+// Desde A119 el panel solo pregunta: RAG Observability se mudó a la pantalla «Observar y decidir».
+import React, { useEffect, useRef, useState } from 'react';
+import { X, Send, Activity } from 'lucide-react';
 import { useChatRagStore } from './chatRagStore';
-import { ErrorObs, ObservabilidadRag, Salud, pedirObs } from './ObservabilidadRag';
+import { ErrorObs, pedirObs } from './ObservabilidadRag';
+import { useDashboardStore } from '../../store/useDashboardStore';
 import { cn } from '../../lib/utils';
 
 interface Fragmento {
@@ -48,11 +49,9 @@ interface Redaccion {
 
 const MAXIMO = 500;
 
-type Pestana = 'query' | 'obs';
-const CLAVE_PESTANA = 'chat_rag_pestana';
 
 // «¿Te sirvió?» debajo de una búsqueda: una sola opinión. Un 👎 abre un fallo en Improvement Loop.
-const Opinion: React.FC<{ id: string; aplicar: (s: Salud) => void }> = ({ id, aplicar }) => {
+const Opinion: React.FC<{ id: string }> = ({ id }) => {
   const [voto, setVoto] = useState<'si' | 'no' | null>(null);
   const [enviando, setEnviando] = useState(false);
   const [mensaje, setMensaje] = useState('');
@@ -61,7 +60,7 @@ const Opinion: React.FC<{ id: string; aplicar: (s: Salud) => void }> = ({ id, ap
     setEnviando(true);
     setMensaje('');
     try {
-      aplicar(await pedirObs({ accion: 'opinar', id, voto: v }));
+      await pedirObs({ accion: 'opinar', id, voto: v });
       setVoto(v);
       setMensaje(v === 'si' ? 'Gracias.' : 'Gracias. Quedó anotado como fallo para revisar.');
     } catch (e) {
@@ -193,54 +192,6 @@ const Tarjeta: React.FC<{ f: Fragmento }> = ({ f }) => {
 };
 
 const Contenido: React.FC<{ cerrar: () => void }> = ({ cerrar }) => {
-  const [pestana, setPestanaEstado] = useState<Pestana>(() => {
-    const pedida = useChatRagStore.getState().pestanaPedida;
-    if (pedida) return pedida;
-    try {
-      return localStorage.getItem(CLAVE_PESTANA) === 'obs' ? 'obs' : 'query';
-    } catch {
-      return 'query';
-    }
-  });
-  const [salud, setSalud] = useState<Salud | null>(null);
-  const [cargandoSalud, setCargandoSalud] = useState(false);
-  const [errorSalud, setErrorSalud] = useState('');
-  const pestanas = useRef<Record<Pestana, HTMLButtonElement | null>>({ query: null, obs: null });
-  // Si el menú pide una pestaña con el panel ya abierto, se cambia a ella
-  const pestanaPedida = useChatRagStore((st) => st.pestanaPedida);
-  const limpiarPedido = useChatRagStore((st) => st.limpiarPedido);
-
-  const setPestana = (p: Pestana) => {
-    setPestanaEstado(p);
-    try {
-      localStorage.setItem(CLAVE_PESTANA, p); // solo se recuerda la pestaña, nunca preguntas ni opiniones
-    } catch {}
-  };
-
-  useEffect(() => {
-    if (pestanaPedida) {
-      setPestana(pestanaPedida);
-      limpiarPedido();
-    }
-  }, [pestanaPedida]);
-
-  const cargarSalud = useCallback(async () => {
-    setCargandoSalud(true);
-    setErrorSalud('');
-    try {
-      setSalud(await pedirObs({ accion: 'salud' }));
-    } catch (e) {
-      setErrorSalud(e instanceof Error ? e.message : 'No se pudo leer la observabilidad');
-    } finally {
-      setCargandoSalud(false);
-    }
-  }, []);
-
-  // Al abrir el panel (para el contador) y cada vez que se cambia de pestaña, se pide la salud de nuevo
-  useEffect(() => {
-    cargarSalud();
-  }, [pestana, cargarSalud]);
-
   const [mensajes, setMensajes] = useState<Mensaje[]>([]);
   const [texto, setTexto] = useState('');
   const [buscando, setBuscando] = useState(false);
@@ -248,11 +199,11 @@ const Contenido: React.FC<{ cerrar: () => void }> = ({ cerrar }) => {
   const fin = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (pestana === 'query') caja.current?.focus();
+    caja.current?.focus();
     const tecla = (e: KeyboardEvent) => e.key === 'Escape' && cerrar();
     window.addEventListener('keydown', tecla);
     return () => window.removeEventListener('keydown', tecla);
-  }, [cerrar, pestana]);
+  }, [cerrar]);
 
   useEffect(() => {
     fin.current?.scrollIntoView({ block: 'end' });
@@ -268,7 +219,6 @@ const Contenido: React.FC<{ cerrar: () => void }> = ({ cerrar }) => {
     const completar = (cambio: Partial<Mensaje>) => setMensajes((m) => m.map((x) => (x.id === id ? { ...x, ...cambio } : x)));
     try {
       completar({ respuesta: await pedir<Respuesta>('/__rag/buscar', limpia) });
-      if (salud) cargarSalud(); // la búsqueda nueva cambia el uso y puede sumar un «no sé» por revisar
     } catch (e) {
       completar({ error: e instanceof Error ? e.message : 'No se pudo buscar' });
     } finally {
@@ -293,63 +243,19 @@ const Contenido: React.FC<{ cerrar: () => void }> = ({ cerrar }) => {
         </button>
       </div>
 
-      <div role="tablist" aria-label="Secciones del Chat RAG" className="flex gap-1 px-3 pt-2 border-b border-border">
-        {(
-          [
-            { id: 'query', label: 'Query' },
-            { id: 'obs', label: 'RAG Observability' },
-          ] as { id: Pestana; label: string }[]
-        ).map((t, i, todas) => {
-          const activa = pestana === t.id;
-          const pendientes = t.id === 'obs' ? salud?.pendientes ?? 0 : 0;
-          return (
-            <button
-              key={t.id}
-              ref={(el) => {
-                pestanas.current[t.id] = el;
-              }}
-              type="button"
-              role="tab"
-              id={`chat-rag-tab-${t.id}`}
-              aria-selected={activa}
-              aria-controls={`chat-rag-panel-${t.id}`}
-              tabIndex={activa ? 0 : -1}
-              onClick={() => setPestana(t.id)}
-              onKeyDown={(e) => {
-                if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
-                e.preventDefault();
-                const sig = todas[(i + (e.key === 'ArrowRight' ? 1 : todas.length - 1)) % todas.length].id;
-                setPestana(sig);
-                pestanas.current[sig]?.focus();
-              }}
-              className={cn(
-                'relative h-10 px-3 flex items-center gap-1.5 text-sm cursor-pointer transition-colors -mb-px border-b-2 focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-action',
-                activa ? 'border-action text-text font-semibold' : 'border-transparent text-text-muted hover:text-text'
-              )}
-            >
-              {t.label}
-              {pendientes > 0 && (
-                <span
-                  className="min-w-5 h-5 px-1.5 rounded-full bg-state-error text-white text-[11px] font-bold font-mono tabular-nums flex items-center justify-center"
-                  aria-label={`${pendientes} pendientes`}
-                >
-                  {pendientes}
-                </span>
-              )}
-            </button>
-          );
-        })}
-      </div>
+      <button
+        type="button"
+        onClick={() => {
+          useDashboardStore.getState().navigateTo('rag-analisis');
+          cerrar();
+        }}
+        className="flex items-center gap-2 px-4 py-2.5 border-b border-border text-xs text-text-muted hover:text-action cursor-pointer text-left"
+      >
+        <Activity className="w-3.5 h-3.5 text-action" aria-hidden="true" />
+        ¿Cómo va el buscador? <span className="font-semibold text-action">Observar y decidir →</span>
+      </button>
 
-      {pestana === 'obs' && (
-        <div id="chat-rag-panel-obs" role="tabpanel" aria-labelledby="chat-rag-tab-obs" className="flex-1 overflow-y-auto p-4">
-          <ObservabilidadRag salud={salud} cargando={cargandoSalud} error={errorSalud} recargar={cargarSalud} aplicar={setSalud} />
-        </div>
-      )}
-
-      {pestana === 'query' && (
-      <>
-      <div id="chat-rag-panel-query" role="tabpanel" aria-labelledby="chat-rag-tab-query" className="flex-1 overflow-y-auto p-4 space-y-4">
+      <div className="flex-1 overflow-y-auto p-4 space-y-4">
         {mensajes.length === 0 && <p className="text-xs text-text-muted">Pregunta algo, por ejemplo: «¿Cuándo es obligatorio el sandbox?»</p>}
         {mensajes.map((m) => (
           <div key={m.id} className="space-y-2">
@@ -369,7 +275,7 @@ const Contenido: React.FC<{ cerrar: () => void }> = ({ cerrar }) => {
               <div className="rounded-lg border border-border bg-surface p-3 text-xs">
                 <p className="font-semibold">No sé</p>
                 <p className="text-text-muted">{m.respuesta.motivo}</p>
-                <p className="text-text-muted mt-1">Quedó en «No sé por revisar» (pestaña RAG Observability) para que digas qué era.</p>
+                <p className="text-text-muted mt-1">Quedó en «No sé por revisar» (Observar y decidir, tema 4) para que digas qué era.</p>
               </div>
             )}
             {m.respuesta && !m.respuesta.no_se && (
@@ -381,7 +287,7 @@ const Contenido: React.FC<{ cerrar: () => void }> = ({ cerrar }) => {
                 <p className="text-[11px] text-text-muted">
                   {m.respuesta.resultados.length} fragmentos · {m.respuesta.ms} ms · {m.respuesta.tokens} tokens si un agente los leyera
                 </p>
-                {m.respuesta.busqueda_id && <Opinion id={m.respuesta.busqueda_id} aplicar={setSalud} />}
+                {m.respuesta.busqueda_id && <Opinion id={m.respuesta.busqueda_id} />}
               </>
             )}
           </div>
@@ -425,8 +331,6 @@ const Contenido: React.FC<{ cerrar: () => void }> = ({ cerrar }) => {
         </div>
         <p className="text-[11px] text-text-muted text-right">{texto.length} / {MAXIMO}</p>
       </form>
-      </>
-      )}
     </div>
   );
 };

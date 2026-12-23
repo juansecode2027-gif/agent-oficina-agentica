@@ -31,7 +31,7 @@ import { ProPage } from '../../pages/ProPage';
 import { BuenasPracticasPage } from '../../pages/BuenasPracticasPage';
 import { AgentOpsPage } from '../../pages/AgentOpsPage';
 import { RagDocumentacionPage } from '../../pages/RagDocumentacionPage';
-import { ModoAnalisisPage } from '../../pages/ModoAnalisisPage';
+import { ObservarDecidirPage } from '../../pages/ObservarDecidirPage';
 import { TuVsJuezPage } from '../../pages/TuVsJuezPage';
 import { AiEngDashboardPage } from '../../pages/AiEngDashboardPage';
 import { AiEngEsfuerzoPage } from '../../pages/AiEngEsfuerzoPage';
@@ -95,7 +95,7 @@ export const DashboardLayout: React.FC = () => {
         return <RagDocumentacionPage isAiEngMode={true} />;
       }
       if (activeRoute === 'rag-analisis') {
-        return <ModoAnalisisPage />;
+        return <ObservarDecidirPage />;
       }
       if (activeRoute === 'rag-juez-detalle') {
         return <TuVsJuezPage />;
@@ -130,7 +130,7 @@ export const DashboardLayout: React.FC = () => {
       case 'rag-documentacion':
         return <RagDocumentacionPage isAiEngMode={false} />;
       case 'rag-analisis':
-        return <ModoAnalisisPage />;
+        return <ObservarDecidirPage />;
       case 'rag-juez-detalle':
         return <TuVsJuezPage />;
       case 'workspaces':

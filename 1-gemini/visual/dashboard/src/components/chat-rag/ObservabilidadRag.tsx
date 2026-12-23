@@ -1,11 +1,10 @@
-// Pestaña «RAG Observability» del Chat RAG (A111; construida por Claude, Gemini la pule).
+// RAG Observability (A111): los datos y las acciones de los 7 temas. Desde A119 se dibujan en «Observar y decidir»
+// (pages/ObservarDecidirPage.tsx), ya no en el Chat RAG. Construido por Claude; Gemini lo pule.
 // Habla con /__rag/observabilidad (vite.config.ts), que añade la clave en el servidor: el navegador nunca la ve.
 // Todo texto del servidor se pinta como texto. Nada se guarda en el navegador: el único lugar es el buscador.
-import React, { useState } from 'react';
-import { Columns2, RefreshCw } from 'lucide-react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { cn } from '../../lib/utils';
-import { useDashboardStore } from '../../store/useDashboardStore';
-import { useModoAnalisisStore, type IdCombinacion } from '../../lib/modoAnalisis';
+import type { NumeroTema } from '../../lib/modoAnalisis';
 
 export interface Medicion {
   archivo: string;
@@ -89,62 +88,8 @@ const ESTADO_FALLO: Record<Fallo['estado'], string> = {
   comprobado: 'border-state-ok/50 text-state-ok',
 };
 
-// A qué pestaña del Modo análisis lleva cada «Analizar» (A118). Mismos nombres que el informe.
-const DESTINO: Record<IdCombinacion, { pestana: string; tecnico: string }> = {
-  juez: { pestana: '1 · Calibrar el juez', tecnico: 'judge vs human labels' },
-  calidad: { pestana: '2 · Por qué falla', tecnico: 'retrieved vs ground truth' },
-  nose: { pestana: '3 · Los «no sé»', tecnico: 'abstention vs unanswerable' },
-  cambio: { pestana: '4 · Probar un cambio', tecnico: 'baseline vs candidate' },
-  gasto: { pestana: '5 · Cuidar el gasto', tecnico: 'cost vs usage' },
-};
-
-// Botón sutil «Analizar» (A118): lleva al modo análisis con la combinación ya elegida.
-// Al pararse encima dice el término técnico «(Observability)» y a qué pestaña lleva.
-// Si esa combinación ya está abierta a la izquierda, lo dice en vez de ofrecer el botón.
-const Analizar: React.FC<{ c: IdCombinacion; tec: string }> = ({ c, tec }) => {
-  const ruta = useDashboardStore((s) => s.activeRoute);
-  const { combinacion, elegir } = useModoAnalisisStore();
-  const d = DESTINO[c];
-  if (ruta === 'rag-analisis' && combinacion === c) {
-    return (
-      <span
-        className="shrink-0 text-[11px] font-semibold text-action whitespace-nowrap"
-        title={`${tec} (Observability) · abierto en el Modo análisis: ${d.pestana} (${d.tecnico})`}
-      >
-        ← en análisis
-      </span>
-    );
-  }
-  const idLetrero = `letrero-analizar-${c}`;
-  return (
-    <span className="relative shrink-0 group">
-      <button
-        type="button"
-        onClick={() => {
-          elegir(c);
-          useDashboardStore.getState().navigateTo('rag-analisis');
-        }}
-        aria-describedby={idLetrero}
-        className="inline-flex items-center gap-1 rounded-md border border-transparent px-1.5 py-0.5 text-[11px] text-text-faint hover:text-action hover:border-border focus-visible:text-action focus-visible:border-border whitespace-nowrap cursor-pointer"
-      >
-        <Columns2 className="w-3 h-3" aria-hidden="true" /> Analizar
-      </button>
-      <span
-        id={idLetrero}
-        role="tooltip"
-        className="pointer-events-none absolute right-0 top-full mt-1.5 z-20 hidden w-60 rounded-lg bg-text px-3 py-2 text-[11px] leading-relaxed text-bg shadow-lg group-hover:block group-focus-within:block"
-      >
-        <span className="font-mono font-semibold">{tec}</span> <span className="opacity-75">(Observability)</span>
-        <span className="block mt-1">
-          Lo abre en el Modo análisis: {d.pestana} <span className="opacity-75">({d.tecnico})</span>
-        </span>
-      </span>
-    </span>
-  );
-};
-
 // Número de tema: con color para que no pase desapercibido.
-const Numero: React.FC<{ n: number; chico?: boolean }> = ({ n, chico }) => (
+export const Numero: React.FC<{ n: number; chico?: boolean }> = ({ n, chico }) => (
   <span
     aria-hidden="true"
     className={cn(
@@ -156,52 +101,9 @@ const Numero: React.FC<{ n: number; chico?: boolean }> = ({ n, chico }) => (
   </span>
 );
 
-const idTema = (n: number) => `obs-tema-${n}`;
 const VENCIDOS_VISIBLES = 4;
 
-// Un tema de Observability: caja propia con número, título en español, término técnico y para qué sirve.
-const Tema: React.FC<{
-  n: number;
-  titulo: string;
-  tec: string;
-  sub?: string;
-  analizar?: IdCombinacion;
-  children: React.ReactNode;
-}> = ({ n, titulo, tec, sub, analizar, children }) => (
-  <article
-    id={idTema(n)}
-    aria-labelledby={`${idTema(n)}-t`}
-    className="rounded-xl border border-border bg-surface p-3.5 space-y-2.5 scroll-mt-3"
-  >
-    <div className="flex items-start gap-2.5">
-      <Numero n={n} />
-      <div className="flex-1">
-        <h4 id={`${idTema(n)}-t`} className="text-sm font-semibold leading-tight">
-          <span className="sr-only">{n}. </span>
-          {titulo} <span className="ml-1 font-mono text-[11px] font-normal text-text-faint">{tec}</span>
-        </h4>
-        {sub && <p className="text-[11px] text-text-muted mt-0.5">{sub}</p>}
-      </div>
-      {analizar && <Analizar c={analizar} tec={tec} />}
-    </div>
-    {children}
-  </article>
-);
-
-// Grupo de temas con título y subtítulo.
-const Grupo: React.FC<{ letra: string; titulo: string; sub: string; children: React.ReactNode }> = ({ letra, titulo, sub, children }) => (
-  <section aria-label={`${letra} · ${titulo}`} className="space-y-2">
-    <div>
-      <h3 className="text-[11px] font-bold uppercase tracking-wider text-text-faint">
-        {letra} · {titulo}
-      </h3>
-      <p className="text-[11px] text-text-faint">{sub}</p>
-    </div>
-    {children}
-  </section>
-);
-
-const Cifras: React.FC<{ items: { v: string; e: string }[] }> = ({ items }) => (
+export const Cifras: React.FC<{ items: { v: string; e: string }[] }> = ({ items }) => (
   <div className={cn('grid gap-2', items.length === 2 ? 'grid-cols-2' : 'grid-cols-3')}>
     {items.map((k) => (
       <div key={k.e} className="rounded-lg bg-surface-2 px-2.5 py-2">
@@ -212,7 +114,7 @@ const Cifras: React.FC<{ items: { v: string; e: string }[] }> = ({ items }) => (
   </div>
 );
 
-const Vacio: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+export const Vacio: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   <p className="text-xs text-text-muted rounded-lg border border-dashed border-border px-3 py-2">{children}</p>
 );
 
@@ -270,22 +172,39 @@ const Medida: React.FC<{ m: Medicion | null; nombre: string; chico?: boolean }> 
   );
 };
 
-export const ObservabilidadRag: React.FC<{
-  salud: Salud | null;
-  cargando: boolean;
-  error: string;
-  recargar: () => void;
-  aplicar: (s: Salud) => void;
-}> = ({ salud, cargando, error, recargar, aplicar }) => {
-  const [enviando, setEnviando] = useState(false);
-  const [todosVencidos, setTodosVencidos] = useState(false);
-  const [aviso, setAviso] = useState<{ texto: string; tono: 'ok' | 'aviso' | 'error' } | null>(null);
 
-  const accion = async (cuerpo: Record<string, unknown>, hecho: string) => {
+export type AvisoObs = { texto: string; tono: 'ok' | 'aviso' | 'error' } | null;
+export type AccionObs = (cuerpo: Record<string, unknown>, hecho: string) => void;
+
+// Lee la salud del buscador y hace las acciones (clasificar, revisar, marcar fallos). Nada se guarda en el navegador.
+export function useObservabilidad() {
+  const [salud, setSalud] = useState<Salud | null>(null);
+  const [cargando, setCargando] = useState(true);
+  const [error, setError] = useState('');
+  const [enviando, setEnviando] = useState(false);
+  const [aviso, setAviso] = useState<AvisoObs>(null);
+
+  const recargar = useCallback(async () => {
+    setCargando(true);
+    try {
+      setSalud(await pedirObs({ accion: 'salud' }));
+      setError('');
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'No se pudo leer la observabilidad');
+    } finally {
+      setCargando(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    recargar();
+  }, [recargar]);
+
+  const accion: AccionObs = async (cuerpo, hecho) => {
     setEnviando(true);
     setAviso(null);
     try {
-      aplicar(await pedirObs(cuerpo));
+      setSalud(await pedirObs(cuerpo));
       setAviso({ texto: hecho, tono: 'ok' });
     } catch (e) {
       const err = e instanceof ErrorObs ? e : new ErrorObs('No se pudo guardar', 500);
@@ -297,100 +216,26 @@ export const ObservabilidadRag: React.FC<{
     }
   };
 
-  if (cargando && !salud) {
-    return (
-      <div className="space-y-3" role="status" aria-label="Cargando RAG Observability">
-        {[0, 1, 2].map((i) => (
-          <div key={i} className="h-16 rounded-lg bg-surface-2 animate-pulse motion-reduce:animate-none" />
-        ))}
-      </div>
-    );
-  }
+  return { salud, cargando, error, recargar, enviando, aviso, accion };
+}
 
-  if (error && !salud) {
-    return (
-      <div className="rounded-lg border border-border bg-surface p-3 text-xs space-y-2" role="alert">
-        <p className="font-semibold">{error}</p>
-        <p className="text-text-muted">
-          Si el buscador está apagado, ábrelo con <code className="font-mono">python -I 3-claude/rag/servidor.py</code>
-        </p>
-        <button type="button" onClick={recargar} className="font-semibold text-action cursor-pointer">
-          Reintentar
-        </button>
-      </div>
-    );
-  }
-
-  if (!salud) return null;
-
+// Lo que se ve y se hace en cada tema: las mismas cifras, listas y botones que tenía la pestaña del chat.
+export const CuerpoTema: React.FC<{ n: NumeroTema; salud: Salud; enviando: boolean; accion: AccionObs }> = ({
+  n,
+  salud,
+  enviando,
+  accion,
+}) => {
+  const [todosVencidos, setTodosVencidos] = useState(false);
   const { uso, opinion, revision, fallos, vigencia } = salud;
   const bandeja = salud.no_se_revisar;
   const pctNoSe = uso.busquedas ? Math.round((100 * uso.no_se) / uso.busquedas) : 0;
   const vencidos = vigencia.vencidos ?? [];
-  const principal = salud.calidad.principal;
-  const indice: { n: number; titulo: string; v: string }[] = [
-    { n: 1, titulo: 'Uso', v: `${uso.busquedas} búsq.` },
-    { n: 2, titulo: 'Opinión', v: opinion.util_pct == null ? '—' : `${opinion.util_pct} %` },
-    { n: 3, titulo: 'Calidad de búsqueda', v: principal && principal.total ? `${Math.round((100 * principal.aciertos) / principal.total)} %` : '—' },
-    ...(bandeja ? [{ n: 4, titulo: '«No sé» por revisar', v: String(bandeja.lista.length) }] : []),
-    { n: 5, titulo: 'Revisión humana', v: String(revision.revisadas) },
-    { n: 6, titulo: 'Ciclo de mejora', v: `${fallos.por_estado.abierto} abiertos` },
-    { n: 7, titulo: 'Versiones', v: vigencia.vencidos == null ? '—' : `${vencidos.length} docs` },
-  ];
 
-  return (
-    <div className="space-y-5">
-      <div className="flex items-center justify-between gap-2">
-        <p className="text-[11px] text-text-muted">Datos del buscador local · nada se guarda en este navegador</p>
-        <button
-          type="button"
-          onClick={recargar}
-          disabled={cargando}
-          aria-label="Actualizar RAG Observability"
-          className="p-1.5 rounded-md hover:bg-surface-2 text-text-muted cursor-pointer disabled:opacity-50"
-        >
-          <RefreshCw className={cn('w-3.5 h-3.5', cargando && 'animate-spin motion-reduce:animate-none')} />
-        </button>
-      </div>
-
-      {aviso && (
-        <p
-          role={aviso.tono === 'error' ? 'alert' : 'status'}
-          className={cn(
-            'text-xs rounded-md border px-3 py-2',
-            aviso.tono === 'ok' && 'border-state-ok/40 text-state-ok',
-            aviso.tono === 'aviso' && 'border-state-alerta/40 text-state-alerta',
-            aviso.tono === 'error' && 'border-state-error/40 text-state-error'
-          )}
-        >
-          {aviso.tono === 'ok' ? '✓ ' : '⚠ '}
-          {aviso.texto}
-        </p>
-      )}
-
-      {/* Índice: los siete temas con su cifra principal */}
-      <nav aria-label="Temas de RAG Observability" className="rounded-xl border border-border bg-surface px-3 py-2.5">
-        <h3 className="text-[11px] font-semibold text-text-muted mb-1.5">En este panel</h3>
-        <ol className="grid grid-cols-2 gap-x-3 gap-y-0.5">
-          {indice.map((x) => (
-            <li key={x.n}>
-              <button
-                type="button"
-                onClick={() => document.getElementById(idTema(x.n))?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
-                className="w-full flex items-center gap-2 rounded-md px-1.5 py-1 text-left text-xs hover:bg-surface-2 focus-visible:bg-surface-2 cursor-pointer"
-              >
-                <Numero n={x.n} chico />
-                <span className="flex-1 leading-tight">{x.titulo}</span>
-                <span className="font-mono tabular-nums text-[11px] text-text-muted whitespace-nowrap">{x.v}</span>
-              </button>
-            </li>
-          ))}
-        </ol>
-      </nav>
-
-      {/* A · Uso y opinión */}
-      <Grupo letra="A" titulo="Uso y opinión" sub="Cuánto se usa el buscador y qué te parece.">
-        <Tema n={1} titulo="Uso" tec="Usage" sub={`Búsquedas de los últimos ${uso.dias} días.`} analizar="gasto">
+  switch (n) {
+    case 1:
+      return (
+        <div className="space-y-3">
           <Cifras
             items={[
               { v: String(uso.busquedas), e: 'búsquedas' },
@@ -398,8 +243,11 @@ export const ObservabilidadRag: React.FC<{
               { v: uso.ms_mediana != null ? String(uso.ms_mediana) : '—', e: 'ms (mediana)' },
             ]}
           />
-        </Tema>
-        <Tema n={2} titulo="Opinión" tec="User Feedback" sub="Tus 👍 y 👎 a las respuestas.">
+        </div>
+      );
+    case 2:
+      return (
+        <div className="space-y-3">
           {opinion.util_pct == null ? (
             <Vacio>Sin opiniones todavía. Aparecen cuando calificas una respuesta en Query.</Vacio>
           ) : (
@@ -411,24 +259,19 @@ export const ObservabilidadRag: React.FC<{
               ]}
             />
           )}
-        </Tema>
-      </Grupo>
-
-      {/* B · Calidad de las respuestas */}
-      <Grupo letra="B" titulo="Calidad de las respuestas" sub="Si el buscador trae lo correcto y cuándo dice «no sé».">
-        <Tema n={3} titulo="Calidad de búsqueda" tec="Retrieval Quality" sub="Acierto del último examen (golden set)." analizar="calidad">
+        </div>
+      );
+    case 3:
+      return (
+        <div className="space-y-4">
           <Medida m={salud.calidad.principal} nombre="Examen principal" />
           {salud.calidad.chat && <Medida m={salud.calidad.chat} nombre="Examen del chat (no es el principal)" chico />}
-        </Tema>
-
-        {bandeja && (
-          <Tema
-            n={4}
-            titulo={`«No sé» por revisar${bandeja.lista.length ? ` (${bandeja.lista.length})` : ''}`}
-            tec="Abstention"
-            sub={`Cada «no sé» de tus búsquedas, para que digas qué era. Al clasificar «bien dicho», el texto se borra. Bien dichos hasta hoy: ${bandeja.clasificados.bien}.`}
-            analizar="nose"
-          >
+        </div>
+      );
+    case 4:
+      if (!bandeja) return <Vacio>La bandeja de «no sé» no está disponible en este buscador.</Vacio>;
+      return (
+        <div className="space-y-3">
             {bandeja.lista.length === 0 && <Vacio>No queda ningún «no sé» por revisar.</Vacio>}
             {bandeja.lista.map((x) => (
               <div key={x.id} className="rounded-lg border border-border bg-surface-2/40 p-3 space-y-2">
@@ -473,10 +316,11 @@ export const ObservabilidadRag: React.FC<{
                 ))}
               </div>
             )}
-          </Tema>
-        )}
-
-        <Tema n={5} titulo="Revisión humana" tec="Human Review" sub="Muestra al azar de tus búsquedas recientes, para calificarlas." analizar="juez">
+        </div>
+      );
+    case 5:
+      return (
+        <div className="space-y-3">
           <Cifras
             items={[
               { v: String(revision.revisadas), e: 'revisadas' },
@@ -500,12 +344,11 @@ export const ObservabilidadRag: React.FC<{
               </div>
             </div>
           ))}
-        </Tema>
-      </Grupo>
-
-      {/* C · Mejora y versiones */}
-      <Grupo letra="C" titulo="Mejora y versiones" sub="Qué se rompió, qué se arregló y qué documentos ya no cuentan.">
-        <Tema n={6} titulo="Ciclo de mejora" tec="Improvement Loop" sub="Comprobar un arreglo pide un examen medido después del arreglo.">
+        </div>
+      );
+    case 6:
+      return (
+        <div className="space-y-3">
           <Cifras
             items={[
               { v: String(fallos.por_estado.abierto), e: 'abiertos' },
@@ -539,15 +382,11 @@ export const ObservabilidadRag: React.FC<{
               )}
             </div>
           ))}
-        </Tema>
-
-        <Tema
-          n={7}
-          titulo={`Versiones${vencidos.length ? ` (${vencidos.length})` : ''}`}
-          tec="Versioning"
-          sub="Documentos reemplazados que ya no se usan para responder."
-          analizar="cambio"
-        >
+        </div>
+      );
+    case 7:
+      return (
+        <div className="space-y-3">
           {vigencia.vencidos == null ? (
             <Vacio>Índice no disponible.</Vacio>
           ) : vencidos.length === 0 ? (
@@ -577,8 +416,7 @@ export const ObservabilidadRag: React.FC<{
               )}
             </>
           )}
-        </Tema>
-      </Grupo>
-    </div>
-  );
+        </div>
+      );
+  }
 };

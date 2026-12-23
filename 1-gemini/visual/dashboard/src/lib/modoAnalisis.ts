@@ -136,16 +136,28 @@ export async function cargarDetalleJuez(): Promise<DetalleJuez | null> {
   return ej ? { ...ej, fuente: 'ejemplo' } : null;
 }
 
+// «Observar y decidir» (A119): los 7 temas de Observability y la decisión de Modo análisis que cuelga de cada uno.
+// Opinión (2) y Ciclo de mejora (6) todavía no tienen decisión propia: se miran, no se deciden.
+export type NumeroTema = 1 | 2 | 3 | 4 | 5 | 6 | 7;
+export const COMBINACION_DE_TEMA: Record<NumeroTema, IdCombinacion | null> = {
+  1: 'gasto', 2: null, 3: 'calidad', 4: 'nose', 5: 'juez', 6: null, 7: 'cambio',
+};
+export const TEMA_DE_COMBINACION: Record<IdCombinacion, NumeroTema> = { gasto: 1, calidad: 3, nose: 4, juez: 5, cambio: 7 };
+
 interface ModoAnalisisState {
+  tema: NumeroTema;
   combinacion: IdCombinacion;
   vista: 'visual' | 'informe';
   elegir: (c: IdCombinacion) => void;
+  elegirTema: (n: NumeroTema) => void;
   setVista: (v: 'visual' | 'informe') => void;
 }
 
 export const useModoAnalisisStore = create<ModoAnalisisState>((set) => ({
-  combinacion: 'cambio',
+  tema: 3,
+  combinacion: 'calidad',
   vista: 'visual',
-  elegir: (combinacion) => set({ combinacion }),
+  elegir: (combinacion) => set({ combinacion, tema: TEMA_DE_COMBINACION[combinacion], vista: 'visual' }),
+  elegirTema: (tema) => set((s) => ({ tema, combinacion: COMBINACION_DE_TEMA[tema] ?? s.combinacion, vista: 'visual' })),
   setVista: (vista) => set({ vista }),
 }));

@@ -1,7 +1,8 @@
 // Chat RAG (construido por Claude como excepción autorizada por Juanse el 2026-12-03; Gemini lo rediseña).
 import { create } from 'zustand';
 
-export type PestanaChatRag = 'query' | 'obs';
+// Desde A119 solo queda «query»: Observability vive en la pantalla «Observar y decidir».
+export type PestanaChatRag = 'query';
 
 interface ChatRagState {
   abierto: boolean;

@@ -89,7 +89,7 @@ export const AppHeader: React.FC = () => {
     'buenas-practicas': '19 · Buenas prácticas',
     agentops: '20 · AgentOps',
     'rag-documentacion': '21 · RAG Documentación',
-    'rag-analisis': 'Modo análisis del RAG',
+    'rag-analisis': 'Observar y decidir',
     'rag-juez-detalle': 'Tú vs el juez',
     esfuerzo: 'Σ · Esfuerzo',
     workspaces: 'Workspaces',
