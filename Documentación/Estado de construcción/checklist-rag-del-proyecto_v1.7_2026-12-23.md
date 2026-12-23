@@ -1,6 +1,6 @@
 # Checklist del RAG de este proyecto · v1.7 · 2026-12-23
 
-Reemplaza a la v1.6. Desde el 15 de diciembre entraron 20 PR del RAG (#177 a #197): el juez LLM (A117, construido sin correr), «Observar y decidir» con el modo análisis, «Tú vs el juez» y «Cuidar el gasto» (A118, A119), trazas por pregunta con el tiempo de cada paso, «En vivo» con latencia p50/p95, alertas y evals en línea (apagadas), y la **consulta directa de indicadores** (A120): las preguntas de cifras se responden con el número del dashboard mediante un enrutador por reglas, también en el Chat RAG del dashboard con enlace a la pantalla. Las cuentas de los 44 indicadores no cambian (19 de 31): lo nuevo está construido, pero falta usarlo o medirlo. La lista de 48 puntos de punta a punta, en el orden en que viaja una pregunta, es la sección nueva de abajo.
+Reemplaza a la v1.6. Desde el 15 de diciembre entraron 20 PR del RAG (#177 a #197): el juez LLM (A117, con la calibración corrida y la hoja a ciegas sin calificar), «Observar y decidir» con el modo análisis, «Tú vs el juez» y «Cuidar el gasto» (A118, A119), trazas por pregunta con el tiempo de cada paso, «En vivo» con latencia p50/p95, alertas y evals en línea (apagadas), y la **consulta directa de indicadores** (A120): las preguntas de cifras se responden con el número del dashboard mediante un enrutador por reglas, también en el Chat RAG del dashboard con enlace a la pantalla. Las cuentas de los 44 indicadores no cambian (19 de 31): lo nuevo está construido, pero falta usarlo o medirlo. La lista de 48 puntos de punta a punta, en el orden en que viaja una pregunta, es la sección nueva de abajo.
 
 ## Qué falta por construir del RAG
 
@@ -68,8 +68,8 @@ Ordenado como viaja una pregunta. ✅ hecho · 🟡 parcial (construido, pero si
 
 32. ✅ **Recall de recuperación:** 89,4 % (42 de 47); meta 85 %.
 33. 🟡 **Golden set:** 47 de 50 preguntas con fuente, más 36 sin respuesta.
-34. 🟡 **Juez LLM (A117):** construido y nunca corrido; falta el permiso de Juanse (unos 434.000 tokens solo para calibrarlo). De él dependen los tres siguientes.
-35. ❌ **Fidelidad (faithfulness):** sin medir.
+34. 🟡 **Juez LLM (A117):** la calibración ya corrió el 2026-12-21 (30 respuestas, 10 malas a propósito; 355.046 tokens, unos 2,19 USD equivalentes). Falta que Juanse califique la hoja a ciegas (0 de 30) y que la concordancia con el juez llegue al 85 %. Las notas del juez siguen ocultas hasta entonces. De él dependen los tres siguientes.
+35. ❌ **Fidelidad (faithfulness):** sin medir oficialmente: no vale hasta que el juez pase la calibración.
 36. ❌ **Relevancia de la respuesta:** sin medir.
 37. ❌ **Tasa de alucinación:** sin medir.
 38. 🟡 **Revisión humana por muestreo:** pantalla lista; 0 revisiones.
@@ -92,7 +92,7 @@ Ordenado como viaja una pregunta. ✅ hecho · 🟡 parcial (construido, pero si
 
 **Resumen:** ✅ 27 · 🟡 10 · ❌ 7 · 🕓 4 · 🔒 1 (agrupa 4) · ➖ 2. La búsqueda y las pantallas están completas; lo que falta es medir la calidad de las respuestas y usarlo de verdad.
 
-**Lo que más mueve el resultado, en orden:** (1) permiso para la corrida del juez (34 a 37); (2) las 30 preguntas reales de Juanse (3 y 33); (3) dos semanas de uso con 👍/👎 (43 y 47); (4) tamaño de los fragmentos (12, Claude, sin tokens); (5) actualizar las cifras del RAG (48, Claude, sin tokens).
+**Lo que más mueve el resultado, en orden:** (1) que Juanse califique la hoja a ciegas del juez (34 a 37); (2) las 30 preguntas reales de Juanse (3 y 33); (3) dos semanas de uso con 👍/👎 (43 y 47); (4) tamaño de los fragmentos (12, Claude, sin tokens); (5) actualizar las cifras del RAG (48, Claude, sin tokens).
 
 ## 1. Qué tipo de RAG es este
 
@@ -249,15 +249,15 @@ Grupos: ✅ cumplido · ❌ pendiente y se necesita hoy · 🕓 puede esperar ·
 | 64 | Exactitud en preguntas multi-salto | Grafo | Medida con su propio set de pruebas | Alta | No | No se tiene en cuenta: es de RAG Grafo |
 | 65 | Acierto en imágenes y planos | Multimodal | La imagen correcta aparece en el top-5 | Alta | No | No se tiene en cuenta: es de RAG Multimodal |
 | 66 | Cuadre con reportes oficiales | SQL | Los totales coinciden con los reportes oficiales del ERP | Crítica | No | No se tiene en cuenta: es de RAG SQL |
-| 67 | Fidelidad (faithfulness) | Todos | Puntaje de al menos 0,90 (Ragas o LLM como juez) | Crítica | Sí | ❌ Sin medir; el juez LLM ya está construido (A117) y falta el permiso para su primera corrida |
+| 67 | Fidelidad (faithfulness) | Todos | Puntaje de al menos 0,90 (Ragas o LLM como juez) | Crítica | Sí | ❌ Sin medir; la calibración del juez (A117) ya corrió y falta que Juanse califique la hoja a ciegas |
 | 68 | Precisión del verificador | Self-RAG | Detecta las afirmaciones sin respaldo del set de pruebas | Crítica | No | No se tiene en cuenta: es de RAG Self-RAG |
-| 69 | Relevancia de la respuesta | Todos | Puntaje de al menos 0,85 | Alta | Sí | ❌ Sin medir; el juez LLM ya está construido (A117) y falta el permiso para su primera corrida |
+| 69 | Relevancia de la respuesta | Todos | Puntaje de al menos 0,85 | Alta | Sí | ❌ Sin medir; la calibración del juez (A117) ya corrió y falta que Juanse califique la hoja a ciegas |
 | 70 | Tasa de tarea completada | Agéntico | Al menos 85% de tareas resueltas de punta a punta | Crítica | No | No se tiene en cuenta: es de RAG Agéntico |
 | 71 | Acierto en elección de herramienta | Agéntico | Al menos 90% en el set de pruebas | Crítica | No | No se tiene en cuenta: es de RAG Agéntico |
 | 72 | Precisión del enrutador | Adaptive | Al menos 90% de preguntas enviadas a la ruta correcta | Crítica | No | No se tiene en cuenta: es de RAG Adaptive |
 | 73 | Calibración del evaluador | Corrective | Clasifica bien “sirve / no sirve” en al menos 85% de los casos | Crítica | No | No se tiene en cuenta: es de RAG Corrective |
 | 74 | Resolución de preguntas de seguimiento | Conversacional | Al menos 90% bien resueltas | Crítica | No | No se tiene en cuenta: es de RAG Conversacional |
-| 75 | Tasa de alucinación | Todos | Menos de 2% en una muestra revisada | Crítica | Sí | ❌ Sin medir; el juez LLM ya está construido (A117) y falta el permiso para su primera corrida |
+| 75 | Tasa de alucinación | Todos | Menos de 2% en una muestra revisada | Crítica | Sí | ❌ Sin medir; la calibración del juez (A117) ya corrió y falta que Juanse califique la hoja a ciegas |
 | 76 | Revisión humana muestral | Todos | Al menos 10% de respuestas revisadas por un experto antes de lanzar | Crítica | Sí | ❌ Pantalla lista; 0 revisiones |
 | 77 | Evaluación por módulo | Modular | Cada módulo tiene su propia métrica | Alta | No | No se tiene en cuenta: es de RAG Modular |
 
