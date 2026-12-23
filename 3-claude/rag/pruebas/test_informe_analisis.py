@@ -136,7 +136,10 @@ class Combinaciones(unittest.TestCase):
         hoja = cal.escribir_calibracion(items, carpeta)
         c = ia.combinacion_juez(self.c)
         self.assertEqual((c["estado"], c["cifras"][0]["valor"]), ("pendiente", "0 / 4"))
+        self.assertEqual((c["cifras"][1]["etiqueta"], c["cifras"][1]["valor"]), ("Calificadas por el juez", "4 / 4"))
         self.assertNotIn("SECRETO", json.dumps(c, ensure_ascii=False))
+        for palabra in ('"bien"', '"mal"'):   # cuántas calificó el juez, nunca cómo
+            self.assertNotIn(palabra, json.dumps(c["cifras"], ensure_ascii=False))
         marcas = iter(["bien", "bien", "mal", "bien"])   # c04: Juanse dice bien, el juez mal
         t = hoja.read_text(encoding="utf-8").split("- [ ] bien\n- [ ] mal")
         hoja.write_text(t[0] + "".join(("- [x] bien\n- [ ] mal" if next(marcas) == "bien" else "- [ ] bien\n- [x] mal") + x for x in t[1:]), encoding="utf-8")
