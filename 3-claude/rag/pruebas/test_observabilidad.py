@@ -105,6 +105,44 @@ class Modulo(unittest.TestCase):
         with self.assertRaises(KeyError):
             self.obs.opinar(primera, "si")
 
+CON_PASOS = dict(RESPUESTA, modo="mixto", ms=420.0, pasos={"buscar": 150.0, "reordenar": 270.0})
+REDACCION = {"modelo": "sonnet", "ms": 4900, "tokens_salida": 40, "costo_usd": 0.004, "citas": [{"n": 1}], "respuesta": SECRETA + " respuesta"}
+
+
+class Trazas(Modulo):
+    """Trazas por pregunta (pieza 1 de «Observar y decidir»): el camino de cada respuesta, paso a paso."""
+
+    def test_la_traza_junta_buscar_reordenar_y_redactar(self):
+        self.obs.registrar_busqueda("c", SECRETA, CON_PASOS)
+        self.obs.registrar_redaccion("c", SECRETA, REDACCION)
+        t = self.obs.salud()["trazas"]
+        x = t["lista"][0]
+        self.assertEqual((x["pregunta"], x["pasos"]["buscar"], x["pasos"]["reordenar"], x["pasos"]["redactar"]), (SECRETA, 150.0, 270.0, 4900))
+        self.assertEqual((x["ms_total"], x["lenta"], x["redaccion"]["modelo"]), (5320.0, True, "sonnet"))
+        self.assertEqual((t["semana"]["busquedas"], t["semana"]["redactadas"], t["semana"]["lentas"]), (1, 1, 1))
+
+    def test_en_disco_quedan_las_medidas_pero_ni_la_pregunta_ni_la_respuesta(self):
+        self.obs.registrar_busqueda("c", SECRETA, CON_PASOS)
+        self.obs.registrar_redaccion("c", SECRETA, REDACCION)
+        disco = self.disco()
+        self.assertNotIn(SECRETA, disco)
+        self.assertIn('"ms_buscar": 150.0', disco)
+        self.assertIn('"ms": 4900', disco)
+
+    def test_las_busquedas_de_los_agentes_no_se_muestran(self):
+        self.obs.registrar_busqueda("c", "de un agente", CON_PASOS, oficina="frontend-ux")
+        self.obs.registrar_busqueda("c", "de Juanse", CON_PASOS)
+        self.assertEqual([x["pregunta"] for x in self.obs.salud()["trazas"]["lista"]], ["de Juanse"])
+
+    def test_la_mas_reciente_va_primero_y_hay_un_tope(self):
+        for i in range(30):
+            self.obs.registrar_busqueda("c", f"p{i}", CON_PASOS)
+        lista = self.obs.salud()["trazas"]["lista"]
+        self.assertEqual((len(lista), lista[0]["pregunta"]), (20, "p29"))
+        self.assertFalse(lista[0]["lenta"])
+        self.assertIsNone(lista[0]["pasos"]["redactar"])
+
+
 NO_SE = {"no_se": True, "modo": "mixto", "motivo": "el trozo más parecido tiene coseno 0.38, bajo el umbral 0.42", "resultados": [],
          "cercanos": [{"cita": "DECISIONES.md#A100", "dato": "coseno 0.38"}]}
 
@@ -187,6 +225,15 @@ class Ruta(Base):
         st, d = self.obs_pedir({"accion": "actualizar_indice"})
         self.assertEqual((st, d["lanzada"], f.pedidas, d["indices"]["biblioteca-oficina"]["pendientes"]), (200, True, 1, 0))
         self.assertEqual(self.obs_pedir({"accion": "actualizar_indice"}, clave="otra")[0], 403)
+
+    def test_redactar_suma_su_paso_a_la_traza(self):
+        from test_servidor import RedactorFalso
+        self.buscar({"pregunta": "hola"})
+        self.srv.redactar = RedactorFalso()
+        self.pedir("POST", "/api/redactar", {"pregunta": "hola"}, {"Content-Type": "application/json", "X-Clave": "clave-de-prueba"})
+        st, d = self.obs_pedir({"accion": "salud"})
+        x = d["trazas"]["lista"][0]
+        self.assertEqual((st, x["pregunta"], x["pasos"]["redactar"]), (200, "hola", 10))
 
     def test_buscar_devuelve_un_id_y_se_puede_opinar(self):
         r, t = self.buscar({"pregunta": "hola"})
