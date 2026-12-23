@@ -163,11 +163,13 @@ def combinacion_juez(carpeta: Path = RESULTADOS, hoy: date | None = None) -> dic
     humano = cal.leer_hoja(carpeta_cal / "hoja-para-calificar.md")
     hechas = sum(1 for a in clave if (humano.get(a) or {}).get("veredicto"))
     total = len(clave)
-    if hechas < total:   # a ciegas: hasta terminar no se muestra nada del juez
+    if hechas < total:   # a ciegas: hasta terminar no se muestra nada del juez, solo CUÁNTAS calificó (nunca cómo)
+        juez_hechas = sum(1 for v in clave.values() if v.get("veredicto_juez"))
+        malas = sum(1 for v in clave.values() if v["tipo"] != "real")
         return _combinacion("juez", "pendiente",
                             [_cifra("Calificadas por ti", f"{hechas} / {total}", "la hoja a ciegas"),
-                             _cifra("Coincidencia", None, "aparece al terminar las 30"),
-                             _cifra("Malas detectadas", None, f"de {sum(1 for v in clave.values() if v['tipo'] != 'real')} a propósito")],
+                             _cifra("Calificadas por el juez", f"{juez_hechas} / {total}", "oculto hasta que termines"),
+                             _cifra("Coincidencia", None, f"aparece al terminar las {total} · incluye {malas} malas a propósito")],
                             ["Id", "Desacuerdo", "Tú / juez"], [["—", "Aparecen cuando termines la hoja", ""]],
                             f"termina de calificar la hoja ({total - hechas} por marcar); sin eso las cifras del juez no valen.", fuentes)
     r = cal.concordancia(humano, clave)
