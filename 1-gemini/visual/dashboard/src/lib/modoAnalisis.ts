@@ -138,10 +138,10 @@ export async function cargarDetalleJuez(): Promise<DetalleJuez | null> {
 
 // «Observar y decidir» (A119): los 7 temas de Observability y la decisión de Modo análisis que cuelga de cada uno.
 // Opinión (2) y Ciclo de mejora (6) todavía no tienen decisión propia: se miran, no se deciden.
-// Trazas (8, grupo «D · En vivo») tiene una decisión fija en la pantalla: no viene del informe, porque sus datos son en vivo.
-export type NumeroTema = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
+// El grupo «D · En vivo» (8 Trazas, 9 Latencia, 10 Evals en línea, 11 Alertas) tiene decisiones fijas en la pantalla: no viene del informe, porque sus datos son en vivo.
+export type NumeroTema = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11;
 export const COMBINACION_DE_TEMA: Record<NumeroTema, IdCombinacion | null> = {
-  1: 'gasto', 2: null, 3: 'calidad', 4: 'nose', 5: 'juez', 6: null, 7: 'cambio', 8: null,
+  1: 'gasto', 2: null, 3: 'calidad', 4: 'nose', 5: 'juez', 6: null, 7: 'cambio', 8: null, 9: null, 10: null, 11: null,
 };
 export const TEMA_DE_COMBINACION: Record<IdCombinacion, NumeroTema> = { gasto: 1, calidad: 3, nose: 4, juez: 5, cambio: 7 };
 
