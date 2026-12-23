@@ -166,7 +166,11 @@ def escribir_calibracion(items: list[dict], carpeta: Path) -> Path:
          for it in items], ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     clave = {it["anon"]: {"id_caso": it["id_caso"], "tipo": it["tipo"],
                           "veredicto_juez": (it.get("juez") or {}).get("veredicto"),
-                          "explicacion_juez": (it.get("juez") or {}).get("explicacion")} for it in items}
+                          "explicacion_juez": (it.get("juez") or {}).get("explicacion"),
+                          # análisis completo, para «Tú vs el juez» (antes solo se guardaban nota y explicación)
+                          "afirmaciones": (it.get("juez") or {}).get("afirmaciones"),
+                          "fidelidad": (it.get("juez") or {}).get("fidelidad"),
+                          "relevancia": (it.get("juez") or {}).get("relevancia")} for it in items}
     (carpeta / "clave-NO-ABRIR.json").write_text(json.dumps(clave, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return hoja
 
