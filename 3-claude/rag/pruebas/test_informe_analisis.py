@@ -27,6 +27,41 @@ def tablero(fecha, valor, falladas=None, umbral=0.42, docs="d1"):
     return t
 
 
+def traza(carpeta: Path, nombre: str, ts: str, entrada=4000, salida=1000):
+    linea = {"corrida": nombre[:-6], "seq": 1, "ts": ts, "tipo": "redaccion", "tokens_entrada": entrada,
+             "tokens_salida": salida, "costo_usd": 0.02, "ms": 5000}
+    with (carpeta / nombre).open("a", encoding="utf-8") as f:
+        f.write(json.dumps(linea) + "\n")
+
+
+class GastoComparado(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.t = Path(self.tmp.name)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_uso_real_no_cuenta_las_redacciones_del_juez(self):
+        traza(self.t, "rag-servidor-20261209-aaa.jsonl", "2026-12-09T10:00:00+00:00")           # uso real
+        traza(self.t, "rag-servidor-20261209-aaa.jsonl", "2026-12-09T10:05:00+00:00")           # uso real
+        traza(self.t, "rag-juez-20261221-bbb.jsonl", "2026-12-21T23:00:00+00:00", 9000, 9000)   # del juez
+        r = ia.redacciones_reales(self.t, hoy=datetime(2026, 12, 22).date())
+        self.assertEqual((r["respuestas"], r["tokens"]), (2, 10000))
+
+    def test_uso_real_solo_cuenta_los_ultimos_30_dias(self):
+        traza(self.t, "rag-servidor-20261101-aaa.jsonl", "2026-11-01T10:00:00+00:00")
+        traza(self.t, "rag-servidor-20261215-bbb.jsonl", "2026-12-15T10:00:00+00:00")
+        r = ia.redacciones_reales(self.t, hoy=datetime(2026, 12, 22).date())
+        self.assertEqual(r["respuestas"], 1)
+
+    def test_sin_trazas_dice_cero_y_no_inventa_la_comparacion(self):
+        c = ia.combinacion_gasto({"uso": {"busquedas": 3}}, self.t, trazas=self.t, hoy=datetime(2026, 12, 22).date())
+        self.assertEqual(c["cifras"][0]["valor"], "0 tokens")
+        self.assertEqual(c["cifras"][2]["valor"], "—")   # sin uso ni corrida del juez no hay «veces»
+        self.assertEqual([f[0] for f in c["tabla"]["filas"]], ["Buscar", "Redactar una respuesta", "Juzgar una respuesta"])
+
+
 class Combinaciones(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
