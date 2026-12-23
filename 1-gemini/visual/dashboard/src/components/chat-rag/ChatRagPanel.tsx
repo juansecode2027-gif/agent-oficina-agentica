@@ -21,6 +21,9 @@ interface Fragmento {
 interface Respuesta {
   no_se: boolean;
   motivo: string;
+  // A120: las preguntas de cifras llegan con modo «indicador» y el texto listo en «respuesta» (sin fragmentos).
+  modo?: string;
+  respuesta?: string;
   resultados: Fragmento[];
   tokens: number;
   ms: number;
@@ -271,6 +274,13 @@ const Contenido: React.FC<{ cerrar: () => void }> = ({ cerrar }) => {
                 </button>
               </div>
             )}
+            {m.respuesta?.modo === 'indicador' && (
+              <div className="rounded-lg border-2 border-action bg-surface p-3 space-y-1">
+                <p className="text-[10px] font-semibold uppercase tracking-wider text-text-muted">Indicador</p>
+                <p className="text-sm text-text whitespace-pre-wrap break-words">{m.respuesta.respuesta}</p>
+                <p className="text-[11px] text-text-muted">Dato del dashboard · sin modelo · 0 tokens</p>
+              </div>
+            )}
             {m.respuesta?.no_se && (
               <div className="rounded-lg border border-border bg-surface p-3 text-xs">
                 <p className="font-semibold">No sé</p>
@@ -278,7 +288,7 @@ const Contenido: React.FC<{ cerrar: () => void }> = ({ cerrar }) => {
                 <p className="text-text-muted mt-1">Quedó en «No sé por revisar» (Observar y decidir, tema 4) para que digas qué era.</p>
               </div>
             )}
-            {m.respuesta && !m.respuesta.no_se && (
+            {m.respuesta && !m.respuesta.no_se && m.respuesta.modo !== 'indicador' && (
               <>
                 {m.respuesta.resultados.length > 0 && <Redactor pregunta={m.pregunta} />}
                 {m.respuesta.resultados.map((f, i) => (
