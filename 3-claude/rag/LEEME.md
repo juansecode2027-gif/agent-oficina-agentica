@@ -17,6 +17,7 @@ El sistema que busca en los documentos de la oficina y devuelve los fragmentos q
 | `buscador.py` | 6 a 12 | La herramienta `buscar-conocimiento`: búsqueda por texto y por significado, unidas, con cita, vigencia y «no sé» |
 | `reordenador.py` | 9 | El segundo lector (reranker): relee los 30 mejores candidatos junto a la pregunta y los reordena |
 | `consulta_indicadores.py` y `catalogo-indicadores.json` | 6 | Consulta directa de indicadores (A120): las preguntas de cifras se responden con el número del dashboard, sin buscar ni gastar tokens (ver abajo) |
+| `examen_automatico.py` | 14 | Examen automático (A121, P61): vuelve a medir el Dashboard 21 si cambió una perilla o el examen, o cada 30 días; lo lanza el buscador |
 | `evals/golden-indicadores.json` | 14 | El examen del enrutador de indicadores: qué pregunta va a qué cifra y cuáles deben seguir a los documentos |
 | `observabilidad.py` | 14 | RAG Observability: uso, 👍 / 👎, revisión por muestreo, fallos y documentos vencidos |
 | `tarjeta.py` | — | Pasa el buscador al entorno de Python que usa la tarjeta gráfica, si existe |
@@ -84,6 +85,17 @@ python -I 3-claude/rag/consulta_indicadores.py --medir       # precisión del en
 - **Nunca inventa:** lee solo `3-claude/memoria/feed/dashboard/` (y `fallos.json` de Observability). Sin valor, dice por qué. Con más de 7 días, avisa.
 - **Agregar una pregunta:** una entrada en `catalogo-indicadores.json` (reglas sin tildes) y sus casos en el examen; `--medir` debe seguir en 100 %.
 - Para que las cifras estén al día: `python -I 3-claude/memoria/dashboard.py` (no gasta tokens). Las del RAG salen de `dashboard_rag.py`, que corre el examen con el buscador.
+
+## Examen automático (A121, 2026-12-23)
+
+El buscador (`servidor.py`) revisa, 5 minutos después de arrancar y luego una vez al día, si toca volver a medir el Dashboard 21. Toca si **cambió una perilla** del corpus o **el examen** (golden set), o si la última medición tiene **30 días o más**. Mide en segundo plano, sin tokens, y avisa en la consola. `--sin-examen` lo apaga.
+
+```
+python -I 3-claude/rag/examen_automatico.py           # dice si toca y por qué
+python -I 3-claude/rag/examen_automatico.py --medir   # mide si toca
+```
+
+El juez LLM no corre solo: gasta del plan y se pide permiso cada vez.
 
 ## Reordenador (2026-12-04)
 

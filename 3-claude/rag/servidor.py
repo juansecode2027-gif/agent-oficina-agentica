@@ -39,6 +39,8 @@ sys.path.insert(0, str(AQUI))
 import buscador  # noqa: E402
 import tarjeta  # noqa: E402
 from actualizador import Actualizador  # noqa: E402
+from examen_automatico import ExamenAutomatico  # noqa: E402
+from dashboard_rag import CORPUS as dashboard_rag_corpus  # noqa: E402
 from observabilidad import Observabilidad  # noqa: E402
 from indexador import CARPETA_CORPUS, Trazas, cargar_corpus  # noqa: E402
 from reordenador import reordenador_por_defecto  # noqa: E402
@@ -314,6 +316,7 @@ def main(argv=None) -> int:
     ap.add_argument("--db", help="ruta del índice (por defecto 3-claude/db/rag.sqlite)")
     ap.add_argument("--sin-actualizar", action="store_true", help="no mantener el índice al día solo")
     ap.add_argument("--sin-tarjeta", action="store_true", help="no pasar al entorno de la tarjeta gráfica")
+    ap.add_argument("--sin-examen", action="store_true", help="no correr el examen automático del RAG (P61)")
     a = ap.parse_args(argv)
     if not (1024 <= a.puerto <= 65535):
         print("el puerto va de 1024 a 65535"); return 2
@@ -343,6 +346,11 @@ def main(argv=None) -> int:
     if not a.sin_actualizar:
         srv.actualizador = Actualizador(srv.corpus, db=a.db)
         srv.actualizador.iniciar()
+    examen = None
+    if not a.sin_examen and dashboard_rag_corpus in srv.corpus:
+        # P61: si cambió una perilla o el examen, o la última medición tiene 30 días, mide solo (sin tokens)
+        examen = ExamenAutomatico(dashboard_rag_corpus, db=a.db)
+        examen.iniciar()
     print(f"\nBuscador listo. Abre este enlace en tu navegador (incluye la clave de esta sesión):\n\n  {srv.enlace()}\n")
     print("Ctrl+C para cerrar.", flush=True)
     try:
@@ -352,6 +360,8 @@ def main(argv=None) -> int:
     finally:
         if srv.actualizador is not None:
             srv.actualizador.detener()
+        if examen is not None:
+            examen.detener()
         srv.server_close()
         borrar_sesion(srv)
         trazas.cerrar()

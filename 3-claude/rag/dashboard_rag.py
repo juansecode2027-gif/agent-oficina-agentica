@@ -170,6 +170,14 @@ def huella_documentos(corpus: str, db=None) -> str | None:
     return huella_de([list(f) for f in filas]) if filas else None
 
 
+def huella_examen(corpus: str, carpeta: Path | None = None) -> str | None:
+    """Una huella de los tres archivos del examen (con respuesta, chat y sin respuesta): cambia si cambia una pregunta."""
+    carpeta = Path(carpeta or CARPETA_EVALS)
+    textos = [(a.name, a.read_text(encoding="utf-8")) for a in (carpeta / f"golden-{corpus}{s}.json" for s in ("", "-chat", "-sin-respuesta"))
+              if a.exists()]
+    return huella_de(textos) if textos else None
+
+
 def leer_historial(corpus: str, carpeta: Path = HISTORIAL) -> list[dict]:
     registros = []
     for archivo in sorted(Path(carpeta).glob(f"*-{corpus}-tablero.json")):
@@ -224,6 +232,8 @@ def guardar_medicion(datos: dict, carpeta: Path = HISTORIAL) -> Path:
     fecha = datos["generado"]
     registro = {"fecha": fecha, "corpus": datos["corpus"], "version_indice": datos.get("version_indice"),
                 "configuracion": c["valores"], "huella_configuracion": c["huella"], "huella_documentos": c["huella_documentos"],
+                # el examen automático (P61) vuelve a medir si cambia el examen
+                "huella_examen": huella_examen(datos["corpus"]),
                 "kpis": {k["id"]: k["valor"] for k in datos["kpis"]},
                 # qué preguntas fallaron: el modo análisis (A118) compara una medición con la anterior, pregunta por pregunta
                 "falladas": sorted(f["id_caso"] for f in (datos["bloques"].get("tabla") or {}).get("filas", [])
@@ -389,20 +399,28 @@ def main(argv=None) -> int:
     ap.add_argument("--salida", type=Path, default=SALIDA)
     ap.add_argument("--db")
     a = ap.parse_args(argv)
-    datos = generar(db=a.db)
-    print("Medición guardada en", guardar_medicion(datos).relative_to(RAIZ_REPO))
-    for r in escribir(datos, a.salida):
-        print("Escrito", r)
+    medir_y_publicar(db=a.db, salida=a.salida)
+    return 0
+
+
+def medir_y_publicar(corpus: str = CORPUS, *, db=None, salida: Path = SALIDA, avisar=print) -> dict:
+    """Corre el examen, guarda la medición con fecha, escribe el Dashboard 21 y rehace el informe del modo análisis.
+    Lo usan la línea de comandos y el examen automático (P61)."""
+    datos = generar(corpus, db=db)
+    medicion = guardar_medicion(datos)
+    avisar(f"Medición guardada en {medicion.relative_to(RAIZ_REPO)}")
+    for r in escribir(datos, salida):
+        avisar(f"Escrito {r}")
     for k in datos["kpis"]:
-        print(f"  {k['etiqueta']}: {k['valor']} {k['unidad']} · {k['detalle']}")
-    print(f"  Tabla: {len(datos['bloques']['tabla']['filas'])} filas · Indicadores: {len(datos['bloques']['indicadores'])}")
+        avisar(f"  {k['etiqueta']}: {k['valor']} {k['unidad']} · {k['detalle']}")
+    avisar(f"  Tabla: {len(datos['bloques']['tabla']['filas'])} filas · Indicadores: {len(datos['bloques']['indicadores'])}")
     try:   # el informe del modo análisis (A118) se rehace con cada medición; si falla, la medición ya quedó guardada
         import informe_analisis
         for r in informe_analisis.escribir(informe_analisis.generar(salud=informe_analisis.salud_observability())):
-            print("Escrito", r)
+            avisar(f"Escrito {r}")
     except Exception as e:  # noqa: BLE001
-        print(f"  (no se pudo rehacer el informe del modo análisis: {type(e).__name__})")
-    return 0
+        avisar(f"  (no se pudo rehacer el informe del modo análisis: {type(e).__name__})")
+    return {"medicion": medicion, "kpis": {k["id"]: k["valor"] for k in datos["kpis"]}}
 
 
 if __name__ == "__main__":
