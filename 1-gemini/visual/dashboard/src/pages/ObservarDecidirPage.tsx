@@ -133,6 +133,59 @@ const DESTINO: Record<IdCombinacion, { ruta: 'rag-documentacion' | 'llmops'; pes
   gasto: { ruta: 'llmops' },
 };
 
+// --- Términos técnicos de evaluación (evals): el nombre que usa la industria para cada decisión ---
+// Se muestran en violeta para que sobresalgan sin confundirse con las tres zonas (gris, azul, naranja).
+
+interface TerminoEval {
+  id: IdCombinacion | 'ciclo';
+  termino: string;
+  tema: NumeroTema | null;
+  significa: string;
+}
+
+const TERMINOS: TerminoEval[] = [
+  {
+    id: 'juez',
+    termino: 'LLM-as-a-judge calibration',
+    tema: 5,
+    significa: 'comprobar que el juez LLM califica como tú antes de confiar en sus notas.',
+  },
+  {
+    id: 'calidad',
+    termino: 'error analysis',
+    tema: 3,
+    significa: 'revisar caso por caso por qué falla el buscador, en vez de mirar solo el promedio.',
+  },
+  {
+    id: 'nose',
+    termino: 'abstention analysis',
+    tema: 4,
+    significa: 'ver si cada «no sé» era correcto o si falta un documento en el índice.',
+  },
+  {
+    id: 'cambio',
+    termino: 'regression testing (A/B eval)',
+    tema: 7,
+    significa: 'comparar el examen antes y después de un cambio, pregunta por pregunta.',
+  },
+  {
+    id: 'gasto',
+    termino: 'cost monitoring',
+    tema: 1,
+    significa: 'seguir cuántos tokens cuesta cada respuesta frente al uso real.',
+  },
+  {
+    id: 'ciclo',
+    termino: 'evaluation-driven development',
+    tema: null,
+    significa: 'el ciclo completo: observar, medir, decidir, cambiar y volver a medir.',
+  },
+];
+
+const TERMINO_DE: Partial<Record<IdCombinacion, TerminoEval>> = Object.fromEntries(
+  TERMINOS.filter((t) => t.id !== 'ciclo').map((t) => [t.id, t])
+);
+
 const irA = (c: IdCombinacion) => {
   const d = DESTINO[c];
   if (d.pestana) useRagNavStore.getState().pedir(d.pestana);
@@ -322,8 +375,15 @@ const RevelarJuez: React.FC<{ c: CombinacionAnalisis }> = ({ c }) => {
 const Decision: React.FC<{ c: CombinacionAnalisis; leerInforme: () => void }> = ({ c, leerInforme }) => (
   <div className="space-y-6">
     <div className="space-y-2">
-      <p className="font-mono text-xs text-text-muted">
-        {c.corto} ({c.tecnico})
+      <p className="flex flex-wrap items-center gap-2 font-mono text-xs text-text-muted">
+        <span>
+          {c.corto} ({c.tecnico})
+        </span>
+        {TERMINO_DE[c.id] && (
+          <span className="rounded-full border border-violet-500/40 bg-violet-500/10 px-2.5 py-0.5 font-semibold text-violet-700 dark:text-violet-300">
+            {TERMINO_DE[c.id]!.termino}
+          </span>
+        )}
       </p>
       <h3 className="text-[21px] font-bold leading-snug">{c.pregunta}</h3>
     </div>
@@ -507,6 +567,7 @@ export const ObservarDecidirPage: React.FC = () => {
       <header className="flex flex-wrap items-center justify-between gap-4">
         <div className="space-y-1">
           <h1 className="text-[28px] font-bold tracking-tight">Observar y decidir</h1>
+          <p className="font-mono text-sm font-semibold text-violet-700 dark:text-violet-300">RAG observability &amp; evals</p>
           <p className="text-sm text-text-muted">RAG · Buscador — eliges un tema, ves qué pasa y decides.</p>
         </div>
         <div className="flex flex-wrap items-center gap-2.5">
@@ -578,6 +639,57 @@ export const ObservarDecidirPage: React.FC = () => {
                 </span>
               </span>
             </button>
+          );
+        })}
+      </section>
+
+      {/* Términos técnicos: el nombre de cada decisión en la industria; el del tema elegido va encendido */}
+      <section
+        aria-label="Términos técnicos"
+        className="flex flex-wrap items-center gap-2 rounded-2xl border border-violet-500/30 bg-violet-500/5 px-5 py-3.5"
+      >
+        <h2 className="mr-2 text-xs font-bold uppercase tracking-wider text-violet-700 dark:text-violet-300">Términos técnicos</h2>
+        {TERMINOS.map((t) => {
+          const activo = t.tema !== null && t.tema === tema;
+          const idFicha = `ficha-termino-${t.id}`;
+          const clase = cn(
+            'inline-flex min-h-[36px] items-center gap-1.5 rounded-full border px-3 font-mono text-xs font-semibold',
+            activo
+              ? 'border-violet-600 bg-violet-600 text-white'
+              : 'border-violet-500/40 bg-surface text-violet-700 dark:text-violet-300',
+            t.tema !== null && !activo && 'hover:bg-violet-500/10 cursor-pointer'
+          );
+          const contenido = (
+            <>
+              {t.termino}
+              {t.tema !== null && <span className={cn('font-sans font-normal', activo ? 'text-white/80' : 'text-text-muted')}>· {t.tema}</span>}
+            </>
+          );
+          return (
+            <span key={t.id} className="group relative">
+              {t.tema !== null ? (
+                <button type="button" onClick={() => elegirTema(t.tema!)} aria-pressed={activo} aria-describedby={idFicha} className={clase}>
+                  {contenido}
+                </button>
+              ) : (
+                <span tabIndex={0} aria-describedby={idFicha} className={cn(clase, 'border-dashed')}>
+                  {contenido}
+                </span>
+              )}
+              <span
+                id={idFicha}
+                role="tooltip"
+                className="pointer-events-none absolute left-0 top-full z-40 mt-2 hidden w-72 rounded-xl border border-border bg-surface p-3.5 text-xs leading-relaxed text-text shadow-2xl group-hover:block group-focus-within:block"
+              >
+                <span className="block font-mono text-[13px] font-bold text-violet-700 dark:text-violet-300">{t.termino}</span>
+                <span className="mt-1.5 block">
+                  <strong>Qué significa:</strong> {t.significa}
+                </span>
+                <span className="mt-1 block text-text-muted">
+                  {t.tema !== null ? `Tema ${t.tema} · ${META[t.tema].nombre}. Púlsalo para elegirlo.` : 'Une todos los temas.'}
+                </span>
+              </span>
+            </span>
           );
         })}
       </section>
