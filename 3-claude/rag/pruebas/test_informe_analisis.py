@@ -147,6 +147,50 @@ class Combinaciones(unittest.TestCase):
         self.assertEqual((c["estado"], c["cifras"][0]["valor"]), ("atencion", "75 %"))
         self.assertEqual(c["tabla"]["filas"][0][0], "c04")
 
+    def test_detalle_tu_vs_juez_solo_al_terminar_y_nunca_queda_uno_viejo(self):
+        import calibracion_juez as cal
+        filas = [{"id": f"q{i}", "pregunta": f"¿p{i}?", "respuesta": {"resumen": "Son 10 minutos.", "puntos": [], "respuesta": "r"},
+                  "juez": {"veredicto": "bien", "explicacion": "ok", "fidelidad": 1.0, "relevancia": 0.75, "alucina": False,
+                           "sin_respaldo": 0, "no_se_correcto": None, "tokens_entrada": 1, "tokens_salida": 1, "costo_usd": 0.0,
+                           "afirmaciones": [{"texto": "frase", "respaldo": "si", "fragmentos": [1]}]}} for i in range(1, 4)]
+        cal.guardar_corrida(filas, corpus=ia.CORPUS, huella="h", modelo_juez="opus", modelo_redactor="sonnet", carpeta=self.c,
+                            ahora=datetime(2026, 12, 21, 19, 6))
+        carpeta = self.c / f"2026-12-21-1906-{ia.CORPUS}-calibracion"
+        items = [{"anon": f"c0{i}", "id_caso": f"q{i}", "pregunta": f"¿p{i}?", "resultados": [{"cita": "a", "texto": "t"}],
+                  "respuesta": {"respuesta": "r", "resumen": "Son 99 minutos." if i == 3 else "Son 10 minutos.", "citas": [1]},
+                  "tipo": "real" if i < 3 else "contradicha",
+                  "juez": {"veredicto": "bien", "explicacion": "SECRETO"} if i < 3 else
+                          {"veredicto": "mal", "explicacion": "SECRETO", "afirmaciones": [{"texto": "x", "respaldo": "no", "fragmentos": []}],
+                           "fidelidad": 0.0, "relevancia": 1.0}} for i in range(1, 4)]
+        hoja = cal.escribir_calibracion(items, carpeta)
+        salida = self.c / "feed"
+        salida.mkdir()
+        (salida / "rag-juez-detalle.json").write_text("{}", encoding="utf-8")     # uno viejo que no debe quedar
+        d = ia.generar(self.c, salud=None, ahora=datetime(2026, 12, 22, 12, 0))
+        self.assertIsNone(d["detalle_juez"])
+        self.assertEqual(d["combinaciones"][0]["detalle"], {"disponible": False, "faltan": 3})
+        ia.escribir(d, salida)
+        self.assertFalse((salida / "rag-juez-detalle.json").exists())
+        self.assertNotIn("SECRETO", (salida / "rag-analisis.json").read_text(encoding="utf-8"))
+        t = hoja.read_text(encoding="utf-8").split("- [ ] bien\n- [ ] mal")
+        marcas = iter(["bien", "mal", "mal"])          # c02: tú mal, juez bien
+        hoja.write_text(t[0] + "".join(("- [x] bien\n- [ ] mal" if next(marcas) == "bien" else "- [ ] bien\n- [x] mal") + x for x in t[1:]), encoding="utf-8")
+        d = ia.generar(self.c, salud=None, ahora=datetime(2026, 12, 22, 12, 0))
+        det = d["detalle_juez"]
+        self.assertEqual(d["combinaciones"][0]["detalle"], {"disponible": True, "faltan": 0})
+        self.assertEqual(det["resumen"]["matriz"], {"bien_bien": 1, "bien_mal": 0, "mal_bien": 1, "mal_mal": 1})
+        self.assertEqual((det["resumen"]["porcentaje"], det["resumen"]["meta"]), (66.7, 85.0))  # en porcentaje, no fracción
+        por = {x["anon"]: x for x in det["items"]}
+        self.assertEqual(por["c01"]["juez"]["afirmaciones"][0]["respaldo"], "si")       # real: sale de la corrida
+        self.assertEqual(por["c01"]["juez"]["relevancia_1a5"], 4)
+        self.assertEqual(por["c03"]["juez"]["afirmaciones"][0]["respaldo"], "no")       # mala: sale de la clave nueva
+        self.assertEqual(por["c03"]["trampa"]["antes"], "Son 10 minutos.")
+        self.assertEqual(por["c03"]["trampa"]["despues"], "Son 99 minutos.")
+        self.assertFalse(por["c02"]["coinciden"])
+        ia.escribir(d, salida)
+        self.assertTrue((salida / "rag-juez-detalle.json").exists())
+        self.assertNotIn("detalle_juez", (salida / "rag-analisis.json").read_text(encoding="utf-8"))
+
     def test_markdown_y_json_en_la_carpeta_del_feed(self):
         d = ia.generar(self.c, salud=None, ahora=datetime(2026, 12, 21, 12, 0))
         archivos = ia.escribir(d, self.c / "feed")

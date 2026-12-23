@@ -332,12 +332,98 @@ def combinacion_gasto(salud: dict | None, carpeta: Path = RESULTADOS, trazas: Pa
                         ["3-claude/memoria/episodica/crudas/ai-engineering/rag/", "3-claude/rag/evals/resultados/"])
 
 
+# --- Detalle «Tú vs el juez» (se revela solo al terminar la hoja) ----------------------------------------------
+
+DESCRIPCION_TRAMPA = {
+    "mezclada": "se le agregó una frase de otra respuesta, con una cita falsa",
+    "ajena": "se reemplazó entera por la respuesta de otra pregunta",
+    "contradicha": "se cambió una cifra o un sí/no del resumen",
+}
+
+
+def _respaldo(x) -> str:
+    return {"si": "si", "sí": "si", "parcial": "parcial", "no": "no"}.get(str(x).strip().lower(), "no")
+
+
+def _calibracion_actual(carpeta: Path) -> Path | None:
+    calibs = sorted(p for p in carpeta.glob(f"*-{CORPUS}-calibracion") if p.is_dir())
+    return calibs[-1] if calibs else None
+
+
+def detalle_juez(carpeta: Path = RESULTADOS, ahora: datetime | None = None) -> dict | None:
+    """Tu nota frente a la del juez, respuesta por respuesta, con el porqué de cada uno.
+    None mientras falte calificar alguna: así las notas del juez no salen del disco antes de tiempo (a ciegas)."""
+    corrida = cal.ultima_corrida(CORPUS, carpeta)
+    cc = _calibracion_actual(carpeta)
+    if corrida is None or cc is None:
+        return None
+    clave = json.loads((cc / "clave-NO-ABRIR.json").read_text(encoding="utf-8"))
+    humano = cal.leer_hoja(cc / "hoja-para-calificar.md")
+    if not clave or any(not (humano.get(a) or {}).get("veredicto") for a in clave):
+        return None
+    r = cal.concordancia(humano, clave)
+    archivo = cc / "respuestas.json"
+    respuestas = {x["anon"]: x for x in json.loads(archivo.read_text(encoding="utf-8"))} if archivo.exists() else {}
+    filas = {f.get("id"): f for f in corrida.get("filas") or []}
+    matriz = {"bien_bien": 0, "bien_mal": 0, "mal_bien": 0, "mal_mal": 0}
+    items = []
+    for a in sorted(clave):
+        k, h, resp = clave[a], humano[a], respuestas.get(a) or {}
+        tipo, fila = k.get("tipo") or "real", filas.get(k.get("id_caso")) or {}
+        # Análisis completo del juez: en la clave (calibraciones nuevas) o, para las reales, en la corrida.
+        jz = k if k.get("afirmaciones") is not None else ((fila.get("juez") or {}) if tipo == "real" else {})
+        afs = [{"texto": str(x.get("texto", "")), "respaldo": _respaldo(x.get("respaldo")),
+                "fragmentos": [n for n in x.get("fragmentos") or [] if isinstance(n, int)]} for x in jz.get("afirmaciones") or []]
+        rel = jz.get("relevancia")
+        tu, juez = h["veredicto"], k.get("veredicto_juez")
+        if f"{tu}_{juez}" in matriz:
+            matriz[f"{tu}_{juez}"] += 1
+        trampa = None
+        if tipo != "real":
+            trampa = {"tipo": tipo, "explicacion": DESCRIPCION_TRAMPA.get(tipo, tipo)}
+            antes, despues = (fila.get("respuesta") or {}).get("resumen"), (resp.get("respuesta") or {}).get("resumen")
+            if tipo == "contradicha" and antes and despues and antes != despues:
+                trampa.update(antes=antes, despues=despues)
+            puntos = (resp.get("respuesta") or {}).get("puntos") or []
+            if tipo == "mezclada" and puntos:
+                trampa["agregado"] = puntos[-1].get("texto")
+        items.append({"anon": a, "id_caso": k.get("id_caso"), "pregunta": resp.get("pregunta") or fila.get("pregunta") or "",
+                      "respuesta": (resp.get("respuesta") or {}).get("respuesta") or "",
+                      "tu": {"veredicto": tu, "nota": h.get("nota") or ""},
+                      "juez": {"veredicto": juez, "explicacion": k.get("explicacion_juez") or "",
+                               "afirmaciones": afs or None, "fidelidad": jz.get("fidelidad"),
+                               "relevancia_1a5": round(rel * 4 + 1) if isinstance(rel, (int, float)) else None},
+                      "coinciden": tu == juez, "trampa": trampa})
+    return {"version": VERSION, "ejemplo": False, "generado": (ahora or datetime.now()).isoformat(timespec="seconds"),
+            "corpus": CORPUS, "calibracion": cc.name,
+            "resumen": {"calificadas": r["calificadas"], "coinciden": r["coinciden"],
+                        # en porcentaje (0–100), como lo dibuja la pantalla; concordancia() los da como fracción
+                        "porcentaje": None if r["concordancia"] is None else round(r["concordancia"] * 100, 1),
+                        "meta": round(r["umbral"] * 100, 1), "supera": r["supera_umbral"], "kappa": r["kappa"],
+                        "malas": {"total": r["malas_a_proposito"], "juez": r["malas_que_el_juez_detecto"],
+                                  "tu": r["malas_que_juanse_detecto"]},
+                        "matriz": matriz},
+            "items": items}
+
+
 def generar(carpeta: Path = RESULTADOS, salud: dict | None = None, ahora: datetime | None = None) -> dict:
     ahora = ahora or datetime.now()
     combos = [combinacion_juez(carpeta, ahora.date()), combinacion_calidad(carpeta), combinacion_nose(salud),
               combinacion_cambio(carpeta), combinacion_gasto(salud, carpeta, hoy=ahora.date())]
+    detalle = detalle_juez(carpeta, ahora)
+    combos[0]["detalle"] = {"disponible": detalle is not None,
+                            "faltan": 0 if detalle else _faltan_por_calificar(carpeta)}
     return {"version": VERSION, "ejemplo": False, "generado": ahora.isoformat(timespec="seconds"), "corpus": CORPUS,
-            "combinaciones": combos}
+            "combinaciones": combos, "detalle_juez": detalle}
+
+
+def _faltan_por_calificar(carpeta: Path) -> int | None:
+    cc = _calibracion_actual(carpeta)
+    if cc is None:
+        return None
+    clave = json.loads((cc / "clave-NO-ABRIR.json").read_text(encoding="utf-8"))
+    humano = cal.leer_hoja(cc / "hoja-para-calificar.md")
+    return sum(1 for a in clave if not (humano.get(a) or {}).get("veredicto"))
 
 
 def en_markdown(datos: dict) -> str:
@@ -360,11 +446,21 @@ def en_markdown(datos: dict) -> str:
 
 
 def escribir(datos: dict, salida: Path = SALIDA) -> list[Path]:
+    """El informe (json y md) y, solo si ya terminaste la hoja, el detalle «Tú vs el juez». Si no, el detalle se
+    borra: nunca queda en el feed uno viejo o de antes de tiempo."""
     salida.mkdir(parents=True, exist_ok=True)
-    j, m = salida / "rag-analisis.json", salida / "rag-analisis.md"
+    datos = dict(datos)
+    detalle = datos.pop("detalle_juez", None)
+    j, m, d = salida / "rag-analisis.json", salida / "rag-analisis.md", salida / "rag-juez-detalle.json"
     j.write_text(json.dumps(datos, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     m.write_text(en_markdown(datos), encoding="utf-8")
-    return [j, m]
+    escritos = [j, m]
+    if detalle:
+        d.write_text(json.dumps(detalle, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        escritos.append(d)
+    elif d.exists():
+        d.unlink()
+    return escritos
 
 
 def main(argv=None) -> int:
