@@ -3,7 +3,7 @@
 // A · Qué decides · B · Cifras · C · Qué pasó · D · Decisión. Los datos los escribe 3-claude/rag/informe_analisis.py.
 // Todo texto se pinta como texto, nunca como HTML. Los botones de decisión no escriben nada: decide Juanse.
 import React, { useEffect, useState } from 'react';
-import { ArrowLeft, Columns2 } from 'lucide-react';
+import { ArrowLeft, Columns2, Lock, Scale } from 'lucide-react';
 import { useDashboardStore } from '../store/useDashboardStore';
 import { useChatRagStore } from '../components/chat-rag/chatRagStore';
 import { EmptyState } from '../components/common/EmptyState';
@@ -107,6 +107,48 @@ const Tabla: React.FC<{ c: CombinacionAnalisis }> = ({ c }) =>
     </div>
   );
 
+// «Revelar notas del juez»: bloqueado hasta que Juanse termine la hoja a ciegas. El bloqueo de verdad está en el
+// servidor: mientras falte calificar, el informe no escribe rag-juez-detalle.json, así que no hay nada que espiar.
+const RevelarJuez: React.FC<{ c: CombinacionAnalisis }> = ({ c }) => {
+  const [aviso, setAviso] = useState('');
+  const disponible = !!c.detalle?.disponible;
+  const faltan = c.detalle?.faltan;
+  const abrir = () => {
+    if (disponible) {
+      useDashboardStore.getState().navigateTo('rag-juez-detalle');
+      return;
+    }
+    setAviso(
+      faltan
+        ? `Primero califica tus respuestas: te faltan ${faltan}. Al terminar se revelan las notas del juez.`
+        : 'Primero termina de calificar la hoja a ciegas. Al terminar se revelan las notas del juez.'
+    );
+  };
+  return (
+    <div className="mt-4">
+      <button
+        type="button"
+        onClick={abrir}
+        aria-disabled={!disponible}
+        className={cn(
+          'inline-flex items-center gap-2 min-h-[40px] px-4 rounded-lg text-[13px] font-semibold border cursor-pointer',
+          disponible
+            ? 'bg-action text-white border-action hover:opacity-90'
+            : 'bg-surface text-text-muted border-dashed border-border hover:text-text'
+        )}
+      >
+        {disponible ? <Scale className="w-4 h-4" aria-hidden="true" /> : <Lock className="w-4 h-4" aria-hidden="true" />}
+        {disponible ? 'Ver «Tú vs el juez»' : 'Revelar notas del juez'}
+      </button>
+      {aviso && !disponible && (
+        <p role="status" className="mt-2 text-xs text-state-alerta">
+          {aviso}
+        </p>
+      )}
+    </div>
+  );
+};
+
 const Visual: React.FC<{ c: CombinacionAnalisis }> = ({ c }) => (
   <div className="px-1">
     <Fila etiqueta="A · Qué decides">
@@ -128,6 +170,7 @@ const Visual: React.FC<{ c: CombinacionAnalisis }> = ({ c }) => (
           </div>
         ))}
       </dl>
+      {c.id === 'juez' && <RevelarJuez c={c} />}
     </Fila>
     <Fila etiqueta="C · Qué pasó">
       <Tabla c={c} />

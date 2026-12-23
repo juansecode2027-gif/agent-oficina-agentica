@@ -30,6 +30,8 @@ export interface CombinacionAnalisis {
   tabla: { columnas: string[]; filas: string[][] };
   sugerencia: string;
   fuentes: string[];
+  /** Solo en «juez»: si ya se puede abrir «Tú vs el juez» (A118). */
+  detalle?: { disponible: boolean; faltan: number | null };
 }
 
 export interface InformeAnalisis {
@@ -67,6 +69,70 @@ export async function cargarInforme(): Promise<InformeAnalisis | null> {
   const real = await leer('/__dashboard/real/oficina-ai/rag-analisis.json');
   if (real) return { ...real, fuente: 'real' };
   const ej = await leer('/__dashboard/ejemplo/oficina-ai/rag-analisis.json');
+  return ej ? { ...ej, fuente: 'ejemplo' } : null;
+}
+
+// --- «Tú vs el juez» (contrato §19, rag-juez-detalle.json). Solo existe cuando Juanse terminó la hoja. ---
+
+export type Veredicto = 'bien' | 'mal';
+export type Respaldo = 'si' | 'parcial' | 'no';
+
+export interface ItemJuez {
+  anon: string;
+  id_caso: string;
+  pregunta: string;
+  respuesta: string;
+  tu: { veredicto: Veredicto; nota: string };
+  juez: {
+    veredicto: Veredicto | null;
+    explicacion: string;
+    afirmaciones: { texto: string; respaldo: Respaldo; fragmentos: number[] }[] | null;
+    fidelidad: number | null;
+    relevancia_1a5: number | null;
+  };
+  coinciden: boolean;
+  trampa: { tipo: string; explicacion: string; antes?: string; despues?: string; agregado?: string } | null;
+}
+
+export interface DetalleJuez {
+  version: number;
+  ejemplo: boolean;
+  generado: string;
+  corpus: string;
+  calibracion: string;
+  resumen: {
+    calificadas: number;
+    coinciden: number;
+    porcentaje: number | null;
+    meta: number;
+    supera: boolean;
+    kappa: number | null;
+    malas: { total: number; juez: number; tu: number };
+    matriz: { bien_bien: number; bien_mal: number; mal_bien: number; mal_mal: number };
+  };
+  items: ItemJuez[];
+  fuente?: 'real' | 'ejemplo';
+}
+
+async function leerDetalle(url: string): Promise<DetalleJuez | null> {
+  try {
+    const r = await fetch(url, { headers: { Accept: 'application/json' } });
+    if (!r.ok || !(r.headers.get('content-type') || '').includes('application/json')) return null;
+    const d = await r.json();
+    if (!d || d.version !== 1 || !Array.isArray(d.items) || !d.resumen) return null;
+    return d as DetalleJuez;
+  } catch {
+    return null;
+  }
+}
+
+/** Real primero (solo existe al terminar la hoja). El ejemplo del contrato se usa solo si no hay informe real:
+ *  con informe real y hoja sin terminar devuelve null, para no mostrar notas inventadas como si fueran las tuyas. */
+export async function cargarDetalleJuez(): Promise<DetalleJuez | null> {
+  const real = await leerDetalle('/__dashboard/real/oficina-ai/rag-juez-detalle.json');
+  if (real) return { ...real, fuente: 'real' };
+  if (await leer('/__dashboard/real/oficina-ai/rag-analisis.json')) return null;
+  const ej = await leerDetalle('/__dashboard/ejemplo/oficina-ai/rag-juez-detalle.json');
   return ej ? { ...ej, fuente: 'ejemplo' } : null;
 }
 

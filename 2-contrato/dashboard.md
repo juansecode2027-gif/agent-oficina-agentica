@@ -494,3 +494,15 @@ Una pantalla para la **izquierda** que se lee junto a **RAG Observability** (a l
 5. **Los botones de la fila D no guardan nada** por ahora: están desactivados y lo dicen. La decisión se anota en `DECISIONES.md`.
 6. **Observability lleva botones sutiles «Analizar»** que abren la combinación que corresponde (Usage → `gasto`, Human Review → `juez`, «No sé» por revisar → `nose`, Retrieval Quality → `calidad`, Versioning → `cambio`). Si esa combinación ya está abierta, el botón se cambia por «← en análisis».
 7. Todo texto se pinta como texto. No se guarda nada en el navegador: lo único que se recuerda es la pestaña abierta, y solo en memoria.
+
+### «Tú vs el juez» (ampliación del 2026-12-22)
+
+Detalle de la combinación `juez`: tu nota frente a la del juez, respuesta por respuesta, con el porqué de cada uno. Maqueta aprobada por Juanse (propuesta 4): https://claude.ai/artifact/UiKzrEaHCAwD1Fo1mY3qvR
+
+- **Archivos.** Real: `3-claude/memoria/feed/dashboard/oficina-ai/rag-juez-detalle.json`, lo escribe `informe_analisis.py` **solo cuando Juanse calificó las 30**; mientras tanto no existe (y si quedó uno viejo, se borra). Ejemplo: `2-contrato/datos-ejemplo/dashboard/oficina-ai/rag-juez-detalle.ejemplo.json` (todo inventado).
+- **Ruta** `rag-juez-detalle` (fase Monitor). Se entra con el botón **«Revelar notas del juez»** de la combinación `juez` o por la paleta de comandos.
+- **Campo nuevo en la combinación `juez`:** `detalle` = `{disponible, faltan}`. Con `disponible: false` el botón lleva candado y, al pulsarlo, dice cuántas faltan; con `true` abre la pantalla.
+- **Raíz del detalle:** `version` (1) · `ejemplo` · `generado` · `corpus` · `calibracion` · `resumen` · `items[]`.
+- **`resumen`:** `calificadas` · `coinciden` · `porcentaje` y `meta` (en %, 0–100) · `supera` · `kappa` · `malas` `{total, juez, tu}` (malas a propósito y cuántas detectó cada uno) · `matriz` `{bien_bien, bien_mal, mal_bien, mal_mal}` (la primera palabra es tu nota y la segunda la del juez).
+- **Cada `item`:** `anon` · `id_caso` · `pregunta` · `respuesta` · `tu` `{veredicto, nota}` · `juez` `{veredicto, explicacion, afirmaciones, fidelidad (0–1), relevancia_1a5}` · `coinciden` · `trampa`. `afirmaciones` es `[{texto, respaldo: si|parcial|no, fragmentos[]}]` o `null` si esa calibración no guardó el análisis por frase. `trampa` es `null` en las respuestas reales; en las malas a propósito lleva `{tipo: mezclada|ajena|contradicha, explicacion}` y, según el tipo, `antes`/`despues` o `agregado`.
+- **Reglas.** (a) A ciegas: la pantalla no calcula ni muestra notas del juez sin ese archivo; con informe real y hoja sin terminar muestra un estado vacío, nunca el ejemplo. (b) La única parte de Juanse es su veredicto y su nota; el análisis frase por frase es solo del juez, y la pantalla lo rotula así. (c) Botón Día/Noche en el encabezado (usa el modo del dashboard). (d) Todo texto se pinta como texto; nada se guarda en el navegador.

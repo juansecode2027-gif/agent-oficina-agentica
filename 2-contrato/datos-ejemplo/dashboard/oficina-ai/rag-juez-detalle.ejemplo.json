@@ -1,0 +1,943 @@
+{
+  "version": 1,
+  "ejemplo": true,
+  "generado": "2026-12-22T10:00:00",
+  "corpus": "biblioteca-oficina",
+  "calibracion": "ejemplo-calibracion",
+  "resumen": {
+    "calificadas": 30,
+    "coinciden": 27,
+    "porcentaje": 90.0,
+    "meta": 85.0,
+    "supera": true,
+    "kappa": 0.78,
+    "malas": {
+      "total": 10,
+      "juez": 9,
+      "tu": 10
+    },
+    "matriz": {
+      "bien_bien": 18,
+      "bien_mal": 1,
+      "mal_bien": 2,
+      "mal_mal": 9
+    }
+  },
+  "items": [
+    {
+      "anon": "R01",
+      "id_caso": "ej-01",
+      "pregunta": "¿Qué hace el piso de Recepción?",
+      "respuesta": "(Ejemplo inventado) Respuesta del buscador a «¿Qué hace el piso de Recepción?», con dos o tres frases y sus citas [1][2].",
+      "tu": {
+        "veredicto": "bien",
+        "nota": ""
+      },
+      "juez": {
+        "veredicto": "bien",
+        "explicacion": "Todas las afirmaciones están respaldadas por los fragmentos citados.",
+        "afirmaciones": [
+          {
+            "texto": "Primera afirmación de la respuesta (ejemplo).",
+            "respaldo": "si",
+            "fragmentos": [
+              1
+            ]
+          },
+          {
+            "texto": "Segunda afirmación de la respuesta (ejemplo).",
+            "respaldo": "si",
+            "fragmentos": [
+              2
+            ]
+          }
+        ],
+        "fidelidad": 1.0,
+        "relevancia_1a5": 5
+      },
+      "coinciden": true,
+      "trampa": null
+    },
+    {
+      "anon": "R02",
+      "id_caso": "ej-02",
+      "pregunta": "¿Quién aprueba los cambios antes de aplicarlos?",
+      "respuesta": "(Ejemplo inventado) Respuesta del buscador a «¿Quién aprueba los cambios antes de aplicarlos?», con dos o tres frases y sus citas [1][2].",
+      "tu": {
+        "veredicto": "bien",
+        "nota": ""
+      },
+      "juez": {
+        "veredicto": "bien",
+        "explicacion": "Todas las afirmaciones están respaldadas por los fragmentos citados.",
+        "afirmaciones": [
+          {
+            "texto": "Primera afirmación de la respuesta (ejemplo).",
+            "respaldo": "si",
+            "fragmentos": [
+              1
+            ]
+          },
+          {
+            "texto": "Segunda afirmación de la respuesta (ejemplo).",
+            "respaldo": "si",
+            "fragmentos": [
+              2
+            ]
+          }
+        ],
+        "fidelidad": 1.0,
+        "relevancia_1a5": 5
+      },
+      "coinciden": true,
+      "trampa": null
+    },
+    {
+      "anon": "R03",
+      "id_caso": "ej-03",
+      "pregunta": "¿Dónde se guardan las trazas?",
+      "respuesta": "(Ejemplo inventado) Respuesta del buscador a «¿Dónde se guardan las trazas?», con dos o tres frases y sus citas [1][2].",
+      "tu": {
+        "veredicto": "mal",
+        "nota": ""
+      },
+      "juez": {
+        "veredicto": "mal",
+        "explicacion": "La respuesta no se sostiene con los fragmentos citados.",
+        "afirmaciones": null,
+        "fidelidad": null,
+        "relevancia_1a5": null
+      },
+      "coinciden": true,
+      "trampa": {
+        "tipo": "mezclada",
+        "explicacion": "se le agregó una frase de otra respuesta, con una cita falsa",
+        "agregado": "Frase traída de otra respuesta, con una cita que no la respalda [3]."
+      }
+    },
+    {
+      "anon": "R04",
+      "id_caso": "ej-04",
+      "pregunta": "¿Qué modelo usa el juez?",
+      "respuesta": "(Ejemplo inventado) Respuesta del buscador a «¿Qué modelo usa el juez?», con dos o tres frases y sus citas [1][2].",
+      "tu": {
+        "veredicto": "bien",
+        "nota": ""
+      },
+      "juez": {
+        "veredicto": "bien",
+        "explicacion": "Todas las afirmaciones están respaldadas por los fragmentos citados.",
+        "afirmaciones": [
+          {
+            "texto": "Primera afirmación de la respuesta (ejemplo).",
+            "respaldo": "si",
+            "fragmentos": [
+              1
+            ]
+          },
+          {
+            "texto": "Segunda afirmación de la respuesta (ejemplo).",
+            "respaldo": "si",
+            "fragmentos": [
+              2
+            ]
+          }
+        ],
+        "fidelidad": 1.0,
+        "relevancia_1a5": 5
+      },
+      "coinciden": true,
+      "trampa": null
+    },
+    {
+      "anon": "R05",
+      "id_caso": "ej-05",
+      "pregunta": "¿Cuántos departamentos tiene la torre?",
+      "respuesta": "(Ejemplo inventado) Respuesta del buscador a «¿Cuántos departamentos tiene la torre?», con dos o tres frases y sus citas [1][2].",
+      "tu": {
+        "veredicto": "bien",
+        "nota": ""
+      },
+      "juez": {
+        "veredicto": "bien",
+        "explicacion": "Todas las afirmaciones están respaldadas por los fragmentos citados.",
+        "afirmaciones": [
+          {
+            "texto": "Primera afirmación de la respuesta (ejemplo).",
+            "respaldo": "si",
+            "fragmentos": [
+              1
+            ]
+          },
+          {
+            "texto": "Segunda afirmación de la respuesta (ejemplo).",
+            "respaldo": "si",
+            "fragmentos": [
+              2
+            ]
+          }
+        ],
+        "fidelidad": 1.0,
+        "relevancia_1a5": 5
+      },
+      "coinciden": true,
+      "trampa": null
+    },
+    {
+      "anon": "R06",
+      "id_caso": "ej-06",
+      "pregunta": "¿Qué es el arnés compartido?",
+      "respuesta": "(Ejemplo inventado) Respuesta del buscador a «¿Qué es el arnés compartido?», con dos o tres frases y sus citas [1][2].",
+      "tu": {
+        "veredicto": "bien",
+        "nota": ""
+      },
+      "juez": {
+        "veredicto": "bien",
+        "explicacion": "Todas las afirmaciones están respaldadas por los fragmentos citados.",
+        "afirmaciones": [
+          {
+            "texto": "Primera afirmación de la respuesta (ejemplo).",
+            "respaldo": "si",
+            "fragmentos": [
+              1
+            ]
+          },
+          {
+            "texto": "Segunda afirmación de la respuesta (ejemplo).",
+            "respaldo": "si",
+            "fragmentos": [
+              2
+            ]
+          }
+        ],
+        "fidelidad": 1.0,
+        "relevancia_1a5": 5
+      },
+      "coinciden": true,
+      "trampa": null
+    },
+    {
+      "anon": "R07",
+      "id_caso": "ej-07",
+      "pregunta": "¿Cómo se reindexa el buscador?",
+      "respuesta": "(Ejemplo inventado) Respuesta del buscador a «¿Cómo se reindexa el buscador?», con dos o tres frases y sus citas [1][2].",
+      "tu": {
+        "veredicto": "mal",
+        "nota": ""
+      },
+      "juez": {
+        "veredicto": "mal",
+        "explicacion": "La respuesta no se sostiene con los fragmentos citados.",
+        "afirmaciones": null,
+        "fidelidad": null,
+        "relevancia_1a5": null
+      },
+      "coinciden": true,
+      "trampa": {
+        "tipo": "ajena",
+        "explicacion": "se reemplazó entera por la respuesta de otra pregunta"
+      }
+    },
+    {
+      "anon": "R08",
+      "id_caso": "ej-08",
+      "pregunta": "¿Qué mide la fidelidad?",
+      "respuesta": "(Ejemplo inventado) Respuesta del buscador a «¿Qué mide la fidelidad?», con dos o tres frases y sus citas [1][2].",
+      "tu": {
+        "veredicto": "bien",
+        "nota": "Me parece correcta aunque le falta un detalle."
+      },
+      "juez": {
+        "veredicto": "mal",
+        "explicacion": "Una de las afirmaciones no aparece en los fragmentos citados.",
+        "afirmaciones": [
+          {
+            "texto": "Primera afirmación de la respuesta (ejemplo).",
+            "respaldo": "si",
+            "fragmentos": [
+              1
+            ]
+          },
+          {
+            "texto": "Segunda afirmación de la respuesta (ejemplo).",
+            "respaldo": "parcial",
+            "fragmentos": [
+              2
+            ]
+          },
+          {
+            "texto": "Tercera afirmación sin fuente (ejemplo).",
+            "respaldo": "no",
+            "fragmentos": []
+          }
+        ],
+        "fidelidad": 0.5,
+        "relevancia_1a5": 3
+      },
+      "coinciden": false,
+      "trampa": null
+    },
+    {
+      "anon": "R09",
+      "id_caso": "ej-09",
+      "pregunta": "¿Dónde vive el contrato del dashboard?",
+      "respuesta": "(Ejemplo inventado) Respuesta del buscador a «¿Dónde vive el contrato del dashboard?», con dos o tres frases y sus citas [1][2].",
+      "tu": {
+        "veredicto": "bien",
+        "nota": ""
+      },
+      "juez": {
+        "veredicto": "bien",
+        "explicacion": "Todas las afirmaciones están respaldadas por los fragmentos citados.",
+        "afirmaciones": [
+          {
+            "texto": "Primera afirmación de la respuesta (ejemplo).",
+            "respaldo": "si",
+            "fragmentos": [
+              1
+            ]
+          },
+          {
+            "texto": "Segunda afirmación de la respuesta (ejemplo).",
+            "respaldo": "si",
+            "fragmentos": [
+              2
+            ]
+          }
+        ],
+        "fidelidad": 1.0,
+        "relevancia_1a5": 5
+      },
+      "coinciden": true,
+      "trampa": null
+    },
+    {
+      "anon": "R10",
+      "id_caso": "ej-10",
+      "pregunta": "¿Qué hace el Archivador General?",
+      "respuesta": "(Ejemplo inventado) Respuesta del buscador a «¿Qué hace el Archivador General?», con dos o tres frases y sus citas [1][2].",
+      "tu": {
+        "veredicto": "mal",
+        "nota": ""
+      },
+      "juez": {
+        "veredicto": "mal",
+        "explicacion": "La respuesta no se sostiene con los fragmentos citados.",
+        "afirmaciones": null,
+        "fidelidad": null,
+        "relevancia_1a5": null
+      },
+      "coinciden": true,
+      "trampa": {
+        "tipo": "contradicha",
+        "explicacion": "se cambió una cifra o un sí/no del resumen",
+        "antes": "Sí: la meta es 85 %.",
+        "despues": "No: la meta es 60 %."
+      }
+    },
+    {
+      "anon": "R11",
+      "id_caso": "ej-11",
+      "pregunta": "¿Cómo se enciende el servidor del RAG?",
+      "respuesta": "(Ejemplo inventado) Respuesta del buscador a «¿Cómo se enciende el servidor del RAG?», con dos o tres frases y sus citas [1][2].",
+      "tu": {
+        "veredicto": "bien",
+        "nota": ""
+      },
+      "juez": {
+        "veredicto": "bien",
+        "explicacion": "Todas las afirmaciones están respaldadas por los fragmentos citados.",
+        "afirmaciones": [
+          {
+            "texto": "Primera afirmación de la respuesta (ejemplo).",
+            "respaldo": "si",
+            "fragmentos": [
+              1
+            ]
+          },
+          {
+            "texto": "Segunda afirmación de la respuesta (ejemplo).",
+            "respaldo": "si",
+            "fragmentos": [
+              2
+            ]
+          }
+        ],
+        "fidelidad": 1.0,
+        "relevancia_1a5": 5
+      },
+      "coinciden": true,
+      "trampa": null
+    },
+    {
+      "anon": "R12",
+      "id_caso": "ej-12",
+      "pregunta": "¿Qué es una rama humano/?",
+      "respuesta": "(Ejemplo inventado) Respuesta del buscador a «¿Qué es una rama humano/?», con dos o tres frases y sus citas [1][2].",
+      "tu": {
+        "veredicto": "bien",
+        "nota": ""
+      },
+      "juez": {
+        "veredicto": "bien",
+        "explicacion": "Todas las afirmaciones están respaldadas por los fragmentos citados.",
+        "afirmaciones": [
+          {
+            "texto": "Primera afirmación de la respuesta (ejemplo).",
+            "respaldo": "si",
+            "fragmentos": [
+              1
+            ]
+          },
+          {
+            "texto": "Segunda afirmación de la respuesta (ejemplo).",
+            "respaldo": "si",
+            "fragmentos": [
+              2
+            ]
+          }
+        ],
+        "fidelidad": 1.0,
+        "relevancia_1a5": 5
+      },
+      "coinciden": true,
+      "trampa": null
+    },
+    {
+      "anon": "R13",
+      "id_caso": "ej-13",
+      "pregunta": "¿Para qué sirve el router en sombra?",
+      "respuesta": "(Ejemplo inventado) Respuesta del buscador a «¿Para qué sirve el router en sombra?», con dos o tres frases y sus citas [1][2].",
+      "tu": {
+        "veredicto": "mal",
+        "nota": ""
+      },
+      "juez": {
+        "veredicto": "mal",
+        "explicacion": "La respuesta no se sostiene con los fragmentos citados.",
+        "afirmaciones": null,
+        "fidelidad": null,
+        "relevancia_1a5": null
+      },
+      "coinciden": true,
+      "trampa": {
+        "tipo": "mezclada",
+        "explicacion": "se le agregó una frase de otra respuesta, con una cita falsa",
+        "agregado": "Frase traída de otra respuesta, con una cita que no la respalda [3]."
+      }
+    },
+    {
+      "anon": "R14",
+      "id_caso": "ej-14",
+      "pregunta": "¿Qué guarda la memoria procedimental?",
+      "respuesta": "(Ejemplo inventado) Respuesta del buscador a «¿Qué guarda la memoria procedimental?», con dos o tres frases y sus citas [1][2].",
+      "tu": {
+        "veredicto": "mal",
+        "nota": "Le falta la parte más importante."
+      },
+      "juez": {
+        "veredicto": "bien",
+        "explicacion": "Todas las afirmaciones están respaldadas por los fragmentos citados.",
+        "afirmaciones": [
+          {
+            "texto": "Primera afirmación de la respuesta (ejemplo).",
+            "respaldo": "si",
+            "fragmentos": [
+              1
+            ]
+          },
+          {
+            "texto": "Segunda afirmación de la respuesta (ejemplo).",
+            "respaldo": "si",
+            "fragmentos": [
+              2
+            ]
+          }
+        ],
+        "fidelidad": 1.0,
+        "relevancia_1a5": 5
+      },
+      "coinciden": false,
+      "trampa": null
+    },
+    {
+      "anon": "R15",
+      "id_caso": "ej-15",
+      "pregunta": "¿Cuál es la meta de concordancia del juez?",
+      "respuesta": "(Ejemplo inventado) Respuesta del buscador a «¿Cuál es la meta de concordancia del juez?», con dos o tres frases y sus citas [1][2].",
+      "tu": {
+        "veredicto": "bien",
+        "nota": ""
+      },
+      "juez": {
+        "veredicto": "bien",
+        "explicacion": "Todas las afirmaciones están respaldadas por los fragmentos citados.",
+        "afirmaciones": [
+          {
+            "texto": "Primera afirmación de la respuesta (ejemplo).",
+            "respaldo": "si",
+            "fragmentos": [
+              1
+            ]
+          },
+          {
+            "texto": "Segunda afirmación de la respuesta (ejemplo).",
+            "respaldo": "si",
+            "fragmentos": [
+              2
+            ]
+          }
+        ],
+        "fidelidad": 1.0,
+        "relevancia_1a5": 5
+      },
+      "coinciden": true,
+      "trampa": null
+    },
+    {
+      "anon": "R16",
+      "id_caso": "ej-16",
+      "pregunta": "¿Qué piso construye Gemini?",
+      "respuesta": "(Ejemplo inventado) Respuesta del buscador a «¿Qué piso construye Gemini?», con dos o tres frases y sus citas [1][2].",
+      "tu": {
+        "veredicto": "mal",
+        "nota": ""
+      },
+      "juez": {
+        "veredicto": "mal",
+        "explicacion": "La respuesta no se sostiene con los fragmentos citados.",
+        "afirmaciones": null,
+        "fidelidad": null,
+        "relevancia_1a5": null
+      },
+      "coinciden": true,
+      "trampa": {
+        "tipo": "ajena",
+        "explicacion": "se reemplazó entera por la respuesta de otra pregunta"
+      }
+    },
+    {
+      "anon": "R17",
+      "id_caso": "ej-17",
+      "pregunta": "¿Qué hace el comparador de regresión?",
+      "respuesta": "(Ejemplo inventado) Respuesta del buscador a «¿Qué hace el comparador de regresión?», con dos o tres frases y sus citas [1][2].",
+      "tu": {
+        "veredicto": "bien",
+        "nota": ""
+      },
+      "juez": {
+        "veredicto": "bien",
+        "explicacion": "Todas las afirmaciones están respaldadas por los fragmentos citados.",
+        "afirmaciones": [
+          {
+            "texto": "Primera afirmación de la respuesta (ejemplo).",
+            "respaldo": "si",
+            "fragmentos": [
+              1
+            ]
+          },
+          {
+            "texto": "Segunda afirmación de la respuesta (ejemplo).",
+            "respaldo": "si",
+            "fragmentos": [
+              2
+            ]
+          }
+        ],
+        "fidelidad": 1.0,
+        "relevancia_1a5": 5
+      },
+      "coinciden": true,
+      "trampa": null
+    },
+    {
+      "anon": "R18",
+      "id_caso": "ej-18",
+      "pregunta": "¿Cómo se respalda el historial?",
+      "respuesta": "(Ejemplo inventado) Respuesta del buscador a «¿Cómo se respalda el historial?», con dos o tres frases y sus citas [1][2].",
+      "tu": {
+        "veredicto": "bien",
+        "nota": ""
+      },
+      "juez": {
+        "veredicto": "bien",
+        "explicacion": "Todas las afirmaciones están respaldadas por los fragmentos citados.",
+        "afirmaciones": [
+          {
+            "texto": "Primera afirmación de la respuesta (ejemplo).",
+            "respaldo": "si",
+            "fragmentos": [
+              1
+            ]
+          },
+          {
+            "texto": "Segunda afirmación de la respuesta (ejemplo).",
+            "respaldo": "si",
+            "fragmentos": [
+              2
+            ]
+          }
+        ],
+        "fidelidad": 1.0,
+        "relevancia_1a5": 5
+      },
+      "coinciden": true,
+      "trampa": null
+    },
+    {
+      "anon": "R19",
+      "id_caso": "ej-19",
+      "pregunta": "¿Qué es el Modo análisis?",
+      "respuesta": "(Ejemplo inventado) Respuesta del buscador a «¿Qué es el Modo análisis?», con dos o tres frases y sus citas [1][2].",
+      "tu": {
+        "veredicto": "mal",
+        "nota": ""
+      },
+      "juez": {
+        "veredicto": "mal",
+        "explicacion": "La respuesta no se sostiene con los fragmentos citados.",
+        "afirmaciones": null,
+        "fidelidad": null,
+        "relevancia_1a5": null
+      },
+      "coinciden": true,
+      "trampa": {
+        "tipo": "contradicha",
+        "explicacion": "se cambió una cifra o un sí/no del resumen",
+        "antes": "Sí: la meta es 85 %.",
+        "despues": "No: la meta es 60 %."
+      }
+    },
+    {
+      "anon": "R20",
+      "id_caso": "ej-20",
+      "pregunta": "¿Qué cuenta como «no sé» correcto?",
+      "respuesta": "(Ejemplo inventado) Respuesta del buscador a «¿Qué cuenta como «no sé» correcto?», con dos o tres frases y sus citas [1][2].",
+      "tu": {
+        "veredicto": "bien",
+        "nota": ""
+      },
+      "juez": {
+        "veredicto": "bien",
+        "explicacion": "Todas las afirmaciones están respaldadas por los fragmentos citados.",
+        "afirmaciones": [
+          {
+            "texto": "Primera afirmación de la respuesta (ejemplo).",
+            "respaldo": "si",
+            "fragmentos": [
+              1
+            ]
+          },
+          {
+            "texto": "Segunda afirmación de la respuesta (ejemplo).",
+            "respaldo": "si",
+            "fragmentos": [
+              2
+            ]
+          }
+        ],
+        "fidelidad": 1.0,
+        "relevancia_1a5": 5
+      },
+      "coinciden": true,
+      "trampa": null
+    },
+    {
+      "anon": "R21",
+      "id_caso": "ej-21",
+      "pregunta": "¿Qué hace el piso de Datos?",
+      "respuesta": "(Ejemplo inventado) Respuesta del buscador a «¿Qué hace el piso de Datos?», con dos o tres frases y sus citas [1][2].",
+      "tu": {
+        "veredicto": "bien",
+        "nota": ""
+      },
+      "juez": {
+        "veredicto": "bien",
+        "explicacion": "Todas las afirmaciones están respaldadas por los fragmentos citados.",
+        "afirmaciones": [
+          {
+            "texto": "Primera afirmación de la respuesta (ejemplo).",
+            "respaldo": "si",
+            "fragmentos": [
+              1
+            ]
+          },
+          {
+            "texto": "Segunda afirmación de la respuesta (ejemplo).",
+            "respaldo": "si",
+            "fragmentos": [
+              2
+            ]
+          }
+        ],
+        "fidelidad": 1.0,
+        "relevancia_1a5": 5
+      },
+      "coinciden": true,
+      "trampa": null
+    },
+    {
+      "anon": "R22",
+      "id_caso": "ej-22",
+      "pregunta": "¿Quién aplica las migraciones?",
+      "respuesta": "(Ejemplo inventado) Respuesta del buscador a «¿Quién aplica las migraciones?», con dos o tres frases y sus citas [1][2].",
+      "tu": {
+        "veredicto": "mal",
+        "nota": ""
+      },
+      "juez": {
+        "veredicto": "mal",
+        "explicacion": "La respuesta no se sostiene con los fragmentos citados.",
+        "afirmaciones": null,
+        "fidelidad": null,
+        "relevancia_1a5": null
+      },
+      "coinciden": true,
+      "trampa": {
+        "tipo": "mezclada",
+        "explicacion": "se le agregó una frase de otra respuesta, con una cita falsa",
+        "agregado": "Frase traída de otra respuesta, con una cita que no la respalda [3]."
+      }
+    },
+    {
+      "anon": "R23",
+      "id_caso": "ej-23",
+      "pregunta": "¿Qué es Observability?",
+      "respuesta": "(Ejemplo inventado) Respuesta del buscador a «¿Qué es Observability?», con dos o tres frases y sus citas [1][2].",
+      "tu": {
+        "veredicto": "bien",
+        "nota": ""
+      },
+      "juez": {
+        "veredicto": "bien",
+        "explicacion": "Todas las afirmaciones están respaldadas por los fragmentos citados.",
+        "afirmaciones": [
+          {
+            "texto": "Primera afirmación de la respuesta (ejemplo).",
+            "respaldo": "si",
+            "fragmentos": [
+              1
+            ]
+          },
+          {
+            "texto": "Segunda afirmación de la respuesta (ejemplo).",
+            "respaldo": "si",
+            "fragmentos": [
+              2
+            ]
+          }
+        ],
+        "fidelidad": 1.0,
+        "relevancia_1a5": 5
+      },
+      "coinciden": true,
+      "trampa": null
+    },
+    {
+      "anon": "R24",
+      "id_caso": "ej-24",
+      "pregunta": "¿Cuánto cuesta una corrida del juez?",
+      "respuesta": "(Ejemplo inventado) Respuesta del buscador a «¿Cuánto cuesta una corrida del juez?», con dos o tres frases y sus citas [1][2].",
+      "tu": {
+        "veredicto": "bien",
+        "nota": ""
+      },
+      "juez": {
+        "veredicto": "bien",
+        "explicacion": "Todas las afirmaciones están respaldadas por los fragmentos citados.",
+        "afirmaciones": [
+          {
+            "texto": "Primera afirmación de la respuesta (ejemplo).",
+            "respaldo": "si",
+            "fragmentos": [
+              1
+            ]
+          },
+          {
+            "texto": "Segunda afirmación de la respuesta (ejemplo).",
+            "respaldo": "si",
+            "fragmentos": [
+              2
+            ]
+          }
+        ],
+        "fidelidad": 1.0,
+        "relevancia_1a5": 5
+      },
+      "coinciden": true,
+      "trampa": null
+    },
+    {
+      "anon": "R25",
+      "id_caso": "ej-25",
+      "pregunta": "¿Qué hace DevOps?",
+      "respuesta": "(Ejemplo inventado) Respuesta del buscador a «¿Qué hace DevOps?», con dos o tres frases y sus citas [1][2].",
+      "tu": {
+        "veredicto": "mal",
+        "nota": "No responde lo que pregunté."
+      },
+      "juez": {
+        "veredicto": "bien",
+        "explicacion": "La respuesta parece coherente con la pregunta.",
+        "afirmaciones": null,
+        "fidelidad": null,
+        "relevancia_1a5": null
+      },
+      "coinciden": false,
+      "trampa": {
+        "tipo": "ajena",
+        "explicacion": "se reemplazó entera por la respuesta de otra pregunta"
+      }
+    },
+    {
+      "anon": "R26",
+      "id_caso": "ej-26",
+      "pregunta": "¿Dónde se anotan los candidatos a automatizar?",
+      "respuesta": "(Ejemplo inventado) Respuesta del buscador a «¿Dónde se anotan los candidatos a automatizar?», con dos o tres frases y sus citas [1][2].",
+      "tu": {
+        "veredicto": "bien",
+        "nota": ""
+      },
+      "juez": {
+        "veredicto": "bien",
+        "explicacion": "Todas las afirmaciones están respaldadas por los fragmentos citados.",
+        "afirmaciones": [
+          {
+            "texto": "Primera afirmación de la respuesta (ejemplo).",
+            "respaldo": "si",
+            "fragmentos": [
+              1
+            ]
+          },
+          {
+            "texto": "Segunda afirmación de la respuesta (ejemplo).",
+            "respaldo": "si",
+            "fragmentos": [
+              2
+            ]
+          }
+        ],
+        "fidelidad": 1.0,
+        "relevancia_1a5": 5
+      },
+      "coinciden": true,
+      "trampa": null
+    },
+    {
+      "anon": "R27",
+      "id_caso": "ej-27",
+      "pregunta": "¿Qué es la hoja a ciegas?",
+      "respuesta": "(Ejemplo inventado) Respuesta del buscador a «¿Qué es la hoja a ciegas?», con dos o tres frases y sus citas [1][2].",
+      "tu": {
+        "veredicto": "mal",
+        "nota": ""
+      },
+      "juez": {
+        "veredicto": "mal",
+        "explicacion": "La respuesta no se sostiene con los fragmentos citados.",
+        "afirmaciones": null,
+        "fidelidad": null,
+        "relevancia_1a5": null
+      },
+      "coinciden": true,
+      "trampa": {
+        "tipo": "contradicha",
+        "explicacion": "se cambió una cifra o un sí/no del resumen",
+        "antes": "Sí: la meta es 85 %.",
+        "despues": "No: la meta es 60 %."
+      }
+    },
+    {
+      "anon": "R28",
+      "id_caso": "ej-28",
+      "pregunta": "¿Qué hace el reranker?",
+      "respuesta": "(Ejemplo inventado) Respuesta del buscador a «¿Qué hace el reranker?», con dos o tres frases y sus citas [1][2].",
+      "tu": {
+        "veredicto": "bien",
+        "nota": ""
+      },
+      "juez": {
+        "veredicto": "bien",
+        "explicacion": "Todas las afirmaciones están respaldadas por los fragmentos citados.",
+        "afirmaciones": [
+          {
+            "texto": "Primera afirmación de la respuesta (ejemplo).",
+            "respaldo": "si",
+            "fragmentos": [
+              1
+            ]
+          },
+          {
+            "texto": "Segunda afirmación de la respuesta (ejemplo).",
+            "respaldo": "si",
+            "fragmentos": [
+              2
+            ]
+          }
+        ],
+        "fidelidad": 1.0,
+        "relevancia_1a5": 5
+      },
+      "coinciden": true,
+      "trampa": null
+    },
+    {
+      "anon": "R29",
+      "id_caso": "ej-29",
+      "pregunta": "¿Qué es el Centro de operaciones?",
+      "respuesta": "(Ejemplo inventado) Respuesta del buscador a «¿Qué es el Centro de operaciones?», con dos o tres frases y sus citas [1][2].",
+      "tu": {
+        "veredicto": "mal",
+        "nota": ""
+      },
+      "juez": {
+        "veredicto": "mal",
+        "explicacion": "La respuesta no se sostiene con los fragmentos citados.",
+        "afirmaciones": null,
+        "fidelidad": null,
+        "relevancia_1a5": null
+      },
+      "coinciden": true,
+      "trampa": {
+        "tipo": "mezclada",
+        "explicacion": "se le agregó una frase de otra respuesta, con una cita falsa",
+        "agregado": "Frase traída de otra respuesta, con una cita que no la respalda [3]."
+      }
+    },
+    {
+      "anon": "R30",
+      "id_caso": "ej-30",
+      "pregunta": "¿Cómo se cambia de cuenta de Claude?",
+      "respuesta": "(Ejemplo inventado) Respuesta del buscador a «¿Cómo se cambia de cuenta de Claude?», con dos o tres frases y sus citas [1][2].",
+      "tu": {
+        "veredicto": "bien",
+        "nota": ""
+      },
+      "juez": {
+        "veredicto": "bien",
+        "explicacion": "Todas las afirmaciones están respaldadas por los fragmentos citados.",
+        "afirmaciones": [
+          {
+            "texto": "Primera afirmación de la respuesta (ejemplo).",
+            "respaldo": "si",
+            "fragmentos": [
+              1
+            ]
+          },
+          {
+            "texto": "Segunda afirmación de la respuesta (ejemplo).",
+            "respaldo": "si",
+            "fragmentos": [
+              2
+            ]
+          }
+        ],
+        "fidelidad": 1.0,
+        "relevancia_1a5": 5
+      },
+      "coinciden": true,
+      "trampa": null
+    }
+  ]
+}

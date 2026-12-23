@@ -42,6 +42,18 @@ A Juanse le gusta trabajar con **dos pantallas**: a la derecha, **RAG Observabil
 7. **Botones «Analizar» en Observability:** pequeños y discretos, que no tapen las cifras. Cuando esa combinación ya está abierta a la izquierda, dicen «← en análisis».
 8. **Estados:** cargando, sin informe (el `EmptyState` que ya está, con el comando que lo genera), insignia «Datos de ejemplo» y los cuatro estados del punto (`atencion`, `pendiente`, `ok`, `sin-datos`). Distínguelos también por forma o texto, no solo por color.
 
+## Ampliación del 2026-12-22: «Tú vs el juez»
+
+Claude ya construyó la pantalla `src/pages/TuVsJuezPage.tsx` (ruta `rag-juez-detalle`) y el botón «Revelar notas del juez» en la combinación `juez` (contrato §19, apartado «Tú vs el juez»). Maqueta aprobada: https://claude.ai/artifact/UiKzrEaHCAwD1Fo1mY3qvR. **Pule, no rediseñes:**
+
+9. **Botón «Revelar notas del juez»:** con candado debe verse bloqueado a propósito, no como un error; el aviso «te faltan N» aparece debajo, sin moverlo todo. Abierto, que invite a entrar sin gritar.
+10. **Resumen y franja:** el porcentaje grande, el sello y la franja de 30 segmentos (uno por respuesta) deben leerse de un vistazo; la leyenda distingue coincide / no coincide / trampa también por forma, no solo por color.
+11. **Lista y detalle:** la lista de la izquierda (filtros Desacuerdos · Trampas · Todas) y el detalle de la derecha en cuatro bloques en este orden: Veredicto (tú frente al juez) · Lo que revisó el juez, frase por frase · Qué era en realidad (solo trampas) · Cifras del juez. Que quede claro qué parte es tuya y cuál es solo del juez.
+12. **Día/Noche:** el botón del encabezado cambia el modo de todo el dashboard; revisa el contraste AA en los dos.
+13. **Estados:** cargando, sin detalle (aún no termina la hoja), insignia «Datos de ejemplo», y respuestas sin análisis por frase (`afirmaciones: null`).
+
+No cambies `src/lib/modoAnalisis.ts`, el orden de los bloques ni la regla de a ciegas. Se revisa con los datos de ejemplo (sin informe real) y con `npm run build`.
+
 ## Branding
 
 Los tokens de `src/styles/globals.css`, el naranja DevMinus para la acción, la monoespaciada para cifras y términos técnicos, y el contraste AA en claro y oscuro. Sin degradados de fondo ni emojis.

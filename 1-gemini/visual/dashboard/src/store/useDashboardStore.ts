@@ -31,6 +31,7 @@ export type RouteId =
   | 'agentops'
   | 'rag-documentacion'
   | 'rag-analisis'
+  | 'rag-juez-detalle'
   | 'esfuerzo'
   | 'overview'
   | 'workspaces'
@@ -108,6 +109,7 @@ const GENERAL_VALID_ROUTES = new Set<string>([
   'agentops',
   'rag-documentacion',
   'rag-analisis',
+  'rag-juez-detalle',
   'overview',
   'workspaces',
   'product',
