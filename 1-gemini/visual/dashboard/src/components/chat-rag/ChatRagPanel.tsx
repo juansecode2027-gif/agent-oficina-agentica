@@ -24,6 +24,7 @@ interface Respuesta {
   // A120: las preguntas de cifras llegan con modo «indicador» y el texto listo en «respuesta» (sin fragmentos).
   modo?: string;
   respuesta?: string;
+  indicador?: { dashboard?: { nombre: string; ruta: string } };
   resultados: Fragmento[];
   tokens: number;
   ms: number;
@@ -277,7 +278,20 @@ const Contenido: React.FC<{ cerrar: () => void }> = ({ cerrar }) => {
             {m.respuesta?.modo === 'indicador' && (
               <div className="rounded-lg border-2 border-action bg-surface p-3 space-y-1">
                 <p className="text-[10px] font-semibold uppercase tracking-wider text-text-muted">Indicador</p>
-                <p className="text-sm text-text whitespace-pre-wrap break-words">{m.respuesta.respuesta}</p>
+                <p className="text-sm text-text whitespace-pre-wrap break-words">
+                  {m.respuesta.indicador?.dashboard
+                    ? (m.respuesta.respuesta || '').replace(/\s*Míralo en el dashboard «[^»]*»\.\s*$/, '')
+                    : m.respuesta.respuesta}
+                </p>
+                {m.respuesta.indicador?.dashboard && (
+                  <button
+                    type="button"
+                    onClick={() => useDashboardStore.getState().navigateTo(m.respuesta!.indicador!.dashboard!.ruta)}
+                    className="text-xs font-semibold text-action hover:underline cursor-pointer text-left"
+                  >
+                    Ver en «{m.respuesta.indicador.dashboard.nombre}» →
+                  </button>
+                )}
                 <p className="text-[11px] text-text-muted">Dato del dashboard · sin modelo · 0 tokens</p>
               </div>
             )}
