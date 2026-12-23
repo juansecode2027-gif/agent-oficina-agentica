@@ -613,6 +613,173 @@ export const PrioridadBadge: React.FC<{ prioridad: string }> = ({ prioridad }) =
   );
 };
 
+/* -------------------------------------------------------------------------- */
+/* Orden visual del Detalle (2026-12-23): naranja = actuar/elegido; el color   */
+/* de estado solo en el estado. Ver 2-contrato/prompts-gemini/                */
+/* gemini-dashboard-19-orden-visual.md                                        */
+/* -------------------------------------------------------------------------- */
+
+const ORDEN_ESTADOS: EstadoPractica[] = [
+  'falla',
+  'parcial',
+  'pendiente',
+  'excepcion',
+  'cumple',
+  'no-aplica',
+];
+
+const BARRA_ESTADO: Record<EstadoPractica, string> = {
+  falla: 'bg-red-600 dark:bg-red-500',
+  parcial: 'bg-amber-500 dark:bg-amber-400',
+  pendiente: 'bg-blue-500 dark:bg-blue-400',
+  excepcion: 'bg-purple-500 dark:bg-purple-400',
+  cumple: 'bg-emerald-600 dark:bg-emerald-500',
+  'no-aplica': 'bg-zinc-300 dark:bg-zinc-600',
+};
+
+const INSIGNIA_ESTADO: Record<EstadoPractica, string> = {
+  falla: 'bg-red-500/15 text-red-700 dark:text-red-300',
+  parcial: 'bg-amber-500/15 text-amber-800 dark:text-amber-300',
+  pendiente: 'bg-blue-500/15 text-blue-700 dark:text-blue-300',
+  excepcion: 'bg-purple-500/15 text-purple-700 dark:text-purple-300',
+  cumple: 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-300',
+  'no-aplica': 'bg-surface-2 text-text-muted',
+};
+
+/** Estado como insignia: fondo suave y sin borde, para que no parezca un botón. */
+const EstadoInsignia: React.FC<{ estado: EstadoPractica | string }> = ({ estado }) => {
+  const est = (ESTADO_PRACTICA_META[estado as EstadoPractica] ? estado : 'no-aplica') as EstadoPractica;
+  const meta = ESTADO_PRACTICA_META[est];
+  return (
+    <span
+      className={cn(
+        'inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium whitespace-nowrap',
+        INSIGNIA_ESTADO[est]
+      )}
+    >
+      <span aria-hidden="true">{meta.symbol}</span>
+      {meta.label}
+    </span>
+  );
+};
+
+/** Estado global del departamento con la misma forma de insignia. */
+const EstadoGlobalInsignia: React.FC<{ estadoGlobal: EstadoGlobalDept; etiqueta?: string }> = ({
+  estadoGlobal,
+  etiqueta,
+}) => {
+  const clase =
+    estadoGlobal === 'rojo'
+      ? INSIGNIA_ESTADO.falla
+      : estadoGlobal === 'amarillo'
+      ? INSIGNIA_ESTADO.parcial
+      : estadoGlobal === 'verde'
+      ? INSIGNIA_ESTADO.cumple
+      : INSIGNIA_ESTADO['no-aplica'];
+  const texto =
+    etiqueta ||
+    (estadoGlobal === 'rojo'
+      ? 'En rojo'
+      : estadoGlobal === 'amarillo'
+      ? 'En amarillo'
+      : estadoGlobal === 'verde'
+      ? 'En verde'
+      : 'sin datos todavía');
+  return (
+    <span className={cn('px-2.5 py-1 rounded-md text-xs font-semibold whitespace-nowrap', clase)}>
+      {texto}
+    </span>
+  );
+};
+
+/** Prioridad como texto con un punto: negro = obligatoria, gris = el resto. */
+const PrioridadTexto: React.FC<{ prioridad: string }> = ({ prioridad }) => (
+  <span className="inline-flex items-center gap-1.5 text-xs text-text">
+    <span
+      aria-hidden="true"
+      className={cn(
+        'w-1.5 h-1.5 rounded-full',
+        prioridad === 'Obligatoria' ? 'bg-text' : 'bg-text-faint'
+      )}
+    />
+    {prioridad}
+  </span>
+);
+
+/** Una sola línea: fecha del escaneo, hace cuánto y la frescura en su color. */
+const LineaEscaneo: React.FC<{
+  fecha: string | null | undefined;
+  dias: number | null | undefined;
+  frescura: FrescuraInfo | null | undefined;
+}> = ({ fecha, dias, frescura }) => {
+  const color =
+    frescura?.id === 'al-dia'
+      ? { punto: 'bg-emerald-500', texto: 'text-emerald-700 dark:text-emerald-300' }
+      : frescura?.id === 'atrasado'
+      ? { punto: 'bg-amber-500', texto: 'text-amber-700 dark:text-amber-300' }
+      : frescura
+      ? { punto: 'bg-red-500', texto: 'text-red-700 dark:text-red-300' }
+      : { punto: 'bg-text-faint', texto: 'text-text-muted' };
+  const palabra = frescura
+    ? frescura.id === 'al-dia'
+      ? 'al día'
+      : frescura.id === 'atrasado'
+      ? 'atrasado'
+      : frescura.etiqueta.split('·')[0].trim().toLowerCase()
+    : 'sin datos de frescura';
+  return (
+    <div className="flex flex-wrap items-center gap-2 text-sm text-text-muted">
+      <span aria-hidden="true" className={cn('w-2 h-2 rounded-full', color.punto)} />
+      <span>
+        Último escaneo <span className="font-mono text-text">{fecha || '—'}</span>
+        {dias != null && ` · hace ${dias} ${dias === 1 ? 'día' : 'días'}`}
+        {' · '}
+        <span className={cn('font-medium', color.texto)}>{palabra}</span>
+      </span>
+    </div>
+  );
+};
+
+/** Resumen en texto de los estados de varias prácticas («1 en falla · 4 parciales»). */
+function resumenEstados(estados: (EstadoPractica | undefined)[]): { texto: string; color: string } {
+  const c: Record<string, number> = {};
+  estados.forEach((e) => {
+    const k = e || 'pendiente';
+    c[k] = (c[k] || 0) + 1;
+  });
+  const partes: string[] = [];
+  if (c.falla) partes.push(`${c.falla} en falla`);
+  if (c.parcial) partes.push(`${c.parcial} ${c.parcial === 1 ? 'parcial' : 'parciales'}`);
+  if (c.pendiente) partes.push(`${c.pendiente} ${c.pendiente === 1 ? 'pendiente' : 'pendientes'}`);
+  if (c.excepcion) partes.push(`${c.excepcion} ${c.excepcion === 1 ? 'excepción' : 'excepciones'}`);
+  if (c.cumple) partes.push(`${c.cumple} ${c.cumple === 1 ? 'cumple' : 'cumplen'}`);
+  const color = c.falla
+    ? 'text-red-700 dark:text-red-300'
+    : c.parcial
+    ? 'text-amber-700 dark:text-amber-300'
+    : 'text-text-muted';
+  return { texto: partes.join(' · ') || '—', color };
+}
+
+const tabDeptClass = (on: boolean) =>
+  cn(
+    'h-11 px-3.5 -mb-px border-b-2 text-sm whitespace-nowrap transition-colors cursor-pointer',
+    on
+      ? 'border-action text-text font-semibold'
+      : 'border-transparent text-text-muted hover:text-text'
+  );
+
+const segGrupoClass =
+  'flex flex-wrap items-center gap-0.5 p-0.5 rounded-lg bg-surface-2 ring-1 ring-border';
+
+const segClass = (on: boolean) =>
+  cn(
+    'h-8 px-2.5 rounded-md text-xs whitespace-nowrap transition-colors cursor-pointer',
+    on
+      ? 'bg-surface text-text font-semibold shadow-xs'
+      : 'bg-transparent text-text-muted hover:text-text'
+  );
+
 function formatCumplimientoPct(val: number | null | undefined): string {
   if (val === null || val === undefined) return 'sin datos todavía';
   const pct = val <= 1 && val > 0 ? val * 100 : val;
@@ -844,6 +1011,8 @@ export const BuenasPracticasPage: React.FC = () => {
   const [soloProblemas, setSoloProblemas] = useState<boolean>(
     initialUrlState.enfoque === 'puerta'
   );
+  const [detallesAbiertos, setDetallesAbiertos] = useState<boolean>(false);
+  const [resolverAbierto, setResolverAbierto] = useState<number | null>(null);
   const [practicaSearch, setPracticaSearch] = useState<string>('');
   const [collapsedFamilies, setCollapsedFamilies] = useState<
     Record<string, boolean>
@@ -1120,6 +1289,19 @@ export const BuenasPracticasPage: React.FC = () => {
     });
     return counts;
   }, [mergedPracticas]);
+
+  // Orden visual: estados con datos (barra), estados en 0 (se avisan) y si la frescura es la misma en todas las filas
+  const estadosConDatos = ORDEN_ESTADOS.filter((e) => conteosEstadoDetalle[e] > 0);
+  const estadosEnCero = ORDEN_ESTADOS.filter(
+    (e) => conteosEstadoDetalle[e] === 0 && (e === 'pendiente' || e === 'excepcion')
+  );
+  const frescuraUniforme = mergedPracticas.every(
+    (p) =>
+      p.estado === 'no-aplica' ||
+      !p.frescura ||
+      p.frescura.id === (activeDeptMeta?.frescura?.id ?? p.frescura.id)
+  );
+  const columnasTabla = frescuraUniforme ? 6 : 7;
 
   // Opciones para los chips de Verificación (como_se_comprueba)
   const opcionesVerificacionChips = useMemo(() => {
@@ -1929,26 +2111,27 @@ export const BuenasPracticasPage: React.FC = () => {
       {/* ================================================================== */}
       {activeTab === 'detalle' && (
         <div className="space-y-5">
-          {/* Selector de Departamento con chips (como en la referencia) */}
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-xs font-semibold text-text-muted min-w-[92px]">
-              Departamento
-            </span>
+          {/* Departamento como pestañas: subrayado naranja solo en la activa (orden visual, 2026-12-23) */}
+          <nav
+            aria-label="Departamento"
+            className="flex items-end gap-1 overflow-x-auto border-b border-border"
+            style={{ scrollbarWidth: 'none' }}
+          >
             {departamentos.map((d) => {
               const isAct = activeDeptMeta?.id === d.id;
               return (
                 <button
                   key={d.id}
                   type="button"
-                  aria-pressed={isAct}
+                  aria-current={isAct ? 'page' : undefined}
                   onClick={() => handleChangeDepartamentoInDetalle(d.id)}
-                  className={chipClass(isAct)}
+                  className={tabDeptClass(isAct)}
                 >
                   {d.nombre}
                 </button>
               );
             })}
-          </div>
+          </nav>
 
           {!activeDeptMeta ||
           activeDeptMeta.estado !== 'medido' ||
@@ -1963,310 +2146,452 @@ export const BuenasPracticasPage: React.FC = () => {
             </div>
           ) : (
             <>
-              {/* Cabecera del Detalle: estado global, Score con variación, Último escaneo con vía y commit, Frescura, versión de política y barras de tendencia desde historial (hasta 8) */}
-              <div className="p-5 rounded-xl border border-border bg-surface flex flex-wrap items-center justify-between gap-6">
-                {/* Identidad del departamento, responsable y perfil */}
-                <div className="space-y-1.5 min-w-[240px] flex-1">
-                  <div className="flex flex-wrap items-center gap-2.5">
-                    <h2 className="text-xl sm:text-2xl font-bold text-text">
-                      {activeDeptMeta.nombre}
-                    </h2>
-                    <GlobalEstadoBadge
+              {/* Cabecera: score grande con su estado, una línea de escaneo y «Detalles» para lo demás */}
+              <section className="p-6 rounded-xl border border-border bg-surface flex flex-wrap items-center gap-6">
+                <div className="flex-1 min-w-[260px] space-y-2.5">
+                  <h2 className="text-xl sm:text-2xl font-bold text-text">
+                    {activeDeptMeta.nombre}
+                  </h2>
+                  <div className="flex flex-wrap items-center gap-3">
+                    <b className="font-mono text-4xl sm:text-5xl font-bold text-text leading-none tabular-nums">
+                      {formatCumplimientoPct(activeDeptMeta.cumplimiento)}
+                    </b>
+                    <EstadoGlobalInsignia
                       estadoGlobal={activeDeptMeta.estado_global}
                       etiqueta={activeDeptMeta.etiqueta_global}
                     />
-                  </div>
-                  <div className="text-xs text-text-muted">
-                    Responsable:{' '}
-                    <strong className="text-text font-medium">
-                      {activeDeptMeta.responsable ||
-                        activeEvaluacion.responsable ||
-                        'sin datos todavía'}
-                    </strong>
-                    {activeEvaluacion.nota && ` · ${activeEvaluacion.nota}`}
-                  </div>
-                  <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-                    {(activeDeptMeta.perfil && activeDeptMeta.perfil.length > 0
-                      ? activeDeptMeta.perfil
-                      : []
-                    ).map((tag, idx) => (
+                    {(activeDeptMeta.variacion_puntos ??
+                      activeEvaluacion.variacion_puntos) != null && (
                       <span
-                        key={idx}
-                        className="px-2 py-0.5 rounded text-[11px] font-semibold bg-surface-2 text-text border border-border"
+                        className={cn(
+                          'text-xs font-mono font-semibold',
+                          formatVariacionPuntos(
+                            activeDeptMeta.variacion_puntos ??
+                              activeEvaluacion.variacion_puntos
+                          ).colorClass
+                        )}
                       >
-                        {tag}
-                      </span>
-                    ))}
-                    {(!activeDeptMeta.perfil ||
-                      activeDeptMeta.perfil.length === 0) && (
-                      <span className="text-[11px] font-mono text-text-muted">
-                        Perfil: sin datos todavía
+                        {
+                          formatVariacionPuntos(
+                            activeDeptMeta.variacion_puntos ??
+                              activeEvaluacion.variacion_puntos
+                          ).text
+                        }
                       </span>
                     )}
                   </div>
+                  <LineaEscaneo
+                    fecha={activeEvaluacion.fecha}
+                    dias={activeDeptMeta.dias}
+                    frescura={activeDeptMeta.frescura}
+                  />
                 </div>
 
-                {/* Tres columnas centrales: Score · Último escaneo · Frescura */}
-                <div className="flex flex-wrap items-start gap-7">
-                  {/* Score con variación */}
-                  <div className="space-y-0.5">
-                    <span className="text-xs font-semibold text-text-muted block">
-                      Score
-                    </span>
-                    <b className="font-mono text-2xl sm:text-3xl font-bold text-text block">
-                      {formatCumplimientoPct(activeDeptMeta.cumplimiento)}
-                    </b>
-                    <span
-                      className={cn(
-                        'text-xs font-mono font-semibold block',
-                        formatVariacionPuntos(
-                          activeDeptMeta.variacion_puntos ??
-                            activeEvaluacion.variacion_puntos
-                        ).colorClass
-                      )}
-                    >
-                      {
-                        formatVariacionPuntos(
-                          activeDeptMeta.variacion_puntos ??
-                            activeEvaluacion.variacion_puntos
-                        ).text
-                      }
-                    </span>
-                  </div>
-
-                  {/* Último escaneo con vía y commit */}
-                  <div className="space-y-0.5">
-                    <span className="text-xs font-semibold text-text-muted block">
-                      Último escaneo
-                    </span>
-                    <b className="font-mono text-base font-bold text-text block">
-                      {activeEvaluacion.fecha}
-                    </b>
-                    <span className="text-xs text-text-muted block">
-                      {activeEvaluacion.via} · commit{' '}
-                      <span className="font-mono text-text">
-                        {activeEvaluacion.commit ||
-                          activeDeptMeta.commit ||
-                          '—'}
-                      </span>
-                    </span>
-                  </div>
-
-                  {/* Frescura y versión de política */}
-                  <div className="space-y-1.5">
-                    <span className="text-xs font-semibold text-text-muted block">
-                      Frescura
-                    </span>
-                    <div>
-                      <FrescuraBadge frescura={activeDeptMeta.frescura} />
-                    </div>
-                    <span className="text-xs font-mono text-text-muted block">
-                      {activeEvaluacion.version_politica ||
-                        activeDeptMeta.version_politica ||
-                        (fuente?.catalogo?.version
-                          ? `catálogo ${fuente.catalogo.version}`
-                          : '—')}
-                    </span>
-                  </div>
-                </div>
-
-                {/* Barras de tendencia desde historial (hasta 8) */}
-                <div className="flex-1 min-w-[230px] max-w-[340px] space-y-1.5">
-                  <div className="flex items-center justify-between text-xs font-semibold text-text-muted">
-                    <span>Tendencia del score (historial)</span>
-                    <span className="font-mono text-[11px]">
-                      {activeEvaluacion.historial.length <= 1
-                        ? 'una sola medición'
-                        : `${activeEvaluacion.historial.length} mediciones`}
-                    </span>
-                  </div>
-                  <div
-                    role="img"
-                    aria-label="Barras de tendencia del score"
-                    className="h-20 px-2.5 pt-2 pb-1 rounded-lg bg-surface-2/50 border border-border flex items-end gap-2"
+                <div className="flex flex-col items-end gap-2.5 min-w-[220px]">
+                  <button
+                    type="button"
+                    aria-expanded={detallesAbiertos}
+                    onClick={() => setDetallesAbiertos((v) => !v)}
+                    className="h-10 px-3.5 rounded-lg border border-border bg-surface text-sm text-text inline-flex items-center gap-2 hover:bg-surface-2 transition-colors cursor-pointer"
                   >
-                    {activeEvaluacion.historial.slice(-8).map((hItem, idx, arr) => {
-                      const pct =
-                        hItem.cumplimiento <= 1
-                          ? Math.round(hItem.cumplimiento * 1000) / 10
-                          : hItem.cumplimiento;
-                      const heightPct = Math.max(15, Math.min(100, pct));
-                      const isLast = idx === arr.length - 1;
-                      return (
-                        <div
-                          key={`${hItem.fecha}-${idx}`}
-                          className="flex-1 flex flex-col items-center justify-end h-full gap-1 max-w-[44px]"
-                          title={`${hItem.fecha}: ${formatCumplimientoPct(
-                            hItem.cumplimiento
-                          )}`}
-                        >
-                          <div
-                            className={cn(
-                              'w-full rounded-t transition-all',
-                              isLast ? 'bg-action' : 'bg-chart-1/45'
-                            )}
-                            style={{ height: `${heightPct}%` }}
-                          />
-                          <span className="font-mono text-[9px] text-text-muted truncate">
-                            {hItem.fecha.slice(5)}
-                          </span>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              </div>
-
-              {/* 6 Tarjetas de conteo por estado (falla, parcial, pendiente, excepción, cumple, no aplica) */}
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-                {(
-                  [
-                    'falla',
-                    'parcial',
-                    'pendiente',
-                    'excepcion',
-                    'cumple',
-                    'no-aplica',
-                  ] as EstadoPractica[]
-                ).map((estKey) => {
-                  const count = conteosEstadoDetalle[estKey] ?? 0;
-                  const isSelected = practicaEstadoFilter === estKey;
-
-                  return (
-                    <button
-                      key={estKey}
-                      type="button"
-                      aria-pressed={isSelected}
-                      onClick={() =>
-                        setPracticaEstadoFilter(
-                          isSelected ? 'todos' : estKey
-                        )
-                      }
-                      className={cn(
-                        'p-3.5 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between gap-2',
-                        isSelected
-                          ? 'ring-2 ring-action border-action bg-surface-2'
-                          : 'border-border bg-surface hover:bg-surface-2/60'
-                      )}
-                    >
-                      <div>
-                        <PracticaEstadoBadge estado={estKey} />
+                    <Info className="w-4 h-4 text-text-muted" aria-hidden="true" />
+                    Detalles
+                  </button>
+                  {activeEvaluacion.historial.length <= 1 ? (
+                    <div className="px-3 py-2.5 rounded-lg border border-dashed border-border text-xs text-text-muted text-right">
+                      La tendencia aparece con la 2.ª medición
+                    </div>
+                  ) : (
+                    <div className="w-[280px] space-y-1">
+                      <span className="text-xs text-text-muted">
+                        Tendencia · {activeEvaluacion.historial.length} mediciones
+                      </span>
+                      <div
+                        role="img"
+                        aria-label="Barras de tendencia del score"
+                        className="h-16 flex items-end gap-1.5"
+                      >
+                        {activeEvaluacion.historial.slice(-8).map((hItem, idx, arr) => {
+                          const pct =
+                            hItem.cumplimiento <= 1
+                              ? Math.round(hItem.cumplimiento * 1000) / 10
+                              : hItem.cumplimiento;
+                          const heightPct = Math.max(12, Math.min(100, pct));
+                          const isLast = idx === arr.length - 1;
+                          return (
+                            <div
+                              key={`${hItem.fecha}-${idx}`}
+                              className="flex-1 flex flex-col items-center justify-end h-full gap-1 max-w-[40px]"
+                              title={`${hItem.fecha}: ${formatCumplimientoPct(
+                                hItem.cumplimiento
+                              )}`}
+                            >
+                              <div
+                                className={cn(
+                                  'w-full rounded-t',
+                                  isLast ? 'bg-text/70' : 'bg-text/20'
+                                )}
+                                style={{ height: `${heightPct}%` }}
+                              />
+                              <span className="font-mono text-[10px] text-text-muted">
+                                {hItem.fecha.slice(5)}
+                              </span>
+                            </div>
+                          );
+                        })}
                       </div>
-                      <b className="font-mono text-2xl font-bold text-text tabular-nums">
-                        {count}
-                      </b>
-                    </button>
-                  );
-                })}
-              </div>
+                    </div>
+                  )}
+                </div>
 
-              {/* «Qué resolver primero», con los números como chips que llevan a la fila */}
+                {detallesAbiertos && (
+                  <dl className="basis-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-2.5 p-4 rounded-lg bg-surface-2/60 text-xs">
+                    <div>
+                      <dt className="text-text-muted">Responsable</dt>
+                      <dd className="text-text font-medium">
+                        {activeDeptMeta.responsable ||
+                          activeEvaluacion.responsable ||
+                          'sin datos todavía'}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="text-text-muted">Vía y commit</dt>
+                      <dd className="text-text">
+                        {activeEvaluacion.via} · commit{' '}
+                        <span className="font-mono">
+                          {activeEvaluacion.commit || activeDeptMeta.commit || '—'}
+                        </span>
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="text-text-muted">Versión de política</dt>
+                      <dd className="text-text font-mono">
+                        {activeEvaluacion.version_politica ||
+                          activeDeptMeta.version_politica ||
+                          (fuente?.catalogo?.version
+                            ? `catálogo ${fuente.catalogo.version}`
+                            : '—')}
+                      </dd>
+                    </div>
+                    <div className="sm:col-span-2 lg:col-span-3">
+                      <dt className="text-text-muted">Perfil</dt>
+                      <dd className="text-text">
+                        {activeDeptMeta.perfil && activeDeptMeta.perfil.length > 0
+                          ? activeDeptMeta.perfil.join(' · ')
+                          : 'sin datos todavía'}
+                      </dd>
+                    </div>
+                    {activeEvaluacion.nota && (
+                      <div className="sm:col-span-2 lg:col-span-3">
+                        <dt className="text-text-muted">Nota</dt>
+                        <dd className="text-text leading-relaxed">
+                          {activeEvaluacion.nota}
+                        </dd>
+                      </div>
+                    )}
+                  </dl>
+                )}
+              </section>
+
+              {/* Estado de las prácticas: una barra partida por colores; cada parte filtra la tabla */}
+              <section className="p-5 sm:px-6 rounded-xl border border-border bg-surface space-y-3">
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <h3 className="text-[15px] font-semibold text-text">
+                    Estado de las {mergedPracticas.length || 63} prácticas
+                  </h3>
+                  <span className="text-xs text-text-muted">
+                    {estadosEnCero.length > 0
+                      ? `${estadosEnCero
+                          .map((e) => ESTADO_PRACTICA_META[e].label)
+                          .join(' y ')} en 0: no se muestran · `
+                      : ''}
+                    Haz clic en un color para filtrar la tabla
+                  </span>
+                </div>
+                <div className="flex h-3.5 rounded-full overflow-hidden gap-0.5">
+                  {estadosConDatos.map((est) => {
+                    const sel = practicaEstadoFilter === est;
+                    const atenuado = practicaEstadoFilter !== 'todos' && !sel;
+                    return (
+                      <button
+                        key={est}
+                        type="button"
+                        aria-pressed={sel}
+                        aria-label={`${ESTADO_PRACTICA_META[est].label}: ${conteosEstadoDetalle[est]}`}
+                        onClick={() => setPracticaEstadoFilter(sel ? 'todos' : est)}
+                        className={cn(
+                          'h-full cursor-pointer transition-opacity',
+                          BARRA_ESTADO[est],
+                          atenuado && 'opacity-30'
+                        )}
+                        style={{ flexGrow: conteosEstadoDetalle[est] }}
+                      />
+                    );
+                  })}
+                </div>
+                <div className="flex flex-wrap gap-x-2 gap-y-1">
+                  {estadosConDatos.map((est) => {
+                    const sel = practicaEstadoFilter === est;
+                    return (
+                      <button
+                        key={est}
+                        type="button"
+                        aria-pressed={sel}
+                        onClick={() => setPracticaEstadoFilter(sel ? 'todos' : est)}
+                        className={cn(
+                          'h-9 px-2.5 rounded-lg inline-flex items-center gap-2 text-sm cursor-pointer transition-colors',
+                          sel
+                            ? 'bg-surface-2 ring-1 ring-action text-text'
+                            : 'text-text-muted hover:text-text hover:bg-surface-2/60'
+                        )}
+                      >
+                        <span
+                          aria-hidden="true"
+                          className={cn('w-2.5 h-2.5 rounded-sm', BARRA_ESTADO[est])}
+                        />
+                        {ESTADO_PRACTICA_META[est].label}
+                        <b className="font-mono text-text tabular-nums">
+                          {conteosEstadoDetalle[est]}
+                        </b>
+                      </button>
+                    );
+                  })}
+                </div>
+              </section>
+
+              {/* «Qué resolver primero»: lista numerada con el resumen en texto; al abrir, los números llevan a su fila */}
               {activeEvaluacion.que_resolver_primero &&
                 activeEvaluacion.que_resolver_primero.length > 0 && (
-                  <div className="p-5 rounded-xl border border-border bg-surface space-y-3">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <h3 className="text-sm font-semibold text-text">
-                        Qué resolver primero en {activeDeptMeta.nombre}
-                      </h3>
-                      <span className="text-xs text-text-muted">
-                        Toca un chip para saltar a su fila en la tabla y abrir su detalle
-                      </span>
-                    </div>
-
-                    <div className="divide-y divide-border rounded-lg border border-border">
-                      {activeEvaluacion.que_resolver_primero.map((item) => (
-                        <div
-                          key={item.orden}
-                          className="p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
-                        >
-                          <div className="flex items-start sm:items-center gap-3">
-                            <span className="w-6 h-6 rounded-full bg-surface-2 border border-border font-mono font-bold text-text flex items-center justify-center shrink-0">
-                              {item.orden}
-                            </span>
-                            <div>
-                              <span className="font-semibold text-text">
-                                {item.accion}
+                  <section className="p-5 sm:px-6 rounded-xl border border-border bg-surface">
+                    <h3 className="text-[15px] font-semibold text-text mb-2">
+                      Qué resolver primero
+                    </h3>
+                    <ul className="divide-y divide-border">
+                      {activeEvaluacion.que_resolver_primero.map((item) => {
+                        const abierto = resolverAbierto === item.orden;
+                        const resumen = resumenEstados(
+                          item.practicas.map(
+                            (n) => mergedPracticas.find((p) => p.n === n)?.estado
+                          )
+                        );
+                        return (
+                          <li key={item.orden}>
+                            <button
+                              type="button"
+                              aria-expanded={abierto}
+                              onClick={() =>
+                                setResolverAbierto(abierto ? null : item.orden)
+                              }
+                              className="w-full min-h-[48px] py-2 flex items-center gap-3.5 text-left cursor-pointer group"
+                            >
+                              <span className="w-6 h-6 rounded-full bg-surface-2 text-text-muted text-xs font-semibold flex items-center justify-center shrink-0">
+                                {item.orden}
                               </span>
-                              {item.junto_con && (
-                                <span className="ml-2 px-2 py-0.5 rounded bg-surface-2 border border-border font-mono text-[11px] text-text-muted">
-                                  junto con {item.junto_con}
-                                </span>
+                              <span className="flex-1 min-w-0 text-sm text-text group-hover:underline decoration-border underline-offset-4">
+                                {item.accion}
+                                {item.junto_con && (
+                                  <span className="ml-2 text-xs text-text-muted">
+                                    junto con {item.junto_con}
+                                  </span>
+                                )}
+                              </span>
+                              <span
+                                className={cn(
+                                  'text-xs font-medium whitespace-nowrap',
+                                  resumen.color
+                                )}
+                              >
+                                {resumen.texto}
+                              </span>
+                              {abierto ? (
+                                <ChevronDown className="w-4 h-4 text-text-faint shrink-0" aria-hidden="true" />
+                              ) : (
+                                <ChevronRight className="w-4 h-4 text-text-faint shrink-0" aria-hidden="true" />
                               )}
-                            </div>
-                          </div>
-
-                          <div className="flex flex-wrap items-center gap-1.5">
-                            {item.practicas.map((n) => {
-                              const pInfo = mergedPracticas.find(
-                                (p) => p.n === n
-                              );
-                              const est = pInfo?.estado || 'falla';
-                              const meta =
-                                ESTADO_PRACTICA_META[est] ||
-                                ESTADO_PRACTICA_META.falla;
-                              return (
-                                <button
-                                  key={n}
-                                  type="button"
-                                  onClick={() => handleJumpToPractica(n)}
-                                  title={
-                                    pInfo
-                                      ? `#${n} · ${pInfo.nombre} (${meta.label})`
-                                      : `Ir a práctica #${n}`
-                                  }
-                                  className={cn(
-                                    'px-2.5 py-1 rounded-md font-mono text-xs font-semibold border transition cursor-pointer hover:opacity-90',
-                                    meta.badgeClass
-                                  )}
-                                >
-                                  {meta.symbol} #{n}
-                                </button>
-                              );
-                            })}
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
+                            </button>
+                            {abierto && (
+                              <div className="pl-10 pb-3 flex flex-wrap gap-x-4 gap-y-1.5">
+                                {item.practicas.map((n) => {
+                                  const pInfo = mergedPracticas.find((p) => p.n === n);
+                                  const est = (pInfo?.estado || 'falla') as EstadoPractica;
+                                  return (
+                                    <button
+                                      key={n}
+                                      type="button"
+                                      onClick={() => handleJumpToPractica(n)}
+                                      className="inline-flex items-center gap-1.5 text-xs text-text hover:underline underline-offset-4 cursor-pointer"
+                                    >
+                                      <span
+                                        aria-hidden="true"
+                                        className={cn('w-2 h-2 rounded-full', BARRA_ESTADO[est])}
+                                      />
+                                      <span className="font-mono text-text-muted">#{n}</span>
+                                      <span>{pInfo?.nombre || `Práctica ${n}`}</span>
+                                      <span className="sr-only">
+                                        ({ESTADO_PRACTICA_META[est]?.label})
+                                      </span>
+                                    </button>
+                                  );
+                                })}
+                              </div>
+                            )}
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </section>
                 )}
 
-              {/* Tabla «Prácticas por familia» a ancho completo 12/12 */}
-              <div className="w-full rounded-xl border border-border bg-surface overflow-hidden">
-                {/* Bloque compacto de filtros con «Mostrando X de N» a la derecha */}
-                <div className="p-3.5 border-b border-border space-y-2">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-3">
-                      <h3 className="text-sm sm:text-base font-bold text-text">
-                        Prácticas por familia
-                      </h3>
-                      <span className="hidden md:inline-flex items-center gap-1 text-xs text-text-muted">
-                        <Info className="w-3.5 h-3.5 text-text-muted shrink-0" />
-                        <span>Haz clic en una práctica para ver qué significa y cómo afecta al proyecto</span>
+              {/* Tabla «Prácticas por familia»: filtros en una franja, segmentados; estado como único color de la fila */}
+              <section className="w-full rounded-xl border border-border bg-surface overflow-hidden">
+                <div className="p-5 sm:px-6 space-y-4 border-b border-border">
+                  <div className="flex flex-wrap items-center gap-3">
+                    <h3 className="text-[15px] font-semibold text-text flex-1 min-w-[180px]">
+                      Prácticas por familia
+                      <span className="block text-xs font-normal text-text-muted mt-0.5">
+                        Haz clic en una práctica para ver qué significa y cómo afecta al proyecto
                       </span>
+                    </h3>
+                    <div className="relative">
+                      <Search className="w-4 h-4 text-text-faint absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true" />
+                      <input
+                        type="search"
+                        value={practicaSearch}
+                        onChange={(e) => setPracticaSearch(e.target.value)}
+                        placeholder="Buscar N° o nombre"
+                        aria-label="Buscar práctica por número o nombre"
+                        className="h-9 pl-9 pr-3 rounded-lg bg-surface border border-border text-sm text-text placeholder:text-text-faint focus:outline-hidden focus:ring-2 focus:ring-action/40 w-52"
+                      />
+                    </div>
+                    <span className="text-xs text-text-muted whitespace-nowrap">
+                      Mostrando <b className="text-text font-mono">{filteredPracticas.length}</b> de{' '}
+                      <b className="text-text font-mono">{mergedPracticas.length || 63}</b>
+                    </span>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-x-6 gap-y-3 p-3 rounded-xl bg-surface-2/60">
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs text-text-muted">Familia</span>
+                      <div role="group" aria-label="Familia" className={segGrupoClass}>
+                        <button
+                          type="button"
+                          aria-pressed={familiaFilter === 'todas'}
+                          onClick={() => setFamiliaFilter('todas')}
+                          className={segClass(familiaFilter === 'todas')}
+                        >
+                          Todas
+                        </button>
+                        {familias.slice(0, 4).map((f) => (
+                          <button
+                            key={f.nombre}
+                            type="button"
+                            aria-pressed={familiaFilter === f.nombre}
+                            onClick={() => setFamiliaFilter(f.nombre)}
+                            className={segClass(familiaFilter === f.nombre)}
+                          >
+                            {f.corto}
+                          </button>
+                        ))}
+                        {familias.length > 4 && (
+                          <select
+                            aria-label="Más familias"
+                            value={
+                              familias.slice(4).some((f) => f.nombre === familiaFilter)
+                                ? familiaFilter
+                                : ''
+                            }
+                            onChange={(e) =>
+                              setFamiliaFilter(e.target.value || 'todas')
+                            }
+                            className={cn(
+                              segClass(
+                                familias.slice(4).some((f) => f.nombre === familiaFilter)
+                              ),
+                              'border-0 outline-hidden appearance-none pr-6 bg-no-repeat'
+                            )}
+                            style={{
+                              backgroundImage:
+                                "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='3'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E\")",
+                              backgroundPosition: 'right 8px center',
+                            }}
+                          >
+                            <option value="">Más…</option>
+                            {familias.slice(4).map((f) => (
+                              <option key={f.nombre} value={f.nombre}>
+                                {f.corto}
+                              </option>
+                            ))}
+                          </select>
+                        )}
+                      </div>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-2">
-                      <div className="relative">
-                        <Search className="w-3.5 h-3.5 text-text-faint absolute left-2.5 top-1/2 -translate-y-1/2" />
-                        <input
-                          type="search"
-                          value={practicaSearch}
-                          onChange={(e) => setPracticaSearch(e.target.value)}
-                          placeholder="Buscar N° o nombre..."
-                          aria-label="Buscar práctica por número o nombre"
-                          className="h-8 pl-8 pr-2.5 rounded-lg bg-surface-2 border border-border text-xs text-text placeholder:text-text-faint focus:outline-hidden focus:ring-1 focus:ring-action w-40 sm:w-48"
-                        />
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs text-text-muted">Prioridad</span>
+                      <div role="group" aria-label="Prioridad" className={segGrupoClass}>
+                        {[
+                          { id: 'todas', label: 'Todas' },
+                          { id: 'Obligatoria', label: 'Obligatoria' },
+                          { id: 'Recomendada', label: 'Recomendada' },
+                          { id: 'Según el proyecto', label: 'Según el proyecto' },
+                        ].map((c) => (
+                          <button
+                            key={c.id}
+                            type="button"
+                            aria-pressed={prioridadFilter === c.id}
+                            onClick={() => setPrioridadFilter(c.id)}
+                            className={segClass(prioridadFilter === c.id)}
+                          >
+                            {c.label}
+                          </button>
+                        ))}
                       </div>
+                    </div>
 
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs text-text-muted">Verificación</span>
+                      <div role="group" aria-label="Verificación" className={segGrupoClass}>
+                        <button
+                          type="button"
+                          aria-pressed={compruebaFilter === 'todas'}
+                          onClick={() => setCompruebaFilter('todas')}
+                          className={segClass(compruebaFilter === 'todas')}
+                        >
+                          Todas
+                        </button>
+                        {opcionesVerificacionChips.map((ver) => (
+                          <button
+                            key={ver}
+                            type="button"
+                            aria-pressed={compruebaFilter === ver}
+                            onClick={() => setCompruebaFilter(ver)}
+                            className={segClass(compruebaFilter === ver)}
+                          >
+                            {capitalizeText(ver)}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-4 ml-auto">
                       <button
                         type="button"
-                        aria-pressed={soloProblemas}
+                        role="switch"
+                        aria-checked={soloProblemas}
                         onClick={() => setSoloProblemas(!soloProblemas)}
-                        className={chipClass(soloProblemas)}
+                        className="h-9 inline-flex items-center gap-2 text-sm text-text cursor-pointer"
                       >
+                        <span
+                          aria-hidden="true"
+                          className={cn(
+                            'w-9 h-5 rounded-full p-0.5 flex transition-colors',
+                            soloProblemas ? 'bg-action justify-end' : 'bg-border justify-start'
+                          )}
+                        >
+                          <span className="w-4 h-4 rounded-full bg-white shadow-xs" />
+                        </span>
                         Solo problemas
                       </button>
-
                       <button
                         type="button"
                         onClick={() => {
@@ -2277,107 +2602,28 @@ export const BuenasPracticasPage: React.FC = () => {
                           setCompruebaFilter('todas');
                           setSoloProblemas(false);
                         }}
-                        className={chipClass(false)}
+                        className="h-9 text-sm text-text-muted underline underline-offset-4 decoration-border hover:text-text cursor-pointer"
                       >
                         Limpiar filtros
                       </button>
-
-                      <span className="text-xs text-text-muted font-mono ml-1 whitespace-nowrap">
-                        Mostrando <strong className="text-text">{filteredPracticas.length}</strong> de{' '}
-                        <strong className="text-text">{mergedPracticas.length || 63}</strong>
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Chips de Familia */}
-                  <div className="flex flex-wrap items-center gap-1">
-                    <span className="text-xs font-medium text-text-muted min-w-[78px]">
-                      Familia
-                    </span>
-                    <button
-                      type="button"
-                      aria-pressed={familiaFilter === 'todas'}
-                      onClick={() => setFamiliaFilter('todas')}
-                      className={chipClass(familiaFilter === 'todas')}
-                    >
-                      Todas
-                    </button>
-                    {familias.map((f) => (
-                      <button
-                        key={f.nombre}
-                        type="button"
-                        aria-pressed={familiaFilter === f.nombre}
-                        onClick={() => setFamiliaFilter(f.nombre)}
-                        className={chipClass(familiaFilter === f.nombre)}
-                      >
-                        {f.corto}
-                      </button>
-                    ))}
-                  </div>
-
-                  {/* Chips de Prioridad y Verificación */}
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex flex-wrap items-center gap-1">
-                      <span className="text-xs font-medium text-text-muted min-w-[78px]">
-                        Prioridad
-                      </span>
-                      {[
-                        { id: 'todas', label: 'Todas' },
-                        { id: 'Obligatoria', label: 'Obligatoria' },
-                        { id: 'Recomendada', label: 'Recomendada' },
-                        { id: 'Según el proyecto', label: 'Según el proyecto' },
-                      ].map((c) => (
-                        <button
-                          key={c.id}
-                          type="button"
-                          aria-pressed={prioridadFilter === c.id}
-                          onClick={() => setPrioridadFilter(c.id)}
-                          className={chipClass(prioridadFilter === c.id)}
-                        >
-                          {c.label}
-                        </button>
-                      ))}
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-1">
-                      <span className="text-xs font-medium text-text-muted mr-1">
-                        Verificación
-                      </span>
-                      <button
-                        type="button"
-                        aria-pressed={compruebaFilter === 'todas'}
-                        onClick={() => setCompruebaFilter('todas')}
-                        className={chipClass(compruebaFilter === 'todas')}
-                      >
-                        Todas
-                      </button>
-                      {opcionesVerificacionChips.map((ver) => (
-                        <button
-                          key={ver}
-                          type="button"
-                          aria-pressed={compruebaFilter === ver}
-                          onClick={() => setCompruebaFilter(ver)}
-                          className={chipClass(compruebaFilter === ver)}
-                        >
-                          {capitalizeText(ver)}
-                        </button>
-                      ))}
                     </div>
                   </div>
                 </div>
 
-                {/* Tabla sin desborde a 1440 px; desplazamiento horizontal solo en pantallas pequeñas */}
+                {/* Tabla: sin columna Frescura si todas las filas comparten la del departamento */}
                 <div className="overflow-x-auto">
-                  <table className="w-full text-left text-xs border-collapse">
-                    <thead className="bg-surface-2 text-text-muted border-b border-border text-[11px] uppercase tracking-wider">
+                  <table className="w-full text-left text-[13px] border-collapse">
+                    <thead className="text-text-muted border-b border-border text-xs">
                       <tr>
-                        <th className="w-11 px-3 py-2.5 font-semibold text-right">N°</th>
-                        <th className="px-3.5 py-2.5 font-semibold">Práctica</th>
-                        <th className="px-3 py-2.5 font-semibold">Prioridad</th>
-                        <th className="px-3 py-2.5 font-semibold">Verificación</th>
-                        <th className="px-3 py-2.5 font-semibold">Estado</th>
-                        <th className="px-3 py-2.5 font-semibold">Frescura</th>
-                        <th className="px-3.5 py-2.5 font-semibold">Evidencia</th>
+                        <th scope="col" className="w-12 px-4 py-3 font-medium text-right">N°</th>
+                        <th scope="col" className="px-4 py-3 font-medium">Práctica</th>
+                        <th scope="col" className="px-4 py-3 font-medium">Prioridad</th>
+                        <th scope="col" className="px-4 py-3 font-medium">Verificación</th>
+                        <th scope="col" className="px-4 py-3 font-medium">Estado</th>
+                        {!frescuraUniforme && (
+                          <th scope="col" className="px-4 py-3 font-medium">Frescura</th>
+                        )}
+                        <th scope="col" className="px-4 py-3 font-medium">Evidencia</th>
                       </tr>
                     </thead>
 
@@ -2411,95 +2657,58 @@ export const BuenasPracticasPage: React.FC = () => {
                         const isCollapsed = Boolean(
                           collapsedFamilies[famMeta.nombre]
                         );
-                        const hasFail = famMeta.falla > 0;
-                        const hasParcial = famMeta.parcial > 0;
-                        const hasPend = (famMeta.pendiente || 0) > 0;
-                        const hasExc = (famMeta.excepcion || 0) > 0;
-                        const sinProblemas =
-                          !hasFail && !hasParcial && !hasPend && !hasExc;
-                        const famTheme = getFamiliaTheme(famMeta.nombre || famIdx, isDark);
+                        const partes: { texto: string; color: string }[] = [];
+                        if (famMeta.falla > 0)
+                          partes.push({ texto: `${famMeta.falla} en falla`, color: 'text-red-700 dark:text-red-300' });
+                        if (famMeta.parcial > 0)
+                          partes.push({
+                            texto: `${famMeta.parcial} ${famMeta.parcial === 1 ? 'parcial' : 'parciales'}`,
+                            color: 'text-amber-700 dark:text-amber-300',
+                          });
+                        if ((famMeta.pendiente || 0) > 0)
+                          partes.push({ texto: `${famMeta.pendiente} pendientes`, color: 'text-blue-700 dark:text-blue-300' });
+                        if ((famMeta.excepcion || 0) > 0)
+                          partes.push({ texto: `${famMeta.excepcion} excepciones`, color: 'text-purple-700 dark:text-purple-300' });
 
                         return (
                           <React.Fragment key={famMeta.nombre}>
-                            {/* Encabezado de familia unificado: número con color, filete fino, nombre, conteo y píldoras en una sola línea */}
-                            <tr
-                              className="bg-surface-2/60 border-y border-border transition-colors"
-                              style={{
-                                borderLeft: `3px solid ${famTheme.accent}`,
-                              }}
-                            >
-                              <td colSpan={7} className="px-3.5 py-2">
-                                <div className="flex items-center gap-2.5 whitespace-nowrap">
-                                  <button
-                                    type="button"
-                                    aria-expanded={!isCollapsed}
-                                    onClick={() =>
-                                      setCollapsedFamilies((prev) => ({
-                                        ...prev,
-                                        [famMeta.nombre]: !prev[famMeta.nombre],
-                                      }))
-                                    }
-                                    className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-text cursor-pointer"
-                                  >
-                                    {isCollapsed ? (
-                                      <ChevronRight className="w-4 h-4 text-text-muted shrink-0" />
-                                    ) : (
-                                      <ChevronDown className="w-4 h-4 text-text-muted shrink-0" />
-                                    )}
-                                    <span
-                                      className="px-1.5 py-0.5 rounded font-mono text-[11px] font-bold border"
-                                      style={{
-                                        backgroundColor: famTheme.badgeBg,
-                                        color: famTheme.accent,
-                                        borderColor: famTheme.border,
-                                      }}
-                                    >
-                                      {famIdx + 1}
-                                    </span>
-                                    <span className="font-bold text-xs sm:text-sm text-text">
-                                      {famMeta.nombre}
-                                    </span>
-                                  </button>
-
-                                  <span className="text-xs text-text-muted font-mono">
+                            <tr className="bg-surface-2/50">
+                              <td colSpan={columnasTabla} className="px-4 py-2.5">
+                                <button
+                                  type="button"
+                                  aria-expanded={!isCollapsed}
+                                  onClick={() =>
+                                    setCollapsedFamilies((prev) => ({
+                                      ...prev,
+                                      [famMeta.nombre]: !prev[famMeta.nombre],
+                                    }))
+                                  }
+                                  className="inline-flex flex-wrap items-center gap-x-3 gap-y-1 text-left cursor-pointer"
+                                >
+                                  {isCollapsed ? (
+                                    <ChevronRight className="w-4 h-4 text-text-muted shrink-0" aria-hidden="true" />
+                                  ) : (
+                                    <ChevronDown className="w-4 h-4 text-text-muted shrink-0" aria-hidden="true" />
+                                  )}
+                                  <span className="text-sm font-semibold text-text">
+                                    <span className="font-mono text-text-muted mr-1.5">{famIdx + 1}</span>
+                                    {famMeta.nombre}
+                                  </span>
+                                  <span className="text-xs text-text-muted">
                                     {famMeta.total} prácticas
                                   </span>
-
-                                  {hasFail && (
-                                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-red-500/15 text-red-700 dark:text-red-300 border border-red-500/35">
-                                      <span aria-hidden="true">✕</span>
-                                      <span>{famMeta.falla} en falla</span>
+                                  {partes.length === 0 ? (
+                                    <span className="text-xs font-medium text-emerald-700 dark:text-emerald-300">
+                                      ✓ sin problemas
                                     </span>
+                                  ) : (
+                                    partes.map((pt) => (
+                                      <span key={pt.texto} className={cn('text-xs font-medium', pt.color)}>
+                                        {pt.texto}
+                                      </span>
+                                    ))
                                   )}
-
-                                  {hasParcial && (
-                                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/35">
-                                      <span aria-hidden="true">◐</span>
-                                      <span>{famMeta.parcial} parciales</span>
-                                    </span>
-                                  )}
-
-                                  {hasPend && (
-                                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-500/35">
-                                      <span aria-hidden="true">○</span>
-                                      <span>{famMeta.pendiente} pendientes</span>
-                                    </span>
-                                  )}
-
-                                  {hasExc && (
-                                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-purple-500/15 text-purple-700 dark:text-purple-300 border border-purple-500/35">
-                                      <span aria-hidden="true">◇</span>
-                                      <span>{famMeta.excepcion} excepciones</span>
-                                    </span>
-                                  )}
-
-                                  {sinProblemas && (
-                                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/35">
-                                      <span aria-hidden="true">✓</span>
-                                      <span>Sin problemas</span>
-                                    </span>
-                                  )}
-                                </div>
+                                </button>
                               </td>
                             </tr>
 
@@ -2507,7 +2716,10 @@ export const BuenasPracticasPage: React.FC = () => {
                               famPracticas.map((p) => {
                                 const isSelectedRow =
                                   selectedPracticaDetail?.n === p.n;
-                                const isNa = p.estado === 'no-aplica';
+                                const frescuraDistinta =
+                                  p.estado !== 'no-aplica' &&
+                                  p.frescura &&
+                                  p.frescura.id !== activeDeptMeta.frescura?.id;
 
                                 return (
                                   <tr
@@ -2522,21 +2734,16 @@ export const BuenasPracticasPage: React.FC = () => {
                                       }
                                     }}
                                     className={cn(
-                                      'transition-colors cursor-pointer outline-hidden align-middle',
-                                      isSelectedRow
-                                        ? 'bg-surface-2'
-                                        : 'hover:bg-surface-2/60'
+                                      'transition-colors cursor-pointer outline-hidden align-middle focus-visible:bg-surface-2',
+                                      isSelectedRow ? 'bg-surface-2' : 'hover:bg-surface-2/60'
                                     )}
                                   >
-                                    {/* 1. N° */}
-                                    <td className="w-11 px-3 py-2.5 font-mono font-bold text-right text-text-muted tabular-nums align-middle">
+                                    <td className="w-12 px-4 py-3 font-mono text-right text-text-muted tabular-nums">
                                       {p.n}
                                     </td>
-
-                                    {/* 2. Práctica (nombre en negrita normal, nunca en naranja) */}
-                                    <td className="px-3.5 py-2.5 align-middle">
+                                    <td className="px-4 py-3">
                                       <div className="flex flex-col items-start gap-1">
-                                        <span className="font-semibold text-text leading-snug">
+                                        <span className="font-medium text-text leading-snug">
                                           {p.nombre}
                                         </span>
                                         <AgentOpsReverseBadge
@@ -2545,35 +2752,31 @@ export const BuenasPracticasPage: React.FC = () => {
                                         />
                                       </div>
                                     </td>
-
-                                    {/* 3. Prioridad */}
-                                    <td className="px-3 py-2.5 whitespace-nowrap align-middle">
-                                      <PrioridadBadge prioridad={p.prioridad} />
+                                    <td className="px-4 py-3 whitespace-nowrap">
+                                      <PrioridadTexto prioridad={p.prioridad} />
                                     </td>
-
-                                    {/* 4. Verificación */}
-                                    <td className="px-3 py-2.5 text-text-muted whitespace-nowrap align-middle">
+                                    <td className="px-4 py-3 text-xs text-text-muted whitespace-nowrap">
                                       {p.como_se_comprueba
                                         ? capitalizeText(p.como_se_comprueba)
                                         : '—'}
                                     </td>
-
-                                    {/* 5. Estado */}
-                                    <td className="px-3 py-2.5 whitespace-nowrap align-middle">
-                                      <PracticaEstadoBadge estado={p.estado} />
+                                    <td className="px-4 py-3 whitespace-nowrap">
+                                      <EstadoInsignia estado={p.estado} />
                                     </td>
-
-                                    {/* 6. Frescura */}
-                                    <td className="px-3 py-2.5 whitespace-nowrap align-middle">
-                                      <FrescuraBadge
-                                        frescura={p.frescura}
-                                        isNoAplica={isNa}
-                                      />
-                                    </td>
-
-                                    {/* 7. Evidencia */}
+                                    {!frescuraUniforme && (
+                                      <td className="px-4 py-3 whitespace-nowrap text-xs">
+                                        {frescuraDistinta ? (
+                                          <span className="inline-flex items-center gap-1.5 text-amber-700 dark:text-amber-300">
+                                            <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full bg-amber-500" />
+                                            {p.frescura?.etiqueta}
+                                          </span>
+                                        ) : (
+                                          <span className="text-text-faint">como el departamento</span>
+                                        )}
+                                      </td>
+                                    )}
                                     <td
-                                      className="px-3.5 py-2.5 text-text-muted max-w-[260px] truncate align-middle"
+                                      className="px-4 py-3 text-xs text-text-muted max-w-[280px] truncate"
                                       title={p.evidencia || p.detalle || '—'}
                                     >
                                       {p.evidencia || '—'}
@@ -2587,7 +2790,7 @@ export const BuenasPracticasPage: React.FC = () => {
                     </tbody>
                   </table>
                 </div>
-              </div>
+              </section>
 
                 {/* Panel lateral deslizable desde la derecha (Drawer compartido) */}
                 <PracticaDetallePanel
